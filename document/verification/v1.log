@@ -1,0 +1,47 @@
+cc -O3 -std=c11 -Wall -Wextra -Wpedantic -Werror -DPROFILE_CELLS tests/run.c -o build/profile
+{ cat source/syntax.pat source/compiler.pat; grep '^scanner =' source/facts.pat; cat target/riscv64/registers.pat target/riscv64/isa.pat; } >build/legacy.pat
+"qemu-riscv64" --version
+qemu-riscv64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+sha256sum -c tests/v0.sha256
+seed/core.bin: OK
+seed/pool.bin: OK
+seed/eval.py: OK
+seed/verto.elf: OK
+build/self.pat: OK
+python3 tests/intrinsics/audit.py "qemu-riscv64" >build/intrinsics.csv
+cmp build/intrinsics.csv document/verification/intrinsics.csv
+python3 tests/intrinsics/reduce.py "qemu-riscv64"
+V0 final_cells=23054170 steps=629493527 exit=0
+removed: ensure, eq, head, nil, number, rest, seq, size, split, typeOf, word
+remaining: add, sub, shl, shr, band, bor, lt, same, pick, load, put, byte, cons, cat, nth, octet
+minus11.1 535261 2c389ca82812cb24cef02d66c688260279abaebb5f68962c0167ac75a1563c85
+minus11.2 535261 2c389ca82812cb24cef02d66c688260279abaebb5f68962c0167ac75a1563c85
+minus11.3 535261 2c389ca82812cb24cef02d66c688260279abaebb5f68962c0167ac75a1563c85
+minus11 final_cells=29319893 steps=823906128 exit=0
+minus11 legacy code and pool identical
+removed: ensure, eq, head, nil, number, pick, rest, seq, size, split, typeOf, word
+remaining: add, sub, shl, shr, band, bor, lt, same, load, put, byte, cons, cat, nth, octet
+minus12 at 2^25 cells: exhausted, status 2, no output
+minus12.1 535266 284b4e27654938286e10fdd2f803bab7fe03a29afd6c4f525d739b47b54da24f
+minus12.2 535266 284b4e27654938286e10fdd2f803bab7fe03a29afd6c4f525d739b47b54da24f
+minus12.3 535266 284b4e27654938286e10fdd2f803bab7fe03a29afd6c4f525d739b47b54da24f
+minus12 final_cells=38175850 steps=1089454334 exit=0
+minus12 legacy code and pool identical
+removed: bor, byte, cons, ensure, eq, head, nil, nth, number, octet, pick, rest, same, seq, size, split, typeOf, word
+remaining: add, sub, shl, shr, band, lt, load, put, cat
+minus18 at 2^26 cells: exhausted, status 2, no output
+minus18.1 535353 29b679565866cb2cf5fdaba57f38243d81bbfcd36d848924fc24533e3816116f
+minus18.2 535353 29b679565866cb2cf5fdaba57f38243d81bbfcd36d848924fc24533e3816116f
+minus18.3 535353 29b679565866cb2cf5fdaba57f38243d81bbfcd36d848924fc24533e3816116f
+minus18 final_cells=90310438 steps=2782465082 exit=0
+minus18 legacy code and pool identical
+python3 tests/intrinsics/probe.py "qemu-riscv64"
+closed pattern fragment: 24 rule names, no intrinsic calls
+bits 396 pairs x 8 operations; layout, order and store checks passed; strict pick and decimal overflow rejected
+removed: ensure, eq, head, nil, number, pick, rest, seq, size, split, typeOf, word
+remaining: add, sub, shl, shr, band, bor, lt, same, load, put, byte, cons, cat, nth, octet
+reduced-bits 396 pairs x 8 operations; layout, order and store checks passed; strict pick and decimal overflow rejected
+removed: bor, byte, cons, ensure, eq, head, nil, nth, number, octet, pick, rest, same, seq, size, split, typeOf, word
+remaining: add, sub, shl, shr, band, lt, load, put, cat
+compact-bits 396 pairs x 8 operations; layout, order and store checks passed; strict pick and decimal overflow rejected

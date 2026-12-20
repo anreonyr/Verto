@@ -6,8 +6,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <inttypes.h>
+#ifdef PROFILE_CELLS
+#define RUNNER_CELLS 134217728
+#else
+#define RUNNER_CELLS 33554432
+#endif
 enum { BASE=65536, WINDOW=524288, SOURCE=1048576, TEMP=4194304,
-       CELLS=67108864, LIMIT=33554432, END=CELLS+LIMIT*8 };
+       CELLS=67108864, LIMIT=33554432, END=CELLS+RUNNER_CELLS*8 };
 static unsigned char ram[END];
 static uint64_t x[32],pc=BASE,steps;
 static void fail(const char *s){
@@ -26,6 +31,9 @@ static unsigned chunk=~0u;
 static int system_call(void){
     uint64_t p=x[11],n=x[12];
     if(x[17]==93){
+#ifdef PROFILE_CELLS
+        fprintf(stderr,"final_cells=%" PRIu64 " ",x[6]);
+#endif
         fprintf(stderr,"steps=%" PRIu64 " exit=%" PRIu64 "\n",steps,x[10]);
         if(x[10])fail("guest rejected input");
         return 1;

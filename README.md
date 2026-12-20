@@ -44,3 +44,7 @@ cmp build/first.elf build/second.elf
 | [document](document) | 阅读 [语言模型](document/language.md)、[自举实现](document/bootstrap.md) 与 [验证记录](document/verification/test.log) |
 
 `make test` 用 Python 3 重建初始种子并执行回归测试。`make llvm` 使用 libLLVM-19 独立核对指令编码。安装 qemu-riscv64 后，`make qemu` 可独立运行三代，`make v0` 会检查固定基线并逐代交叉比较两个执行器的结果。
+
+## 语言原语
+
+[V1 逐项审查](document/intrinsics.md) 从 27 条 `intrinsic` 和 1,001 个实际调用点出发，区分模式能表达的行为、V0 的值布局以及外部读写。运行 `make v1` 可复现逐条删除、三组缩减自举和逐位运算对照。最大实验使用 2²⁷ 个 Cell。缩减仅发生在测试副本中，仓库种子和编译器源码保持 V0 基线。

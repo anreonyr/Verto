@@ -7,7 +7,7 @@ BACK = target/riscv64/control.pat target/riscv64/scan.pat target/riscv64/value.p
        target/riscv64/ops.pat target/riscv64/linux.pat
 DATA = target/riscv64/registers.pat target/riscv64/isa.pat
 
-.PHONY: all native seed test llvm qemu v0 clean
+.PHONY: all native seed test llvm qemu v0 v1 clean
 all: native
 
 build:
@@ -30,8 +30,9 @@ v0: seed build/run
 # Independent reconstruction of the initial executable.
 build/seed-run: tests/run.c | build
 	$(CC) $(CFLAGS) -DSEED $< -o $@
-build/B0.elf: build/seed-run seed/core.bin seed/pool.bin seed/eval.py build/self.pat
-	build/seed-run seed/core.bin build/self.pat build/memory
+build/memory: build/seed-run seed/core.bin seed/pool.bin build/self.pat
+	build/seed-run seed/core.bin build/self.pat $@
+build/B0.elf: build/memory seed/eval.py
 	python3 seed/eval.py build/memory $@
 	chmod +x $@
 seed: build/B0.elf
@@ -42,5 +43,16 @@ test: seed build/run build/legacy.pat
 	sh tests/check.sh
 llvm: native
 	python3 tests/verify_llvm.py build/B3.elf
+build/profile: tests/run.c | build
+	$(CC) $(CFLAGS) -DPROFILE_CELLS $< -o $@
+
+v1: build/memory build/profile build/legacy.pat
+	"$(QEMU)" --version
+	sha256sum -c tests/v0.sha256
+	python3 tests/intrinsics/audit.py "$(QEMU)" >build/intrinsics.csv
+	cmp build/intrinsics.csv document/verification/intrinsics.csv
+	python3 tests/intrinsics/reduce.py "$(QEMU)"
+	python3 tests/intrinsics/probe.py "$(QEMU)"
+
 clean:
 	rm -rf build
