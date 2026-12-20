@@ -1,4 +1,5 @@
 CC ?= cc
+QEMU ?= qemu-riscv64
 CFLAGS ?= -O3 -std=c11 -Wall -Wextra -Wpedantic -Werror
 FRONT = source/syntax.pat source/compiler.pat
 BACK = target/riscv64/control.pat target/riscv64/scan.pat target/riscv64/value.pat source/live.pat target/riscv64/select.pat \
@@ -6,7 +7,7 @@ BACK = target/riscv64/control.pat target/riscv64/scan.pat target/riscv64/value.p
        target/riscv64/ops.pat target/riscv64/linux.pat
 DATA = target/riscv64/registers.pat target/riscv64/isa.pat
 
-.PHONY: all native seed test llvm qemu clean
+.PHONY: all native seed test llvm qemu v0 clean
 all: native
 
 build:
@@ -21,7 +22,10 @@ build/run: tests/run.c | build
 native: build/run build/self.pat seed/verto.elf
 	sh tests/chain.sh build/run seed/verto.elf
 qemu: build/self.pat seed/verto.elf
-	sh tests/chain.sh qemu-riscv64 seed/verto.elf
+	sh tests/chain.sh "$(QEMU)" seed/verto.elf build/qemu
+
+v0: seed build/run
+	sh tests/v0.sh "$(QEMU)"
 
 # Independent reconstruction of the initial executable.
 build/seed-run: tests/run.c | build

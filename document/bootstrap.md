@@ -2,7 +2,7 @@
 
 本次自举的输入是 16 个 Verto 源文件依次拼接成的 57,959 字节 ASCII 文本。输出是一个 535,207 字节的 RISC-V Linux ELF64 可执行文件，包含 206,820 字节指令。文件头、入口、代码和常量池均由 Verto 程序生成。
 
-[种子](../seed/verto.elf) 与 B2、B3 逐字节相同。运行 `make native` 可在 build 下取得每代 ELF 和单独提取的 .rv64i 指令区。编译器在随仓库的小型 RV64I 执行器上完成了验证。验证环境没有 QEMU 或 RISC-V 真机，未在这两种环境实测。
+[种子](../seed/verto.elf) 与 B2、B3 逐字节相同。运行 `make native` 可在 build 下取得每代 ELF 和单独提取的 .rv64i 指令区。V0 已在仓库执行器及独立的 QEMU 10.0.13 上各自验证三代。未在 RISC-V 真机上实测。
 
 ## 1　复现
 
@@ -30,9 +30,16 @@ cmp build/next.elf build/again.elf
 | `make seed` | 从实验 11 的两个原始文件和 Python 3 种子求值器重建 B0，与种子文件比较。实测 Python 3.12 |
 | `make test` | 从种子开始，完成三代编译、兼容性对照、第二个固定点、恢复与失败路径验证 |
 | `make llvm` | 重新验证三代，用 libLLVM-19 独立反汇编再汇编全部机器字，检查静态目标，需 Python 3 |
-| `make qemu` | 在另装 qemu-riscv64 的主机上运行同一组连续重建，供复核 |
+| `make qemu` | 使用 qemu-riscv64 在 build/qemu 下独立重建三代 |
+| `make v0` | 重建 B0，核对输入摘要，再用仓库执行器和 QEMU 分别跑三代，并逐代比较 |
 
 在 RISC-V Linux 上另可尝试直接执行 `chmod +x seed/verto.elf` 和 `./seed/verto.elf <build/self.pat >next.elf`，再用 cmp 比较。程序只使用 read、write、exit。输入应为本仓库的受信任自举子集。它还没有通用编译器所需的完整诊断或任意输入验证。
+
+### V0 基线
+
+V0 固定了 [d9bc915](https://github.com/anreonyr/Verto/commit/d9bc9154b267b1a454b9e747686d47f73e808778) 的 16 份源码按构建顺序拼接后的字节流、两个早期种子文件、种子求值器和编译器 ELF。[摘要清单](../tests/v0.sha256) 与 [检查脚本](../tests/v0.sh) 一起限定这一版本。后续语言变动可以形成新的稳定结果，保留 V0 以便回归对照。
+
+在小端 Linux 上安装 Python 3、C11 工具链和 qemu-user，运行 `make clean && make v0`。可用 `QEMU=/path/to/qemu-riscv64` 指定可执行文件。[实测日志](verification/v0.log) 使用 Debian amd64 的 qemu-riscv64 10.0.13。仓库执行器从重建的 B0 开始，QEMU 只读取仓库中的种子 ELF 和拼接源码。两条链分别写到 build/v0/local 和 build/v0/qemu，每一步都执行各自刚生成的上一代。除链内比较外，脚本逐代交叉比较指令区和完整 ELF，并单独核对指令区的已知摘要。两条链共用初始编译器及源码，这能检查执行环境的差异，不能排除编译器自身一致重现的错误。
 
 ## 2　如何判定自举
 

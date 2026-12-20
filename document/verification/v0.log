@@ -1,0 +1,56 @@
+mkdir -p build
+cc -O3 -std=c11 -Wall -Wextra -Wpedantic -Werror -DSEED tests/run.c -o build/seed-run
+cat source/syntax.pat source/compiler.pat target/riscv64/control.pat target/riscv64/scan.pat target/riscv64/value.pat source/live.pat target/riscv64/select.pat target/riscv64/link.pat target/riscv64/encode.pat source/facts.pat source/build.pat target/riscv64/native.pat target/riscv64/ops.pat target/riscv64/linux.pat target/riscv64/registers.pat target/riscv64/isa.pat >build/self.pat
+build/seed-run seed/core.bin build/self.pat build/memory
+python3 seed/eval.py build/memory build/B0.elf
+seed output 210916 535207
+chmod +x build/B0.elf
+cmp build/B0.elf seed/verto.elf
+cc -O3 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/run.c -o build/run
+sh tests/v0.sh "qemu-riscv64"
+qemu-riscv64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+seed/core.bin: OK
+seed/pool.bin: OK
+seed/eval.py: OK
+seed/verto.elf: OK
+build/self.pat: OK
+B1 from build/B0.elf
+steps=629493527 exit=0
+B2 from build/v0/local/B1.elf
+steps=629493527 exit=0
+B3 from build/v0/local/B2.elf
+steps=629493527 exit=0
+B1 == B2  code and complete ELF
+B2 == B3  code and complete ELF
+ 57959 build/self.pat
+206820 build/v0/local/B3.rv64i
+535207 build/v0/local/B3.elf
+799986 total
+1ad6ff0ea533ef3e7dd4914ff6a5876ac6dacd9a3f32ab305d43ed1e7b0a2181  build/self.pat
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/v0/local/B1.rv64i
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/v0/local/B2.rv64i
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/v0/local/B3.rv64i
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/v0/local/B1.elf
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/v0/local/B2.elf
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/v0/local/B3.elf
+B1 from seed/verto.elf
+B2 from build/v0/qemu/B1.elf
+B3 from build/v0/qemu/B2.elf
+B1 == B2  code and complete ELF
+B2 == B3  code and complete ELF
+ 57959 build/self.pat
+206820 build/v0/qemu/B3.rv64i
+535207 build/v0/qemu/B3.elf
+799986 total
+1ad6ff0ea533ef3e7dd4914ff6a5876ac6dacd9a3f32ab305d43ed1e7b0a2181  build/self.pat
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/v0/qemu/B1.rv64i
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/v0/qemu/B2.rv64i
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/v0/qemu/B3.rv64i
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/v0/qemu/B1.elf
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/v0/qemu/B2.elf
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/v0/qemu/B3.elf
+B1 identical across the local runner and QEMU (ELF and code)
+B2 identical across the local runner and QEMU (ELF and code)
+B3 identical across the local runner and QEMU (ELF and code)
+build/v0/qemu/B3.rv64i: OK

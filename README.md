@@ -31,7 +31,7 @@ build/run build/first.elf <build/self.pat >build/second.elf
 cmp build/first.elf build/second.elf
 ```
 
-当前基线包含 558 条声明，生成 51,705 条 RV64I 指令。三代完整 ELF 均为 535,207 字节，逐字节一致。以上结果在随仓库提供的执行器上验证，尚未在 QEMU 或 RISC-V 真机上复核。
+当前基线包含 558 条声明，生成 51,705 条 RV64I 指令。三代完整 ELF 均为 535,207 字节，逐字节一致。[V0 验证](document/verification/v0.log)在仓库执行器和 QEMU 10.0.13 上分别从种子开始，每一代的两个执行结果也完全相同。尚未在 RISC-V 真机上复核。
 
 ## 阅读源码
 
@@ -43,4 +43,4 @@ cmp build/first.elf build/second.elf
 | [tests](tests) | 查看连续自编译、修改规则后再自编译和错误输入检查 |
 | [document](document) | 阅读 [语言模型](document/language.md)、[自举实现](document/bootstrap.md) 与 [验证记录](document/verification/test.log) |
 
-`make test` 用 Python 3 重建初始种子并执行回归测试。`make llvm` 使用 libLLVM-19 独立核对指令编码。安装 qemu-riscv64 后可用 `make qemu` 复核三代自举。
+`make test` 用 Python 3 重建初始种子并执行回归测试。`make llvm` 使用 libLLVM-19 独立核对指令编码。安装 qemu-riscv64 后，`make qemu` 可独立运行三代，`make v0` 会检查固定基线并逐代交叉比较两个执行器的结果。
