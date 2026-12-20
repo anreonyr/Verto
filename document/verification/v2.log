@@ -1,0 +1,69 @@
+sh tests/bootstrap.sh build/run build/self.pat build
+steps=624795353 exit=0
+B1 from build/bridge.elf
+steps=661612221 exit=0
+B2 from build/B1.elf
+steps=647682763 exit=0
+B3 from build/B2.elf
+steps=647682763 exit=0
+B1 == B2  code and complete ELF
+B2 == B3  code and complete ELF
+ 59176 build/self.pat
+203736 build/B3.rv64i
+535238 build/B3.elf
+798150 total
+c94e9cbd2fc5139936c4825f2d511b111bd65570ce4365e22fd0c9d2a8bc37c3  build/self.pat
+2cac98154c4713a924554bdb08e70445ccf7be3a6fa4cf1d2ffc2c9b9fc441f0  build/B1.rv64i
+2cac98154c4713a924554bdb08e70445ccf7be3a6fa4cf1d2ffc2c9b9fc441f0  build/B2.rv64i
+2cac98154c4713a924554bdb08e70445ccf7be3a6fa4cf1d2ffc2c9b9fc441f0  build/B3.rv64i
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  build/B1.elf
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  build/B2.elf
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  build/B3.elf
+sh tests/bootstrap.sh "qemu-riscv64" build/self.pat build/qemu
+B1 from build/qemu/bridge.elf
+B2 from build/qemu/B1.elf
+B3 from build/qemu/B2.elf
+B1 == B2  code and complete ELF
+B2 == B3  code and complete ELF
+ 59176 build/self.pat
+203736 build/qemu/B3.rv64i
+535238 build/qemu/B3.elf
+798150 total
+c94e9cbd2fc5139936c4825f2d511b111bd65570ce4365e22fd0c9d2a8bc37c3  build/self.pat
+2cac98154c4713a924554bdb08e70445ccf7be3a6fa4cf1d2ffc2c9b9fc441f0  build/qemu/B1.rv64i
+2cac98154c4713a924554bdb08e70445ccf7be3a6fa4cf1d2ffc2c9b9fc441f0  build/qemu/B2.rv64i
+2cac98154c4713a924554bdb08e70445ccf7be3a6fa4cf1d2ffc2c9b9fc441f0  build/qemu/B3.rv64i
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  build/qemu/B1.elf
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  build/qemu/B2.elf
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  build/qemu/B3.elf
+sh tests/bootstrap.sh "qemu-riscv64" build/banked.pat build/banked
+B1 from build/banked/bridge.elf
+B2 from build/banked/B1.elf
+B3 from build/banked/B2.elf
+B1 == B2  code and complete ELF
+B2 == B3  code and complete ELF
+ 59328 build/banked.pat
+243092 build/banked/B3.rv64i
+535252 build/banked/B3.elf
+837672 total
+0bcb8b74827f36a285d6a0e55d9ede5934f2bcd3eb60e17788683763be672d4b  build/banked.pat
+29414e6c12e7553eeb7eaf4581454227b1564300d730e21a347c548ad8fbff05  build/banked/B1.rv64i
+29414e6c12e7553eeb7eaf4581454227b1564300d730e21a347c548ad8fbff05  build/banked/B2.rv64i
+29414e6c12e7553eeb7eaf4581454227b1564300d730e21a347c548ad8fbff05  build/banked/B3.rv64i
+6df541e468957faeedf1c7921955fc982dfc405a468bb36225ddb12c66beaa5d  build/banked/B1.elf
+6df541e468957faeedf1c7921955fc982dfc405a468bb36225ddb12c66beaa5d  build/banked/B2.elf
+6df541e468957faeedf1c7921955fc982dfc405a468bb36225ddb12c66beaa5d  build/banked/B3.elf
+python3 tests/layout/verify.py "qemu-riscv64"
+transition, B1, B2, B3 identical on both engines
+build/qemu/B3.elf final_cells=25031167 steps=647682763 exit=0
+banked to linear converged after the transition
+linear frontend and backend rejected removed operation, empty stdout
+linear append and attached fields verified, tag and field addresses 0x4001998 0x40019a0 0x40019a8
+build/banked/B3.elf final_cells=29193001 steps=1017123769 exit=0
+linear to banked converged after the transition
+banked frontend and backend rejected removed operation, empty stdout
+banked append and attached fields verified, tag and field addresses 0x6001998 0x40019a0 0x60019a8
+Image identical v0 250778 b375f762ca44c4b89f0ec0461fc8d101b371cd637c273f62347963a4b3144d68
+Image identical linear 252699 29cc90ba850a80a1ce62ce3faceb13aa7a1ea027ff6756ec1d47d7e5383e65dd
+Image identical banked 253539 967f573b97d22c24489aa9e229da77e7fe02765a12ea3f49f40ab81ed5bb4894
+Image identical sample 1051 d4163d60bcdb89555149503a7b662ae8a414100dab2c92dad8be06012b1a091d

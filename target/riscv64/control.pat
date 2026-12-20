@@ -14,13 +14,13 @@ gen = Enter(where) => Block(Label(where), Move(Start(), Pos())) .
 gen = ChooseText() => Block(Move(Mark(), Free()), Move(Base(), Temp())) .
 gen = ChooseTerm(tag, count, next) => Block(
     Length(A(), Input()), Li(B(), count), Ne(A(), B(), next),
-    Address(A(), Input()), Ld(B(), A(), N0()), Literal(C(), tag), Ne(B(), C(), next),
+    Address(A(), Input()), CellRead(B(), A(), N0()), Literal(C(), tag), Ne(B(), C(), next),
     Move(Mark(), Free()), Move(Base(), Temp())) .
 gen = Miss(here, next) => Block(Label(here), Move(Free(), Mark()), Move(Temp(), Base()),
     Move(Pos(), Start()), Jump(next)) .
 
 # Text matching and static Item offsets. No dynamic rule numbers.
-gen = Item(offset) => Block(Address(A(), Input()), Ld(Value(), A(), offset)) .
+gen = Item(offset) => Block(Address(A(), Input()), CellRead(Value(), A(), offset)) .
 gen = Literal(text, fail) => Block(Literal(H(), text), Call(Compare()), Eq(Ok(), Zero(), fail)) .
 gen = Scan(proc, fail) => Block(Call(proc), Eq(Ok(), Zero(), fail)) .
 gen = Lex(proc, fail) => Block(Call(proc), Eq(Ok(), Zero(), fail),
@@ -38,10 +38,10 @@ gen = Read(target, site, live, fail) => Block(
 gen = Repeat(target, loop, site, finish, live, minimum) => Block(
     Label(loop), relative(At(site)),
     Sub(Base(), ScratchLimit(), Base()), save(AfterRepeat(Site(), Start(), Mark(), Base(), Pos(), live, K())),
-    Jump(target), Label(site), Move(H(), Pos()),
+    Jump(target), Label(site), Move(F(), Pos()),
     restore(AfterRepeat(Site(), Start(), Mark(), Base(), Pos(), live, K())),
-    Sub(Base(), ScratchLimit(), Base()), Eq(Ok(), Zero(), finish), Ge(Pos(), H(), Invalid()),
-    Move(Pos(), H()), Ge(Temp(), ScratchLimit(), Exhausted()),
+    Sub(Base(), ScratchLimit(), Base()), Eq(Ok(), Zero(), finish), Ge(Pos(), F(), Invalid()),
+    Move(Pos(), F()), Ge(Temp(), ScratchLimit(), Exhausted()),
     Sd(Value(), Temp(), N0()), Addi(Temp(), Temp(), N8()), Jump(loop),
     Label(finish), check(minimum), Call(Collect())) .
 check = Plus(fail) => Eq(Temp(), Base(), fail) .
@@ -68,13 +68,13 @@ restore = AfterRead(site, start, mark, live, k) => Unpack(K(), AfterRead(site, s
 restore = AfterRepeat(site, start, mark, base, pos, live, k) => Unpack(K(), AfterRepeat(site, start, mark, base, pos, live, k)) .
 restore = AfterCall(site, live, k) => Unpack(K(), AfterCall(site, live, k)) .
 
-gen = Deliver() => Block(Label(Deliver()), Address(A(), K()), Ld(B(), A(), N0()),
+gen = Deliver() => Block(Label(Deliver()), Address(A(), K()), CellRead(B(), A(), N0()),
     Literal(C(), Parsed()), Eq(B(), C(), RootParsed()),
     Literal(C(), Finished()), Eq(B(), C(), RootFinished()),
     Literal(C(), AfterCall()), Eq(B(), C(), Resume()),
     Literal(C(), AfterRead()), Eq(B(), C(), Resume()),
     Literal(C(), AfterRepeat()), Ne(B(), C(), Invalid()),
-    Label(Resume()), Ld(Site(), A(), N8()), Adr(B(), Origin()), Add(Site(), Site(), B()), Indirect(Site()),
+    Label(Resume()), CellRead(Site(), A(), N8()), Adr(B(), Origin()), Add(Site(), Site(), B()), Indirect(Site()),
     Label(RootParsed()), Eq(Ok(), Zero(), Reject()), Addi(Top(), Top(), N1()), Jump(Parsed()),
     Label(RootFinished()), Eq(Ok(), Zero(), Invalid()), Addi(Top(), Top(), N1()), Jump(Finished())) .
 

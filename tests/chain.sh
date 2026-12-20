@@ -4,11 +4,13 @@ export LC_ALL=C
 engine=$1
 prev=$2
 out=${3:-build}
+src=${4:-build/self.pat}
+reference=${5:-}
 mkdir -p "$out"
 for stage in 1 2 3; do
     elf="$out/B$stage.elf"
     echo "B$stage from $prev"
-    "$engine" "$prev" <build/self.pat >"$elf"
+    "$engine" "$prev" <"$src" >"$elf"
     chmod +x "$elf"
     # Read the size of the first load from ELF64. Skip the 4 KiB header.
     end=$(od -An -tu8 -j96 -N8 "$elf" | tr -d ' ')
@@ -24,6 +26,6 @@ for pair in '1 2' '2 3'; do
     cmp "$out/B$1.elf" "$out/B$2.elf"
     echo "B$1 == B$2  code and complete ELF"
 done
-cmp seed/verto.elf "$out/B3.elf"
-wc -c build/self.pat "$out/B3.rv64i" "$out/B3.elf"
-sha256sum build/self.pat "$out"/B[123].rv64i "$out"/B[123].elf
+if [ -n "$reference" ]; then cmp "$reference" "$out/B3.elf"; fi
+wc -c "$src" "$out/B3.rv64i" "$out/B3.elf"
+sha256sum "$src" "$out"/B[123].rv64i "$out"/B[123].elf

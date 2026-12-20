@@ -10,7 +10,7 @@ from eval import read
 
 out = Path('build/intrinsics')
 out.mkdir(exist_ok=True)
-source = Path('build/self.pat').read_text(encoding='ascii')
+source = Path('seed/v0.pat').read_text(encoding='ascii')
 seed = Path('seed/verto.elf')
 qemu = sys.argv[1]
 rules = read('build/memory')[1]

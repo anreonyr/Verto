@@ -1,8 +1,10 @@
 # Verto 实验 12 · 从源码到下一代 RV64I 编译器
 
+本文记录 [V0 历史版本](../seed/v0.pat)。当前编译器的自举方法见 [V2](sequence.md)。
+
 本次自举的输入是 16 个 Verto 源文件依次拼接成的 57,959 字节 ASCII 文本。输出是一个 535,207 字节的 RISC-V Linux ELF64 可执行文件，包含 206,820 字节指令。文件头、入口、代码和常量池均由 Verto 程序生成。
 
-[种子](../seed/verto.elf) 与 B2、B3 逐字节相同。运行 `make native` 可在 build 下取得每代 ELF 和单独提取的 .rv64i 指令区。V0 已在仓库执行器及独立的 QEMU 10.0.13 上各自验证三代。未在 RISC-V 真机上实测。
+[种子](../seed/verto.elf) 与 B2、B3 逐字节相同。运行 `make v0` 可在 build/v0/local 下取得每代 ELF 和单独提取的 .rv64i 指令区。V0 已在仓库执行器及独立的 QEMU 10.0.13 上各自验证三代。未在 RISC-V 真机上实测。
 
 ## 1　复现
 
@@ -10,30 +12,31 @@
 
 ```sh
 make clean
-make native
+make build/run
+sh tests/chain.sh build/run seed/verto.elf build/v0/local seed/v0.pat seed/verto.elf
 ```
 
 也可以直接用同一份输入连续运行两次。运行期间没有任何中间 Image 文件。重定向的标准输出就是编译器写出的完整 ELF。
 
 ```sh
-make build/run build/self.pat
-build/run seed/verto.elf <build/self.pat >build/next.elf
-build/run build/next.elf <build/self.pat >build/again.elf
+make build/run
+build/run seed/verto.elf <seed/v0.pat >build/next.elf
+build/run build/next.elf <seed/v0.pat >build/again.elf
 cmp seed/verto.elf build/next.elf
 cmp build/next.elf build/again.elf
 ```
 
-下列检查各有独立用途。
+当前仓库的 seed 和 v0 目标使用冻结输入。test、llvm 和 qemu 默认运行 V2。
 
 | 命令 | 内容 |
 |---|---|
 | `make seed` | 从实验 11 的两个原始文件和 Python 3 种子求值器重建 B0，与种子文件比较。实测 Python 3.12 |
-| `make test` | 从种子开始，完成三代编译、兼容性对照、第二个固定点、恢复与失败路径验证 |
+| `make test` | 从种子开始，经过过渡编译器完成三代编译、第二个固定点、恢复与失败路径验证 |
 | `make llvm` | 重新验证三代，用 libLLVM-19 独立反汇编再汇编全部机器字，检查静态目标，需 Python 3 |
 | `make qemu` | 使用 qemu-riscv64 在 build/qemu 下独立重建三代 |
 | `make v0` | 重建 B0，核对输入摘要，再用仓库执行器和 QEMU 分别跑三代，并逐代比较 |
 
-在 RISC-V Linux 上另可尝试直接执行 `chmod +x seed/verto.elf` 和 `./seed/verto.elf <build/self.pat >next.elf`，再用 cmp 比较。程序只使用 read、write、exit。输入应为本仓库的受信任自举子集。它还没有通用编译器所需的完整诊断或任意输入验证。
+在 RISC-V Linux 上另可尝试直接执行 `chmod +x seed/verto.elf` 和 `./seed/verto.elf <seed/v0.pat >next.elf`，再用 cmp 比较。程序只使用 read、write、exit。输入应为本仓库的受信任自举子集。它还没有通用编译器所需的完整诊断或任意输入验证。
 
 ### V0 基线
 

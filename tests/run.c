@@ -7,7 +7,7 @@
 #include <string.h>
 #include <inttypes.h>
 #ifdef PROFILE_CELLS
-#define RUNNER_CELLS 134217728
+#define RUNNER_CELLS 201326592
 #else
 #define RUNNER_CELLS 33554432
 #endif

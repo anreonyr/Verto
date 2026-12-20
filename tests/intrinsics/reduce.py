@@ -25,7 +25,8 @@ for name, tag, params, result in re.findall(
 if len(wrappers) != 18 or not set(wrappers).issubset(names):
     raise ValueError('expected the eighteen named reductions')
 
-def variant(count, source=source):
+def variant(count, source=source, *, replacements=library):
+    available = re.findall(r"^intrinsic = (\w+)\(",source,re.M)
     removed = set(wrappers)
     if count not in (11,12,18):
         raise ValueError(count)
@@ -58,16 +59,16 @@ def variant(count, source=source):
         if hits != 1:
             raise ValueError(name)
     omit = set(inline) | (set(wrappers)-removed)
-    selected = library if count == 18 else library.split('# Further substitutions')[0]
+    selected = replacements if count == 18 else replacements.split('# Further substitutions')[0]
     backend += '\n'+'\n'.join(line for line in selected.splitlines()
                               if not any(line.startswith(wrappers[op][0]+' =') for op in omit))
-    # V0 only. Preserve scanner regexes and the entire 61-clause frontend.
+    # Keep scanner regexes and all clauses before gen untouched.
     backend = re.sub(r'(?m)^#.*$', '', backend)
     backend = re.sub(r'=>([^.]*)\.', lambda m: '=>'+expand(m[1])+'.', backend)
-    if len(removed) != count or target.search(backend) or len(re.findall(r'^intrinsic =',backend,re.M)) != len(names)-len(removed):
+    if len(removed) != count or target.search(backend) or len(re.findall(r'^intrinsic =',backend,re.M)) != len(available)-len(removed):
         raise ValueError('incomplete rewrite')
     print('removed:', ', '.join(sorted(removed)))
-    print('remaining:', ', '.join(n for n in names if n not in removed))
+    print('remaining:', ', '.join(n for n in available if n not in removed))
     return source[:start]+backend
 
 def widen(text, bits=26):

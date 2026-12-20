@@ -1,4 +1,5 @@
-# compile is the old Image producer. build consumes that Image in the guest.
+# The parser and input compiler hand us a Program. Lower the result expressions here.
+build = Program(rows) => build(Image(outputs(split(rows)))) .
 build = Image(rows) => seq(set(Slot(n6(),rows)),seq(catalog(Catalog(ensure(lt(size(rows),n1024()),size(rows)))),
     startBuild(Mode(load(slot(Key(n1(),rest(head(Xbuild()))))),load(slot(Key(n1(),rest(head(Xgen()))))))))) .
 startBuild = Mode(backend,boundary) => seq(set(Slot(n3(),backend)),

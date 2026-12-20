@@ -1,0 +1,26 @@
+steps=647749550 exit=0
+97-byte read/write limit preserves the image
+steps=648096891 exit=0
+74943a7b3660c882896c05baf48208ec6f26683081f43f7d750c9f003af55cab  M1
+steps=649178323 exit=0
+7cbca40d486c130a7b544d5f791c5ed914ef676262200c07a2c0d7e61325252a  M2
+steps=649515702 exit=0
+7cbca40d486c130a7b544d5f791c5ed914ef676262200c07a2c0d7e61325252a  M3
+steps=649101374 exit=0
+84d61f881a5a4ed1a784ae5e51351a2cd6739cfeb934b433b43d1a5c9be0f1db  M4
+steps=648019326 exit=0
+3e8553f6312f0561bd6dd88e83850eb0d43c695a651b5a146266b086077422e2  M5
+Second fixed point and exact recovery after restoring the source
+Rejected syntax with guest status 1 and no output
+Rejected unknown-call with guest status 3 and no output
+steps=647687804 exit=0
+Rejected unresolved-label with guest status 3 and no output
+steps=647682802 exit=0
+Rejected duplicate-label with guest status 3 and no output
+steps=647655115 exit=0
+Rejected signed-12-overflow with guest status 3 and no output
+steps=647655061 exit=0
+Rejected odd-jump with guest status 3 and no output
+All tests passed
+LLVM 19 disassembly + reassembly: 50934 identical words
+Checked alignment and range of all static destinations: {'branch': 1653, 'JAL': 5132, 'AUIPC+ADDI': 59}

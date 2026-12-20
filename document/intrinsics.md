@@ -1,6 +1,8 @@
 # V1 · Verto 的 27 条 intrinsic 里，哪些必须存在？
 
-[V0](bootstrap.md) 固定了能在两个执行器上复现的编译器。现在从它的 [27 条指令选择规则](../target/riscv64/ops.pat) 出发，分别问三个问题。
+本篇按 [冻结源码](../seed/v0.pat) 记录 V1 实验。现行源码已经在 [V2](sequence.md) 消除 cat。
+
+[V0](bootstrap.md) 固定了能在两个执行器上复现的编译器。现在从它的 [27 条指令选择规则](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/ops.pat) 出发，分别问三个问题。
 
 1. 如果每一位、每个字段和状态都作为模式的输入，能否用匹配、绑定、构造与递归给出同一结果？
 2. 如果保持 V0 的 Cell 布局和调用约定，删掉该条指令选择后，编译器还能生成自己吗？
@@ -10,7 +12,7 @@
 
 ## 从一次实际调用开始
 
-[link.pat](../target/riscv64/link.pat) 用这条规则登记定义，略去空白后为
+[link.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/link.pat) 用这条规则登记定义，略去空白后为
 
 ```text
 define = Def(p,v) => put(p,ensure(eq(load(p),n0()),v)) .
@@ -29,10 +31,10 @@ defineSlot = Occupied(p,old,v) => Duplicate(p) .
 
 ## 取证方法
 
-[审计程序](../tests/intrinsics/audit.py) 读取 V0 由早期种子解析出的 `Image`。共 558 条声明，第一条 `gen` 之前有 61 条。按 [build.pat](../source/build.pat) 和 [facts.pat](../source/facts.pat) 的分派方式，跳过 `word`、`reg`、`effect`、`scanner` 数据声明，只统计结果表达式中目标为这 27 个名字的 `Invoke`。下表的“前 / 后”均为静态调用点数，合计 **47 / 954**。它们不反映循环实际执行次数。
+[审计程序](../tests/intrinsics/audit.py) 读取 V0 由早期种子解析出的 `Image`。共 558 条声明，第一条 `gen` 之前有 61 条。按 [build.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/source/build.pat) 和 [facts.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/source/facts.pat) 的分派方式，跳过 `word`、`reg`、`effect`、`scanner` 数据声明，只统计结果表达式中目标为这 27 个名字的 `Invoke`。下表的“前 / 后”均为静态调用点数，合计 **47 / 954**。它们不反映循环实际执行次数。
 
-- 前端经 `evalOp`、`known` 和 `builtin` 识别 `nil cons cat size split number`，再交给 [value.pat](../target/riscv64/value.pat)。
-- 后端经 [native.pat](../target/riscv64/native.pat) 的 `invokeAt` 优先查普通规则，再处理局部名称、数字常量与 `intrinsic`。源码中 `word = Add(...)` 是指令编码数据，结果表达式中的 `word(p,v)` 是写内存。
+- 前端经 `evalOp`、`known` 和 `builtin` 识别 `nil cons cat size split number`，再交给 [value.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/value.pat)。
+- 后端经 [native.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/native.pat) 的 `invokeAt` 优先查普通规则，再处理局部名称、数字常量与 `intrinsic`。源码中 `word = Add(...)` 是指令编码数据，结果表达式中的 `word(p,v)` 是写内存。
 - 对每个名字独立删除一条 `intrinsic` 声明，保留其调用。V0 能生成含缺口的第一代。让第一代再编译同一变体，27 次均以状态 3 结束，输出 0 字节。[逐项记录](verification/intrinsics.csv) 证明了直接删除会破坏当前编译路径。运行时即使走不到某个调用，编译该表达式仍要能生成代码。
 - 再将调用换成 [Verto 规则和表达式](../tests/intrinsics/derived.pat)，连同对应后端声明一起删除。表中 **11、12、18** 表示首次通过三代自举的累计删除组，**保留** 表示最终实验仍用该后端入口。三组均保留前端及其独立的六项分派。
 
@@ -70,7 +72,7 @@ sum0 = P11(xs) => O(sum1(xs)) .
 
 ## 二、求值顺序和失败
 
-[表达式求值](../target/riscv64/native.pat) 先按顺序求出实参，再进入 `Primitive`。表中的规则都假设每个原始实参恰好求值一次。用包装构造器绑定参数后，重复使用的是绑定值。
+[表达式求值](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/native.pat) 先按顺序求出实参，再进入 `Primitive`。表中的规则都假设每个原始实参恰好求值一次。用包装构造器绑定参数后，重复使用的是绑定值。
 
 | 名字 | 前 / 后 | 逐项推导与适用条件 | V0 实现 | 删除组 |
 |---|---:|---|---|---|
@@ -83,7 +85,7 @@ sum0 = P11(xs) => O(sum1(xs)) .
 - `pick(2,put(p,9),put(p,7))` 返回 9，随后 `load(p)` 得 7。只执行选中分支或颠倒两个实参的顺序都会改变结果。
 - `pick(0,ensure(0,1),0)` 仍然退出 3。若需要惰性选择，应先构造描述下一步的 Term，再调用规则解释它。例如 `unconsCase` 只在非空候选中执行 `head`。
 
-后端候选耗尽时整次生成失败，前端文本匹配则可能恢复输入位置并尝试其他候选，见 [control.pat](../target/riscv64/control.pat)。把两种失败混为一谈会改变语义。可用显式的成功、失败和后继状态来建模二者，边界上仍须解释这些结果。
+后端候选耗尽时整次生成失败，前端文本匹配则可能恢复输入位置并尝试其他候选，见 [control.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/control.pat)。把两种失败混为一谈会改变语义。可用显式的成功、失败和后继状态来建模二者，边界上仍须解释这些结果。
 
 ## 三、Site 与外部读写
 
@@ -100,13 +102,13 @@ sum0 = P11(xs) => O(sum1(xs)) .
 (load(q) & ~m) | ((v & 255) << k)
 ```
 
-掩码以外的位不变，目标八位恰为新字节。此推导要求整字可读写、没有并发观察者、没有额外访问副作用，且中间结果不可见。若合同涉及 MMIO、原子性、权限边界或精确异常，必须重新论证访问宽度和次数。当前实验只使用 [link.pat](../target/riscv64/link.pat) 与 [linux.pat](../target/riscv64/linux.pat) 的私有缓冲区。
+掩码以外的位不变，目标八位恰为新字节。此推导要求整字可读写、没有并发观察者、没有额外访问副作用，且中间结果不可见。若合同涉及 MMIO、原子性、权限边界或精确异常，必须重新论证访问宽度和次数。当前实验只使用 [link.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/link.pat) 与 [linux.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/linux.pat) 的私有缓冲区。
 
 读与写是两种可观察的能力，下界没有限定必须恰好有两个接口。也不能从这张表推出完整程序仅需 LD 和 SD。实际程序还有指令执行、控制转移、内存布局以及 Linux 输入输出和退出等义务，它们在 27 条之外。
 
 ## 四、文本、向量和描述符
 
-[select.pat](../target/riscv64/select.pat) 和 [build.pat](../source/build.pat) 确定了文本与向量的描述符。高 2 位为种类，中间 30 位为长度，低 32 位为起点。文本的起点以字节为单位，向量的起点以 8 字节 Cell 为单位。仅对这些有效描述符解释长度与起点。V0 不会自动为任意整数提供类型安全。
+[select.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/select.pat) 和 [build.pat](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/source/build.pat) 确定了文本与向量的描述符。高 2 位为种类，中间 30 位为长度，低 32 位为起点。文本的起点以字节为单位，向量的起点以 8 字节 Cell 为单位。仅对这些有效描述符解释长度与起点。V0 不会自动为任意整数提供类型安全。
 
 | 名字 | 前 / 后 | 逐项推导与适用条件 | V0 实现 | 删除组 |
 |---|---:|---|---|---|
@@ -140,7 +142,7 @@ sum0 = P11(xs) => O(sum1(xs)) .
 | 减 12 | pick | 15 | 2²⁶ | 38,175,850 | 1,089,454,334 | 535,266 |
 | 减 18 | bor、same、byte、cons、nth、octet | 9 | 2²⁷ | 90,310,438 | 2,782,465,082 | 535,353 |
 
-每组在 QEMU 下比较三代完整 ELF，均为 R1 = R2 = R3。各组之间源码和产物不同。[计数执行器](../tests/run.c) 再运行各组的稳定版本，要求输出与 QEMU 的结果逐字节相同。它记录自编译一次的访客指令数和退出时 x6 的值，x6 对应 [Free](../target/riscv64/registers.pat)。Free 不包含另一端向下生长的栈的峰值，指令数也不代表真机耗时。三种变体另行编译旧前端，均恢复全部 4,710 个指令字和 2,290 字节常量池。
+每组在 QEMU 下比较三代完整 ELF，均为 R1 = R2 = R3。各组之间源码和产物不同。[计数执行器](../tests/run.c) 再运行各组的稳定版本，要求输出与 QEMU 的结果逐字节相同。它记录自编译一次的访客指令数和退出时 x6 的值，x6 对应 [Free](https://github.com/anreonyr/Verto/blob/4b64487f8bdcee41a97529ed8edeba61c7270943/target/riscv64/registers.pat)。Free 不包含另一端向下生长的栈的峰值，指令数也不代表真机耗时。三种变体另行编译旧前端，均恢复全部 4,710 个指令字和 2,290 字节常量池。
 
 减 12 在 2²⁵ 个 Cell 下、减 18 在 2²⁶ 个 Cell 下均以状态 2 退出且无输出。为检验表达能力，实验在副本中同时调整 Top 和 ELF 的可写段长度，先用 V0 生成懂得该容量的编译器，再启动三代比较。表中的容量是通过测试的配置，未搜索最小容量。
 

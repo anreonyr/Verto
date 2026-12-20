@@ -21,7 +21,7 @@ category = Class(s) => pick(same(s,rest(head(Xword()))),Format(),
 catalog = Catalog(i) => catalog(pick(i,OneRow(i),Done())) .
 catalog = Done() => n0() .
 catalog = OneRow(i) => seq(set(Slot(n7(),i)),seq(install(row(Row(i))),catalog(Catalog(sub(i,n1()))))) .
-install = Code(name,p,c) => installKind(cat(category(Class(name)),cons(name,cons(p,cons(c,nil()))))) .
+install = Code(name,p,c) => installKind(cons(head(category(Class(name))),cons(name,cons(p,cons(c,nil()))))) .
 installKind = Executable(name,p,c) => linkClause(Chain(slot(Key(n1(),name)),get(Slot(n7())))) .
 linkClause = Chain(a,i) => seq(put(chain(LinkAt(i)),load(a)),put(a,i)) .
 installKind = Ignore(name,p,c) => n0() .
@@ -47,15 +47,15 @@ back = Walk(xs,p,keys) => back(pick(size(xs),Previous(xs,p,keys),End())) .
 back = End() => analyze(End()) .
 back = Previous(xs,p,keys) => before(BeforeOp(head(xs),p,keys,back(Walk(rest(xs),add(p,n1()),keys)))) .
 before = BeforeOp(x,p,k,s) => seq(put(add(liveSite(Op(p)),n8()),sub(size(nth(s,n4())),n1())),
-    saveLive(Snapshot(p,transfer(cat(x,cons(k,cons(s,nil()))))))) .
+    saveLive(Snapshot(p,transfer(attach(With(x,k,s)))))) .
 saveLive = Snapshot(p,s) => seq(put(liveSite(Op(p)),snapshot(s)),s) .
-transfer = Save(key,item,k,s) => analyze(Before(saveSlot(Save(index(Find(k,key)))),s)) .
-transfer = Load(key,k,s) => analyze(Before(useSlot(Use(index(Find(k,key)))),s)) .
-transfer = Invoke(name,n,k,s) => analyze(Before(arity(Count(n)),s)) .
-transfer = Read(name,k,s) => s .
-transfer = Scan(text,k,s) => s .
-transfer = Match(text,k,s) => s .
-checked = State(a,b,c,stack) => ensure(eq(size(cat(a,cat(b,cat(c,stack)))),n0()),n1()) .
+transfer = Save(k,s,key,item) => analyze(Before(saveSlot(Save(index(Find(k,key)))),s)) .
+transfer = Load(k,s,key) => analyze(Before(useSlot(Use(index(Find(k,key)))),s)) .
+transfer = Invoke(k,s,name,n) => analyze(Before(arity(Count(n)),s)) .
+transfer = Read(k,s,name) => s .
+transfer = Scan(k,s,text) => s .
+transfer = Match(k,s,text) => s .
+checked = State(a,b,c,stack) => ensure(eq(bor(bor(size(a),size(b)),bor(size(c),size(stack))),n0()),n1()) .
 
 # Lexical inlining, pass-through and calls with resumptions.
 rx = Regex(s) => need(Ref(slot(Key(n6(),s)))) .
@@ -74,7 +74,7 @@ lexical = Token(xs) => LexToken(rx(Regex(nth(nth(head(xs),n2()),n1())))) .
 front = Clause(i,p,c) => front(Prepare(i,p,c,fields(Pattern(p)),get(Slot(n4())))) .
 front = Prepare(i,p,c,xs,b) => front(Begin(i,p,c,xs,b,names(Names(xs)),add(n1024(),i),successor(NextAt(i)))) .
 front = Begin(i,p,c,xs,b,k,fail,next) =>
-    seq(ensure(lt(size(k),n4()),checked(back(Walk(cat(xs,c),b,k)))),
+    seq(ensure(lt(size(k),n4()),checked(back(Walk(append(Onto(xs,c)),b,k)))),
     seq(generate(Fact(Enter(i))),
     seq(generate(Fact(pick(isTag(Is(p,Term())),ChooseTerm(nth(p,n1()),add(size(xs),n1()),next),ChooseText()))),
     seq(matchSteps(Steps(xs,b,k,fail,n1(),n1(),c,eq(load(chain(LinkAt(i))),n0()))),
@@ -86,38 +86,38 @@ miss = Skip() => n0() .
 matchSteps = Steps(xs,p,k,f,j,pure,c,last) => matchSteps(pick(size(xs),Step(xs,p,k,f,j,pure,c,last),Done())) .
 matchSteps = Done() => n0() .
 matchSteps = Step(xs,p,k,f,j,pure,c,last) => matchSteps(Continue(xs,p,k,f,j,c,last,
-    matching(cat(head(xs),cons(Ctx(p,k,f,j,band(band(pure,last),eq(size(xs),n1())),c),nil()))))) .
+    matching(attach(With(head(xs),Ctx(p,k,f,j,band(band(pure,last),eq(size(xs),n1())),c)))))) .
 matchSteps = Continue(xs,p,k,f,j,c,last,clean) => matchSteps(Steps(rest(xs),add(p,n1()),k,f,add(j,n1()),clean,c,last)) .
-matching = Save(key,op,ctx) => afterSave(Saved(key,nth(ctx,n2()),matching(cat(op,cons(ctx,cons(key,nil())))))) .
+matching = Save(ctx,key,op) => afterSave(Saved(key,nth(ctx,n2()),matching(attach(With(op,ctx,key))))) .
 afterSave = Saved(key,k,clean) => seq(generate(Fact(Bind(bindReg(Slot(index(Find(k,key))))))),clean) .
 matching = Item(ctx,key) => seq(generate(Fact(Item(shl(nth(ctx,n4()),n3())))),n1()) .
-matching = Match(s,ctx) => seq(generate(Fact(Literal(s,nth(ctx,n3())))),n1()) .
-matching = Scan(s,ctx) => seq(generate(Fact(Scan(rx(Regex(s)),nth(ctx,n3())))),n1()) .
-matching = Scan(s,ctx,key) => matching(Scan(s,ctx)) .
-matching = Read(s,ctx) => readStep(CallStep(entry(Name(s)),ctx,n0())) .
-matching = Read(s,ctx,key) => readStep(CallStep(entry(Name(s)),ctx,identityResult(Identity(key,nth(ctx,n6()))))) .
+matching = Match(ctx,s) => seq(generate(Fact(Literal(s,nth(ctx,n3())))),n1()) .
+matching = Scan(ctx,s) => seq(generate(Fact(Scan(rx(Regex(s)),nth(ctx,n3())))),n1()) .
+matching = Scan(ctx,key,s) => matching(Scan(ctx,s)) .
+matching = Read(ctx,s) => readStep(CallStep(entry(Name(s)),ctx,n0())) .
+matching = Read(ctx,key,s) => readStep(CallStep(entry(Name(s)),ctx,identityResult(Identity(key,nth(ctx,n6()))))) .
 identityResult = Identity(key,c) => identityResult(pick(band(eq(size(c),n1()),isTag(Is(head(c),Load()))),Test(key,c),No())) .
 identityResult = Test(key,c) => same(key,nth(head(c),n1())) .
 identityResult = No() => n0() .
 readStep = CallStep(t,ctx,id) => readStep(Choice(t,nth(ctx,n1()),nth(ctx,n3()),band(id,nth(ctx,n5())),lexical(Lexical(t)))) .
 readStep = Choice(t,p,f,pass,lex) => readStep(pick(lex,Inline(lex,f),Regular(t,p,f,pass))) .
-readStep = Inline(lex,f) => seq(generate(Fact(token(cat(lex,cons(f,nil()))))),n1()) .
-token = ScanToken(proc,f) => Scan(proc,f) .
-token = LexToken(proc,f) => Lex(proc,f) .
+readStep = Inline(lex,f) => seq(generate(Fact(token(attach(With(lex,f))))),n1()) .
+token = ScanToken(f,proc) => Scan(proc,f) .
+token = LexToken(f,proc) => Lex(proc,f) .
 readStep = Regular(t,p,f,pass) => seq(generate(Fact(pick(pass,Forward(t),Read(t,add(n2048(),p),load(liveSite(Op(p))),f)))),n0()) .
-matching = Plus(op,ctx,key) => repeatStep(Loop(op,nth(ctx,n1()),Plus(nth(ctx,n3())))) .
-matching = Star(op,ctx,key) => repeatStep(Loop(op,nth(ctx,n1()),Star())) .
+matching = Plus(ctx,key,op) => repeatStep(Loop(op,nth(ctx,n1()),Plus(nth(ctx,n3())))) .
+matching = Star(ctx,key,op) => repeatStep(Loop(op,nth(ctx,n1()),Star())) .
 repeatStep = Loop(op,p,min) => seq(generate(Fact(Repeat(entry(Name(nth(op,n1()))),add(shl(n1(),n13()),p),
     add(n2048(),p),add(shl(n1(),n14()),p),load(liveSite(Op(p))),min))),n0()) .
 
 results = Output(xs,p,k) => results(pick(size(xs),Emit(xs,p,k),Return())) .
 results = Return() => generate(Fact(Return())) .
 results = Emit(xs,p,k) => results(WithSlot(xs,p,k,load(add(liveSite(Op(p)),n8())))) .
-results = WithSlot(xs,p,k,h) => results(Advance(xs,p,k,evalOp(cat(head(xs),cons(Eval(p,k,h,valueReg(Slot(ensure(lt(h,n3()),h))),eq(size(xs),n1())),nil()))))) .
+results = WithSlot(xs,p,k,h) => results(Advance(xs,p,k,evalOp(attach(With(head(xs),Eval(p,k,h,valueReg(Slot(ensure(lt(h,n3()),h))),eq(size(xs),n1()))))))) .
 results = Advance(xs,p,k,tail) => results(pick(tail,Done(),Output(rest(xs),add(p,n1()),k))) .
 results = Done() => n0() .
-evalOp = Load(name,e) => seq(generate(Fact(Load(nth(e,n4()),bindReg(Slot(index(Find(nth(e,n2()),name))))))),n0()) .
-evalOp = Invoke(name,n,e) => evalOp(pick(upper(Name(name)),ConstructValue(name,n,e),Dispatch(name,e,load(slot(Key(n1(),name)))))) .
+evalOp = Load(e,name) => seq(generate(Fact(Load(nth(e,n4()),bindReg(Slot(index(Find(nth(e,n2()),name))))))),n0()) .
+evalOp = Invoke(e,name,n) => evalOp(pick(upper(Name(name)),ConstructValue(name,n,e),Dispatch(name,e,load(slot(Key(n1(),name)))))) .
 upper = Name(s) => band(lt(n64(),octet(s,n0())),lt(octet(s,n0()),n91())) .
 evalOp = ConstructValue(name,n,e) => seq(generate(Fact(Construct(nth(e,n4()),name,
     spread(SpreadAt(n,nth(e,n3())))))),n0()) .
@@ -126,12 +126,12 @@ spread = SpreadAt(n,h) => pick(n,pick(eq(n,n1()),Spread(valueReg(Slot(h))),
 evalOp = Dispatch(s,e,t) => evalOp(pick(t,CallRule(t,e),Builtin(s,nth(e,n4()),valueReg(Slot(add(nth(e,n3()),n1())))))) .
 evalOp = Builtin(s,a,b) => seq(ensure(known(Primitive(s)),n1()),seq(generate(Fact(builtin(Primitive(s,a,b)))),n0())) .
 builtin = Primitive(s,a,b) => pick(same(s,rest(head(Xnil()))),Nil(a),
-    pick(same(s,rest(head(Xcons()))),Cons(a,b),pick(same(s,rest(head(Xcat()))),Cat(a,b),
+    pick(same(s,rest(head(Xcons()))),Cons(a,b),
     pick(same(s,rest(head(Xsize()))),Size(a),pick(same(s,rest(head(Xsplit()))),Split(a),
-    Number(a)))))) .
+    Number(a))))) .
 evalOp = CallRule(t,e) => seq(generate(Fact(pick(nth(e,n5()),Tail(t,nth(e,n4())),
     Invoke(t,add(n2048(),nth(e,n1())),load(liveSite(Op(nth(e,n1())))),nth(e,n4()),
     pick(isTag(Is(nth(row(Row(t)),n2()),Term())),Matched(),Whole()))))),nth(e,n5())) .
 known = Primitive(s) => bor(bor(same(s,rest(head(Xnil()))),same(s,rest(head(Xcons())))),
-    bor(bor(same(s,rest(head(Xcat()))),same(s,rest(head(Xsize())))),
+    bor(same(s,rest(head(Xsize()))),
     bor(same(s,rest(head(Xsplit()))),same(s,rest(head(Xnumber())))))) .

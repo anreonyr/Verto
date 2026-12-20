@@ -10,11 +10,6 @@ IO_CHUNK=97 "$run" "$elf" <"$src" >"$tmp/short"
 cmp "$tmp/short" "$elf"
 echo "97-byte read/write limit preserves the image"
 
-"$run" "$elf" <build/legacy.pat >"$tmp/legacy"
-head -c 18840 "$tmp/legacy" | cmp seed/core.bin -
-tail -c +524289 "$tmp/legacy" | cmp seed/pool.bin -
-echo "61-clause front end: all 4710 old instructions and 2290 pool bytes identical"
-
 # Change a generator clause. Its own code changes first. The code produced
 # by that new generation changes again when applying the new selection.
 sed 's/intrinsic = seq() => Move(Value(),V1())/intrinsic = seq() => Block(Move(Value(),V1()),Move(Value(),Value()))/' "$src" >"$tmp/variant"

@@ -1,0 +1,6 @@
+removed: bor, byte, cons, ensure, eq, head, nil, nth, number, octet, pick, rest, same, seq, size, split, typeOf, word
+remaining: add, sub, shl, shr, band, lt, load, put
+compact 1 535416 a30fe3a49b3f53012545bd640f9435ff64dff4fa30bec40fdc4dd32e6641aece
+compact 2 535416 a30fe3a49b3f53012545bd640f9435ff64dff4fa30bec40fdc4dd32e6641aece
+compact 3 535416 a30fe3a49b3f53012545bd640f9435ff64dff4fa30bec40fdc4dd32e6641aece
+compact final_cells=175714417 steps=5467820508 exit=0

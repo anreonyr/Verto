@@ -20,10 +20,9 @@ intrinsic = nil() => Empty(Value()) .
 intrinsic = size() => Length(Value(),V0()) .
 intrinsic = typeOf() => Srli(Value(),V0(),N62()) .
 intrinsic = number() => Block(Move(D(),V0()),Call(Number())) .
-intrinsic = cons() => Block(Single(D(),V0()),Move(E(),V1()),Call(Cat())) .
-intrinsic = cat() => Block(Move(D(),V0()),Move(E(),V1()),Call(Cat())) .
+intrinsic = cons() => Block(Move(D(),V0()),Move(E(),V1()),Call(Prepend())) .
 intrinsic = split() => Block(Move(D(),V0()),Call(Split())) .
-intrinsic = head() => Block(Address(A(),V0()),Ld(Value(),A(),N0())) .
-intrinsic = nth() => Block(Add(A(),V0(),V1()),Address(A(),A()),Ld(Value(),A(),N0())) .
+intrinsic = head() => Block(Address(A(),V0()),CellRead(Value(),A(),N0())) .
+intrinsic = nth() => Block(Add(A(),V0(),V1()),Address(A(),A()),CellRead(Value(),A(),N0())) .
 intrinsic = octet() => Block(Add(A(),V0(),V1()),ByteAddress(A(),A()),Lbu(Value(),A(),N0())) .
 intrinsic = rest() => Block(Li(A(),N1()),Slli(A(),A(),N32()),Sub(Value(),V0(),A()),Addi(Value(),Value(),N1())) .
