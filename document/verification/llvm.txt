@@ -1,0 +1,2 @@
+LLVM 19 disassembly + reassembly: 51705 identical words
+Checked alignment and range of all static destinations: {'branch': 1710, 'JAL': 5216, 'AUIPC+ADDI': 75}

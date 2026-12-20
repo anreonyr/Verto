@@ -1,0 +1,55 @@
+cc -O3 -std=c11 -Wall -Wextra -Wpedantic -Werror -DSEED tests/run.c -o build/seed-run
+build/seed-run seed/core.bin build/self.pat build/memory
+python3 seed/eval.py build/memory build/B0.elf
+seed output 210916 535207
+chmod +x build/B0.elf
+cmp build/B0.elf seed/verto.elf
+cc -O3 -std=c11 -Wall -Wextra -Wpedantic -Werror tests/run.c -o build/run
+{ cat source/syntax.pat source/compiler.pat; grep '^scanner =' source/facts.pat; cat target/riscv64/registers.pat target/riscv64/isa.pat; } >build/legacy.pat
+sh tests/chain.sh build/run build/B0.elf
+B1 from build/B0.elf
+steps=629493527 exit=0
+B2 from build/B1.elf
+steps=629493527 exit=0
+B3 from build/B2.elf
+steps=629493527 exit=0
+B1 == B2  code and complete ELF
+B2 == B3  code and complete ELF
+ 57959 build/self.pat
+206820 build/B3.rv64i
+535207 build/B3.elf
+799986 total
+1ad6ff0ea533ef3e7dd4914ff6a5876ac6dacd9a3f32ab305d43ed1e7b0a2181  build/self.pat
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/B1.rv64i
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/B2.rv64i
+7ab0cba3f2d88985d9ee3fadbed6cf3c9ee0e8605f60f04565cdff4f275d06a5  build/B3.rv64i
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/B1.elf
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/B2.elf
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  build/B3.elf
+sh tests/check.sh
+steps=629560184 exit=0
+97-byte read/write limit preserves the image
+steps=62008393 exit=0
+61-clause front end: all 4710 old instructions and 2290 pool bytes identical
+steps=629894050 exit=0
+f5de56a21415a9d9a1fd322c2e04aa12f835b3e0fbce90642ae53b3e2148009a  M1
+steps=630943450 exit=0
+ee8e202a078cefadcbc08e5e3c96375e8c4d0468d8a6b02ca08f6664563cb474  M2
+steps=631285965 exit=0
+ee8e202a078cefadcbc08e5e3c96375e8c4d0468d8a6b02ca08f6664563cb474  M3
+steps=630885242 exit=0
+7402d575d25d4fc7c1ba405480d6d24b62f29860180f3a43f36a1343933e3598  M4
+steps=629835226 exit=0
+45e4838fe764970e8ff4eff580515b9173b2f77e4544f9ab81500ea7d72fb865  M5
+Second fixed point and exact recovery after restoring the source
+Rejected syntax with guest status 1 and no output
+Rejected unknown-call with guest status 3 and no output
+steps=629498583 exit=0
+Rejected unresolved-label with guest status 3 and no output
+steps=629493581 exit=0
+Rejected duplicate-label with guest status 3 and no output
+steps=629465893 exit=0
+Rejected signed-12-overflow with guest status 3 and no output
+steps=629465833 exit=0
+Rejected odd-jump with guest status 3 and no output
+All tests passed
