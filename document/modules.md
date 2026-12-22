@@ -45,4 +45,4 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 
 与 ba39d20 对照，reverse、position、link、lift、map、mixed 的 ELF 不变。core 和 interpret 包含新的装配代码。Sequence 以前总带上 Exact 的树比较规则，现在 Reader 单独导入 Exact。Addi 和 Choice 的规则排列随之变化。把旧描述中的 Exact 拆出并放到 Reader 之前，并把选择器按同样顺序拆成文件，就能复现 addi、audit、final、search、pairs 的新 ELF。指令行为另由独立编码与执行测试检查。
 
-构建仅需 C 工具和仓库种子。验证还需 Python、Unicorn 与 LLVM。以此次运行器统计为例，最后一轮 core 输入 69,895 字节，map 的堆占用约 3.27 GiB。批量目标默认串行执行。单独开发一个程序时，直接运行 `make build/目标.elf`。
+构建仅需 C 工具和仓库种子。验证还需 Python、Unicorn 与 LLVM。以此次运行器统计为例，最后一轮 core 输入 69,895 字节，map 的堆占用约 3.27 GiB。批量构建默认只用一个工作进程。设置 `BUILD_JOBS` 可以让不同目标同时求值，`TEST_JOBS` 控制并行测试文件数。单独开发一个程序时，直接运行 `make build/目标.elf`。
