@@ -1,0 +1,175 @@
+// Linux byte transport. Only the compiler chooses which inputs to request,
+// how to bind them, and which RV64I programs to apply to which arguments.
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+typedef unsigned char Byte;
+typedef struct { Byte *p; size_t n; } Bytes;
+typedef struct Seen { char *name; struct Seen *next; } Seen;
+static Seen *seen;
+static int directory;
+static const char *target;
+
+static void fail(const char *what) {
+    fprintf(stderr, "supply %s: %s\n", target, what);
+    exit(1);
+}
+static FILE *temporary(void) {
+    FILE *f = tmpfile();
+    if (!f) fail("cannot create temporary file");
+    return f;
+}
+static void put(FILE *f, Bytes b) {
+    if (b.n && fwrite(b.p, 1, b.n, f) != b.n) fail("short write");
+}
+static Bytes string(const char *p) { return (Bytes){(Byte *)p, strlen(p)}; }
+static void record(FILE *f, Bytes b) {
+    if (fprintf(f, "%zu:", b.n) < 0) fail("length");
+    put(f, b);
+    if (fputc(',', f) == EOF) fail("terminator");
+}
+static Bytes read_all(FILE *f) {
+    struct stat st;
+    if (fstat(fileno(f), &st) || !S_ISREG(st.st_mode) || st.st_size < 0)
+        fail("expected regular file");
+    Bytes b = {malloc((size_t)st.st_size + 1), (size_t)st.st_size};
+    if (!b.p || fseek(f, 0, SEEK_SET) || fread(b.p, 1, b.n, f) != b.n)
+        fail("cannot read input");
+    b.p[b.n] = 0;
+    return b;
+}
+static int segment(const char *name) {
+    const char *alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.";
+    return *name && *name != '.' && !name[strspn(name, alphabet)];
+}
+static Bytes load(const char *key) {
+    char *path = strdup(key);
+    if (!path) fail("memory");
+    char *leaf = strchr(path, '/');
+    int base = directory;
+    if (leaf) {
+        *leaf++ = 0;
+        if (!segment(path) || !segment(leaf)) fail(key);
+        base = openat(directory, path, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+    } else {
+        if (strcmp(path, "Build.vt")) fail(key);
+        leaf = path;
+    }
+    int fd = openat(base, leaf, O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC);
+    if (base != directory) close(base);
+    FILE *f = fd < 0 ? NULL : fdopen(fd, "rb");
+    if (!f) fail(key);
+    Bytes b = read_all(f);
+    fclose(f);
+    free(path);
+    return b;
+}
+// Keep anonymous input and output streams. Generated ELF bytes only enter
+// the repository's RV64I runner, never the system's executable loader.
+static Bytes evaluate(const char *image, FILE *input) {
+    FILE *output = temporary();
+    if (fseek(input, 0, SEEK_SET)) fail("rewind");
+    pid_t child = fork();
+    if (child < 0) fail("fork");
+    if (!child) {
+        if (dup2(fileno(input), 0) < 0 || dup2(fileno(output), 1) < 0) _exit(126);
+        execl("build/run", "run", image, (char *)NULL);
+        _exit(127);
+    }
+    int status;
+    while (waitpid(child, &status, 0) < 0) if (errno != EINTR) fail("waitpid");
+    if (!WIFEXITED(status) || WEXITSTATUS(status)) fail("guest rejected input");
+    Bytes answer = read_all(output);
+    fclose(output);
+    return answer;
+}
+static char *key_of(Bytes *b) {
+    Byte *end = memchr(b->p, 0, b->n);
+    if (!end || end == b->p) fail("invalid key");
+    char *key = (char *)b->p;
+    b->n -= (size_t)(end + 1 - b->p);
+    b->p = end + 1;
+    for (Seen *s = seen; s; s = s->next)
+        if (!strcmp(key, s->name)) fail("repeated request without progress");
+    Seen *s = malloc(sizeof *s);
+    if (!s || !(s->name = strdup(key))) fail("memory");
+    s->next = seen;
+    seen = s;
+    return key;
+}
+static Bytes apply(Bytes b) {
+    FILE *in = temporary(), *exe = temporary();
+    size_t i = 0;
+    for (;;) {
+        if (i >= b.n) fail("unterminated input");
+        int c = b.p[i++];
+        if (!c) {
+            if (i >= b.n || b.p[i] > 1) fail("bad input escape");
+            if (!b.p[i++]) break;
+        }
+        if (fputc(c, in) == EOF) fail("argument write");
+    }
+    put(exe, (Bytes){b.p+i, b.n-i});
+    if (fflush(exe)) fail("generator write");
+    char name[64];
+    snprintf(name, sizeof name, "/proc/self/fd/%d", fileno(exe));
+    Bytes result = evaluate(name, in);
+    fclose(in);
+    fclose(exe);
+    return result;
+}
+int main(int argc, char **argv) {
+    if (argc != 5) {
+        fprintf(stderr, "usage: supply compiler.elf source target transcript > output\n");
+        return 2;
+    }
+    target = argv[3];
+    if (!segment(target)) fail("invalid target");
+    directory = open(argv[2], O_DIRECTORY|O_RDONLY|O_CLOEXEC);
+    if (directory < 0) fail(argv[2]);
+    FILE *request = fopen(argv[4], "w+b");
+    if (!request) fail(argv[4]);
+    fputc(1, request);
+    record(request, string(target));
+    Bytes script = load("Build.vt");
+    record(request, script);
+    free(script.p);
+    for (;;) {
+        Bytes result = evaluate(argv[1], request);
+        if (!result.n) fail("empty response");
+        int mode = *result.p;
+        Bytes body = {result.p + 1, result.n - 1};
+        if (mode == 0 || mode == 3) {
+            if (fclose(request)) fail("transcript");
+            put(stdout, body);
+            if (fflush(stdout)) fail("output");
+            free(result.p);
+            break;
+        }
+        if ((mode != 1 && mode != 2) || !body.n) fail("invalid response");
+        if (fseek(request, 0, SEEK_END)) fail("append");
+        do {
+            char *key = key_of(&body);
+            fprintf(stderr, "%s %s\n", mode == 1 ? "read" : "run", key);
+            Bytes data = mode == 1 ? load(key) : apply(body);
+            record(request, string(key));
+            record(request, data);
+            free(data.p);
+        } while (mode == 1 && body.n);
+        free(result.p);
+    }
+    close(directory);
+    while (seen) {
+        Seen *s = seen;
+        seen = s->next;
+        free(s->name);
+        free(s);
+    }
+    return 0;
+}

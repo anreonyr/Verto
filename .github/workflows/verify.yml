@@ -24,7 +24,7 @@ jobs:
         run: |
           make clean
           make -j2 verify
-          for manifest in proof/*.sha256; do
+          for manifest in test/proof/*.sha256; do
             sha256sum --quiet -c "$manifest"
           done
       - name: Verify clean checkout

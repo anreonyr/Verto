@@ -1,67 +1,57 @@
-# 用 Verto 规则组织工程
+# 一个工程怎样找到另一个工程
 
-编译器里有两个都叫 `Header` 的规则。[Reader](../library/reader/Group.vt) 用它把缩进内容归入一组，[Machine](../library/rv64i/Elf.vt) 用它产生 ELF 文件头。过去 Make 把两者拼成一份源码，两个分支共享同一个名字。只要任何一方添加一条宽泛的后备规则，另一方的行为就可能变化。
+[Reader](../source/Reader/Group.vt) 的 `Header` 处理缩进，[Machine](../source/Machine/Elf.vt) 的 `Header` 产生 ELF 文件头。二者若在同一作用域，添加一条宽泛的后备规则就可能改变另一方的行为。反过来，[Layout](../source/Layout/Project.vt) 生成的 `Library` 必须和 `Quote.vt` 中的后备分支竞争匹配，顺序也必须保留。
 
-这给出了判断边界的办法。**允许一起竞争匹配的分支放进同一模块。需要独立演化的定义各自拥有身份。** 一个模块可以由多个文件组成。另一模块要使用某个身份，需要定义者导出、使用者导入。工程把这些模块放在一起，再选一个入口。
+因此，先判断哪些分支需要共同匹配。一个工程实例拥有一个名称环境，内部片段有序，其他实例只通过显式导出的名称访问它。**文件决定从哪里取字节，实例决定名称属于谁，入口决定这次执行什么。**
 
-## 从一个用户程序开始
+## 按需输入
 
-[反转程序](../example/reverse/Main.vt)只知道本地名 `Reverse`。
-
-~~~verto
-Run xs => Reverse xs
-~~~
-
-[工程](../example/reverse/Project.vt)也是一个普通 Core 程序。
+[Build.vt](../source/Build.vt) 接收目标名。选择 `reverse` 时，规则给出根实例、公开入口和本次绑定。
 
 ~~~verto
-Main () => (("Example","Run"),(Sequence(()),Example(())))
-Sequence () => ("Sequence",("library/Sequence.vt"),"Yes No Same Deeper Less",(),"Rev")
-Example () => ("Example",("example/reverse/Main.vt"),"",(("Sequence","Rev","Reverse")),"Run")
+reverse () => ("Reverse","Run",())
 ~~~
 
-先求值 `Main ()` 得到工程。随后装配器把 `Example` 中的 `Reverse` 绑定到 `Sequence` 中的 `Rev`，选出 `Example` 的 `Run`。运行得到的可执行文件时，`Run` 才接收实际输入。`Main` 和 `Run` 可以同名，两次求值的环境相互独立。
+每个工程目录只约定一份 `Project.vt`。默认执行其中的 `Main ()`，它依次返回有序片段、共享原子、导入和导出。以下是 [Reverse](../source/Reverse/Project.vt) 的完整声明。
 
-在仓库根目录执行下面的命令。交换打包命令最后两个参数，生成的 ELF 仍逐字节相同。
-
-~~~sh
-make build/reverse.elf
-sh tool/pack.sh example/reverse/Project.vt example/reverse/Main.vt library/Sequence.vt >build/example.src
-build/run build/core.elf <build/example.src >build/example.elf
-cmp build/reverse.elf build/example.elf
-printf abcd | build/run build/example.elf
+~~~verto
+Main () => (("Main.vt"),"",(("Sequence","Rev","Reverse")),"Run")
 ~~~
 
-输出为 `dcba`。自建工程也可以直接传给 `tool/pack.sh`。新增目标时，Make 只需知道哪些输入文件会改变构建结果。
+[Run](../source/Reverse/Main.vt) 只调用本地名 `Reverse`。导入三元组把它指向 `Sequence` 的 `Rev`。同名导入可以写成 `("Sequence","Cat Rev")`。工程声明和实际程序分别求值，二者都可定义名为 `Main` 的规则。
 
-## 工程描述的形状
+从空记录开始，编译器在 [Visit.vt](../source/Assembly/Visit.vt) 中反复求值。下面列出实际的三批文件请求。
 
-`Main ()` 的结果为 `((入口模块, 入口名), 模块串)`。每一项模块描述有五个字段。
-
-| 字段 | 反转示例中的值 | 作用 |
+| 已知事实 | 新请求 | 原因 |
 |---|---|---|
-| 模块名 | `"Example"` | 在本次装配中唯一，限定本模块的声明 |
-| 源码片段 | `("example/reverse/Main.vt")` | 按给出的顺序读入，同一作用域，片段之间补一个换行。纯接口可用 `()` |
-| 共享原子 | `""` | 以空格分隔的协议词汇。双方显式列出的同形原子可相互匹配 |
-| 直接导入 | `(("Sequence","Rev","Reverse"))` | 先写提供者和导出名，再写使用者选取的本地名 |
-| 导出 | `"Run"` | 空格分隔的本地名称，可包含已导入的名字 |
+| 目标根是 Reverse | `Reverse/Project.vt` | 取得根的局部声明 |
+| Reverse 导入 Sequence | `Sequence/Project.vt` | 找到提供者自己的声明 |
+| 所有可达声明齐备 | `Sequence/Operations.vt`、`Reverse/Main.vt` | 只读取选定片段 |
 
-`("Sequence","Rev Cat")` 同名导入两个导出，三项形式每次给一个导出改名。名字必须是单个 Core 名称。描述中的文本由八位一组、低位在前的 Bit 表示，只接受 ASCII，名称不能含 NUL。路径按传入的字节精确匹配。
+`Sequence` 自己声明 `Operations.vt`。如果它更换文件名，修改自己的声明即可。未选中的工程即使声明损坏也不会被打开。初始的 `Build.vt` 仍是整份读取和解析的。按需粒度是可达实例和它选择的片段，已声明但未使用的导入也要检查。
 
-工程可以通过普通的递归、参数和替换来计算。以下程序和[回归测试](../test/project.py)里的直接描述产生相同的 ELF。把 `Value () => 65` 放在 `lib.vt`，把 `Run () => (Get(()))` 放在 `app.vt` 即可运行。
+## 实例怎样绑定
+
+默认实例名、目录名相同，导入端口直接指向同名实例。需要替换时，目标提供一张稀疏表。每项写成 `(实例,目录,声明入口,局部端口绑定)`。下面的规则可以独立放入另一个源码根的 `Build.vt`。
 
 ~~~verto
-Main () => Describe Join("Ap","p")
-Join () ys => ys
-Join ((x) xs) ys => ((x) Join(xs,ys))
-Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",(),"Value"),(app,("app.vt"),"",(("Lib","Value","Get")),"Run")))
+test () => ("App","Run",(
+    ("App","App","Main",(("A","Left"),("B","Right")))
+    ("Left","Lib","Main",())
+    ("Right","Lib","Main",())
+))
 ~~~
 
-[公共声明](../program/Library.vt)采用同一种方式。构建时把它和具体工程的规则组成一份 Core 程序。只有入口求值选中的模块描述会进入结果。描述用到的辅助规则只在这次求值中可见。
+`App` 从端口 A、B 各导入一次 `Value`。两端都由 `Lib` 的同一份源码供给。若 `Value` 返回私有标签，两次结果有不同身份。把 B 也绑定到 Left 并删掉 Right，那两个结果就有同一身份。两种情形都只读取一份 Lib 声明和一份片段。[测试](../test/demand.py)实际编译并执行这两种程序。
+
+- 端口替换只作用于拥有它的实例。上级可为另一个实例单独指定绑定，当前实例不会自动继承调用方的名称。
+- 重复实例、重复端口、未到达的显式实例和没有对应导入的端口都会失败。共享提供者用同一实例名引用。
+- `Visit` 先记下实例再沿导入向下访问，重复到达时停止展开。全部实例登记后再解析引用，所以允许跨实例递归。
+- 物理目录在同一源码根下。多级关系通过导入递归展开。这里没有目录递归扫描、包版本选择或自动下载。
 
 ## 从拼写到身份
 
-[工程装配](../library/project/Compose.vt)分两遍做名称解析。
+[工程装配](../source/Assembly/Compose.vt)分两遍做名称解析。
 
 1. `IndexUnits` 读取每个模块的有序片段。`Collect` 收集本地声明，`DeclareUnit` 同时登记共享原子、待解析的导入和导出名单。此时允许出现尚未读到的提供者。
 2. `External` 逐层核对导出，`BindingsOf` 解析导入，`CompileAll` 用得到的名称表处理定义和引用。`LocateEntry` 要求所选的导出最终确实拥有规则头。
@@ -76,53 +66,55 @@ Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",(),"Value"),(app,("app.vt"),"
 | 数据 Key | 可单独导出、改名、匹配。没有规则定义的 Key 可以用于构造数据，不能作为程序入口 |
 | 共享原子 | 适用于约定同一拼写的协议，如 `Hit` 与 `Absent`。需要所有权隔离的标签应本地声明后导出 |
 | 缺失与冲突 | 缺失文件、缺失提供者、私有导入、同层重复绑定、未定义的导出均失败，包括未使用的导入 |
-| 展开产生的依赖 | [Fragments](../library/reader/Group.vt) 为未知长度的左片段生成 `Join` 调用，使用者必须声明或导入它 |
+| 展开产生的依赖 | [Fragments](../source/Reader/Group.vt) 为未知长度的左片段生成 `Join` 调用，使用者必须声明或导入它 |
 
-再导出保留原始定义。下面的接口可以放在模块串中，用 `("Text","Reverse")` 公开已有的反转规则，不需要文件或转发调用。
+再导出保留原始定义。例如独立的 `Text/Project.vt` 可以只写下面这条规则。其他工程从 `Text` 导入 `Reverse` 时得到原来的 `Sequence.Rev`。
 
 ~~~verto
-Text () => ("Text",(),"",(("Sequence","Rev","Reverse")),"Reverse")
+Main () => ((),"",(("Sequence","Rev","Reverse")),"Reverse")
 ~~~
-
-多条路径指向同一提供者时，工程只列该提供者一次。装配器拒绝同名模块重复登记。当前的组合单位是本次求值得到的模块串，独立构建的两个工程还没有自动合并或版本解析机制。
 
 ### 为什么内部键要保留边界
 
 名称表使用平坦键，`#v` 比较 Form 会忽略分组。直接把 `("AB","C")` 和 `("A","BC")` 用作键会丢掉边界。`OwnedKey` 在字节 253 后写入模块名、零字节和本地拼写。两个例子因此能分开。局部声明位置以含 252 和模块名的路径为起点。运行时与后备分支另用 254 和 255。普通引入只改变本地拼写，定义体和原始身份始终只有一份。
 
-## 编译器也是一个工程
+## 生成步骤也是一次工程求值
 
-下表来自[编译工程](../program/compile/Project.vt)和[公共声明](../program/Library.vt)。依赖列只列直接引入规则的模块。
+[Supply.vt](../source/Assembly/Supply.vt) 中的 `Part` 只需要处理四种输入。下表中的空串是普通的模式分界。
 
-| 模块 | 直接依赖 | 边界 |
+| 片段表达式 | 用途 |
+|---|---|
+| `"Main.vt"` | 读取本目录的文件 |
+| `((),"Machine","ISA.vt")` | 取另一目录的字节，放入当前作用域或作为数据。不会引入 Machine 的名称 |
+| `((),selectors)` | 在当前位置展开一组有序片段 |
+| `((),"link","Library.vt",("Binary32.vt"))` | 求值 link 目标，用参数字节运行所得程序，把输出放入当前位置 |
+
+最后一项来自 [Layout](../source/Layout/Project.vt)。`link` 选择 [Export](../source/Export/Project.vt)，输出的源码排在 `Quote.vt` 前面。目标 `map` 与 `mixed` 共享这一过程，分别选择 `Report.vt` 和 `Compile.vt` 收尾。
+
+[Choice](../source/Choice/Project.vt) 更能说明为何顺序属于工程。指令选择器既是编码规则，也是生成操作目录的输入。
+
+~~~verto
+Instruction () => ((),"Machine","ISA.vt")
+Selectors () => (Instruction(()),"Sub.vt")
+~~~
+
+同一个 `selectors` 值在规则列表中用 `((),selectors)` 展开，又在 `((),"lift","Catalog.vt",(("symbols") selectors))` 中传给提取器。改变这一个值就同时改变编码器和提取器。`onlyAdd`、`onlySub` 覆盖两种单独选择。源码片段间插入换行以隔开行注释，生成器的参数按原字节连续拼接。
+
+`Parts` 先展开参数，`Generate` 再挑最内层尚无结果的步骤，递归调用原来的 `Goal`。生成器有自己的根和绑定。其 ELF、输入字节和回填键由 Verto 给出。回填键由目标、实例和槽名组成，例如 `audit/Choice/Catalog.vt`。同一作用域只许声明一次。普通导入可以相互递归，生成器若直接或间接需要尚在生成的自身，则无法提供第一份结果，构建失败。
+
+## 哪些职责留给宿主
+
+[编译器入口](../source/Compiler/Main.vt) 在首字节为 1 时处理按需请求。后面按顺序放目标、Build.vt 和零到多对键与值，每项都用十进制字节长度、冒号、原文、逗号封装。[供给程序](../tool/supply.c) 只处理以下响应。
+
+| 首字节 | 其余数据 | 宿主动作 |
 |---|---|---|
-| Sequence | 无 | 串操作、长度比较、精确结构比较 |
-| Table | 无 | 平坦键查找、唯一插入、从 `Hit` 取值 |
-| Octets | Sequence | 位串、字节与小端字段转换 |
-| Reader | Sequence、Table | 词法、分组、模式、作用域与规则三元组 |
-| Evaluator | Table、Reader | 解释执行。编译器用它计算工程描述 |
-| Project | Sequence、Table、Reader、Evaluator、Octets | 读取工程包，绑定导出身份，返回入口和规则串 |
-| Tree | Sequence、Table | 规则匹配、分支与替换降级 |
-| Machine | Sequence、Octets | RV64I 指令、运行时和 ELF 片段 |
-| Image | Sequence、Table、Octets、Machine | 测量、符号、重定位与映像生成 |
-| Compiler | Sequence、Reader、Tree、Machine、Octets、Image、Project | 选择输入形式，将解析结果交给后端 |
+| 0 | ELF | 输出成品 |
+| 1 | 以零结尾的文件键序列 | 逐个读取并追加到记录 |
+| 2 | 零结尾的结果键、转义的输入、生成器 ELF | 使用 RV64I 运行器执行并追加结果。输入中的零编码为 0 1，0 0 结束输入 |
+| 3 | 目标名列表 | 供批量构建逐个调用，列表由 `all ()` 给出 |
 
-`BoundValue` 属于 Table，读取器和后端均可独立使用它。编译器依赖求值器的理由可以沿 `Project → DescribeProject → ReadRun` 直接追到。编译和解释共用 `Project` 返回的 `(entry,rules)`。[编译入口](../program/compile/Main.vt)把选定身份送入 `LinkImage`，[解释入口](../program/interpret/Main.vt)把它交给 `Execute`。
+宿主不解释工程声明。现有 Linux 适配只接受单层目录和文件名，拒绝隐藏段、越界路径、符号链接和重复请求。允许读取源码根内符合约定的文件，不能把名称可见性当成文件权限隔离。请只使用可信源码、种子和记录。
 
-## 区分三种顺序
+输入记录是本次求值的快照。把完整的 `.src` 再交给运行器会直接使用已有答案，输出带首字节 0 的 ELF。独立复核生成器需要从空记录再构建一次。`make replay` 采用后一种方式。当前每轮都从累计输入重新求值，构建之间不共享缓存，代价随请求轮次增加。
 
-- **文件送达顺序**只影响查找过程。`tool/pack.sh` 依次写一个 NUL、工程程序、若干路径和内容。每个字段用十进制字节数、冒号、原始内容、逗号封装。[Packet](../library/project/Packet.vt)拒绝重复路径、前导零、截断和残余数据。编译器只能读到已经送入的文件。
-- **模块排列顺序**决定代码排放和常量首次出现的位置。调整无关模块可以改变 ELF 字节，不能改变名称绑定。可复现构建固定模块顺序。
-- **同模块的片段顺序**参与匹配语义。若改变分支顺序，结果可能随之变化。只有刻意共享同一组候选的片段才应这样组合。
-
-## 其他工程怎样组合
-
-[布局工程](../program/layout/Project.vt)让 `Layout finish` 选择 `Report.vt` 或 `Compile.vt` 提供的 `CompletePlan` 和 `LayoutOnly`。生成的 `Binary32.vt` 在 `Quote.vt` 之前，因此专用 `Library` 分支先于后备分支。布局里的 `@p`、`$n`、`Layout(c)`、未定宽度和写回仍由布局自身处理。拆分后的求解、匹配、投影和写回文件仍然共享一个 Layout 作用域。
-
-[选择工程](../program/choice/Project.vt)让四个入口复用同一组规则。`ISA.vt` 和 `Sub.vt` 的有序拼接既给编码器提供 `RV64I` 分支，也作为 [Lift](../choice/Lift.vt) 的输入生成 `Catalog.vt`。读入一段源码作为数据，不会使那段源码的名字进入工具的作用域。
-
-[自举](../proof/modules.md)让上一代编译器运行在这一代的工程包上。上一代只出现在构建依赖里。库、解释器、布局工具与用户程序都通过相同的装配规则编译。
-
-## 当前接口的限制
-
-独立 Core 输入仍可使用首行外部名和后续源码。解释器的独立输入直接使用源码。解释器执行时传入空串，并按行输出结果各数字原子的拼写。原生可执行文件读取标准输入，直接输出字节。工程解析失败时可观察到退出码 1 和空输出，目前没有定位到具体文件和行的诊断。构建依赖仍由 Make 显式列出，工程程序不会扫描目录、下载依赖或打开系统路径。
+兼容入口仍可处理普通单文件以及首字节为 0 的完整工程包。它们与按需入口共享 [Arrange](../source/Assembly/Compose.vt)。[解释器](../source/Interpreter/Main.vt) 本身按需构建，运行时接受单文件和完整包。要求生成 RV64I 程序的交互由编译器完成。

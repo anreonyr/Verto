@@ -1,0 +1,28 @@
+Main () => Choice "entry-search.vt" Selectors(())
+Final () => Choice "entry-final.vt" Selectors(())
+Pairs () => Choice "entry-pairs.vt" Selectors(())
+Audit () => Choice "entry-audit.vt" Selectors(())
+OnlyAdd () => Choice "entry-audit.vt" (Instruction(()))
+OnlySub () => Choice "entry-audit.vt" ("Sub.vt")
+
+Instruction () => ((),"Machine","ISA.vt")
+Selectors () => (Instruction(()),"Sub.vt")
+Choice entry selectors => (Rules(entry,selectors),Vocabulary(()),Imports(()),"Main")
+Rules entry selectors => (
+    ((),"Addi","Translate.vt")
+    ((),"Addi","Bits.vt")
+    ((),"Machine","Fields.vt")
+    ((),selectors)
+    ((),"lift","Catalog.vt",(("symbols") selectors))
+    "Algebra.vt"
+    "Graph.vt"
+    "Search.vt"
+    entry
+)
+Vocabulary () => "K V P C Yes No Less Hit Absent Outside Site Cell Memory PC Link Environment Plus Neg Add Sub Const ReadOnly Multiple"
+Imports () => (
+    ("Sequence","Cat Rev Turn Compare")
+    ("Octets","Alphabet Bytes Little ToBytes FlattenBits")
+    ("Table","Put")
+    ("Reader","Compile")
+)
