@@ -1,15 +1,35 @@
-// Each row is one logical translation. Boundary register values must be raw.
-Generate input fuse => MakeGraph Translations(Compile(input,Operators(()))) fuse UniqueEffects(Verified(Instances(Catalog(()))),())
+// Keep a permutation of the logical axes. M encodes the normalized
+// coordinates, so after an odd number of swaps E = M S. The swap itself
+// needs no write. Subsequent deltas follow the current axes.
+Generate input fuse => MakeGraph Translations(Compile(input,Operators(())),No,()) fuse UniqueEffects(Verified(Instances(Catalog(()))),())
 MakeGraph rows fuse gs => WithNodes rows fuse gs Reach(gs)
-WithNodes rows fuse gs nodes => FinishCode Stages(rows,fuse,(),nodes,Graph(nodes,gs))
-FinishCode table => BytesOut FindRows(UnitRows(()),table)
+WithNodes (rows,flip) fuse gs nodes => FinishCode flip Stages(rows,fuse,(),nodes,Graph(nodes,gs)) gs nodes
+FinishCode
+    'No table _ _ => BytesOut FindRows(UnitRows(()),table)
+    'Yes table gs nodes => FinishSwap table Edges(gs,Exchange(()),nodes,gs) FindRows(UnitRows(()),table)
+Exchange () => (((),(*)),((*),()))
+// Direct three-instruction fallback from raw normalized coordinates.
+// On exit M must equal S. Every edge was derived with a verified inverse.
+FinishSwap table edges ('Hit,raw) => BytesOut Hit(IncomingBest(edges,Cat(DirectSwap(()),raw),table))
+DirectSwap () => (
+    RV64I Site(5,Sub(Cell(5),Cell(6)))
+    RV64I Site(6,Sub(Cell(5),Cell(6)))
+    RV64I Site(5,Plus(Cell(5),Cell(6)))
+)
 BytesOut ('Hit,code) => ToBytes FlattenBits(Rev(code)) Alphabet(Bytes(()))
 Translations
-    () => ()
-    ((row) rest) => ((Translation(row)) Translations(rest))
+    () flip rows => (Rev(rows),flip)
+    ((row) rest) flip rows => Step Translation(row) rest flip rows
+Step
+    () rest 'No rows => Translations rest Yes rows
+    () rest 'Yes rows => Translations rest No rows
+    (k,l) rest 'No rows => Translations rest No (((k,l)) rows)
+    (k,l) rest 'Yes rows => Translations rest Yes (((l,k)) rows)
 Translation row => InputShape row OneRule((row))
-InputShape (_,('P,('P,('V,(120,53)),('P,('V,(120,54)),())),()),_) diff
-    => BoundDeltas StageChanges(diff,Zeros(()),Zeros(()))
+InputShape
+    (_,('P,('P,('V,(120,53)),('P,('V,(120,54)),())),()),('P,('V,(120,54)),('P,('V,(120,53)),()))) _ => ()
+    (_,('P,('P,('V,(120,53)),('P,('V,(120,54)),())),()),_) diff
+        => BoundDeltas StageChanges(diff,Zeros(()),Zeros(()))
 StageChanges
     () k l => (k,l)
     (((('Site,(..*.*)),('Add,('Cell,(..*.*)),('Const,k)))) rest) _ l => StageChanges rest k l
@@ -36,19 +56,37 @@ MergeModes
     () () => ()
     (((m :: ((#a,#b),(#c,#d)),left)) xs) (((((#a,#b),(#c,#d)),right)) ys)
         => (((m,Cheaper(left,right))) MergeModes(xs,ys))
-NextStates
-    () _ _ => ()
-    (((m,code)) rest) k l => (((m,Turn(Advance(ApplyRows(m,k,l)),code))) NextStates(rest,k,l))
-Advance (k,l) => Cat Adjust(RegBits(5),k) Adjust(RegBits(6),l)
+// One suffix has one delta. Many matrices share the same coefficient
+// row. Compute its signed chunks once, before choosing a destination.
+NextStates table k l => EvaluateModes table k l ()
+EvaluateModes
+    () _ _ _ => ()
+    (((m :: (x,y),code)) rest) k l cache
+        => FirstRow RowChunks(x,k,l,cache) y m code rest k l
+FirstRow (a,cache) y m code rest k l => SecondRow RowChunks(y,k,l,cache) a m code rest k l
+SecondRow (b,cache) a m code rest k l
+    => (((m,EmitChunks(b,RegBits(6),EmitChunks(a,RegBits(5),code)))) EvaluateModes(rest,k,l,cache))
+RowChunks row k l cache => CachedRow LookupRow(row,cache) row k l cache
+LookupRow
+    _ () => Absent
+    (#a,#b) ((((#a,#b),chunks)) _) => Hit chunks
+    row ((_) rest) => LookupRow row rest
+CachedRow
+    ('Hit,chunks) _ _ _ cache => (chunks,cache)
+    'Absent row k l cache => SaveRow Adjust(DotProduct(row,k,l)) row cache
+SaveRow chunks row cache => (chunks,(((row,chunks)) cache))
+EmitChunks
+    () _ code => code
+    ((bits) more) d code => EmitChunks more d ((Addi(d,d,bits)) code)
 
 // Extend the Addi range check ONLY in this compiler, to make failure data.
 SignCopies _ _ _ => Absent
-Adjust d k => Chunk d k Signed12(k)
+Adjust k => Chunk k Signed12(k)
 Chunk
-    _ _ (............) => ()
-    d ((s) bits) 'Absent => SplitDelta d ((s) bits) Limit(s)
-    d _ bits => (Addi(d,d,bits))
+    _ (............) => ()
+    ((s) bits) 'Absent => SplitDelta ((s) bits) Limit(s)
+    _ bits => (bits)
 Limit
     . => Rev Unsigned((50,48,52,55))
     * => Rev Keep(Zeros(()),Opposite(Unsigned((50,48,52,56))))
-SplitDelta d k part => ((Addi(d,d,Signed12(part))) Adjust(d,Minus64(k,part)))
+SplitDelta k part => ((Signed12(part)) Adjust(Minus64(k,part)))

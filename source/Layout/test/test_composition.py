@@ -106,6 +106,13 @@ def layout():
     for args in permutations(['((*.),(..))','x','(*...)']):
         src=f+' '.join(args)+'\nUse #v #v #v => Shape v\nUse _ _ _ => .\nShape (a,b) => .\nShape (a,b,c,d) => *'
         run(src,all8,result=lambda x:int((x&15)==1))
+        # The same input re-cut as two pairs. Watch stores as well as bytes.
+        split = sample('SplitCommon').split('\n', 1)[1]
+        run(f+' '.join(args)+'\n'+split, all8,
+            result=lambda x:4 if (x&15)==1 else 0, writes=lambda _:[])
+        keep = '\nUse #v a :: #v #v => HasSite a\nUse _ _ _ => .\nHasSite @_ => *\nHasSite _ => .'
+        run(f+' '.join(args)+keep, all8,
+            result=lambda x:int(args[1]=='x' and (x&15)==1), writes=lambda _:[])
     for src in ['F s[8] :: [a[4],b[4]] => s{a => b,a => a}',
                 'F s[8] :: [g[8] :: [a[4],b[4]]] => s{g => g,a => b}']:
         code(src,True)

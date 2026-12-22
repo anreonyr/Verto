@@ -7,12 +7,9 @@ EqEmpty () => Decide RefB(Arg) Nil Fork(Nil,Nil)
 EqPair () => Decide RefB(Arg) Fork(Nil,Nil) EqBoth(())
 EqBoth () => Decide Jump((),Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))) Jump((),Fork(RefB(RefA(Arg)),RefB(RefB(Arg)))) Fork(Nil,Nil)
 
-Heads
-    () => ()
-    (((name,p,q)) rows) => ((name) Heads(rows))
 // Private labels begin with a non-ASCII byte. Compare projected leaves
 // without rebuilding either argument. Only a use of the Form constructs it.
-Binary program => Cat Prelude(()) EmitRows(program,Heads(program))
+Binary program => GroupRows program () ()
 Prelude () => (
     ((),TreeEqual(()))
     ((254),Jump((),Fork(Jump((254,1),RefA(Arg)),Jump((254,1),RefB(Arg)))))
@@ -24,15 +21,17 @@ Prelude () => (
     ((254,6),Arg)
     ((254,7),Jump((254,2),Fork(RefA(RefB(RefA(Arg))),Jump((254,2),Fork(RefB(RefB(RefA(Arg))),RefB(Arg))))))
 )
-// A chain is explicit. The assembler only sees unique static labels.
-// Stable partition preserves priority even when other heads intervene.
+// Record each head once in source order. Grouped clauses also answer
+// constructor vs call queries without searching every duplicate head.
+GroupRows
+    () order defs => Cat Prelude(()) EmitRows(Rev(order),defs)
+    (((name,p,q)) rows) order defs => AddRow Lookup(name,defs) name (p,q) rows order defs
+AddRow
+    'Absent name row rows order defs => GroupRows rows ((name) order) Extend(name,(row),defs)
+    ('Hit,same) name row rows order defs => GroupRows rows order Extend(name,((row) same),defs)
 EmitRows
-    () defs => ()
-    (((name,p,q)) rows) defs => SplitHead name defs ((p,q)) () rows
-SplitHead
-    name defs same others () => Cat Chain(name,Rev(same),defs) EmitRows(Rev(others),defs)
-    name :: #id defs same others (((#id,p,q)) rest) => SplitHead name defs (((p,q)) same) others rest
-    name defs same others ((row) rest) => SplitHead name defs same ((row) others) rest
+    () _ => ()
+    ((name) rest) defs => Cat Chain(name,Rev(BoundValue(Lookup(name,defs))),defs) EmitRows(rest,defs)
 Chain
     key ((p,q)) defs => ((key,Plan(((p,Arg)),(),q,defs,Reject)))
     key (((p,q)) more) defs => (((key,Plan(((p,Arg)),(),q,defs,Jump(((255) key),Arg)))) Chain(((255) key),more,defs))
@@ -44,8 +43,13 @@ Plan
     ((((),path)) todo) env body defs fail => Decide path Plan(todo,env,body,defs,fail) fail
     (((('K,name),path)) todo) env body defs fail => TestTree path Constant(name) Plan(todo,env,body,defs,fail) fail
     (((('V,key),path)) todo) env body defs fail => Plan todo (((key,path)) env) body defs fail
+    (((('Capture,key,shape),path)) todo) env body defs fail
+        => ExactSlot Find(key,env) key path (((shape,path)) todo) env body defs fail
     (((('Tie,key,slot),path)) todo) env body defs fail => SlotTest Find(key,env) key path todo (((slot,path)) env) body defs fail
     (((('P,a,b),path)) todo) env body defs fail => GuardCell path Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail) fail
+ExactSlot
+    'Absent key path todo env body defs fail => Plan todo (((key,path)) env) body defs fail
+    ('Hit,prior) _ path todo env body defs fail => TestTree path prior Plan(todo,env,body,defs,fail) fail
 SlotTest
     'Absent key path todo env body defs fail => Plan todo (((key,Jump((254,1),path))) env) body defs fail
     ('Hit,('Jump,_,prior)) _ path todo env body defs fail => Decide Jump((254),Fork(path,prior)) Plan(todo,env,body,defs,fail) fail
@@ -57,7 +61,7 @@ BuildTree
     ('K,name) env defs => Constant name
     ('V,key) env defs => BoundValue Find(key,env)
     ('P,l,r) env defs => Fork Nil Fork(BuildTree(l,env,defs),BuildTree(r,env,defs))
-    ('C,name,args) env defs => Dispatch Has(name,defs) name BuildTree(args,env,defs)
+    ('C,name,args) env defs => Dispatch Lookup(name,defs) name BuildTree(args,env,defs)
 Dispatch
-    'Yes name args => Jump name args
-    'No name args => Fork Nil Fork(Constant(name),args)
+    ('Hit,_) name args => Jump name args
+    'Absent name args => Fork Nil Fork(Constant(name),args)

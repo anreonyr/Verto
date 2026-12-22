@@ -4,10 +4,8 @@
 Match
     ('Label,name,pat) arg (facts,table) => Match pat arg (facts,(((name,arg)) table))
     ('Project,kind,pat) arg env => MatchProjection Observe(kind,arg) pat env
-    ('V,name) item (facts,table) => Unify Find(name,table) name item (facts,table)
     'Anon _ env => Matched env
     ('Overlay,shape,pat) arg env => MatchOverlay shape pat arg env
-    () () env => Matched env
     ('Fixed,name,w,tree) arg env => NamedField FieldTree(arg) Fixed(w,tree) name arg env
     ('P,a,b) ('Located,pos,w,_,src,('Fixed,_,('P,left,right))) env
         => MatchGroup Width(P(a,b),(),()) P(a,b) pos w src P(left,right) env
@@ -17,8 +15,6 @@ Match
     ('P,a,b) ('Slice,((x) (y) rest)) env => Match P(a,b) ContentRow(((x) (y) rest)) env
     ('Bit,#bit) ('Bit,#bit) env => Matched env
     ('Bit,bit) ('Cell,p,(()),'Cell) env => CheckValue Bit(bit) Cell(p,(()),Cell) env
-    ('K,name) ('K,other) env => Identical SameTree(name,other) env
-    ('P,a,b) ('P,x,xs) env => MatchRest MatchItem(a,x,env) b xs
     _ _ _ => No
 // Keep the normal decomposition when the pattern fits the field tree,
 // so overlapping clauses can reuse individual bit tests. Only a flat
@@ -33,7 +29,3 @@ GroupShape
 MatchDigits
     'Yes pat pos w src tree env => CheckValue pat PayloadAt(pos,w,src,Fixed(w,tree)) env
     'No pat pos _ src tree env => Match pat Children(pos,src,tree) env
-BindName name value (facts,table) => Matched (facts,(((name,value)) table))
-MatchRest
-    ('Matched,env) pattern item => Match pattern item env
-    other _ _ => other

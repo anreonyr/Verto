@@ -10,14 +10,9 @@ MatchProjection
 
 // Compare Form in Site order. Its read sources are only implementation
 // choices. Site and layout descriptors retain their explicit fields.
-Unify
-    'Absent name value env => BindName name value env
-    ('Hit,('Slice,left)) name ('Slice,right) env
+CompareBound
+    ('Slice,left) name ('Slice,right) env
         => AfterTest CompareLists(left,right,env) name left right
-    ('Hit,left) _ right env => Identical SameTree(left,right) env
-Identical
-    'Yes env => Matched env
-    'No _ => No
 AfterTest
     ('Matched,env) name left right => BindName name Slice(JoinBits(left,right)) env
     other _ _ _ => other
@@ -101,3 +96,5 @@ NamedField actual expected name value env => FieldMatch SameTree(actual,expected
 FieldMatch
     'Yes name value env => BindName name value env
     'No _ _ _ => No
+
+CompareBound left _ right env => Identical SameTree(left,right) env

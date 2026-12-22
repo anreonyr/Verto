@@ -77,7 +77,7 @@ Join ((x) xs) ys => ((x) Join(xs,ys))
 | `s :: P` | 匹配 P，同时保留命中的整个 s |
 | `s{a => b,b => a}` | 两处都从修改前的 s 读取 |
 | `x[9]@3`、`x[9 8]` | 9 位宽、相对父组偏移 3 位，或 9 位宽、要求 8 位对齐 |
-| `@p`、`$n`、`#v`、`Layout(c)` | 布局入口中的位置、跨度、共同 Form 和完整布局 |
+| `@p`、`$n`、`#v`、`Layout(c)` | 位置、跨度、共同 Form 和完整布局。Core 的空间信息由[显式三项串](document/syntax.md#core-中显式提供空间)提供 |
 
 ~~~verto
 Set s[16] :: [a, x[9]@3 :: [c[5],d[4]], b] => s{x => (*..**.*.*)}
@@ -109,7 +109,7 @@ F s[16] :: [a[8],b[8]] => s{s => s}
 ### 其他入口
 
 - `"3.33333"` 保留七个 ASCII 字节。布局程序写 `f32 "3.33333"` 时调用 [Binary32.vt](source/Layout/source/Binary32.vt) 的普通规则，编译期求出 32 个 Bit。
-- Addi 的两个入口接受寄存器状态替换或直接指令。表征搜索器的实验域仍限定为 x5、x6 上的平移。它从选择规则提取 ADD、SUB，验证逆变换并比较指令数。
+- Addi 的两个入口接受寄存器状态替换或直接指令。表征搜索器接受 x5、x6 上的平移和交换。它从选择规则提取 ADD、SUB，验证逆变换并比较指令数。
 
 ## 局部测试
 
@@ -136,6 +136,6 @@ make -j2 verify
 for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 ~~~
 
-在有足够内存的机器上，可用 `make -j2 verify BUILD_JOBS=2 TEST_JOBS=2` 并行验证。两个大型 Layout 目标同时构建会用到约 7 GiB 物理内存，测试另计。日常开发可用 `make affected` 查找受输入变化影响的检查。[构建与测试复用](document/testing.md#跨次复用)说明了冷验证与 PR 检查的区别。
+在有足够内存的机器上，可用 `make -j2 verify BUILD_JOBS=2 TEST_JOBS=2` 并行验证。两个大型 Layout 目标各自的末轮客体堆用量约 1.5 GiB，测试另计。日常开发可用 `make affected` 查找受输入变化影响的检查。[构建与测试复用](document/testing.md#跨次复用)说明了冷验证与 PR 检查的区别。
 
 [自举说明](document/modules.md)记录了如何从旧种子复核来源。三代比较覆盖编译器和输入记录。第三代会重新请求文件、执行生成器、编译公开目标并核对机器码。另见[共同 Form 的验证记录](document/verification.md)、[表征选择](source/Choice/README.md)与[投影](source/Layout/document/projection.md)。

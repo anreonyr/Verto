@@ -115,3 +115,41 @@ sha256sum --quiet -c test/proof/programs.sha256
 ## 适用范围
 
 统一的是具名 `#v` 的含义。Core 处理已构成的串，布局入口还要处理符号读取、位宽、物理位置和写回计划。布局特有的 `@p`、`$n`、`Layout(c)` 和匿名投影 `#_` 没有扩展为 Core 语法。普通 Core 程序仍以字节串为输出。规则选择可以改变测试顺序和机器码成本，成功时的共同 Form 与参数排列无关。
+
+## 匹配、空间与表征的联合验证
+
+本轮从 89e1340 的 [SplitCommon.vt](../source/Layout/test/examples/SplitCommon.vt) 出发。A 表示 `((*.),(..))`，B 表示 `(*...)`，X 表示在位 0 开始的四位字段。每列都是已独立划定的一个实参。F 为 `(*...)`，Q 为从 X 读取的四位。表中的比较表示逻辑条件，生成器可以合并相邻位的判断。
+
+| 参数顺序 | 第一次绑定 | 第二次比较 | 第三次比较 | 中间实参 a |
+|---|---|---|---|---|
+| A B X | F | F 与 F | F 与 Q | 四项，无址 |
+| A X B | F | F 与 Q | F 与 F | X，保留起点 0 |
+| B A X | F | F 与 F | F 与 Q | 两组，无址 |
+| B X A | F | F 与 Q | F 与 F | X，保留起点 0 |
+| X A B | Q | Q 与 F | F 与 F | 两组，无址 |
+| X B A | Q | Q 与 F | F 与 F | 四项，无址 |
+
+[公共规则](../source/Evaluator/source/Match.vt)按 P 拆分，头部匹配成功才继续尾部。首次绑定进入本次分支的表。失败时下一条规则取得新表。原对象另有名字时，在投影前保留。Core 的 `Tie` 对单一实参执行 `Leaves` 和 `Normal`，布局的 `Slice` 可以带有尚未读取的位。未决结果 `Ask` 直接经过 `MatchRest` 交给分支生成器。验证成功后，`JoinBits` 优先选常量，所以 Q 与 F 匹配后只需继续比较 F。
+
+三种最小差异分别是 `*` 和 `(*)` 的普通模式能区分分组、`#v` 匹配 `19` 时保留整个数字原子、四位输入字段与常量比较时必须等实际字节到达。布局能取到字段的物理位置，Core 只有收到[显式描述](syntax.md#core-中显式提供空间)才能观察它。对位置和布局的重复约束比较完整结构，不能把布局的子项分界抹平。
+
+[Core 测试](../test/test_form.py)用三个不同分组穷举 16 个低半字节及六种顺序，由解释器和原生编译器分别输出数字和字节。[布局测试](../source/Layout/test/test_composition.py)重划为 2+2，六种顺序各跑 256 个字节。每种有 16 个输入返回 4，其余返回 0。写入钩子另查零次存储。标签版本还检查中间实参是否有址。九位更新覆盖全部 65,536 个输入，保留掩码以外的七位。[共同反例](../test/test_space.py)让两个入口执行相同的比较规则，覆盖同址不同长、等长不同布局、相同内容不同位置、填充与匿名有效位。
+
+### 种子和产物
+
+`python3 -B test/origin.py` 从 ba39d20 的种子完成历史过渡并与本轮种子逐字节比较。旧的三代摘要为 `e22fad60516ccf8108e3aa94c8ee57294091348286dd1c6a547823a93940e2c6`，新值为 `69da7cf1e56fa0ca8c6470c160a209ce199c6b3561178d342b92128b62a7a26f`。种子从 1,023,016 增至 1,073,936 字节，包含显式投影的读取、原生比较、共用匹配和名称索引。
+
+下表摘要只列前十位。完整值可对照 [89e1340](https://github.com/anreonyr/Verto/blob/89e1340/test/proof/targets.sha256) 和[本轮记录](../test/proof/targets.sha256)。reverse、position、link 未变。Reader 进入 addi、lift 和 Choice，解释器包含新匹配规则，Layout 的 map 和 mixed 都组装相同的公共片段。Choice 四个目标包含同一套搜索规则。生成的指令目录以及历史样例摘要保持原样。
+
+| 目标 | 旧 | 新 |
+|---|---|---|
+| addi | `a092a5bb82` | `d85d5ebfdc` |
+| audit | `29ccf9b39e` | `2cceceb508` |
+| final | `39e3a8ee7a` | `64434ca9fd` |
+| lift | `31d2b6c7c2` | `1fe78ac6aa` |
+| pairs | `c62c55d449` | `5e050c57de` |
+| search | `5d2e0631cd` | `d7eaa5cff4` |
+| core | `e22fad6051` | `69da7cf1e5` |
+| map | `9e6dedffab` | `07192419d1` |
+| mixed | `52c9641000` | `deedb6a247` |
+| interpret | `f2327ce494` | `b96991817f` |

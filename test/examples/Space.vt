@@ -1,0 +1,19 @@
+// Coordinates in this example are unary rows of stars. The ordinary
+// descriptor contains no pointer, dereference, or write operation.
+Field site bits => (site,(Count(bits),(*),()),bits)
+Count
+    () => ()
+    ((_) more) => ((*) Count(more))
+Append
+    () ys => ys
+    ((x) xs) ys => ((x) Append(xs,ys))
+Together
+    (p,left :: (a,_,_),x) (q,right :: (b,_,_),y)
+        => (Adjacent(p,a,q),(Append(a,b),(*),(((),left),(a,right))),(x,y))
+Adjacent
+    (base,offset) width end => CheckSite ((base,Append(offset,width)),(),()) (end,(),()) (base,offset)
+    _ _ _ => ()
+CheckSite
+    @p @p start => start
+    _ _ _ => ()
+Content (_,_,#v) => v

@@ -58,5 +58,33 @@ def main():
         execute(target('core'), ('\n'+invalid+'\n').encode(), reject=True)
     print('PASS Core interpreter and RV64I agree with',count,'Form expectations, 4 invalid captures rejected')
 
+# Use exactly the same head as SplitCommon. Core supplies concrete values
+# instead of runtime loads. Cut the resulting row into two pairs.
+def split_common():
+    rules = """
+Use
+    #v #v #v => Swap v
+    _ _ _ => 0
+Swap (l,h,x,y) => Pack (x,y,l,h)
+Pack (..*.) => 4
+Pack _ => 99
+"""
+    for low in range(16):
+        bits = ['.*'[low >> i & 1] for i in range(4)]
+        x = '((' + ''.join(bits[:2]) + '),' + ','.join(bits[2:]) + ')'
+        cases = [('Use(' + ','.join(args) + ')', 4 if low == 1 else 0)
+                 for args in permutations(['((*.),(..))', x, '(*...)'])]
+        inspect(cases, rules, target('interpret'))
+    print('PASS all 16 nibbles in six orders, interpreter and compiled Core')
+
 if __name__ == '__main__':
     main()
+    split_common()
+
+    # Separated alternatives and unrelated heads in the same name bucket.
+    inspect([('Alpha(*)',1),('Alpha(.)',2),('Also(())',3)], """
+Alpha * => 1
+Also () => 3
+Alpha _ => 2
+Alpha * => 4
+""",target('interpret'))

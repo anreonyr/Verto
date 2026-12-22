@@ -73,7 +73,6 @@ SeenEffect
 
 // Evaluate a derived row on an arbitrary two-component increment.
 // Coefficients are small. Register data and additions are 64-bit strings.
-ApplyRows (a,b) x y => (DotProduct(a,x,y),DotProduct(b,x,y))
 DotProduct (a,b) x y => Accumulate b y Accumulate(a,x,Zeros(()))
 Accumulate
     () _ r => r

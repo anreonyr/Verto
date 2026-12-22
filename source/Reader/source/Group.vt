@@ -66,6 +66,8 @@ GroupTokens (x) => G (x)
 GroupTokens ts => Packed HasToken(Comma,ts) ts
 Packed
     'Yes ts => G Items(ts)
+    'No (('AtSign) xs) => G OneItem(((AtSign) xs))
+    'No (('SizeSign) xs) => G OneItem(((SizeSign) xs))
     'No (('Hash) xs) => G OneItem(((Hash) xs))
     'No (('Quote) xs) => G OneItem(((Quote) xs))
     'No (('Tick) xs) => G OneItem(((Tick) xs))
@@ -89,6 +91,8 @@ CollectItem
     ((x) more) rev => CollectItem more ((x) rev)
 OneItem
     (x) => (x)
+    ('AtSign,key) => (AtSign,key)
+    ('SizeSign,key) => (SizeSign,key)
     ('Hash,('W,key)) => Hash(W(key))
     ('Quote,('W,key)) => Quote(W(key))
     ('Tick,('W,key)) => Tick(W(key))

@@ -1,1 +1,1 @@
-Main () => (("Evaluate.vt"),"K V P C Yes No Tie Hit Absent Matched Missing",(("Table","BoundValue"),("Reader","Compile Public")),"ReadRun Execute")
+Main () => (("Match.vt","Evaluate.vt"),"K V P C Yes No Tie Capture Hit Absent Matched Missing",(("Table","BoundValue Find"),("Exact","SameTree"),("Reader","Compile Public")),"ReadRun Execute")
