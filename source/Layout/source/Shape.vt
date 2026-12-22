@@ -64,28 +64,21 @@ DistinctHead 'No name more => OtherHeads name more
 // No clause accepts the empty input.
 Invalid ((x) _) => x
 
-// Each field keeps a bit position, width, and relative recursive layout.
-// They are unary lists. There is no default for a naked scalar or wildcard.
+// A named product uses the same selector as a bracketed declaration.
+// There is no default width for a naked scalar or wildcard.
 Survey
     () pos _ _ => ((),pos)
-    ('V,_) pos _ 'Yes => (OpenView(pos),pos)
+    ('V,_) pos _ 'Yes => (Suffix(pos),pos)
     ('Label,_,('P,a,b)) pos env open => Survey P(a,b) pos env open
     ('Label,_,('V,ref)) pos env _ => Known LookupWidth(ref,env) pos
     ('P,a,b) pos env open => RightPart b env open Survey(a,pos,env,No)
 // The extent of an aggregate is independent of the register size.
 // Check the limit only when a single register really has to hold a value.
-Known ('Fixed,((a) rest),tree) pos => (At(pos,((a) rest),Native,tree),Cat(pos,((a) rest)))
+Known ('Fixed,((a) rest),tree) pos => (Reduce(((),pos,((a) rest),((),(())),Fixed(((a) rest),tree)),()),Cat(pos,((a) rest)))
 FitsRegister
     () _ => Yes
     ((_) _) () => No
     ((_) bits) ((_) slots) => FitsRegister bits slots
 
-// Open just one cons. A nonempty tail is itself a contiguous span.
-// The children share the same storage as the parent.
-Children pos src ('P,('Fixed,n,a),('Fixed,m,b))
-    => P At(pos,n,src,a) At(Cat(pos,n),m,src,b)
-At
-    _ () _ () => ()
-    pos ((b) bs) src tree => Located pos ((b) bs) (()) src Fixed(((b) bs),tree)
 RightPart b env open (a,pos) => BothParts a Survey(b,pos,env,open)
 BothParts a (b,pos) => (P(a,b),pos)

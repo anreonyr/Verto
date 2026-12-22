@@ -121,66 +121,64 @@ InsideSpan
     ('Group,fields) p w base => Group PlaceList(fields,p,Cat(p,w),base)
     body _ _ _ => body
 
-SpanTree
-    (_) => Cell
-    w => FlatTree w
-FlatTree
-    () => ()
-    ((_) rest) => P Fixed((()),Cell) Fixed(rest,FlatTree(rest))
-
-// Keep the solved interval while matching. Drop metadata only at a
-// transfer boundary. A slice uses the same cuts with a relative origin.
-Exposed tree => Expose tree Native
-Expose
-    (_,p,w,(_,a),('Group,fields)) src => Located p w a src ExposeFields(fields,src)
-    (_,p,w,(_,a),('Fixed,_,tree)) src => Located p w a src Fixed(w,tree)
-    (_,p,w,(_,a),'Open) src => Located p w a src Fixed(w,SpanTree(w))
-ExposeFields
-    () _ => ()
-    (((_,_,_,_,'Pad)) more) src => ExposeFields more src
-    ((field) more) src => P Expose(field,src) ExposeFields(more,src)
-// The source affects only how a leaf is read. Its recursive layout,
-// relative boundaries and explicit alignment are independent of storage.
-PayloadAt
-    p w 'Native ('Fixed,_,tree) => Cell p w tree
-    p w ('Slice,bits) ('Fixed,_,_) => Slice TakeCount(w,Drop(p,bits))
-    _ _ _ row => row
-Bare
-    ('Located,p,w,_,src,body) => Bare PayloadAt(p,w,src,body)
-    ('P,a,b) => P Bare(a) Bare(b)
-    value => value
-
-// A single width check and placement pass for both kinds of source.
-MatchOverlay
-    shape pat ('Located,p,w,_,src,_) env => Recut shape pat env Hit(p,w) src
-    shape pat ('Slice,bits) env => Recut shape pat env Hit((),BitCount(bits)) Slice(bits)
-    shape pat value env => Recut shape pat env Interval(value) Native
+// A cut is a pattern-side call. Select again from the whole original
+// argument; only an explicitly extracted sequence resets its left context.
+Reapply
+    shape ('Label,'Hash,x) env => FromContent shape Image(x,Same,()) env
+    shape ('Label,tag,x) env => FromNames shape Originals(tag,x) env
+    shape value env => Recut shape env Interval(value) ()
+FromContent shape bits env => Recut shape env Hit((),BitCount(bits)) ((),bits)
+FromNames
+    shape ((('V,key)) xs) env => Recut shape env Hit(InputIndex(key),((()) CountItems(xs))) ()
+    shape names :: ((('V,p,_)) _) env => Recut shape env Hit(p,CountItems(names)) (p,ReadNames(names))
 Recut
-    _ _ _ 'Absent _ => No
-    _ _ _ ('Hit,_,'Open) _ => No
-    _ _ _ ('Hit,_,()) _ => No
-    (k,'Open,n,a,body) pat env ('Hit,p,w) src => CheckCut n w (k,p,w,a,body) pat env src
-    _ _ _ _ _ => No
+    _ _ 'Absent _ => Absent
+    _ _ ('Hit,_,'Open) _ => Absent
+    _ _ ('Hit,_,()) _ => Absent
+    (k,'Open,n,a,body) env ('Hit,p,w) src => CheckCut n w (k,p,w,a,body) env src
+    _ _ _ _ => Absent
 CheckCut
-    'Open _ tree pat env src => CutPlan RoomFor(tree) tree pat env src
-    n w tree pat env src => CutWidth SameLength(n,w) tree pat env src
+    'Open _ tree env src => CutPlan RoomFor(tree) tree env src
+    n w tree env src => CutWidth SameLength(n,w) tree env src
 CutWidth
-    'Yes tree pat env src => CutPlan RoomFor(tree) tree pat env src
-    'No _ _ _ _ => No
-RoomFor
-    (_,p,w,_,('Group,fields)) => FitsRegister LeastEnd(fields,()) w
-    _ => Yes
+    'Yes tree env src => CutPlan RoomFor(tree) tree env src
+    'No _ _ _ => Absent
+// Alignment is tested against the logical origin of the actual argument.
+// Relative anchors keep that origin even when the preceding fields advance.
+RoomFor (_,p,w,a,body) => BothYes Divisible(p,Minimum(a)) FitsExtent(LeastEnd(body,p),Cat(p,w))
+LeastEnd
+    ('Group,fields) p => LeastFields fields p Hit(p)
+    _ p => Hit ((()) p)
+LeastFields
+    () _ result => result
+    _ _ 'Absent => Absent
+    (((_,'Open,n,a,body)) rest) origin ('Hit,cursor)
+        => LeastAt Yes n body RoundUp(cursor,Minimum(a)) rest origin
+    (((_,offset,n,a,body)) rest) origin ('Hit,cursor)
+        => LeastAnchor Cat(origin,offset) cursor n a body rest origin
+LeastAnchor p cursor n a body rest origin
+    => LeastAt BothYes(FitsRegister(cursor,p),Divisible(p,Minimum(a))) n body p rest origin
+LeastAt
+    'No _ _ _ _ _ => Absent
+    'Yes 'Open body p rest origin => LeastFields rest origin LeastEnd(body,p)
+    'Yes n body p rest origin => LeastFields rest origin LimitExtent(LeastEnd(body,p),Cat(p,n))
+LimitExtent result end => Bounded FitsExtent(result,end) end
+Bounded
+    'No _ => Absent
+    'Yes end => Hit end
+FitsExtent
+    'Absent _ => No
+    ('Hit,cursor) end => FitsRegister cursor end
 CutPlan
-    'Yes tree pat (facts,table) src
-        => FitPlan Available(src,tree,Find(Layout,facts)) tree Overlay(pat,(facts,table),src)
-    'No _ _ _ _ => No
+    'Yes tree (facts,_) src => FitPlan Available(src,tree,Find(Layout,facts)) tree Overlay(src)
+    'No _ _ _ => Absent
 Available
-    ('Slice,_) _ _ => Yes
-    'Native tree ('Hit,a) => FitsRegister Required(tree) a
-    'Native tree 'Absent => FitsRegister Required(tree) Slots(())
+    (_,_) _ _ => Yes
+    () tree ('Hit,a) => FitsRegister Required(tree) a
+    () tree 'Absent => FitsRegister Required(tree) Slots(())
 FitPlan
-    'No _ _ => No
+    'No _ _ => Absent
     'Yes tree action => PlanWidths tree action () Declared(tree,())
 ResolvedPlan
-    ('Overlay,pat,env,src) _ record => Match pat Expose(record,src) env
+    ('Overlay,src) _ record => Hit Reduce(record,src)
     rules base record => CompletePlan rules base record

@@ -43,9 +43,9 @@ EightBits (a,b,c,d,e,f,g,h) => (a,b,c,d,e,f,g,h)
 // Pure compiled exports take a closed tree of bit leaves. No Cell case:
 // an address cannot be silently inspected by the compile-time evaluator.
 Unbox
-    ('Located,p,w,_,src,body) => Unbox PayloadAt(p,w,src,body)
-    ('Slice,(('Cell,_))) => Invalid ()
-    ('Slice,bits) => Unbox OpenContent(bits)
+    ('Label,_,body) => Unbox body
+    ('V,_,bit) => Unbox Bit(bit)
+    ('Bit,('Cell,_)) => Invalid ()
     () => ()
     ('Bit,bit) => bit
     ('P,a,b) => ((Unbox(a)) Unbox(b))

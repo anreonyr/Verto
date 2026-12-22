@@ -1,3 +1,3 @@
 F s[16] :: [lo[3],5,hi[8]] => Size Form(s)
 Form #v => v
-Size $n => i32 n
+Size $(n, _, _) => i32 n

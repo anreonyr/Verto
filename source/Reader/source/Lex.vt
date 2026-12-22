@@ -43,7 +43,7 @@ Kind 123 => Mark 123
 Kind 125 => Mark 125
 Kind 39 => Mark Quote
 Kind 96 => Mark Tick
-Kind 35 => Mark Hash
+Kind 35 => Mark C(Hash)
 // Data leaves are distinct from the decimal byte names 0 and 1.
 Kind 46 => Mark K((46))
 Kind 42 => Mark K((42))
@@ -53,8 +53,8 @@ InvalidToken ((x) _) => x
 Kind 58 => InvalidToken ()
 Kind 61 => InvalidToken ()
 Kind 44 => Mark Comma
-Kind 64 => Mark AtSign
-Kind 36 => Mark SizeSign
+Kind 64 => Mark C(AtSign)
+Kind 36 => Mark C(Cell)
 Kind ch => Word
 
 HasToken

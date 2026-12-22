@@ -1,12 +1,12 @@
 // Compile-time path specialization. Only an undecidable value comparison
-// forks. The original input stays symbolic on both paths, so the existing
-// layout matcher, update expander and Diff all see the original Sites.
+// forks. The original input stays symbolic on both paths, so the matcher,
+// update expander and Diff can all reuse the original bindings.
 Specialize program name before end facts
     => Residual Call((program,facts),name,P(before,())) program name before end facts
 Residual
     ('Ask,key) program name before end facts
         => Branch end key Specialize(program,name,before,end,(((key,Yes)) facts)) Specialize(program,name,before,end,(((key,No)) facts))
-    ('Rewrite,target,value) _ _ _ end _ => WriteRecord end Bare(target) Bare(value)
+    ('Rewrite,target,value,places) _ _ _ end _ => WriteRecord end target Bare(value) places
     value _ _ _ end _ => ResultAt Interval(value) end Bare(value)
 
 // Content comparison has already selected corresponding bit ranges.

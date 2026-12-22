@@ -1,0 +1,28 @@
+// Destructure Site and Cell supplied as ordinary arguments.
+OffsetOf (_,p) => p
+WidthOf (n,_,_) => n
+AlignmentOf (_,a,_) => a
+SameOrigin
+    (#base,#off) (#base,#off) => 1
+    _ _ => 0
+SameWidth
+    (#n,_,_) (#n,_,_) => 1
+    _ _ => 0
+FirstLeaf (_,_,((_,child),_)) => IsLeaf child
+IsLeaf
+    (_,_,()) => 1
+    (_,_,_) => 0
+SecondOffset
+    (_,_,(_,(p,_))) => p
+    (_,_,(_,(p,_),_)) => p
+SameContent
+    #v #v => 1
+    _ _ => 0
+
+Split
+    #v #v #v => ReadPairs Swap(v)
+    _ _ _ => 0
+Swap (a,b,c,d) => ((c,d),(a,b))
+ReadPairs
+    ((..),(*.)) => 4
+    _ => 255

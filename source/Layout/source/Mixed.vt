@@ -36,7 +36,7 @@ ArgumentShapes
     raw pat env => RequireShape pat Requirements(raw,env,())
 ArgumentShape
     'No arg pat env => RequireShape pat Requirements(arg,env,())
-    'Yes arg pat env => Overlay Describe(AnonymousSites(arg,()),env) pat
+    'Yes arg pat env => C Section(Describe(AnonymousSites(arg,()),env)) pat
 Requirements
     ('Label,key,('V,ref)) env acc => (((key,LookupWidth(ref,env))) acc)
     ('Label,_,item) env acc => Requirements item env acc
@@ -50,7 +50,7 @@ RequireShape
 Constrained
     'Absent key => V key
     ('Hit,'Series) key => Series key
-    ('Hit,('Fixed,width,tree)) key => Fixed key width tree
+    ('Hit,('Fixed,width,tree)) key => C Fixed(width,tree) V(key)
 Entry (((((('W,name)) args),rhs)) more) => Single Template(args)
 StampRules
     () _ => ()
@@ -69,9 +69,9 @@ Erase
     tree => tree
 Prepare env tree rules => EntryMode Inspect(rules,()) rules tree env
 EntryMode
-    'Yes (((entry,('P,('Label,_,('P,('Series,key),('P,('Fixed,_,(()),'Cell),()))),()),('Rewrite,_,body))) more) _ _ => DynamicEntry WriteBit key body more
-    'Yes (((entry,('P,('Label,_,('P,('Series,key),('P,('Fixed,_,(()),'Cell),()))),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
-    'Yes (((entry,('P,('P,('Series,key),('P,('Fixed,_,(()),'Cell),())),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
+    'Yes (((entry,('P,('Label,_,('P,('Series,key),('P,('C,('Fixed,(()),'Cell),_),()))),()),('Rewrite,_,body))) more) _ _ => DynamicEntry WriteBit key body more
+    'Yes (((entry,('P,('Label,_,('P,('Series,key),('P,('C,('Fixed,(()),'Cell),_),()))),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
+    'Yes (((entry,('P,('P,('Series,key),('P,('C,('Fixed,(()),'Cell),_),())),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
     'Yes (((entry,('P,('Series,key),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
     'Yes (((entry,('P,('P,('Series,key),()),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
     'Yes rules tree env => ReadyRules Yes rules Survey(tree,(),env,Yes)

@@ -18,13 +18,36 @@ SpreadValue old new w => SpreadDone Spread(old,Image(new,Fixed(w,()),()))
 SpreadDone (result,()) => result
 Spread
     () values => ((),values)
-    ('Cell,_,w,_) values => (Slice(TakeCount(w,values)),Drop(w,values))
+    ('Cell,_,w,_) values => (CommonValue(TakeCount(w,values)),Drop(w,values))
     ('P,a,b) values => SpreadNext Spread(a,values) b
 SpreadNext (a,values) b => SpreadTail a Spread(b,values)
 SpreadTail a (b,rest) => (P(a,b),rest)
 TakeCount
     () _ => ()
     ((_) w) ((x) xs) => ((x) TakeCount(w,xs))
+
+// A literal can constrain a symbolic read. Expose one pair at a time,
+// retaining a binding for an unconsumed tail. For a flat literal across
+// nested cuts compare the complete, already delimited digit stream.
+MatchSpecial
+    ('Literal,value) item env => CheckValue value item env
+    pat ('Label,('Group,_,_),row) env => MatchItem pat row env
+    pat :: ('P,_,_) ('Label,('Fixed,_),('P,x,xs)) env
+        => MatchFields Across(FlatDigits(pat),P(x,xs)) pat P(Member(x),Member(xs)) env
+    pat ('Label,_,body) env => Match pat body env
+    ('Bit,bit) v :: ('V,_) env => CheckValue Bit(bit) v env
+    ('Bit,bit) v :: ('V,_,_) env => CheckValue Bit(bit) v env
+    ('Bit,bit) ('Bit,other) env => CheckValue Bit(bit) Bit(other) env
+    _ _ _ => No
+Across
+    'No _ => No
+    'Yes () => No
+    'Yes ('P,('V,_),xs) => Across Yes xs
+    'Yes ('P,('V,_,_),xs) => Across Yes xs
+    'Yes _ => Yes
+Member
+    () => ()
+    x => Label Fixed((())) x
 
 // Match works on argument and group boundaries. A flat run of explicit
 // digits may cover a row of fields. Never consume a nested group, an
@@ -42,8 +65,8 @@ MatchRow
 Fields
     () => Yes
     ('P,('Bit,_),rest) => Fields rest
-    ('P,('Located,_,_,_,_,('Fixed,_,_)),rest) => Fields rest
-    ('P,('Slice,_),rest) => Fields rest
+    ('P,('Label,('Fixed,_),_),rest) => Fields rest
+    ('P,('Label,'Hash,_),rest) => Fields rest
     ('P,('Fixed,_,_),rest) => Fields rest
     _ => No
 MatchFields

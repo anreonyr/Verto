@@ -1,17 +1,25 @@
-// Shared clauses are assembled in both scopes. MatchItem owns any
-// extra rules inside one item. MatchRest never crosses a failed test.
+// Shared clause matcher. The caller supplies its own comparison of pending
+// values and its way to open a single argument. Both retain the occurrence
+// before evaluating a call on the pattern side.
 Match
+    ('Label,name,pat) arg env => MatchRest Match(V(name),arg,env) pat arg
+    ('C,kind,pat) arg env => MatchProjection Observe(kind,arg,env) pat env
+    ('V,name) item (facts,table) => Unify Find(name,table) name item (facts,table)
+    'Anon _ env => Matched env
     () () env => Matched env
     ('K,name) ('K,other) env => Identical SameTree(name,other) env
     ('P,a,b) ('P,x,xs) env => MatchRest MatchItem(a,x,env) b xs
-    ('V,name) item (facts,table) => Unify Find(name,table) name item (facts,table)
-MatchRest
-    ('Matched,env) pattern item => Match pattern item env
-    other _ _ => other
-BindName name value (facts,table) => Matched (facts,(((name,value)) table))
+    pat arg env => MatchSpecial pat arg env
+MatchProjection
+    'Absent _ _ => No
+    ('Hit,value) pat env => Match pat value env
 Unify
     'Absent name value env => BindName name value env
-    ('Hit,left) name right env => CompareBound left name right env
+    ('Hit,old) name value env => CompareBound old name value env
+BindName name value (facts,table) => Matched (facts,(((name,value)) table))
 Identical
     'Yes env => Matched env
     'No _ => No
+MatchRest
+    ('Matched,env) pattern item => Match pattern item env
+    other _ _ => other

@@ -87,7 +87,10 @@ def select(scope):
     if key == 'smoke':
         return [p for p in discover(ROOT) if p.stem == 'test_smoke']
     if key == 'core':
-        return select('Compiler') + select('Exact') + [ROOT / 'test/test_form.py', ROOT / 'test/test_space.py']
+        return select('Compiler') + select('Exact') + [
+            ROOT / 'test/test_form.py', ROOT / 'test/test_space.py',
+            ROOT / 'test/test_context.py', ROOT / 'test/test_selector.py',
+        ]
     if key == 'native':
         return [ROOT / 'test/test_native.py', ROOT / 'test/test_notation.py', ROOT / 'test/test_runner.py']
     if key == 'project':

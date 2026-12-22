@@ -1,32 +1,46 @@
-// All projections re-enter ordinary Match, even partial descriptor
-// patterns. No register allocation or field writes happen here.
+// Pattern calls produce ordinary strings. Match, including a partial
+// descriptor pattern or an alternative, stays in Evaluator/Match.vt.
 Observe
-    'Site value => SiteTerm Interval(value)
-    'Cell value => LayoutTerm Footprint(value) value
-    'Hash value => Hit CommonValue(Slice(Image(value,Same,())))
-MatchProjection
-    'Absent _ _ => No
-    ('Hit,value) pat env => Match pat value env
-
-// Compare Form in Site order. Its read sources are only implementation
-// choices. Site and layout descriptors retain their explicit fields.
+    'Site value _ => SiteTerm Interval(value)
+    'Cell value _ => CellTerm Footprint(value) value
+    'Hash value _ => WithLeaves Finite(value) value
+    ('Section,shape) value env => Reapply shape value env
+    ('Fixed,w,tree) value _ => NamedField SameTree(FieldTree(value),Fixed(w,tree)) value
+Finite
+    ('Suffix,_) => No
+    ('P,a,b) => BothYes Finite(a) Finite(b)
+    _ => Yes
+BothYes
+    'Yes 'Yes => Yes
+    _ _ => No
+WithLeaves
+    'No _ => Absent
+    'Yes value => Hit CommonValue(Image(value,Same,()))
 CompareBound
-    ('Slice,left) name ('Slice,right) env
-        => AfterTest CompareLists(left,right,env) name left right
+    ('Label,'Hash,('P,a,b)) name ('Label,'Hash,('P,x,y)) env
+        => Unified Image(P(a,b),Same,()) Image(P(x,y),Same,()) name env P
+    ('Label,'Hash,('Bit,a)) name ('Label,'Hash,('Bit,b)) env
+        => Unified (a) (b) name env Bit
+Unified left right name env shape => AfterTest CompareLists(left,right,env) name left right shape
 AfterTest
-    ('Matched,env) name left right => BindName name Slice(JoinBits(left,right)) env
-    other _ _ _ => other
+    ('Matched,env) name left right shape => BindName name Joined(shape,JoinBits(left,right)) env
+    other _ _ _ _ => other
+// A tail of a projected sequence stays a sequence, even at length one.
+Joined
+    'P bits => ContentRow bits
+    'Bit bits => CommonValue bits
 
-// One input space per invocation, addressed relative to the incoming a0.
-// A constructed row has an address only when its parts are contiguous.
-// This test is independent of the number of bits in a machine register.
 SiteTerm
     ('Hit,p,_) => Hit PairOf(K((97,48)),Numeral(p))
     _ => Absent
 Interval
-    ('OpenView,p) => Hit p Open
-    ('Located,p,w,_,'Native,_) => Hit p w
+    ('Suffix,p) => Hit p Open
+    ('Label,'Hash,_) => Absent
+    ('Label,tag,body) => SourceInterval Originals(tag,body)
     ('P,x,xs) => ExtendSpan Interval(x) xs
+    _ => Absent
+SourceInterval
+    ((('V,key)) xs) => Hit InputIndex(key) ((()) CountItems(xs))
     _ => Absent
 // Only a trailing open suffix may extend a finite prefix. It has no end
 // at which another field could be attached.
@@ -54,47 +68,51 @@ SpellCount
     () digits => Rev digits
     ((_) more) digits => SpellCount more Count(digits)
 Footprint
-    ('Located,_,w,_,_,_) => w
+    ('Label,('Group,_,args),_) => CountItems args
+    ('Label,('Fixed,_),x) => CountItems Free(x,())
+    ('Label,'Hash,x) => BitCount Image(x,Same,())
     ('Fixed,w,_) => w
-    ('Slice,bits) => BitCount bits
     ('Bit,_) => (())
     () => ()
     ('P,x,xs) => Total Footprint(x) Footprint(xs)
     _ => Open
-LayoutTerm
+CellTerm
     'Open _ => Absent
     _ value => Hit Outline(value)
 Descriptor w a children => P Numeral(w) P(Numeral(a),P(children,()))
 Outline
-    ('Located,_,w,a,_,('Fixed,_,tree)) => Descriptor w a TreeRows(tree,())
-    ('Located,_,w,a,_,()) => Descriptor w a P((),())
-    ('Located,p,w,a,_,row) => Descriptor w a PlacedRows(p,row)
+    ('Label,('Fixed,a),x) => ProductDescription a ProductTree(x)
+    x :: ('Label,'Hash,_) => ProductDescription (()) FieldTree(x)
+    ('Label,('Group,a,args),row) => Descriptor CountItems(args) a GroupRows(FirstIndex(args),row)
     ('P,x,xs) => Descriptor Footprint(P(x,xs)) (()) DenseRows((),P(x,xs))
     value => FlatDescriptor Footprint(value)
+ProductDescription a ('Fixed,w,t) => Descriptor w a TreeRows(t,())
 FlatDescriptor w => Descriptor w (()) TreeRows(SpanTree(w),())
 TreeRows
     ('P,('Fixed,w,tree),('Fixed,_,rest)) p
         => P PairOf(Numeral(p),Descriptor(w,(()),TreeRows(tree,()))) TreeRows(rest,Cat(p,w))
     _ _ => ()
+FirstIndex
+    ((('V,key)) _) => InputIndex key
+    ((('V,p,_)) _) => p
+GroupRows
+    _ () => P () ()
+    p row => PlacedRows p row
 PlacedRows
     _ () => ()
-    p ('P,('Located,q,w,a,src,inner),rest)
-        => P PairOf(Numeral(Drop(p,q)),Outline(Located(q,w,a,src,inner))) PlacedRows(p,rest)
+    p ('P,x :: ('Label,tag,body),rest)
+        => P PairOf(Numeral(Drop(p,FirstIndex(Originals(tag,body)))),Outline(x)) PlacedRows(p,rest)
 DenseRows
     _ () => ()
     p ('P,x,xs) => P PairOf(Numeral(p),Outline(x)) DenseRows(Cat(p,Footprint(x)),xs)
-
-// Named products retain exact recursive boundaries.
 FieldTree
-    ('Located,_,w,_,_,('Fixed,_,tree)) => Fixed w tree
-    ('Slice,bits) => FlatField BitCount(bits)
+    ('Label,('Fixed,_),x) => ProductTree x
+    v :: ('Label,'Hash,x) => FlatField Footprint(v) x
     _ => Absent
 FlatField
-    'Open => Absent
-    w => Fixed w SpanTree(w)
-NamedField actual expected name value env => FieldMatch SameTree(actual,expected) name value env
-FieldMatch
-    'Yes name value env => BindName name value env
-    'No _ _ _ => No
-
-CompareBound left _ right env => Identical SameTree(left,right) env
+    'Open _ => Absent
+    w ('P,_,_) => Fixed w FlatTree(w)
+    w _ => Fixed w SpanTree(w)
+NamedField
+    'Yes value => Hit value
+    'No _ => Absent

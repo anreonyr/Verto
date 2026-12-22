@@ -1,4 +1,4 @@
 F s[16] :: [a[8], b[8]] => Check a b a b a b
 Check @p @p _ _ _ _ => .
-Check _ _ $n $n #v #v => *
+Check _ _ $(n, _, _) $(n, _, _) #v #v => *
 Check _ _ _ _ _ _ => .

@@ -50,7 +50,7 @@ Kind 39 => Mark Quote
 Kind 96 => Mark Tick
 Kind 35 => Mark Hash
 Kind 64 => Mark AtSign
-Kind 36 => Mark SizeSign
+Kind 36 => Mark Cell
 Kind 44 => Mark Comma
 // Both marks are individual tokens. Adjacent marks need no separator.
 Kind 46 => Mark Bit(.)

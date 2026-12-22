@@ -1,5 +1,10 @@
-// Ignore delimiters only within the focused value. K is one opaque leaf,
-// including a byte code, a numeric atom or a bit. Never open its spelling.
+// Core inputs are closed trees. The shared matcher can open a pair directly.
+// The only failure left after dispatch is a mismatched constructor.
+MatchItem pat arg env => Match pat arg env
+MatchSpecial _ _ _ => No
+
+// Flatten only the selected occurrence, keeping atom spellings opaque.
+Observe 'Hash item _ => Hit Normal(Leaves(item,()))
 Leaves
     () tail => tail
     ('K,k) tail => P K(k) tail
@@ -8,36 +13,10 @@ Normal
     ('P,x,()) => x
     xs => xs
 
-// Keep the occurrence slot separate from the projected name. Core
-// values are closed, so no bit tests can remain pending.
-Match
-    ('Capture,key,shape) item env => MatchRest Match(shape,item,env) V(key) item
-    ('Tie,key,slot) item (facts,table)
-        => Match V(key) Normal(Leaves(item,())) (facts,(((slot,item)) table))
-    _ _ _ => No
-MatchItem pat item env => Match pat item env
-
-// Keep the whole program while walking the remaining alternatives.
 // A head with no defining clauses is an ordinary constructor.
-Execute program name args => Try program program name args No
-Try
-    program () name args 'No => P K(name) args
-    program () name args 'Yes => Missing name
-    program (((head,pat,rhs)) rest) name args seen => Candidate SameTree(head,name) program rest name args seen pat rhs
-Candidate
-    'No program rest name args seen pat rhs => Try program rest name args seen
-    'Yes program rest name args seen pat rhs => Selected Match(pat,args,((),())) program rest name args rhs
-Selected
-    'No program rest name args rhs => Try program rest name args Yes
-    ('Matched,(_,env)) program rest name args rhs => Substitute program rhs env
-Substitute
-    program () env => ()
-    program ('V,name) env => BoundValue Find(name,env)
-    program ('K,name) env => K name
-    program ('P,a,b) env => P Substitute(program,a,env) Substitute(program,b,env)
-    program ('C,name,expr) env => Execute program name Substitute(program,expr,env)
+Library name args => P K(name) args
+Try _ () name _ 'Yes => Missing name
+Substitute ctx rhs table => Evaluate ctx rhs table
 
 // The input to this entry is the original file, with no host-side tokenization.
 ReadRun input externs name args => Execute Compile(input,Public(externs)) name args
-
-CompareBound left _ right env => Identical SameTree(left,right) env

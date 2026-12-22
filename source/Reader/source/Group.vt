@@ -66,9 +66,7 @@ GroupTokens (x) => G (x)
 GroupTokens ts => Packed HasToken(Comma,ts) ts
 Packed
     'Yes ts => G Items(ts)
-    'No (('AtSign) xs) => G OneItem(((AtSign) xs))
-    'No (('SizeSign) xs) => G OneItem(((SizeSign) xs))
-    'No (('Hash) xs) => G OneItem(((Hash) xs))
+    'No ts :: ((('C,_)) _) => G OneItem(ts)
     'No (('Quote) xs) => G OneItem(((Quote) xs))
     'No (('Tick) xs) => G OneItem(((Tick) xs))
     'No ((x) ('BindAs) xs) => G OneItem(((x) (BindAs) xs))
@@ -91,9 +89,7 @@ CollectItem
     ((x) more) rev => CollectItem more ((x) rev)
 OneItem
     (x) => (x)
-    ('AtSign,key) => (AtSign,key)
-    ('SizeSign,key) => (SizeSign,key)
-    ('Hash,('W,key)) => Hash(W(key))
+    item :: (('C,_),_) => item
     ('Quote,('W,key)) => Quote(W(key))
     ('Tick,('W,key)) => Tick(W(key))
     (('W,key),('U,edits)) => (W(key),U(edits))
@@ -112,7 +108,7 @@ LeadingBits
     ((('K,b)) more) rev => LeadingBits more ((K(b)) rev)
     ts rev => Front Rev(rev) TailTokens(ts)
 TailTokens
-    (('Hash) xs) => OneItem ((Hash) xs)
+    ts :: ((('C,_)) _) => OneItem ts
     (('Quote) xs) => OneItem ((Quote) xs)
     (('Tick) xs) => OneItem ((Tick) xs)
     ((x) ('BindAs) xs) => OneItem ((x) (BindAs) xs)
