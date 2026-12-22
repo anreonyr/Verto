@@ -1,0 +1,4 @@
+// Generalization of the fixed SUB instruction in the earlier Move rule.
+RV64I
+    ('Site,d,('Sub,('Cell,a),('Cell,b)))
+        => Little ((.*.....),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))

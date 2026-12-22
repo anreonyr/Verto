@@ -1,3 +1,14 @@
 /build/
+/run
+/layout/run
+/core/*.elf
+/layout/*.elf
+/library/*.elf
+/addi/*.elf
+/choice/*.elf
+/choice/Catalog.vt
+/layout/generated/*.bin
+/layout/generated/*.vt
+*.tmp
 __pycache__/
 *.py[cod]

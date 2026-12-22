@@ -1,0 +1,83 @@
+// The exact register domain for this test target. No constants or memory effects.
+Pool () => (5,6)
+Instances ops => AllDestinations Pool(()) ops
+AllDestinations
+    () _ => ()
+    ((d) ds) ops => Cat AllLeft(Pool(()),d,ops) AllDestinations(ds,ops)
+AllLeft
+    () _ _ => ()
+    ((a) rest) d ops => Cat AllRight(Pool(()),d,a,ops) AllLeft(rest,d,ops)
+AllRight
+    () _ _ _ => ()
+    ((b) rest) d a ops => Cat AllOps(ops,d,a,b) AllRight(rest,d,a,ops)
+// The outer shape is supplied by the selector. Unknown expression forms fail
+// closed in Linear. There is no register-specific list of candidate edits.
+AllOps
+    () _ _ _ => ()
+    ((op) rest) d a b => ((Site(d,(op,Cell(a),Cell(b)))) AllOps(rest,d,a,b))
+
+// A symbolic register is a linear combination of the two original registers.
+// Its coefficients are exact signed unary strings. Cancel opposite signs.
+UnitRows () => (((*),()),((),(*)))
+Combine
+    () y => y
+    ((x) xs) () => ((x) xs)
+    ((#s) xs) ((#s) ys) => ((s) (s) Combine(xs,ys))
+    ((_) xs) ((_) ys) => Combine xs ys
+Negate
+    () => ()
+    ((*) xs) => ((.) Negate(xs))
+    ((.) xs) => ((*) Negate(xs))
+RowPlus (p,q) (r,s) => (Combine(p,r),Combine(q,s))
+RowNeg (p,q) => (Negate(p),Negate(q))
+Symbolic ('Site,d,expr) state => BindRow d Linear(expr,state) state
+Linear
+    ('Cell,5) (x,_) => x
+    ('Cell,6) (_,y) => y
+    ('Plus,a,b) state => RowPlus Linear(a,state) Linear(b,state)
+    ('Sub,a,b) state => RowPlus Linear(a,state) RowNeg(Linear(b,state))
+BindRow
+    5 x (_,y) => (x,y)
+    6 y (x,_) => (x,y)
+
+// An inverse must itself be implemented by the available selector set.
+// Try every available instruction in both orders, comparing all coefficients.
+Verified pool => Screen pool pool ()
+Screen
+    () _ acc => Rev acc
+    ((op) rest) pool acc => TestOp op Symbolic(op,UnitRows(())) rest pool acc
+TestOp op matrix rest pool acc
+    => Witness Undo(op,matrix,pool) op matrix rest pool acc
+Undo
+    _ _ () => Absent
+    op matrix ((q) tail)
+        => Both UnitRows(()) Symbolic(q,matrix) Symbolic(op,Symbolic(q,UnitRows(()))) q op matrix tail
+Both
+    ((#a,#b),(#c,#d)) ((#a,#b),(#c,#d)) ((#a,#b),(#c,#d)) q _ _ _ => Hit q
+    _ _ _ _ op matrix tail => Undo op matrix tail
+Witness
+    'Absent _ _ rest pool acc => Screen rest pool acc
+    ('Hit,q) op matrix rest pool acc => Screen rest pool (((matrix,(op,q))) acc)
+// Each coefficient is an independent string. A zero coefficient is ().
+// Concatenation would erase the distinction between different positions.
+FindRows
+    _ () => Absent
+    ((#a,#b),(#c,#d)) (((((#a,#b),(#c,#d)),value)) rest) => Hit value
+    matrix ((_) rest) => FindRows matrix rest
+UniqueEffects
+    () acc => Rev acc
+    (((matrix,pair)) rest) acc => SeenEffect FindRows(matrix,acc) matrix pair rest acc
+SeenEffect
+    'Absent matrix pair rest acc => UniqueEffects rest (((matrix,pair)) acc)
+    _ _ _ rest acc => UniqueEffects rest acc
+
+// Evaluate a derived row on an arbitrary two-component increment.
+// Coefficients are small. Register data and additions are 64-bit strings.
+ApplyRows (a,b) x y => (DotProduct(a,x,y),DotProduct(b,x,y))
+DotProduct (a,b) x y => Accumulate b y Accumulate(a,x,Zeros(()))
+Accumulate
+    () _ r => r
+    ((*) rest) x r => Accumulate rest x Sum64(r,x)
+    ((.) rest) x r => Accumulate rest x Minus64(r,x)
+Sum64 a b => Rev Keep(Zeros(()),PlusBits(Rev(a),Rev(b)))
+Minus64 a b => Rev Keep(Zeros(()),PlusBits(Rev(a),Opposite(Rev(b))))

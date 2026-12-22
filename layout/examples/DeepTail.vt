@@ -1,0 +1,11 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Read (word :: Word) => First Rest(First(word))
+First ((x) _) => x
+Rest ((_) xs) => xs

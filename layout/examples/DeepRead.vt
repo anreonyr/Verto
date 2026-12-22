@@ -1,0 +1,10 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Read (word :: Word) => Pick word
+Pick (_, (_, (n :: Nibble, _))) => n

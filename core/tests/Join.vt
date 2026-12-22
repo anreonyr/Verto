@@ -1,0 +1,2 @@
+Join () ys => ys
+Join ((x) xs) ys => ((x) Join(xs,ys))

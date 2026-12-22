@@ -1,0 +1,54 @@
+// Each row is one logical translation. Boundary register values must be raw.
+Generate input fuse => MakeGraph Translations(Compile(input,Operators(()))) fuse UniqueEffects(Verified(Instances(Catalog(()))),())
+MakeGraph rows fuse gs => WithNodes rows fuse gs Reach(gs)
+WithNodes rows fuse gs nodes => FinishCode Stages(rows,fuse,(),nodes,Graph(nodes,gs))
+FinishCode table => BytesOut FindRows(UnitRows(()),table)
+BytesOut ('Hit,code) => ToBytes FlattenBits(Rev(code)) Alphabet(Bytes(()))
+Translations
+    () => ()
+    ((row) rest) => ((Translation(row)) Translations(rest))
+Translation row => InputShape row OneRule((row))
+InputShape (_,('P,('P,('V,(120,53)),('P,('V,(120,54)),())),()),_) diff
+    => BoundDeltas StageChanges(diff,Zeros(()),Zeros(()))
+StageChanges
+    () k l => (k,l)
+    (((('Site,(..*.*)),('Add,('Cell,(..*.*)),('Const,k)))) rest) _ l => StageChanges rest k l
+    (((('Site,(..**.)),('Add,('Cell,(..**.)),('Const,l)))) rest) k _ => StageChanges rest k l
+BoundDeltas (k,l) => InRange Signed12(k) Signed12(l) k l
+InRange ((_) _) ((_) _) k l => (k,l)
+
+// The table already includes shortest switches at the current boundary.
+// For each allowed suffix apply its delta in every representation.
+Stages
+    () _ _ table _ => table
+    (((k,l)) rest) fuse history table graph => ExtendStage rest fuse (((k,l,table)) history) graph
+ExtendStage rest fuse history graph
+    => Stages rest fuse History(fuse,history) Close(graph,TryCuts(history)) graph
+History
+    'No _ => ()
+    'Yes rows => rows
+TryCuts (((k,l,table)) older) => TrySuffix older k l NextStates(table,k,l)
+TrySuffix
+    () _ _ short => short
+    (((a,b,table)) older) k l short
+        => MergeModes short TryCuts((((Sum64(a,k),Sum64(b,l),table)) older))
+MergeModes
+    () () => ()
+    (((m :: ((#a,#b),(#c,#d)),left)) xs) (((((#a,#b),(#c,#d)),right)) ys)
+        => (((m,Cheaper(left,right))) MergeModes(xs,ys))
+NextStates
+    () _ _ => ()
+    (((m,code)) rest) k l => (((m,Turn(Advance(ApplyRows(m,k,l)),code))) NextStates(rest,k,l))
+Advance (k,l) => Cat Adjust(RegBits(5),k) Adjust(RegBits(6),l)
+
+// Extend the Addi range check ONLY in this compiler, to make failure data.
+SignCopies _ _ _ => Absent
+Adjust d k => Chunk d k Signed12(k)
+Chunk
+    _ _ (............) => ()
+    d ((s) bits) 'Absent => SplitDelta d ((s) bits) Limit(s)
+    d _ bits => (Addi(d,d,bits))
+Limit
+    . => Rev Unsigned((50,48,52,55))
+    * => Rev Keep(Zeros(()),Opposite(Unsigned((50,48,52,56))))
+SplitDelta d k part => ((Addi(d,d,Signed12(part))) Adjust(d,Minus64(k,part)))

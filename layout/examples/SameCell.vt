@@ -1,0 +1,4 @@
+Check s[32] :: [x[16] :: [a[3], 5, b[8]], y[16] :: [c[3], d[8]@8]] => SameCell x y
+SameCell
+    Layout(c) Layout(c) => *
+    _ _ => .

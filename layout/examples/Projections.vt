@@ -1,0 +1,5 @@
+Check s[16] :: [x[4], y[4]@8] => Compare x y x y x y
+Compare
+    @p @p _ _ _ _ => .
+    _ _ Layout(c) Layout(c) #v #v => *
+    _ _ _ _ _ _ => .

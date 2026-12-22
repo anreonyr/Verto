@@ -1,0 +1,13 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Swap s :: (word :: Word) => s{word => Exchange word}
+Exchange w :: (((a, _), _), (_, (_, b))) => w{
+    a => b
+    b => a
+}

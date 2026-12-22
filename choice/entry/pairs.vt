@@ -1,0 +1,15 @@
+// Exercise both the actual inverse test and the graph's matrix lookup.
+// Each ordered pair yields the joint verdict and two independent lookups.
+Main _ => Sweep Instances(Catalog(())) Instances(Catalog(()))
+Sweep
+    () _ => ()
+    ((p) rest) pool => Cat Candidates(p,pool) Sweep(rest,pool)
+Candidates
+    _ () => ()
+    p ((q) rest) => Cat Trial(p,q,UnitRows(())) Candidates(p,rest)
+Trial p q id => Results id Symbolic(q,Symbolic(p,id)) Symbolic(p,Symbolic(q,id))
+Results id x y
+    => (Verdict(Both(id,x,y,(),(),(),())),Verdict(FindRows(x,((id,())))),Verdict(FindRows(y,((id,())))))
+Verdict
+    ('Hit,_) => 89
+    'Absent => 78

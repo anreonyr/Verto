@@ -1,0 +1,14 @@
+// Same bytes at different depths. A wrong last atom must take the next rule.
+Main bytes => Check Box(bytes) bytes ((),bytes,()) Extend(bytes)
+Box
+    () => ()
+    ((x) xs) => ((((),(x))) Box(xs))
+Extend
+    () => (0)
+    ((x) xs) => ((x) Extend(xs))
+Check #v #v #v #v => (88)
+Check #v #v #v _ => Output v
+Output
+    () => ()
+    ((x) xs) => ((x) xs)
+    x => (x)

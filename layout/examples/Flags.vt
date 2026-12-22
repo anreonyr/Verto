@@ -1,0 +1,11 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Three :: (Pair, Bit)
+Four :: (Pair, Pair)
+
+Flags s :: (a :: Bit, b :: Three, c :: Four)
+    => s{
+        a => *
+        b => 5
+    }

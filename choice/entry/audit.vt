@@ -1,0 +1,31 @@
+// Counts are followed by the (instruction,inverse) list and shortest encoders.
+// One byte per small count. Each instruction is four raw little-endian bytes.
+Main _ => Record Instances(Catalog(()))
+Record pool => Proven pool Verified(pool)
+Proven pool ok => Reduced pool ok UniqueEffects(ok,())
+Reduced pool ok gs => Dump pool ok gs Reach(gs)
+Dump pool ok gs nodes
+    => ((SizeOf(pool)) (SizeOf(ok)) (SizeOf(gs)) (SizeOf(nodes)) Cat(PairsOut(ok),Cat(NodesOut(nodes),AuditEdges(Graph(nodes,gs),nodes,Alphabet(Bytes(()))))))
+SizeOf xs => IndexCount xs Bytes(())
+IndexCount
+    () ((b) _) => b
+    ((_) rest) ((_) more) => IndexCount rest more
+PairsOut
+    () => ()
+    (((_,(f,g))) more) => Cat ToBytes(Cat(RV64I(f),RV64I(g)),Alphabet(Bytes(()))) PairsOut(more)
+NodesOut
+    () => ()
+    (((_,code)) more) => ((SizeOf(code)) Cat(ToBytes(FlattenBits(Rev(code)),Alphabet(Bytes(()))),NodesOut(more)))
+
+// For every destination, expose all incoming source indices and code strings.
+AuditEdges
+    () _ _ => ()
+    (((_,edges)) rest) nodes alphabet
+        => ((SizeOf(edges)) Cat(AuditRoutes(edges,nodes,alphabet),AuditEdges(rest,nodes,alphabet)))
+AuditRoutes
+    () _ _ => ()
+    (((src,words)) more) nodes alphabet
+        => ((Ordinal(src,nodes,Bytes(()))) (SizeOf(words)) Cat(ToBytes(FlattenBits(Rev(words)),alphabet),AuditRoutes(more,nodes,alphabet)))
+Ordinal
+    ((#a,#b),(#c,#d)) (((((#a,#b),(#c,#d)),_)) _) ((index) _) => index
+    key ((_) rest) ((_) more) => Ordinal key rest more

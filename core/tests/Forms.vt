@@ -1,0 +1,35 @@
+// Project only after selecting a complete occurrence.
+Form #v => v
+Same
+    #v #v => 89
+    _ _ => 78
+Three
+    #v middle :: #v #v => PairCode Shape(v) Shape(middle)
+    _ _ _ => 78
+Shape
+    (*...) => 4
+    ((*.),(..)) => 2
+    ((*.),.,.) => 3
+    () => 0
+    * => 1
+    19 => 5
+    _ => 9
+PairCode
+    4 4 => 52
+    4 2 => 50
+    4 3 => 51
+    _ _ => 88
+BoundaryTest
+    (a,b) => 50
+    (a,b,c,d) => 52
+    _ => 78
+Atom
+    * => 89
+    _ => 78
+KeepRows
+    (#a,#b) (#a,#b) => 89
+    _ _ => 78
+Edit s :: (left :: #v,right :: #v) => Verify s{left => v} right
+Verify
+    ((*...),((*.),(..))) ((*.),(..)) => 89
+    _ _ => 78

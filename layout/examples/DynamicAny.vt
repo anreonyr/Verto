@@ -1,0 +1,11 @@
+Bit :: .
+Bit :: *
+Flags :: ()
+Flags :: ((Bit) Flags)
+
+Step s :: (flags :: Flags, out :: Bit) => s{out => Any flags}
+
+Any
+    ((*) _) => *
+    ((.) xs) => Any xs
+    () => .

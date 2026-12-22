@@ -1,0 +1,16 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Step s :: (word :: Word) => s{word => Mark word}
+Mark w :: (_, (_, (n :: Nibble, _))) => w{n => Advance n}
+Advance n :: (ab, cd) => n{cd => Choose ab cd}
+
+Choose
+    (**) (x, y) => (y, x)
+    (*, _) (x, y) => (*, y)
+    _ cd => cd

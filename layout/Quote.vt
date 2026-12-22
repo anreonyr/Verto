@@ -1,0 +1,55 @@
+// Preserve everything between quotes through the line/comment scanner.
+// No escapes or multi-line literals. A byte outside 7-bit ASCII fails Seven.
+Inside
+    ((34) rest) pad text rows => Scan rest pad ((34) text) rows
+    ((10) _) _ _ _ => Invalid ()
+    ((13) _) _ _ _ => Invalid ()
+    ((c) rest) pad text rows => Inside rest pad ((c) text) rows
+QuotedBytes
+    ((34) rest) rev tokens => Lex rest () ((Literal(ByteList(Rev(rev)))) tokens)
+    ((c) rest) rev tokens => QuotedBytes rest ((c) rev) tokens
+
+// ASCII preserves byte order. Each byte contributes eight Site-ordered bits.
+// There is no quote tag in the resulting value.
+ByteList
+    () => ()
+    ((c) more) => P Sites(ByteForm(c,Bytes(()),(48))) ByteList(more)
+// Inside the byte codec, bit i denotes the coefficient of 2^i.
+Sites number => BitList Rev(number)
+BitList
+    () => ()
+    ((bit) rest) => P Bit(bit) BitList(rest)
+
+AsBytes
+    () _ => ()
+    ('P,byte,more) alphabet => ((ToByte(EightBits(Rev(Image(byte,(),()))),alphabet)) AsBytes(more,alphabet))
+
+// The library consumes spellings once. Local clauses still take precedence.
+// Signed literals preserve their full signed return and exact field width.
+Library
+    (65,83,67,73,73) ('P,text,()) => Sites Characters(TextBytes(text),Bytes(()))
+    (105,56) ('P,text,()) => Integer Eight(()) text
+    (105,49,54) ('P,text,()) => Integer Twice(Eight(())) text
+    (105,51,50) ('P,text,()) => Integer Twice(Twice(Eight(()))) text
+    (105,54,52) ('P,text,()) => Integer Slots(()) text
+    name args => P K(name) args
+TextBytes
+    ('K,bytes) => bytes
+    ('P,head,rest) => AsBytes P(head,rest) Alphabet(Bytes(()))
+Integer width text => SignedField width Signed(TextBytes(text))
+SignedField width bits => Fixed width Fits(width,bits,bits)
+EightBits (a,b,c,d,e,f,g,h) => (a,b,c,d,e,f,g,h)
+
+// Pure compiled exports take a closed tree of bit leaves. No Cell case:
+// an address cannot be silently inspected by the compile-time evaluator.
+Unbox
+    ('Located,p,w,_,src,body) => Unbox PayloadAt(p,w,src,body)
+    ('Slice,(('Cell,_))) => Invalid ()
+    ('Slice,bits) => Unbox OpenContent(bits)
+    () => ()
+    ('Bit,bit) => bit
+    ('P,a,b) => ((Unbox(a)) Unbox(b))
+Box
+    () => ()
+    ((a) b) => P Box(a) Box(b)
+    bit => Bit bit

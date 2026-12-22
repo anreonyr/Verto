@@ -1,0 +1,8 @@
+Main xs => Test Gather((*..*),xs) Fill((*..*),xs,(88,89))
+Test (a,b) (x,y,z,w) => (a,b,x,y,z,w)
+Gather () () => ()
+Gather ((*) ms) ((x) xs) => ((x) Gather(ms,xs))
+Gather ((.) ms) ((_) xs) => Gather ms xs
+Fill () () () => ()
+Fill ((*) ms) ((_) xs) ((b) bs) => ((b) Fill(ms,xs,bs))
+Fill ((.) ms) ((x) xs) bs => ((x) Fill(ms,xs,bs))

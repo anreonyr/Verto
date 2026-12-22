@@ -1,0 +1,11 @@
+Bit :: .
+Bit :: *
+Flags :: ()
+Flags :: ((Bit) Flags)
+
+Read flags :: Flags => Any flags
+
+Any
+    ((*) _) => *
+    ((.) xs) => Any xs
+    () => .

@@ -1,0 +1,103 @@
+// All projections re-enter ordinary Match, even partial descriptor
+// patterns. No register allocation or field writes happen here.
+Observe
+    'Site value => SiteTerm Interval(value)
+    'Cell value => LayoutTerm Footprint(value) value
+    'Hash value => Hit CommonValue(Slice(Image(value,Same,())))
+MatchProjection
+    'Absent _ _ => No
+    ('Hit,value) pat env => Match pat value env
+
+// Compare Form in Site order. Its read sources are only implementation
+// choices. Site and layout descriptors retain their explicit fields.
+Unify
+    'Absent name value env => BindName name value env
+    ('Hit,('Slice,left)) name ('Slice,right) env
+        => AfterTest CompareLists(left,right,env) name left right
+    ('Hit,left) _ right env => Identical SameTree(left,right) env
+Identical
+    'Yes env => Matched env
+    'No _ => No
+AfterTest
+    ('Matched,env) name left right => BindName name Slice(JoinBits(left,right)) env
+    other _ _ _ => other
+
+// One input space per invocation, addressed relative to the incoming a0.
+// A constructed row has an address only when its parts are contiguous.
+// This test is independent of the number of bits in a machine register.
+SiteTerm
+    ('Hit,p,_) => Hit PairOf(K((97,48)),Numeral(p))
+    _ => Absent
+Interval
+    ('OpenView,p) => Hit p Open
+    ('Located,p,w,_,'Native,_) => Hit p w
+    ('P,x,xs) => ExtendSpan Interval(x) xs
+    _ => Absent
+// Only a trailing open suffix may extend a finite prefix. It has no end
+// at which another field could be attached.
+ExtendSpan
+    'Absent _ => Absent
+    ('Hit,_,'Open) _ => Absent
+    span () => span
+    ('Hit,p,w) rest => ConnectSpan p w Cat(p,w) Interval(rest)
+ConnectSpan
+    p w end ('Hit,q,n) => ExtendAt SameLength(end,q) p w n
+    _ _ _ _ => Absent
+ExtendAt
+    'Yes p _ 'Open => Hit p Open
+    'Yes p w n => Hit p Cat(w,n)
+    'No _ _ _ => Absent
+
+// Canonical Cell = (width required-alignment ((relative-offset child)...)).
+// Gaps follow from the offsets and extent. No names, absolute addresses,
+// actual data or incidental base guarantees occur in this term.
+// () denotes a leaf. A wholly padded group has the distinct list (()).
+PairOf a b => P a P(b,())
+Numeral n => K DigitsOf(n)
+DigitsOf n => SpellCount n (48)
+SpellCount
+    () digits => Rev digits
+    ((_) more) digits => SpellCount more Count(digits)
+Footprint
+    ('Located,_,w,_,_,_) => w
+    ('Fixed,w,_) => w
+    ('Slice,bits) => BitCount bits
+    ('Bit,_) => (())
+    () => ()
+    ('P,x,xs) => Total Footprint(x) Footprint(xs)
+    _ => Open
+LayoutTerm
+    'Open _ => Absent
+    _ value => Hit Outline(value)
+Descriptor w a children => P Numeral(w) P(Numeral(a),P(children,()))
+Outline
+    ('Located,_,w,a,_,('Fixed,_,tree)) => Descriptor w a TreeRows(tree,())
+    ('Located,_,w,a,_,()) => Descriptor w a P((),())
+    ('Located,p,w,a,_,row) => Descriptor w a PlacedRows(p,row)
+    ('P,x,xs) => Descriptor Footprint(P(x,xs)) (()) DenseRows((),P(x,xs))
+    value => FlatDescriptor Footprint(value)
+FlatDescriptor w => Descriptor w (()) TreeRows(SpanTree(w),())
+TreeRows
+    ('P,('Fixed,w,tree),('Fixed,_,rest)) p
+        => P PairOf(Numeral(p),Descriptor(w,(()),TreeRows(tree,()))) TreeRows(rest,Cat(p,w))
+    _ _ => ()
+PlacedRows
+    _ () => ()
+    p ('P,('Located,q,w,a,src,inner),rest)
+        => P PairOf(Numeral(Drop(p,q)),Outline(Located(q,w,a,src,inner))) PlacedRows(p,rest)
+DenseRows
+    _ () => ()
+    p ('P,x,xs) => P PairOf(Numeral(p),Outline(x)) DenseRows(Cat(p,Footprint(x)),xs)
+
+// Named products retain exact recursive boundaries.
+FieldTree
+    ('Located,_,w,_,_,('Fixed,_,tree)) => Fixed w tree
+    ('Slice,bits) => FlatField BitCount(bits)
+    _ => Absent
+FlatField
+    'Open => Absent
+    w => Fixed w SpanTree(w)
+NamedField actual expected name value env => FieldMatch SameTree(actual,expected) name value env
+FieldMatch
+    'Yes name value env => BindName name value env
+    'No _ _ _ => No

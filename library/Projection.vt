@@ -1,0 +1,23 @@
+// Ordinary layout-language rules. Append to an entry, or rename them.
+Site @p => p
+Cell Layout(c) => c
+Form #v => v
+
+Offset x => Position Site(x)
+Position (_, n) => i32 n
+Size $n => i32 n
+Alignment x => Requirement Cell(x)
+Requirement (_, a, _) => i32 a
+
+SameSite
+    @p @p => *
+    _  _  => .
+SameCell
+    Layout(c) Layout(c) => *
+    _         _         => .
+SameSize
+    $n $n => *
+    _  _  => .
+SameForm
+    #v #v => *
+    _  _  => .

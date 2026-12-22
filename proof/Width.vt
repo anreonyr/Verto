@@ -1,0 +1,10 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Odd :: (Bit, Pair, Bit)
+
+F s :: (x :: Odd) => s{x => Bad x}
+Bad r :: (a, b, c) => r{
+    a => b
+    b => a
+}

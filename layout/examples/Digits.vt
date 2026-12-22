@@ -1,0 +1,15 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Triple :: (Half, Byte)
+
+Digits s :: (a :: Byte, b :: Byte, c :: Half, d :: Triple)
+    => s{
+        a => 44
+        b => 044
+        c => ASCII 44
+        d => ASCII 044
+    }

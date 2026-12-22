@@ -1,0 +1,6 @@
+Main () => Inspect View((*.),(.*)) Box((*.),(.*)) () (()) * (*)
+View a b => (a b)
+Box a b => (a,b)
+Inspect (*..*) ((*.),(.*)) () (()) * (*) => (79,75,10)
+Join () ys => ys
+Join ((x) xs) ys => ((x) Join(xs,ys))

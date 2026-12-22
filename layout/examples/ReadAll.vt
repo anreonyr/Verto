@@ -1,0 +1,11 @@
+Switch :: *
+Switch :: .
+Stream :: ((Switch) Stream)
+Stream :: ()
+
+Read input :: Stream => All input
+
+All
+    () => *
+    ((.) _) => .
+    ((_) rest) => All rest

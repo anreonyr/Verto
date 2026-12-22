@@ -1,0 +1,55 @@
+// Equality and writes share this projection. Fold a
+// value onto a suffix of Site-ordered sources. Each source is one
+// known digit or a position in the immutable input. Layout supplies
+// a width for unsized decimal text, never an ordering decision.
+Image
+    ('Located,p,w,_,src,body) shape rest => Image PayloadAt(p,w,src,body) shape rest
+    () _ rest => rest
+    ('Literal,value) shape rest => Image value shape rest
+    ('Slice,bits) _ rest => Cat bits rest
+    ('Bit,bit) _ rest => ((bit) rest)
+    ('K,text) 'Same rest => ((K(text)) rest)
+    ('K,text) shape rest => Atom text shape rest
+    ('Cell,pos,w,_) _ rest => Locations pos w rest
+    ('Fixed,w,bits) _ rest => Prefix w Rev(bits) rest
+    ('P,a,b) ('Fixed,_,('P,left,right)) rest => Image a left Image(b,right,rest)
+    ('P,a,b) 'Same rest => Image a Same Image(b,Same,rest)
+    ('P,a,b) _ rest => Image a () Image(b,(),rest)
+Atom
+    text ('Fixed,w,_) rest => Prefix w Rev(DecimalAt(w,text)) rest
+    _ () _ => Absent
+DecimalAt
+    w ((45) (d) ds) => SignedAt w Signed(((45) (d) ds))
+    w ((d) ds) => UnsignedAt FitsRegister(w,Slots(())) w ((d) ds)
+SignedAt w bits => Fits w bits bits
+UnsignedAt 'Yes w ds => Encode w ds
+Prefix
+    () _ rest => rest
+    ((_) w) ((b) bits) rest => ((b) Prefix(w,bits,rest))
+Locations
+    _ () rest => rest
+    pos ((_) w) rest => ((Cell(pos)) Locations(((()) pos),w,rest))
+
+// Matching both ends enforces exact capacity. Coalesce adjacent bits
+// into machine operands; only a register boundary or a change of
+// source breaks a run.
+Align pos w values => AlignedRuns SameLength(w,values) pos values
+AlignedRuns
+    'Yes pos values => Hit Runs(pos,values)
+    'No _ _ => Absent
+Runs
+    _ () => ()
+    pos ((('Cell,src)) rest) => CopyRun pos src ((()) src) (()) rest Drop((()),Slots(()))
+    pos bits => ConstantRun pos () () bits Slots(())
+CopyRun
+    pos src next w ((('Cell,at)) rest) ((_) slots)
+        => AdjacentCopy SameLength(next,at) pos src at w rest slots
+    pos src _ w rest _ => EndCopy pos src w rest
+AdjacentCopy
+    'Yes pos src at w rest slots => CopyRun pos src ((()) at) ((()) w) rest slots
+    'No pos src at w rest _ => EndCopy pos src w ((Cell(at)) rest)
+EndCopy pos src w rest => (((pos,w,Cell(src))) Runs(Cat(w,pos),rest))
+ConstantRun
+    pos w bits ((.) rest) ((_) slots) => ConstantRun pos ((()) w) ((.) bits) rest slots
+    pos w bits ((*) rest) ((_) slots) => ConstantRun pos ((()) w) ((*) bits) rest slots
+    pos ((x) xs) bits rest _ => (((pos,((x) xs),K(bits))) Runs(Cat(((x) xs),pos),rest))

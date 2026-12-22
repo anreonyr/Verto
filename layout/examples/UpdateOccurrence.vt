@@ -1,0 +1,4 @@
+Apply s[16] :: [x[8]@0 :: [a[2]@0, b[2]@6], y[4]@8, z[4]@12] => Mark s
+Mark
+    r :: (first :: #v, middle :: #v, last :: #v) => r{first => ****}
+    r => r{r => r}
