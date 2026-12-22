@@ -37,11 +37,14 @@ SourcesOf
     () _ _ => ()
     (path) files a => BoundValue Find(Text(path,a),files)
     ((path) rest) files a => Cat BoundValue(Find(Text(path,a),files)) ((10) SourcesOf(rest,files,a))
+PortName
+    ((46) (47) rest) => ((46) (47) Symbol(rest))
+    name => Symbol name
 Links
     () _ => ()
-    (((owner,words)) rest) a => SameNames Symbol(Text(owner,a)) Names(Text(words,a)) Links(rest,a)
+    (((owner,words)) rest) a => SameNames PortName(Text(owner,a)) Names(Text(words,a)) Links(rest,a)
     (((owner,key,alias)) rest) a
-        => (((Symbol(Text(owner,a)),Symbol(Text(key,a)),Symbol(Text(alias,a)))) Links(rest,a))
+        => (((PortName(Text(owner,a)),Symbol(Text(key,a)),Symbol(Text(alias,a)))) Links(rest,a))
 SameNames
     owner ((key) rest) tail => MoreNames owner rest (((owner,key,key)) tail)
 MoreNames

@@ -48,29 +48,39 @@ static int segment(const char *name) {
     const char *alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.";
     return *name && *name != '.' && !name[strspn(name, alphabet)];
 }
+// Each project edge crosses exactly one source/ directory. Require the
+// marker at every level without parsing or loading any ancestor declarations.
+static int project(int base, const char *part, const char *key) {
+    if (!segment(part) || strchr(part, '.') || (*part >= '0' && *part <= '9')
+        || !strcmp(part, "_")) fail(key);
+    int fd = openat(base, part, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+    struct stat st;
+    if (fd < 0 || fstatat(fd, "Project.vt", &st, AT_SYMLINK_NOFOLLOW)
+        || !S_ISREG(st.st_mode)) fail(key);
+    return fd;
+}
 static Bytes load(const char *key) {
     char *path = strdup(key);
     if (!path) fail("memory");
-    char *leaf = strchr(path, '/');
     int base = directory;
-    if (leaf) {
-        *leaf++ = 0;
-        if (!segment(path) || !segment(leaf)) fail(key);
-        base = openat(directory, path, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
-        if (base < 0) fail(key);
-        // Project.vt is metadata. Other logical keys address the source
-        // directory only. A flat project is supported when it has no source/.
-        if (strcmp(leaf, "Project.vt")) {
-            int src = openat(base, "source", O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
-            if (src >= 0) {
-                close(base);
-                base = src;
-            } else if (errno != ENOENT) fail(key);
+    char *leaf = path, *next;
+    while ((next = strchr(leaf, '/'))) {
+        *next++ = 0;
+        int owner = project(base, leaf, key);
+        if (base != directory) close(base);
+        leaf = next;
+        if (!strcmp(leaf, "Project.vt")) {
+            base = owner;
+            break;
         }
-    } else {
-        if (strcmp(path, "Build.vt")) fail(key);
-        leaf = path;
+        base = openat(owner, "source", O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+        // Old flat projects can supply local files, never nested projects.
+        if (base < 0) {
+            if (errno != ENOENT || strchr(leaf, '/')) fail(key);
+            base = owner;
+        } else close(owner);
     }
+    if (!segment(leaf) || (base == directory && strcmp(leaf, "Build.vt"))) fail(key);
     int fd = openat(base, leaf, O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC);
     if (base != directory) close(base);
     FILE *f = fd < 0 ? NULL : fdopen(fd, "rb");

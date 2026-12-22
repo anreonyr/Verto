@@ -7,7 +7,7 @@ Goal goal env :: (script,_,a) active
     => Root goal env Put(goal,(),active) Unpack(ReadRun(script,(),goal,P((),()))) a
 Root _ _ _ ((),names) a => Targets Text(names,a)
 Root goal env :: (_,files,a) active (root,entry,settings) _
-    => Discover goal env active Instance(root,a) Symbol(Text(entry,a)) Bindings(settings,(),a)
+    => Discover goal env active Address(Text(root,a)) Symbol(Text(entry,a)) Bindings(settings,(),a)
 Discover goal env :: (_,files,a) active owner entry bindings
     => Gathered (goal,env,active,owner,entry,bindings) Visit(owner,(files,a,bindings),((),(),()))
 
@@ -20,21 +20,18 @@ Path folder name => Cat folder ((47) name)
 Bindings
     () table _ => table
     (((owner,folder,selector,ports)) rest) table a
-        => Bindings rest Put(Instance(owner,a),(Instance(folder,a),Instance(selector,a),Ports(ports,(),a)),table) a
+        => Bindings rest Put(Address(Text(owner,a)),(Address(Text(folder,a)),Instance(selector,a),Ports(ports,(),a)),table) a
 Ports
     () table _ => table
     (((port,owner)) rest) table a
-        => Ports rest Put(Instance(port,a),Instance(owner,a),table) a
-Location
-    ('Hit,route) _ => route
-    'Absent owner => (owner,(77,97,105,110),())
+        => Ports rest Put(PortName(Text(port,a)),Address(Text(owner,a)),table) a
 Target
     ('Hit,key) _ => key
     'Absent key => key
 Rebind
-    () _ => ()
-    (((port,name,alias)) rest) table
-        => (((Target(Find(Segment(port),table),port),name,alias)) Rebind(rest,table))
+    () _ _ => ()
+    (((port,name,alias)) rest) table owner
+        => (((Target(Find(port,table),Relative(port,owner)),name,alias)) Rebind(rest,table,owner))
 CheckPorts
     () imports => imports
     (((key,_)) rest) imports => CheckPorts rest PortUsed(key,imports,imports)
@@ -52,7 +49,7 @@ Visit owner env state :: (seen,_,_) => Known Has(owner,seen) owner env state
 Known
     'Yes _ _ state => state
     'No owner env :: (_,_,bindings) (seen,units,missing)
-        => Locate owner env (((owner) seen),units,missing) Location(Find(owner,bindings),owner)
+        => Locate owner env (((owner) seen),units,missing) Location(Find(owner,bindings),owner,bindings)
 Locate owner env :: (files,a,_) state route :: (folder,_,_)
     => OpenFile owner env state route Path(folder,Text("Project.vt",a)) files
 OpenFile owner env state route key files => OpenUnit Find(key,files) owner env state route key
@@ -61,7 +58,7 @@ OpenUnit
     ('Hit,text) owner env :: (_,a,_) state (folder,selector,ports) _
         => Unit owner env state folder ports Unpack(ReadRun(text,(),selector,P((),()))) a
 Unit owner env state folder ports (paths,shared,imports,out) a
-    => WithEdges owner env state folder paths Names(Text(shared,a)) Rebind(CheckPorts(ports,Links(imports,a)),ports) Names(Text(out,a))
+    => WithEdges owner env state folder paths Names(Text(shared,a)) Rebind(CheckPorts(ports,Links(imports,a)),ports,owner) Names(Text(out,a))
 WithEdges owner env state folder paths atoms imports out
     => FinishedUnit (owner,folder,paths,atoms,imports,out) Reach(imports,env,state)
 Reach

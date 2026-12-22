@@ -5,13 +5,13 @@ Audit () => Choice "entry-audit.vt" Selectors(())
 OnlyAdd () => Choice "entry-audit.vt" (Instruction(()))
 OnlySub () => Choice "entry-audit.vt" ("Sub.vt")
 
-Instruction () => ((),"Machine","ISA.vt")
+Instruction () => ((),"/Compiler/Machine","ISA.vt")
 Selectors () => (Instruction(()),"Sub.vt")
 Choice entry selectors => (Rules(entry,selectors),Vocabulary(()),Imports(()),"Main")
 Rules entry selectors => (
     ((),"Addi","Translate.vt")
     ((),"Addi","Bits.vt")
-    ((),"Machine","Fields.vt")
+    ((),"/Compiler/Machine","Fields.vt")
     ((),selectors)
     ((),"lift","Catalog.vt",(("symbols") selectors))
     "Algebra.vt"

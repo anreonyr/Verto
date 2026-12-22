@@ -68,8 +68,8 @@ with TemporaryDirectory() as d:
     outer = f'((),"copy","Outside.vt",({inner}))'
     program(outer)
     files = build(extra=copy)
-    assert list(files)[-2:] == ['test/App/Inside.vt','test/App/Outside.vt']
-    assert files['test/App/Inside.vt'] == files['test/App/Outside.vt'] == body
+    assert list(files)[-2:] == ['@/test/App/Inside.vt','@/test/App/Outside.vt']
+    assert files['@/test/App/Inside.vt'] == files['@/test/App/Outside.vt'] == body
     program(inner+','+inner)
     build(extra=copy, expect=None)
     program('((),"test","Cycle.vt",())')

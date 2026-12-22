@@ -28,6 +28,12 @@ Run xs => Reverse xs
 | [test](test) | [跨工程验证](test/test_form.py)、[递归发现](test/run.py)、[校验记录](test/proof) |
 | [document](document) | [语法](document/syntax.md)、[如何组织工程](document/project.md)、[自举与验证](document/modules.md)、[后续工作](document/TODO.md) |
 
+## 工程可以包含工程
+
+每一级在 `source/名称/Project.vt` 声明自己的边界。例如 [Compiler](source/Compiler/Project.vt) 导入 `./Machine`，它的子工程 [Image](source/Compiler/source/Image/Project.vt) 导入同层的 `Machine`。两条边指向同一个 [Compiler/Machine](source/Compiler/source/Machine/Project.vt) 实例。外部共享库可写成 `/Sequence`。详见[路径、绑定和作用域](document/project.md)。
+
+[Build.vt](source/Build.vt) 中的 `link` 直接以 `Layout/Export` 为根。运行 `make test SCOPE=Layout/Export` 会选择同一物理工程的测试。编译器和 Python 都不会自动搜索其他层的同名项目。
+
 ## 构建
 
 ~~~sh

@@ -93,8 +93,8 @@ def audit(data,selector):
 if __name__ == '__main__':
     audit(compile_input('audit.elf', ''), 'both')
     files = inputs(target('audit').with_suffix('.src'))
-    assert 'Machine/Project.vt' not in files
-    catalog = files['audit/Choice/Catalog.vt']
+    assert 'Compiler/Machine/Project.vt' not in files
+    catalog = files['@/audit/Choice/Catalog.vt']
     check_notation('Catalog.vt', catalog)
     assert catalog == b'Catalog () => (Plus,Sub)\n'
     print('PASS generated native operation catalog')

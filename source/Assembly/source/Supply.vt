@@ -19,10 +19,10 @@ ContinueParts rest env (keys,state) => MergeKeys keys Parts(rest,env,state)
 MergeKeys front (keys,state) => (Cat(front,keys),state)
 Part
     ((),group) env state => Parts group env state
-    ((),from,file) (_,_,_,files,a) state
-        => SourceKey Path(Instance(from,a),Segment(Text(file,a))) files state
+    ((),from,file) (folder,_,_,files,a) state
+        => SourceKey Path(Relative(Text(from,a),folder),Segment(Text(file,a))) files state
     ((),tool,slot,args) env :: (_,owner,goal,files,a) state
-        => Producer Path(goal,Path(owner,Segment(Text(slot,a)))) Instance(tool,a) files Parts(args,env,state)
+        => Producer ((64) (47) Path(goal,Path(owner,Segment(Text(slot,a))))) Instance(tool,a) files Parts(args,env,state)
     name (folder,_,_,files,a) state => SourceKey Path(folder,Segment(Text(name,a))) files state
 SourceKey key files state => Supplied Find(key,files) key state
 Supplied

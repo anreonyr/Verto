@@ -8,7 +8,7 @@ library=Path('../source/Binary32.vt').read_text()
 body = library.encode()
 wrapper = b"Library (102,51,50) ('P,arg,()) => Box f32(Unbox(arg))\n"
 assert body.startswith(b'f32 ') and b'"0123456789"' in body
-generated = inputs(target('mixed').with_suffix('.src'))['mixed/Layout/Library.vt']
+generated = inputs(target('mixed').with_suffix('.src'))['@/mixed/Layout/Library.vt']
 check_notation('Library.vt', generated)
 assert generated == wrapper + body
 assert execute(target('link'), body) == generated

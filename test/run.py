@@ -1,6 +1,7 @@
 """Select by project, directory or individual Python check. No suite inventory."""
 import argparse
 import os
+import re
 from pathlib import Path
 from subprocess import run
 import sys
@@ -9,30 +10,77 @@ from tempfile import TemporaryDirectory
 from support import ROOT, BUILD
 
 
+def project(parent, name):
+    """One physical step, including the same marker checks as tool/supply.c."""
+    if not re.fullmatch(r'[A-Za-z_-][A-Za-z0-9_-]*', name) or name == '_':
+        return None
+    source = parent / 'source'
+    child = source / name
+    marker = child / 'Project.vt'
+    if (source.is_symlink() or child.is_symlink() or marker.is_symlink()
+            or not marker.is_file()):
+        return None
+    return child
+
+
+def children(base):
+    source = base / 'source'
+    if source.is_dir() and not source.is_symlink():
+        for path in sorted(source.iterdir()):
+            child = project(base, path.name)
+            if child is not None:
+                yield child
+
+
+def local(base):
+    # Fixtures may be mock projects or even other test trees.
+    folder = base / 'test'
+    if folder.is_dir() and not folder.is_symlink():
+        for f in sorted(folder.glob('test_*.py')):
+            if f.is_file() and not f.is_symlink():
+                yield f
+
+
 def discover(base):
-    # Only descend through the source tree. Fixtures may themselves contain
-    # mock projects, including deliberately malformed ones.
-    yield from sorted((base / 'test').glob('test_*.py'))
-    children = base / 'source'
-    if children.is_symlink():
-        return
-    for project in sorted(children.glob('*/Project.vt')):
-        if project.is_file() and not project.parent.is_symlink():
-            yield from discover(project.parent)
+    yield from local(base)
+    for child in children(base):
+        yield from discover(child)
+
+
+def physical(parts):
+    """Accept a checkout path only if each edge is a declared project."""
+    base = ROOT
+    while parts:
+        if parts[0] == 'test':
+            return [p for p in local(base) if len(parts) == 1 or parts[1:] == [p.name]]
+        if parts[0] != 'source':
+            return []
+        if len(parts) == 1:
+            return [p for child in children(base) for p in discover(child)]
+        base = project(base, parts[1])
+        if base is None:
+            return []
+        parts = parts[2:]
+    return list(discover(base))
 
 
 def select(scope):
-    path = (ROOT / scope).resolve()
-    if path == ROOT or ROOT in path.parents:
-        if path.is_dir():
-            if path.name == 'test':
-                return sorted(path.glob('test_*.py'))
-            if path.name == 'source':
-                return [p for p in discover(path.parent) if path in p.parents]
-            return list(discover(path))
-        if path.is_file() and path.parent.name == 'test' and path.match('test_*.py'):
-            return [path]
-    # Short make targets, including the original public suite names.
+    if scope == '.':
+        return list(discover(ROOT))
+    parts = scope.split('/')
+    if parts[0] in ('source', 'test'):
+        return physical(parts)
+    # A logical path such as Layout/Export uses the same edges as the compiler.
+    base = ROOT
+    for name in parts:
+        base = project(base, name)
+        if base is None:
+            break
+    if base is not None:
+        return list(discover(base))
+    if len(parts) != 1:
+        return []
+    # Lowercase shortcuts never search for an unqualified descendant.
     key = scope.lower()
     if key == 'smoke':
         return [p for p in discover(ROOT) if p.stem == 'test_smoke']
@@ -42,15 +90,15 @@ def select(scope):
         return [ROOT / 'test/test_native.py', ROOT / 'test/test_notation.py']
     if key == 'project':
         return select('Assembly') + select('Reverse')
-    project, _, check = key.partition('-')
-    for child in sorted((ROOT / 'source').iterdir()):
-        if child.name.lower() == project and child.is_dir():
-            files = list(discover(child))
-            if check:
-                check = check.removeprefix('check_')
-                files = [p for p in files if p.stem == 'test_' + check]
-            return files
-    return []
+    name, _, check = key.partition('-')
+    matches = [p for p in children(ROOT) if p.name.lower() == name]
+    if len(matches) != 1:
+        return []
+    files = list(discover(matches[0]))
+    if check:
+        check = check.removeprefix('check_')
+        files = [p for p in files if p.stem == 'test_' + check]
+    return files
 
 
 def main():

@@ -11,6 +11,7 @@ make test-addi
 python3 -B test/run.py --list source/Layout
 make test SCOPE=source/Layout/test/test_triple.py
 make test SCOPE=source/Assembly
+make test SCOPE=Layout/Export
 make test
 make -j2 verify
 ~~~
@@ -18,6 +19,7 @@ make -j2 verify
 | 选择 | 边界 |
 |---|---|
 | `make test SCOPE=source/Addi` | Addi 的直接测试和子工程的测试 |
+| `make test SCOPE=Layout/Export` | 与 `make test SCOPE=source/Layout/source/Export` 选中同一子树 |
 | `make test SCOPE=source/Addi/test` | 只跑这个目录里的测试文件 |
 | `make test SCOPE=source/Addi/test/test_encoding.py` | 只跑该文件 |
 | `make test SCOPE=source` | 全部子工程，不含顶层联合检查 |
@@ -28,7 +30,7 @@ make -j2 verify
 
 [发现规则](../test/run.py)先取当前层 `test/test_*.py`，再沿 `source/子工程/Project.vt` 进入下一层，重复同一过程。文件名排序使运行顺序稳定。每个文件在自己的目录里用独立 Python 进程运行。普通辅助文件、样例、假工程和符号链接指向的子目录不参加递归。选择空范围或某项检查失败，命令返回非零。
 
-**测试沿目录归属递归，编译沿导入依赖递归。** 测试 Addi 需要编译它导入的规则，但不会因此触发 Reader 自己的测试。测试入口支持嵌套工程的发现。当前文件供给仍在一个源码根下按工程名查找声明，深层目录不会自动变成可导入的名字。
+**测试沿目录归属递归，编译沿导入依赖递归。** 测试 Addi 需要编译它导入的规则，但不会因此触发 Reader 自己的测试。编译器和测试运行器对每一级都检查同一份 Project.vt，详见[物理嵌套](project.md)。例如 Layout 递归运行自身的 20 项检查和子工程 Export 的 1 项检查。只选 Layout/Export 时只构建 link。测试针对物理工程执行一次，验证多实例行为时由该测试显式构造对应绑定。
 
 ## 实际归属和直接依赖
 
@@ -38,11 +40,11 @@ make -j2 verify
 |---|---|---|
 | [Addi](../source/Addi/test) | 指令文本、状态替换、非法输入、寄存器及 PC | `addi`，LLVM 和 Unicorn 独立核对 |
 | [Assembly](../source/Assembly/test) | 完整包的导入、导出、可见性和循环 | `core`、`interpret` |
-| Assembly | 同源实例、按需供给、生成顺序及拒绝路径 | 种子与临时源码树，无需构建 Layout 或 Choice |
+| Assembly | 同源多实例、[物理嵌套](../source/Assembly/test/test_nested.py)、按需供给、生成顺序及拒绝路径 | 种子与临时源码树，无需构建 Layout 或 Choice |
 | [Choice](../source/Choice/test) | 两种观察边界的最短路径、操作目录、指令对、选择器子集 | 分别请求 `search` 与 `final`、`audit`、`pairs`、`onlyAdd` 与 `onlySub` |
 | [Compiler](../source/Compiler/test) | 结构、拼接、更新、ABI、流式比较、失败输出 | `core` 和本地样例 |
 | [Exact](../source/Exact/test) | 树边界、槽数和 36 种分组等价 | `core` 与自己的比较规则 |
-| [Export](../source/Export/test) | 从任意首条规则推导导出名称 | `link` |
+| [Export](../source/Layout/source/Export/test) | 从任意首条规则推导导出名称 | `link` |
 | [Layout](../source/Layout/test) | 字段、分支、循环、字面量、访存、重划、三元同一性 | `mixed`，实际调用时才编译所需示例 |
 | Layout | 位置表、投影、组合与入口选择 | 额外使用 `map` |
 | Layout | 比较实际生成的浮点库与独立导出结果 | `mixed`、`link` |

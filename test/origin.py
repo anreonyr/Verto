@@ -1,7 +1,7 @@
 """One-time seed transition from the last flat-project commit (needs its Git objects).
 
 Reuse its own compiler description and source set. Only the new request handler
-and its two Assembly fragments need adapting to the old input format.
+and the current Assembly fragments need adapting to the old input format.
 """
 import re
 import subprocess
@@ -18,13 +18,15 @@ def record(b):
 
 description = (old("program/Library.vt") + old("program/compile/Project.vt")).decode()
 description = (description
-    .replace('"library/project/Compose.vt"', '"library/project/Compose.vt","Visit.vt","Supply.vt"')
+    .replace('"library/project/Compose.vt"', '"library/project/Compose.vt","Paths.vt","Visit.vt","Supply.vt"')
     .replace('Head Outside",ProjectImports', 'Head Outside Ready Read Invoke Targets Yes Absent",ProjectImports')
     .replace('ProjectImports(()),"Project"', 'ProjectImports(()),"Project Demand"')
     .replace('"",CompilerImports', '"Ready Read Invoke Targets",CompilerImports')
     .replace('("Sequence","Rev")', '("Sequence","Rev Cat")')
     .replace('("Project","Project")', '("Project","Project Demand")'))
 changes = {"program/compile/Main.vt": "source/Compiler/source/Main.vt",
+           "library/project/Describe.vt": "source/Assembly/source/Describe.vt",
+           "Paths.vt": "source/Assembly/source/Paths.vt",
            "Visit.vt": "source/Assembly/source/Visit.vt", "Supply.vt": "source/Assembly/source/Supply.vt"}
 packet = b'\0' + record(description.encode())
 for name in re.findall(r'"([^"]+\.vt)"', description):
