@@ -144,15 +144,58 @@ static Bytes apply(Bytes b) {
     fclose(exe);
     return result;
 }
+// Check an intact transcript against today's inputs through the same loader.
+// Generated answers are a deterministic function of the compiler, runner and
+// earlier reads. Never interpret a generated slot as a host path.
+static Bytes take(Bytes *packet) {
+    size_t n = 0, i = 0;
+    while (i < packet->n && packet->p[i] >= '0' && packet->p[i] <= '9') {
+        if (n > packet->n / 10) fail("record length");
+        n = 10 * n + (packet->p[i++] - '0');
+    }
+    if (!i || i >= packet->n || packet->p[i++] != ':' ||
+        n >= packet->n - i || packet->p[i+n] != ',') fail("bad transcript");
+    Bytes item = {packet->p+i, n};
+    packet->p += i+n+1;
+    packet->n -= i+n+1;
+    return item;
+}
+static int equal(Bytes a, Bytes b) {
+    return a.n == b.n && !memcmp(a.p, b.p, a.n);
+}
+static int current(const char *name) {
+    FILE *file = fopen(name, "rb");
+    if (!file) return 0;
+    Bytes data = read_all(file);
+    fclose(file);
+    if (data.n == 0 || data.p[0] != 1) fail("bad transcript");
+    Bytes packet = {data.p+1, data.n-1};
+    Bytes script = load("Build.vt");
+    int ok = equal(take(&packet), string(target)) && equal(take(&packet), script);
+    free(script.p);
+    while (ok && packet.n) {
+        Bytes key = take(&packet);
+        Bytes value = take(&packet);
+        if (key.n >= 2 && !memcmp(key.p, "@/", 2)) continue;
+        if (memchr(key.p, 0, key.n)) fail("invalid key");
+        key.p[key.n] = 0;
+        Bytes input = load((char *)key.p);
+        ok = equal(value, input);
+        free(input.p);
+    }
+    free(data.p);
+    return ok;
+}
 int main(int argc, char **argv) {
     if (argc != 5) {
-        fprintf(stderr, "usage: supply compiler.elf source target transcript > output\n");
+        fprintf(stderr, "usage: supply compiler.elf|--check source target transcript > output\n");
         return 2;
     }
     target = argv[3];
     if (!segment(target)) fail("invalid target");
     directory = open(argv[2], O_DIRECTORY|O_RDONLY|O_CLOEXEC);
     if (directory < 0) fail(argv[2]);
+    if (!strcmp(argv[1], "--check")) return !current(argv[4]);
     FILE *request = fopen(argv[4], "w+b");
     if (!request) fail(argv[4]);
     fputc(1, request);

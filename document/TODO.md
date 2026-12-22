@@ -36,11 +36,22 @@ Swap [lo[2], hi[2]] => (hi, lo)
 
 **验收**　在声明的候选集合和搜索预算内，结果与独立最短路一致。检查回绕、未参与运算的寄存器和最终 PC，记录最短指令数及对应机器码。
 
+## 4. 降低 RV64I 执行器与编译器的自举成本
+
+[PR #5](https://github.com/anreonyr/Verto/pull/5) 的 GitHub 作业实测为[冷构建 7 分 51 秒](https://github.com/anreonyr/Verto/actions/runs/51164352462)、[缓存命中 4 分 51 秒](https://github.com/anreonyr/Verto/actions/runs/51166086550)。后者的第一代公开目标全部命中，三代编译器仍耗时约 101 秒，第三代独立重建与对照约 174 秒。
+
+- [ ] 用 `core`、`map`、`mixed` 分别测量完整构建和末轮输入重放。记录每轮请求的指令数、CPU 时间和堆用量，区分重复求值、生成器执行和最终编译的成本。
+- [ ] 固定 ELF 和输入，分析[运行器](../tool/run.c)的取指、译码、访存与跳转开销。逐项比较每百万条客体指令的耗时，核对输出、退出状态、指令计数和非法操作拒绝行为。
+- [ ] 固定运行器，从[工程请求](../source/Assembly/source/Visit.vt)追到[编译入口](../source/Compiler/source/Main.vt)，找出重复解析、匹配和构造的具体调用。逐项验证哪些替换可以省去，并比较总指令数和堆用量。
+
+**验收**　在相同资源和并发度下分别复测冷构建与缓存命中，目标为完整冷验证约 5 分钟、缓存命中的 PR 验证 1～3 分钟。保留三代从空记录自举、第三代独立执行生成器、输入与 ELF 逐字节对照、全部样例和历史摘要检查。完整验证必须运行全部 Python 测试。
+
 ## 回归验证
 
 | 改动范围 | 先运行 |
 |---|---|
 | 匹配与投影 | `make test-core test-native test-layout` |
 | 表征与指令选择 | `make test-addi test-choice` |
+| 执行器与自举性能 | `make selfhost && make test-core test-native` |
 
 完成每项整改后运行 `make clean && make -j2 verify`，核对三代自举、工具与样例重建结果。若种子或参考机器码改变，在[验证记录](verification.md)中说明原因并附上新旧结果对照。

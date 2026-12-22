@@ -43,7 +43,7 @@ build/run build/mixed.elf < source/Layout/test/examples/ReadNine.vt | od -An -t 
 make selfhost
 ~~~
 
-单独构建用种子直接处理目标。每次请求会重新求值，成功后得到 `build/目标.elf` 和本次完整输入 `build/目标.src`。添加目标只改 Verto 工程。构建自己的源码树时也可以直接执行下列命令，把 `source` 换成自己的路径。
+单独构建用种子直接处理目标。每次请求都会复核上次读取的文件和产物。输入有变化时重新求值，成功后得到 `build/目标.elf` 和本次完整输入 `build/目标.src`。添加目标只改 Verto 工程。构建自己的源码树时也可以直接执行下列命令，把 `source` 换成自己的路径。
 
 ~~~sh
 make build/run build/supply
@@ -113,11 +113,12 @@ F s[16] :: [a[8],b[8]] => s{s => s}
 
 ## 局部测试
 
-每个工程的 `Project.vt` 描述 `source/`。Python 测试和样例随工程放入 `test/`。例如 [Addi](source/Addi) 的测试只构建 `addi`，使用 LLVM 19 对照编码，并用 Unicorn 检查执行结果。多个检查只在本次运行中共享已完成的构建。
+每个工程的 `Project.vt` 描述 `source/`。Python 测试和样例随工程放入 `test/`。例如 [Addi](source/Addi) 的测试只构建 `addi`，使用 LLVM 19 对照编码，并用 Unicorn 检查执行结果。同一批检查共享已完成的目标。跨批次复用之前会重新读取依赖。
 
 ~~~sh
 python3 -B test/run.py --list
 make test-addi
+make affected BUILD_JOBS=2 TEST_JOBS=2
 make test SCOPE=source/Assembly
 make test SCOPE=source/Layout/test/test_identity.py
 make test
@@ -134,5 +135,7 @@ make clean
 make -j2 verify
 for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 ~~~
+
+在有足够内存的机器上，可用 `make -j2 verify BUILD_JOBS=2 TEST_JOBS=2` 并行验证。两个大型 Layout 目标同时构建会用到约 7 GiB 物理内存，测试另计。日常开发可用 `make affected` 查找受输入变化影响的检查。[构建与测试复用](document/testing.md#跨次复用)说明了冷验证与 PR 检查的区别。
 
 [自举说明](document/modules.md)记录了如何从旧种子复核来源。三代比较覆盖编译器和输入记录。第三代会重新请求文件、执行生成器、编译公开目标并核对机器码。另见[共同 Form 的验证记录](document/verification.md)、[表征选择](source/Choice/README.md)与[投影](source/Layout/document/projection.md)。

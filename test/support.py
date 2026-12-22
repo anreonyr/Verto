@@ -1,4 +1,5 @@
 """Host services for Python checks. Verto alone resolves project inputs."""
+import fcntl
 from functools import lru_cache
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ from subprocess import run
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / 'build'
 RUN = BUILD / 'run'
+TARGETS = set()
 
 
 @lru_cache(None)
@@ -17,12 +19,15 @@ def target(name):
         raise ValueError(name)
     session = Path(os.environ['VERTO_TEST_SESSION'])
     image = BUILD / (name + '.elf')
+    TARGETS.add(name)
     stamp = session / name
-    if not stamp.exists():
-        print('BUILD', name, flush=True)
-        run(['sh', 'tool/build.sh', 'tool/seed.elf', name, 'build/' + name],
-            cwd=ROOT, check=True)
-        stamp.touch()
+    # Other checks may request this same image at the same instant.
+    with (session / (name + '.lock')).open('w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not stamp.exists():
+            run(['sh', 'tool/build.sh', 'tool/seed.elf', name, 'build/' + name,
+                 os.environ.get('VERTO_POLICY', 'reuse')], cwd=ROOT, check=True)
+            stamp.touch()
     return image
 
 
