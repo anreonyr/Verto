@@ -16,7 +16,7 @@ assert code(source.replace('f32 "3.33333"','TestFloat "1"')+'\n'+renamed)==code(
 assert code(source+'\nf32 _ => (.......................*******..)\n')==code(one)
 print('PASS second input, local precedence and literal output')
 # Exercise the export mechanism with an unrelated rule and a list literal.
-out=subprocess.run(['./run','../library/link.elf'],input=b'Invert . => *\nInvert * => .\n',capture_output=True,check=True).stdout
+out=subprocess.run(['../build/run','../build/link.elf'],input=b'Invert . => *\nInvert * => .\n',capture_output=True,check=True).stdout
 assert b'Box Invert(Unbox(arg))' in out and b'f32' not in out and b'Invert . => *' in out
 print('PASS export derives name from source')
 # Construct exactly the same bytes from compact bit tuples. No string token,

@@ -56,27 +56,3 @@ Invert
 Keep
     () _ => ()
     ((_) rest) ((b) bs) => ((b) Keep(rest,bs))
-
-// Endianness applies to bytes only. Every field and byte is MSB first.
-Little fields => Octets FlattenBits(fields) ()
-FlattenBits
-    () => ()
-    ((head) rest) => Cat head FlattenBits(rest)
-Octets
-    () result => result
-    ((a) (b) (c) (d) (e) (f) (g) (h) more) result => Octets more (((a,b,c,d,e,f,g,h)) result)
-
-// Convert byte bits into the host's opaque byte atoms using the ordered alphabet.
-Alphabet
-    (only) => only
-    xs => Alphabet PairUp(xs)
-PairUp
-    () => ()
-    ((a) (b) rest) => (((a,b)) PairUp(rest))
-ToBytes
-    () _ => ()
-    ((bits) rest) tree => ((ToByte(bits,tree)) ToBytes(rest,tree))
-ToByte
-    () item => item
-    ((.) rest) (left,_) => ToByte rest left
-    ((*) rest) (_,right) => ToByte rest right

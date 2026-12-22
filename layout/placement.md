@@ -13,9 +13,9 @@ Read s[16] :: [a, x[9]@3, b] => x
 直接在仓库根目录运行下列命令即可查看布局和 RV64I 机器码。执行器的统计信息写到标准错误。
 
 ~~~sh
-make run layout/map.elf layout/mixed.elf
-./run layout/map.elf <layout/examples/ReadNine.vt
-./run layout/mixed.elf <layout/examples/ReadNine.vt | od -An -t x1
+make build/map.elf build/mixed.elf
+build/run build/map.elf <layout/examples/ReadNine.vt
+build/run build/mixed.elf <layout/examples/ReadNine.vt | od -An -t x1
 ~~~
 
 | 名称 | 起始偏移 | 大小 | 保证对齐 |
@@ -116,7 +116,7 @@ Set s :: Data => s{
 
 ## 实现范围与复现
 
-`Mixed.vt` 直接解析字段、分组和拼接。`Bounds.vt` 解码位数、解析片段引用并传播宽度约束。`Placement.vt` 推导区间、验证对齐和处理辅助规则的重划分。`Refine.vt` 对跨分组的内容比较和整组替换做细分。`Transfers.vt` 选择访问宽度。`Report.vt`、`Compile.vt` 分别输出布局表和机器码。
+`Group.vt` 和 `Pattern.vt` 解析字段、分组和拼接。`Bounds.vt` 解码位数、解析片段引用并传播宽度约束。`Placement.vt` 推导区间、验证对齐和处理辅助规则的重划分。`Refine.vt` 对跨分组的内容比较和整组替换做细分。`Transfers.vt` 选择访问宽度。`Report.vt`、`Compile.vt` 分别输出布局表和机器码。
 
 推导器处理静态区间、直接等宽替换与可求值的封闭表达式。不穷举任意多元方程的解。未能确定有限宽度时编译失败。单个标量返回最多 64 位，较大的记录可以分字段操作。用 `Pair :: (Bit, Bit)` 这样的内容模式描述定长串时，子项连续排列。布局入口另可使用 `[]` 和 `@` 指定物理边界。Core 的字节流入口和 Addi 的指令入口各有自己的调用约定。
 

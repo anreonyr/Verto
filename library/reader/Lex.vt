@@ -1,0 +1,94 @@
+// Raw byte lines. Ignore comments and empty lines, keep the indentation as a list.
+Rows input => Scan input () () ()
+Scan () pad text rows => Rev Push(pad,text,rows)
+Scan ((10) rest) pad text rows => Scan rest () () Push(pad,text,rows)
+Scan ((13) rest) pad text rows => Scan rest pad text rows
+Scan ((34) rest) pad text rows => QuotedLine rest pad ((34) text) rows
+QuotedLine ((34) rest) pad text rows => Scan rest pad ((34) text) rows
+QuotedLine ((13) rest) pad text rows => InvalidToken ()
+QuotedLine ((10) rest) pad text rows => InvalidToken ()
+QuotedLine ((ch) rest) pad text rows => QuotedLine rest pad ((ch) text) rows
+Scan ((47) (47) rest) pad text rows => Comment rest Push(pad,text,rows)
+Scan ((32) rest) pad () rows => Scan rest ((0) pad) () rows
+Scan ((9) rest) pad () rows => Scan rest ((0) (0) (0) (0) pad) () rows
+Scan ((ch) rest) pad text rows => Scan rest pad ((ch) text) rows
+Comment () rows => Rev rows
+Comment ((10) rest) rows => Scan rest () () rows
+Comment ((ch) rest) rows => Comment rest rows
+Push pad () rows => rows
+Push pad text rows => (((pad,Lex(Rev(text),(),()))) rows)
+
+// The lexer uses byte codes only. The resulting tokens are ordinary Verto values.
+Lex () word acc => Rev Flush(word,acc)
+Lex ((61) (62) rest) word acc => Lex rest () ((Fwd) Flush(word,acc))
+Lex ((60) (61) rest) word acc => Lex rest () ((Back) Flush(word,acc))
+Lex ((58) (58) rest) word acc => Lex rest () ((BindAs) Flush(word,acc))
+Lex ((40) rest) ((x) xs) acc => Lex rest () ((CallOpen) Flush(((x) xs),acc))
+Lex ((34) rest) word acc => StringTokens rest () Flush(word,acc)
+Lex ((ch) rest) word acc => Tokenize Kind(ch) ch rest word acc
+Tokenize 'Space ch rest word acc => Lex rest () Flush(word,acc)
+Tokenize ('Mark,token) ch rest word acc => Lex rest () ((token) Flush(word,acc))
+Tokenize 'Word ch rest word acc => Lex rest ((ch) word) acc
+Flush () acc => acc
+Flush ((x) xs) acc => Spelling Rev(((x) xs)) acc
+Spelling ((x) xs) acc => Spelled Has(x,(48,49,50,51,52,53,54,55,56,57)) ((x) xs) acc
+Spelled 'Yes text acc => ((Num(text)) acc)
+Spelled 'No (95) acc => ((Hole) acc)
+Spelled 'No text acc => ((W(text)) acc)
+Kind 32 => Space
+Kind 9 => Space
+Kind 40 => Mark 40
+Kind 41 => Mark 41
+Kind 123 => Mark 123
+Kind 125 => Mark 125
+Kind 39 => Mark Quote
+Kind 96 => Mark Tick
+Kind 35 => Mark Hash
+// Data leaves are distinct from the decimal byte names 0 and 1.
+Kind 46 => Mark K((46))
+Kind 42 => Mark K((42))
+Kind 91 => InvalidToken ()
+Kind 93 => InvalidToken ()
+InvalidToken ((x) _) => x
+Kind 58 => InvalidToken ()
+Kind 61 => InvalidToken ()
+Kind 44 => Mark Comma
+Kind 64 => InvalidToken ()
+Kind 36 => InvalidToken ()
+Kind ch => Word
+
+HasToken
+    _ () => No
+    k ((x) xs) => NextToken SameTree(k,x) k xs
+NextToken
+    'Yes _ _ => Yes
+    'No k xs => HasToken k xs
+Cut ((x) xs) k rev => CutAt SameTree(k,x) x xs k rev
+CutAt
+    'Yes _ xs _ rev => (Rev(rev),xs)
+    'No x xs k rev => Cut xs k ((x) rev)
+
+Single ('P,x,()) => x
+Collapse ('P,x,()) => x
+Collapse items => Apply items
+// A literal at the head of a tuple is data even in a singleton.
+Apply ('P,('K,(46)),args) => P K((46)) args
+Apply ('P,('K,(42)),args) => P K((42)) args
+Apply ('P,('K,name),args) => C name args
+Apply items => items
+
+// A quoted byte is a group of eight literal Bits, in ascending Site order.
+StringTokens
+    ((34) rest) chars acc => Lex rest () ((G(Rev(chars))) acc)
+    ((c) rest) chars acc => StringTokens rest ((G(ByteTokens(LiteralByte(c,Codes(()),(........))))) chars) acc
+ByteTokens
+    () => ()
+    ((.) bs) => ((K((46))) ByteTokens(bs))
+    ((*) bs) => ((K((42))) ByteTokens(bs))
+LiteralByte
+    #c ((#c) _) bits => bits
+    c ((_) rest) bits => LiteralByte c rest NextByte(bits)
+NextByte
+    ((.) more) => ((*) more)
+    ((*) more) => ((.) NextByte(more))
+Codes () => (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127)

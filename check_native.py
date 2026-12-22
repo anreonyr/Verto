@@ -5,8 +5,10 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parent
+build = root / 'build'
 assert __debug__, 'Run the tests with assertions enabled'
 files = sorted(p for p in root.rglob('*.vt') if p.relative_to(root).parts[0] != 'build')
+files.extend([build / 'Binary32.vt', build / 'Catalog.vt'])
 for p in files:
     for i, row in enumerate(p.read_text().splitlines(), 1):
         # Delimiters in quoted ASCII and comments belong to the source text.
@@ -20,23 +22,23 @@ assert not any(name in makefile for name in ['surface.elf', 'Surface.vt', 'bridg
 print('PASS source audit,', len(files), 'Verto modules, examples and generated sources')
 
 def run(exe, data, fail=False):
-    p = subprocess.run([root / 'run', root / exe], input=data, capture_output=True, timeout=30)
+    p = subprocess.run([build / 'run', build / exe], input=data, capture_output=True, timeout=30)
     assert p.returncode == int(fail) and (not fail or not p.stdout), (exe, data[:120], p.stderr)
     return p.stdout
 
 body = (root / 'library/Binary32.vt').read_bytes()
 wrapper = b"Library (102,51,50) ('P,arg,()) => Box f32(Unbox(arg))\n"
 assert body.startswith(b'f32 ') and b'"0123456789"' in body
-assert (root / 'layout/generated/Binary32.vt').read_bytes() == wrapper + body
-assert run('library/link.elf', body) == wrapper + body
-assert (root / 'choice/Catalog.vt').read_bytes() == b'Catalog () => (Plus,Sub)\n'
+assert (build / 'Binary32.vt').read_bytes() == wrapper + body
+assert run('link.elf', body) == wrapper + body
+assert (build / 'Catalog.vt').read_bytes() == b'Catalog () => (Plus,Sub)\n'
 print('PASS verbatim library body, native export clause, native operation catalog')
 
 def core(source, fail=False):
-    return run('core/core.elf', ('\n'+source+'\n').encode(), fail)
+    return run('core.elf', ('\n'+source+'\n').encode(), fail)
 
 def layout(source, fail=False):
-    return run('layout/mixed.elf', (source+'\n').encode(), fail)
+    return run('mixed.elf', (source+'\n').encode(), fail)
 
 start = 'F s[8] :: [a[4],b[4]] => '
 for pattern in ['(a b)', '(a : b)', '(a :: b c)', '(#a #a)', 'a = (x,y)', '(a,,b)', '(a,)']:

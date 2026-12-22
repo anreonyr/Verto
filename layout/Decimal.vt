@@ -1,0 +1,64 @@
+Signed
+    ((45) (d) ds) => Negative Encode(Slots(()),((d) ds))
+    ((d) ds) => Positive Encode(Slots(()),((d) ds))
+Positive ((.) rest) => ((.) rest)
+Negative
+    ((*) rest) => ((*) Zeros(rest))
+    ((.) rest) => Rev Negate(Rev(((.) rest)))
+Zeros
+    () => ()
+    ((.) rest) => ((.) Zeros(rest))
+// From the low end, copy through the first one, then flip the remainder.
+Negate
+    () => ()
+    ((.) xs) => ((.) Negate(xs))
+    ((*) xs) => ((*) Flip(xs))
+Flip
+    () => ()
+    ((.) xs) => ((*) Flip(xs))
+    ((*) xs) => ((.) Flip(xs))
+
+Slots () => Twice Twice(Twice(((),(),(),(),(),(),(),())))
+Twice xs => Cat xs xs
+Count
+    () => (49)
+    ((57) ds) => ((48) Count(ds))
+    ((x) ds) => ((NextDigit(x)) ds)
+NextDigit
+    48 => 49
+    49 => 50
+    50 => 51
+    51 => 52
+    52 => 53
+    53 => 54
+    54 => 55
+    55 => 56
+    56 => 57
+// Fill one position per step, starting at the least significant end.
+// An exhausted layout with a nonempty remainder has no matching rule.
+Encode slots text => Fill slots Trim(text) ()
+Fill
+    () () bits => bits
+    ((_) rest) text bits => Place rest Half(text) bits
+Place rest (next,bit) bits => Fill rest next ((bit) bits)
+
+// Take one binary digit directly from the decimal spelling.
+// The intermediate spelling never leaves the digit alphabet.
+Half text => ScanDigits text . ()
+ScanDigits
+    () bit rev => (Trim(Rev(rev)),bit)
+    ((d) ds) carry rev => Step ds Select(d,Digits(()),Row(carry)) rev
+Step ds (q,bit) rev => ScanDigits ds bit ((q) rev)
+Trim
+    ((48) rest) => Trim rest
+    text => text
+// 48 through 57 are opaque byte names for ASCII digits at the I/O boundary.
+// Adjacent digits share an output spelling and take opposite branches.
+Digits () => (48,49,50,51,52,53,54,55,56,57)
+Row
+    . => (48,49,50,51,52)
+    * => (53,54,55,56,57)
+Select
+    #d ((#d) (_) _) ((q) _) => (q,.)
+    #d ((_) (#d) _) ((q) _) => (q,*)
+    d ((_) (_) ds) ((_) qs) => Select d ds qs

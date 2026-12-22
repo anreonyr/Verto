@@ -11,7 +11,7 @@ def constant(src, n):
     llvm(blob, f'addi a0,zero,{n}')
     return blob
 def table(src):
-    got=subprocess.run(['./run','map.elf'],input=(src+'\n').encode(),capture_output=True,check=True)
+    got=subprocess.run(['../build/run','../build/map.elf'],input=(src+'\n').encode(),capture_output=True,check=True)
     return got.stdout.decode()
 nine='F s[16] :: [a, x[9]@3, b] => '
 assert table('s[16] :: [a, x[9]@3, b]')==table('s[16] :: [a[3], x[9], b[4]]')=='s 0 16 8\na 0 3 8\nx 3 9 1\nb 12 4 4\n'

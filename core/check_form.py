@@ -9,14 +9,14 @@ BUILD = ROOT / 'build'
 assert __debug__
 
 def execute(image, data, reject=False):
-    p = run([ROOT / 'run', image], input=data, capture_output=True, timeout=180)
+    p = run([BUILD / 'run', image], input=data, capture_output=True, timeout=180)
     assert p.returncode == int(reject) and (not reject or not p.stdout), (
         image, data[:200], p.stdout[:60], p.stderr[-500:])
     return p.stdout
 
 def program(name, source):
     exe = BUILD / (name + '.elf')
-    exe.write_bytes(execute(ROOT / 'core/core.elf', source))
+    exe.write_bytes(execute(BUILD / 'core.elf', source))
     return exe
 
 def inspect(cases, helper, interpreter):
@@ -31,9 +31,7 @@ def inspect(cases, helper, interpreter):
 
 def main():
     BUILD.mkdir(exist_ok=True)
-    modules = ['core/native/public', *[f'core/0{i}.vt' for i in range(5)],
-               'common/Exact.vt', 'core/tests/Interpret.vt']
-    interpreter = program('interpret', b''.join((ROOT / f).read_bytes() for f in modules))
+    interpreter = BUILD / 'interpret.elf'
     helper = (TEST / 'Forms.vt').read_text()
     a, b, c = '(*...)', '((*.),(..))', '((*.),.,.)'
     cases = [(f'Three({x},{y},{z})', {a:52,b:50,c:51}[y]) for x,y,z in permutations([a,b,c])]
@@ -63,7 +61,7 @@ def main():
     print('PASS runtime Form comparison, terminal mismatch and projection up to 65536 bytes')
     for invalid in ['Main #v => ()','Main #v v => v','Main a :: #v => a',
                     'Main s :: (a :: #v,#v) => s{v => a}']:
-        execute(ROOT / 'core/core.elf', ('\n'+invalid+'\n').encode(), reject=True)
+        execute(BUILD / 'core.elf', ('\n'+invalid+'\n').encode(), reject=True)
     print('PASS Core interpreter and RV64I agree with',count,'Form expectations, 4 invalid captures rejected')
 
 if __name__ == '__main__':

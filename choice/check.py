@@ -142,7 +142,7 @@ def execute(steps,blob):
     return len(inputs)
 
 def compile_input(exe,text,reject=False):
-    p = run(['../run',exe],input=text.encode(),capture_output=True,timeout=180)
+    p = run(['../build/run', Path('../build') / exe],input=text.encode(),capture_output=True,timeout=180)
     assert p.returncode == int(reject) and (not reject or not p.stdout), (text,exe,p.stderr)
     return p.stdout
 

@@ -1,19 +1,22 @@
 #!/bin/sh
-# Compile each selector subset without touching the normal build.
+# Give the very same audit project a smaller source set. Never replace
+# the normal catalog or its rules while a replay is reading them.
 set -eu
+root=$PWD
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
+mkdir "$temp/build"
+for dir in addi library choice; do ln -s "$root/$dir" "$temp/$dir"; done
+cd "$temp"
 for mode in add sub; do
-  if [ "$mode" = add ]; then
-    rules=core/native/ISA.vt
-  else
-    rules=choice/Sub.vt
-  fi
-  (tr '\n' ' ' <addi/public; echo 'Little RegBits ImmBits'; cat "$rules") |
-    ./run choice/lift.elf >"$temp/catalog"
-  cat "$temp/catalog"
-  cat addi/public core/00.vt core/01.vt core/02.vt core/03.vt common/Exact.vt addi/Addi.vt addi/Bits.vt core/native/Fields.vt "$rules" "$temp/catalog" choice/Algebra.vt choice/Graph.vt choice/Search.vt choice/entry/audit.vt |
-    ./run core/core.elf >"$temp/audit.elf"
-  ./run "$temp/audit.elf" </dev/null >"$temp/graph"
-  (cd choice && python3 -u audit.py "$temp/graph" "$mode")
+    case "$mode" in
+        add) cp library/rv64i/ISA.vt build/Selectors.vt ;;
+        sub) cp choice/Sub.vt build/Selectors.vt ;;
+    esac
+    cat "$root/choice/symbols" build/Selectors.vt | "$root/build/run" "$root/build/lift.elf" >build/Catalog.vt
+    cat build/Catalog.vt
+    sh "$root/tool/pack.sh" "$root/build/audit.vt" "$@" >build/audit.src
+    "$root/build/run" "$root/build/core.elf" <build/audit.src >build/audit.elf
+    "$root/build/run" build/audit.elf </dev/null >build/graph
+    (cd "$root/choice" && python3 -u audit.py "$temp/build/graph" "$mode")
 done

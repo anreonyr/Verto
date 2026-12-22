@@ -6,7 +6,7 @@
 
 ## 1　机器规则给了什么
 
-在 `core/native/ISA.vt` 中，通用 ADD 的左侧已经描述了写哪个寄存器、读取哪些旧值。
+在 `library/rv64i/ISA.vt` 中，通用 ADD 的左侧已经描述了写哪个寄存器、读取哪些旧值。
 
 ```verto
 RV64I
@@ -22,7 +22,7 @@ RV64I
         => Little ((.*.....),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))
 ```
 
-由 Makefile 将 Core 的指令选择规则和这条 SUB 交给 `choice/Lift.vt`。它调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I ('Site,d,(op,('Cell,a),('Cell,b)))`，要求三个槽位彼此独立。当前生成的 `choice/Catalog.vt` 只有一行。
+构建把 Core 的指令选择规则和这条 SUB 组成 `build/Selectors.vt`。[Choice 工程](../program/choice/Project.vt)按声明顺序把这份源码加入编码器的规则组。[提取器](Lift.vt)也读取这份源码。它调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I ('Site,d,(op,('Cell,a),('Cell,b)))`，要求三个槽位彼此独立。当前生成的 `build/Catalog.vt` 只有一行。
 
 ```verto
 Catalog () => (Plus,Sub)
@@ -135,7 +135,7 @@ $$
 
 ## 5　怎样选择更短的代码
 
-`choice/Graph.vt` 的 `Reach` 通过广度优先展开得到每个表征及进入它的最短指令串。`Graph` 从目标出发应用已验证的逆来查找前驱。`choice/Search.vt` 在每个允许的阶段边界保留每种表征下最短的指令串。`Cheaper` 复用了 `core/01.vt` 中同时消费两串的 `Compare`。
+`choice/Graph.vt` 的 `Reach` 通过广度优先展开得到每个表征及进入它的最短指令串。`Graph` 从目标出发应用已验证的逆来查找前驱。`choice/Search.vt` 在每个允许的阶段边界保留每种表征下最短的指令串。`Cheaper` 复用了 `library/Sequence.vt` 中同时消费两串的 `Compare`。
 
 考虑两个深度都不超过二的表征，先解码到原状态再编码最多需要四条指令。但只允许转换期间的临时状态也在这 33 种之内，会错过更短的路径。比如
 
@@ -166,9 +166,9 @@ $$
 
 ```sh
 make all
-./run choice/search.elf < choice/examples/Alternate.vt | od -An -tx1
-./run choice/final.elf < choice/examples/Alternate.vt | od -An -tx1
-./run choice/audit.elf </dev/null > /tmp/verto-graph.bin
+build/run build/search.elf < choice/examples/Alternate.vt | od -An -tx1
+build/run build/final.elf < choice/examples/Alternate.vt | od -An -tx1
+build/run build/audit.elf </dev/null > /tmp/verto-graph.bin
 od -An -tu1 -N4 /tmp/verto-graph.bin
 ```
 

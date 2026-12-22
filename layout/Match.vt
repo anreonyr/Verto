@@ -1,0 +1,39 @@
+// Interpreter. A Cell is a compile-time span. Captures retain the entire
+// span, only cons patterns request its decomposition. K is an atom.
+// Each clause sees the current path facts, but starts fresh captures.
+Match
+    ('Label,name,pat) arg (facts,table) => Match pat arg (facts,(((name,arg)) table))
+    ('Project,kind,pat) arg env => MatchProjection Observe(kind,arg) pat env
+    ('V,name) item (facts,table) => Unify Find(name,table) name item (facts,table)
+    'Anon _ env => Matched env
+    ('Overlay,shape,pat) arg env => MatchOverlay shape pat arg env
+    () () env => Matched env
+    ('Fixed,name,w,tree) arg env => NamedField FieldTree(arg) Fixed(w,tree) name arg env
+    ('P,a,b) ('Located,pos,w,_,src,('Fixed,_,('P,left,right))) env
+        => MatchGroup Width(P(a,b),(),()) P(a,b) pos w src P(left,right) env
+    pat ('Located,p,w,_,src,body) env => MatchItem pat PayloadAt(p,w,src,body) env
+    ('Literal,value) item env => CheckValue value item env
+    ('Bit,bit) ('Slice,(source)) env => CheckValue Bit(bit) Slice((source)) env
+    ('P,a,b) ('Slice,((x) (y) rest)) env => Match P(a,b) ContentRow(((x) (y) rest)) env
+    ('Bit,#bit) ('Bit,#bit) env => Matched env
+    ('Bit,bit) ('Cell,p,(()),'Cell) env => CheckValue Bit(bit) Cell(p,(()),Cell) env
+    ('K,name) ('K,other) env => Identical SameTree(name,other) env
+    ('P,a,b) ('P,x,xs) env => MatchRest MatchItem(a,x,env) b xs
+    _ _ _ => No
+// Keep the normal decomposition when the pattern fits the field tree,
+// so overlapping clauses can reuse individual bit tests. Only a flat
+// digit sequence may specify the whole grouped field by content.
+MatchGroup
+    ('Fixed,n,other) pat pos w src tree env
+        => GroupShape SameLength(n,w) SameTree(other,tree) pat pos w src tree env
+    _ pat pos _ src tree env => Match pat Children(pos,src,tree) env
+GroupShape
+    'Yes 'Yes pat pos _ src tree env => Match pat Children(pos,src,tree) env
+    _ _ pat pos w src tree env => MatchDigits FlatDigits(pat) pat pos w src tree env
+MatchDigits
+    'Yes pat pos w src tree env => CheckValue pat PayloadAt(pos,w,src,Fixed(w,tree)) env
+    'No pat pos _ src tree env => Match pat Children(pos,src,tree) env
+BindName name value (facts,table) => Matched (facts,(((name,value)) table))
+MatchRest
+    ('Matched,env) pattern item => Match pattern item env
+    other _ _ => other

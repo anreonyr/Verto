@@ -25,17 +25,17 @@ Inspect #v middle :: #v #v => (v,middle)
 
 | 原有用途 | 现在怎样表达 | 可查的源码 |
 |---|---|---|
-| 语法分隔符、嵌套记号、缩进 | 记号按递归模式分解，缩进按层数比较 | `core/00.vt`、`core/01.vt` |
-| 原位置与内容共用一个变量 | `Tie` 保存共同名称和本次出现的私有槽。模式保留约束，重建原对象时读私有槽 | `core/02.vt` |
-| 同一规则中的多次捕获 | 解释器先取 `Leaves` 并规范化。原生编译器为原对象和规范 Form 生成不同的读取表达式 | `core/04.vt`、`core/05.vt` |
-| 原生树比较 | 普通字面量保留精确匹配。重复投影调用 `CompareForm`，按叶子比较并检查两端是否同时结束 | `core/native/Runtime.vt`、`Lower.vt`、`Link.vt` |
-| 空占位串表示的宽度、位置、对齐量 | `SameLength` 逐项消耗。一个内容为空的槽仍计一次。宽度传播只增加新绑定时，用表长判定稳定 | `common/Exact.vt`、`layout/Bounds.vt`、`Placement.vt`、`Transfers.vt` |
-| 布局、指令、事实表和读取来源 | `SameTree` 逐层拆分两侧，到原子才比较 Form。不同来源的值仍有可能相等，需要时生成运行时比较 | `layout/Mixed.vt`、`Projection.vt`、`Branch.vt`、`Refine.vt` |
+| 语法分隔符、嵌套记号、缩进 | 记号按递归模式分解，缩进按层数比较 | `library/reader/Lex.vt`、`library/reader/Group.vt` |
+| 原位置与内容共用一个变量 | `Tie` 保存共同名称和本次出现的私有槽。模式保留约束，重建原对象时读私有槽 | `library/reader/Pattern.vt` |
+| 同一规则中的多次捕获 | 解释器先取 `Leaves` 并规范化。原生编译器为原对象和规范 Form 生成不同的读取表达式 | `library/Evaluate.vt`、`library/Tree.vt` |
+| 原生树比较 | 普通字面量保留精确匹配。重复投影调用 `CompareForm`，按叶子比较并检查两端是否同时结束 | `library/rv64i/Runtime.vt`、`Lower.vt`、`library/LinkImage.vt` |
+| 空占位串表示的宽度、位置、对齐量 | `SameLength` 逐项消耗。一个内容为空的槽仍计一次。宽度传播只增加新绑定时，用表长判定稳定 | `library/Exact.vt`、`layout/Bounds.vt`、`Placement.vt`、`Transfers.vt` |
+| 布局、指令、事实表和读取来源 | `SameTree` 逐层拆分两侧，到原子才比较 Form。不同来源的值仍有可能相等，需要时生成运行时比较 | `layout/Match.vt`、`Projection.vt`、`Branch.vt`、`Refine.vt` |
 | 同一个值的分组和读取位置 | 比较有效位后合并读取来源，优先已知位，再选较小 Site。位置和原布局只由出现名称保留 | `layout/Image.vt`、`Sequence.vt` |
 | 矩阵逆、图节点、结果表、审计序号 | 先分两行，再分四个系数。四个名称分别约束各自的 Form | `choice/Algebra.vt`、`Graph.vt`、`Search.vt`、`entry/audit.vt` |
-| 由结果的内部类型或形状推断写回 | 显式更新保留目标，只有最终更新进入 `WriteRecord`。移除 `SelectView`、`MemberTree` 和 `SameRecord` 等猜测路径 | `layout/Mixed.vt`、`Branch.vt`、`Transfers.vt`、`Loop.vt` |
+| 由结果的内部类型或形状推断写回 | 显式更新保留目标，只有最终更新进入 `WriteRecord`。移除 `SelectView`、`MemberTree` 和 `SameRecord` 等猜测路径 | `layout/Evaluate.vt`、`Write.vt`、`Branch.vt`、`Transfers.vt`、`Loop.vt` |
 
-保留的 `#` 用于原子、明确的一维串和已分隔字段。典型例子有字节、Bit、标记、十进制字符、同域名称表、私有路径、寄存器编号和单个矩阵系数。Core 的 `Find` 只用于同域键表，用户名称和内部路径由不相交的前缀区分。结构化查询另按字段匹配。原有 `addi/Addi.vt`、`library/Binary32.vt` 和 `library/Link.vt` 中这些比较不需要恢复树相等。
+保留的 `#` 用于原子、明确的一维串和已分隔字段。典型例子有字节、Bit、标记、十进制字符、同域名称表、私有路径、寄存器编号和单个矩阵系数。Core 的 `Find` 只用于同域键表，用户名称和内部路径由不相交的前缀区分。结构化查询另按字段匹配。原有 `addi/Addi.vt`、`library/Binary32.vt` 和 `program/export/Main.vt` 中这些比较不需要恢复树相等。
 
 ### 为什么不能整张矩阵只写一个名称
 
@@ -62,9 +62,11 @@ Both
 
 有限标量最多返回 64 个有效位，空 Form 返回 0。直接返回 `i8 -1` 和经 Form 返回都得到 255。显式更新仍检查各个目标宽度，并保留未命中位和填充。以真实开放尾部结束的连续区间返回字节指针及位内偏移，有限尾部按值返回。错序、跨缺口的开放拼接被拒绝。
 
-## 自举来源与成本
+## Form 迁移时的自举记录
 
-构建只需要一份已经能编译当前语法的 `seed/core.elf`。引入这份种子时，用上一版原生语法编译器编译当时的 Core，再用所得程序重编相同的源码。下表保留该次迁移的来源摘要。常规自举直接使用当前种子，连续编译三代，四份 ELF 均为 804,248 字节。
+这段历史数据对应提交 `61d65d5`。新种子的来源与当前成本见[工程验证](modules.md)。
+
+构建只需要一份已经能编译当前语法的 `seed/core.elf`。引入这份种子时，用上一版原生语法编译器编译当时的 Core，再用所得程序重编相同的源码。下表保留该次迁移的来源摘要。当时的自举直接使用该种子，连续编译三代，四份 ELF 均为 804,248 字节。
 
 | 对象 | SHA-256 |
 |---|---|
@@ -75,7 +77,7 @@ Both
 
 原生比较器借用当前堆顶后的空闲区暂存一侧的叶子，在另一侧遍历时逐项比较，返回时恢复调用者的栈。读取共同名称时才构造规范串。暂存空间随一侧叶子数增长，遍历栈随递归深度增长。原生编译器文件由 711,936 字节增至 804,248 字节。两版各编译自身时，运行器记录的指令步数由约 22.54 亿增至 35.70 亿。两次源码量不同，该数字反映整次自举成本。
 
-## 验证记录
+## Form 迁移时的验证记录
 
 
 | 项目 | 实测结果 |

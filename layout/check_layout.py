@@ -4,7 +4,7 @@ import subprocess
 from check_cpu import code, stats
 
 def report(src, reject=False):
-    p = subprocess.run(['./run', 'map.elf'], input=(src+'\n').encode(),
+    p = subprocess.run(['../build/run', '../build/map.elf'], input=(src+'\n').encode(),
                        capture_output=True, timeout=15)
     assert p.returncode == int(reject) and bool(p.stdout) != reject, (src,p)
     if reject:

@@ -1,6 +1,0 @@
-// Run exactly the source supplied on stdin under the ordinary rule interpreter.
-// Export each numeric atom's spelling and a newline, without using the linker.
-Main bytes => Serialize ReadRun(bytes,(),(77,97,105,110),P((),()))
-Serialize
-    () => ()
-    ('P,('K,text),rest) => Cat text ((10) Serialize(rest))
