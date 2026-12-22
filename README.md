@@ -136,6 +136,7 @@ make -j2 verify
 
 ## 继续阅读
 
+- [TODO 与验收条件](TODO.md)
 - [Core 语法与示例](core/verto-core-syntax.md)
 - [布局推导](layout/placement.md)与[投影规则](layout/projection.md)
 - [同一性](layout/identity.md)与[共同内容及原始位置](layout/content.md)
