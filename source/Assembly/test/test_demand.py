@@ -70,6 +70,21 @@ with TemporaryDirectory() as d:
     files = build(extra=copy)
     assert list(files)[-2:] == ['@/test/App/Inside.vt','@/test/App/Outside.vt']
     assert files['@/test/App/Inside.vt'] == files['@/test/App/Outside.vt'] == body
+    # The cached packet contains binary generator outputs. Recheck the
+    # generator and each argument through supply, never open @/ as a file.
+    def current():
+        return run([BUILD / 'supply', '--check', root, 'test', root / 'request'],
+                   cwd=ROOT, capture_output=True, timeout=5).returncode == 0
+
+    assert current()
+    write('Copy/Main.vt', 'Main xs => ()')
+    assert not current()
+    write('Copy/Main.vt', 'Main xs => xs')
+    assert current()
+    write('App/source/last', body[7:] + b'x')
+    assert not current()
+    write('App/source/last', body[7:])
+    assert current()
     program(inner+','+inner)
     build(extra=copy, expect=None)
     program('((),"test","Cycle.vt",())')

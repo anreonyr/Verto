@@ -54,8 +54,11 @@ jobs:
         run: |
           # Two concurrent Layout builds can use 7 GiB before tests.
           workers=1
-          if [ "$(nproc)" -ge 4 ] && [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -ge 9500000 ]; then
-            workers=2
+          if [ "$(nproc)" -ge 4 ]; then
+            memory=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+            if [ "$memory" -ge 14000000 ]; then workers=3
+            elif [ "$memory" -ge 9500000 ]; then workers=2
+            fi
           fi
           echo "CPUs $(nproc), $workers builds and $workers tests"
           time make -j2 "$GOAL" BUILD_JOBS="$workers" TEST_JOBS="$workers"

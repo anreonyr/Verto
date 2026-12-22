@@ -1,6 +1,6 @@
 """Select by project, directory or individual Python check. No suite inventory."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed, ThreadPoolExecutor
 from time import monotonic
 import os
 import re
@@ -141,7 +141,7 @@ def main():
             name = f.relative_to(ROOT)
             receipt = BUILD / 'cache/checks' / name.with_suffix('.json')
             if args.affected and unchanged(f, receipt, built):
-                print('UNCHANGED', name, flush=True)
+                sys.stdout.write(f'UNCHANGED {name}\n')
                 return 0
             command = [sys.executable, '-Bu', f]
             if args.built:
@@ -151,17 +151,23 @@ def main():
                 staged.parent.mkdir(parents=True, exist_ok=True)
                 command = [sys.executable, '-Bu', ROOT / 'test/impact.py', f, staged]
             start = monotonic()
-            print('TEST', name, flush=True)
+            # One write per event, even with unbuffered parallel workers.
+            sys.stdout.write(f'TEST {name}\n')
             result = run(command, cwd=f.parent, env=env)
             if result.returncode:
                 sys.exit(f'FAIL {name} (exit {result.returncode})')
             if args.built and staged.exists():
                 staged.replace(receipt)
-            print('DONE', name, f'{monotonic()-start:.2f}s', flush=True)
+            sys.stdout.write(f'DONE {name} {monotonic()-start:.2f}s\n')
             return 1
 
         with ThreadPoolExecutor(max_workers=args.j) as pool:
-            count = sum(pool.map(check, tests))
+            work = [pool.submit(check, test) for test in tests]
+            try:
+                count = sum(job.result() for job in as_completed(work))
+            finally:
+                for job in work:
+                    job.cancel()
     print('PASS', count, 'Python checks for', args.scope, 'unchanged', len(tests)-count)
 
 
