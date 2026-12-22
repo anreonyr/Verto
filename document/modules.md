@@ -109,3 +109,29 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 | mixed | 生成器 | 743,785 | 0.00 | 524,784 | 743,785 | 0.01 | 524,784 |
 | mixed | 末轮 | 16,187,739,831 | 96.24 | 3,457,817,712 | 4,989,661,222 | 30.48 | 1,630,012,272 |
 | mixed | 重放 | 同末轮 | 95.57 | 同末轮 | 同末轮 | 32.23 | 同末轮 |
+
+### 完整验证与缓存复测
+
+在 [PR #6](https://github.com/anreonyr/Verto/pull/6) 的 1b92b36 上，本机先清空构建目录，再连续执行下列命令。
+
+~~~sh
+make clean
+time make -j2 verify BUILD_JOBS=2 TEST_JOBS=2
+time make -j2 ci BUILD_JOBS=2 TEST_JOBS=2
+~~~
+
+完整验证用时 363.219 秒，运行全部 43 项 Python 检查。第二次用时 173.212 秒，重新运行 10 项，复用 33 项。两次都从空记录完成三代自举，由第三代重新执行生成器，逐字节复核 12 个目标及其输入，并对照 75 个布局样例和历史摘要。
+
+旧版 89e1340 在本机两次并行重建时都在第三代 `map` 报告 `guest rejected input`。单独重建该目标后，独立复现和摘要检查通过。新版第二次计时与这次补跑有重叠。下表仅比较 GitHub 上成功的作业。
+
+GitHub Actions 使用 Ubuntu 24.04、4 个逻辑 CPU、2 个构建进程和 2 个测试进程。作业时间从第一行日志算到最后一行，包含依赖安装和缓存操作，取整到秒。`make ci` 一列取自作业内的 `time`。每个数字来自一次运行。
+
+| PR 与作业 | 作业秒数 | `make ci` 秒数 | Python 执行 / 复用 |
+|---|---:|---:|---:|
+| [#5 冷构建](https://github.com/anreonyr/Verto/actions/runs/51164352462) | 471 | 442.131 | 41 / 0 |
+| [#5 缓存命中](https://github.com/anreonyr/Verto/actions/runs/51166086550) | 291 | 274.725 | 9 / 32 |
+| [#6 冷构建](https://github.com/anreonyr/Verto/actions/runs/51174341085) | 420 | 404.123 | 43 / 0 |
+
+#6 首轮恢复了主干的候选缓存，但没有目标命中，所有 Python 检查都重新执行。从开始 `make ci` 到第一代公开目标构建完成，从 #5 的 151.5 秒降至 103.3 秒。第三代对照在第 265.5 秒完成。并行运行的 Python 测试到第 404.1 秒结束，其中 Addi 编码穷举占用一个测试进程 149.79 秒，Choice 搜索占用另一个进程 118.22 秒。这些时间有重叠。完整作业离约 5 分钟的目标仍差 2 分钟。
+
+[PR #6 的说明](https://github.com/anreonyr/Verto/pull/6)记录该提交的缓存命中数据。两次提交之间只改变文档，工作流按整个 PR 相对主干的差异选择验证范围。
