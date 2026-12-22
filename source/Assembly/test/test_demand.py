@@ -1,0 +1,87 @@
+"""Drive real compiler turns against isolated source trees, including failures."""
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+from transcript import inputs
+
+from support import ROOT, BUILD, execute
+
+assert __debug__
+compiler = ROOT / 'tool/seed.elf'
+
+with TemporaryDirectory() as d:
+    root = Path(d)
+    def write(path, body):
+        p = root / path
+        p.parent.mkdir(exist_ok=True, parents=True)
+        p.write_bytes(body if isinstance(body, bytes) else (body + '\n').encode())
+
+    def build(settings='()', expect=b'Y', extra=''):
+        write('Build.vt', f'test () => ("App","Run",{settings})\n' + extra)
+        receipt = root / 'request'
+        proc = run([BUILD / 'supply', compiler, root, 'test', receipt], cwd=ROOT,
+                   capture_output=True, timeout=30)
+        if expect is None:
+            assert proc.returncode == 1 and not proc.stdout, (settings, proc.stderr[-300:])
+            return
+        assert proc.returncode == 0, (settings, proc.stderr[-600:])
+        image = root / 'product'
+        image.write_bytes(proc.stdout)
+        assert execute(image) == expect
+        return inputs(receipt)
+
+    write('Broken/Project.vt', 'invalid !!!')
+    write('App/Project.vt', 'Main () => (("Main.vt"),"",(("A","Value","A"),("B","Value","B")),"Run")')
+    write('App/source/Main.vt', 'Run () => Test A(()) B(())\nTest #v #v => (89)\nTest _ _ => (78)')
+    write('Lib/Project.vt', 'Main () => (("Main.vt"),"",(),"Value")')
+    write('Lib/Main.vt', 'Value () => `Blue')
+    left = '("Left","Lib","Main",())'
+    right = '("Right","Lib","Main",())'
+    def binding(ports, owners=left):
+        return f'(("App","App","Main",({ports})),{owners})'
+    same = '("A","Left"),("B","Left")'
+    assert len(build(binding(same))) == 4
+    assert len(build(binding('("A","Left"),("B","Right")', left+','+right), b'N')) == 4
+    build(binding(same, left+','+right), None)
+    build(binding(same, left+','+left), None)
+    build(binding(same+',("A","Left")'), None)
+    build(binding(same+',("C","Left")'), None)
+    build(expect=None)
+    print('PASS shared and distinct instances, one physical read, missing and ambiguous bindings')
+
+    write('App/Project.vt', 'Main () => (("Main.vt"),"",(("Peer","Step")),"Run")')
+    write('App/source/Main.vt', 'Run () => Step (1)\nRun (1) => (89)')
+    write('Peer/Project.vt', 'Main () => (("Main.vt"),"",(("App","Run")),"Step")')
+    write('Peer/Main.vt', 'Step xs => Run xs')
+    build()
+    print('PASS a cycle with actual declarations')
+
+    copy = 'copy () => ("Copy","Main",())'
+    write('Copy/Project.vt', 'Main () => (("Main.vt"),"",(),"Main")')
+    write('Copy/Main.vt', 'Main xs => xs')
+    def program(parts):
+        write('App/Project.vt', f'Main () => (({parts}),"",(),"Run")')
+    body = b'Run () => (89)\n// \0\xff\n'
+    write('App/source/first', body[:7])
+    write('App/source/last', body[7:])
+    inner = '((),"copy","Inside.vt",("first","last"))'
+    outer = f'((),"copy","Outside.vt",({inner}))'
+    program(outer)
+    files = build(extra=copy)
+    assert list(files)[-2:] == ['test/App/Inside.vt','test/App/Outside.vt']
+    assert files['test/App/Inside.vt'] == files['test/App/Outside.vt'] == body
+    program(inner+','+inner)
+    build(extra=copy, expect=None)
+    program('((),"test","Cycle.vt",())')
+    build(expect=None)
+    program(inner)
+    write('Copy/Main.vt', 'Main () => ()')
+    build(extra=copy, expect=None)
+    # A missing source file may not fall back to another file beside Project.vt.
+    write('App/Missing.vt', 'Run () => (89)')
+    for bad in ['"../Lib/Main.vt"', '".."', '"Missing.vt"', '"Link.vt"']:
+        if bad == '"Link.vt"':
+            (root / 'App/source/Link.vt').symlink_to('Main.vt')
+        program(bad)
+        build(expect=None)
+    print('PASS nested binary arguments, duplicate outputs, cyclic and failing generators, invalid paths')

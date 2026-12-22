@@ -24,8 +24,8 @@ description = (description
     .replace('"",CompilerImports', '"Ready Read Invoke Targets",CompilerImports')
     .replace('("Sequence","Rev")', '("Sequence","Rev Cat")')
     .replace('("Project","Project")', '("Project","Project Demand")'))
-changes = {"program/compile/Main.vt": "source/Compiler/Main.vt",
-           "Visit.vt": "source/Assembly/Visit.vt", "Supply.vt": "source/Assembly/Supply.vt"}
+changes = {"program/compile/Main.vt": "source/Compiler/source/Main.vt",
+           "Visit.vt": "source/Assembly/source/Visit.vt", "Supply.vt": "source/Assembly/source/Supply.vt"}
 packet = b'\0' + record(description.encode())
 for name in re.findall(r'"([^"]+\.vt)"', description):
     data = Path(changes[name]).read_bytes() if name in changes else old(name)

@@ -6,7 +6,7 @@
 
 ## 1　机器规则给了什么
 
-在 `source/Machine/ISA.vt` 中，通用 ADD 的左侧已经描述了写哪个寄存器、读取哪些旧值。
+在 `source/Machine/source/ISA.vt` 中，通用 ADD 的左侧已经描述了写哪个寄存器、读取哪些旧值。
 
 ```verto
 RV64I
@@ -14,7 +14,7 @@ RV64I
         => Little ((.......),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))
 ```
 
-原来 `Move` 中的 SUB 只写了固定寄存器。`source/Choice/Sub.vt` 将该指令推广为相同形状的通用规则，保留原有的 SUB 编码。
+原来 `Move` 中的 SUB 只写了固定寄存器。`source/Choice/source/Sub.vt` 将该指令推广为相同形状的通用规则，保留原有的 SUB 编码。
 
 ```verto
 RV64I
@@ -22,15 +22,15 @@ RV64I
         => Little ((.*.....),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))
 ```
 
-[Choice 工程](Project.vt) 用一份 `Selectors` 同时给编码器与[提取器](../Lift/Main.vt)供给有序源码。提取器调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I ('Site,d,(op,('Cell,a),('Cell,b)))`，要求三个槽位彼此独立。当前生成的 `audit/Choice/Catalog.vt` 只有一行。
+[Choice 工程](Project.vt) 用一份 `Selectors` 同时给编码器与[提取器](../Lift/source/Main.vt)供给有序源码。提取器调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I ('Site,d,(op,('Cell,a),('Cell,b)))`，要求三个槽位彼此独立。当前生成的 `audit/Choice/Catalog.vt` 只有一行。
 
 ```verto
 Catalog () => (Plus,Sub)
 ```
 
-构造表征时枚举 d、a、b 的实际寄存器。三个模式槽位可以代入相同的寄存器号。输出机器码时调用同一组 `RV64I` 规则的右侧。Core 的访存、控制流和环境调用不符合这个形状。`addi/Addi.vt` 的 ADDI 用于实现增量。
+构造表征时枚举 d、a、b 的实际寄存器。三个模式槽位可以代入相同的寄存器号。输出机器码时调用同一组 `RV64I` 规则的右侧。Core 的访存、控制流和环境调用不符合这个形状。`source/Addi/source/Translate.vt` 的 ADDI 用于实现增量。
 
-仍须指定指令的语义。`source/Choice/Algebra.vt` 的 `Linear` 解释 Cell、Plus、Sub，`BindRow` 解释一次寄存器写回。由此可知如何执行指令。仅给出指令位字段，无法推出它执行后寄存器内容如何变化。未获支持的表达式不能进入线性证明。这里没有自动发现整套 ISA 的语义。
+仍须指定指令的语义。`source/Choice/source/Algebra.vt` 的 `Linear` 解释 Cell、Plus、Sub，`BindRow` 解释一次寄存器写回。由此可知如何执行指令。仅给出指令位字段，无法推出它执行后寄存器内容如何变化。未获支持的表达式不能进入线性证明。这里没有自动发现整套 ISA 的语义。
 
 ## 2　怎样证明一条指令可用作表征
 
@@ -53,7 +53,7 @@ Both
 
 第一项是 I。每个矩阵先分成两行，每行再分成两个系数。三个矩阵对应位置的系数分别受 `#a`、`#b`、`#c`、`#d` 约束。这一步必须在系数内部取 Form。单位矩阵和 `((2,0),(0,0))` 的正系数都一共含两个正号，直接对整张矩阵取 Form 会丢掉正号所属的位置。
 
-`FindRows`、`Relax`、`MergeModes` 和审计输出的 `Ordinal` 都使用相同的四个边界。需要继续使用矩阵时，通过 `key :: ...` 保留原分组。[穷举验证](../../test/choice/check_pairs.py) 独立计算 256 组有序操作和两个方向的 512 次查找，确认 10 组互逆，直接比较整张矩阵的 Form 会多接受 8 组。
+`FindRows`、`Relax`、`MergeModes` 和审计输出的 `Ordinal` 都使用相同的四个边界。需要继续使用矩阵时，通过 `key :: ...` 保留原分组。[穷举验证](test/test_pairs.py) 独立计算 256 组有序操作和两个方向的 512 次查找，确认 10 组互逆，直接比较整张矩阵的 Form 会多接受 8 组。
 
 只比较两个复合结果仍可能将两个相同的错误结果当作成功。`add x5,x5,x5` 将 x5 加倍，在 64 位下 0 和 $2^{63}$ 都会变成 0，无法恢复。它未通过验证。
 
@@ -61,7 +61,7 @@ Both
 
 ### 改变机器规则的实测
 
-`test/choice/subsets.sh` 分别移除一种选择规则，重做源码提取和编译，保持推导算法不变。
+`source/Choice/test/test_subsets.py` 分别移除一种选择规则，重做源码提取和编译，保持推导算法不变。
 
 | 供给的选择规则 | 实例数 | 通过双向验证 | 不同变换 | 深度至多二，含恒等 |
 |---|---:|---:|---:|---:|
@@ -108,7 +108,7 @@ $$
 
 ## 4　一个必须考虑指令顺序的例子
 
-`test/choice/examples/Alternate.vt` 包含五个阶段，依次增加 $(2,1),(1,1),(2,1),(1,1),(2,1)$。如果保留每一步的逻辑边界，原始坐标和旧版五种表征都至少需要 10 条。新程序输出 9 条，包含进入和退出表征的开销。
+`source/Choice/test/examples/Alternate.vt` 包含五个阶段，依次增加 $(2,1),(1,1),(2,1),(1,1),(2,1)$。如果保留每一步的逻辑边界，原始坐标和旧版五种表征都至少需要 10 条。新程序输出 9 条，包含进入和退出表征的开销。
 
 ```asm
 sub  x5,x5,x6
@@ -135,7 +135,7 @@ $$
 
 ## 5　怎样选择更短的代码
 
-`source/Choice/Graph.vt` 的 `Reach` 通过广度优先展开得到每个表征及进入它的最短指令串。`Graph` 从目标出发应用已验证的逆来查找前驱。`source/Choice/Search.vt` 在每个允许的阶段边界保留每种表征下最短的指令串。`Cheaper` 复用了 `library/Sequence.vt` 中同时消费两串的 `Compare`。
+`source/Choice/source/Graph.vt` 的 `Reach` 通过广度优先展开得到每个表征及进入它的最短指令串。`Graph` 从目标出发应用已验证的逆来查找前驱。`source/Choice/source/Search.vt` 在每个允许的阶段边界保留每种表征下最短的指令串。`Cheaper` 复用了 `source/Sequence/source/Operations.vt` 中同时消费两串的 `Compare`。
 
 考虑两个深度都不超过二的表征，先解码到原状态再编码最多需要四条指令。但只允许转换期间的临时状态也在这 33 种之内，会错过更短的路径。比如
 
@@ -166,15 +166,15 @@ $$
 
 ```sh
 make all
-build/run build/search.elf < test/choice/examples/Alternate.vt | od -An -tx1
-build/run build/final.elf < test/choice/examples/Alternate.vt | od -An -tx1
+build/run build/search.elf < source/Choice/test/examples/Alternate.vt | od -An -tx1
+build/run build/final.elf < source/Choice/test/examples/Alternate.vt | od -An -tx1
 build/run build/audit.elf </dev/null > /tmp/verto-graph.bin
 od -An -tu1 -N4 /tmp/verto-graph.bin
 ```
 
 最后一行应输出 `16 8 6 33`。运行 `make test-choice` 还需要 Python 3、可加载的 `libLLVM-19.so` 和 Python 包 `unicorn`。测试逐一读取 examples 里的程序，并分别在仅有 ADD 或仅有 SUB 的条件下从头提取规则、构建并核验可逆变换。前表计入了七阶段的 Depth。
 
-`test/choice/audit.py` 和 `test/choice/check.py` 独立枚举机器操作。后者对源前缀与表征构成的状态图求最短路，另做一次受实际指令串约束的搜索以验证每个边界的仿射恒等式。它还把实际输出解码后交给 LLVM 重新汇编，逐字节对照，再用 Unicorn 执行并检查全部整数寄存器与代码末尾 PC。符号等式是这类替换对任意初值正确的理由，测试用于检查实现。尚未对整个编译器作机械化证明。
+`source/Choice/test/test_audit.py` 和 `source/Choice/test/test_search.py` 独立枚举机器操作。后者对源前缀与表征构成的状态图求最短路，另做一次受实际指令串约束的搜索以验证每个边界的仿射恒等式。它还把实际输出解码后交给 LLVM 重新汇编，逐字节对照，再用 Unicorn 执行并检查全部整数寄存器与代码末尾 PC。符号等式是这类替换对任意初值正确的理由，测试用于检查实现。尚未对整个编译器作机械化证明。
 
 ### 适用边界
 

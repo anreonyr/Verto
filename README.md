@@ -11,7 +11,7 @@ make build/reverse.elf
 printf abcd | build/run build/reverse.elf
 ~~~
 
-标准输出是 `dcba`。标准错误列出读取请求和运行统计。[Run](source/Reverse/Main.vt) 只有一行。
+标准输出是 `dcba`。标准错误列出读取请求和运行统计。[Run](source/Reverse/source/Main.vt) 只有一行。
 
 ~~~verto
 Run xs => Reverse xs
@@ -23,9 +23,9 @@ Run xs => Reverse xs
 
 | 目录 | 从哪里读起 |
 |---|---|
-| [source](source) | [目标](source/Build.vt)、[发现](source/Assembly/Visit.vt)、[供给与生成](source/Assembly/Supply.vt)、[名称解析](source/Assembly/Compose.vt) |
+| [source](source) | [目标](source/Build.vt)、[发现](source/Assembly/source/Visit.vt)、[供给与生成](source/Assembly/source/Supply.vt)、[名称解析](source/Assembly/source/Compose.vt) |
 | [tool](tool) | 可自举的种子、[RV64I 运行器](tool/run.c)、[输入输出适配](tool/supply.c) |
-| [test](test) | [独立工程测试](test/demand.py)、[模块与可见性](test/project.py)、[布局样例](test/layout/examples)、[校验记录](test/proof) |
+| [test](test) | [跨工程验证](test/test_form.py)、[递归发现](test/run.py)、[校验记录](test/proof) |
 | [document](document) | [语法](document/syntax.md)、[如何组织工程](document/project.md)、[自举与验证](document/modules.md)、[后续工作](document/TODO.md) |
 
 ## 构建
@@ -33,7 +33,7 @@ Run xs => Reverse xs
 ~~~sh
 make build/core.elf
 make build/mixed.elf
-build/run build/mixed.elf < test/layout/examples/ReadNine.vt | od -An -t x1
+build/run build/mixed.elf < source/Layout/test/examples/ReadNine.vt | od -An -t x1
 make selfhost
 ~~~
 
@@ -98,16 +98,30 @@ F s[16] :: [a[8],b[8]] => s{a => b,b => a}
 F s[16] :: [a[8],b[8]] => s{s => s}
 ~~~
 
-第一行返回交换后的有效位，第二行交换内存中的两个字节，第三行返回原基址并跳过全部存储。有限结果按有效宽度零扩展到 a0。连续开放尾部返回字节指针和位内偏移。子表达式中的更新只构造值，入口的最终更新才写回。详见[返回约定](source/Layout/content.md)。
+第一行返回交换后的有效位，第二行交换内存中的两个字节，第三行返回原基址并跳过全部存储。有限结果按有效宽度零扩展到 a0。连续开放尾部返回字节指针和位内偏移。子表达式中的更新只构造值，入口的最终更新才写回。详见[返回约定](source/Layout/document/content.md)。
 
 ### 其他入口
 
-- `"3.33333"` 保留七个 ASCII 字节。布局程序写 `f32 "3.33333"` 时调用 [Binary32.vt](source/Layout/Binary32.vt) 的普通规则，编译期求出 32 个 Bit。
+- `"3.33333"` 保留七个 ASCII 字节。布局程序写 `f32 "3.33333"` 时调用 [Binary32.vt](source/Layout/source/Binary32.vt) 的普通规则，编译期求出 32 个 Bit。
 - Addi 的两个入口接受寄存器状态替换或直接指令。表征搜索器的实验域仍限定为 x5、x6 上的平移。它从选择规则提取 ADD、SUB，验证逆变换并比较指令数。
+
+## 局部测试
+
+每个工程的 `Project.vt` 描述 `source/`。Python 测试和样例随工程放入 `test/`。例如 [Addi](source/Addi) 的测试只构建 `addi`，使用 LLVM 19 对照编码，并用 Unicorn 检查执行结果。多个检查只在本次运行中共享已完成的构建。
+
+~~~sh
+python3 -B test/run.py --list
+make test-addi
+make test SCOPE=source/Assembly
+make test SCOPE=source/Layout/test/test_identity.py
+make test
+~~~
+
+`make test` 递归运行仓库和工程的测试，`make verify` 另外验证自举、第三代重建和历史摘要。详见[测试归属与依赖](document/testing.md)。
 
 ## 完整重建与验证
 
-`make all` 用重建后的编译器执行 [all](source/Build.vt) 列出的目标，并生成布局样例。默认的 `make` 还会执行冒烟测试。全量验证额外需要 Python 3、Unicorn 2.1.4 和可加载的 `libLLVM-19.so`。
+`make all` 用重建后的编译器执行 [all](source/Build.vt) 列出的目标。默认的 `make` 运行 Python 冒烟测试。测试需要 Python 3.9 或更新版本。全量验证还需要 Unicorn 2.1.4 和可加载的 `libLLVM-19.so`。
 
 ~~~sh
 make clean
@@ -115,4 +129,4 @@ make -j2 verify
 for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 ~~~
 
-[自举说明](document/modules.md)记录了如何从旧种子复核来源。三代比较覆盖编译器和输入记录。第三代会重新请求文件、执行生成器、编译公开目标并核对机器码。另见[共同 Form 的验证记录](document/verification.md)、[表征选择](source/Choice/README.md)与[投影](source/Layout/projection.md)。
+[自举说明](document/modules.md)记录了如何从旧种子复核来源。三代比较覆盖编译器和输入记录。第三代会重新请求文件、执行生成器、编译公开目标并核对机器码。另见[共同 Form 的验证记录](document/verification.md)、[表征选择](source/Choice/README.md)与[投影](source/Layout/document/projection.md)。

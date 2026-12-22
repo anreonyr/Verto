@@ -10,7 +10,7 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 从 `tool/seed.elf` 开始，分别用上一代处理 [Build.vt](../source/Build.vt) 的 `core` 目标。每代都从空记录读取工程。编译器和三代结果的 SHA-256 均为 `71ca83a4274c9a72d715b3a67d51af7c38f7d77b562682490dd5ae9540e71a6f`，三份完整输入也相同。
 
-[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/Visit.vt) 用 [Evaluator](../source/Evaluator/Evaluate.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
+[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Evaluate.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
 
 ## 从改造前的编译器复核种子
 
@@ -39,7 +39,9 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 | [programs](../test/proof/programs.sha256) | 75 个布局样例，沿用上版摘要 |
 | [baseline](../test/proof/baseline.sha256) | 64 个历史样例，沿用上版摘要 |
 
-第三代独立执行 `all` 列举的 12 个目标并核对每个目标的完整记录和 ELF。生成的 Library 和 Catalog 包含在这些记录里。[重放测试](../test/replay.sh) 还运行新的 audit 和 mixed，分别核对操作目录和全部布局样例。
+第三代独立执行 `all` 列举的 12 个目标并核对每个目标的完整记录和 ELF。生成的 Library 和 Catalog 包含在这些记录里。[重放测试](../test/replay.py) 还运行新的 audit 和 mixed，分别核对操作目录和全部布局样例，并把两代一致的样例写到 `build/layout/` 供摘要复核。
+
+[测试组织](testing.md)说明了各检查的归属和独立运行方式。工程目录迁移只改变了 inputs 清单中的物理路径。编译器、目标程序、输入记录和布局机器码使用迁移前的摘要。
 
 与 ba39d20 对照，reverse、position、link、lift、map、mixed 的 ELF 不变。core 和 interpret 包含新的装配代码。Sequence 以前总带上 Exact 的树比较规则，现在 Reader 单独导入 Exact。Addi 和 Choice 的规则排列随之变化。把旧描述中的 Exact 拆出并放到 Reader 之前，并把选择器按同样顺序拆成文件，就能复现 addi、audit、final、search、pairs 的新 ELF。指令行为另由独立编码与执行测试检查。
 

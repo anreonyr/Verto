@@ -1,8 +1,14 @@
 # 一个工程怎样找到另一个工程
 
-[Reader](../source/Reader/Group.vt) 的 `Header` 处理缩进，[Machine](../source/Machine/Elf.vt) 的 `Header` 产生 ELF 文件头。二者若在同一作用域，添加一条宽泛的后备规则就可能改变另一方的行为。反过来，[Layout](../source/Layout/Project.vt) 生成的 `Library` 必须和 `Quote.vt` 中的后备分支竞争匹配，顺序也必须保留。
+[Reader](../source/Reader/source/Group.vt) 的 `Header` 处理缩进，[Machine](../source/Machine/source/Elf.vt) 的 `Header` 产生 ELF 文件头。二者若在同一作用域，添加一条宽泛的后备规则就可能改变另一方的行为。反过来，[Layout](../source/Layout/Project.vt) 生成的 `Library` 必须和 `Quote.vt` 中的后备分支竞争匹配，顺序也必须保留。
 
 因此，先判断哪些分支需要共同匹配。一个工程实例拥有一个名称环境，内部片段有序，其他实例只通过显式导出的名称访问它。**文件决定从哪里取字节，实例决定名称属于谁，入口决定这次执行什么。**
+
+## 工程目录
+
+每个工程用 `Project.vt` 选择 `source/` 中的片段。需要测试时增加 `test/`，需要说明时增加 `document/`。例如 [Addi](../source/Addi) 的指令翻译和编码在 [source](../source/Addi/source) 中，LLVM 对照与输入样例在 [test](../source/Addi/test) 中。Python 负责[发现测试](testing.md)，工程声明无需登记测试。
+
+请求中的 `Reverse/Main.vt` 是逻辑键。宿主按这个键打开 `source/Reverse/source/Main.vt`。目录中一旦有 `source/`，片段缺失就报错，不回退到工程根。对没有 `source/` 的早期外部工程，仍可直接读取声明旁的片段。声明本身固定在工程根。这样移动文件不改变输入记录、规则顺序或名称身份。
 
 ## 按需输入
 
@@ -18,9 +24,9 @@ reverse () => ("Reverse","Run",())
 Main () => (("Main.vt"),"",(("Sequence","Rev","Reverse")),"Run")
 ~~~
 
-[Run](../source/Reverse/Main.vt) 只调用本地名 `Reverse`。导入三元组把它指向 `Sequence` 的 `Rev`。同名导入可以写成 `("Sequence","Cat Rev")`。工程声明和实际程序分别求值，二者都可定义名为 `Main` 的规则。
+[Run](../source/Reverse/source/Main.vt) 只调用本地名 `Reverse`。导入三元组把它指向 `Sequence` 的 `Rev`。同名导入可以写成 `("Sequence","Cat Rev")`。工程声明和实际程序分别求值，二者都可定义名为 `Main` 的规则。
 
-从空记录开始，编译器在 [Visit.vt](../source/Assembly/Visit.vt) 中反复求值。下面列出实际的三批文件请求。
+从空记录开始，编译器在 [Visit.vt](../source/Assembly/source/Visit.vt) 中反复求值。下面列出实际的三批文件请求。
 
 | 已知事实 | 新请求 | 原因 |
 |---|---|---|
@@ -42,7 +48,7 @@ test () => ("App","Run",(
 ))
 ~~~
 
-`App` 从端口 A、B 各导入一次 `Value`。两端都由 `Lib` 的同一份源码供给。若 `Value` 返回私有标签，两次结果有不同身份。把 B 也绑定到 Left 并删掉 Right，那两个结果就有同一身份。两种情形都只读取一份 Lib 声明和一份片段。[测试](../test/demand.py)实际编译并执行这两种程序。
+`App` 从端口 A、B 各导入一次 `Value`。两端都由 `Lib` 的同一份源码供给。若 `Value` 返回私有标签，两次结果有不同身份。把 B 也绑定到 Left 并删掉 Right，那两个结果就有同一身份。两种情形都只读取一份 Lib 声明和一份片段。[测试](../source/Assembly/test/test_demand.py)实际编译并执行这两种程序。
 
 - 端口替换只作用于拥有它的实例。上级可为另一个实例单独指定绑定，当前实例不会自动继承调用方的名称。
 - 重复实例、重复端口、未到达的显式实例和没有对应导入的端口都会失败。共享提供者用同一实例名引用。
@@ -51,7 +57,7 @@ test () => ("App","Run",(
 
 ## 从拼写到身份
 
-[工程装配](../source/Assembly/Compose.vt)分两遍做名称解析。
+[工程装配](../source/Assembly/source/Compose.vt)分两遍做名称解析。
 
 1. `IndexUnits` 读取每个模块的有序片段。`Collect` 收集本地声明，`DeclareUnit` 同时登记共享原子、待解析的导入和导出名单。此时允许出现尚未读到的提供者。
 2. `External` 逐层核对导出，`BindingsOf` 解析导入，`CompileAll` 用得到的名称表处理定义和引用。`LocateEntry` 要求所选的导出最终确实拥有规则头。
@@ -66,7 +72,7 @@ test () => ("App","Run",(
 | 数据 Key | 可单独导出、改名、匹配。没有规则定义的 Key 可以用于构造数据，不能作为程序入口 |
 | 共享原子 | 适用于约定同一拼写的协议，如 `Hit` 与 `Absent`。需要所有权隔离的标签应本地声明后导出 |
 | 缺失与冲突 | 缺失文件、缺失提供者、私有导入、同层重复绑定、未定义的导出均失败，包括未使用的导入 |
-| 展开产生的依赖 | [Fragments](../source/Reader/Group.vt) 为未知长度的左片段生成 `Join` 调用，使用者必须声明或导入它 |
+| 展开产生的依赖 | [Fragments](../source/Reader/source/Group.vt) 为未知长度的左片段生成 `Join` 调用，使用者必须声明或导入它 |
 
 再导出保留原始定义。例如独立的 `Text/Project.vt` 可以只写下面这条规则。其他工程从 `Text` 导入 `Reverse` 时得到原来的 `Sequence.Rev`。
 
@@ -80,11 +86,11 @@ Main () => ((),"",(("Sequence","Rev","Reverse")),"Reverse")
 
 ## 生成步骤也是一次工程求值
 
-[Supply.vt](../source/Assembly/Supply.vt) 中的 `Part` 只需要处理四种输入。下表中的空串是普通的模式分界。
+[Supply.vt](../source/Assembly/source/Supply.vt) 中的 `Part` 只需要处理四种输入。下表中的空串是普通的模式分界。
 
 | 片段表达式 | 用途 |
 |---|---|
-| `"Main.vt"` | 读取本目录的文件 |
+| `"Main.vt"` | 读取本工程 source 中的文件 |
 | `((),"Machine","ISA.vt")` | 取另一目录的字节，放入当前作用域或作为数据。不会引入 Machine 的名称 |
 | `((),selectors)` | 在当前位置展开一组有序片段 |
 | `((),"link","Library.vt",("Binary32.vt"))` | 求值 link 目标，用参数字节运行所得程序，把输出放入当前位置 |
@@ -104,7 +110,7 @@ Selectors () => (Instruction(()),"Sub.vt")
 
 ## 哪些职责留给宿主
 
-[编译器入口](../source/Compiler/Main.vt) 在首字节为 1 时处理按需请求。后面按顺序放目标、Build.vt 和零到多对键与值，每项都用十进制字节长度、冒号、原文、逗号封装。[供给程序](../tool/supply.c) 只处理以下响应。
+[编译器入口](../source/Compiler/source/Main.vt) 在首字节为 1 时处理按需请求。后面按顺序放目标、Build.vt 和零到多对键与值，每项都用十进制字节长度、冒号、原文、逗号封装。[供给程序](../tool/supply.c) 只处理以下响应。
 
 | 首字节 | 其余数据 | 宿主动作 |
 |---|---|---|
@@ -113,8 +119,8 @@ Selectors () => (Instruction(()),"Sub.vt")
 | 2 | 零结尾的结果键、转义的输入、生成器 ELF | 使用 RV64I 运行器执行并追加结果。输入中的零编码为 0 1，0 0 结束输入 |
 | 3 | 目标名列表 | 供批量构建逐个调用，列表由 `all ()` 给出 |
 
-宿主不解释工程声明。现有 Linux 适配只接受单层目录和文件名，拒绝隐藏段、越界路径、符号链接和重复请求。允许读取源码根内符合约定的文件，不能把名称可见性当成文件权限隔离。请只使用可信源码、种子和记录。
+宿主不解释工程声明。现有 Linux 适配只接受由工程名和文件名构成的输入键，拒绝隐藏段、越界路径、符号链接和重复请求。允许读取源码根内符合约定的文件，不能把名称可见性当成文件权限隔离。请只使用可信源码、种子和记录。
 
 输入记录是本次求值的快照。把完整的 `.src` 再交给运行器会直接使用已有答案，输出带首字节 0 的 ELF。独立复核生成器需要从空记录再构建一次。`make replay` 采用后一种方式。当前每轮都从累计输入重新求值，构建之间不共享缓存，代价随请求轮次增加。
 
-兼容入口仍可处理普通单文件以及首字节为 0 的完整工程包。它们与按需入口共享 [Arrange](../source/Assembly/Compose.vt)。[解释器](../source/Interpreter/Main.vt) 本身按需构建，运行时接受单文件和完整包。要求生成 RV64I 程序的交互由编译器完成。
+兼容入口仍可处理普通单文件以及首字节为 0 的完整工程包。它们与按需入口共享 [Arrange](../source/Assembly/source/Compose.vt)。[解释器](../source/Interpreter/source/Main.vt) 本身按需构建，运行时接受单文件和完整包。要求生成 RV64I 程序的交互由编译器完成。

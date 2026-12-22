@@ -57,6 +57,16 @@ static Bytes load(const char *key) {
         *leaf++ = 0;
         if (!segment(path) || !segment(leaf)) fail(key);
         base = openat(directory, path, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+        if (base < 0) fail(key);
+        // Project.vt is metadata. Other logical keys address the source
+        // directory only. A flat project is supported when it has no source/.
+        if (strcmp(leaf, "Project.vt")) {
+            int src = openat(base, "source", O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+            if (src >= 0) {
+                close(base);
+                base = src;
+            } else if (errno != ENOENT) fail(key);
+        }
     } else {
         if (strcmp(path, "Build.vt")) fail(key);
         leaf = path;

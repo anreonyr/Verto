@@ -1,0 +1,33 @@
+"""Host services for Python checks. Verto alone resolves project inputs."""
+from functools import lru_cache
+import os
+from pathlib import Path
+import re
+from subprocess import run
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / 'build'
+RUN = BUILD / 'run'
+
+
+@lru_cache(None)
+def target(name):
+    """Build once per invocation, sharing only successful results between checks."""
+    if not re.fullmatch('[A-Za-z][A-Za-z0-9_]*', name):
+        raise ValueError(name)
+    session = Path(os.environ['VERTO_TEST_SESSION'])
+    image = BUILD / (name + '.elf')
+    stamp = session / name
+    if not stamp.exists():
+        print('BUILD', name, flush=True)
+        run(['sh', 'tool/build.sh', 'tool/seed.elf', name, 'build/' + name],
+            cwd=ROOT, check=True)
+        stamp.touch()
+    return image
+
+
+def execute(image, data=b'', *, reject=False):
+    result = run([RUN, image], input=data, capture_output=True, timeout=60)
+    assert result.returncode == int(reject) and not (reject and result.stdout), (
+        image, result.returncode, data[:100], result.stderr[-500:])
+    return result.stdout

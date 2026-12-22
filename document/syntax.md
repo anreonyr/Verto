@@ -144,16 +144,16 @@ Form #v => v
 Observe #v middle :: #v #v => (v,middle)
 ~~~
 
-`Form (())` 得到 `()`，`Form (*)` 得到 `*`，`Form ((*.),(..))` 得到 `(*...)`。普通模式 `(*)` 仍只匹配包含一个 `*` 的串。若需要比较两棵树的分组，逐层写出匹配边界，如 [SameTree](../source/Exact/Compare.vt)。若要保留系数等字段的界线，在每个字段内单独约束 Form。
+`Form (())` 得到 `()`，`Form (*)` 得到 `*`，`Form ((*.),(..))` 得到 `(*...)`。普通模式 `(*)` 仍只匹配包含一个 `*` 的串。若需要比较两棵树的分组，逐层写出匹配边界，如 [SameTree](../source/Exact/source/Compare.vt)。若要保留系数等字段的界线，在每个字段内单独约束 Form。
 
-布局入口的 `@p` 观察位置，`$n` 观察跨度，`Layout(c)` 观察完整布局。仅最终产生的显式更新执行写回，子表达式内的更新提供重建的值。有限结果至多返回 64 个有效位，按位数零扩展，空 Form 返回 0。连续开放尾部的结果为指针和位内偏移。见[投影规则](../source/Layout/projection.md)与[读写示例](../source/Layout/content.md)。
+布局入口的 `@p` 观察位置，`$n` 观察跨度，`Layout(c)` 观察完整布局。仅最终产生的显式更新执行写回，子表达式内的更新提供重建的值。有限结果至多返回 64 个有效位，按位数零扩展，空 Form 返回 0。连续开放尾部的结果为指针和位内偏移。见[投影规则](../source/Layout/document/projection.md)与[读写示例](../source/Layout/document/content.md)。
 
 独立 Core 输入的第一行是以空格分隔的外部名称表。无外部名称时也要留一个换行。程序通过 `Main` 接收字节串，返回字节串。Core 使用数字原子传送原始字节编号。字符串字面量构造的是每字节八个位的嵌套串。两者可以通过普通规则转换。
 
 ```sh
 make build/core.elf
-(printf '\n'; cat test/core/tests/Splice.vt) | build/run build/core.elf > /tmp/verto-splice.elf
+(printf '\n'; cat source/Compiler/test/examples/Splice.vt) | build/run build/core.elf > /tmp/verto-splice.elf
 printf abcd | build/run /tmp/verto-splice.elf
 ```
 
-输出为 `cdab`。[Splice.vt](../test/core/tests/Splice.vt) 中前两项各有一层封装，匹配所得尾串放到最前面。
+输出为 `cdab`。[Splice.vt](../source/Compiler/test/examples/Splice.vt) 中前两项各有一层封装，匹配所得尾串放到最前面。
