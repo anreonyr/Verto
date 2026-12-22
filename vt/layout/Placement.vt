@@ -1,0 +1,186 @@
+// Split siblings at pinned sites. Within a run the upper bound is the
+// earlier of the next anchor and the containing extent. Use absolute
+// offsets for alignment, relative offsets only for interpreting @.
+PlaceRoot tree rules edges env => PlanBase MaxWidth(Eight(()),Required(tree)) tree rules edges env
+PlanBase base tree rules edges env => InferPlan tree rules edges base env Learn(tree,(),edges,())
+InferPlan
+    tree rules edges _ env ((fact) facts) => PlanWidths tree rules edges Cat(((fact) facts),env)
+    tree rules edges base _ () => ResolvedPlan rules base LocateRoot(tree,base)
+LocateRoot (k,p,n,a,body) base => RootAt k Offset(p) n a body base
+Offset
+    'Open => ()
+    p => p
+RootAt k start n a body base => RootWidth k start ExtentOf(n,body,start,base) a body base
+ExtentOf
+    'Open ('Group,fields) start base => Natural fields start base
+    n _ _ _ => NonZero n
+Natural fields start base => RoundUp Drop(start,PlacedEnd(PlaceList(fields,start,Open,base),start)) base
+RootWidth k start n a body base => PlaceOne (k,start,n,a,body) start base
+PlacedEnd
+    () prior => prior
+    (((k,p,n,g,body)) fields) _ => PlacedEnd fields Cat(p,n)
+
+// Width equations are solved before optional padding. A single free
+// field (or a class of equal fields) consumes the whole remaining run.
+Learn
+    (k,p,n,a,('Group,fields)) parent edges env
+        => LearnAt k Cat(parent,Offset(p)) Agree(n,GetWidth(Find(k,env))) a fields edges env
+    _ _ _ env => env
+LearnAt k start n a fields edges env
+    => LearnChildren fields start edges LearnGroup(AllKnown(fields),k,start,n,a,fields,edges,env)
+LearnChildren
+    () _ _ env => env
+    ((x) xs) start edges env => LearnChildren xs start edges Learn(x,start,edges,env)
+LearnGroup
+    'Yes k start 'Open a fields _ env => Remember k Natural(fields,start,MaxWidth(Eight(()),MaxWidth(Minimum(a),MaxAlign(fields)))) env
+    'Yes _ _ _ _ _ _ env => env
+    'No _ start n _ fields edges env => LearnRuns fields start Total(start,n) start () edges env
+AllKnown
+    () => Yes
+    (((_,_,'Open,_,_)) _) => No
+    ((_) xs) => AllKnown xs
+LearnRuns
+    () _ end start rev edges env => LearnRun start end rev edges env
+    (((k,'Open,n,a,t)) rest) origin end start rev edges env
+        => LearnRuns rest origin end start (((k,n,Minimum(a))) rev) edges env
+    (((k,p,n,a,t)) rest) origin end start rev edges env
+        => LearnRuns rest origin end Cat(origin,p) ((k,n,Minimum(a))) edges LearnRun(start,Cat(origin,p),rev,edges,env)
+LearnRun
+    _ 'Open _ _ env => env
+    start end rev edges env => LeftEdge Rev(rev) start end edges env
+// First advance past the fixed prefix, including mandatory alignment.
+// The same calculation from the right gives the largest usable end
+// before an aligned suffix. No optional padding consumes an open field.
+LeftEdge
+    () _ _ _ env => env
+    (((k,'Open,a)) rest) start end edges env => RightEdge Rev(rest) RoundUp(start,a) end k edges env
+    (((_,n,a)) rest) start end edges env => LeftEdge rest Cat(RoundUp(start,a),n) end edges env
+RightEdge
+    () start end k _ env => Remember k NonZero(Drop(start,end)) env
+    (((j,'Open,a)) rest) start end k edges env => Budget rest Drop(start,end) (k,j) edges env
+    (((_,n,a)) rest) start end k edges env => RightEdge rest start RoundDown(Drop(n,end),a) k edges env
+RoundDown p a => Drop Remainder(p,a) p
+Budget
+    () left unknown edges env => ShareBudget unknown left edges env
+    (((k,'Open,_)) rest) left keys edges env => Budget rest left ((k) keys) edges env
+    (((_,n,_)) rest) left keys edges env => Budget rest Drop(n,left) keys edges env
+
+ShareBudget
+    () _ _ env => env
+    ((key) more) left edges env => SplitBudget Tied(key,more,edges) key ((()) more) left env
+Tied
+    _ () _ => Yes
+    () _ _ => No
+    k ((j) more) edges => TiedNext Connected(k,j,edges,()) k more edges
+TiedNext
+    'Yes k more edges => Tied k more edges
+    'No _ _ _ => No
+SplitBudget
+    'Yes key fields left env => Remember key NonZero(Divide(left,fields)) env
+    'No _ _ _ env => env
+Divide
+    () _ => ()
+    n fields => ((()) Divide(Drop(fields,n),fields))
+
+// Prefer the ABI alignment only if the remaining hard constraints fit.
+// Pinned offsets are checked, never rounded. A free field can be packed
+// when a later boundary already fixes the available space.
+PlaceList fields start limit base => Positions fields start start limit base
+Positions
+    () _ _ _ _ => ()
+    (((k,p,w,a,body)) more) origin cursor limit base
+        => LocateField p (k,p,NonZero(w),a,body) more origin cursor limit base
+LocateField
+    'Open field more origin cursor limit base => ChooseSite field more origin cursor limit base Preferred(field)
+    p field more origin cursor limit base => PlaceAt Cat(origin,p) field more origin cursor limit base
+Preferred
+    (_,_,_,'Open,body) => MaxWidth Eight(()) NestedAlign(body)
+    (_,_,_,a,_) => a
+ChooseSite field more origin cursor limit base align
+    => TrySite RoundUp(cursor,align) field more origin cursor limit base
+TrySite p (k,q,w,a,body) more origin cursor limit base
+    => UseSite SpaceFor(more,Cat(p,w),origin,limit) p (k,q,w,a,body) more origin cursor limit base
+UseSite
+    'Yes p field more origin cursor limit base => PlaceAt p field more origin cursor limit base
+    'No _ (k,q,w,a,body) more origin cursor limit base
+        => PlaceAt RoundUp(cursor,Minimum(a)) (k,q,w,a,body) more origin cursor limit base
+SpaceFor
+    () cursor _ limit => Within cursor limit
+    (((_,'Open,w,a,_)) more) cursor origin limit => SpaceFor more Cat(RoundUp(cursor,Minimum(a)),w) origin limit
+    (((_,p,_,_,_)) _) cursor origin _ => FitsRegister cursor Cat(origin,p)
+Within
+    _ 'Open => Yes
+    n limit => FitsRegister n limit
+PlaceAt p (k,q,w,a,body) more origin cursor limit base
+    => Ordered FitsRegister(cursor,p) Within(Cat(p,w),limit) p (k,q,w,a,body) more origin limit base
+Ordered 'Yes 'Yes p (k,q,w,a,body) more origin limit base
+    => ((PlaceOne((k,q,w,a,body),p,base)) Positions(more,origin,Cat(p,w),limit,base))
+PlaceOne (k,_,w,a,body) p base => ValidateAlignment Divisible(p,Minimum(a)) k p w Minimum(a) body base
+ValidateAlignment 'Yes k p w a body base => (k,p,w,(Guarantee(base,p),a),InsideSpan(body,p,w,base))
+InsideSpan
+    ('Group,fields) p w base => Group PlaceList(fields,p,Cat(p,w),base)
+    body _ _ _ => body
+
+SpanTree
+    (_) => Cell
+    w => FlatTree w
+FlatTree
+    () => ()
+    ((_) rest) => P Fixed((()),Cell) Fixed(rest,FlatTree(rest))
+
+// Keep the solved interval while matching. Drop metadata only at a
+// transfer boundary. A slice uses the same cuts with a relative origin.
+Exposed tree => Expose tree Native
+Expose
+    (_,p,w,(_,a),('Group,fields)) src => Located p w a src ExposeFields(fields,src)
+    (_,p,w,(_,a),('Fixed,_,tree)) src => Located p w a src Fixed(w,tree)
+    (_,p,w,(_,a),'Open) src => Located p w a src Fixed(w,SpanTree(w))
+ExposeFields
+    () _ => ()
+    (((_,_,_,_,'Pad)) more) src => ExposeFields more src
+    ((field) more) src => P Expose(field,src) ExposeFields(more,src)
+// The source affects only how a leaf is read. Its recursive layout,
+// relative boundaries and explicit alignment are independent of storage.
+PayloadAt
+    p w 'Native ('Fixed,_,tree) => Cell p w tree
+    p w ('Slice,bits) ('Fixed,_,_) => Slice TakeCount(w,Drop(p,bits))
+    _ _ _ row => row
+Bare
+    ('Located,p,w,_,src,body) => Bare PayloadAt(p,w,src,body)
+    ('P,a,b) => P Bare(a) Bare(b)
+    value => value
+
+// A single width check and placement pass for both kinds of source.
+MatchOverlay
+    shape pat ('Located,p,w,_,src,_) env => Recut shape pat env Hit(p,w) src
+    shape pat ('Slice,bits) env => Recut shape pat env Hit((),BitCount(bits)) Slice(bits)
+    shape pat value env => Recut shape pat env Interval(value) Native
+Recut
+    _ _ _ 'Absent _ => No
+    _ _ _ ('Hit,_,'Open) _ => No
+    _ _ _ ('Hit,_,()) _ => No
+    (k,'Open,n,a,body) pat env ('Hit,p,w) src => CheckCut n w (k,p,w,a,body) pat env src
+    _ _ _ _ _ => No
+CheckCut
+    'Open _ tree pat env src => CutPlan RoomFor(tree) tree pat env src
+    n w tree pat env src => CutWidth SameLength(n,w) tree pat env src
+CutWidth
+    'Yes tree pat env src => CutPlan RoomFor(tree) tree pat env src
+    'No _ _ _ _ => No
+RoomFor
+    (_,p,w,_,('Group,fields)) => FitsRegister LeastEnd(fields,()) w
+    _ => Yes
+CutPlan
+    'Yes tree pat (facts,table) src
+        => FitPlan Available(src,tree,Find(Layout,facts)) tree Overlay(pat,(facts,table),src)
+    'No _ _ _ _ => No
+Available
+    ('Slice,_) _ _ => Yes
+    'Native tree ('Hit,a) => FitsRegister Required(tree) a
+    'Native tree 'Absent => FitsRegister Required(tree) Slots(())
+FitPlan
+    'No _ _ => No
+    'Yes tree action => PlanWidths tree action () Declared(tree,())
+ResolvedPlan
+    ('Overlay,pat,env,src) _ record => Match pat Expose(record,src) env
+    rules base record => CompletePlan rules base record

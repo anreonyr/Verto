@@ -1,0 +1,10 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Set s :: (x :: Word) => s{x => Skip "X4.4444"}
+Skip ((_) text) => f32 text

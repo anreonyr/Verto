@@ -1,0 +1,9 @@
+Switch :: .
+Switch :: *
+Two :: (Switch, Switch)
+Four :: (Two, Two)
+Oct :: (Four, Four)
+Small :: (Oct, Oct)
+Quad :: (Small, Small)
+Wide :: (Quad, Quad)
+Read (a :: Oct, b :: Oct, c :: Small, d :: Quad, e :: Wide) => e

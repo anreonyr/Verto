@@ -1,0 +1,63 @@
+// Lower ALL pattern rules into a first-order binary-tree language.
+// Data encoding: empty = nil, list cell = (nil,(head,tail)), literal = (nonempty,bits).
+// A path is an ordinary expression made from Arg, RefA and RefB.
+// The anonymous label (empty name) compares two raw trees. nil means equal.
+TreeEqual () => Decide RefA(Arg) EqEmpty(()) EqPair(())
+EqEmpty () => Decide RefB(Arg) Nil Fork(Nil,Nil)
+EqPair () => Decide RefB(Arg) Fork(Nil,Nil) EqBoth(())
+EqBoth () => Decide Jump((),Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))) Jump((),Fork(RefB(RefA(Arg)),RefB(RefB(Arg)))) Fork(Nil,Nil)
+
+Heads
+    () => ()
+    (((name,p,q)) rows) => ((name) Heads(rows))
+// Private labels begin with a non-ASCII byte. Compare projected leaves
+// without rebuilding either argument. Only a use of the Form constructs it.
+Binary program => Cat Prelude(()) EmitRows(program,Heads(program))
+Prelude () => (
+    ((),TreeEqual(()))
+    ((254),Jump((),Fork(Jump((254,1),RefA(Arg)),Jump((254,1),RefB(Arg)))))
+    ((254,1),Jump((254,4),Jump((254,2),Fork(Arg,Nil))))
+    ((254,2),Decide(RefA(Arg),RefB(Arg),Jump((254,3),Arg)))
+    ((254,3),Decide(RefA(RefA(Arg)),Jump((254,7),Arg),Fork(Nil,Fork(RefA(Arg),RefB(Arg)))))
+    ((254,4),Decide(Arg,Nil,Jump((254,5),Arg)))
+    ((254,5),Decide(RefB(RefB(Arg)),RefA(RefB(Arg)),Jump((254,6),Arg)))
+    ((254,6),Arg)
+    ((254,7),Jump((254,2),Fork(RefA(RefB(RefA(Arg))),Jump((254,2),Fork(RefB(RefB(RefA(Arg))),RefB(Arg))))))
+)
+// A chain is explicit. The assembler only sees unique static labels.
+// Stable partition preserves priority even when other heads intervene.
+EmitRows
+    () defs => ()
+    (((name,p,q)) rows) defs => SplitHead name defs ((p,q)) () rows
+SplitHead
+    name defs same others () => Cat Chain(name,Rev(same),defs) EmitRows(Rev(others),defs)
+    name :: #id defs same others (((#id,p,q)) rest) => SplitHead name defs (((p,q)) same) others rest
+    name defs same others ((row) rest) => SplitHead name defs same ((row) others) rest
+Chain
+    key ((p,q)) defs => ((key,Plan(((p,Arg)),(),q,defs,Reject)))
+    key (((p,q)) more) defs => (((key,Plan(((p,Arg)),(),q,defs,Jump(((255) key),Arg)))) Chain(((255) key),more,defs))
+
+// A failed branch jumps to the next clause of the same head.
+// No runtime variable table. Every capture is replaced by a path from Arg.
+Plan
+    () env body defs fail => BuildTree body env defs
+    ((((),path)) todo) env body defs fail => Decide path Plan(todo,env,body,defs,fail) fail
+    (((('K,name),path)) todo) env body defs fail => TestTree path Constant(name) Plan(todo,env,body,defs,fail) fail
+    (((('V,key),path)) todo) env body defs fail => Plan todo (((key,path)) env) body defs fail
+    (((('Tie,key,slot),path)) todo) env body defs fail => SlotTest Find(key,env) key path todo (((slot,path)) env) body defs fail
+    (((('P,a,b),path)) todo) env body defs fail => GuardCell path Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail) fail
+SlotTest
+    'Absent key path todo env body defs fail => Plan todo (((key,Jump((254,1),path))) env) body defs fail
+    ('Hit,('Jump,_,prior)) _ path todo env body defs fail => Decide Jump((254),Fork(path,prior)) Plan(todo,env,body,defs,fail) fail
+TestTree left right yes fail => Decide Jump((),Fork(left,right)) yes fail
+GuardCell path yes fail => Decide path fail Decide(RefA(path),yes,fail)
+
+BuildTree
+    () env defs => Nil
+    ('K,name) env defs => Constant name
+    ('V,key) env defs => BoundValue Find(key,env)
+    ('P,l,r) env defs => Fork Nil Fork(BuildTree(l,env,defs),BuildTree(r,env,defs))
+    ('C,name,args) env defs => Dispatch Has(name,defs) name BuildTree(args,env,defs)
+Dispatch
+    'Yes name args => Jump name args
+    'No name args => Fork Nil Fork(Constant(name),args)

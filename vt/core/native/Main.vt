@@ -1,0 +1,6 @@
+// First line lists external symbols. The remaining bytes are Verto source.
+Input src => Separate src ()
+Separate
+    ((10) rest) names => Compile rest Public(Rev(names))
+    ((b) rest) names => Separate rest ((b) names)
+Main src => Build src

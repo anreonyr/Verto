@@ -1,0 +1,5 @@
+Test s[16] :: [lo[8], hi[8]] => Pick s
+Pick [a, x[9]@3, b] => Check x
+Check
+    (*..**.*.*) => *
+    _ => .

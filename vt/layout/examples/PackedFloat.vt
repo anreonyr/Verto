@@ -1,0 +1,9 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Set s :: (flag :: Bit, x :: Word, other :: Bit) => s{x => f32 "4.4444"}

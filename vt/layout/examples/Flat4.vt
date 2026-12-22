@@ -1,0 +1,6 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Flat :: (Bit, Bit, Bit, Bit)
+Set s :: (x :: Flat) => s{x => (*...)}

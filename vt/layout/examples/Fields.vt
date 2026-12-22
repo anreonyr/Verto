@@ -1,0 +1,7 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Five :: (Pair, Pair, Bit)
+Six :: (Pair, Pair, Pair)
+
+Swap s :: (x :: Six, y :: Five, z :: Five, c :: Six) => s{y => z, z => y}

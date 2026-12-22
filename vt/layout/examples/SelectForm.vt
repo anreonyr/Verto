@@ -1,0 +1,14 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+
+Step s :: (word :: Word, flag :: Bit)
+    => s{word => Choose flag}
+
+Choose
+    * => f32 "4.4444"
+    . => f32 "-0"

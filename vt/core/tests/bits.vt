@@ -1,0 +1,17 @@
+
+Main () => Check () . * (.) (*) (*..**.*.) (* . . * * . * .) ((), ., *, (.)) 0 1
+Check () . * (.) (*) #x #x ((), ., *, (.)) 0 1 => Test Flip(.) Flip(*) Kind(()) Kind(.) Kind(*) Kind((.)) Kind((*)) Kind((())) Distinct(.,0) Distinct(*,1)
+Flip
+    . => *
+    * => .
+Kind
+    () => 65
+    . => 66
+    * => 67
+    (.) => 68
+    (*) => 69
+    (()) => 70
+Distinct
+    #v #v => 88
+    _ _ => 71
+Test * . a b c d e f g h => (a,b,c,d,e,f,g,h)

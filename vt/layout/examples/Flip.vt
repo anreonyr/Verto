@@ -1,0 +1,8 @@
+Bit :: .
+Bit :: *
+
+Step s :: (flag :: Bit) => s{flag => Flip flag}
+
+Flip
+    * => .
+    . => *

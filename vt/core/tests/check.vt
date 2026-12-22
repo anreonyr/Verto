@@ -1,0 +1,8 @@
+
+// Test adapters for the byte-stream ABI. Match the complete frozen output.
+Main () => Report Render(()) EarlyReuse(())
+Report
+    'Accepted ('Rejected, ('StillInUse, 41), (('Flight, 41, 'Failed, 'Busy), 'Free, (41)), (('A, 'Acquire)))
+        => (65,99,99,101,112,116,101,100,10,83,116,105,108,108,73,110,85,115,101,32,52,49,10)
+    ('Rejected, ('WrongTicket, 41), _, ((('A, 'Fail, 99)) _)) _
+        => (87,114,111,110,103,84,105,99,107,101,116,32,52,49,10)

@@ -1,0 +1,4 @@
+Check s[16] :: [x[8], y[8]] => SameSite s x
+SameSite
+    @p @p => *
+    _ _ => .

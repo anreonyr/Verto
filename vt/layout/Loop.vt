@@ -1,0 +1,100 @@
+// Recognize a nullable, homogeneous bit list by its two original
+// productions. Keep Varies for all other nonuniform shapes.
+SeriesLayouts defs env => LayoutRows env defs env
+LayoutRows
+    () _ _ => ()
+    (((key,'Varies)) more) defs env => (((key,ListShape(key,Bodies(key,defs),env))) LayoutRows(more,defs,env))
+    ((row) more) defs env => ((row) LayoutRows(more,defs,env))
+Bodies
+    _ () => ()
+    key (((name,body)) rest) => IncludeBody SameTree(key,name) body Bodies(key,rest)
+IncludeBody
+    'Yes body rest => ((body) rest)
+    'No _ rest => rest
+ListShape
+    name ((),('P,('V,ref),('V,tail))) env => ElementShape SameTree(name,tail) LookupWidth(ref,env)
+    name (('P,('V,ref),('V,tail)),()) env => ElementShape SameTree(name,tail) LookupWidth(ref,env)
+    _ _ _ => Varies
+ElementShape
+    'Yes ('Fixed,(()),'Cell) => Series
+    _ _ => Varies
+
+// Two entry conventions. a0 points at packed bits, a1 is the valid
+// input bit count. The unchanged prefix is shared with an optional
+// one-bit destination at the first Site after the dynamic field.
+DynamicEntry
+    'ReturnBit key ('C,name,('P,('V,arg),())) program => LowerLoop ReturnBit Demand(SameTree(key,arg),name) program
+    'WriteBit key ('P,('V,head),('P,('Label,_,('C,name,('P,('V,arg),()))),())) program
+        => LowerLoop WriteBit Demand(SameTree((key,key),(head,arg)),name) program
+LowerLoop mode name program => Cases mode name LoopRules(name,program,())
+LoopRules
+    _ () ((row) rev) => Rev ((row) rev)
+    name (((key,pat,rhs)) rest) rev => LoopRule SameTree(name,key) name pat rhs rest rev
+LoopRule
+    'Yes name ('P,pattern,()) rhs rest rev
+        => LoopRules name rest (((name,P(HeadPattern(pattern),()),LoopBody(name,pattern,rhs))) rev)
+    'No name _ _ rest rev => LoopRules name rest rev
+
+// A single scan step may inspect the head and bind the entire tail.
+// Restrict lookahead before specializing. No program symbol is reserved.
+HeadPattern
+    () => ()
+    ('V,k) => V k
+    ('P,('Bit,bit),('V,tail)) => P Bit(bit) V(tail)
+    ('P,('V,head),('V,tail)) => HeadTail SameTree(head,tail) head tail
+HeadTail 'No head tail => P V(head) V(tail)
+// Unify the recursive argument with this clause's actual tail binder.
+// Repeat is internal data and never enters the ordinary interpreter.
+LoopBody
+    name ('P,_,('V,tail)) ('C,call,('P,('V,arg),())) => Demand SameTree((name,tail),(call,arg)) K(Repeat)
+    _ _ ('Bit,bit) => Bit bit
+    _ _ ('V,x) => V x
+
+// Quotient the inputs into the empty case and two nonempty cases.
+// The real Match creates the captures. Only a direct recursive call
+// whose actual argument is the captured suffix is a valid back edge.
+Cases mode name rules
+    => Plan mode Probe(rules,name,()) Probe(rules,name,P(Bit(.),Suffix)) Probe(rules,name,P(Bit(*),Suffix))
+Probe rules name value => FinalBit Execute(rules,name,P(value,()))
+FinalBit
+    ('K,'Repeat) => Repeat
+    ('Bit,*) => StopOne
+    ('Bit,.) => StopZero
+
+// t0 = input bit index, t1 = current byte shifted to its next bit.
+// t2 is scratch. Test the bound BEFORE any load. Reload only on a
+// byte boundary, including the very first nonempty step.
+Plan mode empty zero one
+    => Assemble ResolveMarks(Cat(ScanHead(empty),Cat(Dispatch(zero,one),Exits(mode)))) Alphabet(Bytes(()))
+ScanHead empty => Cat CheckEnd(empty) Cat(FetchByte(()),TakeHead(()))
+CheckEnd empty
+    => (Site(5,Immediate(0,Displacement((48)))),Label(Repeat),JumpEq(5,11,empty))
+FetchByte ()
+    => ((Site(7,MaskBits(5,Displacement((55))))) (JumpNe(7,0,Cached)) ByteAt(5))
+ByteAt index
+    => (Site(6,RightBits(index,Amount(((),(),())))),Site(6,SumBits(10,6)),Site(6,Memory((*..),6,Displacement((48)))))
+TakeHead ()
+    => (Label(Cached),Site(7,MaskBits(6,Displacement((49)))),Site(6,RightBits(6,Amount((())))),Site(5,Immediate(5,Displacement((49)))))
+
+// StopOne is next in the code layout. Omit its jump when possible.
+Dispatch
+    #same #same => (JumpEq(0,0,same))
+    zero 'StopOne => (JumpEq(7,0,zero))
+    'StopOne one => (JumpNe(7,0,one))
+    zero one => (JumpEq(7,0,zero),JumpEq(0,0,one))
+
+// Both terminal forms are produced before the optional update.
+// All commits use the ORIGINAL length a1, also on early return.
+Exits
+    'ReturnBit => Cat ReturnAt(StopOne,(49)) ReturnAt(StopZero,(48))
+    'WriteBit => Cat ChooseBit(()) Emit(Cat(LastByte(()),WriteLast(())))
+ReturnAt label digits => ((Label(label)) Emit((Site(10,Immediate(0,Displacement(digits))))))
+ChooseBit ()
+    => (Label(StopOne),Site(29,Immediate(0,Displacement((49)))),JumpEq(0,0,Finish),Label(StopZero),Site(29,Immediate(0,Displacement((48)))),Label(Finish))
+LastByte ()
+    => (Site(6,RightBits(11,Amount(((),(),())))),Site(6,SumBits(10,6)),Site(7,MaskBits(11,Displacement((55)))),Site(28,Memory((*..),6,Displacement((48)))))
+// XOR only the differing bit, leaving all other bits of this byte intact.
+WriteLast ()
+    => Cat ChangedBit(()) (Site(30,ShiftBy(30,7)),Site(28,XorBits(28,30)),Memory((...),6,Displacement((48)),Cell(28)))
+ChangedBit ()
+    => (Site(30,ShiftBack(28,7)),Site(30,XorBits(30,29)),Site(30,MaskBits(30,Displacement((49)))))

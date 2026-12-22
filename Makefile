@@ -40,3 +40,10 @@ llvm: native
 	python3 tests/verify_llvm.py build/B3.elf
 clean:
 	rm -rf build
+
+# The .vt compiler has its own seed, runner and build directory.
+.PHONY: selfhost smoke verify clean-vt
+selfhost smoke verify:
+	$(MAKE) -C vt $@
+clean-vt:
+	$(MAKE) -C vt clean

@@ -1,0 +1,15 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+Seven :: (Word, Half, Byte)
+Ten :: (Byte, Pair)
+
+Step s :: (x :: Seven, y :: Ten, hit :: Bit)
+    => s{hit => Matches x y}
+Matches
+    "3.33333" (...*.*.*.*) => *
+    _ _ => .

@@ -1,0 +1,48 @@
+// Idempotent, commutative, associative selection of a read source per
+// bit. A known bit dominates a load. Otherwise prefer the lowest Site.
+// These source hints never give the slice a physical base or a layout.
+JoinBits
+    () () => ()
+    ((a) xs) ((b) ys) => ((CommonBit(a,b)) JoinBits(xs,ys))
+CommonBit
+    ('Cell,p) ('Cell,q) => EarlierSite Compare(p,q) p q
+    ('Cell,_) bit => bit
+    bit ('Cell,_) => bit
+    bit _ => bit
+EarlierSite
+    'Less _ q => Cell q
+    _ p _ => Cell p
+
+// An unsized token keeps its spelling. It cannot supply a bit width.
+CommonValue
+    ('Slice,()) => ()
+    ('Slice,(('K,text))) => K text
+    ('Slice,bits) => Slice bits
+
+// Empty, a single bit, or an ordered row of bit leaves. An input
+// location remains a read-only slice even after destructuring.
+BitCount
+    () => ()
+    ((('K,_)) _) => Open
+    ((_) xs) => Total (()) BitCount(xs)
+OpenContent
+    () => ()
+    (x) => ContentLeaf x
+    bits => ContentRow bits
+ContentRow
+    () => ()
+    ((x) xs) => P ContentLeaf(x) ContentRow(xs)
+ContentLeaf
+    ('Cell,p) => Slice (Cell(p))
+    ('K,text) => K text
+    bit => Bit bit
+// Reject a pattern that cannot fit before invoking the placement solver.
+// The existing solver still diagnoses ambiguous or inconsistent layouts.
+LeastEnd
+    () pos => pos
+    (((_,'Open,n,a,body)) rest) pos => LeastEnd rest Cat(LeastWidth(n,body),RoundUp(pos,Minimum(a)))
+    (((_,p,n,_,body)) rest) _ => LeastEnd rest Cat(LeastWidth(n,body),p)
+LeastWidth
+    'Open ('Group,fields) => LeastEnd fields ()
+    'Open _ => (())
+    n _ => n

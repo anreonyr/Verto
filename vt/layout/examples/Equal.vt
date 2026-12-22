@@ -1,0 +1,12 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+
+Step s :: (a :: Byte, b :: Byte, flag :: Bit)
+    => s{flag => Same a b}
+
+Same
+    #x #x => *
+    _ _ => .

@@ -1,0 +1,129 @@
+// Single pass over token rows with a stack of unfinished parentheses.
+Grouped text => Gather Rows(text) () ()
+Gather () done () => Rev done
+Gather (((pad,row)) rest) done stack => Walk pad row rest () done stack
+Walk pad () rest rev rows stack => Gather rest (((pad,Rev(rev))) rows) stack
+Walk pad (('CallOpen) ts) rest ((('W,name)) rev) rows stack => Walk pad ts rest () () (((Called(name),pad,rev,rows)) stack)
+Walk pad (40) rest rev rows stack => Gather rest () ((Vertical(pad,rev,rows)) stack)
+Walk pad ((40) ts) rest rev rows stack => Walk pad ts rest () () ((G(pad,rev,rows)) stack)
+Walk pad (123) rest rev rows stack => Gather rest () ((U(pad,rev,rows)) stack)
+Walk pad ((123) ts) rest rev rows stack => Walk pad ts rest () () ((U(pad,rev,rows)) stack)
+Walk pad ((41) ts) rest rev rows (((kind,outer,saved,done)) stack) => Walk outer ts rest ((Round(kind,outer,pad,rev,rows)) saved) done stack
+Walk pad ((125) ts) rest rev rows ((('U,outer,saved,done)) stack) => Walk outer ts rest ((U(EditLines(Rev(Extra(pad,rev,rows))))) saved) done stack
+Walk pad ((x) ts) rest rev rows stack => Walk pad ts rest ((x) rev) rows stack
+Extra pad () rows => rows
+Extra pad rev rows => (((pad,Rev(rev))) rows)
+Round 'G _ _ () () => G ()
+Round 'G outer pad ((last) rev) () => GroupTokens Rev(((last) rev))
+Round ('Called,name) _ _ rev () => Call ((W(name)) Arguments(Rev(rev)))
+Round 'G a b () rows => HeaderAt Compare(a,b) Rev(rows)
+Round 'Vertical outer pad rev rows => Vertical Rev(Extra(pad,rev,rows))
+HeaderAt 'Same rows => Header rows
+Header (((pad,header)) children) => Block header children
+
+// Convert each sibling range to (line children). Empty indentation equals the root.
+Compare () () => Same
+Compare () ((x) xs) => Deeper
+Compare ((x) xs) () => Less
+Compare ((x) xs) ((y) ys) => Compare xs ys
+Roots (((pad,row)) rest) => Finished Forest(pad,(((pad,row)) rest),())
+Finished (roots,()) => roots
+Forest level () acc => (Rev(acc),())
+Forest level (((pad,row)) more) acc => Level Compare(level,pad) level pad row more acc
+Level 'Less level pad row more acc => (Rev(acc),(((pad,row)) more))
+Level 'Same level pad row more acc => Forest level more (((row,())) acc)
+Level 'Deeper level pad row more (((parent,())) acc) => ReturnKids level parent acc Forest(pad,(((pad,row)) more),())
+ReturnKids level parent acc (kids,rows) => Forest level rows (((parent,kids)) acc)
+
+// A parenthesized branch contributes one group per direct arm.
+// The next level belongs to the enclosing string, regardless of arrow position.
+Alternatives () => ()
+Alternatives (((tokens,kids)) siblings) => Cat Complete(tokens,kids,()) Alternatives(siblings)
+Complete () kids rev => ((Rev(rev),kids))
+Complete (('Block,header,arms)) kids rev => WrapArms Rev(rev) header Alternatives(Roots(arms)) kids
+Complete ((x) xs) kids rev => Complete xs kids ((x) rev)
+WrapArms prefix header () kids => ()
+WrapArms prefix header (((body,inside)) more) kids => (((Cat(prefix,(G(Cat(header,body)))),Merge(inside,kids))) WrapArms(prefix,header,more,kids))
+Merge () kids => kids
+Merge inside () => inside
+Paths nodes => Flatten Alternatives(nodes)
+Flatten () => ()
+Flatten (((row,())) rest) => (((row)) Flatten(rest))
+Flatten (((row,kids)) rest) => Cat Extend(row,Paths(kids)) Flatten(rest)
+Extend row () => ()
+Extend row ((path) rest) => ((((row) path)) Extend(row,rest))
+Concat () => ()
+Concat ((row) more) => Cat row Concat(more)
+
+// Reverse only the part from the row with the reverse arrow.
+Direct () prefix => Cut prefix Fwd ()
+Direct ((row) rest) prefix => Orient HasToken(Back,row) row rest prefix
+Orient 'No row rest prefix => Direct rest Cat(prefix,row)
+Orient 'Yes row rest prefix => Reversed Cut(row,Back,()) prefix Concat(rest)
+Reversed (out,pattern) prefix more => (Cat(prefix,Cat(pattern,more)),out)
+OrientPaths () => ()
+OrientPaths ((path) more) => ((Direct(path,())) OrientPaths(more))
+
+
+// A comma closes one item. A group without commas can join fragments.
+// Strip separators before stamping names so local scope is shared by all items.
+GroupTokens (x) => G (x)
+GroupTokens ts => Packed HasToken(Comma,ts) ts
+Packed
+    'Yes ts => G Items(ts)
+    'No (('Hash) xs) => G OneItem(((Hash) xs))
+    'No (('Quote) xs) => G OneItem(((Quote) xs))
+    'No (('Tick) xs) => G OneItem(((Tick) xs))
+    'No ((x) ('BindAs) xs) => G OneItem(((x) (BindAs) xs))
+    'No (x,('U,rows)) => G OneItem((x,U(rows)))
+    'No ts => Fragments ts
+BitRun
+    () => ()
+    ((('K,b)) bs) => ((K(b)) BitRun(bs))
+Arguments () => ()
+Arguments ts => Items ts
+Items
+    ((x) ('Comma) more) => ((CheckedItem(x)) Items(more))
+    (x) => (CheckedItem(x))
+    ts => CollectItem ts ()
+CheckedItem 'Comma => InvalidToken ()
+CheckedItem x => x
+CollectItem
+    (('Comma) more) rev => Cat OneItem(Rev(rev)) Items(more)
+    () rev => OneItem Rev(rev)
+    ((x) more) rev => CollectItem more ((x) rev)
+OneItem
+    (x) => (x)
+    ('Hash,('W,key)) => Hash(W(key))
+    ('Quote,('W,key)) => Quote(W(key))
+    ('Tick,('W,key)) => Tick(W(key))
+    (('W,key),('U,edits)) => (W(key),U(edits))
+    ((('W,key)) ('BindAs) rest) => ((W(key)) (BindAs) OneItem(rest))
+    ((('K,b)) bs) => (G(BitRun(((K(b)) bs))))
+
+// A fixed prefix consumes its known number of items. A variable prefix
+// requires an ordinary Join call and therefore cannot be a pattern.
+Fragments
+    (x) => x
+    ((('G,fixed)) more) => Front fixed TailTokens(more)
+    ((('K,b)) more) => LeadingBits more (K(b))
+    ((x) more) => Call (W((74,111,105,110)),x,Fragments(more))
+LeadingBits
+    () rev => G Rev(rev)
+    ((('K,b)) more) rev => LeadingBits more ((K(b)) rev)
+    ts rev => Front Rev(rev) TailTokens(ts)
+TailTokens
+    (('Hash) xs) => OneItem ((Hash) xs)
+    (('Quote) xs) => OneItem ((Quote) xs)
+    (('Tick) xs) => OneItem ((Tick) xs)
+    ((x) ('BindAs) xs) => OneItem ((x) (BindAs) xs)
+    (('K,b)) => (G((K(b))))
+    ts => (Fragments(ts))
+EditLines
+    () => ()
+    (((pad,ts)) rows) => EditLine ts () EditLines(rows)
+EditLine
+    () ((x) rev) more => ((((),Rev(((x) rev)))) more)
+    (('Comma) ts) ((x) rev) more => ((((),Rev(((x) rev)))) EditLine(ts,(),more))
+    (('Comma) ts) () more => InvalidToken ()
+    ((x) ts) rev more => EditLine ts ((x) rev) more

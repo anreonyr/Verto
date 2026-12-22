@@ -1,0 +1,5 @@
+S0 r :: (x5,x6) => r{x5 => Add x5 Neg(2048), x6 => Add x6 1024}
+S1 r :: (x5,x6) => r{x5 => Add x5 Neg(2048), x6 => Add x6 1024}
+S2 r :: (x5,x6) => r{x5 => Add x5 Neg(2048), x6 => Add x6 1024}
+S3 r :: (x5,x6) => r{x5 => Add x5 Neg(2048), x6 => Add x6 1024}
+S4 r :: (x5,x6) => r{x5 => Add x5 Neg(2048), x6 => Add x6 1024}

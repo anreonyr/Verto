@@ -1,0 +1,16 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+Seven :: (Word, Half, Byte)
+Ten :: (Byte, Pair)
+
+Set s :: (text :: Seven, number :: Word, bits :: Ten)
+    => s{
+        text => "3.33333"
+        number => f32 "3.33333"
+        bits => (...*.*.*.*)
+    }

@@ -1,0 +1,9 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+Double :: (Word, Word)
+Swap s :: (a :: Byte, b :: Byte) => s{a => b, b => a}

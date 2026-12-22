@@ -1,0 +1,14 @@
+Bit :: .
+Bit :: *
+Pair :: (Bit, Bit)
+Nibble :: (Pair, Pair)
+Byte :: (Nibble, Nibble)
+Half :: (Byte, Byte)
+Word :: (Half, Half)
+Double :: (Word, Word)
+Block :: (Double, Double)
+
+Set block :: Block => Edit block
+Edit b :: (_, (_, word)) => b{word => Mark word}
+Mark w :: (_, (_, (n :: Nibble, _))) => w{n => Raise n}
+Raise n :: ((_, bit), _) => n{bit => *}
