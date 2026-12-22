@@ -1,5 +1,7 @@
 """Select by project, directory or individual Python check. No suite inventory."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from time import monotonic
 import os
 import re
 from pathlib import Path
@@ -106,7 +108,11 @@ def main():
     parser.add_argument('scope', nargs='?', default='.')
     parser.add_argument('--list', action='store_true')
     parser.add_argument('--built', action='store_true', help='reuse this make invocation’s all target')
+    parser.add_argument('-j', type=int, default=1)
+    parser.add_argument('--affected', action='store_true', help='reuse observed checks after make all')
     args = parser.parse_args()
+    if args.j < 1 or (args.affected and not args.built):
+        parser.error('Need positive concurrency and a current build for --affected')
     if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):
         parser.error('Assertions must be enabled')
     tests = select(args.scope)
@@ -117,21 +123,46 @@ def main():
             print(f.relative_to(ROOT))
         return
     with TemporaryDirectory(dir=BUILD, prefix='checks.') as tmp:
+        built = set()
         # --built is used only after make all. Never infer freshness from an
         # existing ELF or accept stale stamps from an earlier test run.
         if args.built:
+            from impact import unchanged
             for goal in ['core', *(BUILD / 'names').read_text().split()]:
                 if not (BUILD / (goal + '.elf')).is_file():
                     raise FileNotFoundError(goal)
                 (Path(tmp) / goal).touch()
+                built.add(goal)
         env = dict(os.environ, VERTO_TEST_SESSION=tmp, PYTHONDONTWRITEBYTECODE='1')
         env['PYTHONPATH'] = os.pathsep.join(filter(None, [str(ROOT / 'test'), env.get('PYTHONPATH')]))
-        for f in tests:
-            print('TEST', f.relative_to(ROOT), flush=True)
-            result = run([sys.executable, '-Bu', f], cwd=f.parent, env=env)
+        env['VERTO_POLICY'] = 'refresh' if args.built and not args.affected else 'reuse'
+
+        def check(f):
+            name = f.relative_to(ROOT)
+            receipt = BUILD / 'cache/checks' / name.with_suffix('.json')
+            if args.affected and unchanged(f, receipt, built):
+                print('UNCHANGED', name, flush=True)
+                return 0
+            command = [sys.executable, '-Bu', f]
+            if args.built:
+                receipt.parent.mkdir(parents=True, exist_ok=True)
+                receipt.unlink(missing_ok=True)
+                staged = Path(tmp) / name.with_suffix('.json')
+                staged.parent.mkdir(parents=True, exist_ok=True)
+                command = [sys.executable, '-Bu', ROOT / 'test/impact.py', f, staged]
+            start = monotonic()
+            print('TEST', name, flush=True)
+            result = run(command, cwd=f.parent, env=env)
             if result.returncode:
-                sys.exit(f'FAIL {f.relative_to(ROOT)} (exit {result.returncode})')
-    print('PASS', len(tests), 'Python checks for', args.scope)
+                sys.exit(f'FAIL {name} (exit {result.returncode})')
+            if args.built and staged.exists():
+                staged.replace(receipt)
+            print('DONE', name, f'{monotonic()-start:.2f}s', flush=True)
+            return 1
+
+        with ThreadPoolExecutor(max_workers=args.j) as pool:
+            count = sum(pool.map(check, tests))
+    print('PASS', count, 'Python checks for', args.scope, 'unchanged', len(tests)-count)
 
 
 if __name__ == '__main__':
