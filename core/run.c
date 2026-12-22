@@ -1,7 +1,6 @@
-/* RV64I user-mode runner: five operations for entry +416, six for the earlier
-   entry +200. No Verto parsing, translation, allocation, matching or compiler
-   services. Input and output buffered on the host, system call ABI Linux
-   RISC-V. */
+/* Execute the five RV64I operations used by the Verto compiler.
+   Input and output use the Linux RISC-V system call ABI. Parsing, matching
+   and code generation are implemented in the guest program. */
 #include <elf.h>
 #include <inttypes.h>
 #include <stdint.h>
@@ -58,8 +57,7 @@ int main(int argc, char **argv) {
   x[2] = size - 4096;
   U one = 1;
   memcpy(mem + x[2], &one, 8);
-  const int five = pc == base + 416;
-  if (!five && pc != base + 200)
+  if (pc != base + 416)
     stop("unexpected ELF entry");
   for (;;) {
     if ((pc & 3) || pc < base + 176 || pc > end - 4)
@@ -84,14 +82,9 @@ int main(int argc, char **argv) {
     }
     switch (op) {
     case 51:
-      if (!five || fn || u >> 25)
+      if (fn || u >> 25)
         stop("not add");
       v = r + q;
-      break;
-    case 19:
-      if (five || fn)
-        stop("not addi");
-      v = r + imm;
       break;
     case 3:
       if (fn != 3)
@@ -108,15 +101,6 @@ int main(int argc, char **argv) {
       d = 0;
       break;
     }
-    case 99:
-      if (five || fn)
-        stop("not beq");
-      if (r == q)
-        next = pc + sx((u >> 31 << 12) | ((u >> 7 & 1) << 11) |
-                           ((u >> 25 & 63) << 5) | ((u >> 8 & 15) << 1),
-                       13);
-      d = 0;
-      break;
     case 103:
       if (fn)
         stop("not jalr");
@@ -129,11 +113,11 @@ int main(int argc, char **argv) {
       if (x[17] == 93) {
         fprintf(stderr,
                 "exit=%" PRIu64 " steps=%" PRIu64 " add=%" PRIu64
-                " addi=%" PRIu64 " ld=%" PRIu64 " sd=%" PRIu64 " beq=%" PRIu64
+                " ld=%" PRIu64 " sd=%" PRIu64
                 " jalr=%" PRIu64 " ecall=%" PRIu64 " input=%" PRIu64
                 " output=%" PRIu64 " heap=%" PRIu64 " stack=%" PRIu64
                 " time=%.2fs\n",
-                x[10], n, ops[51], ops[19], ops[3], ops[35], ops[99], ops[103],
+                x[10], n, ops[51], ops[3], ops[35], ops[103],
                 ops[115], rdcalls - 1, wrcalls, x[19] - 0x10000000,
                 top - 0x2000100, clock() / (double)CLOCKS_PER_SEC);
         return x[10] & 255;

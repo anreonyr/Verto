@@ -64,7 +64,7 @@ Both
 
 ## 自举来源与成本
 
-这里的上一版指此次迁移使用的 .vt 原生语法版。仓库根目录的 .pat 种子使用另一套输入语法。上一版 .vt 种子直接编译当前 Core，得到过渡编译器。它再编译同一份源码，所得文件与本版种子逐字节一致。`vt/seed/core.elf`随后连续编译三代，四份 ELF 均为 804,248 字节。
+构建只需要一份已经能编译当前语法的 `seed/core.elf`。引入这份种子时，用上一版原生语法编译器编译当时的 Core，再用所得程序重编相同的源码。下表保留该次迁移的来源摘要。常规自举直接使用当前种子，连续编译三代，四份 ELF 均为 804,248 字节。
 
 | 对象 | SHA-256 |
 |---|---|
@@ -91,11 +91,11 @@ Both
 
 各行对应不同测试脚本，不将相互重复的子集累加为总量。测试在 Linux 下运行，Core ELF 用项目的 RV64I 运行器执行，布局机器码用 Unicorn 2.1.4 执行，部分编码另与 LLVM 19 对照。没有使用 RISC-V 实机。
 
-第三代重建了位置示例、库导出器、Addi、操作提取器、搜索与审计入口和两个布局工具，并逐字节重放 75 个布局样例。和上版比较，74 个样例的目标码完全相同。`SplitCommon.bin` 从 36 字节减到 32 字节，命中时直接向 a0 装入 4，省去了从临时寄存器复制的步骤。新旧两版分别执行全部 256 个输入，低四位为 1 时返回 4，其余返回 0，均无存储。64 项历史基线只更新了这一项。用下方的对照脚本可输出两版的摘要与机器码。
+第三代重建了位置示例、库导出器、Addi、操作提取器、搜索与审计入口和两个布局工具，并逐字节重放 75 个布局样例。和上版比较，74 个样例的目标码完全相同。`SplitCommon.bin` 从 36 字节减到 32 字节，命中时直接向 a0 装入 4，省去了从临时寄存器复制的步骤。新旧两版分别执行全部 256 个输入，低四位为 1 时返回 4，其余返回 0，均无存储。64 项历史基线只更新了这一项。
 
 ## 复现
 
-进入仓库的 `vt/` 目录。需要小端 64 位 Linux、GNU Make、C11 编译器、Python 3、Unicorn 和可加载的 libLLVM-19.so。运行器预留 8 GiB 虚拟地址空间，内存有限时可去掉并行参数。
+进入仓库根目录。需要小端 64 位 Linux、GNU Make、C11 编译器、Python 3、Unicorn 和可加载的 libLLVM-19.so。运行器预留 8 GiB 虚拟地址空间，内存有限时可去掉并行参数。
 
 ~~~sh
 make clean
@@ -104,13 +104,6 @@ sha256sum --quiet -c proof/generations.sha256
 sha256sum --quiet -c proof/inputs.sha256
 sha256sum --quiet -c proof/targets.sha256
 sha256sum --quiet -c proof/programs.sha256
-~~~
-
-另有上一版原生语法包时，可指定其解压后的 Verto 目录核对种子来源和样例变化。常规构建无需上一版。
-
-~~~sh
-make check-transition PREVIOUS=/path/to/previous/Verto/seed/core.elf
-python3 proof/compare_previous.py /path/to/previous/Verto
 ~~~
 
 完整验证输出到标准输出和标准错误。可用 `make -j2 verify >verify.log 2>&1` 在本地保存日志。
