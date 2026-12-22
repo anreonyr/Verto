@@ -43,9 +43,6 @@ Requirements
     ('P,a,b) env acc => Requirements b env Requirements(a,env,acc)
     _ _ acc => acc
 RequireShape
-    // Keep width names distinct while indexing, then match the first
-    // field of the same descriptor consumed by Layout((n,_,_)).
-    ('C,'SizeSign,pat) _ => C Cell P(pat,P(Anon,P(Anon,())))
     ('Label,k,part) req => Label k RequireShape(part,req)
     ('V,key) req => Constrained Find(key,req) key
     ('P,a,b) req => P RequireShape(a,req) RequireShape(b,req)

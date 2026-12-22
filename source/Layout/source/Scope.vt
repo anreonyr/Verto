@@ -46,7 +46,8 @@ ResolveToken
     ('Id,name,pos) 'Right locals names => Use Find(name,locals) name names
     ('G,ts) side locals names => G Scoped(ts,side,locals,names)
     ('Args,ts) side locals names => Args Scoped(ts,side,locals,names)
-    ('Vertical,rows) side locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),side,locals,names)
+    ('Vertical,rows) 'Left locals names => G Scoped(FieldLines(Paths(Roots(rows))),Left,locals,names)
+    ('Vertical,rows) 'Right locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),Right,locals,names)
     ('U,rows) side locals names => U UpdatedRows(rows,side,locals,names)
     value side locals names => value
 Use

@@ -21,19 +21,19 @@ def contexts():
                'Start [b[2]@1] => Turn b Form(b)\nTurn old r[2] => ')
     read(virtual + '(Grab(old),Grab(r))\nGrab [z[1 2]] => z', lambda x: (x >> 2 & 1) | (x & 2))
     read(virtual + '(Has(old),Has(r))' + HAS, 0)
-    read(virtual + 'Same old r old r\nSame Layout(c) Layout(c) #v #v => *\nSame _ _ _ _ => .', 1)
+    read(virtual + 'Same old r old r\nSame $c $c #v #v => *\nSame _ _ _ _ => .', 1)
 
     # Size, base, offset and alignment are just subpatterns of descriptors.
     head = 'F s[8] :: [x[8 8]] => Use x x\nUse old r[8 1] => '
     read(head + 'Same old r old r old r\n'
-         'Same @p @p $n $n #v #v => *\nSame _ _ _ _ _ _ => .', 1)
-    read(head + 'Same old r\nSame Layout(c) Layout(c) => *\nSame _ _ => .', 0)
-    read(head + 'Align old\nAlign Layout((_,a,_)) => i32 a', 8)
-    read(head + 'Align r\nAlign Layout((_,a,_)) => i32 a', 1)
+         'Same @p @p $(n,_,_) $(n,_,_) #v #v => *\nSame _ _ _ _ _ _ => .', 1)
+    read(head + 'Same old r\nSame $c $c => *\nSame _ _ => .', 0)
+    read(head + 'Align old\nAlign $(_,a,_) => i32 a', 8)
+    read(head + 'Align r\nAlign $(_,a,_) => i32 a', 1)
     pair = 'F s[8] :: [x[4], y[4]] => '
     read(pair + 'Where x y\nWhere @(base,_) @(base,p) => i32 p', 4)
     read(pair + '(Has((x,y)),Has((x,(),y)))' + HAS, 1)
-    read(pair + 'Together (x,y) (x,(),y)\nTogether Layout(c) Layout(c) => *\nTogether _ _ => .', 0)
+    read(pair + 'Together (x,y) (x,(),y)\nTogether $c $c => *\nTogether _ _ => .', 0)
     read(pair + 'Together (x,y) (x,(),y)\nTogether #v #v => *\nTogether _ _ => .', 1)
 
     # A recut uses the whole argument. Extracting the payload first loses
@@ -76,7 +76,7 @@ def form_tails():
     read('Bit :: .\nBit :: *\nF s[8] :: [x[2]] => Tail x\nTail #((_) t) => Pick t\n'
          'Pick x :: Bit => *\nPick _ => .', 0)
     read('F s[8] :: [x[2],y[1]] => Tail x y\nTail #((_) t) #a => Same t a\n'
-         'Same Layout(c) Layout(c) => *\nSame _ _ => .', 0)
+         'Same $c $c => *\nSame _ _ => .', 0)
     print('PASS projected tail equality, argument order and singleton boundaries')
 
 

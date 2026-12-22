@@ -2,7 +2,7 @@
 // descriptor pattern or an alternative, stays in Evaluator/Match.vt.
 Observe
     'Site value _ => SiteTerm Interval(value)
-    'Cell value _ => LayoutTerm Footprint(value) value
+    'Cell value _ => CellTerm Footprint(value) value
     'Hash value _ => WithLeaves Finite(value) value
     ('Section,shape) value env => Reapply shape value env
     ('Fixed,w,tree) value _ => NamedField SameTree(FieldTree(value),Fixed(w,tree)) value
@@ -76,7 +76,7 @@ Footprint
     () => ()
     ('P,x,xs) => Total Footprint(x) Footprint(xs)
     _ => Open
-LayoutTerm
+CellTerm
     'Open _ => Absent
     _ value => Hit Outline(value)
 Descriptor w a children => P Numeral(w) P(Numeral(a),P(children,()))

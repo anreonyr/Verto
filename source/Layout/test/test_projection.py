@@ -22,8 +22,8 @@ for expr,n in [('Offset x',3),('Size x',9),('Alignment x',1),('SameSite s a',1),
     constant(nine+expr+'\n'+lib,n)
 for tag,value in [('ProjectOffset',3),('ProjectSize',9),('SameCell',1),('SameSite',1)]:
     assert constant(source(tag),value)==ex(tag)
-constant(nine+'Get x\nGet $n => i32 n',9)
-constant(nine+'Get x\nGet Layout((n, _, _)) => i32 n',9)
+constant(nine+'Get x\nGet $n => Width n\nWidth (w, _, _) => i32 w',9)
+constant(nine+'Get x\nGet $(n, _, _) => i32 n',9)
 constant(nine+'Locate x\nLocate @p => Where p\nWhere (_, n) => i32 n',3)
 constant(nine+'Locate x\nLocate @(_, n) => i32 n',3)
 pair='F s[8] :: [x[2]] => Pick x\n'
@@ -31,7 +31,7 @@ for branch,want in [('#(lo, hi) => (hi, lo)',lambda i:((i&1)<<1)|((i>>1)&1)),
                     ('#(u, u) => *',lambda i:(i&3) in (0,3)),
                     ('#(*.) => *',lambda i:(i&3)==1)]:
     run(pair+'Pick '+branch+'\nPick _ => .',range(256),result=want,writes=lambda _:[])
-constant('F s[16] :: [a[3], 5, b[8]] => Pick s\nPick Layout(c) => Second c\nSecond (_, _, (_, (q, _))) => i32 q',8)
+constant('F s[16] :: [a[3], 5, b[8]] => Pick s\nPick $c => Second c\nSecond (_, _, (_, (q, _))) => i32 q',8)
 constant('F s[16] :: [3, x[9], 4] => Offset s\n'+lib,0)
 constant('F s[16] :: [3, x[9], 4] => Size s\n'+lib,16)
 constant('F s[16] :: [3, x[9], 4] => Size Form(s)\n'+lib,9)
@@ -45,13 +45,13 @@ equal=[v*0x010101 for v in range(256)]
 data=equal+[v^(1<<j) for v in equal[::11] for j in range(24)]
 for order in permutations('xyz'):
     constant(triple(three,order,'@p'),0)
-    constant(triple(three,order,'$n'),1)
-    constant(triple(three,order,'Layout(c)'),1)
+    constant(triple(three,order,'$(n,_,_)'),1)
+    constant(triple(three,order,'$c'),1)
     run(triple(three,order,'#v'),data,result=lambda i:(i&255)==(i>>8&255)==(i>>16))
 for order in permutations('sxa'):
     constant(triple(nested,order,'@p'),1)
-    constant(triple(nested,order,'$n'),0)
-    constant(triple(nested,order,'Layout(c)'),0)
+    constant(triple(nested,order,'$(n,_,_)'),0)
+    constant(triple(nested,order,'$c'),0)
 print('PASS six permutations of each projection, including same Site with three different extents')
 
 def eq(head,pair,site,cell,size):
@@ -70,7 +70,7 @@ eq(three,'(x, z) x',0,0,0)
 eq(three,'(y, x) y',0,0,0)
 eq(three,'Form(x) x',0,1,1)
 constant('F s[128] :: [x[64], y[64]] => SameSite (x, y) x\n'+lib,1)
-constant(nine+'Can 19\nCan Layout(_) => *\nCan _ => .',0)
+constant(nine+'Can 19\nCan $_ => *\nCan _ => .',0)
 constant(nine+'Can Form(x)\nCan @_ => *\nCan _ => .\n'+lib,0)
 print('PASS distinct recursive boundaries, offsets, alignments, missing locations and 128-bit intervals')
 
@@ -98,7 +98,7 @@ run(named+'Shape (low, high) => high\n'+lib,range(256),result=lambda i:(i>>2)&3)
 print('PASS recut Form retains complete Cell with logical offsets and no manufactured Site')
 
 two='F s[16] :: [x[8], y[8]] => '
-run(two+'Use s\nUse r :: (a :: Layout(c), b :: Layout(c)) => r{b => ********}\nUse r => r{r => r}',
+run(two+'Use s\nUse r :: (a :: $c, b :: $c) => r{b => ********}\nUse r => r{r => r}',
     range(0,65536,31),edit=lambda x:x|0xff00,writes=lambda i:[(1,1)])
 run(two+'Use s\nUse r :: (a :: @_, b :: @_) => r{a => ********}',
     range(0,65536,31),edit=lambda x:x|255,writes=lambda i:[(0,1)])
@@ -107,9 +107,9 @@ run(two+'Use s\nUse r :: (a :: @p, b :: @p) => r{a => ********}\nUse r => r{r =>
 run(two+'Use s\nUse r :: (a :: #v, b :: #v) => r{a => ********}\nUse r => r{r => r}',
     range(65536),edit=lambda i:i|255 if i&255==i>>8 else i,
     writes=lambda i:[(0,1)] if i&255==i>>8 else [])
-for arg in ['Layout(p) $p','@p Layout(p)','Layout(p) #p','@p #p','@n $n','$n #n','x x','@x x']:
+for arg in ['$p @p','@p $p','$p #p','@p #p','@n $(n,_,_)','$(n,_,_) #n','x x','@x x']:
     code(two+'Use x y\nUse '+arg+' => *\n',True)
-for arg in ['#v','@p','$n','Layout(c)']:
+for arg in ['#v','@p','$(n,_,_)','$c']:
     code(two+'Use x\nUse '+arg+' => *\n',True)
 for field in ['x[0]','x[8 3]','x[9 8]@3','x[9]@9','x[8]@7, y[8]@8','x[]','x[8 8 8]','0, x[8]']:
     code(f'F s[16] :: [{field}] => *\n',True)

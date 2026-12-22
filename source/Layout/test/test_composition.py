@@ -99,7 +99,7 @@ def layout():
     run(sample('Views').replace('[a[1],1]','[1,a[1]]'),all8,edit=lambda x:x|2)
     run(sample('Pattern'),all8,edit=lambda _:89)
     print('PASS same Site, Size and Form yet two different writebacks, and named Byte pattern, 3 x 256 executions')
-    for view,expected in [('@p',0),('$n',1),('#v',0)]:
+    for view,expected in [('@p',0),('$(n,_,_)',1),('$c',1),('#v',0)]:
         src=f'F s[16] :: [a[8],b[8]] => Check a b\nCheck {view} {view} => *\nCheck _ _ => .'
         run(src,[0x102,0x201],result=lambda x:expected)
     f='F s[8] :: [x[4],z[4]] => Use '
@@ -116,7 +116,7 @@ def layout():
     for src in ['F s[8] :: [a[4],b[4]] => s{a => b,a => a}',
                 'F s[8] :: [g[8] :: [a[4],b[4]]] => s{g => g,a => b}']:
         code(src,True)
-    print('PASS Site and Size agree with their own definitions, 6 permutations of triple Form, conflicting edits rejected')
+    print('PASS Site, Size and Cell agree with their own definitions, 6 permutations of triple Form, conflicting edits rejected')
     size=sample('Size')
     run(size,[0,255,65535],result=lambda _:11)
     run(size.replace('Size Form(s)','Size s'),[0,255,65535],result=lambda _:16)
@@ -125,7 +125,7 @@ def layout():
     packed=lambda n:(n&7)|((n>>8)<<3)
     run(sample('Recut'),all16,result=packed)
     run('F s[16] :: [lo[3],5,hi[8]] => Form s\nForm #v => v',all16,result=packed)
-    for pattern,val in [('@p',1),('$n',0)]:
+    for pattern,val in [('@p',1),('$(n,_,_)',0),('$c',0)]:
         run(f'F s[8] :: [a[3],b[5]] => Test s a\nTest {pattern} {pattern} => *\nTest _ _ => .',
             all8,result=lambda _:val)
     print('PASS recut 8+8 to 3+5+8, physical vs effective widths, same Site and different Size')

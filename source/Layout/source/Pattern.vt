@@ -8,7 +8,7 @@ Field
     ('K,name) => K name
     ('G,ts) => FormGroup Has(Comma,ts) ts
     ('Bracket,ts) => Spaces SpaceGroup(Has(Comma,ts),ts)
-    ('Vertical,rows) => Template FieldLines(Paths(Roots(rows)))
+    ('Vertical,rows) => Field G(FieldLines(Paths(Roots(rows))))
 
 // Match decimal atoms by spelling, just like Core. An explicit binder
 // (44 :: Byte), a field width and a gap are parsed by their own clauses.
@@ -23,8 +23,7 @@ Template
     ((name) (('Tight,spec)) ('AtSign) (p) rest) => Slot name Dimensions(p,spec) rest
     ((name) (('Tight,spec)) rest) => Slot name Dimensions(Hole,spec) rest
     (('AtSign) (t) rest) => P C(Site,SitePattern(ProjectionPattern(t))) Template(rest)
-    (('SizeSign) (t) rest) => P C(SizeSign,ProjectionPattern(t)) Template(rest)
-    ((('W,(76,97,121,111,117,116))) (('Args,ts)) rest) => P C(Cell,CellPattern(Single(Template(ts)))) Template(rest)
+    (('Cell) (t) rest) => P C(Cell,CellPattern(ProjectionPattern(t))) Template(rest)
     (('Hash) (t) rest) => P C(Hash,ProjectionPattern(t)) Template(rest)
     ((('W,label)) ('BindAs) more) => Attach label Template(more)
     (('Quote) (('W,name)) rest) => P K(name) Template(rest)
@@ -170,13 +169,20 @@ References
     key ('Rewrite,_,expr) => References key expr
     _ _ => No
 
-// A vertical list contributes one element for each path, in leaf order.
+// Use the same item boundaries before and after scope resolution.
+// A prefix and its argument occupy one line and one comma slot.
 FieldLines
     () => ()
-    ((path) more) => FieldLine Concat(path) FieldLines(more)
+    ((path) more) => FieldLine Concat(path) Separate(FieldLines(more))
+Separate
+    () => ()
+    items => ((Comma) items)
 FieldLine
-    ((('W,n)) (('Tight,spec)) rest) tail => ((W(n)) (Tight(spec)) Cat(rest,tail))
-    (('W,n),'BindAs,field) tail => ((W(n)) (BindAs) (field) tail)
+    ts :: ((_) (('Tight,_)) _) tail => Cat ts tail
+    ts :: ((_) ('BindAs) _) tail => Cat ts tail
+    ('AtSign,t) tail => ((AtSign) (t) tail)
+    ('Cell,t) tail => ((Cell) (t) tail)
+    ('Hash,t) tail => ((Hash) (t) tail)
     tokens tail => ((AsItem(tokens)) tail)
 LinesAsItems
     () => ()

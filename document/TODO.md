@@ -20,9 +20,9 @@ Swap [lo[2], hi[2]] => (hi, lo)
 
 ### 从切点到最终写回
 
-- [x] 对照 [Core 的展开规则](../source/Reader/source/Pattern.vt)和[布局的投影规则](../source/Layout/document/projection.md)，逐项推导 `@p`、`$n`、`Layout(c)` 在 Core 中需要哪些输入。分别检查纯构造串、连续字段和不连续拼接，说明信息缺失时哪一步匹配失败。
+- [x] 对照 [Core 的展开规则](../source/Reader/source/Pattern.vt)和[布局的投影规则](../source/Layout/document/projection.md)，逐项推导 `@p`、`$c`、`#v` 在 Core 中需要哪些输入。分别检查纯构造串、连续字段和不连续拼接，说明信息缺失时哪一步匹配失败。
 - [x] [Selector](../source/Layout/source/Selector.vt) 将切点编成只含空串、变量与配对的规则。[独立检查](../test/test_selector.py) 把规则交给 Core 求值。[Substitute](../source/Layout/source/Substitute.vt) 保留重划分所需的原实参和对齐要求。
-- [x] 用普通串描述已有的基址、位偏移、跨度和子项。`@(_, p)`、`Layout((n, _, _))`、`#(x, y)` 可继续解构对应的结果。`$n` 仍只取跨度。
+- [x] 用普通串描述已有的基址、位偏移、跨度、对齐与子项。`@(_, p)`、`$(n, _, _)`、`#(x, y)` 可继续解构对应的结果。只比较跨度时在两个 Cell 的首项绑定同名变量。
 - [x] [最终写回](../source/Layout/test/test_substitution.py) 校验原绑定。允许重复读取与嵌套构造，拒绝没有写入来源或物理范围相交的显式目标。
 - [x] 在两个入口复用同一组反例，覆盖同址不同长、等长不同布局、相同 Form 位于不同位置，以及填充位与匿名有效位的区别。
 

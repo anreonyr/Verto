@@ -11,10 +11,7 @@ Field
 Template
     () => ()
     ((('W,label)) ('BindAs) more) => Attach label Template(more)
-    (('AtSign) (t) rest) => P C(AtSign,Argument(t)) Template(rest)
-    (('SizeSign) (t) rest) => P C(SizeSign,Argument(t)) Template(rest)
-    ((('Call,(('W,(76,97,121,111,117,116)),t))) rest) => P C(Layout,Argument(t)) Template(rest)
-    (('Hash) (term) rest) => P C(Hash,Argument(term)) Template(rest)
+    ((('C,kind)) (t) rest) => P C(kind,Argument(t)) Template(rest)
     (('Quote) (('W,name)) rest) => P K(name) Template(rest)
     (('Tick) (('W,name)) rest) => P K(name) Template(rest)
     ((token) rest) => P Field(token) Template(rest)
@@ -54,7 +51,7 @@ MarkShared
     ('Hit,('Shared,#kind)) key #kind env => (((key,Bound(kind))) env)
     ('Hit,('Bound,#kind)) key #kind env => env
 
-// A Form can be compared across occurrences or consumed on the right.
+// Each projected name must be repeated or used on the right.
 CheckTies
     () _ _ => Yes
     (((key,('Shared,_))) rest) env rhs => CheckBound Find(key,env) key rest env rhs
@@ -82,8 +79,7 @@ Boundary
     x => x
 Expand
     'AtSign pat => Triple SitePart(pat) Anon Anon
-    'Layout pat => Triple Anon CellPart(pat) Anon
-    'SizeSign pat => Triple Anon Triple(pat,Anon,Anon) Anon
+    'Cell pat => Triple Anon CellPart(pat) Anon
     'Hash pat => C Hash pat
 Triple a b c => P a P(b,P(c,()))
 SitePart
@@ -110,9 +106,12 @@ ReadFound
 // A vertical list contributes one element for each path, in leaf order.
 LinesAsItems
     () => ()
-    ((path) more) => ((AsItem(Concat(path))) LinesAsItems(more))
-AsItem (token) => token
-AsItem tokens => LineItem tokens
+    ((path) more) => AsItem Concat(path) LinesAsItems(more)
+AsItem
+    (token) tail => ((token) tail)
+    (('C,kind),t) tail => ((C(kind)) (t) tail)
+    ((name) ('BindAs) rest) tail => ((name) (BindAs) AsItem(rest,tail))
+    tokens tail => ((LineItem(tokens)) tail)
 
 // Compile replacements against the original bindings before rebuilding.
 Values
