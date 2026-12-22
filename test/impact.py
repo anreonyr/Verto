@@ -39,9 +39,15 @@ def evidence(paths, targets):
     return dict(files=files, images=images, host=environment())
 
 
+def fingerprint(record):
+    return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
+
+
 def unchanged(test, receipt, built):
     try:
         previous = json.loads(receipt.read_bytes())
+        if not isinstance(previous, dict) or previous.pop('digest', None) != fingerprint(previous):
+            return False
         files, images = previous['files'], previous['images']
         # Tests with opaque subprocess inputs or test-only builds always run.
         return (isinstance(files, dict) and str(test.relative_to(ROOT)) in files
@@ -72,7 +78,17 @@ def observe(test, output):
     active = False
     if TARGETS:
         try:
-            output.write_text(json.dumps(evidence(sorted(paths), sorted(TARGETS)), sort_keys=True))
+            # A pre-existing .pyc can be read even with -B. Include its
+            # source module when the importer did not open the .py itself.
+            for module in tuple(sys.modules.values()):
+                location = getattr(module, '__file__', None)
+                if isinstance(location, str) and location.endswith('.py'):
+                    read_path = Path(location).absolute()
+                    if read_path.is_relative_to(ROOT):
+                        paths.add(str(read_path.relative_to(ROOT)))
+            record = evidence(sorted(paths), sorted(TARGETS))
+            record['digest'] = fingerprint(record)
+            output.write_text(json.dumps(record, sort_keys=True))
         except (OSError, ValueError, RuntimeError) as exc:
             print('Untracked inputs, always rerun', test, exc)
 

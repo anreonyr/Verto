@@ -1,4 +1,5 @@
 """Use an isolated checkout. The runner must learn the test-to-target edges."""
+import json
 from pathlib import Path
 from shutil import copy
 from subprocess import run
@@ -47,6 +48,11 @@ with TemporaryDirectory() as directory:
     (build / 'right.elf').write_text('changed output')
     assert selected() == {'test_right'}
     fixture.write_text('new')
+    assert selected() == {'test_left'}
+    receipt = build / 'cache/checks/test/test_left.json'
+    damaged = json.loads(receipt.read_text())
+    del damaged['files']['test/fixture']
+    receipt.write_text(json.dumps(damaged))
     assert selected() == {'test_left'}
     fixture.write_bytes(b'')
     assert selected(fail=True) == {'test_left'}

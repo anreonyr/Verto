@@ -45,8 +45,8 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: build/cache
-          key: verto-v1-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: verto-v1-${{ runner.arch }}-
+          key: verto-v2-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: verto-v2-${{ runner.arch }}-
       - name: Bootstrap, test and independently reproduce
         if: steps.scope.outputs.docs != 'true'
         env:
@@ -54,11 +54,8 @@ jobs:
         run: |
           # Two concurrent Layout builds can use 7 GiB before tests.
           workers=1
-          if [ "$(nproc)" -ge 4 ]; then
-            memory=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-            if [ "$memory" -ge 14000000 ]; then workers=3
-            elif [ "$memory" -ge 9500000 ]; then workers=2
-            fi
+          if [ "$(nproc)" -ge 4 ] && [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -ge 9500000 ]; then
+            workers=2
           fi
           echo "CPUs $(nproc), $workers builds and $workers tests"
           time make -j2 "$GOAL" BUILD_JOBS="$workers" TEST_JOBS="$workers"
@@ -67,7 +64,7 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: build/cache
-          key: verto-v1-${{ runner.arch }}-${{ github.sha }}
+          key: verto-v2-${{ runner.arch }}-${{ github.sha }}
       - name: Verify clean checkout
         run: |
           make clean
