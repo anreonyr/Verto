@@ -71,11 +71,11 @@ Change r :: [a[4], b[4]] => r{a => ****}
 
 这里 `Change x` 给出重建后的八位，外层只写 y。若把入口右侧换成 `Change x`，这次调用直接给出入口的最终结果，替换目标随调用返回，低四位写入 x。后一种用法要求目标确实有写入位置。
 
-[Mixed.vt](Mixed.vt) 在解析显式更新时记录 `Rewrite` 和目标名。`Evaluate` 保留最终更新的目标，`Substitute` 取子表达式的值。[Branch.vt](Branch.vt) 的 `Residual` 只将显式更新交给 `WriteRecord`。直接构造同宽的串、返回原分组或取 `#v` 都不会自动写入。开放尾串继续返回字节位置与字节内偏移。
+[Replace.vt](Replace.vt) 在解析显式更新时记录 `Rewrite` 和目标名。[Evaluate.vt](Evaluate.vt) 保留最终更新的目标，`Substitute` 取子表达式的值。[Branch.vt](Branch.vt) 的 `Residual` 只将显式更新交给 [WriteRecord](Write.vt)。直接构造同宽的串、返回原分组或取 `#v` 都不会自动写入。开放尾串继续返回字节位置与字节内偏移。
 
 ## 为什么顺序不影响 v
 
-1. [Mixed.vt](Mixed.vt) 的 `Numbered` 为每个约束保留公共名称与本次出现的名称。匿名出现使用不可由源码拼写的路径。`Label` 在解构前捕获原对象，`Evaluate` 根据右侧使用的名称选取原对象或共同内容。
+1. [Pattern.vt](Pattern.vt) 的 `Numbered` 为每个约束保留公共名称与本次出现的名称。匿名出现使用不可由源码拼写的路径。`Label` 在解构前捕获原对象，`Evaluate` 根据右侧使用的名称选取原对象或共同内容。
 2. [Projection.vt](Projection.vt) 的 `Unify` 在遇到尚待比较的两段内容时调用 `CompareLists`。只有有效位数相同、每个对应位相等，执行才会进入成功分支。
 3. [Sequence.vt](Sequence.vt) 的 `JoinBits` 按位合并可用来源。存在已知位时选用常量，否则选择最小 Site 处的输入位。对成功分支而言，这个选择满足交换律、结合律和幂等律。调整参数顺序不会改变最终的有效内容、默认形状或读取来源。
 4. [Placement.vt](Placement.vt) 的 `Recut` 复用布局推导，再依据相对边界切分内容。写回分组时，[Refine.vt](Refine.vt) 沿目标字段分配有效位，跳过填充。

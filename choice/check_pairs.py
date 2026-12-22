@@ -3,7 +3,7 @@ from itertools import product
 from pathlib import Path
 from subprocess import PIPE, run
 
-HERE = Path(__file__).resolve().parent
+BUILD = Path(__file__).resolve().parents[1] / 'build'
 IDENTITY = ((1, 0), (0, 1))
 OPS = list(product((5, 6), (5, 6), (5, 6), ('add', 'sub')))
 
@@ -41,5 +41,5 @@ def check(table):
 
 
 if __name__ == '__main__':
-    check(run([HERE.parent / 'run', HERE / 'pairs.elf'],
+    check(run([BUILD / 'run', BUILD / 'pairs.elf'],
               input=b'', stdout=PIPE, check=True).stdout)

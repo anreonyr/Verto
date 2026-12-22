@@ -1,0 +1,2 @@
+Main () => (("Lift","Main"),(Sequence(()),Table(()),Reader(()),Lift(())))
+Lift () => ("Lift",("choice/Lift.vt"),"K V P No",(("Sequence","Cat Rev Has"),("Reader","Compile Public")),"Main")

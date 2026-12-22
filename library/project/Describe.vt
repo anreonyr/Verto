@@ -1,0 +1,49 @@
+// Evaluate the project as ordinary Core. Its result contains only
+// tuples, empty strings and ASCII literals. No project lexer.
+DescribeProject bytes => EvaluateProject PacketFiles(bytes)
+EvaluateProject (text,files)
+    => Description Unpack(ReadRun(text,(),(77,97,105,110),P((),()))) files Alphabet(Bytes(()))
+Unpack
+    () => ()
+    ('K,(46)) => .
+    ('K,(42)) => *
+    ('P,x,xs) => ((Unpack(x)) Unpack(xs))
+Text
+    () _ => ()
+    (((a,b,c,d,e,f,g,.)) more) alphabet
+        => ((ToByte((.,g,f,e,d,c,b,a),alphabet)) Text(more,alphabet))
+
+// The equality against the original lexeme also rejects extra tokens,
+// comments and whitespace. NUL is reserved for the identity separator.
+Symbol bytes => OneWord Public(bytes) bytes Has(0,bytes)
+OneWord ((#key,_,_)) name :: #key 'No => name
+Names bytes => WordsIn bytes ()
+WordsIn
+    () () => ()
+    () rev => (Symbol(Rev(rev)))
+    ((32) more) () => WordsIn more ()
+    ((32) more) rev => ((Symbol(Rev(rev))) WordsIn(more,()))
+    ((x) more) rev => WordsIn more ((x) rev)
+
+Description ((owner,entry),units) files alphabet
+    => (Symbol(Text(owner,alphabet)),Symbol(Text(entry,alphabet)),Descriptions(units,files,alphabet))
+Descriptions
+    () _ _ => ()
+    (((owner,paths,shared,imports,out)) rest) files a
+        => (((Symbol(Text(owner,a)),SourcesOf(paths,files,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)))) Descriptions(rest,files,a))
+// An ordered group of source fragments shares one lexical scope.
+// A missing final newline must never let a comment consume the next file.
+SourcesOf
+    () _ _ => ()
+    (path) files a => BoundValue Find(Text(path,a),files)
+    ((path) rest) files a => Cat BoundValue(Find(Text(path,a),files)) ((10) SourcesOf(rest,files,a))
+Links
+    () _ => ()
+    (((owner,words)) rest) a => SameNames Symbol(Text(owner,a)) Names(Text(words,a)) Links(rest,a)
+    (((owner,key,alias)) rest) a
+        => (((Symbol(Text(owner,a)),Symbol(Text(key,a)),Symbol(Text(alias,a)))) Links(rest,a))
+SameNames
+    owner ((key) rest) tail => MoreNames owner rest (((owner,key,key)) tail)
+MoreNames
+    _ () tail => tail
+    owner names tail => SameNames owner names tail

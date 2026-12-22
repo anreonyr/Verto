@@ -4,7 +4,7 @@ from itertools import permutations
 from unicorn import Uc,UC_ARCH_RISCV,UC_MODE_RISCV64
 from unicorn.riscv_const import UC_RISCV_REG_RA as RA,UC_RISCV_REG_PC as PC,UC_RISCV_REG_A0 as A0
 
-elf = sys.argv[1] if len(sys.argv)>1 else 'mixed.elf'
+elf = sys.argv[1] if len(sys.argv)>1 else '../build/mixed.elf'
 terms={'A':'(*...)','B':'((*.), (..))','X':'x'}
 tests=[
  ('tie','#v #v #v','*','','111111'),
@@ -20,7 +20,7 @@ for label,pat,rhs,helper,want in tests:
     for order in orders:
         args=' '.join(terms[x] for x in order)
         src=f'F s[8] :: [x[4]] => Use {args}\nUse\n    {pat} => {rhs}\n    _ _ _ => .\n{helper}\n'
-        blob=subprocess.run(['./run',elf],input=src.encode(),capture_output=True,check=True,timeout=15).stdout
+        blob=subprocess.run(['../build/run',elf],input=src.encode(),capture_output=True,check=True,timeout=15).stdout
         cpu=Uc(UC_ARCH_RISCV,UC_MODE_RISCV64)
         cpu.mem_map(0x10000,4096)
         cpu.mem_map(0x20000,4096)

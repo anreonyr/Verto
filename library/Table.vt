@@ -1,0 +1,9 @@
+// Each table uses a single flat key domain. Paths and linker labels
+// have reserved prefixes outside ASCII. Structured keys use field patterns.
+Find
+    key () => Absent
+    #key (((#key,item)) rest) => Hit item
+    key ((entry) rest) => Find key rest
+Put key value env => Unique Find(key,env) key value env
+Unique 'Absent key value env => (((key,value)) env)
+BoundValue ('Hit,x) => x

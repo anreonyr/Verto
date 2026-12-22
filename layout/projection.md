@@ -63,9 +63,9 @@ Size $n => i32 n
 
 | 阶段 | 实现 | 源码 |
 |---|---|---|
-| 读入模式 | `Template` 把 `a :: #v` 读为带标签的投影。大小约束使用布局三元组的第一项。未给对象命名时，`Numbered` 分配私有名称 | `layout/Mixed.vt` |
+| 读入模式 | `Template` 把 `a :: #v` 读为带标签的投影。大小约束使用布局三元组的第一项。未给对象命名时，`Numbered` 分配私有名称 | `layout/Pattern.vt` |
 | 保留原对象 | `Match` 在解构前绑定原对象，`Evaluate` 从同一张表取值。父组可以保留从子项无法恢复的前导填充、总长和对齐 | `layout/Mixed.vt` |
-| 统一检查 | `Observe` 得到有限描述，`MatchProjection` 把结果交给 `Match`。`Unify` 绑定新名称，重复时用 `CompareLists` 比较有效位，用 `SameTree` 核对位置和布局描述 | `layout/Projection.vt`、`common/Exact.vt` |
+| 统一检查 | `Observe` 得到有限描述，`MatchProjection` 把结果交给 `Match`。`Unify` 绑定新名称，重复时用 `CompareLists` 比较有效位，用 `SameTree` 核对位置和布局描述 | `layout/Projection.vt`、`library/Exact.vt` |
 | 检查命名模式 | `FieldTree` 取得可用的树，`NamedField` 显式比较宽度和递归边界。共同 Form 只保留有效位 | `layout/Projection.vt` |
 | 重划分 | `Recut` 复用宽度检查、`PlanWidths`、`Expose` 和 `Match`。原始有址字段和已取出的 Form 都可以按新布局处理 | `layout/Placement.vt` |
 | 定位 | `Located` 保存起点、宽度、对齐要求、来源和子树。`PayloadAt` 到达叶子时才确定读输入区间还是截取已有内容 | `layout/Placement.vt`、`layout/Image.vt` |
@@ -101,7 +101,7 @@ Size $n => i32 n
 
 ~~~sh
 make all
-./run layout/map.elf <layout/examples/Projections.vt
+build/run build/map.elf <layout/examples/Projections.vt
 (cd layout && python3 -u check_projection.py && python3 -u check_composition.py)
 ~~~
 

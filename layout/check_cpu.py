@@ -8,7 +8,7 @@ from llvm_check import assemble
 stats=Counter()
 rand=random.Random(44)
 def code(src,deny=False):
-    p=subprocess.run(['./run','mixed.elf'],input=src.encode(),capture_output=True,timeout=15)
+    p=subprocess.run(['../build/run','../build/mixed.elf'],input=src.encode(),capture_output=True,timeout=15)
     assert p.returncode==int(deny) and bool(p.stdout)!=deny,(src,p.returncode,p.stdout.hex(),p.stderr)
     stats['rejected' if deny else 'compiled']+=1
     return p.stdout
@@ -17,7 +17,7 @@ def llvm(got,*ops):
     assert expected==got,(ops,got.hex(),expected.hex())
     stats['LLVM']+=1
 def ex(name):
-    return Path('generated',name+'.bin').read_bytes()
+    return Path('../build/layout',name+'.bin').read_bytes()
 def pick(x,pos,w):
     return x>>pos & ((1<<w)-1)
 def execute(blob,fields=(),project=None,adv=0,tag='',show=0,bit=None):

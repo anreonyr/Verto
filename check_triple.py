@@ -27,7 +27,7 @@ def test(head,order,expected):
     pattern=' '.join(['#v']*len(order))
     fallback=' '.join(['_']*len(order))
     src=head+' => s{hit => Same '+args+'}\nSame\n    '+pattern+' => *\n    '+fallback+' => .\n'
-    blob=subprocess.run(['./run','layout/mixed.elf'],input=src.encode(),capture_output=True,check=True,timeout=15).stdout
+    blob=subprocess.run(['build/run','build/mixed.elf'],input=src.encode(),capture_output=True,check=True,timeout=15).stdout
     assert 0 < len(blob)<4096,src
     compiled+=1
     pc=0x10000

@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / 'core/tests'
+BUILD = ROOT / 'build'
 
 
 def sample(name):
@@ -13,12 +14,12 @@ def sample(name):
 
 
 def execute(image, data):
-    return run([ROOT / 'run', image], input=data, capture_output=True, timeout=30)
+    return run([BUILD / 'run', image], input=data, capture_output=True, timeout=30)
 
 
 def compile_source(source, reject=False):
     # Empty first line declares no public symbols.
-    result = execute(ROOT / 'core/core.elf', ('\n' + source + '\n').encode())
+    result = execute(BUILD / 'core.elf', ('\n' + source + '\n').encode())
     assert result.returncode == int(reject) and bool(result.stdout) != reject, (
         source, result.returncode, result.stdout[:60], result.stderr)
     return result.stdout
@@ -55,7 +56,7 @@ def structure():
     check('Main () => Piece((*..))\nPiece (* xs) => Rest(xs)\nRest (..) => (65)', b'', b'A')
     # The equivalence under test includes literal boundaries, so call the
     # ordinary recursive predicate instead of using Form as a tree oracle.
-    exact = ((ROOT / 'common/Exact.vt').read_text() +
+    exact = ((ROOT / 'library/Exact.vt').read_text() +
              "\nDeclareYes () => `Yes\nDeclareNo () => `No\n"
              "Score 'Yes => 89\nScore 'No => 78\n")
     check('Main () => (Score(SameTree((),(()))),Score(SameTree(*,(*))),'

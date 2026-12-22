@@ -5,7 +5,7 @@ from llvm_check import assemble
 from unicorn import Uc, UC_ARCH_RISCV, UC_MODE_RISCV64
 from unicorn.riscv_const import UC_RISCV_REG_X0, UC_RISCV_REG_PC
 def compile_one(s, reject=False):
-    p=run(['../run','compiler.elf'],input=s.encode(),capture_output=True,timeout=10)
+    p=run(['../build/run','../build/addi.elf'],input=s.encode(),capture_output=True,timeout=10)
     assert p.returncode==int(reject) and (not reject or not p.stdout),(s,p.returncode,p.stdout.hex(),p.stderr)
     return p.stdout
 def effect(d,s,n):

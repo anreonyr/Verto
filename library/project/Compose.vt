@@ -1,0 +1,63 @@
+// First publish every declaration. No provider needs to precede its
+// consumer, and mutually recursive heads keep their original identity.
+Project src => Arrange DescribeProject(src)
+Arrange (owner,entry,units) => CloseProject owner entry IndexUnits(units,())
+IndexUnits
+    () table => Rev table
+    (((owner,src,atoms,imports,out)) more) table
+        => IndexUnits more Put(owner,DeclareUnit(owner,UnitRows(src,owner),atoms,imports,out),table)
+// Re-exporting an interface requires no placeholder definition.
+UnitRows
+    () _ => ()
+    src owner => ReadRows src ((252) owner)
+DeclareUnit owner rows atoms imports out
+    => (rows,LocalNames(Collect(rows,()),owner,AtomNames(atoms,Imported(imports,()))),Published(out,()))
+LocalNames
+    () _ names => names
+    (((name,_,_)) rest) owner names
+        => LocalNames rest owner Put(name,Head(OwnedKey(owner,name)),names)
+OwnedKey owner name => ((253) Cat(owner,((0) name)))
+AtomNames
+    () names => names
+    ((name) more) names => AtomNames more Put(name,Head(name),names)
+Imported
+    () names => names
+    (((provider,name,alias)) more) names => Imported more Put(alias,Outside(provider,name),names)
+Published
+    () out => out
+    ((name) more) out => Published more Put(name,(),out)
+
+// Only exports may cross a scope. Follow re-exports to their original
+// declaration. A cycle of aliases without a declaration has no identity.
+External owner name table seen
+    => InspectExport BoundValue(Find(owner,table)) name table Put(OwnedKey(owner,name),(),seen)
+InspectExport (_,bindings,out) name table seen
+    => Visible Find(name,out) BoundValue(Find(name,bindings)) table seen
+Visible ('Hit,()) binding table seen => FollowBinding binding table seen
+FollowBinding
+    ('Head,key) _ _ => key
+    ('Outside,owner,name) table seen => External owner name table seen
+
+// Resolve every import and check every advertised export, even unused
+// ones. Use precisely the same key for the head and its references.
+CloseProject owner name table
+    => SelectEntry External(owner,name,table,()) ResolveUnits(table,table)
+// An exported Key is a valid value. Only a defined head can be run.
+// Compare the selected flat key with each head before either backend.
+SelectEntry entry rows => LocateEntry entry rows rows
+LocateEntry
+    key :: #id (((#id,_,_)) _) rows => (key,rows)
+    key ((_) rest) rows => LocateEntry key rest rows
+ResolveUnits
+    () _ => ()
+    (((_,(rows,bindings,out))) rest) table
+        => Cat UnitRules(rows,BindingsOf(bindings,table),out) ResolveUnits(rest,table)
+BindingsOf
+    () _ => ()
+    (((name,binding)) more) table
+        => (((name,Outside,FollowBinding(binding,table,()))) BindingsOf(more,table))
+UnitRules rows names out => CheckExports out names CompileAll(rows,names)
+CheckExports
+    () _ rules => rules
+    (((name,_)) more) names rules => Exported Lookup(name,names) more names rules
+Exported ('Hit,_,_) more names rules => CheckExports more names rules

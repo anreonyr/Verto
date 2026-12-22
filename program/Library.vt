@@ -1,0 +1,20 @@
+// Shared declarations are ordinary rules. A project evaluates only the
+// declarations it selects. The three names in an import can differ.
+Sequence () => ("Sequence",("library/Sequence.vt","library/Exact.vt"),"Yes No Same Deeper Less",(),"Cat Rev Turn Has Compare SameTree SameLength")
+Octets () => ("Octets",("library/Octets.vt"),"",(("Sequence","Cat")),"ToByte ToBytes Alphabet Bytes Little FlattenBits Octets")
+Table () => ("Table",("library/Table.vt"),"Hit Absent",(),"Find Put BoundValue")
+
+Reader () => ("Reader",Reading(()),Tokens(()),(("Sequence","Cat Rev Has Compare SameTree"),("Table","Find Put")),"Compile Public Lookup Collect CompileAll ReadRows Rows")
+Reading () => ("library/reader/Lex.vt","library/reader/Group.vt","library/reader/Pattern.vt","library/reader/Scope.vt")
+Tokens () => "K V P C W Num G U Fwd Back BindAs Hole Comma CallOpen Called Call Front LineItem Hash Quote Tick Yes No Same Deeper Less Word Mark Space Block Vertical Tie Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right"
+
+Evaluator () => ("Evaluator",("library/Evaluate.vt"),"K V P C Yes No Tie Hit Absent Matched Missing",(("Table","BoundValue"),("Reader","Compile Public")),"ReadRun Execute")
+
+Project () => ("Project",("library/project/Packet.vt","library/project/Describe.vt","library/project/Compose.vt"),"K P No Hit Head Outside",ProjectImports(()),"Project")
+ProjectImports () => (
+    ("Sequence","Cat Rev Has")
+    ("Table","Find Put BoundValue")
+    ("Reader","Public Lookup Collect CompileAll ReadRows")
+    ("Evaluator","ReadRun")
+    ("Octets","ToByte Alphabet Bytes")
+)

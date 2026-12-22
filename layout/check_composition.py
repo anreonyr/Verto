@@ -9,7 +9,7 @@ def sample(name):
 
 
 def table(src, bad=False):
-    got = subprocess.run(['./run', 'map.elf'], input=src.encode(),
+    got = subprocess.run(['../build/run', '../build/map.elf'], input=src.encode(),
                          capture_output=True, timeout=15)
     assert got.returncode == int(bad) and bool(got.stdout) != bad, (src, got)
     return got.stdout.decode()
