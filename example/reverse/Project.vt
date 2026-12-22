@@ -1,4 +1,0 @@
-// Both the selected entry and the names used by the client are local.
-Main () => (("Example","Run"),(Sequence(()),Example(())))
-Sequence () => ("Sequence",("library/Sequence.vt"),"Yes No Same Deeper Less",(),"Rev")
-Example () => ("Example",("example/reverse/Main.vt"),"",(("Sequence","Rev","Reverse")),"Run")

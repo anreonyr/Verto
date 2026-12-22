@@ -1,7 +1,0 @@
-Main () => (("Interpreter","Main"),(Sequence(()),Octets(()),Table(()),Reader(()),Evaluator(()),Project(()),Interpreter(())))
-Interpreter () => ("Interpreter",("program/interpret/Main.vt"),"P K",Imports(()),"Main")
-Imports () => (
-    ("Sequence","Cat")
-    ("Evaluator","ReadRun Execute")
-    ("Project","Project")
-)

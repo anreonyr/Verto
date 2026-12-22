@@ -1,0 +1,138 @@
+"""Select by project, directory or individual Python check. No suite inventory."""
+import argparse
+import os
+import re
+from pathlib import Path
+from subprocess import run
+import sys
+from tempfile import TemporaryDirectory
+
+from support import ROOT, BUILD
+
+
+def project(parent, name):
+    """One physical step, including the same marker checks as tool/supply.c."""
+    if not re.fullmatch(r'[A-Za-z_-][A-Za-z0-9_-]*', name) or name == '_':
+        return None
+    source = parent / 'source'
+    child = source / name
+    marker = child / 'Project.vt'
+    if (source.is_symlink() or child.is_symlink() or marker.is_symlink()
+            or not marker.is_file()):
+        return None
+    return child
+
+
+def children(base):
+    source = base / 'source'
+    if source.is_dir() and not source.is_symlink():
+        for path in sorted(source.iterdir()):
+            child = project(base, path.name)
+            if child is not None:
+                yield child
+
+
+def local(base):
+    # Fixtures may be mock projects or even other test trees.
+    folder = base / 'test'
+    if folder.is_dir() and not folder.is_symlink():
+        for f in sorted(folder.glob('test_*.py')):
+            if f.is_file() and not f.is_symlink():
+                yield f
+
+
+def discover(base):
+    yield from local(base)
+    for child in children(base):
+        yield from discover(child)
+
+
+def physical(parts):
+    """Accept a checkout path only if each edge is a declared project."""
+    base = ROOT
+    while parts:
+        if parts[0] == 'test':
+            return [p for p in local(base) if len(parts) == 1 or parts[1:] == [p.name]]
+        if parts[0] != 'source':
+            return []
+        if len(parts) == 1:
+            return [p for child in children(base) for p in discover(child)]
+        base = project(base, parts[1])
+        if base is None:
+            return []
+        parts = parts[2:]
+    return list(discover(base))
+
+
+def select(scope):
+    if scope == '.':
+        return list(discover(ROOT))
+    parts = scope.split('/')
+    if parts[0] in ('source', 'test'):
+        return physical(parts)
+    # A logical path such as Layout/Export uses the same edges as the compiler.
+    base = ROOT
+    for name in parts:
+        base = project(base, name)
+        if base is None:
+            break
+    if base is not None:
+        return list(discover(base))
+    if len(parts) != 1:
+        return []
+    # Lowercase shortcuts never search for an unqualified descendant.
+    key = scope.lower()
+    if key == 'smoke':
+        return [p for p in discover(ROOT) if p.stem == 'test_smoke']
+    if key == 'core':
+        return select('Compiler') + select('Exact') + [ROOT / 'test/test_form.py']
+    if key == 'native':
+        return [ROOT / 'test/test_native.py', ROOT / 'test/test_notation.py']
+    if key == 'project':
+        return select('Assembly') + select('Reverse')
+    name, _, check = key.partition('-')
+    matches = [p for p in children(ROOT) if p.name.lower() == name]
+    if len(matches) != 1:
+        return []
+    files = list(discover(matches[0]))
+    if check:
+        check = check.removeprefix('check_')
+        files = [p for p in files if p.stem == 'test_' + check]
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('scope', nargs='?', default='.')
+    parser.add_argument('--list', action='store_true')
+    parser.add_argument('--built', action='store_true', help='reuse this make invocation’s all target')
+    args = parser.parse_args()
+    if not __debug__ or os.environ.get('PYTHONOPTIMIZE'):
+        parser.error('Assertions must be enabled')
+    tests = select(args.scope)
+    if not tests:
+        parser.error('No tests found for ' + args.scope)
+    if args.list:
+        for f in tests:
+            print(f.relative_to(ROOT))
+        return
+    with TemporaryDirectory(dir=BUILD, prefix='checks.') as tmp:
+        # --built is used only after make all. Never infer freshness from an
+        # existing ELF or accept stale stamps from an earlier test run.
+        if args.built:
+            for goal in ['core', *(BUILD / 'names').read_text().split()]:
+                if not (BUILD / (goal + '.elf')).is_file():
+                    raise FileNotFoundError(goal)
+                (Path(tmp) / goal).touch()
+        env = dict(os.environ, VERTO_TEST_SESSION=tmp, PYTHONDONTWRITEBYTECODE='1')
+        env['PYTHONPATH'] = os.pathsep.join(filter(None, [str(ROOT / 'test'), env.get('PYTHONPATH')]))
+        for f in tests:
+            print('TEST', f.relative_to(ROOT), flush=True)
+            result = run([sys.executable, '-Bu', f], cwd=f.parent, env=env)
+            if result.returncode:
+                sys.exit(f'FAIL {f.relative_to(ROOT)} (exit {result.returncode})')
+    print('PASS', len(tests), 'Python checks for', args.scope)
+
+
+if __name__ == '__main__':
+    main()
