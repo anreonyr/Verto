@@ -17,6 +17,7 @@ Sources finish => (
     "Pattern.vt"
     "Replace.vt"
     "Scope.vt"
+    ((),"/Evaluator","Match.vt")
     "Match.vt"
     "Evaluate.vt"
     "Decimal.vt"

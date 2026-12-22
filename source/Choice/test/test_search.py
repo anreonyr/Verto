@@ -135,7 +135,11 @@ def execute(steps,blob):
         u.reg_write(PC,BASE)
         if blob:
             u.emu_start(BASE,BASE+len(blob),count=len(blob)//4)
-        for k,l in steps:
+        for step in steps:
+            if step is None:
+                r[5],r[6] = r[6],r[5]
+                continue
+            k,l = step
             r[5],r[6] = (r[5]+k)&MASK,(r[6]+l)&MASK
         assert u.reg_read(PC)==BASE+len(blob)
         assert [u.reg_read(X0+i) for i in range(32)] == r, (steps,a,b)
@@ -164,14 +168,88 @@ CASES = {
     'Compose': [(2047,2047)]*3+[(1,2047)]*3,
 }
 
+def swaps():
+    # Independent graph in logical coordinates. A swap exchanges the rows
+    # of the input expression. A free transition must preserve both
+    # physical registers including the constant column.
+    def flip(m):
+        return tuple((y,x) for x,y in m)
+    def oracle(steps, fuse, stream=None):
+        states = [affine(I,0,0)]
+        for op in stream or []:
+            states.append(apply(states[-1],op))
+        logical = [states[0]]
+        for step in steps:
+            rows = logical[-1]
+            logical.append(rows[::-1] if step is None else
+                           tuple((x,y,z+k) for (x,y,z),k in zip(rows,step)))
+        def physical(i,m):
+            (a,b,c),(d,e,f) = logical[i]
+            return tuple((p*a+q*d,p*b+q*e,p*c+q*f) for p,q in m)
+        def edges(i,m):
+            odd = logical[i][0][0] == 0
+            for op in REV:
+                n = apply(m,op)
+                if (flip(n) if odd else n) in TRANSIENT or (i==len(steps) and n==I):
+                    yield i,n,[op]
+            if (flip(m) if odd else m) not in MODES:
+                return
+            n = m
+            for j in range(i+1,len(steps)+1):
+                if steps[j-1] is None:
+                    n = flip(n)
+                old, new = physical(i,m), physical(j,n)
+                assert [r[:2] for r in old] == [r[:2] for r in new]
+                delta = [y[2]-x[2] for x,y in zip(old,new)]
+                yield j,n,list(body(I,*delta))
+                if not fuse:
+                    break
+        todo, seen = [(0,0,I)], set()
+        while todo:
+            cost,i,m = heappop(todo)
+            if (i,m) in seen:
+                continue
+            seen.add((i,m))
+            if stream is not None:
+                assert states[cost] == physical(i,m)
+            if i==len(steps) and m==I:
+                return cost
+            for j,n,ops in edges(i,m):
+                if stream is None or stream[cost:cost+len(ops)] == ops:
+                    heappush(todo,(cost+len(ops),j,n))
+        raise AssertionError(steps)
+
+    # From each of the 33 nodes the shortest exit to S ends with a
+    # verified generator from another node. Check without a radius bound.
+    distances = {I[::-1]:0}
+    for depth in range(1,4):
+        for m in list(distances):
+            for op in REV:
+                distances.setdefault(apply(m,op),depth)
+    assert distances[I] == 3 and MODES <= distances.keys()
+    for m in MODES:
+        assert any(apply(m,op) in MODES | {I[::-1]} and
+                   distances[apply(m,op)] == distances[m]-1 for op in REV)
+    for steps in [[None], [None,None], [(3,0),None,(0,-3),None],
+                  [None,(2047,-2048)], [(2,1),None,(1,1),None,(2,1),None]]:
+        text = ''.join(f'S{i} (x5,x6) => (x6,x5)\n' if s is None else
+                       source([s]).replace('S0 ',f'S{i} ') for i,s in enumerate(steps))
+        for fuse,exe in [(False,'search'),(True,'final')]:
+            blob = compile_input(exe,text)
+            ops = decode(blob)
+            assert len(ops) == oracle(steps,fuse) == oracle(steps,fuse,ops)
+            execute(steps,blob)
+            print('PASS swap',steps,exe,len(ops),blob.hex(' ',4))
+
 def main():
+    swaps()
     gen = {apply(I,p) for p in REV}
     assert (len(OPS),len(REV),len(gen),len(MODES))==(16,8,6,33)
     print('PASS 16 encodings, 8 reversible, 6 distinct generators, 33 representations')
     for fuse,exe in [(False,'search.elf'),(True,'final.elf')]:
         if len(sys.argv)>1 and sys.argv[1]!=exe:
             continue
-        for bad in ['F (x5,x6) => (x6,x5)', 'F (x5,x6) => (Add(x5,x6),x6)',
+        for bad in ['F (x5,x6) => (x6,x6)', 'F (x5,x6) => (Add(x5,x6),x6)',
                     'F (x0,x6) => (Add(x0,8),x6)', 'F (x5,x6) => (Add(x5,2048),x6)',
                     'F (x5,x6) => (x5,Sub(x6,2049))','Addi x5 x6 8']:
             compile_input(exe,bad,True)

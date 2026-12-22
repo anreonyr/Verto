@@ -33,7 +33,7 @@ NextDigit
     56 => 57
 Measure
     () pc labels names ids => (pc,labels,names)
-    ((('Label,key)) rest) pc labels names ids => Measure rest pc Put(key,Virtual(pc),labels) names ids
+    ((('Label,key)) rest) pc labels names ids => Measure rest pc Insert(key,Virtual(pc),labels) names ids
     ((('Literal,k)) rest) pc labels names ids => Intern Find(k,names) k rest NextPC(pc) labels names ids
     ((_) rest) pc labels names ids => Measure rest NextPC(pc) labels names ids
 Intern
@@ -48,11 +48,11 @@ ResolveCode
     ((op) more) labels names kit acc => ResolveCode more labels names kit Splice(Packet(op,labels,names,kit),acc)
 Splice (a,b,c,d,e,f,g,h) rest => ((a) (b) (c) (d) (e) (f) (g) (h) rest)
 Packet
-    ('Address,key) labels _ _ => BoundValue Find(key,labels)
+    ('Address,key) labels _ _ => BoundValue Lookup(key,labels)
     ('Literal,key) _ names _ => BoundValue Find(key,names)
     'Reject _ _ _ => FailurePC ()
     key _ _ kit => BoundValue Find(key,kit)
 
-LinkImage entry ops table => Image entry ops Packets(Requests(()),table) Assemble(Kernel(()),table) Measure(ops,StartPC(()),(((),EqualityPC(())),((254),FormPC(()))),ByteNames(Bytes(()),(48)),Bytes(()))
+LinkImage entry ops table => Image entry ops Packets(Requests(()),table) Assemble(Kernel(()),table) Measure(ops,StartPC(()),Insert((),EqualityPC(()),Insert((254),FormPC(()),())),ByteNames(Bytes(()),(48)),Bytes(()))
 Image entry ops kit runtime (pc,labels,names)
-    => Cat Prefix(FileSize(pc),BoundValue(Find(entry,labels)),runtime) ResolveCode(Rev(ops),labels,names,kit,())
+    => Cat Prefix(FileSize(pc),BoundValue(Lookup(entry,labels)),runtime) ResolveCode(Rev(ops),labels,names,kit,())

@@ -27,5 +27,7 @@ TakeBlocks
     ((_) remaining) depth pair => TakeBlocks remaining depth TakeBlock(depth,pair)
 TakeBlock
     () (((x) xs),rev) => (xs,((x) rev))
+    (()) (((a) (b) (c) (d) (e) (f) (g) (h) (i) (j) xs),rev)
+        => (xs,((j) (i) (h) (g) (f) (e) (d) (c) (b) (a) rev))
     ((_) depth) pair => TakeBlocks DigitsForSize(()) depth pair
 EndRecord (((44) rest),rev) => (Rev(rev),rest)

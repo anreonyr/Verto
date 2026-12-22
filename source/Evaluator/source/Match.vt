@@ -1,0 +1,17 @@
+// Shared clauses are assembled in both scopes. MatchItem owns any
+// extra rules inside one item. MatchRest never crosses a failed test.
+Match
+    () () env => Matched env
+    ('K,name) ('K,other) env => Identical SameTree(name,other) env
+    ('P,a,b) ('P,x,xs) env => MatchRest MatchItem(a,x,env) b xs
+    ('V,name) item (facts,table) => Unify Find(name,table) name item (facts,table)
+MatchRest
+    ('Matched,env) pattern item => Match pattern item env
+    other _ _ => other
+BindName name value (facts,table) => Matched (facts,(((name,value)) table))
+Unify
+    'Absent name value env => BindName name value env
+    ('Hit,left) name right env => CompareBound left name right env
+Identical
+    'Yes env => Matched env
+    'No _ => No

@@ -1,7 +1,8 @@
 Main () => (("LinkImage.vt"),"Label Hit Absent Reject Address Literal",ImageImports(()),"LinkImage")
 ImageImports () => (
     ("/Sequence","Cat Rev")
-    ("/Table","Find Put BoundValue")
+    ("/Table","Find BoundValue")
     ("/Octets","Bytes")
+    ("Index","Lookup Insert")
     ("Machine","Aligned Assemble EqualityPC FailurePC FormPC Kernel Packets Prefix Requests")
 )

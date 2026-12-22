@@ -24,7 +24,7 @@ Lex ((61) (62) rest) word acc => Lex rest () ((Fwd) Flush(word,acc))
 Lex ((60) (61) rest) word acc => Lex rest () ((Back) Flush(word,acc))
 Lex ((58) (58) rest) word acc => Lex rest () ((BindAs) Flush(word,acc))
 Lex ((40) rest) ((x) xs) acc => Lex rest () ((CallOpen) Flush(((x) xs),acc))
-Lex ((34) rest) word acc => StringTokens rest () Flush(word,acc)
+Lex ((34) rest) word acc => StringTokens rest () Flush(word,acc) Codes(())
 Lex ((ch) rest) word acc => Tokenize Kind(ch) ch rest word acc
 Tokenize 'Space ch rest word acc => Lex rest () Flush(word,acc)
 Tokenize ('Mark,token) ch rest word acc => Lex rest () ((token) Flush(word,acc))
@@ -53,8 +53,8 @@ InvalidToken ((x) _) => x
 Kind 58 => InvalidToken ()
 Kind 61 => InvalidToken ()
 Kind 44 => Mark Comma
-Kind 64 => InvalidToken ()
-Kind 36 => InvalidToken ()
+Kind 64 => Mark AtSign
+Kind 36 => Mark SizeSign
 Kind ch => Word
 
 HasToken
@@ -79,8 +79,8 @@ Apply items => items
 
 // A quoted byte is a group of eight literal Bits, in ascending Site order.
 StringTokens
-    ((34) rest) chars acc => Lex rest () ((G(Rev(chars))) acc)
-    ((c) rest) chars acc => StringTokens rest ((G(ByteTokens(LiteralByte(c,Codes(()),(........))))) chars) acc
+    ((34) rest) chars acc _ => Lex rest () ((G(Rev(chars))) acc)
+    ((c) rest) chars acc codes => StringTokens rest ((G(ByteTokens(LiteralByte(c,codes,(........))))) chars) acc codes
 ByteTokens
     () => ()
     ((.) bs) => ((K((46))) ByteTokens(bs))
