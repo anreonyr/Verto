@@ -11,23 +11,18 @@ Field
 Template
     () => ()
     ((('W,label)) ('BindAs) more) => Attach label Template(more)
-    (('AtSign) (t) rest) => P Triple(Projected(AtSign,t,P(Anon,P(Anon,()))),Anon,Anon) Template(rest)
-    (('SizeSign) (t) rest) => P Triple(Anon,Triple(Projected(SizeSign,t,Anon),Anon,Anon),Anon) Template(rest)
-    ((('Call,(('W,(76,97,121,111,117,116)),t))) rest) => P Triple(Anon,CellPattern(t),Anon) Template(rest)
-    (('Hash) (('W,key)) rest) => P Tie(key) Template(rest)
+    (('AtSign) (t) rest) => P C(AtSign,Argument(t)) Template(rest)
+    (('SizeSign) (t) rest) => P C(SizeSign,Argument(t)) Template(rest)
+    ((('Call,(('W,(76,97,121,111,117,116)),t))) rest) => P C(Layout,Argument(t)) Template(rest)
+    (('Hash) (term) rest) => P C(Hash,Argument(term)) Template(rest)
     (('Quote) (('W,name)) rest) => P K(name) Template(rest)
     (('Tick) (('W,name)) rest) => P K(name) Template(rest)
     ((token) rest) => P Field(token) Template(rest)
-// The supplied space is (site, layout, content). No implicit address
-// or width is assigned to a Core atom. An absent observation is ().
-Triple a b c => P a P(b,P(c,()))
-CellPattern
-    ('G,items) => CellFields Template(items)
-    t => Projected Layout t Triple(Anon,Anon,Anon)
-CellFields ('P,a,('P,b,('P,c,()))) => Triple a b c
-Projected
-    _ 'Hole shape => shape
-    kind ('W,key) shape => Capture kind key shape
+Argument
+    ('W,key) => V key
+    'Hole => Anon
+    g :: ('G,_) => Field g
+    g :: ('Front,_,_) => Field g
 Attach label ('P,item,more) => P Label(label,item) more
 Prepend
     () tail => tail
@@ -37,19 +32,23 @@ Prepend
 Numbered
     ('P,a,b) path => P Numbered(a,((0) path)) Numbered(b,((1) path))
     ('Label,name,item) path => Label name Numbered(item,path)
-    ('Capture,kind,key,shape) path => Capture kind key Numbered(shape,path)
-    ('Tie,key) path => Tie key ((0) path)
+    ('C,kind,pat) path => Label ((0) path) C(kind,pat)
     'Anon path => V ((0) path)
     other path => other
 
 Index
     ('P,a,b) env => Index b Index(a,env)
+    ('Label,((0) path),('C,kind,pat)) env => IndexArguments kind pat env
     ('Label,key,item) env => Index item Put(key,item,env)
     ('V,((0) path)) env => env
     ('V,name) env => Put name V(name) env
-    ('Capture,kind,key,_) env => MarkShared Find(key,env) key kind env
-    ('Tie,key,_) env => MarkShared Find(key,env) key Hash env
     other env => env
+IndexArguments
+    _ () env => env
+    _ 'Anon env => env
+    _ ('K,_) env => env
+    kind ('P,a,b) env => IndexArguments kind b IndexArguments(kind,a,env)
+    kind ('V,key) env => MarkShared Find(key,env) key kind env
 MarkShared
     'Absent key kind env => (((key,Shared(kind))) env)
     ('Hit,('Shared,#kind)) key #kind env => (((key,Bound(kind))) env)
@@ -73,19 +72,33 @@ Also
     'Yes _ => Yes
     'No b => b
 
-// The pattern keeps one occurrence slot per #key. Clean reconstructs the
-// original occurrence for enclosing labels and simultaneous edits.
+// Expand spatial notation into ordinary patterns on the supplied triple.
+// A private label preserves the entire original for enclosing rewrites.
+// Only a Form needs to enumerate leaves before matching its argument.
 Boundary
     ('P,a,b) => P Boundary(a) Boundary(b)
+    ('Label,((0) path),('C,kind,pat)) => Label ((0) path) Expand(kind,pat)
     ('Label,_,x) => Boundary x
-    ('Capture,_,key,shape) => Capture key shape
     x => x
+Expand
+    'AtSign pat => Triple SitePart(pat) Anon Anon
+    'Layout pat => Triple Anon CellPart(pat) Anon
+    'SizeSign pat => Triple Anon Triple(pat,Anon,Anon) Anon
+    'Hash pat => C Hash pat
+Triple a b c => P a P(b,P(c,()))
+SitePart
+    ('P,a,('P,b,())) => P a P(b,())
+    'Anon => P Anon P(Anon,())
+    ('V,key) => Label key P(Anon,P(Anon,()))
+CellPart
+    ('P,a,('P,b,('P,c,()))) => Triple a b c
+    'Anon => Triple Anon Anon Anon
+    ('V,key) => Label key Triple(Anon,Anon,Anon)
 
 Clean
     ('P,a,b) => P Clean(a) Clean(b)
+    ('Label,((0) path),_) => V ((0) path)
     ('Label,name,x) => Clean x
-    ('Tie,_,slot) => V slot
-    ('Capture,_,key,_) => V key
     x => x
 ReadRef name env => ReadFound Find(name,env) name
 ReadFound
@@ -127,6 +140,7 @@ Update ('Hit,('P,left,right)) ((x) xs) => Rebuilt Edit(P(left,right),((x) xs))
 Rebuilt (value,()) => value
 Edit
     ('P,a,b) edits => EditedHead Edit(a,edits) b
+    ('Label,((0) path),_) edits => (V(((0) path)),edits)
     ('Label,name,old) edits => ChooseEdit Find(name,edits) name old edits
     ('V,name) edits => ChooseEdit Find(name,edits) name V(name) edits
     item edits => (Clean(item),edits)

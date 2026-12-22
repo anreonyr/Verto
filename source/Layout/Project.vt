@@ -18,7 +18,8 @@ Sources finish => (
     "Replace.vt"
     "Scope.vt"
     ((),"/Evaluator","Match.vt")
-    "Match.vt"
+    "Selector.vt"
+    "Substitute.vt"
     "Evaluate.vt"
     "Decimal.vt"
     "Encoding.vt"
@@ -27,6 +28,8 @@ Sources finish => (
     "Transfers.vt"
     "Refine.vt"
     "Projection.vt"
+    // Residual comparisons and branch suspension precede the shared defaults.
+    ((),"/Evaluator","Apply.vt")
     "Sequence.vt"
     "Image.vt"
     // Library tries the f32 export before the fallback in Quote.
@@ -38,4 +41,4 @@ Sources finish => (
     finish
 )
 
-Vocabulary () => "K V P C W G U Fwd Back BindAs Bit Hole Comma Hash Quote Tick Yes No Same Deeper Less Word Mark Space Block Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right Matched Site Cell Memory PC Link Literal Fixed Immediate Shift Empty Open Varies Packed DirectByte HalfWord FullWord DoubleWord LeftBits RightBits MaskBits Either UpperWord OrBits Ask TestBit CompareBits SkipEqual SkipUnequal Series Suffix ReturnBit WriteBit Repeat StopZero StopOne Cached Finish JumpEq JumpNe OffsetEq OffsetNe SumBits XorBits ShiftBy ShiftBack Args SizeSign Spaces SpreadSlot Span Group Layout Native LayoutDef Overlay FieldWidth Relate Section Slice Whole Window Chunks Project Located Bracket Tight Pad AtSign Rewrite OpenView"
+Vocabulary () => "K V P C W G U Fwd Back BindAs Bit Hole Comma Hash Quote Tick Yes No Same Deeper Less Word Mark Space Block Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right Matched Site Cell Memory PC Link Literal Fixed Immediate Shift Empty Open Varies Packed DirectByte HalfWord FullWord DoubleWord LeftBits RightBits MaskBits Either UpperWord OrBits Ask TestBit CompareBits SkipEqual SkipUnequal Series Suffix ReturnBit WriteBit Repeat StopZero StopOne Cached Finish JumpEq JumpNe OffsetEq OffsetNe SumBits XorBits ShiftBy ShiftBack Args SizeSign Spaces SpreadSlot Span Group Layout LayoutDef Overlay FieldWidth Relate Section Whole Window Chunks Bracket Tight Pad AtSign Rewrite"

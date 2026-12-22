@@ -156,12 +156,9 @@ IsGround
     ('Bit,_) => Yes
     ('Literal,_) => Yes
     ('K,_) => Yes
-    ('P,a,b) => AllGround IsGround(a) IsGround(b)
+    ('P,a,b) => BothYes IsGround(a) IsGround(b)
     ('C,_,args) => IsGround args
     _ => No
-AllGround
-    'Yes 'Yes => Yes
-    _ _ => No
 FoldExpression
     'Yes name args rules => Substitute (rules,()) C(name,args) ()
     'No name args _ => C name args
@@ -196,8 +193,10 @@ ExpressionSize
     ('Literal,tree) env => ExpressionSize tree env
     ('P,a,b) env => Total ExpressionSize(a,env) ExpressionSize(b,env)
     ('V,k) env => GetWidth Find(k,env)
+    v :: ('Label,'Hash,_) _ => Footprint v
+    v :: ('Label,('Fixed,_),_) _ => Footprint v
+    v :: ('Label,('Group,_,_),_) _ => BitCount Image(v,Same,())
     ('Label,k,_) env => GetWidth Find(k,env)
-    ('Slice,bits) _ => BitCount bits
     ('Fixed,w,_) _ => w
     _ _ => Open
 Total

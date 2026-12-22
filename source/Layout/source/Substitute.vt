@@ -1,0 +1,59 @@
+// Substituting the input variables for themselves leaves the RHS intact.
+// Otherwise apply exactly the same rule to the supplied expressions.
+// Those actuals have logical indices but no binding to a store destination.
+Reduce tree :: (_,p,w,_,_) input
+    => Annotate tree input ApplySelector(Selector(tree),p,w,input)
+ApplySelector
+    (_,_,rhs) _ _ () => rhs
+    rule p w input => Execute (rule) () AsRow(Inputs(p,w,input))
+Inputs
+    p w () => Formals p w
+    p w (origin,bits) => Actuals p w Drop(Drop(origin,p),bits)
+InputIndex key => Drop (()) CountBits(Rev(key),())
+Actuals
+    _ () _ => ()
+    p ((_) w) ((bit) bits) => ((V(p,bit)) Actuals(((()) p),w,bits))
+
+// Keep only evidence not recoverable from the selected expression.
+// A group can omit arguments. Reapplying a rule to its original binding
+// needs those names, including completely invisible padding.
+Annotate
+    (_,p,w,(_,a),('Group,fields)) input row
+        => Label Group(a,Inputs(p,w,input)) AnnotateFields(fields,input,row)
+    (_,_,_,(_,a),_) _ x => Label Fixed(a) x
+AnnotateFields
+    () _ () => ()
+    (((_,_,_,_,'Pad)) more) input row => AnnotateFields more input row
+    ((field) more) input ('P,x,xs) => P Annotate(field,input,x) AnnotateFields(more,input,xs)
+
+// Only the consuming operation decides whether it needs the selected
+// names, the source order before omissions, or the contents of the names.
+Originals
+    ('Group,_,args) _ => args
+    ('Fixed,_) x => Free x ()
+Free
+    () tail => tail
+    ('P,x,xs) tail => Free x Free(xs,tail)
+    x tail => ((x) tail)
+ReadNames
+    () => ()
+    ((('V,_,bit)) xs) => ((bit) ReadNames(xs))
+CountItems
+    () => ()
+    ((_) xs) => ((()) CountItems(xs))
+ProductTree
+    () => Fixed () ()
+    ('P,x,xs) => Sequence ProductTree(x) ProductTree(xs)
+    _ => Fixed (()) Cell
+
+// Erase residual labels at the machine boundary. Adjacent formals from
+// a single product are one operand, irrespective of internal grouping.
+Bare
+    ('Label,('Group,_,_),row) => Bare row
+    ('Label,('Fixed,_),x) => OperandFor Free(x,()) x
+    ('P,a,b) => P Bare(a) Bare(b)
+    value => value
+OperandFor
+    ((('V,key)) _) x => InputOperand InputIndex(key) ProductTree(x)
+    names _ => CommonValue ReadNames(names)
+InputOperand p ('Fixed,w,tree) => Cell p w tree

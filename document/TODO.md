@@ -1,8 +1,8 @@
 # Verto TODO
 
-本轮以 89e1340 为基线。详见[六种排列与对照记录](verification.md#匹配空间与表征的联合验证)、[空间输入](syntax.md#core-中显式提供空间)、[交换](../source/Choice/README.md#7交换与平移的组合)与[性能测量](modules.md#自举成本)。
+第 1、2 项以 [PR #6](https://github.com/anreonyr/Verto/pull/6) 合入后的 `1d7ed00` 为基线，合并处理匹配、划分和替换。第 3、4 项保留原验收范围。此前以 `89e1340` 为基线的工作详见[六种排列与对照记录](verification.md#匹配空间与表征的联合验证)、[空间输入](syntax.md#core-中显式提供空间)、[交换](../source/Choice/README.md#7交换与平移的组合)与[性能测量](modules.md#自举成本)。
 
-## 1. 共用 Core 和布局入口的匹配规则
+## 1、2. 将布局声明编成普通串的绑定与替换
 
 ```verto
 Read s[8] :: [x[4]] => Use ((*.), (..)) x (*...)
@@ -12,16 +12,18 @@ Use
 Swap [lo[2], hi[2]] => (hi, lo)
 ```
 
-- [x] 跟踪三个实参的六种排列。对照 [共用的 Match 和 Unify](../source/Evaluator/source/Match.vt)、[布局的 Match](../source/Layout/source/Match.vt) 与 [CompareBound](../source/Layout/source/Projection.vt)，逐步记录匹配边界、原对象、共同 Form 和运行时待比较的位。
-- [x] 把两个入口重复的分解、绑定和匹配失败处理提成普通的 `.vt` 规则。对仍需分开处理的步骤，给出能区分它们的最小用例。
+- [x] 跟踪三个实参的六种排列。由[共用的 Match](../source/Evaluator/source/Match.vt) 保留每次命中的原绑定并匹配投影结果。[布局入口](../source/Layout/source/Projection.vt) 将尚未确定的位比较交给运行时分支。
+- [x] 共用分解、绑定和匹配失败处理。[Apply](../source/Evaluator/source/Apply.vt) 按源序选择规则，处理空串、原子、变量、配对和递归调用。[布局求值](../source/Layout/source/Evaluate.vt) 在共享规则之前处理待决分支和写回。
 - [x] 将 `Use` 的共同约束分别交给 Core 解释器、[原生执行器](../source/Compiler/source/Machine/source/Runtime.vt)和布局入口。用各自的输出规则验证 `v` 可按 2+2 重新划分，`a :: #v` 中的 `a` 保留本次命中的结构和已有位置。确认布局入口只有最终的显式更新写回。
 
 **验收**　六种排列得到相同的共同 Form。上例对全部 256 个输入字节，低四位为 1 时返回 4，其余返回 0，均不写内存。另用 `*` 和 `(*)` 检查普通模式仍能区分分组。
 
-## 2. 让普通规则也能匹配空间信息
+### 从切点到最终写回
 
-- [x] 对照[投影规则](../source/Layout/document/projection.md)和 [Observe](../source/Layout/source/Projection.vt)，逐项推导 `@p`、`$n`、`Layout(c)` 在 Core 中需要哪些输入。分别检查纯构造串、连续字段和不连续拼接，说明信息缺失时哪一步匹配失败。
-- [x] 用普通串描述已有的基址、位偏移、跨度和子项。验证哪些投影可以通过普通解构得到，再删除重复的专用处理。
+- [x] 对照 [Core 的展开规则](../source/Reader/source/Pattern.vt)和[布局的投影规则](../source/Layout/document/projection.md)，逐项推导 `@p`、`$n`、`Layout(c)` 在 Core 中需要哪些输入。分别检查纯构造串、连续字段和不连续拼接，说明信息缺失时哪一步匹配失败。
+- [x] [Selector](../source/Layout/source/Selector.vt) 将切点编成只含空串、变量与配对的规则。[独立检查](../test/test_selector.py) 把规则交给 Core 求值。[Substitute](../source/Layout/source/Substitute.vt) 保留重划分所需的原实参和对齐要求。
+- [x] 用普通串描述已有的基址、位偏移、跨度和子项。`@(_, p)`、`Layout((n, _, _))`、`#(x, y)` 可继续解构对应的结果。`$n` 仍只取跨度。
+- [x] [最终写回](../source/Layout/test/test_substitution.py) 校验原绑定。允许重复读取与嵌套构造，拒绝没有写入来源或物理范围相交的显式目标。
 - [x] 在两个入口复用同一组反例，覆盖同址不同长、等长不同布局、相同 Form 位于不同位置，以及填充位与匿名有效位的区别。
 
 **验收**　[跨字节的九位字段](../source/Layout/test/examples/NineWrite.vt) 起点为 3，跨度为 9，替换后其余 7 位保持不变。`[a[3],5,b[8]]` 的跨度为 16，Form 长度为 11。取共同 Form 不凭空产生可写位置。

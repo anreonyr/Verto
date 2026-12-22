@@ -8,13 +8,19 @@ make selfhost
 sha256sum --quiet -c test/proof/generations.sha256
 ~~~
 
-从 `tool/seed.elf` 开始，分别用上一代处理 [Build.vt](../source/Build.vt) 的 `core` 目标。每代都从空记录读取工程。编译器和三代结果的 SHA-256 均为 `69da7cf1e56fa0ca8c6470c160a209ce199c6b3561178d342b92128b62a7a26f`，三份完整输入也相同。
+从 `tool/seed.elf` 开始，分别用上一代处理 [Build.vt](../source/Build.vt) 的 `core` 目标。每代都从空记录读取工程。`make selfhost` 逐字节比较种子与三代编译器，以及三份完整输入。种子与每代结果的预期摘要见 [generations.sha256](../test/proof/generations.sha256)。
 
 [Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Evaluate.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
 
+### 两个入口怎样复用规则
+
+[Evaluator](../source/Evaluator/Project.vt) 和 [Layout](../source/Layout/Project.vt) 都装入 [Match.vt](../source/Evaluator/source/Match.vt) 和 [Apply.vt](../source/Evaluator/source/Apply.vt)。同一份源码在各自的名称环境里绑定。前者匹配有序分项，处理新变量与重复绑定。后者按源码次序选择规则、代入各项并递归调用。
+
+装配次序决定同名分支的优先级。布局入口将 [Projection.vt](../source/Layout/source/Projection.vt) 和 [Evaluate.vt](../source/Layout/source/Evaluate.vt) 放在共享的 `Apply.vt` 之前。带未决位比较的实参先交给布局规则，已经确定的普通串沿用结构比较。遇到依赖输入的条件时，布局入口先保留待生成的分支，避免把它当作普通配对的一项。这个顺序也让最终更新保留目标、嵌套更新只传递结果。生成普通选择规则的路径见[从声明到替换](../source/Layout/document/projection.md#从声明到替换)。
+
 ## 从改造前的编译器复核种子
 
-需要本地 Git 历史含有 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480)。在这次迁移对应的源码版本运行下列命令。
+从 [PR #6](https://github.com/anreonyr/Verto/pull/6) 的编译器过渡到当前种子，见[验证记录](verification.md)。独立复核更早的平铺工程种子时，需要本地 Git 历史含有 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480)。在当前源码树中运行下列命令。
 
 ~~~sh
 make build/run build/supply
@@ -41,15 +47,15 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 
 第三代独立执行 `all` 列举的 12 个目标并核对每个目标的完整记录和 ELF。生成的 Library 和 Catalog 包含在这些记录里。[重放测试](../test/replay.py) 还运行新的 audit 和 mixed，分别核对操作目录和全部布局样例，并把两代一致的样例写到 `build/layout/` 供摘要复核。
 
-[测试组织](testing.md)说明了各检查的归属和独立运行方式。在 89e1340 引入递归地址后，编译器和解释器包含新的装配规则。与平铺版相比，另外 11 个公开目标的 ELF 保持一致。完整输入包含 Build.vt、工程地址和生成结果，相关摘要随源码变更。旧记录应交给当时的种子重放。
+[测试组织](testing.md)说明了各检查的归属和独立运行方式。完整输入包含 Build.vt、工程地址和生成结果，相关摘要随源码变更。旧记录应交给当时的种子重放。
 
 在 89e1340 与 ba39d20 的对照中，reverse、position、link、lift、map、mixed 的 ELF 不变。core 和 interpret 包含新的装配代码。Sequence 以前总带上 Exact 的树比较规则，现在 Reader 单独导入 Exact。Addi 和 Choice 的规则排列随之变化。把旧描述中的 Exact 拆出并放到 Reader 之前，并把选择器按同样顺序拆成文件，就能复现 addi、audit、final、search、pairs 的新 ELF。指令行为另由独立编码与执行测试检查。
 
-构建仅需 C 工具和仓库种子。验证还需 Python、Unicorn 与 LLVM。以此次运行器统计为例，最后一轮 core 输入 72,605 字节，map 的堆占用约 1.54 GiB。批量构建默认只用一个工作进程。设置 `BUILD_JOBS` 可以让不同目标同时求值，`TEST_JOBS` 控制并行测试文件数。单独开发一个程序时，直接运行 `make build/目标.elf`。
+构建仅需 C 工具和仓库种子。验证还需 Python、Unicorn 与 LLVM。批量构建默认只用一个工作进程。设置 `BUILD_JOBS` 可以让不同目标同时求值，`TEST_JOBS` 控制并行测试文件数。单独开发一个程序时，直接运行 `make build/目标.elf`。
 
 ## 自举成本
 
-下列实验使用同一台 Linux x86-64 机器。先运行 `make build/run build/supply`，再运行 `python3 -B tool/profile.py`。每个目标从空记录开始。末轮重放直接送入完整记录，要求响应为零字节加上原产物，退出状态、指令分类、栈、堆和输入输出计数全相同。重放只用于测量，第三代依然必须重新请求文件和执行生成器。
+本节记录 [PR #6](https://github.com/anreonyr/Verto/pull/6) 的历史实验，比较 `89e1340` 与 `1b92b36`。在当前源码树复跑时，读取和编译的规则有所变化。下列实验使用同一台 Linux x86-64 机器。先运行 `make build/run build/supply`，再运行 `python3 -B tool/profile.py`。每个目标从空记录开始。末轮重放直接送入完整记录，要求响应为零字节加上原产物，退出状态、指令分类、栈、堆和输入输出计数全相同。重放只用于测量，第三代依然必须重新请求文件和执行生成器。
 
 ### 固定输入定位开销
 
@@ -81,7 +87,7 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 
 ### 从空记录开始的每轮测量
 
-下表对照 89e1340 与本轮源码，使用相同的原版运行器。两个版本的输入树不同。CPU 时间受并发任务影响，以固定输入表判断编译器收益。运行器只报告百分之一秒，短作业的 0.00 不表示零成本。末轮重放与编译的指令数和堆用量相同。旧版重放取另一次独立构建时同一末轮输入的计数，新版用第三代从空记录构建时同一末轮输入的计数。另用 profile.py 对三个目标逐项核对完整构建与仅重放末轮的结果。
+下表对照 89e1340 与 1b92b36，使用相同的原版运行器。两个版本的输入树不同。CPU 时间受并发任务影响，以固定输入表判断编译器收益。运行器只报告百分之一秒，短作业的 0.00 不表示零成本。末轮重放与编译的指令数和堆用量相同。旧版重放取另一次独立构建时同一末轮输入的计数，新版用第三代从空记录构建时同一末轮输入的计数。另用 profile.py 对三个目标逐项核对完整构建与仅重放末轮的结果。
 
 | 目标 | 轮次 | 旧指令数 | 旧 CPU 秒 | 旧堆字节 | 新指令数 | 新 CPU 秒 | 新堆字节 |
 |---|---|---:|---:|---:|---:|---:|---:|

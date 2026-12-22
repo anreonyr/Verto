@@ -25,6 +25,12 @@ for tag,value in [('ProjectOffset',3),('ProjectSize',9),('SameCell',1),('SameSit
 constant(nine+'Get x\nGet $n => i32 n',9)
 constant(nine+'Get x\nGet Layout((n, _, _)) => i32 n',9)
 constant(nine+'Locate x\nLocate @p => Where p\nWhere (_, n) => i32 n',3)
+constant(nine+'Locate x\nLocate @(_, n) => i32 n',3)
+pair='F s[8] :: [x[2]] => Pick x\n'
+for branch,want in [('#(lo, hi) => (hi, lo)',lambda i:((i&1)<<1)|((i>>1)&1)),
+                    ('#(u, u) => *',lambda i:(i&3) in (0,3)),
+                    ('#(*.) => *',lambda i:(i&3)==1)]:
+    run(pair+'Pick '+branch+'\nPick _ => .',range(256),result=want,writes=lambda _:[])
 constant('F s[16] :: [a[3], 5, b[8]] => Pick s\nPick Layout(c) => Second c\nSecond (_, _, (_, (q, _))) => i32 q',8)
 constant('F s[16] :: [3, x[9], 4] => Offset s\n'+lib,0)
 constant('F s[16] :: [3, x[9], 4] => Size s\n'+lib,16)
@@ -101,7 +107,7 @@ run(two+'Use s\nUse r :: (a :: @p, b :: @p) => r{a => ********}\nUse r => r{r =>
 run(two+'Use s\nUse r :: (a :: #v, b :: #v) => r{a => ********}\nUse r => r{r => r}',
     range(65536),edit=lambda i:i|255 if i&255==i>>8 else i,
     writes=lambda i:[(0,1)] if i&255==i>>8 else [])
-for arg in ['@p Layout(p)','Layout(p) #p','@p #p','@n $n','$n #n','x x','@x x']:
+for arg in ['Layout(p) $p','@p Layout(p)','Layout(p) #p','@p #p','@n $n','$n #n','x x','@x x']:
     code(two+'Use x y\nUse '+arg+' => *\n',True)
 for arg in ['#v','@p','$n','Layout(c)']:
     code(two+'Use x\nUse '+arg+' => *\n',True)

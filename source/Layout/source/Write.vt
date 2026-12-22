@@ -6,10 +6,37 @@ ResultAt
     _ mode value => ReadValue mode Runs((),Image(value,(),()))
 ViewAt (addr,low) => Emit (Site(10,Immediate(10,Displacement(addr))),Site(11,Immediate(0,BitIndex(low))))
 BitIndex low => Cat (......) Amount(low)
-WriteRecord mode before after => Emit Schedule(mode,Diff(before,after),(6,7,28,29,11,12,13,14,15,16,17),(),())
+// Validate the final write before eliminating self-copies. Nested pure
+// substitutions never reach this boundary.
+// Check the original binding before Bare erases a wholly padded group.
+// A constructed tuple may collect independent destinations. Its empty
+// terminator has no position, and is never a destination on its own.
+WriteRecord mode before after places
+    => WriteChecked BothYes(Writable(before),Disjoint(places)) mode Bare(before) after
+Writable
+    ('P,item,rest) => BothYes Writable(item) WritableRest(rest)
+    value => Physical Interval(value)
+WritableRest
+    () => Yes
+    rest => Writable rest
+Physical
+    ('Hit,_,_) => Yes
+    'Absent => No
+Disjoint
+    () => Yes
+    (((p,end)) rest) => Demand BeforeEach(p,end,rest) Disjoint(rest)
+BeforeEach
+    _ _ () => Yes
+    p end (((q,stop)) rest) => Demand EitherPlan(EndsBefore(end,q),EndsBefore(stop,p)) BeforeEach(p,end,rest)
+// An open tail has a lower bound only. It cannot end before a second
+// range. A finite range ending at the start of the tail is disjoint.
+EndsBefore
+    'Open _ => No
+    end start => FitsRegister end start
+WriteChecked 'Yes mode before after => Emit Schedule(mode,Diff(before,after),(6,7,28,29,11,12,13,14,15,16,17),(),())
 Diff
     () () => ()
-    ('OpenView,p) ('OpenView,q) => Demand SameLength(p,q) ()
+    ('Suffix,p) ('Suffix,q) => Demand SameLength(p,q) ()
     ('P,a,b) ('P,c,d) => Cat Diff(a,c) Diff(b,d)
     ('Cell,pos,w,tree) value => ChangesAt Align(pos,w,Image(value,Fixed(w,tree),()))
 ChangesAt ('Hit,changes) => changes

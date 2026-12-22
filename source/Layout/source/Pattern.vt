@@ -4,22 +4,28 @@ Field
     ('Literal,value) => Literal value
     ('Bit,bit) => Bit bit
     'Hole => Anon
-    ('W,name) => V name
+    ('W,((c) cs)) => WordPattern Has(c,Digits(())) ((c) cs)
     ('K,name) => K name
     ('G,ts) => FormGroup Has(Comma,ts) ts
     ('Bracket,ts) => Spaces SpaceGroup(Has(Comma,ts),ts)
     ('Vertical,rows) => Template FieldLines(Paths(Roots(rows)))
 
-// A width annotates a field. Only a width may carry
-// an explicit position. A bare @name always captures a Site.
+// Match decimal atoms by spelling, just like Core. An explicit binder
+// (44 :: Byte), a field width and a gap are parsed by their own clauses.
+WordPattern
+    'Yes text => K text
+    'No name => V name
+
+// Only a width can take a pinned offset. In a pattern the three
+// prefixes accept the same variable, wildcard or grouped pattern.
 Template
     () => ()
     ((name) (('Tight,spec)) ('AtSign) (p) rest) => Slot name Dimensions(p,spec) rest
     ((name) (('Tight,spec)) rest) => Slot name Dimensions(Hole,spec) rest
-    (('AtSign) (t) rest) => P Project(Site,ProjectionKey(t)) Template(rest)
-    (('SizeSign) (t) rest) => P Project(Cell,P(ProjectionKey(t),P(Anon,P(Anon,())))) Template(rest)
-    (('Hash) (t) rest) => P Project(Hash,ProjectionKey(t)) Template(rest)
-    ((('W,(76,97,121,111,117,116))) (('Args,ts)) rest) => P Project(Cell,Single(Template(ts))) Template(rest)
+    (('AtSign) (t) rest) => P C(Site,SitePattern(ProjectionPattern(t))) Template(rest)
+    (('SizeSign) (t) rest) => P C(SizeSign,ProjectionPattern(t)) Template(rest)
+    ((('W,(76,97,121,111,117,116))) (('Args,ts)) rest) => P C(Cell,CellPattern(Single(Template(ts)))) Template(rest)
+    (('Hash) (t) rest) => P C(Hash,ProjectionPattern(t)) Template(rest)
     ((('W,label)) ('BindAs) more) => Attach label Template(more)
     (('Quote) (('W,name)) rest) => P K(name) Template(rest)
     (('Tick) (('W,name)) rest) => P K(name) Template(rest)
@@ -31,10 +37,22 @@ Slot
 Dimensions
     p (w) => Section Coordinate(p) Dimension(w) Open
     p (w,a) => Section Coordinate(p) Dimension(w) Boundary(a)
-ProjectionKey
+ProjectionPattern
+    ('G,ts) => Field G(ts)
     'Hole => Anon
     ('W,((c) cs)) => SymbolKey Has(c,Digits(())) ((c) cs)
 SymbolKey 'No key => V key
+// A whole descriptor or an exact decomposition has the same arity in
+// both readers. Malformed shapes are errors even in an unused clause.
+SitePattern
+    row :: ('P,_,('P,_,())) => row
+    x => DescriptorName x
+CellPattern
+    row :: ('P,_,('P,_,('P,_,()))) => row
+    x => DescriptorName x
+DescriptorName
+    ('V,key) => V key
+    'Anon => Anon
 Attach label ('P,item,more) => P Label(label,item) more
 
 // Commas protect each complete item, including aliases and annotations.
@@ -99,8 +117,8 @@ SpaceParts
 // Labels keep the original occurrence. A projection without an explicit
 // label gets a private key, so rebuilding a parent preserves every child.
 Numbered
-    ('Label,name,('Project,kind,pat)) path => Label name Project(kind,pat)
-    ('Project,kind,pat) path => Label ((0) path) Project(kind,pat)
+    ('Label,name,('C,kind,pat)) path => Label name C(kind,pat)
+    ('C,kind,pat) path => Label ((0) path) C(kind,pat)
     ('P,a,b) path => P Numbered(a,((0) path)) Numbered(b,((1) path))
     ('Label,name,item) path => Label name Numbered(item,path)
     'Anon path => V ((0) path)
@@ -120,11 +138,13 @@ Index
     ('Label,key,item) env => Index item Put(key,item,env)
     ('V,((0) path)) env => env
     ('V,name) env => Put name V(name) env
-    ('Project,kind,pat) env => IndexProjection kind pat env
+    ('C,kind,pat) env => IndexProjection kind pat env
     other env => env
 IndexProjection
     _ () env => env
     _ 'Anon env => env
+    _ ('Bit,_) env => env
+    _ ('K,_) env => env
     kind ('P,a,b) env => IndexProjection kind b IndexProjection(kind,a,env)
     kind ('V,key) env => MarkShared Find(key,env) key kind env
 MarkShared

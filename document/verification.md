@@ -1,6 +1,6 @@
 # Verto 的 Form 同一性与显式写回
 
-本文记录早期 Form 迁移，保留当时的源码路径与种子摘要。当前构建见[工程自举与验证](modules.md)。
+本文按时间保留各轮的路径和种子摘要。最新一轮见[来源、划分与同时替换](#来源划分与同时替换)。当前构建见[工程自举与验证](modules.md)。
 
 本次整改以原生语法版的源码和种子为基线。Core 解释器、Core 生成的 RV64I 程序和布局入口都先匹配边界，再约束同一名称所指的 Form。写回由入口最终返回的显式更新决定。
 
@@ -112,13 +112,13 @@ sha256sum --quiet -c test/proof/programs.sha256
 
 完整验证输出到标准输出和标准错误。可用 `make -j2 verify >verify.log 2>&1` 在本地保存日志。
 
-## 适用范围
+## 早期 Form 迁移的适用范围
 
-统一的是具名 `#v` 的含义。Core 处理已构成的串，布局入口还要处理符号读取、位宽、物理位置和写回计划。布局特有的 `@p`、`$n`、`Layout(c)` 和匿名投影 `#_` 没有扩展为 Core 语法。普通 Core 程序仍以字节串为输出。规则选择可以改变测试顺序和机器码成本，成功时的共同 Form 与参数排列无关。
+当时统一的是具名 `#v` 的含义。Core 处理已构成的串，布局入口还要处理符号读取、位宽、物理位置和写回计划。布局特有的 `@p`、`$n`、`Layout(c)` 和匿名投影 `#_` 没有扩展为 Core 语法。普通 Core 程序仍以字节串为输出。规则选择可以改变测试顺序和机器码成本，成功时的共同 Form 与参数排列无关。
 
 ## 匹配、空间与表征的联合验证
 
-本轮从 89e1340 的 [SplitCommon.vt](../source/Layout/test/examples/SplitCommon.vt) 出发。A 表示 `((*.),(..))`，B 表示 `(*...)`，X 表示在位 0 开始的四位字段。每列都是已独立划定的一个实参。F 为 `(*...)`，Q 为从 X 读取的四位。表中的比较表示逻辑条件，生成器可以合并相邻位的判断。
+[PR #6](https://github.com/anreonyr/Verto/pull/6) 从 89e1340 的 [SplitCommon.vt](../source/Layout/test/examples/SplitCommon.vt) 出发。A 表示 `((*.),(..))`，B 表示 `(*...)`，X 表示在位 0 开始的四位字段。每列都是已独立划定的一个实参。F 为 `(*...)`，Q 为从 X 读取的四位。表中的比较表示逻辑条件，生成器可以合并相邻位的判断。
 
 | 参数顺序 | 第一次绑定 | 第二次比较 | 第三次比较 | 中间实参 a |
 |---|---|---|---|---|
@@ -129,7 +129,7 @@ sha256sum --quiet -c test/proof/programs.sha256
 | X A B | Q | Q 与 F | F 与 F | 两组，无址 |
 | X B A | Q | Q 与 F | F 与 F | 四项，无址 |
 
-[公共规则](../source/Evaluator/source/Match.vt)按 P 拆分，头部匹配成功才继续尾部。首次绑定进入本次分支的表。失败时下一条规则取得新表。原对象另有名字时，在投影前保留。Core 的 `Tie` 对单一实参执行 `Leaves` 和 `Normal`，布局的 `Slice` 可以带有尚未读取的位。未决结果 `Ask` 直接经过 `MatchRest` 交给分支生成器。验证成功后，`JoinBits` 优先选常量，所以 Q 与 F 匹配后只需继续比较 F。
+[公共规则](../source/Evaluator/source/Match.vt)按 P 拆分，头部匹配成功才继续尾部。首次绑定进入本次分支的表。失败时下一条规则取得新表。原对象另有名字时，在投影前保留。在 [1d7ed00](https://github.com/anreonyr/Verto/tree/1d7ed00) 中，Core 用 `Tie` 记录出现位置，布局用 `Slice` 保留尚未读取的位。后续替换见下节。未决结果 `Ask` 直接经过 `MatchRest` 交给分支生成器。验证成功后，`JoinBits` 优先选常量，所以 Q 与 F 匹配后只需继续比较 F。
 
 三种最小差异分别是 `*` 和 `(*)` 的普通模式能区分分组、`#v` 匹配 `19` 时保留整个数字原子、四位输入字段与常量比较时必须等实际字节到达。布局能取到字段的物理位置，Core 只有收到[显式描述](syntax.md#core-中显式提供空间)才能观察它。对位置和布局的重复约束比较完整结构，不能把布局的子项分界抹平。
 
@@ -139,7 +139,7 @@ sha256sum --quiet -c test/proof/programs.sha256
 
 `python3 -B test/origin.py` 从 ba39d20 的种子完成历史过渡并与本轮种子逐字节比较。旧的三代摘要为 `e22fad60516ccf8108e3aa94c8ee57294091348286dd1c6a547823a93940e2c6`，新值为 `69da7cf1e56fa0ca8c6470c160a209ce199c6b3561178d342b92128b62a7a26f`。种子从 1,023,016 增至 1,073,936 字节，包含显式投影的读取、原生比较、共用匹配和名称索引。
 
-下表摘要只列前十位。完整值可对照 [89e1340](https://github.com/anreonyr/Verto/blob/89e1340/test/proof/targets.sha256) 和[本轮记录](../test/proof/targets.sha256)。reverse、position、link 未变。Reader 进入 addi、lift 和 Choice，解释器包含新匹配规则，Layout 的 map 和 mixed 都组装相同的公共片段。Choice 四个目标包含同一套搜索规则。生成的指令目录以及历史样例摘要保持原样。
+下表摘要只列前十位。完整值可对照 [89e1340](https://github.com/anreonyr/Verto/blob/89e1340/test/proof/targets.sha256) 和[PR #6 的记录](https://github.com/anreonyr/Verto/blob/1d7ed00/test/proof/targets.sha256)。reverse、position、link 未变。Reader 进入 addi、lift 和 Choice，解释器包含新匹配规则，Layout 的 map 和 mixed 都组装相同的公共片段。Choice 四个目标包含同一套搜索规则。生成的指令目录以及历史样例摘要保持原样。
 
 | 目标 | 旧 | 新 |
 |---|---|---|
@@ -153,3 +153,50 @@ sha256sum --quiet -c test/proof/programs.sha256
 | map | `9e6dedffab` | `07192419d1` |
 | mixed | `52c9641000` | `deedb6a247` |
 | interpret | `f2327ce494` | `b96991817f` |
+
+## 来源、划分与同时替换
+
+本轮基线为 [1d7ed00](https://github.com/anreonyr/Verto/commit/1d7ed00d586ec541a81e89cf2ff165f07a955d9e)。在 [Selector.vt](../source/Layout/source/Selector.vt) 中，切点决定右侧引用哪些原变量。物理输入上的恒等代入直接留下右侧。重划提取过的内容时，将实参交给 [Match.vt](../source/Evaluator/source/Match.vt) 与 [Apply.vt](../source/Evaluator/source/Apply.vt)。生成的规则可以脱离布局入口求值。
+
+### 怎样区分相同内容的不同来源
+
+| 检查 | 判据 |
+|---|---|
+| [生成的规则](../test/test_selector.py) | 递归检查模式和结果只含空串、变量、配对。在 Core 中直接执行五条规则，覆盖填充、匿名有效位、全填充组、嵌套组和非零起点的固定乘积。 |
+| [投影与重建](../test/test_space.py) | 位置、跨度与布局均能解构。重建外层串时，保留原来的三项实参。相同叶序但递归分组不同的布局不相等。数字常量按拼写匹配，`@(_,3)` 和 `Layout((9,_,_))` 分别检查位置与跨度。 |
+| [同一批辅助规则](../test/test_context.py) | 解释执行和原生 Core 对照 131 项期望。布局端用真实位置或构造串执行对应规则，检查返回结果与零次写入。 |
+| [原串与重划](../source/Layout/test/test_substitution.py) | 逻辑起点 1 与提取后的起点 0 对两位对齐给出不同结果。重划原串仍可读取填充。全填充的物理组可自更新，纯构造的全填充组与空串不能成为写回目标。 |
+| [共同内容](../source/Compiler/test/test_projection.py) | 检查重复变量、分支回退、保留原分组，以及一项余串与单叶的区别。 |
+
+### 四个位上的全部有序选择
+
+[selections](../source/Layout/test/test_substitution.py) 把低四位作为原绑定，从高四位取得替换值。长度 0 到 4 共有 341 个有序选择。对长度 n 的每种选择，穷举 16 个原值及全部 2ⁿ 种新值。读取允许重复，校验 74,896 次结果并检查零次存储。空选择只做读取。64 种非空且互不重复的选择产生 10,112 次更新，逐次核对返回基址、整个输入和两侧保护区。另有 276 种选择含重复目标，在生成机器码之前全部拒绝。
+
+同一组显式写回即使两个新值相同，或一个更新会被优化为自复制，也要在消除自复制之前检查物理范围。开放尾部有起点但无已知终点，两个尾部必定相交。正好在尾部起点结束的前缀可以与它并列，判定无需读取尾部。只读重用和子表达式中的纯替换没有这个限制。上述验证针对替换后的结果，不保证处理器上多条存储指令具有原子性。
+
+### 复核本轮种子
+
+在仓库根目录执行以下命令。前一条路径从 #6 种子编译当前源码，后一条从更早的平铺工程独立过渡，两条路径均逐字节比对仓库种子。
+
+~~~sh
+make build/run build/supply
+git show 1d7ed00:tool/seed.elf >build/pr6.elf
+sh tool/build.sh build/pr6.elf core build/transition fresh
+sh tool/build.sh build/transition.elf core build/rebuilt fresh
+cmp build/transition.src build/rebuilt.src
+cmp build/transition.elf build/rebuilt.elf
+cmp build/rebuilt.elf tool/seed.elf
+python3 -B test/origin.py
+~~~
+
+种子由 1,073,936 字节增至 1,090,528 字节。种子和三代 ELF 的 SHA-256 均为 `3f77728664975ef07db10047b2abbe765beb68346330cfe3edd210baa92b4e55`。三代输入均为 73,711 字节，SHA-256 为 `2cc952ca12abe7102cc13120ed92634e79bb5bee1e98a830bbfa5308ce86420b`。
+
+[产物清单](../test/proof/targets.sha256) 中，core、interpret 组装了新的读取与求值规则，map、mixed 组装了布局编译器和共用规则。addi、lift、audit、final、pairs、search 也依赖 Reader。reverse、position、link 的 ELF 不变。[输入清单](../test/proof/inputs.sha256) 只更新 core、mixed、audit 的输入和 Layout 的工程声明。指令目录、75 个布局样例的机器码和其中 64 项历史基线均沿用原记录。
+
+~~~sh
+make clean
+make -j2 verify BUILD_JOBS=3 TEST_JOBS=3
+for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
+~~~
+
+本地清空构建目录后全量验证用时 342.136 秒。47 个 Python 检查均实际执行，未跳过或复用。第三代独立生成 12 个公开目标及其输入，复现全部 75 个布局样例。五份清单共 169 条摘要全部通过。替换专项检查共编译 453 份成功程序，在 Unicorn 中执行 97,043 次，另有 292 份程序按预期被拒绝。运行使用 Linux x86-64、仓库 RV64I 运行器、Unicorn 2.1.4 和 LLVM 19。

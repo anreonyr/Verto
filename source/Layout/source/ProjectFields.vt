@@ -3,11 +3,9 @@ Site @p => p
 Cell Layout(c) => c
 Form #v => v
 
-Offset x => Position Site(x)
-Position (_, n) => i32 n
+Offset @(_, n) => i32 n
 Size $n => i32 n
-Alignment x => Requirement Cell(x)
-Requirement (_, a, _) => i32 a
+Alignment Layout((_, a, _)) => i32 a
 
 SameSite
     @p @p => *

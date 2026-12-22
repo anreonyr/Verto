@@ -1,0 +1,42 @@
+// Generate one ordinary rule (head, pattern, expression) per solved cut.
+// A formal is named by its index in the enclosing argument. Holes have
+// formals too, but no occurrence on the right. Only P, V and () survive.
+Selector record :: (_,p,w,_,_) => ((),AsRow(Formals(p,w)),SelectBody(record))
+AsRow
+    () => ()
+    ((x) xs) => P x AsRow(xs)
+// A flat, nonempty name also works in Core's flat-key environment.
+// Least significant bit first, starting at one.
+Formals p w => FormalNames StartName(p,(*)) w
+StartName
+    () name => name
+    ((_) p) name => StartName p IncrementKey(name)
+IncrementKey
+    () => (*)
+    ((.) high) => ((*) high)
+    ((*) high) => ((.) IncrementKey(high))
+FormalNames
+    _ () => ()
+    key ((_) w) => ((V(key)) FormalNames(IncrementKey(key),w))
+SelectBody
+    (_,_,_,_,('Group,fields)) => SelectFields fields
+    (_,p,w,_,('Fixed,_,tree)) => RuleBody SelectTree(tree,Formals(p,w))
+    (_,p,w,_,'Open) => RuleBody SelectTree(SpanTree(w),Formals(p,w))
+SelectFields
+    () => ()
+    (((_,_,_,_,'Pad)) more) => SelectFields more
+    ((field) more) => P SelectBody(field) SelectFields(more)
+RuleBody (body,()) => body
+SelectTree
+    () args => ((),args)
+    'Cell ((v) rest) => (v,rest)
+    ('P,('Fixed,_,l),('Fixed,_,r)) args => SelectRight SelectTree(l,args) r
+SelectRight (x,args) r => SelectPair x SelectTree(r,args)
+SelectPair x (y,args) => (P(x,y),args)
+
+SpanTree
+    (_) => Cell
+    w => FlatTree w
+FlatTree
+    () => ()
+    ((_) rest) => P Fixed((()),Cell) Fixed(rest,FlatTree(rest))

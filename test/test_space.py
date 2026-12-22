@@ -22,11 +22,22 @@ Keep a :: @p => Original a p
 Original (_,_,#v) (_,offset) => Pick v offset
 Pick (*........) n => n
 Body (_,_,#v) => v
+Here @(_,n) => n
+Here _ => 99
+Edit r :: (old :: @(_,n),x) => Check r{x => n}
+Check (((_,p),(w,_,_),_),v) => Same p v w
+Same #x #x w => w
+Same _ _ _ => 99
+Retain a :: Layout((w,_,_)) => CheckWidth a w
+CheckWidth @(_,p) 9 => p
+
 """
 bits = '(*...)'
 x = '((10,3),(9,1,()),(*........))'
 cases = [('Keep('+x+')',3),('At('+x+')',3),('Size('+x+')',9),('Width('+x+')',9),
          ('At('+bits+')',99),('Size('+bits+')',99),('Width('+bits+')',99),
+         ('Here('+x+')',3), ('Here(((10),(),()))',99),
+         ('Edit(('+x+',0))',9), ('Retain('+x+')',3),
          ('At(Body('+x+'))',99), ('At(((),(8,1,()),(........)))',99)]
 for lhs,rhs,expected,layout in [
     ('((10,0),(8,1,()),(*.......))','((10,0),(4,1,()),(*...))',(1,0,0,0),('F s[8] :: [x[4], y[4]] => ', 's x', 1)),
@@ -68,3 +79,24 @@ for site,want in [('(10,(****))',1), ('(10,(*****))',0), ('(10,())',0), ('(11,(*
     cases += [(f'HasSite({both})',want),(f'Eight({both})',8),(f'HasSite(Content({both}))',0)]
 inspect(cases,rules,target('interpret'))
 print('PASS contiguous, gapped, overlapping, foreign and absent sites')
+
+# Numeric leaves are literal atoms even inside nested projection patterns.
+# A malformed descriptor in the input falls through. A malformed pattern
+# is rejected at definition time, including in an unused helper.
+for pattern, want in [('@(_,3)', 1), ('@(_,4)', 0), ('Layout((9,_,_))', 1),
+                      ('Layout((8,_,_))', 0), ('Layout((09,_,_))', 0)]:
+    rule = f'Pick {pattern} => *\nPick _ => .\n'
+    inspect([('Byte(Pick('+x+'))', want)], 'Byte * => 1\nByte . => 0\n' + rule, target('interpret'))
+    run_case('F s[16] :: [a,x[9]@3,b] => Pick x\n' + rule,
+             [0, 65535], result=lambda _: want, writes=lambda _: [])
+for pattern, value, want in [('25', '19', 0), ('019', '19', 0), ('19', '19', 1),
+                             ('#(19,7)', '(19,7)', 1), ('#(19,7)', '(19,8)', 0)]:
+    rule = f'Pick {pattern} => *\nPick _ => .\n'
+    inspect([(f'Byte(Pick({value}))', want)], 'Byte * => 1\nByte . => 0\n' + rule, target('interpret'))
+    run_case(f'F x[8] => Pick {value}\n' + rule, [0], result=lambda _: want, writes=lambda _: [])
+for pattern in ('@(_)', 'Layout((_,_))'):
+    rule = f'Unused {pattern} => *\n'.encode()
+    for goal, main in [('core', b'\nMain () => ()\n'), ('interpret', b'Main () => ()\n'),
+                       ('mixed', b'F x[8] => x\n')]:
+        execute(target(goal), main + rule, reject=True)
+print('PASS decimal atoms, descriptor arity and literal subpatterns across all three entries')

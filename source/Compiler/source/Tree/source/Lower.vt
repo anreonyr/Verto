@@ -42,18 +42,18 @@ Plan
     () env body defs fail => BuildTree body env defs
     ((((),path)) todo) env body defs fail => Decide path Plan(todo,env,body,defs,fail) fail
     (((('K,name),path)) todo) env body defs fail => TestTree path Constant(name) Plan(todo,env,body,defs,fail) fail
-    (((('V,key),path)) todo) env body defs fail => Plan todo (((key,path)) env) body defs fail
-    (((('Capture,key,shape),path)) todo) env body defs fail
-        => ExactSlot Find(key,env) key path (((shape,path)) todo) env body defs fail
-    (((('Tie,key,slot),path)) todo) env body defs fail => SlotTest Find(key,env) key path todo (((slot,path)) env) body defs fail
+    (((('V,key),path)) todo) env body defs fail => Bind Find(key,env) key path todo env body defs fail
+    ((('Anon,_)) todo) env body defs fail => Plan todo env body defs fail
+    (((('Label,name,pat),path)) todo) env body defs fail => Bind Find(name,env) name path (((pat,path)) todo) env body defs fail
+    (((('C,'Hash,pat),path)) todo) env body defs fail => Plan (((pat,Jump((254,1),path))) todo) env body defs fail
     (((('P,a,b),path)) todo) env body defs fail => GuardCell path Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail) fail
-ExactSlot
+Bind
     'Absent key path todo env body defs fail => Plan todo (((key,path)) env) body defs fail
     ('Hit,prior) _ path todo env body defs fail => TestTree path prior Plan(todo,env,body,defs,fail) fail
-SlotTest
-    'Absent key path todo env body defs fail => Plan todo (((key,Jump((254,1),path))) env) body defs fail
-    ('Hit,('Jump,_,prior)) _ path todo env body defs fail => Decide Jump((254),Fork(path,prior)) Plan(todo,env,body,defs,fail) fail
-TestTree left right yes fail => Decide Jump((),Fork(left,right)) yes fail
+// Fuse equal projections only after the ordinary repeated binding is known.
+TestTree
+    ('Jump,(254,1),left) ('Jump,(254,1),right) yes fail => Decide Jump((254),Fork(left,right)) yes fail
+    left right yes fail => Decide Jump((),Fork(left,right)) yes fail
 GuardCell path yes fail => Decide path fail Decide(RefA(path),yes,fail)
 
 BuildTree

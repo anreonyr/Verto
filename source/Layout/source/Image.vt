@@ -3,10 +3,11 @@
 // known digit or a position in the immutable input. Layout supplies
 // a width for unsized decimal text, never an ordering decision.
 Image
-    ('Located,p,w,_,src,body) shape rest => Image PayloadAt(p,w,src,body) shape rest
+    ('Label,_,body) shape rest => Image body shape rest
+    ('V,key) _ rest => ((Cell(InputIndex(key))) rest)
+    ('V,_,bit) _ rest => ((bit) rest)
     () _ rest => rest
     ('Literal,value) shape rest => Image value shape rest
-    ('Slice,bits) _ rest => Cat bits rest
     ('Bit,bit) _ rest => ((bit) rest)
     ('K,text) 'Same rest => ((K(text)) rest)
     ('K,text) shape rest => Atom text shape rest
