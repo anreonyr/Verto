@@ -8,6 +8,7 @@ Values
     ((?NewKey) ((?W,name)) more) env => P K(name) Values(more,env)
     (((?W,name)) ((?U,rows)) more) env => P Update(name,Find(name,env),Changes(rows,env,())) Values(more,env)
     (((?W,name)) more) env => P V(name) Values(more,env)
+    ((?Arm,ts) : more) env => P Values(ts,env) Values(more,env)
     (((?G,ts)) more) env => P TreeValue(Has(58,ts),ts,env) Values(more,env)
     (((?Vertical,rows)) more) env => P Values(LinesAsItems(Paths(Roots(rows))),env) Values(more,env)
 Arguments

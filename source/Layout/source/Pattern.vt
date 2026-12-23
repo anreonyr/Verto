@@ -4,17 +4,13 @@ Field
     (?Literal,value) => Literal value
     (?Bit,bit) => Bit bit
     ?Hole => Anon
-    (?W,((c) cs)) => WordPattern Has(c,Digits(())) ((c) cs)
+    (?Num,digits) => K digits
+    (?W,name) => V name
     (?K,name) => K name
+    (?Arm,ts) => Template ts
     (?G,ts) => TreePattern Has(58,ts) ts
     (?Bracket,ts) => Spaces SpaceGroup(Has(Comma,ts),ts)
     (?Vertical,rows) => Field G(FieldLines(Paths(Roots(rows))))
-
-// Match decimal atoms by spelling, just like Core. An explicit binder
-// (44 :: Byte), a field width and a gap are parsed by their own clauses.
-WordPattern
-    ?Yes text => K text
-    ?No name => V name
 
 // Only a width can take a pinned offset. In a pattern the three
 // prefixes accept the same variable, wildcard or grouped pattern.
@@ -25,11 +21,13 @@ Template
     ((?AtSign) (t) rest) => P C(Site,SitePattern(ProjectionPattern(t))) Template(rest)
     ((?Cell) (t) rest) => P C(Cell,CellPattern(ProjectionPattern(t))) Template(rest)
     ((?Hash) (t) rest) => P C(Hash,ProjectionPattern(t)) Template(rest)
+    (((?Num,label)) (?BindAs) more) => Attach label Template(more)
     (((?W,label)) (?BindAs) more) => Attach label Template(more)
     ((?MatchKey) ((?W,name)) rest) => P K(name) Template(rest)
     ((?NewKey) ((?W,name)) rest) => P K(name) Template(rest)
     ((token) rest) => P Field(token) Template(rest)
 Slot
+    (?Num,label) spec rest => Slot W(label) spec rest
     ?Hole spec rest => P Span((),spec,Open) Template(rest)
     (?W,name) spec ((?BindAs) (field) more) => P Span(name,spec,Field(field)) Template(more)
     (?W,name) spec rest => P Span(name,spec,Open) Template(rest)
@@ -39,8 +37,7 @@ Dimensions
 ProjectionPattern
     (?G,ts) => Field G(ts)
     ?Hole => Anon
-    (?W,((c) cs)) => SymbolKey Has(c,Digits(())) ((c) cs)
-SymbolKey ?No key => V key
+    (?W,key) => V key
 // A whole descriptor or an exact decomposition has the same arity in
 // both readers. Malformed shapes are errors even in an unused clause.
 SitePattern
@@ -108,11 +105,8 @@ SpaceItems
 SpaceItem
     (((?W,name)) ((?Bracket,spec)) (?AtSign) (p) rest) => Single Slot(W(name),Dimensions(p,spec),rest)
     (((?W,name)) ((?Bracket,spec)) rest) => Single Slot(W(name),Dimensions(Hole,spec),rest)
-    ((?W,((c) cs))) => GapOrName Has(c,Digits(())) ((c) cs)
+    ((?Num,digits)) => Pad PositiveCount(digits)
     ts => Single Template(ts)
-GapOrName
-    ?Yes digits => Pad PositiveCount(digits)
-    ?No name => V name
 SpaceParts
     () => ()
     (((?W,name)) more) => P SpreadSlot(name) SpaceParts(more)
@@ -194,3 +188,6 @@ LinesAsItems
     ((path) more) => ((AsItem(Concat(path))) LinesAsItems(more))
 AsItem (token) => token
 AsItem tokens => G tokens
+
+Apply (?P,(?K,name),args) => C name args
+Apply items => items

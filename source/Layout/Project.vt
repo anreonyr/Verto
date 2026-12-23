@@ -12,8 +12,10 @@ Sources finish => (
     "Shape.vt"
     "Write.vt"
     "Access.vt"
-    "Lex.vt"
+    ((),"/Reader","Lex.vt")
     "Group.vt"
+    ((),"/Reader","Paths.vt")
+    ((),"/Reader","Identity.vt")
     "Pattern.vt"
     "Replace.vt"
     "Scope.vt"
@@ -41,4 +43,4 @@ Sources finish => (
     finish
 )
 
-Vocabulary () => "K V P C W G U Fwd Back BindAs Bit Hole Comma Hash MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right Matched Site Cell Memory PC Link Literal Fixed Immediate Shift Empty Open Varies Packed DirectByte HalfWord FullWord DoubleWord LeftBits RightBits MaskBits Either UpperWord OrBits Ask TestBit CompareBits SkipEqual SkipUnequal Series Suffix ReturnBit WriteBit Repeat StopZero StopOne Cached Finish JumpEq JumpNe OffsetEq OffsetNe SumBits XorBits ShiftBy ShiftBack Args Spaces SpreadSlot Span Group Layout LayoutDef Overlay FieldWidth Relate Section Whole Window Chunks Bracket Tight Pad AtSign Rewrite"
+Vocabulary () => "K V P C W Letter Digit Num CallOpen G U Fwd Back BindAs Bit Hole Comma Hash MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Arm Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right Matched Site Cell Memory PC Link Literal Fixed Immediate Shift Empty Open Varies Packed DirectByte HalfWord FullWord DoubleWord LeftBits RightBits MaskBits Either UpperWord OrBits Ask TestBit CompareBits SkipEqual SkipUnequal Series Suffix ReturnBit WriteBit Repeat StopZero StopOne Cached Finish JumpEq JumpNe OffsetEq OffsetNe SumBits XorBits ShiftBy ShiftBack Args Spaces SpreadSlot Span Group Layout LayoutDef Overlay FieldWidth Relate Section Whole Window Chunks Bracket Tight Pad AtSign Rewrite"

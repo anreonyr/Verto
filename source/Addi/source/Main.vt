@@ -8,8 +8,8 @@ Request
         => Addi Register(d) Register(a) Signed12(ImmediateValue(imm))
     _ source => Realize Relation(source)
 ImmediateValue
+    (?Num,((45) digits)) => Rev Keep(Zeros(()),Opposite(Magnitude(Unsigned(digits))))
     (?Num,digits) => Rev Magnitude(Unsigned(digits))
-    (?W,((45) digits)) => Rev Keep(Zeros(()),Opposite(Magnitude(Unsigned(digits))))
 Magnitude bits => SafeMagnitude Rev(bits) bits
 SafeMagnitude ((.) _) bits => bits
 Output

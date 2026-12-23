@@ -84,6 +84,37 @@ Declare () => !Tag
     check('leaf identity', project(module('App', 'Run')), [('App', body)], b'NNNNYNYNN')
 
 
+def components():
+    files = [('Body','Run () => (65)')]
+    # The flat packet and the demand path share the same project alphabet.
+    # A minus on a path is not the sign of a source-level number.
+    for owner in ('Kit/X09', 'Kit/-9Demo', 'A-B/_Z_9', '9', 'X/9', 'X/Y/', '/X', 'X//Y',
+                  '_', 'X/_', 'X/?Tag', 'A+B', 'X/../Y'):
+        ok = owner in ('Kit/X09', 'Kit/-9Demo', 'A-B/_Z_9')
+        unit = module(owner, 'Run', files=('Body',))
+        check('component ' + owner, project(unit, entry=(owner, 'Run')), files,
+              b'A' if ok else None)
+    for name in ('9','09','9Tag','-9','!Tag','?Tag'):
+        consumer = module('App','Run',(('Lib','Value',name),))
+        check('alias ' + name, project(consumer,module('Lib','Value')),
+              [('App','Run () => (65)'),('Lib','Value () => 65')],None)
+
+
+def order():
+    text = module('Text','Reverse',(('Lib','Rev','Reverse'),),files=())
+    app = module('App','Run',(('Text','Reverse','Flip'),))
+    first = 'Rev () => (65)'
+    fallback = 'Rev _ => (66)'
+    for branches, expected in [([first,fallback], b'A'), ([fallback,first], b'B')]:
+        for exports in ('Rev Other', 'Other Rev'):
+            lib = module('Lib',exports)
+            check('definition order through two aliases', project(lib, text, app),
+                  [('Lib','\n'.join(branches+['Other () => ()'])),('App','Run () => Flip ()')],
+                  expected)
+
+
+components()
+order()
 aliases()
 instance_keys()
 unused_bindings()

@@ -1,19 +1,7 @@
-// Preserve everything between quotes through the line/comment scanner.
-// No escapes or multi-line literals. A byte outside 7-bit ASCII fails Seven.
-Inside
-    ((34) rest) pad text rows => Scan rest pad ((34) text) rows
-    ((10) _) _ _ _ => Invalid ()
-    ((13) _) _ _ _ => Invalid ()
-    ((c) rest) pad text rows => Inside rest pad ((c) text) rows
-QuotedBytes
-    ((34) rest) rev tokens => Lex rest () ((Literal(ByteList(Rev(rev)))) tokens)
-    ((c) rest) rev tokens => QuotedBytes rest ((c) rev) tokens
-
-// ASCII preserves byte order. Each byte contributes eight Site-ordered bits.
-// There is no quote tag in the resulting value.
+// The shared reader has already grouped the eight low-to-high bits.
 ByteList
     () => ()
-    ((c) more) => P Sites(ByteForm(c,Bytes(()),(48))) ByteList(more)
+    ((bits) more) => P BitList(bits) ByteList(more)
 // Inside the byte codec, bit i denotes the coefficient of 2^i.
 Sites number => BitList Rev(number)
 BitList

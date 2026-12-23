@@ -26,11 +26,11 @@ WordsIn
     ((x) more) rev => WordsIn more ((x) rev)
 
 Description ((owner,entry),units) files alphabet
-    => (Symbol(Text(owner,alphabet)),Symbol(Text(entry,alphabet)),Descriptions(units,files,alphabet))
+    => (Address(Text(owner,alphabet)),Symbol(Text(entry,alphabet)),Descriptions(units,files,alphabet))
 Descriptions
     () _ _ => ()
     (((owner,paths,shared,imports,out)) rest) files a
-        => (((Symbol(Text(owner,a)),SourcesOf(paths,files,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)))) Descriptions(rest,files,a))
+        => (((Address(Text(owner,a)),SourcesOf(paths,files,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)))) Descriptions(rest,files,a))
 // An ordered group of source fragments shares one lexical scope.
 // A missing final newline must never let a comment consume the next file.
 SourcesOf
@@ -38,8 +38,9 @@ SourcesOf
     (path) files a => BoundValue Find(Text(path,a),files)
     ((path) rest) files a => Cat BoundValue(Find(Text(path,a),files)) ((10) SourcesOf(rest,files,a))
 PortName
-    ((46) (47) rest) => ((46) (47) Symbol(rest))
-    name => Symbol name
+    ((46) (47) rest) => ((46) (47) Address(rest))
+    ((47) rest) => ((47) Address(rest))
+    name => Address name
 Links
     () _ => ()
     (((owner,words)) rest) a => SameNames PortName(Text(owner,a)) Names(Text(words,a)) Links(rest,a)
