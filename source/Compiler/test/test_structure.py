@@ -24,7 +24,7 @@ def structure():
     check('Main ((a) (b)) => ((b) (a))', b'ab', b'ba')
     check('Main (x) => (x)\nMain x => (66)', b'ab', b'B')
     check('Main (x,y) => Pick((x,y))\nPick x y => ()\nPick (x,y) => (y,x)', b'ab', b'ba')
-    check('Main () => Both (65) (66)\nBoth a b => (a b)\n' + sample('Join'), b'', b'AB')
+    check('Main () => Both (65) (66)\nBoth a b => Join a b\n' + sample('Join'), b'', b'AB')
     check('Main () => Piece((65,66),(66))\nPiece ((a) rest :: #t) #t => ((a) rest)', b'', b'AB')
     check('Main () => Piece((*..))\nPiece (* xs) => Rest(xs)\nRest (..) => (65)', b'', b'A')
     for source in [
@@ -49,7 +49,7 @@ def slots():
         values = '(' + ','.join(map(str, new)) + ')'
         expr = f'Fill(({mask}),xs,{values})'
         source = f'Main xs => Check Gather(({mask}),xs) {expr} Gather(({mask}),{expr})\n'
-        source += 'Check a b c => (a b c)\n' + sample('Join') + rules
+        source += 'Check a b c => Join a Join(b,c)\n' + sample('Join') + rules
         check(source, data, old + changed + new)
     print('PASS all 16 four-slot masks, extraction, replacement and preservation')
 

@@ -34,12 +34,13 @@ TupleLength
 ValueParts
     () => ()
     (?P,(?Bit,b),more) => P Bit(b) ValueParts(more)
+    // A final open tail needs no traversal. Earlier fragments must
+    // supply a closed prefix, even when the next fragment is empty.
+    (?P,value,()) => value
     (?P,value,more) => AppendValue value ValueParts(more)
 AppendValue
     () tail => tail
     (?P,value,rest) tail => P value AppendValue(rest,tail)
-    value () => value
-    value tail => C (74,111,105,110) P(value,P(tail,()))
 Result ((x) xs) env => Collapse Values(((x) xs),env)
 
 Changes

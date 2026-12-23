@@ -91,13 +91,12 @@ OneItem
     ((name) (?BindAs) rest) => ((name) (BindAs) OneItem(rest))
     (((?K,b)) bs) => (G(BitRun(((K(b)) bs))))
 
-// A fixed prefix consumes its known number of items. A variable prefix
-// requires an ordinary Join call and therefore cannot be a pattern.
+// Only the last fragment may be open. A fixed prefix constructs pairs.
+// Call a rule explicitly when the left side must be traversed.
 Fragments
     (x) => x
     (((?G,fixed)) more) => Front fixed TailTokens(more)
     (((?K,b)) more) => LeadingBits more (K(b))
-    ((x) more) => Call (W((74,111,105,110)),x,Fragments(more))
 LeadingBits
     () rev => G Rev(rev)
     (((?K,b)) more) rev => LeadingBits more ((K(b)) rev)

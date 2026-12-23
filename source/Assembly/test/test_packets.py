@@ -201,15 +201,17 @@ def recursion():
 def syntax_and_order():
     seq = module('Seq', 'Join')
     files = [('Seq', 'Join () ys => ys\nJoin ((x) xs) ys => ((x) Join(xs,ys))'),
-             ('App', 'Run ((p) (q) xs) => (xs (p) (q))')]
-    check('syntax dependency', project(seq, module('App', 'Run', (('Seq', 'Join'),))),
-          files, b'cdab', b'abcd')
+             ('App', 'Run (p,q : xs) => Join xs (p,q)')]
+    app = project(seq, module('App', 'Run', (('Seq', 'Join'),)))
+    check('explicit dependency', app, files, b'cdab', b'abcd')
+    check('imports cannot change grouping', app,
+          [files[0], ('App', 'Run (p,q : xs) => (xs (p) (q))')], None)
     check('no ambient Join', project(seq, module('App', 'Run')), files, None)
     files = [('one', 'Pick _ => 65 // no final newline'),
              ('two', 'Pick () => 66'), ('call', 'Run () => (Pick(()))')]
     for paths, expected in [(('one', 'two', 'call'), b'A'), (('two', 'one', 'call'), b'B')]:
         check('declared fragment order', project(module('App', 'Run', files=paths)), files, expected)
-    print('PASS implicit Join requires a binding, fragments retain declared order')
+    print('PASS only explicit Join uses a binding, fragments retain declared order')
 
 
 def framing_and_entry():
