@@ -1,12 +1,9 @@
-// One source position contains a token or a run of neighbours. A key
-// before another term consumes the suffix of that position only. Product
-// siblings are visited separately. No values are scanned after substitution.
+// A grouped item in a product can itself be a row. Only source rows
+// re-enter Item. Values produced by replacement never pass through here.
 Value
-    ((?K,name),_) => K (name)
     ((?Num,text),_) => K (text)
-    ((((?K,name)) (x) xs),env) => (K(name) : Value(((x) xs),env))
-    (((?W,key),(?U,rows)),env) => Edited (key,rows,env)
-    ((x),env) => Value (x,env)
+    (ts :: (((_ : _)) _),env) => Item (ts,env)
+    (token,_) => Symbol token
 Values
     ((),_) => ()
     ((((?W,key)) ((?U,rows)) more),env) => P (Edited(key,rows,env),Values(more,env))

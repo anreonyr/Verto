@@ -12,6 +12,7 @@ Sources (finish) => (
     "Shape.vt"
     "Write.vt"
     "Access.vt"
+    ((),"/Reader","Syntax.vt")
     ((),"/Reader","Lex.vt")
     "Group.vt"
     ((),"/Reader","Paths.vt")
