@@ -57,6 +57,7 @@ Entry ((((((?Id,_,_)) args),_)) _) => Single Template(Spellings(args))
 Spellings
     () => ()
     (((?Id,name,_)) rest) => ((W(name)) Spellings(rest))
+    ((?Arm,ts) : rest) => (Arm(Spellings(ts)) : Spellings(rest))
     (((?G,ts)) rest) => ((G(Spellings(ts))) Spellings(rest))
     (((?Vertical,rows)) rest) => ((G(Spellings(FieldLines(Paths(Roots(rows)))))) Spellings(rest))
     ((token) rest) => ((token) Spellings(rest))

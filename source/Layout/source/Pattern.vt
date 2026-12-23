@@ -6,6 +6,7 @@ Field
     ?Hole => Anon
     (?W,((c) cs)) => WordPattern Has(c,Digits(())) ((c) cs)
     (?K,name) => K name
+    (?Arm,ts) => Template ts
     (?G,ts) => TreePattern Has(58,ts) ts
     (?Bracket,ts) => Spaces SpaceGroup(Has(Comma,ts),ts)
     (?Vertical,rows) => Field G(FieldLines(Paths(Roots(rows))))

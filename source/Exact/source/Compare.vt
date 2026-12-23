@@ -1,11 +1,11 @@
 // A field boundary is part of the descriptor. Only compare Form at atoms.
 SameTree
     () () => Yes
-    ((a) b) ((c) d) => SameRest SameTree(a,c) b d
+    (a : b) (c : d) => SameRest SameTree(a,c) b d
     () _ => No
     _ () => No
-    ((_) _) _ => No
-    _ ((_) _) => No
+    (_ : _) _ => No
+    _ (_ : _) => No
     #x #x => Yes
     _ _ => No
 SameRest
@@ -15,5 +15,5 @@ SameRest
 // Unary lengths consume one slot, including a slot containing ().
 SameLength
     () () => Yes
-    ((_) xs) ((_) ys) => SameLength xs ys
+    (_ : xs) (_ : ys) => SameLength xs ys
     _ _ => No

@@ -1,16 +1,16 @@
 // Common sequence rules and length comparison.
 Turn () acc => acc
-Turn ((x) xs) acc => Turn xs ((x) acc)
+Turn (x : xs) acc => Turn xs (x : acc)
 Rev xs => Turn xs ()
 Cat a b => Turn Rev(a) b
 // Only callers with flat names, numeric bytes or register bits use Has.
 // The token stream can contain nested rows and therefore uses delimiters.
 Has key () => No
-Has #key ((#key) more) => Yes
-Has key ((x) more) => Has key more
+Has #key (#key : more) => Yes
+Has key (x : more) => Has key more
 
 // Compare two lengths by consuming their slots together.
 Compare () () => Same
-Compare () ((x) xs) => Deeper
-Compare ((x) xs) () => Less
-Compare ((x) xs) ((y) ys) => Compare xs ys
+Compare () (x : xs) => Deeper
+Compare (x : xs) () => Less
+Compare (x : xs) (y : ys) => Compare xs ys

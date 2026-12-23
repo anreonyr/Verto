@@ -47,7 +47,17 @@ Complete () kids rev => ((Rev(rev),kids))
 Complete ((?Block,header,arms)) kids rev => WrapArms Rev(rev) header Alternatives(Roots(arms)) kids
 Complete ((x) xs) kids rev => Complete xs kids ((x) rev)
 WrapArms prefix header () kids => ()
-WrapArms prefix header (((body,inside)) more) kids => (((Cat(prefix,(G(Cat(header,body)))),Merge(inside,kids))) WrapArms(prefix,header,more,kids))
+WrapArms prefix header (((body,inside)) more) kids => (((Cat(prefix,(ArmGroup(header,body))),Merge(inside,kids))) WrapArms(prefix,header,more,kids))
+// A distributed prefix binds only the first name. The rest of that
+// direct arm supplies ordinary argument slots, just as in Core.
+ArmGroup
+    (?MatchKey) body => KeyArm MatchKey body
+    (?NewKey) body => KeyArm NewKey body
+    header body => G Cat(header,body)
+KeyArm mark body => ArmItems Has(Comma,body) Has(58,body) (mark : body)
+ArmItems
+    ?No ?No ts => Arm ts
+    _ _ ts => G ts
 Merge () kids => kids
 Merge inside () => inside
 Paths nodes => Flatten Alternatives(nodes)

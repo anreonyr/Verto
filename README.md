@@ -19,6 +19,8 @@ Run xs => Reverse xs
 
 [工程声明](source/Reverse/Project.vt)把 [Sequence](source/Sequence/Project.vt) 导出的 `Rev` 绑定到本地名 `Reverse`。从 [Build.vt](source/Build.vt) 选择 `reverse` 后，编译器只索取两个工程声明和两个源码片段。在相同的根目录里选择 `core` 就能重建编译器。
 
+从[三个字节的交换](document/reading.md)看子串边界、长度如何包含自身，以及怎样从改名后的调用找到声明。
+
 ## 仓库导航
 
 | 目录 | 从哪里读起 |
@@ -60,18 +62,20 @@ printf abcd | build/run build/echo.elf
 ## 从小例子看源码
 
 ~~~verto
-Main ((p) (q) xs) => (xs (p) (q))
+Main (p, q : xs) => Join xs (p,q)
 Join () ys => ys
-Join ((x) xs) ys => ((x) Join(xs,ys))
+Join (x : xs) ys => (x : Join(xs,ys))
 ~~~
 
-`(p)` 和 `(q)` 各消费一项，xs 捕获余串。右边把 xs 放在最前。未知长度的左片段通过普通 Join 规则连接。已封装的定长前缀直接构造对子。没有给出唯一分界的左侧模式 `(x xs)` 会被拒绝。
+`p` 和 `q` 各消费一项，冒号后的 xs 捕获余串。右边把 xs 放在最前。未知长度的左片段通过普通 Join 规则连接。已封装的定长前缀直接构造对子。没有给出唯一分界的左侧模式 `(x xs)` 会被拒绝。
 
 | 写法 | 含义 |
 |---|---|
 | `.`、`*` | 两种 Bit。连续书写只省略空格 |
 | `()`、`(())` | 空串、只含空串一项的串 |
 | `(a,b)`、`(a b)` | 两个分项、在当前层连接两个串 |
+| `(a : b)`、`(a,b : rest)` | 直接给出右子树，或取前两项后保留尾部 |
+| `!Free`、`?Free` | 声明一个身份、匹配这个身份 |
 | `[a,b]`、`[A B]` | 两个空间成员、拼接两个已声明片段 |
 | `F (a,b)`、`F(a,b)` | 一个二项串实参、两个实参 |
 | `s :: P` | 匹配 P，同时保留命中的整个 s |

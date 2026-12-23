@@ -44,6 +44,7 @@ Resolve
 ResolveToken
     (?Id,name,pos) ?Left locals names => W name
     (?Id,name,pos) ?Right locals names => Use Find(name,locals) name names
+    (?Arm,ts) side locals names => Arm Scoped(ts,side,locals,names)
     (?G,ts) side locals names => G Scoped(ts,side,locals,names)
     (?Args,ts) side locals names => Args Scoped(ts,side,locals,names)
     (?Vertical,rows) ?Left locals names => G Scoped(FieldLines(Paths(Roots(rows))),Left,locals,names)

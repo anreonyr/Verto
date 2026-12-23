@@ -4,7 +4,7 @@ Execute program name args => Call (program,()) name args
 Call (program,facts) name args => Try (program,facts) program name args No
 Try
     _ () name args ?No => Library name args
-    ctx (((key,pat,rhs)) rest) name args seen => Candidate SameTree(name,key) ctx pat rhs rest name args seen
+    ctx ((key,pat,rhs) : rest) name args seen => Candidate SameTree(name,key) ctx pat rhs rest name args seen
 Candidate
     ?Yes (program,facts) pat rhs rest name args _
         => Selected Match(pat,args,(facts,())) (program,facts) rest name args rhs
