@@ -1,0 +1,21 @@
+// Preorder tags: 0 empty, 10 leaf, 11 pair. The payload is a list of Bits.
+Encode tree => Describe tree Leaves(tree,())
+Describe
+    () tail => (. : tail)
+    . tail => (*,. : tail)
+    * tail => (*,. : tail)
+    (a : b) tail => (*,* : Describe(a,Describe(b,tail)))
+
+// Parse one shape, then use exactly its number of leaves from the same input.
+Decode bits => Payload ReadShape(bits)
+Payload
+    (shape,bits) => Complete Fill(shape,bits)
+    () => ()
+ReadShape
+    (. : rest) => ((),rest)
+    (*,. : rest) => (.,rest)
+    (*,* : rest) => ReadRight ReadShape(rest)
+    _ => ()
+ReadRight
+    (a,rest) => Rejoin a ReadShape(rest)
+    () => ()
