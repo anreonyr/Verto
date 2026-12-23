@@ -1,7 +1,8 @@
-// Only a name followed by one complete expression denotes application.
+// An expression spine is an ordinary cons with a key as head.
+// P represents a data constructor, including a quoted key in first position.
 // A comma or a line delimits a value. Bare keys and products stay data.
 Result
-    ((((?K,name)) (x) xs),env) => C (name,Result(((x) xs),env))
+    ((((?K,name)) (x) xs),env) => (K(name) : Result(((x) xs),env))
     (((?W,key),(?U,rows)),env) => Edited (key,rows,env)
     ((x),env) => Value (x,env)
 Value

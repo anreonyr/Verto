@@ -8,7 +8,7 @@ NamesText
     (((name) rest)) => Cat (name,((44) NamesText(rest)))
 Shapes
     (()) => ()
-    ((((name,tree,_)) rows)) => Inspect (name,FormTree(tree),Shapes(rows))
+    (((((?P,(?K,name),tree),_)) rows)) => Inspect (name,FormTree(tree),Shapes(rows))
 FormTree
     (()) => ()
     ((?K,x)) => x

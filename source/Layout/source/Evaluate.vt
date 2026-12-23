@@ -37,7 +37,7 @@ CheckedSize (?Yes,value) => value
 
 // Stop as soon as a condition needs a machine branch. These clauses
 // precede the normal pair and call continuations in Evaluator/Apply.vt.
-Selected ((?Ask,test),_,_,_,_,_) => Ask (test)
+Selected ((?Ask,test),_,_,_,_) => Ask (test)
 SubLeft ((?Ask,test),_,_,_) => Ask (test)
 SubRight ((?Ask,test),_) => Ask (test)
 SubCall ((?Ask,test),_,_) => Ask (test)

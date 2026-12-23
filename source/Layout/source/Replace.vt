@@ -71,4 +71,4 @@ RemoveKey
 
 LocalRule (name,tree,body,env) => CheckedBody (name,tree,Result(body,env),env)
 CheckedBody (name,tree,rhs,env) => Checked (CheckTies(env,env,rhs),name,tree,rhs)
-Checked (?Yes,name,pat,rhs) => (name,pat,rhs)
+Checked (?Yes,name,pat,rhs) => (P(K(name),pat),rhs)

@@ -27,8 +27,8 @@ Step
     ((k,l),rest,?Yes,rows) => Translations (rest,Yes,(((l,k)) rows))
 Translation (row) => InputShape (row,OneRule((row)))
 InputShape
-    ((_,(?P,(?V,(120,53)),(?P,(?V,(120,54)),())),(?P,(?V,(120,54)),(?P,(?V,(120,53)),()))),_) => ()
-    ((_,(?P,(?V,(120,53)),(?P,(?V,(120,54)),())),_),diff) => BoundDeltas (StageChanges(diff,Zeros(()),Zeros(())))
+    (((?P,_,(?P,(?V,(120,53)),(?P,(?V,(120,54)),()))),(?P,(?V,(120,54)),(?P,(?V,(120,53)),()))),_) => ()
+    (((?P,_,(?P,(?V,(120,53)),(?P,(?V,(120,54)),()))),_),diff) => BoundDeltas (StageChanges(diff,Zeros(()),Zeros(())))
 StageChanges
     ((),k,l) => (k,l)
     (((((?Site,(..*.*)),(?Add,(?Cell,(..*.*)),(?Const,k)))) rest),_,l) => StageChanges (rest,k,l)

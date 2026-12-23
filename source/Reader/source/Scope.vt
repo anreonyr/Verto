@@ -27,7 +27,7 @@ HeaderLine
     (((10) body),rev) => Compile (body,Public(Rev ((10) rev)))
     (((ch) rest),rev) => HeaderLine (rest,((ch) rev))
 
-// Source-to-rules. The result is a plain string of triples.
+// Source-to-rules. The result is a sequence of (pattern, replacement) pairs.
 Compile (input,public) => SourcePaths (ReadRows(input,()),public)
 ReadRows (input,path) => OrientPaths (Paths(Roots StampRows(Grouped input,path)))
 SourcePaths (rows,public) => CompileAll (rows,Collect(rows,public))

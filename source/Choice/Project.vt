@@ -19,7 +19,7 @@ Rules (entry,selectors) => (
     "Search.vt"
     entry
 )
-Vocabulary (()) => "K V P C Yes No Less Hit Absent Outside Site Cell Memory PC Link Environment Plus Neg Add Sub Const ReadOnly Multiple"
+Vocabulary (()) => "K V P Yes No Less Hit Absent Outside Site Cell Memory PC Link Environment Plus Neg Add Sub Const ReadOnly Multiple"
 Imports (()) => (
     ("Sequence","Cat Rev Turn Compare")
     ("Octets","Alphabet Bytes Little ToBytes FlattenBits")

@@ -3,7 +3,7 @@
 // Those actuals have logical indices but no binding to a store destination.
 Reduce (tree :: (_,p,w,_,_),input) => Annotate (tree,input,ApplySelector(Selector(tree),p,w,input))
 ApplySelector
-    ((_,_,rhs),_,_,()) => rhs
+    ((_,rhs),_,_,()) => rhs
     (rule,p,w,input) => Execute ((rule),(),AsRow(Inputs(p,w,input)))
 Inputs
     (p,w,()) => Formals (p,w)

@@ -1,16 +1,23 @@
-// Resolve helpers in source order. A failed candidate discards only
-// its own captures. An unresolved test suspends the entire expression.
-Execute (program,name,args) => Call ((program,()),name,args)
-Call ((program,facts),name,args) => Try ((program,facts),program,name,args,No)
+// Each row is (pattern, replacement). The ordinary matcher checks the
+// whole subject, including its head. A miss alone does not grant a fallback.
+Execute (program,name,args) => Call ((program,()),P(K(name),args))
+Call ((program,facts),subject) => Try ((program,facts),program,subject)
 Try
-    (_,(),name,args,?No) => Library (name,args)
-    (ctx,((key,pat,rhs) : rest),name,args,seen) => Candidate (SameTree(name,key),ctx,pat,rhs,rest,name,args,seen)
-Candidate
-    (?Yes,(program,facts),pat,rhs,rest,name,args,_) => Selected (Match(pat,args,(facts,())),(program,facts),rest,name,args,rhs)
-    (?No,ctx,_,_,rest,name,args,seen) => Try (ctx,rest,name,args,seen)
+    ((program,_),(),(?P,(?K,name),args)) => Fallback (FirstHead(name,program),name,args)
+    ((program,facts),((pat,rhs) : rest),subject) => Selected (Match(pat,subject,(facts,())),(program,facts),rest,subject,rhs)
 Selected
-    (?No,ctx,rest,name,args,_) => Try (ctx,rest,name,args,Yes)
-    ((?Matched,(_,table)),ctx,_,_,_,rhs) => Evaluate (ctx,rhs,table)
+    (?No,ctx,rest,subject,_) => Try (ctx,rest,subject)
+    ((?Matched,(_,table)),ctx,_,_,rhs) => Evaluate (ctx,rhs,table)
+
+// Used only after complete failure, or for Layout's first-clause width proof.
+// A defined head that rejected this input must not become a constructor.
+FirstHead
+    (_,()) => Absent
+    (name,(((?P,(?K,key),pat),rhs) : more)) => FirstRow (SameTree(name,key),name,pat,rhs,more)
+FirstRow
+    (?Yes,_,pat,rhs,_) => Hit (pat,rhs)
+    (?No,name,_,_,more) => FirstHead (name,more)
+Fallback (?Absent,name,args) => Library (name,args)
 
 // Compare closed values by structure. Layout puts the two cases
 // for operands with pending bit tests ahead of this clause.
@@ -23,7 +30,7 @@ Evaluate
     (_,(?V,name),table) => BoundValue (Find(name,table))
     (_,(?K,name),_) => K (name)
     (ctx,(?P,a,b),table) => SubLeft (Substitute(ctx,a,table),ctx,b,table)
-    (ctx,(?C,name,expr),table) => SubCall (Substitute(ctx,expr,table),ctx,name)
+    (ctx,((?K,name) : expr),table) => SubCall (Substitute(ctx,expr,table),ctx,name)
 SubLeft (a,ctx,b,table) => SubRight (Substitute(ctx,b,table),a)
 SubRight (b,a) => P (a,b)
-SubCall (args,ctx,name) => Call (ctx,name,args)
+SubCall (args,ctx,name) => Call (ctx,P(K(name),args))

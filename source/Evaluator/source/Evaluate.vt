@@ -15,7 +15,7 @@ Normal
 
 // A head with no defining clauses is an ordinary constructor.
 Library (name,args) => P (K(name),args)
-Try (_,(),name,_,?Yes) => Missing (name)
+Fallback ((?Hit,_,_),name,_) => Missing (name)
 Substitute (ctx,rhs,table) => Evaluate (ctx,rhs,table)
 
 // The input to this entry is the original file, with no host-side tokenization.

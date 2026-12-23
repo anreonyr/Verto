@@ -22,7 +22,7 @@ WithNames (tree,env,((((((?Id,name,_)) _),body)) rest),names) => PlanStart (Desc
 // Collect layout requirements from the same left sides before erasure.
 Constrain
     (_,(),()) => ()
-    (env,((((((?Id,_,_)) args),_)) rows),(((name,pat,body)) rules)) => (((name,ConstrainedTree(ExpandPlan(Single Template Spellings args,env),pat,env),body)) Constrain(env,rows,rules))
+    (env,((((((?Id,_,_)) args),_)) rows),((((?P,head,pat),body)) rules)) => (((P(head,ConstrainedTree(ExpandPlan(Single Template Spellings args,env),pat,env)),body)) Constrain(env,rows,rules))
 ConstrainedTree (tree,pat,env) => ConstrainTree (HasPlan tree,tree,pat,env)
 ConstrainTree
     (?No,arg,pat,env) => RequireShape (pat,Requirements(arg,env,()))
@@ -66,10 +66,10 @@ Erase
     (tree) => tree
 Prepare (env,tree,rules) => EntryMode (Inspect(rules,()),rules,tree,env)
 EntryMode
-    (?Yes,(((entry,(?Label,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),()))),(?Rewrite,_,body))) more),_,_) => DynamicEntry (WriteBit,key,body,more)
-    (?Yes,(((entry,(?Label,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),()))),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
-    (?Yes,(((entry,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),())),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
-    (?Yes,(((entry,(?Series,key),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
-    (?Yes,(((entry,(?P,(?Series,key),()),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
+    (?Yes,((((?P,_,(?Label,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),())))),(?Rewrite,_,body))) more),_,_) => DynamicEntry (WriteBit,key,body,more)
+    (?Yes,((((?P,_,(?Label,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),())))),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
+    (?Yes,((((?P,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),()))),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
+    (?Yes,((((?P,_,(?Series,key)),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
+    (?Yes,((((?P,_,(?P,(?Series,key),())),body)) more),_,_) => DynamicEntry (ReturnBit,key,body,more)
     (?Yes,rules,tree,env) => ReadyRules (Yes,rules,Survey(tree,(),env,Yes))
-ReadyRules (?Yes,(((name,pat,body)) more),(before,end)) => Assemble (Specialize((((name,pat,body)) more),name,before,end,()),Alphabet(Bytes(())))
+ReadyRules (?Yes,rules :: ((((?P,(?K,name),_),_)) _),(before,end)) => Assemble (Specialize(rules,name,before,end,()),Alphabet(Bytes(())))

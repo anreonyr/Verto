@@ -23,14 +23,14 @@ ElementShape
 // input bit count. The unchanged prefix is shared with an optional
 // one-bit destination at the first Site after the dynamic field.
 DynamicEntry
-    (?ReturnBit,key,(?C,name,(?V,arg)),program) => LowerLoop (ReturnBit,Demand(SameTree(key,arg),name),program)
-    (?WriteBit,key,(?P,(?V,head),(?P,(?Label,_,(?C,name,(?V,arg))),())),program) => LowerLoop (WriteBit,Demand(SameTree((key,key),(head,arg)),name),program)
+    (?ReturnBit,key,((?K,name) : (?V,arg)),program) => LowerLoop (ReturnBit,Demand(SameTree(key,arg),name),program)
+    (?WriteBit,key,(?P,(?V,head),(?P,(?Label,_,((?K,name) : (?V,arg))),())),program) => LowerLoop (WriteBit,Demand(SameTree((key,key),(head,arg)),name),program)
 LowerLoop (mode,name,program) => Cases (mode,name,LoopRules(name,program,()))
 LoopRules
     (_,(),((row) rev)) => Rev ((row) rev)
-    (name,(((key,pat,rhs)) rest),rev) => LoopRule (SameTree(name,key),name,pat,rhs,rest,rev)
+    (name,((((?P,(?K,key),pat),rhs)) rest),rev) => LoopRule (SameTree(name,key),name,pat,rhs,rest,rev)
 LoopRule
-    (?Yes,name,pattern,rhs,rest,rev) => LoopRules (name,rest,(((name,HeadPattern(pattern),LoopBody(name,pattern,rhs))) rev))
+    (?Yes,name,pattern,rhs,rest,rev) => LoopRules (name,rest,(((P(K(name),HeadPattern(pattern)),LoopBody(name,pattern,rhs))) rev))
     (?No,name,_,_,rest,rev) => LoopRules (name,rest,rev)
 
 // A single scan step may inspect the head and bind the entire tail.
@@ -44,7 +44,7 @@ HeadTail (?No,head,tail) => P (V(head),V(tail))
 // Unify the recursive argument with this clause's actual tail binder.
 // Repeat is internal data and never enters the ordinary interpreter.
 LoopBody
-    (name,(?P,_,(?V,tail)),(?C,call,(?V,arg))) => Demand (SameTree((name,tail),(call,arg)),K(Repeat))
+    (name,(?P,_,(?V,tail)),((?K,call) : (?V,arg))) => Demand (SameTree((name,tail),(call,arg)),K(Repeat))
     (_,_,(?Bit,bit)) => Bit (bit)
     (_,_,(?V,x)) => V (x)
 

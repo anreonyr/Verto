@@ -21,11 +21,12 @@ Prelude (()) => (
     ((254,6),Arg)
     ((254,7),Jump((254,2),Fork(RefA(RefB(RefA(Arg))),Jump((254,2),Fork(RefB(RefB(RefA(Arg))),RefB(Arg))))))
 )
+// Specialize the ordinary first K pattern once, leaving the tail as Arg.
 // Record each head once in source order. Grouped clauses also answer
 // constructor vs call queries without searching every duplicate head.
 GroupRows
     ((),order,defs) => Cat (Prelude(()),EmitRows(Rev order,defs))
-    ((((name,p,q)) rows),order,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,order,defs)
+    (((((?P,(?K,name),p),q)) rows),order,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,order,defs)
 AddRow
     (?Absent,name,row,rows,order,defs) => GroupRows (rows,((name) order),Extend(name,(row),defs))
     ((?Hit,same),name,row,rows,order,defs) => GroupRows (rows,order,Extend(name,((row) same),defs))
@@ -61,7 +62,7 @@ BuildTree
     ((?K,name),env,defs) => Constant (name)
     ((?V,key),env,defs) => BoundValue (Find(key,env))
     ((?P,l,r),env,defs) => Fork (Nil,Fork(BuildTree(l,env,defs),BuildTree(r,env,defs)))
-    ((?C,name,args),env,defs) => Dispatch (Lookup(name,defs),name,BuildTree(args,env,defs))
+    (((?K,name) : args),env,defs) => Dispatch (Lookup(name,defs),name,BuildTree(args,env,defs))
 Dispatch
     ((?Hit,_),name,args) => Jump (name,args)
     (?Absent,name,args) => Fork (Nil,Fork(Constant(name),args))

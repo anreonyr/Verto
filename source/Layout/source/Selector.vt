@@ -1,7 +1,7 @@
-// Generate one ordinary rule (head, pattern, expression) per solved cut.
+// Generate one ordinary rule (headed pattern, expression) per solved cut.
 // A formal is named by its index in the enclosing argument. Holes have
 // formals too, but no occurrence on the right. Only P, V and () survive.
-Selector (record :: (_,p,w,_,_)) => ((),AsRow(Formals(p,w)),SelectBody(record))
+Selector (record :: (_,p,w,_,_)) => (P(K(()),AsRow(Formals(p,w))),SelectBody(record))
 AsRow
     (()) => ()
     (((x) xs)) => P (x,AsRow(xs))

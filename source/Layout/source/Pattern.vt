@@ -161,7 +161,7 @@ CheckBound
     ((?Hit,?Shared,_),key,rest,env,rhs) => Demand (References(key,rhs),CheckTies(rest,env,rhs))
 References
     (key,(?V,name)) => SameTree (key,name)
-    (key,(?C,_,args)) => References (key,args)
+    (key,((?K,_) : args)) => References (key,args)
     (key,(?P,a,b)) => EitherPlan (References(key,a),References(key,b))
     (key,(?Label,_,expr)) => References (key,expr)
     (key,(?Whole,_,expr)) => References (key,expr)

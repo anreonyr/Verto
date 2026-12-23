@@ -55,10 +55,10 @@ SameProduct
 
 // The first rule fixes the calling convention. Helpers have ordered
 // alternatives. Index and CheckTies still reject unmarked rebinding.
-Inspect ((((name,_,_)) rest),()) => OtherHeads (name,rest)
+Inspect (((((?P,(?K,name),_),_)) rest),()) => OtherHeads (name,rest)
 OtherHeads
     (_,()) => Yes
-    (name,(((key,_,_)) more)) => DistinctHead (SameTree(name,key),name,more)
+    (name,((((?P,(?K,key),_),_)) more)) => DistinctHead (SameTree(name,key),name,more)
 DistinctHead (?No,name,more) => OtherHeads (name,more)
 // No clause accepts the empty input.
 Invalid (((x) _)) => x

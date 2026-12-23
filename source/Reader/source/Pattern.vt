@@ -64,7 +64,7 @@ CheckBound
 Used (?Yes,more) => more
 References
     (#key,(?V,#key)) => Yes
-    (key,(?C,_,args)) => References (key,args)
+    (key,((?K,_) : args)) => References (key,args)
     (key,(?P,a,b)) => Also (References(key,a),References(key,b))
     (_,_) => No
 Also
@@ -151,4 +151,4 @@ Remove
 
 LocalRule (name,tree,body,env) => CheckRule (name,Boundary(tree),Result(body,env),env)
 CheckRule (name,pat,rhs,env) => Checked (CheckTies(env,env,rhs),name,pat,rhs)
-Checked (?Yes,name,pat,rhs) => (name,pat,rhs)
+Checked (?Yes,name,pat,rhs) => (P(K(name),pat),rhs)

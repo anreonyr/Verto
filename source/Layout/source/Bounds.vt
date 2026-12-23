@@ -139,7 +139,7 @@ MaxAlign
 // In-place replacements constrain widths in both directions. Collect
 // equivalence edges independently of declaration and update order.
 PlanStart (tree,entry,more) => PlanFacts (Inspect((entry : more),()),tree,(entry : more))
-PlanFacts (?Yes,tree,rules :: ((_,pat,rhs) : _)) => PlanWidths (tree,rules,Edits(rhs,(rules,Index(pat,())),()),Declared(tree,()))
+PlanFacts (?Yes,tree,rules :: (((?P,_,pat),rhs) : _)) => PlanWidths (tree,rules,Edits(rhs,(rules,Index(pat,())),()),Declared(tree,()))
 Edits
     ((?Rewrite,_,expr),ctx,acc) => Edits (expr,ctx,acc)
     ((?Label,k,expr),ctx,acc) => Edits (Whole(V(k),expr),ctx,acc)
@@ -153,7 +153,7 @@ WidthEdge
 // Use the ordinary evaluator for closed calls. Open calls can pass on a
 // width only when the first matching head unconditionally returns its input.
 WidthSource
-    ((?C,name,args),(rules,table)) => WidthValue (FoldExpression(IsGround(args),name,args,rules),table)
+    (((?K,name) : args),(rules,table)) => WidthValue (FoldExpression(IsGround(args),name,args,rules),table)
     (expr,(_,table)) => WidthValue (expr,table)
 
 // A source group contributes its payload, not its physical extent.
@@ -178,18 +178,18 @@ IsGround
     ((?Literal,_)) => Yes
     ((?K,_)) => Yes
     ((?P,a,b)) => BothYes (IsGround(a),IsGround(b))
-    ((?C,_,args)) => IsGround (args)
+    (((?K,_) : args)) => IsGround (args)
     (_) => No
 FoldExpression
-    (?Yes,name,args,rules) => Substitute ((rules,()),C(name,args),())
-    (?No,name,args,rules) => Forwarded (C(name,args),rules,())
+    (?Yes,name,args,rules) => Substitute ((rules,()),(K(name) : args),())
+    (?No,name,args,rules) => Forwarded ((K(name) : args),rules,())
 
-// Find observes source order. An earlier guard can change the result, so
+// FirstHead observes source order. An earlier guard can change the result, so
 // never skip it in search of a more convenient alternative. A recursive
 // definition gives no evidence. Nested calls in the *argument* are finite
 // source syntax and resume with the caller's path of definitions.
 Forwarded
-    ((?C,name,args),rules,seen) => InspectCall (Has(name,seen),Find(name,rules),name,args,rules,seen)
+    (((?K,name) : args),rules,seen) => InspectCall (Has(name,seen),FirstHead(name,rules),name,args,rules,seen)
     (expr,_,_) => expr
 InspectCall
     (?No,(?Hit,(?V,x),body),name,arg,rules,seen) => Returned (Forwarded(body,rules,(name : seen)),x,arg,rules,seen)

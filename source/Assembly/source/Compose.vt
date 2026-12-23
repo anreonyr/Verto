@@ -42,7 +42,7 @@ CloseProject (owner,name,table) => SelectEntry (Resolve(Outside(owner,name),tabl
 // Compare the selected flat key with each head before either backend.
 SelectEntry (entry,rows) => LocateEntry (entry,rows,rows)
 LocateEntry
-    (key :: #id,((#id,_,_) : _),rows) => (key,rows)
+    (key :: #id,(((?P,(?K,#id),_),_) : _),rows) => (key,rows)
     (key,(_ : rest),rows) => LocateEntry (key,rest,rows)
 ResolveUnits
     ((),_) => ()
