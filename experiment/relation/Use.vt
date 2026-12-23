@@ -1,0 +1,64 @@
+// Live keys in a query start with 2 or 3. Templates used as exclusions
+// retain their own 0/1 paths. Choose a lexical scope unused in this branch.
+Fresh state prefix => Free Busy(state,prefix) state prefix
+Free
+    ?No _ prefix => Cat prefix (4)
+    ?Yes state prefix => Fresh state Cat(prefix,(0))
+Busy
+    (?V,k) prefix => Starts k Cat(prefix,(4))
+    (?P,a,b) prefix => Other Busy(a,prefix) b prefix
+    (?C,_,x) prefix => Busy x prefix
+    (?Miss,_,x) prefix => Busy x prefix
+    _ _ => No
+Other
+    ?Yes _ _ => Yes
+    ?No b prefix => Busy b prefix
+Starts
+    _ () => Yes
+    (#x : xs) (#x : ys) => Starts xs ys
+    _ _ => No
+Rename
+    (?V,k) scope => V Cat(scope,(5 : k))
+    (?P,l,r) scope => P Rename(l,scope) Rename(r,scope)
+    (?C,k,x) scope => C k Rename(x,scope)
+    t :: (?K,_) _ => t
+    () _ => ()
+Join
+    () b => b
+    a () => a
+    a b => P a b
+
+// Expose one finite right-hand side. A nested call remains an occurrence.
+// Its result and its consumer have the same key, based on the syntax path.
+Open
+    (?P,l,r) scope path => Together Open(l,scope,(0 : path)) Open(r,scope,(1 : path))
+    (?C,k,x) scope path => PortOf k Open(x,scope,(0 : path)) V(Cat(scope,(6 : path)))
+    x _ _ => (x,())
+Together (x,a) (y,b) => (P(x,y),Join(a,b))
+PortOf k (x,a) v => (v,Join(a,C(k,P(x,v))))
+
+// A previous linear pattern is a negative constraint on the INPUT only.
+// First test whether ANY instance is possible, then whether ALL are covered.
+Covers
+    (?V,_) _ => Yes
+    () () => Yes
+    (?K,a) (?K,b) => SameTree a b
+    (?P,l,r) (?P,a,b) => And Covers(l,a) Covers(r,b)
+    _ _ => No
+And
+    ?Yes y => y
+    ?No _ => No
+Check
+    () _ => Hit ()
+    (?P,l,r) rules => Conjoin Check(l,rules) Check(r,rules)
+    g :: (?Miss,p,a) _ => Exclude Relate(p,a) g p a
+    c :: (?C,_,_) rules => PermitCall c rules
+Conjoin
+    (?Hit,l) (?Hit,r) => Hit Join(l,r)
+    _ _ => Absent
+Exclude
+    ?Absent _ _ _ => Hit ()
+    (?Hit,_) g p a => Covered Covers(p,a) g
+Covered
+    ?Yes _ => Absent
+    ?No g => Hit g

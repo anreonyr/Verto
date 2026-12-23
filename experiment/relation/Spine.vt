@@ -1,0 +1,80 @@
+Law (k,text) => Flag SpineLaw(Checked(Link(Compile(text,Public(())))),k,No)
+Flag
+    ?Yes => (1)
+    ?No => (0)
+PermitCall c :: (?C,k,(?P,args,out)) rules => Allowed Bound(rules,k,args,out) c
+Allowed
+    ?Yes c => Hit c
+    ?No _ => Absent
+
+// A necessary condition for a finite successful derivation. Check every
+// clause of this head. Only then may a strict length gap discard a branch.
+Bound rules k args result => SpineUse SpineLaw(rules,k,No) args result
+SpineLaw
+    () _ seen => seen
+    ((name,row) : rest) k seen => SpineRow SameTree(name,k) row rest k seen
+SpineRow
+    ?No _ rest k seen => SpineLaw rest k seen
+    ?Yes (?P,pat,body) rest k _ =>
+        SpineProve SpineArgs(Absent,pat,Hit((),())) SpineTerm(Hit(k),body,Hit((),())) rest k
+SpineProve
+    (?Hit,n,x) (?Hit,m,y) rest k => SpineVerified SameTree(n,m) SpineCancel(x,y) rest k
+    _ _ _ _ => No
+SpineVerified
+    ?Yes (?Hit,()) rest k => SpineLaw rest k Yes
+    _ _ _ _ => No
+
+// A sum contains one empty slot per known pair and one key per unknown
+// contribution. A call in the body can use the induction hypothesis only
+// for this same head. All other unknown forms disable the proof.
+SpineArgs
+    _ _ ?Absent => Absent
+    _ () total => total
+    head (?P,x,xs) total => SpineArgs head xs SpineTerm(head,x,total)
+    _ _ _ => Absent
+SpineTerm
+    _ _ ?Absent => Absent
+    _ () total => total
+    _ (?K,_) total => total
+    _ (?V,v) (?Hit,n,x) => Hit n (v : x)
+    head (?P,_,tail) (?Hit,n,x) => SpineTerm head tail Hit((() : n),x)
+    (?Hit,k) (?C,f,args) total => SpineSelf SameTree(k,f) k args total
+    _ _ _ => Absent
+SpineSelf
+    ?Yes k args total => SpineArgs Hit(k) args total
+    ?No _ _ _ => Absent
+
+// Remove one occurrence at a time. Order is immaterial, multiplicity is not.
+SpineCancel
+    () ys => Hit ys
+    (x : xs) ys => SpineRest SpineTake(x,ys) xs
+SpineRest
+    ?Absent _ => Absent
+    (?Hit,ys) xs => SpineCancel xs ys
+SpineTake
+    _ () => Absent
+    x (y : ys) => SpineFound SameTree(x,y) x y ys
+SpineFound
+    ?Yes _ _ ys => Hit ys
+    ?No x y ys => SpineKeep y SpineTake(x,ys)
+SpineKeep
+    _ ?Absent => Absent
+    y (?Hit,ys) => Hit (y : ys)
+
+// No is sound only when the side with fewer known pairs has no
+// outstanding variables after subtracting the common contributions.
+SpineUse
+    ?No _ _ => Yes
+    ?Yes args result =>
+        SpineTest SpineArgs(Absent,args,Hit((),())) SpineTerm(Absent,result,Hit((),()))
+SpineTest
+    (?Hit,n,x) (?Hit,m,y) => SpineGap n m x y
+    _ _ => Yes
+SpineGap
+    (_ : n) (_ : m) x y => SpineGap n m x y
+    (_ : _) () x y => SpinePossible SpineCancel(y,x)
+    () (_ : _) x y => SpinePossible SpineCancel(x,y)
+    () () _ _ => Yes
+SpinePossible
+    ?Absent => Yes
+    (?Hit,_) => No

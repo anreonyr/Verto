@@ -1,0 +1,3 @@
+Append
+    () b => b
+    (x : xs) b => (x : Append(xs,b))

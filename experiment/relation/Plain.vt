@@ -1,0 +1,4 @@
+// Structural version. Every live call is retained until unfolded.
+PermitCall c _ => Hit c
+// No length inspection command. The query driver reports it as unavailable.
+Law _ => ()

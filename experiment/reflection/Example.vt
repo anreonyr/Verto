@@ -1,0 +1,17 @@
+// The path (R,L) selects the second element of the list of rules.
+Main () => Start World(())
+Start w => Report w Rewrite(w,w)
+Report old new => (
+    Same(Inside(old,((()),())),Left(()))
+    Same(new,(End(()),Altered(()),Right(()),Change(())))
+    Same(Inside(new,((()),())),(Right(()),Change(())))
+    Same(Inside(old,((()),())),Inside(new,((()),())))
+    Same(Rewrite(new,new),new)
+)
+Same
+    () () => 1
+    (a : b) (c : d) => Both Same(a,c) Same(b,d)
+    _ _ => 0
+Both
+    1 1 => 1
+    _ _ => 0

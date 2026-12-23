@@ -1,0 +1,58 @@
+// A branch is P(observations, constraints). Test every alternative against
+// the same immutable parent. Later rows must miss every earlier pattern.
+Options rules k args out obs rest prefix =>
+    Rows rules rules k args out obs rest prefix
+Rows
+    () _ _ _ _ _ _ _ => ()
+    ((name,row) : more) all k args out obs keep prefix =>
+        Named SameTree(name,k) row more all k args out obs keep prefix
+Named
+    ?No _ more all k args out obs keep prefix =>
+        Rows more all k args out obs keep prefix
+    ?Yes row :: (?P,p,_) more all k args out obs keep prefix =>
+        TryOne Rename(row,prefix) prefix all args out obs keep
+            Rows(more,all,k,args,out,obs,Join(keep,Miss(p,args)),prefix)
+TryOne (?P,p,body) prefix rules args out obs keep others =>
+    Fit p Open(body,prefix,()) rules args out obs keep others
+// Keep older unresolved calls before children of the selected call.
+Fit p (v,more) rules args out obs keep others =>
+    Admit Relate(P(P(p,v),P(obs,Join(keep,more))),P(P(args,out),Anon)) rules others
+Admit
+    ?Absent _ others => others
+    (?Hit,(?P,_,(?P,obs,tree))) rules others => Keep Check(tree,rules) obs others
+Keep
+    ?Absent _ others => others
+    (?Hit,tree) obs others => (P(obs,tree) : others)
+
+// Select a live call. Demand mode skips a choice with several compatible
+// rows and tries the other occurrences. Round mode keeps all successors.
+Pick
+    () => Absent
+    (?Miss,_,_) => Absent
+    c :: (?C,_,_) => Hit c ()
+    (?P,l,r) => OnLeft Pick(l) l r
+OnLeft
+    (?Hit,c,rest) _ r => Hit c Join(rest,r)
+    ?Absent l r => OnRight Pick(r) l
+OnRight
+    ?Absent _ => Absent
+    (?Hit,c,rest) l => Hit c Join(l,rest)
+Advance b :: (?P,obs,tree) rules mode =>
+    Scan Pick(tree) () b obs rules mode Fresh(b,(3))
+Scan
+    ?Absent _ b _ _ _ _ => (b)
+    (?Hit,c :: (?C,k,(?P,args,out)),rest) seen b obs rules mode scope =>
+        Choose Options(rules,k,args,out,obs,Join(seen,rest),scope) c rest seen b obs rules mode scope
+Choose
+    (_ : (_ : _)) c rest seen b obs rules ?No scope =>
+        Scan Pick(rest) Join(seen,c) b obs rules No scope
+    rows _ _ _ _ _ _ _ _ => rows
+Round
+    () _ _ => ()
+    (b : bs) rules mode => Cat Advance(b,rules,mode) Round(bs,rules,mode)
+
+// New observations are related to the existing ports, never to an old
+// answer. Their variables get a fresh scope even across repeated queries.
+Refine
+    () _ _ => ()
+    (b : bs) q rules => Admit Relate(P((),b),P((),P(Rename(q,Fresh(b,(3))),Anon))) rules Refine(bs,q,rules)

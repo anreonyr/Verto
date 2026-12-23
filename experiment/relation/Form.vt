@@ -1,0 +1,21 @@
+// Additional clauses before the shared fallbacks in Position and Relation.
+// A whole binding and its pattern constrain the very same input occurrence.
+Shape (?Label,k,x) pat => Joint Port(Locate(k,pat,())) Shape(x,pat)
+Locate
+    k (?Label,q,x) path => More Here(SameTree(k,q),(0 : path)) k x (1 : path)
+    k (?C,_,x) path => Locate k x (0 : path)
+Replace (?Joint,l,r) pos x => Joint Replace(l,pos,x) Replace(r,pos,x)
+
+// In a closed call the input is fully known. Keep the original occurrence
+// when comparing its leaves. The output side remains unconstrained.
+Gap
+    (?Joint,l,r) v => MoreGap Gap(l,v) r v
+    (?C,?Hash,_) ?Anon => Yes
+    (?C,?Hash,p) v => Gap p Normal(Leaves(v,()))
+Leaves
+    () tail => tail
+    (?K,k) tail => P K(k) tail
+    (?P,a,b) tail => Leaves a Leaves(b,tail)
+Normal
+    (?P,x,()) => x
+    xs => xs

@@ -1,0 +1,14 @@
+// Compile the original Verto source and transport only the pure tree subset.
+// The repository Reader has already assigned each wildcard a private key.
+Main text => Export Compile(text,Public(()))
+Export
+    () => (0)
+    ((name,pat,body) : rest) => (1 : BytesOf(name,Emit(pat,Emit(body,Export(rest)))))
+Emit
+    () t => (0 : t)
+    (?P,l,r) t => (1 : Emit(l,Emit(r,t)))
+    (?V,k) t => (2 : BytesOf(k,t))
+    (?C,k,x) t => (3 : BytesOf(k,Emit(x,t)))
+BytesOf
+    () t => (0 : t)
+    (b : rest) t => (1,b : BytesOf(rest,t))

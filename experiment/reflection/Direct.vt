@@ -1,0 +1,6 @@
+Main (op : bytes) => Encode Operate(op,Tree(Decode(bytes))) ()
+Operate
+    0 (w,p) => At w p
+    1 (w,p) => Read w p
+    2 (w,p,v) => Put w p v
+    3 (w,p,v) => Write w p v

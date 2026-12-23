@@ -1,0 +1,43 @@
+// Only the supplied positions are constrained. Every byte, pair boundary
+// and repeated use must agree. A fact is immediately consumed by rewriting
+// the current clause, never stored for a separate evaluation pass.
+Relate row known => Change Gap(row,known) row known
+Change
+    ?Yes row _ => Hit row
+    ?No _ _ => Absent
+    (?Tie,pos,x) row known => Relate Replace(row,pos,x) Replace(known,pos,x)
+Gap
+    _ ?Anon => Yes
+    ?Anon _ => Yes
+    (?V,a) (?V,b) => Alias SameTree(a,b) a b
+    (?V,pos) x => Finite Occurs(pos,x) pos x
+    x (?V,pos) => Finite Occurs(pos,x) pos x
+    () () => Yes
+    (?K,k) (?K,q) => SameTree k q
+    (?P,l,r) (?P,a,b) => MoreGap Gap(l,a) r b
+    _ _ => No
+Alias
+    ?Yes _ _ => Yes
+    ?No a b => Tie a V(b)
+Finite
+    ?Yes _ _ => No
+    ?No pos x => Tie pos x
+Occurs
+    pos (?V,k) => SameTree pos k
+    pos (?P,l,r) => Inside Occurs(pos,l) pos r
+    _ _ => No
+Inside
+    ?Yes _ _ => Yes
+    ?No pos r => Occurs pos r
+MoreGap
+    ?Yes r b => Gap r b
+    other _ _ => other
+Replace
+    (?V,k) pos x => Use SameTree(k,pos) k x
+    (?P,l,r) pos x => P Replace(l,pos,x) Replace(r,pos,x)
+    (?Miss,l,r) pos x => Miss l Replace(r,pos,x)
+    (?C,k,args) pos x => C k Replace(args,pos,x)
+    t _ _ => t
+Use
+    ?Yes _ x => x
+    ?No k _ => V k

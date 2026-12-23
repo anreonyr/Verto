@@ -1,0 +1,22 @@
+// The reader supplies a list of (head, pattern, body) triples. A clause
+// becomes one ordered pair. A local spelling is erased in favour of the
+// first position that introduces it, using a reversed path of 0 and 1.
+Link
+    () => ()
+    ((name,pat,body) : rest) => ((name,Shape(P(pat,body),pat)) : Link(rest))
+Shape
+    (?P,x,y) pat => P Shape(x,pat) Shape(y,pat)
+    (?C,k,x) pat => C k Shape(x,pat)
+    (?V,k) pat => Port Locate(k,pat,())
+    t _ => t
+Port (?Hit,path) => V path
+Locate
+    k (?V,q) path => Here SameTree(k,q) path
+    k (?P,l,r) path => More Locate(k,l,(0 : path)) k r (1 : path)
+    _ _ _ => Absent
+Here
+    ?Yes path => Hit path
+    ?No _ => Absent
+More
+    ?Absent k x path => Locate k x path
+    hit _ _ _ => hit

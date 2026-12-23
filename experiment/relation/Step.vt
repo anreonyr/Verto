@@ -1,0 +1,35 @@
+// A step contracts one call in the existing expression. A closed result
+// has no C nodes. An unmatched defined head fails even in an unused operand.
+ReadRun input externs name args => Execute Compile(input,Public(externs)) name args
+Execute program name args => Run Link(program) C(name,args)
+Run rules term => Continue Step(term,rules) rules term
+Continue
+    ?Absent _ value => value
+    (?Hit,t) rules _ => Run rules t
+Step
+    (?P,l,r) rules => InLeft Step(l,rules) l r rules
+    (?C,k,x) rules => InCall Step(x,rules) k x rules
+    () _ => Absent
+    (?K,_) _ => Absent
+InLeft
+    (?Hit,t) _ r _ => Hit P(t,r)
+    ?Absent l r rules => InRight Step(r,rules) l
+    ?No _ _ _ => No
+InRight
+    (?Hit,t) l => Hit P(l,t)
+    ?Absent _ => Absent
+    ?No _ => No
+InCall
+    (?Hit,t) k _ _ => Hit C(k,t)
+    ?Absent k x rules => Try rules k x No
+    ?No _ _ _ => No
+Try
+    () k x ?No => Hit P(K(k),x)
+    () _ _ ?Yes => No
+    ((name,row) : rest) k x seen => Candidate SameTree(k,name) row rest k x seen
+Candidate
+    ?No _ rest k x seen => Try rest k x seen
+    ?Yes row rest k x _ => Select Relate(row,P(x,Anon)) rest k x
+Select
+    ?Absent rest k x => Try rest k x Yes
+    (?Hit,(?P,_,body)) _ _ _ => Hit body
