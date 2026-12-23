@@ -113,21 +113,21 @@ AsItem
     ((token),tail) => ((token) tail)
     (((?C,kind),t),tail) => ((C(kind)) (t) tail)
     (((name) (?BindAs) rest),tail) => ((name) (BindAs) AsItem(rest,tail))
-    (tokens,tail) => ((LineItem(tokens)) tail)
+    (tokens,tail) => ((tokens) tail)
 
 // Compile replacements against the original bindings before rebuilding.
-Values (((?Front) tail),env) => Result (tail,env)
+Values (((?Front) tail),env) => Value (tail,env)
 Value
     ((?W,name),env) => ReadRef (name,env)
     ((?G,ts),env) => Values (ts,env)
-    ((?Front,ts,tail),env) => Prepend (Values(ts,env),Result(tail,env))
+    ((?Front,ts,tail),env) => Prepend (Values(ts,env),Value(tail,env))
     ((?Bit,b),_) => K (b)
 Edited (key,rows,env) => Update (Find(key,env),Changes(rows,env,()))
 
 Changes
     ((),env,acc) => acc
     ((((pad,tokens)) rows),env,acc) => AddChange (Direct((tokens),()),rows,env,acc)
-AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Result(rhs,env),acc))
+AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Value(rhs,env),acc))
 
 // Each changed site must occur exactly once. Consuming a parent excludes
 // its descendants. Unused edits at the end signal overlap or a foreign target.
@@ -149,6 +149,6 @@ Remove
     (#key,(((#key,value)) more)) => more
     (key,((pair) more)) => ((pair) Remove(key,more))
 
-LocalRule (name,tree,body,env) => CheckRule (name,Boundary(tree),Result(body,env),env)
+LocalRule (name,tree,body,env) => CheckRule (name,Boundary(tree),Value(body,env),env)
 CheckRule (name,pat,rhs,env) => Checked (CheckTies(env,env,rhs),name,pat,rhs)
 Checked (?Yes,name,pat,rhs) => (P(K(name),pat),rhs)

@@ -87,7 +87,7 @@ OneItem
     ((?W,key),(?U,edits)) => (W(key),U(edits))
     ((name) (?BindAs) rest) => ((name) (BindAs) OneItem rest)
     (((?Bit,b)) bs) => (G(BitRun ((Bit(b)) bs)))
-    ts :: (((?W,_)) (_) _) => (LineItem(ts))
+    ts :: (((?W,_)) (_) _) => (ts)
 
 // Only the last fragment may be open. A fixed prefix constructs pairs.
 // Call a rule explicitly when the left side must be traversed.

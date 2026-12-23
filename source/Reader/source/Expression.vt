@@ -1,14 +1,12 @@
-// An expression spine is an ordinary cons with a key as head.
-// P represents a data constructor, including a quoted key in first position.
-// A comma or a line delimits a value. Bare keys and products stay data.
-Result
-    ((((?K,name)) (x) xs),env) => (K(name) : Result(((x) xs),env))
-    (((?W,key),(?U,rows)),env) => Edited (key,rows,env)
-    ((x),env) => Value (x,env)
+// One source position contains a token or a run of neighbours. A key
+// before another term consumes the suffix of that position only. Product
+// siblings are visited separately. No values are scanned after substitution.
 Value
     ((?K,name),_) => K (name)
     ((?Num,text),_) => K (text)
-    ((?LineItem,ts),env) => Result (ts,env)
+    ((((?K,name)) (x) xs),env) => (K(name) : Value(((x) xs),env))
+    (((?W,key),(?U,rows)),env) => Edited (key,rows,env)
+    ((x),env) => Value (x,env)
 Values
     ((),_) => ()
     ((((?W,key)) ((?U,rows)) more),env) => P (Edited(key,rows,env),Values(more,env))

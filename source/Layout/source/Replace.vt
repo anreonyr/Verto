@@ -12,7 +12,7 @@ ValueItems
     (((ts) rest),env) => P (OneValue(ts,env),ValueItems(rest,env))
 OneValue
     ((((?Bit,a)) ((?Bit,b)) more),_) => OnlyBits (((Bit(a)) (Bit(b)) more))
-    (ts,env) => Result (ts,env)
+    (ts,env) => Value (ts,env)
 TreeValue
     (?No,ts,env) => TupleValue (Has(Comma,ts),ts,env)
     (?Yes,ts,env) => PairValue (Cut(ts,58,()),env)
@@ -20,7 +20,7 @@ PairValue ((prefix,tail),env) => AppendPattern (ValueItems(Delimited(prefix,()),
 TupleValue
     (?Yes,ts,env) => ValueItems (Delimited(ts,()),env)
     (?No,(),_) => ()
-    (?No,ts :: (((?K,_)) (_) _),env) => P (Result(ts,env),())
+    (?No,ts :: (((?K,_)) (_) _),env) => P (Value(ts,env),())
     (?No,ts,env) => TupleLength (Values(ts,env))
 TupleLength
     ((?P,item,())) => P (item,())
@@ -45,7 +45,7 @@ ChangeItems
 EditRows
     ((),rows) => rows
     (((ts) rest),rows) => ((((),ts)) EditRows(rest,rows))
-AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Result(rhs,env),acc))
+AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Value(rhs,env),acc))
 
 // Each changed site must occur exactly once. Consuming a parent excludes
 // its descendants. Unused edits at the end signal overlap or a foreign target.
@@ -69,6 +69,6 @@ RemoveKey
     (?Yes,_,_,more) => more
     (?No,key,pair,more) => ((pair) Remove(key,more))
 
-LocalRule (name,tree,body,env) => CheckedBody (name,tree,Result(body,env),env)
+LocalRule (name,tree,body,env) => CheckedBody (name,tree,Value(body,env),env)
 CheckedBody (name,tree,rhs,env) => Checked (CheckTies(env,env,rhs),name,tree,rhs)
 Checked (?Yes,name,pat,rhs) => (P(K(name),pat),rhs)

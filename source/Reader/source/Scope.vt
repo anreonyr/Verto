@@ -1,5 +1,5 @@
 StampOne
-    ((?LineItem,ts),path) => LineItem (Stamp(ts,path))
+    (ts :: (((_ : _)) (_) _),path) => Stamp (ts,path)
     ((?Front,ts,tail),path) => Front (Stamp(ts,((0) path)),Stamp(tail,((1) path)))
     (token,path) => token
 
@@ -14,7 +14,8 @@ Exports
 
 ResolveToken
     ((?Front,ts,tail),side,locals,names) => Front (Scoped(ts,side,locals,names),Scoped(tail,side,locals,names))
-    ((?LineItem,ts),?Right,locals,names) => LineItem (Scoped(ts,Right,locals,names))
+    (ts :: (((_ : _)) (_) _),?Right,locals,names) => Scoped (ts,Right,locals,names)
+    (ts :: ((?NewKey) _),?Right,locals,names) => Scoped (ts,Right,locals,names)
     ((?Vertical,rows),side,locals,names) => G (Scoped(LinesAsItems(Paths(Roots rows)),side,locals,names))
     (value,side,locals,names) => value
 Use

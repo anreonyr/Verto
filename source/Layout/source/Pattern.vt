@@ -187,4 +187,4 @@ LinesAsItems
     (()) => ()
     (((path) more)) => ((AsItem(Concat(path))) LinesAsItems(more))
 AsItem ((token)) => token
-AsItem (tokens) => LineItem (tokens)
+AsItem (tokens) => tokens
