@@ -64,3 +64,20 @@ for value, contiguous in [('data', 1), ('(lo, hi)', 0)]:
     run_case(prefix+'Site '+value+'\nSite\n    @_ => *\n    _ => .',
              inputs, result=lambda _: contiguous)
 print('PASS cuts, checked length, alignment, original binding and simultaneous exchange')
+
+# All 256 headers keep their value, even when the contents disagree
+# with the physical extent. The checked and unchecked paths must differ.
+direct = exchange(3)
+backward = direct.replace('a => b, b => a', 'b => a, a => b')
+pure = exchange(3, 'a[8], b[8]').replace('s{a => b, b => a}', '(b, a)')
+assert layout(backward) == layout(direct) == layout(pure)
+assert code(backward) == code(direct)
+samples = [n | a << 8 | b << 16 for n in range(256)
+           for a, b in [(0, 255), (17, 34), (255, 0), (170, 170)]]
+run_case(backward, samples, edit=lambda x: (x & 255) | (x >> 16 << 8) | (x & 0xff00) << 8)
+run_case(pure, samples, result=lambda x: (x >> 16) | (x & 0xff00), writes=lambda _: [])
+run_case('''Check s[24] :: [n[8], a[8], b[8]] => Total n s
+Total
+    (**......) $(24, _, _) => *
+    _ _ => .''', samples, result=lambda x: int((x & 255) == 3), writes=lambda _: [])
+print('PASS 1024 records, opposite update order, read-only construction and length check')

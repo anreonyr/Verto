@@ -65,3 +65,23 @@ with TemporaryDirectory() as tmp:
     assert execute(image) == wanted
 assert bytes(map(int, execute(target('interpret'), program).splitlines())) == wanted
 print('PASS 3873 trees, ordinary and projected Form, exact restoration and list cuts')
+
+# Check the actual intermediate children, too. Swapping twice alone
+# would also accept an implementation that never moved either child.
+swaps = """
+Run
+    () => ()
+    input => WriteBoth Tree(input)
+WriteBoth (t,rest) => Show Swap(t) Show(Swap(Swap(t)),Run(rest))
+Swap (a : b) => (b : a)
+"""
+with TemporaryDirectory() as tmp:
+    image = compile_probe(tmp, 'Append', swaps)
+    pairs = [(b'+' + a + b, b'+' + b + a) for n in range(4)
+             for i in range(n + 1) for a in trees(i) for b in trees(n-i)]
+    assert len(pairs) == 3870
+    for i in range(0, len(pairs), 100):
+        group = pairs[i:i+100]
+        payload = b''.join(x for x, _ in group)
+        assert execute(image, payload) == b''.join(y + x for x, y in group)
+print('PASS all 3870 non-leaf trees, swapped and restored with exact boundaries')
