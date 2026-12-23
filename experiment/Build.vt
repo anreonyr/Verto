@@ -1,0 +1,5 @@
+// Isolated project targets. Reuse the checkout's Reader, not its Evaluator.
+plain () => ("Relation","Main",())
+proved () => ("Relation","Main",(("Relation","Relation","Proved",())))
+reader () => ("Dump","Main",())
+forward () => ("Interpreter","Main",(("Evaluator","Relation","Closed",())))

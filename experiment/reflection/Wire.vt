@@ -1,0 +1,11 @@
+// Only the interface to the RV64I runner uses bytes. Preorder, no header.
+// Empty is 0. A pair is 1 followed by its two subtrees.
+Decode
+    (0 : rest) => ((),rest)
+    (1 : rest) => Head Decode(rest)
+Head (x,rest) => Tail x Decode(rest)
+Tail x (y,rest) => ((x : y),rest)
+Tree (x,()) => x
+Encode
+    () k => (0 : k)
+    (a : b) k => (1 : Encode(a,Encode(b,k)))

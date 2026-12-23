@@ -1,0 +1,3 @@
+// Entire input = (rows : subject). No path, patch, opcode or rule table.
+Main bytes => DecodePair Tree(Decode(bytes))
+DecodePair (rows : subject) => Encode Rewrite(rows,subject) ()

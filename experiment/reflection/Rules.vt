@@ -1,0 +1,16 @@
+// An input list (tree,path) becomes another such list or a singleton (tree).
+Rules () => (End(()),Left(()),Right(()))
+End () => (Two(Keep(()),()),One(Keep(())))
+Left () => Row Branch(Keep(()),Skip(())) ()
+Right () => Row Branch(Skip(()),Keep(())) One(())
+Row node step => (Two(node,Branch(step,Keep(()))),Two(Keep(()),Keep(())))
+
+// A replacement for the second row. Both steps now select the second child.
+Altered () => Row Branch(Skip(()),Keep(())) ()
+
+// All four rows are the program and together form its subject.
+// Guard the old row literally. Retain rows one, three and four, including
+// the instruction currently being executed, without quoting it inside itself.
+Frame row => Four Keep(()) Literal(row) Keep(()) Keep(())
+Change () => (Frame(Left(())),Frame(Altered(())))
+World () => (End(()),Left(()),Right(()),Change(()))

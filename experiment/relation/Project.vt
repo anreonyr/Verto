@@ -1,0 +1,12 @@
+Main () => Project "Plain.vt"
+Proved () => Project "Spine.vt"
+Project law => (("Position.vt","Relation.vt",law,"Use.vt","Unfold.vt","Wire.vt"),"K V P C Anon Yes No Hit Absent Miss Tie",Imports(()),"Main")
+Imports () => (
+    ("Reader","Compile Public")
+    ("Exact","SameTree")
+    ("Sequence","Cat")
+)
+
+// The existing Interpreter requests the Evaluator interface. Extend the same
+// ordered relation with Form cases only when both input and program are closed.
+Closed () => (("Form.vt","Position.vt","Relation.vt","Step.vt"),"K V P C Label Anon Yes No Hash Hit Absent Joint Tie Miss",Imports(()),"ReadRun Execute")

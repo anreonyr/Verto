@@ -1,0 +1,3 @@
+Transfer
+    a () _ => a
+    a (x : xs) (_ : tail) => Transfer (x : a) xs tail

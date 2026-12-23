@@ -1,0 +1,22 @@
+// A tree is empty or a pair. Read each pair as application.
+// Walk the left edge. Contract only when there are three arguments.
+// The first argument must expose its head before we can pick a rule.
+Spine
+    (f : x) later => Spine f (x : later)
+    () (a,b,c : later) => Contract Spine(a,()) b c later
+    () (x,y) => ((() : x) : y)
+    () (x) => (() : x)
+    () () => ()
+
+// O O n c = n.  O (O f) g x = (f x)(g x).  O (O a b) n c = c a b.
+Contract
+    () n _ later => Spine n later
+    (() : f) g x later => Spine ((f : x) : (g : x)) later
+    ((() : a) : b) _ c later => Spine ((c : a) : b) later
+
+// Only after exposing a final head do we normalize its children.
+Normal t => Finish Spine(t,())
+Finish
+    () => ()
+    (() : a) => (() : Normal(a))
+    ((() : a) : b) => ((() : Normal(a)) : Normal(b))

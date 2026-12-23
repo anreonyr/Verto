@@ -1,0 +1,3 @@
+// Only one ordinary tree is passed in. It supplies both arguments.
+Main bytes => Start Tree(Decode(bytes))
+Start w => Encode Rewrite(w,w) ()

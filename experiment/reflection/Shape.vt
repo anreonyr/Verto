@@ -1,0 +1,11 @@
+// These helpers construct trees. No Verto identifiers occur in their output.
+Branch p q => ((p : q))
+One a => Branch a ()
+Two a b => Branch a One(b)
+Keep () => (())
+Skip () => ((),())
+
+Four a b c d => Branch a Branch(b,Two(c,d))
+Literal
+    () => ()
+    (a : b) => Branch Literal(a) Literal(b)

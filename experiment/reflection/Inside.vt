@@ -1,0 +1,3 @@
+// The very same tree serves as the rules and the subject.
+Inside w p => Single Rewrite(w,(w,p))
+Single (x) => x

@@ -1,0 +1,29 @@
+// No path operations. A rule is a pair of trees (pattern, template).
+// Every capture is consumed once, in its original order.
+// Stop when no row accepts the entire current tree.
+Rewrite rules tree => Scan rules rules tree
+Scan
+    () _ tree => tree
+    ((p,t) : more) all tree => Apply Take(p,tree,(())) t more all tree
+Apply
+    () _ more all tree => Scan more all tree
+    (xs) t _ all _ => Rewrite all Complete(Make(t,xs))
+
+// () matches only empty. (()) retains one entire subtree.
+// ((),()) skips one subtree. ((p : q)) descends into both children.
+// Success is a singleton holding the captures. Failure is empty.
+Take
+    _ _ () => ()
+    () () tail => tail
+    (()) x (xs) => ((x : xs))
+    ((),()) _ tail => tail
+    ((p : q)) (a : b) tail => Take p a Take(q,b,tail)
+    _ _ _ => ()
+
+Make
+    () xs => ((),xs)
+    (()) (x : xs) => (x,xs)
+    ((p : q)) xs => First Make(p,xs) q
+First (a,xs) q => Second a Make(q,xs)
+Second a (b,xs) => ((a : b),xs)
+Complete (t,()) => t

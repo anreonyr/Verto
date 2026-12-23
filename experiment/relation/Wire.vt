@@ -1,0 +1,86 @@
+// I creates a closed snapshot. D deterministically propagates a forced call,
+// E explores one layer of every live branch, R supplies more observations.
+Main
+    (73 : bytes) => Begin String(bytes)
+    (68 : bytes) => Resume Read(bytes) No
+    (69 : bytes) => Resume Read(bytes) Yes
+    (82 : bytes) => MoreFacts Read(bytes)
+    (76 : bytes) => Law String(bytes)
+Begin (k,bytes) => Start k Read(bytes)
+Start k (q,text) => Init k q Checked(Link(Compile(text,Public(()))))
+Init k q rules => Present Defined(k,rules) k q rules
+// Template paths begin with 0 or 1. No caller-provided path can capture one.
+Present ?Yes k q rules => Ready k Rename(Pure(q),(2)) rules
+Ready k q :: (?P,args,out) rules =>
+    Save State(rules,Keep(Check(C(k,q),rules),q,())) ()
+Resume ((?P,rules,bs),()) mode =>
+    Save P(rules,List(Round(Items(bs),Unpack(rules),mode))) ()
+MoreFacts (q,bytes) => Extend q Read(bytes)
+Extend q ((?P,rules,bs),()) => Save P(rules,List(Refine(Items(bs),Pure(q),Unpack(rules)))) ()
+State rules bs => P Pack(rules) List(bs)
+List
+    () => ()
+    (x : xs) => P x List(xs)
+Items
+    () => ()
+    (?P,x,xs) => (x : Items(xs))
+Pack
+    () => ()
+    ((name,row) : rest) => P P(K(name),row) Pack(rest)
+Unpack
+    () => ()
+    (?P,(?P,(?K,k),row),rest) => ((k,row) : Unpack(rest))
+
+// The query subset has linear constructor patterns and defined calls.
+// Reject projections, constructors without a defining head and malformed rows.
+Checked rules => PureRows rules rules
+PureRows
+    () _ => ()
+    ((k,(?P,p,b)) : rest) rules =>
+        ((k,P(Pure(p),Body(b,rules))) : PureRows(rest,rules))
+Pure
+    () => ()
+    t :: (?K,_) => t
+    t :: (?V,_) => t
+    (?P,l,r) => P Pure(l) Pure(r)
+Body
+    (?C,k,x) rules => Declared Defined(k,rules) k Body(x,rules)
+    (?P,l,r) rules => P Body(l,rules) Body(r,rules)
+    t _ => Pure t
+Declared ?Yes k x => C k x
+Defined
+    _ () => No
+    k ((q,_) : rest) => Or SameTree(k,q) k rest
+Or
+    ?Yes _ _ => Yes
+    ?No k rest => Defined k rest
+
+Read
+    (0 : rest) => ((),rest)
+    (1 : rest) => Head Read(rest)
+    (2 : rest) => Literal String(rest)
+    (3 : rest) => Variable String(rest)
+    (4 : rest) => CallName String(rest)
+    (5 : rest) => GuardLeft Read(rest)
+Head (l,rest) => Tail l Read(rest)
+Tail l (r,rest) => (P(l,r),rest)
+Literal (k,rest) => (K(k),rest)
+Variable (k,rest) => (V(k),rest)
+CallName (k,rest) => CallArgs k Read(rest)
+CallArgs k (v,rest) => (C(k,v),rest)
+GuardLeft (p,rest) => GuardRight p Read(rest)
+GuardRight p (a,rest) => (Miss(p,a),rest)
+String
+    (0 : rest) => ((),rest)
+    (1,b : rest) => Letter b String(rest)
+Letter b (text,rest) => ((b : text),rest)
+Save
+    () t => (0 : t)
+    (?P,l,r) t => (1 : Save(l,Save(r,t)))
+    (?K,k) t => (2 : BytesOf(k,t))
+    (?V,k) t => (3 : BytesOf(k,t))
+    (?C,k,x) t => (4 : BytesOf(k,Save(x,t)))
+    (?Miss,p,a) t => (5 : Save(p,Save(a,t)))
+BytesOf
+    () t => (0 : t)
+    (b : rest) t => (1,b : BytesOf(rest,t))

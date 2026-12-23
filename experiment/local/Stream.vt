@@ -1,0 +1,11 @@
+// Wire format: prefix byte 0 for (), byte 1 for a pair followed by its children.
+Main bytes => Emit Normal(Whole(Decode(bytes))) ()
+Decode
+    (0 : rest) => ((),rest)
+    (1 : rest) => First Decode(rest)
+First (x,rest) => Second x Decode(rest)
+Second x (y,rest) => ((x : y),rest)
+Whole (x,()) => x
+Emit
+    () k => (0 : k)
+    (a : b) k => (1 : Emit(a,Emit(b,k)))

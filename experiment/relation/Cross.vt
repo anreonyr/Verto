@@ -1,0 +1,5 @@
+Main () => Show Edit(Dup((7,8)))
+
+Dup x => (x,x)
+Edit s :: ((a,b),(c,d)) => s{a => d,d => a}
+Show ((a,b),(c,d)) => (a,b,c,d)

@@ -1,0 +1,16 @@
+// The object, every step and the whole path are built from () and pairs.
+// The first child is selected by (), the second by (()).
+At
+    tree () => tree
+    (a : _) (() : rest) => At a rest
+    (_ : b) ((()) : rest) => At b rest
+
+Put
+    _ () value => value
+    (a : b) (() : rest) value => (Put(a,rest,value) : b)
+    (a : b) ((()) : rest) value => (a : Put(b,rest,value))
+
+// The first lookup yields the path for the second.
+// Both lookups start at the same root.
+Read tree slot => At tree At(tree,slot)
+Write tree slot value => Put tree At(tree,slot) value
