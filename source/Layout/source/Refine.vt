@@ -44,7 +44,14 @@ Across
     'Yes () => No
     'Yes ('P,('V,_),xs) => Across Yes xs
     'Yes ('P,('V,_,_),xs) => Across Yes xs
-    'Yes _ => Yes
+    'Yes ('P,_,xs) => ClosedRow xs
+    'Yes _ => No
+// Flattening across fields is a convenience for ordinary rows. A bare
+// right leaf must still match the explicit tail in the source pattern.
+ClosedRow
+    () => Yes
+    ('P,_,xs) => ClosedRow xs
+    _ => No
 Member
     () => ()
     x => Label Fixed((())) x

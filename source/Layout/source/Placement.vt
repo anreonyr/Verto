@@ -129,7 +129,7 @@ Reapply
     shape value env => Recut shape env Interval(value) ()
 FromContent shape bits env => Recut shape env Hit((),BitCount(bits)) ((),bits)
 FromNames
-    shape ((('V,key)) xs) env => Recut shape env Hit(InputIndex(key),((()) CountItems(xs))) ()
+    shape names :: ((('V,_)) _) env => Recut shape env SourceInterval(names) ()
     shape names :: ((('V,p,_)) _) env => Recut shape env Hit(p,CountItems(names)) (p,ReadNames(names))
 Recut
     _ _ 'Absent _ => Absent

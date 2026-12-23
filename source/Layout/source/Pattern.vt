@@ -6,7 +6,7 @@ Field
     'Hole => Anon
     ('W,((c) cs)) => WordPattern Has(c,Digits(())) ((c) cs)
     ('K,name) => K name
-    ('G,ts) => FormGroup Has(Comma,ts) ts
+    ('G,ts) => TreePattern Has(58,ts) ts
     ('Bracket,ts) => Spaces SpaceGroup(Has(Comma,ts),ts)
     ('Vertical,rows) => Field G(FieldLines(Paths(Roots(rows))))
 
@@ -62,6 +62,11 @@ Delimited
     (('Comma) (y) ys) ((x) xs) => ((Rev(((x) xs))) Delimited(((y) ys),()))
     (('Comma) _) _ => Invalid ()
     ((x) xs) rev => Delimited xs ((x) rev)
+// Keep the explicit right subtree as one item, even for a single Bit.
+TreePattern
+    'No ts => FormGroup Has(Comma,ts) ts
+    'Yes ts => PairPattern Cut(ts,58,())
+PairPattern (prefix,tail) => AppendPattern FormItems(Delimited(prefix,())) OneForm(tail)
 FormGroup
     'Yes ts => FormItems Delimited(ts,())
     'No () => ()
