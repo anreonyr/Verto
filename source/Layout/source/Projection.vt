@@ -2,7 +2,7 @@
 // descriptor pattern or an alternative, stays in Evaluator/Match.vt.
 Observe
     ?Site value _ => SiteTerm Interval(value)
-    ?Cell value _ => CellTerm Footprint(value) value
+    ?Cell value _ => CellTerm Outline(value)
     ?Hash value _ => WithLeaves Finite(value) value
     (?Section,shape) value env => Reapply shape value env
     (?Fixed,w,tree) value _ => NamedField SameTree(FieldTree(value),Fixed(w,tree)) value
@@ -78,21 +78,28 @@ Footprint
     () => ()
     (?P,x,xs) => Total Footprint(x) Footprint(xs)
     _ => Open
+// Return (width : descriptor) to the parent. Only the descriptor escapes
+// this traversal. An open or unsized child prevents a finite Cell.
 CellTerm
-    ?Open _ => Absent
-    w value => Hit Outline(w,value)
+    ?Absent => Absent
+    (_ : cell) => Hit cell
 Descriptor w a children => P Numeral(w) P(Numeral(a),P(children,()))
-// Fixed and constructed products expose the SAME pair tree. Walk it
-// directly, without building a duplicate tree of widths for the descriptor.
 Outline
-    w (?Label,(?Group,a,args),row) => Descriptor w a GroupRows(FirstIndex(args),row)
-    w (?Label,(?Fixed,a),x) => Descriptor w a Children(x)
-    w (?Label,?Hash,(?P,_,_)) => Descriptor w (()) BitRows((),w)
-    w (?Fixed,_,_) => Descriptor w (()) BitRows((),w)
-    w x => Descriptor w (()) Children(x)
-Children
-    (?P,x,xs) => DenseRows () P(x,xs)
-    _ => ()
+    (?Label,(?Group,a,args),row) => Measured a (CountItems(args) : GroupRows(FirstIndex(args),row))
+    (?Label,(?Fixed,a),x) => ProductCell a x
+    v :: (?Label,?Hash,(?P,_,_)) => BitCell Footprint(v)
+    (?Fixed,w,_) => BitCell w
+    x => ProductCell (()) x
+ProductCell
+    a x :: (?P,_,_) => Measured a DenseRows((),x)
+    a x => Measured a (Footprint(x) : ())
+Measured
+    _ ?Absent => Absent
+    _ (?Open : _) => Absent
+    a (w : children) => (w : Descriptor(w,a,children))
+BitCell
+    ?Open => Absent
+    w => Measured (()) (w : BitRows((),w))
 BitRows
     _ () => ()
     p ((_) rest) => P PairOf(Numeral(p),Descriptor((()),(()),())) BitRows(((()) p),rest)
@@ -105,15 +112,25 @@ GroupRows
 PlacedRows
     _ () => ()
     p (?P,x :: (?Label,tag,body),rest)
-        => P ChildAt(Drop(p,FirstIndex(Originals(tag,body))),Footprint(x),x) PlacedRows(p,rest)
-// A proper row ends at (). A final non-pair is the last field. Both
-// forms expose all their bits, without changing the original right subtree.
+        => P ChildAt(Drop(p,FirstIndex(Originals(tag,body))),Outline(x)) PlacedRows(p,rest)
+ChildAt p (_ : cell) => PairOf Numeral(p) cell
+
+// DenseRows returns the final offset and all children in source order.
+// A terminal non-pair consumes one last slot, a proper tail consumes none.
 DenseRows
-    _ () => ()
-    p (?P,x,xs) => DenseItem p Footprint(x) x xs
-    p tail => DenseItem p Footprint(tail) tail ()
-DenseItem p w x xs => P ChildAt(p,w,x) DenseRows(Cat(p,w),xs)
-ChildAt p w x => PairOf Numeral(p) Outline(w,x)
+    p () => (p : ())
+    p (?P,x,xs) => DenseItem p Outline(x) xs
+    p tail => DenseItem p Outline(tail) ()
+DenseItem
+    _ ?Absent _ => Absent
+    p (w : cell) xs => DenseHead p cell DenseRows(AdvanceSite(p,w),xs)
+AdvanceSite
+    () w => w
+    p w => Cat w p
+DenseHead
+    _ _ ?Absent => Absent
+    p cell (end : rest) => (end : P(PairOf(Numeral(p),cell),rest))
+
 FieldTree
     (?Label,(?Fixed,_),x) => ProductTree x
     v :: (?Label,?Hash,x) => FlatField Footprint(v) x

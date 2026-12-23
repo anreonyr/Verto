@@ -1,56 +1,19 @@
-// Stamp source occurrences before expansion. Paths are strings of 0 and 1.
-// A shared prefix keeps the original identity in every copy.
-StampRows
-    () path => ()
-    (((pad,ts)) more) path => (((pad,Stamp(ts,((0) path)))) StampRows(more,((1) path)))
-Stamp
-    () path => ()
-    ((x) xs) path => ((StampOne(x,((0) path))) Stamp(xs,((1) path)))
 StampOne
-    (?W,name) path => Id name path
-    (?G,ts) path => G Stamp(ts,path)
     (?Args,ts) path => Args Stamp(ts,path)
-    (?Block,header,rows) path => Block Stamp(header,((0) path)) StampRows(rows,((1) path))
-    (?Vertical,rows) path => Vertical StampRows(rows,path)
-    (?U,rows) path => U StampRows(rows,path)
     token path => token
 
-// Lexical identities retain their declaration sites.
-Identity name names => Found Find(name,names)
-Found (?Hit,origin,value) => value
-
-// Forward references and repeated rule heads share a file scope.
-Collect
-    () env => env
-    ((((((?Id,head,pos)) args),body)) rest) env => Collect rest Decl(body,Root,Decl(args,Root,Declare(head,Head,Root,env)))
-Decl
-    () mode names => names
-    ((?NewKey) ((?Id,name,site)) ts) mode names => Decl ts mode Declare(name,site,mode,names)
-    ((x) xs) mode names => Decl xs mode names
-Declare name origin mode env => DeclareAs Find(name,env) name origin mode env
-DeclareAs
-    (?Hit,?Outside,prior) name site ?Root env => (((name,site,((0) site))) env)
-    ?Absent name origin ?Root env => (((name,origin,name)) env)
-    ?Absent name site ?InnerMode env => (((name,site,((0) site))) env)
-    (?Hit,prior,identity) name site mode env => Demand SameTree(prior,site) env
-
-// Within a group, local declarations precede outer names.
-Scoped ts side locals names => Resolve ts side locals Cat(Decl(ts,InnerMode,()),names)
-Resolve
-    () side locals names => ()
-    ((?MatchKey) ((?Id,name,pos)) rest) ?Left locals names => ((K(Identity(name,names))) Resolve(rest,Left,locals,names))
-    ((?NewKey) ((?Id,name,pos)) rest) side locals names => ((K(Identity(name,names))) Resolve(rest,side,locals,names))
-    ((x) xs) side locals names => ((ResolveToken(x,side,locals,names)) Resolve(xs,side,locals,names))
 ResolveToken
-    (?Id,name,pos) ?Left locals names => W name
-    (?Id,name,pos) ?Right locals names => Use Find(name,locals) name names
+    // A numeric field label is local to the argument. A number can
+    // select that field or be literal data, but has no lexical identity.
+    (?Num,digits) ?Right locals _ => NumberUse Find(digits,locals) digits
     (?Arm,ts) side locals names => Arm Scoped(ts,side,locals,names)
-    (?G,ts) side locals names => G Scoped(ts,side,locals,names)
     (?Args,ts) side locals names => Args Scoped(ts,side,locals,names)
     (?Vertical,rows) ?Left locals names => G Scoped(FieldLines(Paths(Roots(rows))),Left,locals,names)
     (?Vertical,rows) ?Right locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),Right,locals,names)
-    (?U,rows) side locals names => U UpdatedRows(rows,side,locals,names)
     value side locals names => value
+NumberUse
+    ?Absent digits => K digits
+    _ digits => W digits
 Use
     ?Absent name names => WordValue Find(name,names) name
     (?Hit,_,_) name names => W name
@@ -58,10 +21,6 @@ Use
 WordValue
     ?Absent name => K name
     (?Hit,_,key) _ => K key
-UpdatedRows
-    () side locals names => ()
-    (((pad,tokens)) rest) side locals names => (((pad,Resolve(tokens,side,locals,names))) UpdatedRows(rest,side,locals,names))
-
 // Source-to-rules. The result is a plain string of triples.
 SourcePaths rows env => CompileAll rows Collect(rows,()) env
 CompileAll

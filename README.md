@@ -19,7 +19,7 @@ Run xs => Reverse xs
 
 [工程声明](source/Reverse/Project.vt)把 [Sequence](source/Sequence/Project.vt) 导出的 `Rev` 绑定到本地名 `Reverse`。从 [Build.vt](source/Build.vt) 选择 `reverse` 后，编译器只索取两个工程声明和两个源码片段。在相同的根目录里选择 `core` 就能重建编译器。
 
-从[三个字节的交换](document/reading.md)看子串边界、长度如何包含自身，以及怎样从改名后的调用找到声明。
+从[三个字节的交换](document/reading.md)看子串边界、长度如何包含自身，以及怎样从改名后的调用找到声明。[七个问题的对照](document/reading.md#七个问题如何互相约束)列出每项保留的依据与反例。
 
 ## 仓库导航
 

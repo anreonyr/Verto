@@ -63,33 +63,21 @@ inspect([('Accept(Initial(()))', 1), ('Accept(())', 0),
 
 # The vertical prefix expands exactly one level. In particular the second
 # token remains a Form constraint on the ticket, not a reference to a Key.
-vertical = """
-Tags
-    !
-        Present => 1
-        Fail => 0
-Outcome #ticket
-    1 <= (?
-        Present #ticket
-        Fail #ticket
-    )
-Outcome _ _ => 0
-"""
-expanded = """
-Tags !Present => 1
-Tags !Fail => 0
-Outcome #ticket (?Present,#ticket) => 1
-Outcome #ticket (?Fail,#ticket) => 1
-Outcome _ _ => 0
-"""
-cases = [('Tags(Present)', 1), ('Tags(Fail)', 0),
-         ('Outcome(*,(Present,*))', 1), ('Outcome(.,(Fail,.))', 1),
-         ('Outcome(.,(Present,*))', 0), ('Outcome(*,(Fail,.))', 0)]
+guide = (ROOT / 'document/syntax.md').read_text().split('## 4. 递归分叉', 1)[1].split('## 5.', 1)[0]
+vertical, expanded = [block for block in re.findall(r'^~~~verto\n(.*?)^~~~$', guide, re.M | re.S)
+                      if block.startswith("Tags")]
+cases = [('Flag(Tags(Present))', 1), ('Flag(Tags(Fail))', 0)]
+for tag in ('Present','Fail'):
+    for x in '.*':
+        for y in '.*':
+            cases.append((f'Flag(Outcome({x},({tag},{y})))', int(x == y)))
 for form in (vertical, expanded):
     inspect(cases, form, target('interpret'))
-    for expr, expected in [('Tags Present', 1), ('Tags Fail', 0),
-                           ('Outcome * (Present,*)', 1), ('Outcome . (Fail,*)', 0)]:
-        program = 'Read s[8] => ' + expr + form.replace('=> 1', '=> *').replace(
-            '=> 0', '=> .').replace('1 <=', '* <=')
-        run_case(program, [0, 255], result=lambda _: expected)
+for expr, expected in cases:
+    images = []
+    for form in (vertical, expanded):
+        # Return a Bit from Layout. The branch expressions are unchanged.
+        program = 'Read s[8] => ' + expr + '\n' + form.replace('=> 1', '=> *').replace('=> 0', '=> .')
+        images.append(run_case(program, [0, 255], result=lambda _: expected))
+    assert images[0] == images[1]
 print('PASS guide examples, checked writes, structure recovery, Key identity and distributed prefixes')

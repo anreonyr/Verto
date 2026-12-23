@@ -12,6 +12,8 @@ Text 可以没有任何片段。改动 App 的本地拼写，只需同步修改�
 
 ## 从实例建立接口
 
+[路径](../source/Assembly/source/Paths.vt)和[源码](../source/Reader/source/Lex.vt)共用字母与数字的分类。工程地址里的 `/` 分隔非空路径段。每一段只允许字母、数字、下划线和连字符，不能以数字开头或单独写成 `_`。例如 `Kit/-9Demo` 里的连字符是路径的一部分，`Kit/9` 缺少合法的段首。直接装配和按需读取都要逐段检查。导出名、别名和入口名则要恰好构成一个源码名称。路径、声明和局部字段各有自己的使用位置。
+
 [Describe](../source/Assembly/source/Describe.vt) 把工程规则的输出读成普通串。这时导入项只含拼写。[Visit](../source/Assembly/source/Visit.vt) 将提供方端口换成实例地址，按需收集描述和片段。[Compose](../source/Assembly/source/Compose.vt) 在拥有完整输入后，按两个方向处理同一种绑定。
 
 1. **向外提供。** `IndexUnits` 登记所有实例。`LocalNames` 将本地声明绑定到 `Head(key)`，`Imports` 将本地别名绑定到 `Outside(owner,name)`。共享原子沿用约定的身份。每次都用 `Put` 拒绝同层重名。`Expose` 从当前名字表选出要公开的绑定，未定义或重复的公开项在这里失败。再导出保留选中的引用。
@@ -24,7 +26,7 @@ Text 可以没有任何片段。改动 App 的本地拼写，只需同步修改�
 - **相互递归。** A 的规则调用 B，B 的规则调用 A。登记完规则头后，每次解析在提供者的声明处就能结束。若先等 B 的所有调用解析完才登记 A，两者会互相等待。
 - **纯别名环。** A.X 指向 B.Y，B.Y 又指向 A.X。路径上的同一对实例和公开名重复出现，却从未遇到声明。`Put` 在单次查找路径中检测重复，另一处独立引用不受影响。
 - **首次导入。** 模式中的 `x :: ?Alias` 只能检查已经可见的身份，并保留实参。在入口尚未获得声明时，单靠这个模式无法取得 Alias。普通捕获只在当前规则内绑定实参，静态调用目标由 `CompileAll` 之前的名字表提供。工程规则可以产生接口描述，当前无需引入可调用的运行时捕获。
-- **同源实例。** Left 和 Right 可以读同一片段，声明的源码位置相同，本地新建的 Tag 仍然不同。改为让两个使用方都导入 Left.Tag，二者就共享一个身份。分叉展开前由 [Scope](../source/Reader/source/Scope.vt) 标记的同一声明在分叉中保持身份。
+- **同源实例。** Left 和 Right 可以读同一片段，声明的源码位置相同，本地新建的 Tag 仍然不同。改为让两个使用方都导入 Left.Tag，二者就共享一个身份。分叉展开前由 [Identity](../source/Reader/source/Identity.vt) 标记的同一声明在分叉中保持身份。
 
 ## 哪些边界不能从叶序恢复
 
@@ -49,7 +51,7 @@ make test SCOPE=Assembly
 
 ## 从模式走到机器指令
 
-[Reader/Pattern](../source/Reader/source/Pattern.vt) 把十进制记号的原拼写放进 `K`，把参数位置的普通名字放进 `V`。[Scope](../source/Reader/source/Scope.vt) 先处理 `!X` 和 `?X`，所以它们到达模式读取器时已有确定身份。结果侧有实参的调用由 `InvokeTerm` 识别。下面三处比较回答的是不同问题。
+[Reader/Pattern](../source/Reader/source/Pattern.vt) 把十进制记号的原拼写放进 `K`，把参数位置的普通名字放进 `V`。[Identity](../source/Reader/source/Identity.vt) 先处理 `!X` 和 `?X`，所以它们到达模式读取器时已有确定身份。结果侧有实参的调用由 `InvokeTerm` 识别。下面三处比较回答的是不同问题。
 
 | 读到的位置 | 依据 | 可替换的实现 |
 |---|---|---|

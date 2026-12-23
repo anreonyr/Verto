@@ -236,9 +236,9 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 |---|---|---|
 | R0 | `3da4cdb509d505286cc02b42a2ce671729db542efc0431e096b6bbb56b6b2d41` | 起始版本，只增加对照测试 |
 | R1–R3 | `854bc1bf48c782359898e553d3da5323e09d0208b71ce1e8fe54185ae8a18a6a` | Core 读取器接受带显式右子树的配对。空间投影和自描述库独立于种子 |
-| R4 | `35f8925c9a062732d9f043aae0bb2bb362f891e77ab1fd6edb80a33ecd2a5b8c` | 读取器更换声明和匹配前缀，装配器直接公开绑定，种子由 1,087,216 字节变为 1,082,776 字节 |
+| R4 | `ad415e235dfc24989a39e2299d3e6457f064d4985d0ec08dde05678203af866e` | 共用词法、分叉和身份解析，迁移前缀，装配器直接公开绑定并检查路径分段。种子由 1,087,216 字节变为 1,113,544 字节 |
 
-同一份源码在分叉中展开多次时，[Core](../source/Reader/source/Scope.vt) 和 [Layout](../source/Layout/source/Mixed.vt) 均在展开前记录出现路径。旧的 Layout 在展开后给每条规则重新编号，因而将同一处声明误判为两处。布局只在计算字段约束时取回拼写，解析身份时保留出现路径。[共用对照](../test/test_prefixes.py) 覆盖同一前缀的两条分支、独立重名、内层遮蔽、前向引用、裸名捕获和非法前缀。
+同一份源码在分叉中展开多次时，Core 和 Layout 都通过 [Identity](../source/Reader/source/Identity.vt) 在 [Paths](../source/Reader/source/Paths.vt) 展开前记录出现路径。旧的 Layout 在展开后给每条规则重新编号，因而将同一处声明误判为两处。布局只在计算字段约束时取回拼写，解析身份时保留出现路径。[共用对照](../test/test_prefixes.py) 覆盖同一前缀的两条分支、独立重名、内层遮蔽、前向引用、裸名捕获和非法前缀。
 
 源码输入、各可执行目标与三代种子分别记录在 [inputs](../test/proof/inputs.sha256)、[targets](../test/proof/targets.sha256) 和 [generations](../test/proof/generations.sha256)。历史样例机器码及搜索表仍使用原有对照。复核过程见[从平铺工程重建种子](modules.md#从改造前的编译器复核种子)。
 
@@ -246,4 +246,4 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 
 [三字节示例](reading.md)将每一处省略和补全交给编译器验证。Sequence、Exact、Table、Evaluator 和 Assembly 中的首尾分解换用单冒号。只做这些改写时，种子、第一代编译器和 12 个公开目标与 R4 逐字节相同。
 
-另一个对照暴露了实际差异。在行尾分发 `?` 的括号中，`Present #ticket` 应形成两项。Layout 曾按横向单项解析，导致和 Core 对同一段源码给出不同结果。现在 [Group](../source/Layout/source/Group.vt) 在展开时保留这种分支的分项方式，模式和构造各自将它降为普通配对。带显式分隔符的分组仍遵循原有语法。由此只改变了 map 与 mixed 两个工具的可执行文件，种子和 75 份布局样例的机器码保持不变。
+行尾分发 `?` 时，`Present #ticket` 占两项。R4 已让两个入口共享分叉展开和身份解析。[分叉测试](../test/test_shared_reader.py)对照隐式分项、显式逗号和单冒号右子树。[阅读测试](../test/test_reading.py)从使用方核对原式与展开式的行为。R5 只更新发生变化的源码输入记录。

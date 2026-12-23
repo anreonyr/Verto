@@ -158,3 +158,9 @@ Remove
 LocalRule name tree body env => CheckRule name Boundary(tree) Result(body,env) env
 CheckRule name pat rhs env => Checked CheckTies(env,env,rhs) name pat rhs
 Checked ?Yes name pat rhs => (name,pat,rhs)
+
+// A literal at the head of a tuple is data even in a singleton.
+Apply (?P,(?K,(46)),args) => P K((46)) args
+Apply (?P,(?K,(42)),args) => P K((42)) args
+Apply (?P,(?K,name),args) => C name args
+Apply items => items

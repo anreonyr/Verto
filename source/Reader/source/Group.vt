@@ -10,7 +10,23 @@ Walk pad (123) rest rev rows stack => Gather rest () ((U(pad,rev,rows)) stack)
 Walk pad ((123) ts) rest rev rows stack => Walk pad ts rest () () ((U(pad,rev,rows)) stack)
 Walk pad ((41) ts) rest rev rows (((kind,outer,saved,done)) stack) => Walk outer ts rest ((Round(kind,outer,pad,rev,rows)) saved) done stack
 Walk pad ((125) ts) rest rev rows (((?U,outer,saved,done)) stack) => Walk outer ts rest ((U(EditLines(Rev(Extra(pad,rev,rows))))) saved) done stack
-Walk pad ((x) ts) rest rev rows stack => Walk pad ts rest ((x) rev) rows stack
+Walk pad ((x) ts) rest rev rows stack => Walk pad ts rest ((CoreToken(x)) rev) rows stack
+// Only the representation used by the Core matcher changes here.
+CoreToken
+    ?Hash => C Hash
+    ?AtSign => C AtSign
+    ?Cell => C Cell
+    (?Bit,.) => K (46)
+    (?Bit,*) => K (42)
+    (?Literal,bytes) => G ByteGroups(bytes)
+    token => token
+ByteGroups
+    () => ()
+    ((bits) more) => ((G(ByteTokens(bits))) ByteGroups(more))
+ByteTokens
+    () => ()
+    ((.) bs) => ((K((46))) ByteTokens(bs))
+    ((*) bs) => ((K((42))) ByteTokens(bs))
 Extra pad () rows => rows
 Extra pad rev rows => (((pad,Rev(rev))) rows)
 Round ?G _ _ () () => G ()
@@ -21,41 +37,11 @@ Round ?Vertical outer pad rev rows => Vertical Rev(Extra(pad,rev,rows))
 HeaderAt ?Same rows => Header rows
 Header (((pad,header)) children) => Block header children
 
-Roots (((pad,row)) rest) => Finished Forest(pad,(((pad,row)) rest),())
-Finished (roots,()) => roots
-Forest level () acc => (Rev(acc),())
-Forest level (((pad,row)) more) acc => Level Compare(level,pad) level pad row more acc
-Level ?Less level pad row more acc => (Rev(acc),(((pad,row)) more))
-Level ?Same level pad row more acc => Forest level more (((row,())) acc)
-Level ?Deeper level pad row more (((parent,())) acc) => ReturnKids level parent acc Forest(pad,(((pad,row)) more),())
-ReturnKids level parent acc (kids,rows) => Forest level rows (((parent,kids)) acc)
+// The branch has already been stamped. Normalize its delimiters
+// with the same rules used for a horizontal group.
+ImplicitArm ts => G ts
+ExplicitArm ts => GroupTokens ts
 
-// A parenthesized branch contributes one group per direct arm.
-// The next level belongs to the enclosing string, regardless of arrow position.
-Alternatives () => ()
-Alternatives (((tokens,kids)) siblings) => Cat Complete(tokens,kids,()) Alternatives(siblings)
-Complete () kids rev => ((Rev(rev),kids))
-Complete ((?Block,header,arms)) kids rev => WrapArms Rev(rev) header Alternatives(Roots(arms)) kids
-Complete ((x) xs) kids rev => Complete xs kids ((x) rev)
-WrapArms prefix header () kids => ()
-WrapArms prefix header (((body,inside)) more) kids => (((Cat(prefix,(G(Cat(header,body)))),Merge(inside,kids))) WrapArms(prefix,header,more,kids))
-Merge () kids => kids
-Merge inside () => inside
-Paths nodes => Flatten Alternatives(nodes)
-Flatten () => ()
-Flatten (((row,())) rest) => (((row)) Flatten(rest))
-Flatten (((row,kids)) rest) => Cat Extend(row,Paths(kids)) Flatten(rest)
-Extend row () => ()
-Extend row ((path) rest) => ((((row) path)) Extend(row,rest))
-Concat () => ()
-Concat ((row) more) => Cat row Concat(more)
-
-// Reverse only the part from the row with the reverse arrow.
-Direct () prefix => Cut prefix Fwd ()
-Direct ((row) rest) prefix => Orient HasToken(Back,row) row rest prefix
-Orient ?No row rest prefix => Direct rest Cat(prefix,row)
-Orient ?Yes row rest prefix => Reversed Cut(row,Back,()) prefix Concat(rest)
-Reversed (out,pattern) prefix more => (Cat(prefix,Cat(pattern,more)),out)
 OrientPaths () => ()
 OrientPaths ((path) more) => ((Direct(path,())) OrientPaths(more))
 
@@ -67,7 +53,7 @@ GroupTokens ts => WithTail ts ts
 // The colon ends the fixed prefix. The right child is one raw item,
 // including a bare Bit, never the singleton manufactured by TailTokens.
 WithTail
-    () ts => Packed HasToken(Comma,ts) ts
+    () ts => Packed Has(Comma,ts) ts
     ((58) _) ts => PairTokens Cut(ts,58,())
     ((_) more) ts => WithTail more ts
 // Keep both sides under the same G until declarations have been resolved.
@@ -99,10 +85,10 @@ CollectItem
 OneItem
     (x) => (x)
     item :: ((?C,_),_) => item
-    (?MatchKey,(?W,key)) => MatchKey(W(key))
-    (?NewKey,(?W,key)) => NewKey(W(key))
+    (?MatchKey,name) => MatchKey name
+    (?NewKey,name) => NewKey name
     ((?W,key),(?U,edits)) => (W(key),U(edits))
-    (((?W,key)) (?BindAs) rest) => ((W(key)) (BindAs) OneItem(rest))
+    ((name) (?BindAs) rest) => ((name) (BindAs) OneItem(rest))
     (((?K,b)) bs) => (G(BitRun(((K(b)) bs))))
 
 // A fixed prefix consumes its known number of items. A variable prefix

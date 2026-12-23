@@ -2,10 +2,10 @@
 // unknown, not the empty count. Decoding is bounded by RV64I offsets.
 Coordinate
     ?Hole => Open
-    (?W,((d) more)) => CountBits Encode(Fourteen(()),((d) more)) ()
+    (?Num,((d) more)) => CountBits Encode(Fourteen(()),((d) more)) ()
 Dimension
     ?Hole => Open
-    (?W,digits) => PositiveCount digits
+    (?Num,digits) => PositiveCount digits
 Fourteen () => ((),(),(),(),(),(),(),(),(),(),(),(),(),())
 CountBits
     () n => n
@@ -15,7 +15,7 @@ PositiveCount ((d) more) => NonZero CountBits(Encode(Fourteen(()),((d) more)),()
 NonZero ((x) xs) => ((x) xs)
 Boundary
     ?Hole => Open
-    (?W,digits) => Power PositiveCount(digits) (())
+    (?Num,digits) => Power PositiveCount(digits) (())
 Power n p => GrowPower Compare(n,p) n p
 GrowPower
     ?Same n _ => n
@@ -139,18 +139,41 @@ MaxAlign
 
 // In-place replacements constrain widths in both directions. Collect
 // equivalence edges independently of declaration and update order.
-PlanStart tree (name,pat,rhs) more
-    => PlanFacts Inspect((((name,pat,rhs)) more),()) tree (((name,pat,rhs)) more) Edits(rhs,())
-PlanFacts ?Yes tree rules edges
-    => InitialWidths tree rules FoldEdges(edges,rules)
-InitialWidths tree rules edges => PlanWidths tree rules edges Declared(tree,())
-// Ask the existing evaluator for constant widths. Public names can be
-// shadowed by local definitions, so spelling alone cannot prove a size.
-FoldEdges
-    () _ => ()
-    (((?FieldWidth,k,(?C,name,args))) rest) rules
-        => ((FieldWidth(k,FoldExpression(IsGround(args),name,args,rules))) FoldEdges(rest,rules))
-    ((edge) more) rules => ((edge) FoldEdges(more,rules))
+PlanStart tree entry more => PlanFacts Inspect((entry : more),()) tree (entry : more)
+PlanFacts ?Yes tree rules :: ((_,pat,rhs) : _)
+    => PlanWidths tree rules Edits(rhs,(rules,Index(pat,())),()) Declared(tree,())
+Edits
+    (?Rewrite,_,expr) ctx acc => Edits expr ctx acc
+    (?Label,k,expr) ctx acc => Edits Whole(V(k),expr) ctx acc
+    (?Whole,old,expr) ctx acc => (WidthEdge(WidthSource(old,ctx),WidthSource(expr,ctx)) : Edits(expr,ctx,acc))
+    (?P,x,xs) ctx acc => Edits xs ctx Edits(x,ctx,acc)
+    _ _ acc => acc
+WidthEdge
+    (?V,k) (?V,other) => Relate k other
+    left right => FieldWidth left right
+
+// Use the ordinary evaluator for closed calls. Open calls can pass on a
+// width only when the first matching head unconditionally returns its input.
+WidthSource
+    (?C,name,args) (rules,table) => WidthValue FoldExpression(IsGround(args),name,args,rules) table
+    expr (_,table) => WidthValue expr table
+
+// A source group contributes its payload, not its physical extent.
+// Index holds precisely the unplaced pattern with padding erased.
+// Only scalar references survive as direct width equalities.
+WidthValue
+    (?V,key) table => WidthBinding Find(key,table) key
+    (?P,a,b) table => P WidthValue(a,table) WidthValue(b,table)
+    expr _ => expr
+WidthBinding
+    (?Hit,item) _ => WidthTerm item
+    ?Absent key => V key
+// A single visible child has the same payload width as its parent.
+// Collapse only the width expression, never the original binding.
+WidthTerm
+    (?P,item,()) => WidthTerm item
+    (?Label,_,item) => WidthTerm item
+    item => item
 IsGround
     () => Yes
     (?Bit,_) => Yes
@@ -161,7 +184,22 @@ IsGround
     _ => No
 FoldExpression
     ?Yes name args rules => Substitute (rules,()) C(name,args) ()
-    ?No name args _ => C name args
+    ?No name args rules => Forwarded C(name,args) rules ()
+
+// Find observes source order. An earlier guard can change the result, so
+// never skip it in search of a more convenient alternative. A recursive
+// definition gives no evidence. Nested calls in the *argument* are finite
+// source syntax and resume with the caller's path of definitions.
+Forwarded
+    (?C,name,args) rules seen => InspectCall Has(name,seen) Find(name,rules) name args rules seen
+    expr _ _ => expr
+InspectCall
+    ?No (?Hit,(?P,(?V,x),()),body) name (?P,arg,()) rules seen
+        => Returned Forwarded(body,rules,(name : seen)) x arg rules seen
+    _ _ _ _ _ _ => Open
+Returned
+    (?V,#x) #x arg rules seen => Forwarded arg rules seen
+    _ _ _ _ _ => Open
 Declared (key,_,w,_,shape) acc => NestedWidths shape Remember(key,w,acc)
 NestedWidths
     (?Group,fields) acc => FieldWidths fields acc
@@ -176,12 +214,6 @@ Remember
 SetWidth
     ?Absent key n acc => (((key,n)) acc)
     (?Hit,prior) _ n acc => Demand SameLength(prior,n) acc
-Edits
-    (?Rewrite,_,expr) acc => Edits expr acc
-    (?Label,k,(?V,other)) acc => ((Relate(k,other)) acc)
-    (?Label,k,expr) acc => ((FieldWidth(k,expr)) Edits(expr,acc))
-    (?P,x,xs) acc => Edits xs Edits(x,acc)
-    _ acc => acc
 ExpressionSize
     (?Rewrite,_,expr) env => ExpressionSize expr env
     () _ => ()
@@ -192,7 +224,7 @@ ExpressionSize
     v :: (?Label,?Hash,_) _ => Footprint v
     v :: (?Label,(?Fixed,_),_) _ => Footprint v
     v :: (?Label,(?Group,_,_),_) _ => BitCount Image(v,Same,())
-    (?Label,k,_) env => GetWidth Find(k,env)
+    (?Label,_,item) env => ExpressionSize item env
     (?Fixed,w,_) _ => w
     _ _ => Open
 Total
@@ -205,7 +237,11 @@ GetWidth
 Propagate
     () env => env
     (((?Relate,k,j)) more) env => ShareWidth more k j Agree(GetWidth(Find(k,env)),GetWidth(Find(j,env))) env
-    (((?FieldWidth,k,expr)) more) env => Propagate more Remember(k,ExpressionSize(expr,env),env)
+    (((?FieldWidth,a,b)) more) env => CheckWidth more a b Agree(ExpressionSize(a,env),ExpressionSize(b,env)) env
+CheckWidth
+    more (?V,k) _ n env => Propagate more Remember(k,n,env)
+    more _ (?V,k) n env => Propagate more Remember(k,n,env)
+    more _ _ _ env => Propagate more env
 ShareWidth more k j n env => Propagate more Remember(k,n,Remember(j,n,env))
 // Propagation only extends the table. A stable length means no binding was added.
 PlanWidths tree rules edges env => RepeatWidths Propagate(edges,env) env tree rules edges

@@ -36,7 +36,7 @@ Pick
 
 短写法遇到 `02 11 22` 仍会产生 `02 22 11`。上面的 Pick 则只在头部等于 3 时选择新值。低位在前，`(**......)` 就是 3。头部为 2 时，两个目标选回各自的原值，内存内容保持 `02 11 22`。这个结论只涉及最终值，不能推断机器没有执行存储。
 
-这里把宽度写全，因为当前推断不会穿过 Pick 的调用去求两个实参等宽。固定 24 位的规则可以直接匹配 3。要支持任意长度的正文，还要能从整串算出 3。
+这里把宽度写全。若只把 b 包进 `Id(b)`，定义 `Id x => x` 足以证明等宽。[宽度推导](../source/Layout/document/widths.md)可以穿过这样的调用。Pick 会根据 n 选择不同实参，无法按恒等调用推断。固定 24 位的规则可以直接匹配 3。要支持任意长度的正文，还要能从整串算出 3。
 
 ## 如果输入本身还描述了分组
 
@@ -98,3 +98,19 @@ make test SCOPE=test/test_reading.py
 make test SCOPE=test/test_foundations.py
 make test SCOPE=Structure
 ~~~
+
+## 七个问题如何互相约束
+
+读 `03 11 22` 时，先确定 `a` 与 `b` 对应的两次出现，再问它们的有效内容能否交换。把同一记录写成源码时，还要能从名称追到这两次出现。下面每行只改变一个条件，检查还能从哪些信息恢复结果。
+
+| 问题 | 可由普通规则完成的部分 | 必须保留的信息及反例 |
+|---|---|---|
+| [#8 配对](https://github.com/anreonyr/Verto/issues/8) | [首尾分解、连接与交换](../source/Compiler/test/test_pairs.py)都使用原有的配对和替换 | `(())` 的两个空子树都占 [0,0)，单改其中一个要知道它在左还是右。输出字节串仍需检查空尾 |
+| [#9 切点](https://github.com/anreonyr/Verto/issues/9) | [两个步长的遍历](../source/Layout/document/intervals.md)能等分已知的正规串。无条件恒等调用可以传递等宽条件 | 未知字段需要父组预算和约束。[写回两侧](../source/Layout/document/widths.md)使用有效位数。去掉交换只构造 `(b,a)`，就无法从 16 唯一求出 8 和 8 |
+| [#12 位置](https://github.com/anreonyr/Verto/issues/12) | 跳过的区间由父跨度和子项的起止点得到。实际地址决定可保证的对齐 | [五位的三种写法](../source/Layout/document/ownership.md)使后项同址，却有不同的有效序号或子项数。声明要求也不能由实际地址反推 |
+| [#13 结构](https://github.com/anreonyr/Verto/issues/13) | [Shape 和 Form](../source/Structure/README.md)唯一恢复有限纯 Bit 树。观察 Cell 时一次遍历计算跨度和描述，省去另建宽度树 | 重新切开跳过的五位要保留原输入。描述可以复制，写入仍要找到原位置，检查重叠和可写性 |
+| [#11 编码](https://github.com/anreonyr/Verto/issues/11) | [树描述](../source/Structure/Description.md)和[计入自身的长度](../source/Structure/Extent.md)可用递归规则读写。126 字节正文的总长既可为 127，又可为 128 | 唯一解需要选择条件。[五种编码](../source/Structure/Encoding.md)表明按最短位串展平会混淆两个声明。数字保留拼写，Key 保留来源，定宽编码只解决字节边界 |
+| [#14 身份](https://github.com/anreonyr/Verto/issues/14) | [分词](../source/Reader/source/Lex.vt)、[展开](../source/Reader/source/Paths.vt)与[身份解析](../source/Reader/source/Identity.vt)各只有一份。换成裸名就可捕获 | 要在分叉前记录出现位置。同一条声明展开两次合法，两个同层声明重名则拒绝。引号中的 `"9"`、数字 `9` 与 `X9` 中的 9 由同一字节按不同边界读取 |
+| [#15 模块](https://github.com/anreonyr/Verto/issues/15) | [导入、改名和再导出](bindings.md)沿同一绑定追溯，无需生成转发规则 | 首次引用需要提供方的公开名和实例。互递归能到达已登记的声明，纯别名环没有终点。交换导出顺序不改结果，交换定义分支可能改变结果 |
+
+复验时可以从 [test_reading.py](../test/test_reading.py) 看同一个例子如何贯穿这些规则。完整验证用 `make clean && make -j2 verify`。如果只想检查字节与身份，运行 `make test SCOPE=test/test_alphabet.py`、`make test SCOPE=test/test_shared_reader.py` 和 `make test SCOPE=Assembly-bindings`。
