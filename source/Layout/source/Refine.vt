@@ -2,24 +2,24 @@
 // against exactly the group's payload bits. Cut the result back at the
 // destination leaves, leaving gaps outside the write schedule.
 ReplaceGroup
-    _ ('Ask,test) => Ask test
+    _ (?Ask,test) => Ask test
     old new => SpreadValue old new Payload(old)
 Payload
     () => ()
-    ('Cell,_,width,_) => width
-    ('P,a,b) => Total Payload(a) Payload(b)
+    (?Cell,_,width,_) => width
+    (?P,a,b) => Total Payload(a) Payload(b)
     _ => Open
 // A named occurrence can itself be a record. Preserve its cuts on
 // assignment. Ordinary constructed terms have no destination layout.
 AssignGroup
-    _ value 'Open => value
+    _ value ?Open => value
     old value width => SpreadValue old value width
 SpreadValue old new w => SpreadDone Spread(old,Image(new,Fixed(w,()),()))
 SpreadDone (result,()) => result
 Spread
     () values => ((),values)
-    ('Cell,_,w,_) values => (CommonValue(TakeCount(w,values)),Drop(w,values))
-    ('P,a,b) values => SpreadNext Spread(a,values) b
+    (?Cell,_,w,_) values => (CommonValue(TakeCount(w,values)),Drop(w,values))
+    (?P,a,b) values => SpreadNext Spread(a,values) b
 SpreadNext (a,values) b => SpreadTail a Spread(b,values)
 SpreadTail a (b,rest) => (P(a,b),rest)
 TakeCount
@@ -30,27 +30,27 @@ TakeCount
 // retaining a binding for an unconsumed tail. For a flat literal across
 // nested cuts compare the complete, already delimited digit stream.
 MatchSpecial
-    ('Literal,value) item env => CheckValue value item env
-    pat ('Label,('Group,_,_),row) env => MatchItem pat row env
-    pat :: ('P,_,_) ('Label,('Fixed,_),('P,x,xs)) env
+    (?Literal,value) item env => CheckValue value item env
+    pat (?Label,(?Group,_,_),row) env => MatchItem pat row env
+    pat :: (?P,_,_) (?Label,(?Fixed,_),(?P,x,xs)) env
         => MatchFields Across(FlatDigits(pat),P(x,xs)) pat P(Member(x),Member(xs)) env
-    pat ('Label,_,body) env => Match pat body env
-    ('Bit,bit) v :: ('V,_) env => CheckValue Bit(bit) v env
-    ('Bit,bit) v :: ('V,_,_) env => CheckValue Bit(bit) v env
-    ('Bit,bit) ('Bit,other) env => CheckValue Bit(bit) Bit(other) env
+    pat (?Label,_,body) env => Match pat body env
+    (?Bit,bit) v :: (?V,_) env => CheckValue Bit(bit) v env
+    (?Bit,bit) v :: (?V,_,_) env => CheckValue Bit(bit) v env
+    (?Bit,bit) (?Bit,other) env => CheckValue Bit(bit) Bit(other) env
     _ _ _ => No
 Across
-    'No _ => No
-    'Yes () => No
-    'Yes ('P,('V,_),xs) => Across Yes xs
-    'Yes ('P,('V,_,_),xs) => Across Yes xs
-    'Yes ('P,_,xs) => ClosedRow xs
-    'Yes _ => No
+    ?No _ => No
+    ?Yes () => No
+    ?Yes (?P,(?V,_),xs) => Across Yes xs
+    ?Yes (?P,(?V,_,_),xs) => Across Yes xs
+    ?Yes (?P,_,xs) => ClosedRow xs
+    ?Yes _ => No
 // Flattening across fields is a convenience for ordinary rows. A bare
 // right leaf must still match the explicit tail in the source pattern.
 ClosedRow
     () => Yes
-    ('P,_,xs) => ClosedRow xs
+    (?P,_,xs) => ClosedRow xs
     _ => No
 Member
     () => ()
@@ -60,25 +60,25 @@ Member
 // digits may cover a row of fields. Never consume a nested group, an
 // open pattern, or a neighbouring argument as part of that run.
 MatchItem
-    ('P,a,b) ('P,x,xs) env => MatchRow FlatDigits(P(a,b)) P(a,b) P(x,xs) env
+    (?P,a,b) (?P,x,xs) env => MatchRow FlatDigits(P(a,b)) P(a,b) P(x,xs) env
     pat arg env => Match pat arg env
 FlatDigits
     () => Yes
-    ('P,('Bit,_),rest) => FlatDigits rest
+    (?P,(?Bit,_),rest) => FlatDigits rest
     _ => No
 MatchRow
-    'Yes pat arg env => MatchFields Fields(arg) pat arg env
-    'No pat arg env => Match pat arg env
+    ?Yes pat arg env => MatchFields Fields(arg) pat arg env
+    ?No pat arg env => Match pat arg env
 Fields
     () => Yes
-    ('P,('Bit,_),rest) => Fields rest
-    ('P,('Label,('Fixed,_),_),rest) => Fields rest
-    ('P,('Label,'Hash,_),rest) => Fields rest
-    ('P,('Fixed,_,_),rest) => Fields rest
+    (?P,(?Bit,_),rest) => Fields rest
+    (?P,(?Label,(?Fixed,_),_),rest) => Fields rest
+    (?P,(?Label,?Hash,_),rest) => Fields rest
+    (?P,(?Fixed,_,_),rest) => Fields rest
     _ => No
 MatchFields
-    'Yes pat arg env => CheckValue pat arg env
-    'No pat arg env => Match pat arg env
+    ?Yes pat arg env => CheckValue pat arg env
+    ?No pat arg env => Match pat arg env
 
 // Only compare operands AFTER Match has delimited each of them.
 // Both projections use the same order as writes. Keep an unsized atom
@@ -86,38 +86,38 @@ MatchFields
 CheckValue a b env => CompareLists Image(a,Same,()) Image(b,Same,()) env
 CompareLists left right env => EqualExtent SameLength(left,right) left right env
 EqualExtent
-    'No _ _ _ => No
-    'Yes left right env => AllPairs left right Matched(env)
+    ?No _ _ _ => No
+    ?Yes left right env => AllPairs left right Matched(env)
 
 // Walk the two streams together. Equal constants and identical input
 // sites need no test. Adjacent tests may share a register, up to XLEN.
 // A gap in either operand ends the run. It never adds a padding bit.
 AllPairs
     () () result => result
-    ((x) xs) ((y) ys) ('Matched,env) => SourcePair SameTree(x,y) x y xs ys env
+    ((x) xs) ((y) ys) (?Matched,env) => SourcePair SameTree(x,y) x y xs ys env
     _ _ result => result
 SourcePair
-    'Yes _ _ xs ys env => AllPairs xs ys Matched(env)
-    'No ('Cell,p) ('Cell,q) xs ys env
+    ?Yes _ _ xs ys env => AllPairs xs ys Matched(env)
+    ?No (?Cell,p) (?Cell,q) xs ys env
         => SitePairs p q ((()) p) ((()) q) (()) xs ys Drop((()),Slots(())) env
-    'No ('Cell,p) bit xs ys env => DigitPairs p p () () ((Cell(p)) xs) ((bit) ys) Slots(()) env
-    'No bit ('Cell,p) xs ys env => DigitPairs p p () () ((Cell(p)) ys) ((bit) xs) Slots(()) env
-    'No _ _ _ _ _ => No
+    ?No (?Cell,p) bit xs ys env => DigitPairs p p () () ((Cell(p)) xs) ((bit) ys) Slots(()) env
+    ?No bit (?Cell,p) xs ys env => DigitPairs p p () () ((Cell(p)) ys) ((bit) xs) Slots(()) env
+    ?No _ _ _ _ _ => No
 SitePairs
-    p q i j w ((('Cell,a)) xs) ((('Cell,b)) ys) ((_) slots) env
+    p q i j w (((?Cell,a)) xs) (((?Cell,b)) ys) ((_) slots) env
         => ExtendSites SameLength(i,a) SameLength(j,b) p q a b w xs ys slots env
     p q _ _ w xs ys _ env => AllPairs xs ys Test((p,w,Cell(q)),env)
 ExtendSites
-    'Yes 'Yes p q a b w xs ys slots env
+    ?Yes ?Yes p q a b w xs ys slots env
         => SitePairs p q ((()) a) ((()) b) ((()) w) xs ys slots env
     _ _ p q a b w xs ys _ env => AllPairs ((Cell(a)) xs) ((Cell(b)) ys) Test((p,w,Cell(q)),env)
 DigitPairs
-    p i w bits ((('Cell,a)) xs) ((.) ys) ((_) slots) env
+    p i w bits (((?Cell,a)) xs) ((.) ys) ((_) slots) env
         => ExtendDigits SameLength(i,a) p a w bits . xs ys slots env
-    p i w bits ((('Cell,a)) xs) ((*) ys) ((_) slots) env
+    p i w bits (((?Cell,a)) xs) ((*) ys) ((_) slots) env
         => ExtendDigits SameLength(i,a) p a w bits * xs ys slots env
     _ _ () _ _ _ _ _ => No
     p _ w bits xs ys _ env => AllPairs xs ys Test((p,w,K(bits)),env)
 ExtendDigits
-    'Yes p a w bits bit xs ys slots env => DigitPairs p ((()) a) ((()) w) ((bit) bits) xs ys slots env
-    'No p a w bits bit xs ys _ env => AllPairs ((Cell(a)) xs) ((bit) ys) Test((p,w,K(bits)),env)
+    ?Yes p a w bits bit xs ys slots env => DigitPairs p ((()) a) ((()) w) ((bit) bits) xs ys slots env
+    ?No p a w bits bit xs ys _ env => AllPairs ((Cell(a)) xs) ((bit) ys) Test((p,w,K(bits)),env)

@@ -4,18 +4,18 @@ MatchItem pat arg env => Match pat arg env
 MatchSpecial _ _ _ => No
 
 // Flatten only the selected occurrence, keeping atom spellings opaque.
-Observe 'Hash item _ => Hit Normal(Leaves(item,()))
+Observe ?Hash item _ => Hit Normal(Leaves(item,()))
 Leaves
     () tail => tail
-    ('K,k) tail => P K(k) tail
-    ('P,a,b) tail => Leaves a Leaves(b,tail)
+    (?K,k) tail => P K(k) tail
+    (?P,a,b) tail => Leaves a Leaves(b,tail)
 Normal
-    ('P,x,()) => x
+    (?P,x,()) => x
     xs => xs
 
 // A head with no defining clauses is an ordinary constructor.
 Library name args => P K(name) args
-Try _ () name _ 'Yes => Missing name
+Try _ () name _ ?Yes => Missing name
 Substitute ctx rhs table => Evaluate ctx rhs table
 
 // The input to this entry is the original file, with no host-side tokenization.

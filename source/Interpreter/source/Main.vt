@@ -6,4 +6,4 @@ Main
 Interpret (entry,rules) => Serialize Execute(rules,entry,P((),()))
 Serialize
     () => ()
-    ('P,('K,text),rest) => Cat text ((10) Serialize(rest))
+    (?P,(?K,text),rest) => Cat text ((10) Serialize(rest))

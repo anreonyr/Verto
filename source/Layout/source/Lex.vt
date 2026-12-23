@@ -1,8 +1,8 @@
 // Layout tokens may contain nested rows. Compare their full structure.
 Has key () => No
 Has key ((x) more) => HasEntry SameTree(key,x) key more
-HasEntry 'Yes _ _ => Yes
-HasEntry 'No key more => Has key more
+HasEntry ?Yes _ _ => Yes
+HasEntry ?No key more => Has key more
 
 // Raw byte lines. Ignore comments and empty lines, keep the indentation as a list.
 Rows input => Scan input () () ()
@@ -32,9 +32,9 @@ Lex ((34) rest) word acc => QuotedBytes rest () Flush(word,acc)
 Lex ((61) (62) rest) word acc => Lex rest () ((Fwd) Flush(word,acc))
 Lex ((60) (61) rest) word acc => Lex rest () ((Back) Flush(word,acc))
 Lex ((ch) rest) word acc => Tokenize Kind(ch) ch rest word acc
-Tokenize 'Space ch rest word acc => Lex rest () Flush(word,acc)
-Tokenize ('Mark,token) ch rest word acc => Lex rest () ((token) Flush(word,acc))
-Tokenize 'Word ch rest word acc => Lex rest ((ch) word) acc
+Tokenize ?Space ch rest word acc => Lex rest () Flush(word,acc)
+Tokenize (?Mark,token) ch rest word acc => Lex rest () ((token) Flush(word,acc))
+Tokenize ?Word ch rest word acc => Lex rest ((ch) word) acc
 Flush () acc => acc
 Flush ((x) xs) acc => Spelling Rev(((x) xs)) acc
 // Every spelling, including 44 and 044, follows exactly the same path.
@@ -46,8 +46,10 @@ Kind 9 => Space
 Kind 41 => Mark 41
 Kind 123 => Mark 123
 Kind 125 => Mark 125
-Kind 39 => Mark Quote
-Kind 96 => Mark Tick
+Kind 63 => Mark MatchKey
+Kind 33 => Mark NewKey
+Kind 39 => Invalid ()
+Kind 96 => Invalid ()
 Kind 35 => Mark Hash
 Kind 64 => Mark AtSign
 Kind 36 => Mark Cell
@@ -61,11 +63,11 @@ Kind ch => Word
 
 // Split a token string at its first delimiter.
 Cut ((x) xs) k rev => CutAt SameTree(k,x) x xs k rev
-CutAt 'Yes _ xs _ rev => (Rev(rev),xs)
-CutAt 'No x xs k rev => Cut xs k ((x) rev)
+CutAt ?Yes _ xs _ rev => (Rev(rev),xs)
+CutAt ?No x xs k rev => Cut xs k ((x) rev)
 
-Single ('P,x,()) => x
-Collapse ('P,x,()) => x
+Single (?P,x,()) => x
+Collapse (?P,x,()) => x
 Collapse items => Apply items
-Apply ('P,('K,name),args) => C name args
+Apply (?P,(?K,name),args) => C name args
 Apply items => items

@@ -1,15 +1,15 @@
 // RV64I. Addresses, registers and offsets here are a closed set for the Core.
 // Keep state pattern and instruction fields in the same replacement.
 RV64I
-    ('Site,d,('Plus,('Cell,a),('Cell,b)))
+    (?Site,d,(?Plus,(?Cell,a),(?Cell,b)))
         => Little ((.......),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))
-    ('Site,d,('Memory,a,k))
+    (?Site,d,(?Memory,a,k))
         => Little (ImmBits(k),RegBits(a),(.**),RegBits(d),(.....**))
-    ('Memory,a,k,('Cell,b))
+    (?Memory,a,k,(?Cell,b))
         => Little (Upper(ImmBits(k)),RegBits(b),RegBits(a),(.**),Lower(ImmBits(k)),(.*...**))
-    ('PC,('Link,d),('Plus,('Cell,a),k))
+    (?PC,(?Link,d),(?Plus,(?Cell,a),k))
         => Little (ImmBits(k),RegBits(a),(...),RegBits(d),(**..***))
-    ('Environment,0)
+    (?Environment,0)
         => Little ((............),(.....),(...),(.....),(***..**))
 Upper (a,b,c,d,e,f,g,_,_,_,_,_) => (a,b,c,d,e,f,g)
 Lower (_,_,_,_,_,_,_,a,b,c,d,e) => (a,b,c,d,e)

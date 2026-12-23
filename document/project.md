@@ -110,8 +110,8 @@ test () => ("App","Run",(
 
 [工程装配](../source/Assembly/source/Compose.vt)分两遍做名称解析。
 
-1. `IndexUnits` 读取每个模块的有序片段。`Collect` 收集本地声明，`DeclareUnit` 同时登记共享原子、待解析的导入和导出名单。此时允许出现尚未读到的提供者。
-2. `External` 逐层核对导出，`BindingsOf` 解析导入，`CompileAll` 用得到的名称表处理定义和引用。`LocateEntry` 要求所选的导出最终确实拥有规则头。
+1. `IndexUnits` 读取每个模块的有序片段。`Collect` 收集本地声明，`DeclareUnit` 同时登记共享原子与待解析的导入。`Expose` 从名字表选出公开绑定。此时允许出现尚未读到的提供者。
+2. `Resolve` 沿公开接口取得入口与导入的原声明。`BindingsOf` 解析全部局部名称，`CompileAll` 用得到的名称表处理定义和引用。`LocateEntry` 要求所选的导出最终确实拥有规则头。
 
 例如两个库各有一条名为 `Pick` 的私有规则。两者都可以导出 `Value`，使用方把它们分别绑定为 `A` 和 `B`。交换库的出现顺序仍得到 `AB`，交换这两条绑定才得到 `BA`。同一个模块的多个 `Pick` 分支按声明顺序逐个尝试，先命中者胜出。
 
@@ -125,7 +125,7 @@ test () => ("App","Run",(
 | 缺失与冲突 | 缺失文件、缺失提供者、私有导入、同层重复绑定、未定义的导出均失败，包括未使用的导入 |
 | 展开产生的依赖 | [Fragments](../source/Reader/source/Group.vt) 为未知长度的左片段生成 `Join` 调用，使用者必须声明或导入它 |
 
-再导出保留原始定义。例如独立的 `Text/Project.vt` 可以只写下面这条规则。其他工程从 `Text` 导入 `Reverse` 时得到原来的 `Sequence.Rev`。
+再导出保留原始定义。可沿着 [Flip、Reverse 和 Rev](bindings.md) 逐步检查来源。例如独立的 `Text/Project.vt` 可以只写下面这条规则。其他工程从 `Text` 导入 `Reverse` 时得到原来的 `Sequence.Rev`。
 
 ~~~verto
 Main () => ((),"",(("Sequence","Rev","Reverse")),"Reverse")

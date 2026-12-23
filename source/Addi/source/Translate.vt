@@ -1,5 +1,5 @@
 // Separate selection of the state change from composition of the fields.
-RV64I ('Site,d) ('Add,('Cell,a),('Const,k)) => Addi d a Signed12(k)
+RV64I (?Site,d) (?Add,(?Cell,a),(?Const,k)) => Addi d a Signed12(k)
 Addi d a immediate => Little (immediate,a,(...),d,(..*..**))
 
 // An immediate fits exactly when every discarded bit equals bit 11.
@@ -14,22 +14,22 @@ SignCopies
 // x0 is fixed. It cannot implement a request for a changed Cell.
 Realize
     () => ()
-    ((('Site,(.....)),_)) => ReadOnly
+    (((?Site,(.....)),_)) => ReadOnly
     ((site,expression)) => RV64I site expression
     _ => Multiple
 
 // Compare the input and output layouts emitted by the Verto reader.
 // Binder names x0..x31 identify architectural Sites, independently of tuple order.
 Relation input => OneRule Compile(input,Operators(()))
-OneRule ((name,('P,fields,()),result)) => Distinct Bindings(fields,()) fields result
+OneRule ((name,(?P,fields,()),result)) => Distinct Bindings(fields,()) fields result
 Bindings
     () env => env
-    ('P,('V,name),rest) env => Bindings rest Put(Register(name),name,env)
+    (?P,(?V,name),rest) env => Bindings rest Put(Register(name),name,env)
 Distinct env fields result => Difference fields result
 Difference
     () () => ()
-    ('P,('V,#same),xs) ('P,('V,#same),ys) => Difference xs ys
-    ('P,('V,dst),xs) ('P,expr,ys)
+    (?P,(?V,#same),xs) (?P,(?V,#same),ys) => Difference xs ys
+    (?P,(?V,dst),xs) (?P,expr,ys)
         => (((Site(Register(dst)),Sum(expr))) Difference(xs,ys))
 
 // Source vocabulary. ASCII spellings of Add, Sub and Neg are external names.
@@ -40,11 +40,11 @@ Operators () => (((65,100,100),Outside,Add),((83,117,98),Outside,Sub),((78,101,1
 // x0 contributes zero. Additional nonzero sources remain visible to RV64I.
 Sum expr => Standard Terms(expr,(),Zeros(()))
 Terms
-    ('V,name) rs value => IncludeCell Register(name) rs value
-    ('K,digits) rs value => (rs,PlusBits(value,Unsigned(digits)))
-    ('C,'Add,('P,x,('P,y,()))) rs value => MoreTerms y Terms(x,rs,value)
-    ('C,'Sub,('P,x,('P,y,()))) rs value => SubtractTerms Terms(x,rs,value) Terms(y,(),Zeros(()))
-    ('C,'Neg,('P,x,())) rs value => SubtractTerms (rs,value) Terms(x,(),Zeros(()))
+    (?V,name) rs value => IncludeCell Register(name) rs value
+    (?K,digits) rs value => (rs,PlusBits(value,Unsigned(digits)))
+    (?C,?Add,(?P,x,(?P,y,()))) rs value => MoreTerms y Terms(x,rs,value)
+    (?C,?Sub,(?P,x,(?P,y,()))) rs value => SubtractTerms Terms(x,rs,value) Terms(y,(),Zeros(()))
+    (?C,?Neg,(?P,x,())) rs value => SubtractTerms (rs,value) Terms(x,(),Zeros(()))
 MoreTerms expr (rs,value) => Terms expr rs value
 SubtractTerms (rs,value) ((),k) => (rs,PlusBits(value,Opposite(k)))
 IncludeCell

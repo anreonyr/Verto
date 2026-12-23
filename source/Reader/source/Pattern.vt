@@ -1,108 +1,108 @@
 // Field patterns. A naked name marks one site. A shared name marks content.
 // Keep labels until all simultaneous replacements have been expanded.
 Field
-    'Hole => Anon
-    ('Num,bytes) => K bytes
-    ('W,name) => V name
-    ('K,name) => K name
-    ('G,ts) => Template ts
-    ('Front,ts,tail) => Prepend Template(ts) Single(Template(tail))
+    ?Hole => Anon
+    (?Num,bytes) => K bytes
+    (?W,name) => V name
+    (?K,name) => K name
+    (?G,ts) => Template ts
+    (?Front,ts,tail) => Prepend Template(ts) Single(Template(tail))
 
 Template
     () => ()
-    (('Front) tail) => Single Template(tail)
-    ((('W,label)) ('BindAs) more) => Attach label Template(more)
-    ((('C,kind)) (t) rest) => P C(kind,Argument(t)) Template(rest)
-    (('Quote) (('W,name)) rest) => P K(name) Template(rest)
-    (('Tick) (('W,name)) rest) => P K(name) Template(rest)
+    ((?Front) tail) => Single Template(tail)
+    (((?W,label)) (?BindAs) more) => Attach label Template(more)
+    (((?C,kind)) (t) rest) => P C(kind,Argument(t)) Template(rest)
+    ((?MatchKey) ((?W,name)) rest) => P K(name) Template(rest)
+    ((?NewKey) ((?W,name)) rest) => P K(name) Template(rest)
     ((token) rest) => P Field(token) Template(rest)
 Argument
-    ('W,key) => V key
-    'Hole => Anon
-    g :: ('G,_) => Field g
-    g :: ('Front,_,_) => Field g
-Attach label ('P,item,more) => P Label(label,item) more
+    (?W,key) => V key
+    ?Hole => Anon
+    g :: (?G,_) => Field g
+    g :: (?Front,_,_) => Field g
+Attach label (?P,item,more) => P Label(label,item) more
 Prepend
     () tail => tail
-    ('P,x,xs) tail => P x Prepend(xs,tail)
+    (?P,x,xs) tail => P x Prepend(xs,tail)
 
 // Each wildcard receives its own key in an unspellable namespace.
 Numbered
-    ('P,a,b) path => P Numbered(a,((0) path)) Numbered(b,((1) path))
-    ('Label,name,item) path => Label name Numbered(item,path)
-    ('C,kind,pat) path => Label ((0) path) C(kind,pat)
-    'Anon path => V ((0) path)
+    (?P,a,b) path => P Numbered(a,((0) path)) Numbered(b,((1) path))
+    (?Label,name,item) path => Label name Numbered(item,path)
+    (?C,kind,pat) path => Label ((0) path) C(kind,pat)
+    ?Anon path => V ((0) path)
     other path => other
 
 Index
-    ('P,a,b) env => Index b Index(a,env)
-    ('Label,((0) path),('C,kind,pat)) env => IndexArguments kind pat env
-    ('Label,key,item) env => Index item Put(key,item,env)
-    ('V,((0) path)) env => env
-    ('V,name) env => Put name V(name) env
+    (?P,a,b) env => Index b Index(a,env)
+    (?Label,((0) path),(?C,kind,pat)) env => IndexArguments kind pat env
+    (?Label,key,item) env => Index item Put(key,item,env)
+    (?V,((0) path)) env => env
+    (?V,name) env => Put name V(name) env
     other env => env
 IndexArguments
     _ () env => env
-    _ 'Anon env => env
-    _ ('K,_) env => env
-    kind ('P,a,b) env => IndexArguments kind b IndexArguments(kind,a,env)
-    kind ('V,key) env => MarkShared Find(key,env) key kind env
+    _ ?Anon env => env
+    _ (?K,_) env => env
+    kind (?P,a,b) env => IndexArguments kind b IndexArguments(kind,a,env)
+    kind (?V,key) env => MarkShared Find(key,env) key kind env
 MarkShared
-    'Absent key kind env => (((key,Shared(kind))) env)
-    ('Hit,('Shared,#kind)) key #kind env => (((key,Bound(kind))) env)
-    ('Hit,('Bound,#kind)) key #kind env => env
+    ?Absent key kind env => (((key,Shared(kind))) env)
+    (?Hit,(?Shared,#kind)) key #kind env => (((key,Bound(kind))) env)
+    (?Hit,(?Bound,#kind)) key #kind env => env
 
 // Each projected name must be repeated or used on the right.
 CheckTies
     () _ _ => Yes
-    (((key,('Shared,_))) rest) env rhs => CheckBound Find(key,env) key rest env rhs
+    (((key,(?Shared,_))) rest) env rhs => CheckBound Find(key,env) key rest env rhs
     ((_) rest) env rhs => CheckTies rest env rhs
 CheckBound
-    ('Hit,('Bound,_)) _ rest env rhs => CheckTies rest env rhs
-    ('Hit,('Shared,_)) key rest env rhs => Used References(key,rhs) CheckTies(rest,env,rhs)
-Used 'Yes more => more
+    (?Hit,(?Bound,_)) _ rest env rhs => CheckTies rest env rhs
+    (?Hit,(?Shared,_)) key rest env rhs => Used References(key,rhs) CheckTies(rest,env,rhs)
+Used ?Yes more => more
 References
-    #key ('V,#key) => Yes
-    key ('C,_,args) => References key args
-    key ('P,a,b) => Also References(key,a) References(key,b)
+    #key (?V,#key) => Yes
+    key (?C,_,args) => References key args
+    key (?P,a,b) => Also References(key,a) References(key,b)
     _ _ => No
 Also
-    'Yes _ => Yes
-    'No b => b
+    ?Yes _ => Yes
+    ?No b => b
 
 // Expand spatial notation into ordinary patterns on the supplied triple.
 // A private label preserves the entire original for enclosing rewrites.
 // Only a Form needs to enumerate leaves before matching its argument.
 Boundary
-    ('P,a,b) => P Boundary(a) Boundary(b)
-    ('Label,((0) path),('C,kind,pat)) => Label ((0) path) Expand(kind,pat)
-    ('Label,_,x) => Boundary x
+    (?P,a,b) => P Boundary(a) Boundary(b)
+    (?Label,((0) path),(?C,kind,pat)) => Label ((0) path) Expand(kind,pat)
+    (?Label,_,x) => Boundary x
     x => x
 Expand
-    'AtSign pat => Triple SitePart(pat) Anon Anon
-    'Cell pat => Triple Anon CellPart(pat) Anon
-    'Hash pat => C Hash pat
+    ?AtSign pat => Triple SitePart(pat) Anon Anon
+    ?Cell pat => Triple Anon CellPart(pat) Anon
+    ?Hash pat => C Hash pat
 Triple a b c => P a P(b,P(c,()))
 SitePart
-    ('P,a,('P,b,())) => P a P(b,())
-    'Anon => P Anon P(Anon,())
-    ('V,key) => Label key P(Anon,P(Anon,()))
+    (?P,a,(?P,b,())) => P a P(b,())
+    ?Anon => P Anon P(Anon,())
+    (?V,key) => Label key P(Anon,P(Anon,()))
 CellPart
-    ('P,a,('P,b,('P,c,()))) => Triple a b c
-    'Anon => Triple Anon Anon Anon
-    ('V,key) => Label key Triple(Anon,Anon,Anon)
+    (?P,a,(?P,b,(?P,c,()))) => Triple a b c
+    ?Anon => Triple Anon Anon Anon
+    (?V,key) => Label key Triple(Anon,Anon,Anon)
 
 Clean
-    ('P,a,b) => P Clean(a) Clean(b)
-    ('Label,((0) path),_) => V ((0) path)
-    ('Label,name,x) => Clean x
+    (?P,a,b) => P Clean(a) Clean(b)
+    (?Label,((0) path),_) => V ((0) path)
+    (?Label,name,x) => Clean x
     x => x
 ReadRef name env => ReadFound Find(name,env) name
 ReadFound
-    'Absent name => K name
-    ('Hit,('Shared,_)) name => V name
-    ('Hit,('Bound,_)) name => V name
-    ('Hit,value) name => Clean value
+    ?Absent name => K name
+    (?Hit,(?Shared,_)) name => V name
+    (?Hit,(?Bound,_)) name => V name
+    (?Hit,value) name => Clean value
 
 // A vertical list contributes one element for each path, in leaf order.
 LinesAsItems
@@ -110,51 +110,51 @@ LinesAsItems
     ((path) more) => AsItem Concat(path) LinesAsItems(more)
 AsItem
     (token) tail => ((token) tail)
-    (('C,kind),t) tail => ((C(kind)) (t) tail)
-    ((name) ('BindAs) rest) tail => ((name) (BindAs) AsItem(rest,tail))
+    ((?C,kind),t) tail => ((C(kind)) (t) tail)
+    ((name) (?BindAs) rest) tail => ((name) (BindAs) AsItem(rest,tail))
     tokens tail => ((LineItem(tokens)) tail)
 
 // Compile replacements against the original bindings before rebuilding.
 Values
     () env => ()
-    (('Front) tail) env => Single Values(tail,env)
-    ((('Num,bytes)) more) env => P K(bytes) Values(more,env)
-    ((('K,name)) more) env => P K(name) Values(more,env)
-    (('Tick) (('W,name)) more) env => P K(name) Values(more,env)
-    ((('W,name)) (('U,rows)) more) env => P Update(Find(name,env),Changes(rows,env,())) Values(more,env)
-    ((('W,name)) more) env => P ReadRef(name,env) Values(more,env)
-    ((('G,ts)) more) env => P Values(ts,env) Values(more,env)
-    ((('Call,ts)) more) env => P InvokeTerm(Values(ts,env)) Values(more,env)
-    ((('Front,ts,tail)) more) env => P Prepend(Values(ts,env),Single(Values(tail,env))) Values(more,env)
+    ((?Front) tail) env => Single Values(tail,env)
+    (((?Num,bytes)) more) env => P K(bytes) Values(more,env)
+    (((?K,name)) more) env => P K(name) Values(more,env)
+    ((?NewKey) ((?W,name)) more) env => P K(name) Values(more,env)
+    (((?W,name)) ((?U,rows)) more) env => P Update(Find(name,env),Changes(rows,env,())) Values(more,env)
+    (((?W,name)) more) env => P ReadRef(name,env) Values(more,env)
+    (((?G,ts)) more) env => P Values(ts,env) Values(more,env)
+    (((?Call,ts)) more) env => P InvokeTerm(Values(ts,env)) Values(more,env)
+    (((?Front,ts,tail)) more) env => P Prepend(Values(ts,env),Single(Values(tail,env))) Values(more,env)
 
-InvokeTerm ('P,('K,name),args) => C name args
+InvokeTerm (?P,(?K,name),args) => C name args
 Result ((x) xs) env => Collapse Values(((x) xs),env)
 
 Changes
     () env acc => acc
     (((pad,tokens)) rows) env acc => AddChange Direct((tokens),()) rows env acc
-AddChange ((('W,name)),rhs) rows env acc => Changes rows env Put(name,Result(rhs,env),acc)
+AddChange (((?W,name)),rhs) rows env acc => Changes rows env Put(name,Result(rhs,env),acc)
 
 // Each changed site must occur exactly once. Consuming a parent excludes
 // its descendants. Unused edits at the end signal overlap or a foreign target.
-Update ('Hit,('P,left,right)) ((x) xs) => Rebuilt Edit(P(left,right),((x) xs))
+Update (?Hit,(?P,left,right)) ((x) xs) => Rebuilt Edit(P(left,right),((x) xs))
 Rebuilt (value,()) => value
 Edit
-    ('P,a,b) edits => EditedHead Edit(a,edits) b
-    ('Label,((0) path),_) edits => (V(((0) path)),edits)
-    ('Label,name,old) edits => ChooseEdit Find(name,edits) name old edits
-    ('V,name) edits => ChooseEdit Find(name,edits) name V(name) edits
+    (?P,a,b) edits => EditedHead Edit(a,edits) b
+    (?Label,((0) path),_) edits => (V(((0) path)),edits)
+    (?Label,name,old) edits => ChooseEdit Find(name,edits) name old edits
+    (?V,name) edits => ChooseEdit Find(name,edits) name V(name) edits
     item edits => (Clean(item),edits)
 EditedHead (left,edits) b => EditedTail left Edit(b,edits)
 EditedTail left (right,edits) => (P(left,right),edits)
 ChooseEdit
-    ('Hit,new) name old edits => (new,Remove(name,edits))
-    'Absent name ('V,key) edits => (V(key),edits)
-    'Absent name old edits => Edit old edits
+    (?Hit,new) name old edits => (new,Remove(name,edits))
+    ?Absent name (?V,key) edits => (V(key),edits)
+    ?Absent name old edits => Edit old edits
 Remove
     #key (((#key,value)) more) => more
     key ((pair) more) => ((pair) Remove(key,more))
 
 LocalRule name tree body env => CheckRule name Boundary(tree) Result(body,env) env
 CheckRule name pat rhs env => Checked CheckTies(env,env,rhs) name pat rhs
-Checked 'Yes name pat rhs => (name,pat,rhs)
+Checked ?Yes name pat rhs => (name,pat,rhs)

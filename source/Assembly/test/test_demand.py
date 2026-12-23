@@ -34,7 +34,7 @@ with TemporaryDirectory() as d:
     write('App/Project.vt', 'Main () => (("Main.vt"),"",(("A","Value","A"),("B","Value","B")),"Run")')
     write('App/source/Main.vt', 'Run () => Test A(()) B(())\nTest #v #v => (89)\nTest _ _ => (78)')
     write('Lib/Project.vt', 'Main () => (("Main.vt"),"",(),"Value")')
-    write('Lib/Main.vt', 'Value () => `Blue')
+    write('Lib/Main.vt', 'Value () => !Blue')
     left = '("Left","Lib","Main",())'
     right = '("Right","Lib","Main",())'
     def binding(ports, owners=left):

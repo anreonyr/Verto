@@ -27,8 +27,8 @@ GroupRows
     () order defs => Cat Prelude(()) EmitRows(Rev(order),defs)
     (((name,p,q)) rows) order defs => AddRow Lookup(name,defs) name (p,q) rows order defs
 AddRow
-    'Absent name row rows order defs => GroupRows rows ((name) order) Extend(name,(row),defs)
-    ('Hit,same) name row rows order defs => GroupRows rows order Extend(name,((row) same),defs)
+    ?Absent name row rows order defs => GroupRows rows ((name) order) Extend(name,(row),defs)
+    (?Hit,same) name row rows order defs => GroupRows rows order Extend(name,((row) same),defs)
 EmitRows
     () _ => ()
     ((name) rest) defs => Cat Chain(name,Rev(BoundValue(Lookup(name,defs))),defs) EmitRows(rest,defs)
@@ -41,27 +41,27 @@ Chain
 Plan
     () env body defs fail => BuildTree body env defs
     ((((),path)) todo) env body defs fail => Decide path Plan(todo,env,body,defs,fail) fail
-    (((('K,name),path)) todo) env body defs fail => TestTree path Constant(name) Plan(todo,env,body,defs,fail) fail
-    (((('V,key),path)) todo) env body defs fail => Bind Find(key,env) key path todo env body defs fail
-    ((('Anon,_)) todo) env body defs fail => Plan todo env body defs fail
-    (((('Label,name,pat),path)) todo) env body defs fail => Bind Find(name,env) name path (((pat,path)) todo) env body defs fail
-    (((('C,'Hash,pat),path)) todo) env body defs fail => Plan (((pat,Jump((254,1),path))) todo) env body defs fail
-    (((('P,a,b),path)) todo) env body defs fail => GuardCell path Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail) fail
+    ((((?K,name),path)) todo) env body defs fail => TestTree path Constant(name) Plan(todo,env,body,defs,fail) fail
+    ((((?V,key),path)) todo) env body defs fail => Bind Find(key,env) key path todo env body defs fail
+    (((?Anon,_)) todo) env body defs fail => Plan todo env body defs fail
+    ((((?Label,name,pat),path)) todo) env body defs fail => Bind Find(name,env) name path (((pat,path)) todo) env body defs fail
+    ((((?C,?Hash,pat),path)) todo) env body defs fail => Plan (((pat,Jump((254,1),path))) todo) env body defs fail
+    ((((?P,a,b),path)) todo) env body defs fail => GuardCell path Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail) fail
 Bind
-    'Absent key path todo env body defs fail => Plan todo (((key,path)) env) body defs fail
-    ('Hit,prior) _ path todo env body defs fail => TestTree path prior Plan(todo,env,body,defs,fail) fail
+    ?Absent key path todo env body defs fail => Plan todo (((key,path)) env) body defs fail
+    (?Hit,prior) _ path todo env body defs fail => TestTree path prior Plan(todo,env,body,defs,fail) fail
 // Fuse equal projections only after the ordinary repeated binding is known.
 TestTree
-    ('Jump,(254,1),left) ('Jump,(254,1),right) yes fail => Decide Jump((254),Fork(left,right)) yes fail
+    (?Jump,(254,1),left) (?Jump,(254,1),right) yes fail => Decide Jump((254),Fork(left,right)) yes fail
     left right yes fail => Decide Jump((),Fork(left,right)) yes fail
 GuardCell path yes fail => Decide path fail Decide(RefA(path),yes,fail)
 
 BuildTree
     () env defs => Nil
-    ('K,name) env defs => Constant name
-    ('V,key) env defs => BoundValue Find(key,env)
-    ('P,l,r) env defs => Fork Nil Fork(BuildTree(l,env,defs),BuildTree(r,env,defs))
-    ('C,name,args) env defs => Dispatch Lookup(name,defs) name BuildTree(args,env,defs)
+    (?K,name) env defs => Constant name
+    (?V,key) env defs => BoundValue Find(key,env)
+    (?P,l,r) env defs => Fork Nil Fork(BuildTree(l,env,defs),BuildTree(r,env,defs))
+    (?C,name,args) env defs => Dispatch Lookup(name,defs) name BuildTree(args,env,defs)
 Dispatch
-    ('Hit,_) name args => Jump name args
-    'Absent name args => Fork Nil Fork(Constant(name),args)
+    (?Hit,_) name args => Jump name args
+    ?Absent name args => Fork Nil Fork(Constant(name),args)

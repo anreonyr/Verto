@@ -11,7 +11,8 @@ UnitRows
     () _ => ()
     src owner => ReadRows src ((252) owner)
 DeclareUnit owner rows atoms imports out
-    => (rows,LocalNames(Collect(rows,()),owner,AtomNames(atoms,Imported(imports,()))),Published(out,()))
+    => Interface rows LocalNames(Collect(rows,()),owner,AtomNames(atoms,Imports(imports,()))) out
+Interface rows names out => (rows,names,Expose(out,names,()))
 LocalNames
     () _ names => names
     (((name,_,_)) rest) owner names
@@ -20,28 +21,28 @@ OwnedKey owner name => ((253) Cat(owner,((0) name)))
 AtomNames
     () names => names
     ((name) more) names => AtomNames more Put(name,Head(name),names)
-Imported
+Imports
     () names => names
-    (((provider,name,alias)) more) names => Imported more Put(alias,Outside(provider,name),names)
-Published
-    () out => out
-    ((name) more) out => Published more Put(name,(),out)
+    (((provider,name,alias)) more) names => Imports more Put(alias,Outside(provider,name),names)
 
-// Only exports may cross a scope. Follow re-exports to their original
-// declaration. A cycle of aliases without a declaration has no identity.
-External owner name table seen
-    => InspectExport BoundValue(Find(owner,table)) name table Put(OwnedKey(owner,name),(),seen)
-InspectExport (_,bindings,out) name table seen
-    => Visible Find(name,out) BoundValue(Find(name,bindings)) table seen
-Visible ('Hit,()) binding table seen => FollowBinding binding table seen
-FollowBinding
-    ('Head,key) _ _ => key
-    ('Outside,owner,name) table seen => External owner name table seen
+// Project the local bindings onto the public names. Looking up each
+// requested name here also checks unused exports, including re-exports.
+Expose
+    () _ out => out
+    ((name) more) names out => Expose more names Put(name,BoundValue(Find(name,names)),out)
 
-// Resolve every import and check every advertised export, even unused
-// ones. Use precisely the same key for the head and its references.
+// A public binding is either a declaration or another public binding.
+// Only the latter needs a further lookup. A repeated edge in this path
+// has no declaration. Ordinary mutual calls stop at their two heads.
+Resolve
+    (?Head,key) _ _ => key
+    (?Outside,owner,name) table seen
+        => FromUnit BoundValue(Find(owner,table)) name table Put(OwnedKey(owner,name),(),seen)
+FromUnit (_,_,out) name table seen => Resolve BoundValue(Find(name,out)) table seen
+
+// The entry starts at the same public interface as every import.
 CloseProject owner name table
-    => SelectEntry External(owner,name,table,()) ResolveUnits(table,table)
+    => SelectEntry Resolve(Outside(owner,name),table,()) ResolveUnits(table,table)
 // An exported Key is a valid value. Only a defined head can be run.
 // Compare the selected flat key with each head before either backend.
 SelectEntry entry rows => LocateEntry entry rows rows
@@ -50,14 +51,10 @@ LocateEntry
     key ((_) rest) rows => LocateEntry key rest rows
 ResolveUnits
     () _ => ()
-    (((_,(rows,bindings,out))) rest) table
-        => Cat UnitRules(rows,BindingsOf(bindings,table),out) ResolveUnits(rest,table)
+    (((_,(rows,bindings,_))) rest) table
+        => Cat CompileAll(rows,BindingsOf(bindings,table)) ResolveUnits(rest,table)
+// Resolve every binding in the unit, even if no rule uses the name.
 BindingsOf
     () _ => ()
     (((name,binding)) more) table
-        => (((name,Outside,FollowBinding(binding,table,()))) BindingsOf(more,table))
-UnitRules rows names out => CheckExports out names CompileAll(rows,names)
-CheckExports
-    () _ rules => rules
-    (((name,_)) more) names rules => Exported Lookup(name,names) more names rules
-Exported ('Hit,_,_) more names rules => CheckExports more names rules
+        => (((name,Outside,Resolve(binding,table,()))) BindingsOf(more,table))

@@ -2,7 +2,7 @@ Main () => (("Packet.vt","Describe.vt","Compose.vt","Paths.vt","Visit.vt","Suppl
 ProjectImports () => (
     ("Sequence","Cat Rev Has")
     ("Table","Find Put BoundValue")
-    ("Reader","Public Lookup Collect CompileAll ReadRows")
+    ("Reader","Public Collect CompileAll ReadRows")
     ("Evaluator","ReadRun")
     ("Octets","ToByte Alphabet Bytes")
 )

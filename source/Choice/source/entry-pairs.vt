@@ -11,5 +11,5 @@ Trial p q id => Results id Symbolic(q,Symbolic(p,id)) Symbolic(p,Symbolic(q,id))
 Results id x y
     => (Verdict(Both(id,x,y,(),(),(),())),Verdict(FindRows(x,((id,())))),Verdict(FindRows(y,((id,())))))
 Verdict
-    ('Hit,_) => 89
-    'Absent => 78
+    (?Hit,_) => 89
+    ?Absent => 78

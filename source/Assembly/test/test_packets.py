@@ -134,7 +134,7 @@ def scope():
     ]:
         check(label, project(left, right, module('App', 'Run', links)), files, None)
     # The repeated Key has the same spelling and lexical path in both modules.
-    for definition in ['Value () => `Blue', 'Value () => (`Blue)']:
+    for definition in ['Value () => !Blue', 'Value () => (!Blue)']:
         tags = [('Left', definition), ('Right', definition),
                 ('App', 'Run () => Test A(()) B(())\nTest #x #x => (89)\nTest _ _ => (78)')]
         check('independent keys', project(left, right, app), tags, b'N')
@@ -151,8 +151,8 @@ def scope():
 def exports():
     lib = module('Lib', 'Value Blue')
     app = module('App', 'Run', (('Via', 'Get Tint'),))
-    files = [('Lib', 'Value () => `Blue'), ('Via', 'Local () => 0'),
-             ('App', "Run () => Test Get(())\nTest 'Tint => (89)\nTest _ => (78)")]
+    files = [('Lib', 'Value () => !Blue'), ('Via', 'Local () => 0'),
+             ('App', "Run () => Test Get(())\nTest ?Tint => (89)\nTest _ => (78)")]
     links = (('Lib', 'Value', 'Get'), ('Lib', 'Blue', 'Tint'))
     via = module('Via', 'Get Tint', links)
     check('re-exported rule and tag', project(app, via, lib), files, b'Y')
@@ -162,7 +162,7 @@ def exports():
     check('alias of tag is not executable', project(via, lib, entry=('Via', 'Tint')),
           files[:2], None)
     check('shared atom in a pattern', project(module('App', 'Run', atoms='Blue')),
-          [('App', "Run () => Test Blue\nTest 'Blue => (89)")], b'Y')
+          [('App', "Run () => Test Blue\nTest ?Blue => (89)")], b'Y')
     # Two facades expose one declaration under different names. Neither
     # facade requires a source file or a wrapper, even as the entry point.
     left = module('Left', 'A', (('Lib', 'Value', 'A'),), files=())

@@ -20,14 +20,14 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 ## 从改造前的编译器复核种子
 
-从 [PR #6](https://github.com/anreonyr/Verto/pull/6) 的编译器过渡到当前种子，见[验证记录](verification.md)。独立复核更早的平铺工程种子时，需要本地 Git 历史含有 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480)。在当前源码树中运行下列命令。
+独立复核需要本地 Git 历史含有平铺工程 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480) 和仍使用旧前缀的 [8c9257d](https://github.com/anreonyr/Verto/commit/8c9257d5e8014de1a545457864437196363f66b8)。若本地缺少后者，可先运行 `git fetch origin refs/pull/18/head`。
 
 ~~~sh
 make build/run build/supply
 python3 test/origin.py
 ~~~
 
-[复核脚本](../test/origin.py) 直接读取旧提交的种子、声明和片段。在旧声明中接入新的编译器入口和 Describe、Paths、Visit、Supply 片段，扩充所需导入、导出和共享原子。旧种子用完整包生成一个能处理新请求的中间编译器。中间编译器按需构建当前 `core`，结果与仓库种子逐字节比较。脚本只负责这一次历史过渡，日常构建与验证都不依赖 Git 或旧描述。
+[复核脚本](../test/origin.py) 读取平铺工程的种子、声明和片段，用 8c9257d 的编译器入口和装配规则适配旧输入格式。先用得到的中间编译器重建 8c9257d 的种子并逐字节比较。随后在临时副本中仅修改读取器的两个字符编号，让它读懂 `?` 和 `!`。用重建的种子编译这份过渡源码，再由过渡编译器构建当前源码，结果与仓库种子逐字节比较。日常构建与验证均无需旧源码或 Git 历史。
 
 ## 如何复核整棵源码树
 

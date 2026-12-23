@@ -26,23 +26,25 @@ Lex ((58) (58) rest) word acc => Lex rest () ((BindAs) Flush(word,acc))
 Lex ((40) rest) ((x) xs) acc => Lex rest () ((CallOpen) Flush(((x) xs),acc))
 Lex ((34) rest) word acc => StringTokens rest () Flush(word,acc) Codes(())
 Lex ((ch) rest) word acc => Tokenize Kind(ch) ch rest word acc
-Tokenize 'Space ch rest word acc => Lex rest () Flush(word,acc)
-Tokenize ('Mark,token) ch rest word acc => Lex rest () ((token) Flush(word,acc))
-Tokenize 'Word ch rest word acc => Lex rest ((ch) word) acc
+Tokenize ?Space ch rest word acc => Lex rest () Flush(word,acc)
+Tokenize (?Mark,token) ch rest word acc => Lex rest () ((token) Flush(word,acc))
+Tokenize ?Word ch rest word acc => Lex rest ((ch) word) acc
 Flush () acc => acc
 Flush ((x) xs) acc => Spelling Rev(((x) xs)) acc
 Spelling ((x) xs) acc => Spelled Has(x,(48,49,50,51,52,53,54,55,56,57)) ((x) xs) acc
-Spelled 'Yes text acc => ((Num(text)) acc)
-Spelled 'No (95) acc => ((Hole) acc)
-Spelled 'No text acc => ((W(text)) acc)
+Spelled ?Yes text acc => ((Num(text)) acc)
+Spelled ?No (95) acc => ((Hole) acc)
+Spelled ?No text acc => ((W(text)) acc)
 Kind 32 => Space
 Kind 9 => Space
 Kind 40 => Mark 40
 Kind 41 => Mark 41
 Kind 123 => Mark 123
 Kind 125 => Mark 125
-Kind 39 => Mark Quote
-Kind 96 => Mark Tick
+Kind 63 => Mark MatchKey
+Kind 33 => Mark NewKey
+Kind 39 => InvalidToken ()
+Kind 96 => InvalidToken ()
 Kind 35 => Mark C(Hash)
 // Data leaves are distinct from the decimal byte names 0 and 1.
 Kind 46 => Mark K((46))
@@ -61,20 +63,20 @@ HasToken
     _ () => No
     k ((x) xs) => NextToken SameTree(k,x) k xs
 NextToken
-    'Yes _ _ => Yes
-    'No k xs => HasToken k xs
+    ?Yes _ _ => Yes
+    ?No k xs => HasToken k xs
 Cut ((x) xs) k rev => CutAt SameTree(k,x) x xs k rev
 CutAt
-    'Yes _ xs _ rev => (Rev(rev),xs)
-    'No x xs k rev => Cut xs k ((x) rev)
+    ?Yes _ xs _ rev => (Rev(rev),xs)
+    ?No x xs k rev => Cut xs k ((x) rev)
 
-Single ('P,x,()) => x
-Collapse ('P,x,()) => x
+Single (?P,x,()) => x
+Collapse (?P,x,()) => x
 Collapse items => Apply items
 // A literal at the head of a tuple is data even in a singleton.
-Apply ('P,('K,(46)),args) => P K((46)) args
-Apply ('P,('K,(42)),args) => P K((42)) args
-Apply ('P,('K,name),args) => C name args
+Apply (?P,(?K,(46)),args) => P K((46)) args
+Apply (?P,(?K,(42)),args) => P K((42)) args
+Apply (?P,(?K,name),args) => C name args
 Apply items => items
 
 // A quoted byte is a group of eight literal Bits, in ascending Site order.

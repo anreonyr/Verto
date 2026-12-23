@@ -31,7 +31,7 @@ def structure():
         'Main (x xs) => x', 'Main (x : y : xs) => x', 'Main x := y', 'Main s = (a,b) => a',
         'Main (x,,y) => y', 'Main (x,) => x', 'Main (x,y] => x', 'Main (x,y => x',
         'Main s[8] :: [a b] => s', 'Main s@8 => s', 'Main s => [.*]',
-        'Main s :: (a,b) => s{a := b}', 'Main (#a #a) => a', "Main ('Main a) => a",
+        'Main s :: (a,b) => s{a := b}', 'Main (#a #a) => a', "Main (?Main a) => a",
         'Main (a :: b c) => b', 'Main x =>', 'Main x => ()\nBad x', 'Main () => "a\rb"',
     ]:
         compile_source(source, reject=True)

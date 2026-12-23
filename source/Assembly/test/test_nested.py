@@ -58,7 +58,7 @@ with TemporaryDirectory() as tmp:
 
     # Both mounts inherit the same source tree. The grandchild defines a
     # private tag. Only an explicit edge to the same instance makes it equal.
-    project('Kit/Leaf/Item', plain, 'Run () => `Private')
+    project('Kit/Leaf/Item', plain, 'Run () => !Private')
     project('App', '(("Main.vt"),"",(("Left","Run","A"),("Right","Run","B")),"Run")',
             'Run () => Check A(()) B(())\nCheck #v #v => (89)\nCheck _ _ => (78)')
     left = '("Left","Kit","Main",())'
@@ -119,7 +119,7 @@ with TemporaryDirectory() as tmp:
             'Run () => Check A(()) B(())\nCheck #v #v => (89)\nCheck _ _ => (78)')
     project('Pack', '((),"",(("./Part","Run")),"Run")')
     part = project('Pack/Part', '((((),"copy","Body.vt",("input"))),"",(),"Run")')
-    put(part / 'source/input', 'Run () => `Token')
+    put(part / 'source/input', 'Run () => !Token')
     mounts = '(("Left","Pack","Main",()),("Right","Pack","Main",()))'
     files = build('Pair', b'N', mounts, 'copy () => ("Tools/Copy","Main",())')
     assert {k for k in files if k.startswith('@/')} == {

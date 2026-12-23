@@ -3,8 +3,8 @@
 // Return ordered keys, plus pending reads, pending jobs and claimed slots.
 Include key keys => AddOnce Has(key,keys) key keys
 AddOnce
-    'Yes _ keys => keys
-    'No key keys => ((key) keys)
+    ?Yes _ keys => keys
+    ?No key keys => ((key) keys)
 CollectParts
     () _ state => ((),state)
     (((owner,folder,paths,atoms,imports,out)) rest) env :: (goal,files,a) state
@@ -26,13 +26,13 @@ Part
     name (folder,_,_,files,a) state => SourceKey Path(folder,Segment(Text(name,a))) files state
 SourceKey key files state => Supplied Find(key,files) key state
 Supplied
-    ('Hit,_) key state => ((key),state)
-    'Absent key (missing,jobs,claimed) => ((key),(Include(key,missing),jobs,claimed))
+    (?Hit,_) key state => ((key),state)
+    ?Absent key (missing,jobs,claimed) => ((key),(Include(key,missing),jobs,claimed))
 Producer key tool files (inputs,(missing,jobs,claimed))
     => ((key),(missing,Pending(Find(key,files),key,tool,inputs,jobs),Put(key,(),claimed)))
 Pending
-    ('Hit,_) _ _ _ jobs => jobs
-    'Absent key tool inputs jobs => (((key,tool,inputs)) jobs)
+    (?Hit,_) _ _ _ jobs => jobs
+    ?Absent key tool inputs jobs => (((key,tool,inputs)) jobs)
 
 // The first unfulfilled job is innermost. Resolve its own project by the
 // same rules. Active targets reject producer cycles independently of imports.
@@ -44,7 +44,7 @@ NextStep
 Generate (_,env :: (_,files,_),active,_,_,_) (((key,tool,inputs)) _)
     => Resume key inputs files Goal(tool,env,active)
 Resume
-    key inputs files ('Ready,rules) => Invoke key ArgumentsOf(inputs,files) rules
+    key inputs files (?Ready,rules) => Invoke key ArgumentsOf(inputs,files) rules
     _ _ _ pending => pending
 ArgumentsOf
     () _ => ()

@@ -10,7 +10,7 @@
 
 ```verto
 RV64I
-    ('Site,d,('Plus,('Cell,a),('Cell,b)))
+    (?Site,d,(?Plus,(?Cell,a),(?Cell,b)))
         => Little ((.......),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))
 ```
 
@@ -18,11 +18,11 @@ RV64I
 
 ```verto
 RV64I
-    ('Site,d,('Sub,('Cell,a),('Cell,b)))
+    (?Site,d,(?Sub,(?Cell,a),(?Cell,b)))
         => Little ((.*.....),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**))
 ```
 
-[Choice 工程](Project.vt) 用一份 `Selectors` 同时给编码器与[提取器](source/Lift/source/Main.vt)供给有序源码。提取器调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I ('Site,d,(op,('Cell,a),('Cell,b)))`，要求三个槽位彼此独立。当前生成的 `@/audit/Choice/Catalog.vt` 只有一行。
+[Choice 工程](Project.vt) 用一份 `Selectors` 同时给编码器与[提取器](source/Lift/source/Main.vt)供给有序源码。提取器调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I (?Site,d,(op,(?Cell,a),(?Cell,b)))`，要求三个槽位彼此独立。当前生成的 `@/audit/Choice/Catalog.vt` 只有一行。
 
 ```verto
 Catalog () => (Plus,Sub)

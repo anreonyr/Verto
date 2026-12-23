@@ -14,14 +14,14 @@ Shapes
     (((name,tree,_)) rows) => Inspect name FormTree(tree) Shapes(rows)
 FormTree
     () => ()
-    ('K,x) => x
-    ('V,key) => V key
-    ('P,x,xs) => ((FormTree(x)) FormTree(xs))
+    (?K,x) => x
+    (?V,key) => V key
+    (?P,x,xs) => ((FormTree(x)) FormTree(xs))
 // RV64I (Site d (op (Cell a) (Cell b))), with three independent slots.
 Inspect
-    (82,86,54,52,73) (((83,105,116,101),('V,d),(op,((67,101,108,108),('V,a)),((67,101,108,108),('V,b))))) rest
+    (82,86,54,52,73) (((83,105,116,101),(?V,d),(op,((67,101,108,108),(?V,a)),((67,101,108,108),(?V,b))))) rest
         => Independent Has(d,(a,b)) Has(a,(b)) op rest
     _ _ rest => rest
 Independent
-    'No 'No op rest => ((op) rest)
+    ?No ?No op rest => ((op) rest)
     _ _ _ rest => rest
