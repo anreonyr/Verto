@@ -1,32 +1,32 @@
 RV64I
-    ('OffsetEq,a,b,bits) => RelativeWord a b (...) bits
-    ('OffsetNe,a,b,bits) => RelativeWord a b (..*) bits
-    ('Site,d,('SumBits,a,b)) => RegisterWord a b d (...)
-    ('Site,d,('XorBits,a,b)) => RegisterWord a b d (*..)
-    ('Site,d,('ShiftBy,a,b)) => RegisterWord a b d (..*)
-    ('Site,d,('ShiftBack,a,b)) => RegisterWord a b d (*.*)
-    ('SkipEqual,a,b,bits) => BranchWord a b (...) bits
-    ('SkipUnequal,a,b,bits) => BranchWord a b (..*) bits
-    ('Site,d,('UpperWord,bits)) => Little (bits,RegBits(d),(.**.***))
-    ('Site,d,('LeftBits,a,bits))
+    (?OffsetEq,a,b,bits) => RelativeWord a b (...) bits
+    (?OffsetNe,a,b,bits) => RelativeWord a b (..*) bits
+    (?Site,d,(?SumBits,a,b)) => RegisterWord a b d (...)
+    (?Site,d,(?XorBits,a,b)) => RegisterWord a b d (*..)
+    (?Site,d,(?ShiftBy,a,b)) => RegisterWord a b d (..*)
+    (?Site,d,(?ShiftBack,a,b)) => RegisterWord a b d (*.*)
+    (?SkipEqual,a,b,bits) => BranchWord a b (...) bits
+    (?SkipUnequal,a,b,bits) => BranchWord a b (..*) bits
+    (?Site,d,(?UpperWord,bits)) => Little (bits,RegBits(d),(.**.***))
+    (?Site,d,(?LeftBits,a,bits))
         => Little ((......),bits,RegBits(a),(..*),RegBits(d),(..*..**))
-    ('Site,d,('RightBits,a,bits))
+    (?Site,d,(?RightBits,a,bits))
         => Little ((......),bits,RegBits(a),(*.*),RegBits(d),(..*..**))
-    ('Site,d,('OrBits,a,bits))
+    (?Site,d,(?OrBits,a,bits))
         => Little (bits,RegBits(a),(**.),RegBits(d),(..*..**))
-    ('Site,d,('MaskBits,a,bits))
+    (?Site,d,(?MaskBits,a,bits))
         => Little (bits,RegBits(a),(***),RegBits(d),(..*..**))
-    ('Site,d,('Either,a,b))
+    (?Site,d,(?Either,a,b))
         => Little ((.......),RegBits(b),RegBits(a),(**.),RegBits(d),(.**..**))
-    ('Site,d,('Shift,a))
+    (?Site,d,(?Shift,a))
         => Little ((........*...),RegBits(a),(..*),RegBits(d),(..*..**))
-    ('Site,d,('Immediate,a,bits))
+    (?Site,d,(?Immediate,a,bits))
         => Little (bits,RegBits(a),(...),RegBits(d),(..*..**))
-    ('Site,d,('Memory,fn,a,bits))
+    (?Site,d,(?Memory,fn,a,bits))
         => Little (bits,RegBits(a),fn,RegBits(d),(.....**))
-    ('Memory,fn,a,bits,('Cell,b))
+    (?Memory,fn,a,bits,(?Cell,b))
         => Little (Upper(bits),RegBits(b),RegBits(a),fn,Lower(bits),(.*...**))
-    ('PC,('Link,d),('Immediate,a,bits))
+    (?PC,(?Link,d),(?Immediate,a,bits))
         => Little (bits,RegBits(a),(...),RegBits(d),(**..***))
 Upper (a,b,c,d,e,f,g,_,_,_,_,_) => (a,b,c,d,e,f,g)
 Lower (_,_,_,_,_,_,_,a,b,c,d,e) => (a,b,c,d,e)

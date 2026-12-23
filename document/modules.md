@@ -18,16 +18,18 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 装配次序决定同名分支的优先级。布局入口将 [Projection.vt](../source/Layout/source/Projection.vt) 和 [Evaluate.vt](../source/Layout/source/Evaluate.vt) 放在共享的 `Apply.vt` 之前。带未决位比较的实参先交给布局规则，已经确定的普通串沿用结构比较。遇到依赖输入的条件时，布局入口先保留待生成的分支，避免把它当作普通配对的一项。这个顺序也让最终更新保留目标、嵌套更新只传递结果。生成普通选择规则的路径见[从声明到替换](../source/Layout/document/projection.md#从声明到替换)。
 
+[Reader](../source/Reader/Project.vt) 与 [Layout](../source/Layout/Project.vt) 直接使用同一份 Lex、Paths、Identity。Lex 将引号内容分成每字节八位的串，收集完整数字和名称。两个入口在分组时才分别构造 Core 模式和 Layout 的位操作数。Paths 在当前层判断逗号与冒号，保留更深层分组。Identity 在分叉前记录路径，在分叉后登记并解析身份。Layout 额外读取空间声明，并在产生写回前检查物理来源。Addi 也直接使用 Rows，带负号的立即数来自 Num。独立编译器和 Lift 通过同一条 ReadProgram 规则读取外部名称行。行尾完整交给 Rows，因此首行与正文都支持 LF 和 CRLF。
+
 ## 从改造前的编译器复核种子
 
-从 [PR #6](https://github.com/anreonyr/Verto/pull/6) 的编译器过渡到当前种子，见[验证记录](verification.md)。独立复核更早的平铺工程种子时，需要本地 Git 历史含有 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480)。在当前源码树中运行下列命令。
+独立复核需要本地 Git 历史含有平铺工程 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480) 和仍使用旧前缀的 [8c9257d](https://github.com/anreonyr/Verto/commit/8c9257d5e8014de1a545457864437196363f66b8)。若本地缺少后者，可先运行 `git fetch origin refs/pull/18/head`。
 
 ~~~sh
 make build/run build/supply
 python3 test/origin.py
 ~~~
 
-[复核脚本](../test/origin.py) 直接读取旧提交的种子、声明和片段。在旧声明中接入新的编译器入口和 Describe、Paths、Visit、Supply 片段，扩充所需导入、导出和共享原子。旧种子用完整包生成一个能处理新请求的中间编译器。中间编译器按需构建当前 `core`，结果与仓库种子逐字节比较。脚本只负责这一次历史过渡，日常构建与验证都不依赖 Git 或旧描述。
+[复核脚本](../test/origin.py) 读取平铺工程的种子、声明和片段，用 8c9257d 的编译器入口和装配规则适配旧输入格式。先用得到的中间编译器重建 8c9257d 的种子并逐字节比较。随后在临时副本中仅修改读取器的两个字符编号，让它读懂 `?` 和 `!`。用重建的种子编译这份过渡源码，再由过渡编译器构建当前源码，结果与仓库种子逐字节比较。日常构建与验证均无需旧源码或 Git 历史。
 
 ## 如何复核整棵源码树
 

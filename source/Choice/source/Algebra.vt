@@ -30,12 +30,12 @@ Negate
     ((.) xs) => ((*) Negate(xs))
 RowPlus (p,q) (r,s) => (Combine(p,r),Combine(q,s))
 RowNeg (p,q) => (Negate(p),Negate(q))
-Symbolic ('Site,d,expr) state => BindRow d Linear(expr,state) state
+Symbolic (?Site,d,expr) state => BindRow d Linear(expr,state) state
 Linear
-    ('Cell,5) (x,_) => x
-    ('Cell,6) (_,y) => y
-    ('Plus,a,b) state => RowPlus Linear(a,state) Linear(b,state)
-    ('Sub,a,b) state => RowPlus Linear(a,state) RowNeg(Linear(b,state))
+    (?Cell,5) (x,_) => x
+    (?Cell,6) (_,y) => y
+    (?Plus,a,b) state => RowPlus Linear(a,state) Linear(b,state)
+    (?Sub,a,b) state => RowPlus Linear(a,state) RowNeg(Linear(b,state))
 BindRow
     5 x (_,y) => (x,y)
     6 y (x,_) => (x,y)
@@ -56,8 +56,8 @@ Both
     ((#a,#b),(#c,#d)) ((#a,#b),(#c,#d)) ((#a,#b),(#c,#d)) q _ _ _ => Hit q
     _ _ _ _ op matrix tail => Undo op matrix tail
 Witness
-    'Absent _ _ rest pool acc => Screen rest pool acc
-    ('Hit,q) op matrix rest pool acc => Screen rest pool (((matrix,(op,q))) acc)
+    ?Absent _ _ rest pool acc => Screen rest pool acc
+    (?Hit,q) op matrix rest pool acc => Screen rest pool (((matrix,(op,q))) acc)
 // Each coefficient is an independent string. A zero coefficient is ().
 // Concatenation would erase the distinction between different positions.
 FindRows
@@ -68,7 +68,7 @@ UniqueEffects
     () acc => Rev acc
     (((matrix,pair)) rest) acc => SeenEffect FindRows(matrix,acc) matrix pair rest acc
 SeenEffect
-    'Absent matrix pair rest acc => UniqueEffects rest (((matrix,pair)) acc)
+    ?Absent matrix pair rest acc => UniqueEffects rest (((matrix,pair)) acc)
     _ _ _ rest acc => UniqueEffects rest acc
 
 // Evaluate a derived row on an arbitrary two-component increment.

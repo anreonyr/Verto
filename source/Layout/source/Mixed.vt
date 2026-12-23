@@ -1,79 +1,85 @@
 // Source is one ordinary string. Pattern alternatives and executable
 // definitions share the original offside reader. No host-side source pass.
-Main source => Partition Paths(Roots(Grouped(source))) () ()
+Main source => Partition Paths(Roots(StampRows(Grouped(source),()))) () ()
 Partition
-    () (((k,('LayoutDef,sub))) defs) () => LayoutOnly k sub SeriesLayouts(defs,Solve(defs,()))
+    () (((k,(?LayoutDef,sub))) defs) () => LayoutOnly k sub SeriesLayouts(defs,Solve(defs,()))
     () defs rows => Ready SeriesLayouts(defs,Solve(defs,())) Rev(rows)
     ((path) rest) defs rows => Classify Has(Fwd,Concat(path)) Has(Back,Concat(path)) path rest defs rows
 Classify
-    'No 'No path rest defs rows => DeclareShape Concat(path) rest defs rows
+    ?No ?No path rest defs rows => DeclareShape Spellings(Concat(path)) rest defs rows
     _ _ path rest defs rows => Partition rest defs ((Direct(path,())) rows)
 DeclareShape
-    ((('W,name)) (('Tight,spec)) rest) more defs rows
+    (((?W,name)) ((?Tight,spec)) rest) more defs rows
         => Partition more (((name,LayoutDef(Single(Template(((W(name)) (Tight(spec)) rest)))))) defs) rows
-    ((('W,name)) ('BindAs) body) rest defs rows
+    (((?W,name)) (?BindAs) body) rest defs rows
         => Partition rest (((name,ClassifyLayout(Single(Template(body))))) defs) rows
 Ready env rows => EntryTree ExpandPlan(Entry(rows),env) env rows
 EntryTree tree env rows => EntryPath HasPlan(tree) tree env rows
 EntryPath
-    'No tree env rows => Prepare env tree Constrain(env,rows,SourcePaths(StampRules(rows,()),env))
-    'Yes tree env rows => WithPlan AnonymousSites(tree,()) env rows StampRules(rows,())
-WithPlan tree env ((_) helpers) rows => WithNames tree env rows Collect(rows,()) helpers
-WithNames tree env (((((('Id,name,_)) _),body)) rest) names helpers
-    => PlanStart Describe(tree,env) ScopedRule(name,Numbered(P(Erase(tree),()),()),body,names) Constrain(env,helpers,CompileAll(rest,names,env))
+    ?No tree env rows => Prepare env tree Constrain(env,rows,SourcePaths(rows,env))
+    ?Yes tree env rows => WithNames AnonymousSites(tree,()) env rows Collect(rows,())
+WithNames tree env ((((((?Id,name,_)) _),body)) rest) names
+    => PlanStart Describe(tree,env) ScopedRule(name,Numbered(P(Erase(tree),()),()),body,names) Constrain(env,rest,CompileAll(rest,names,env))
 // Keep the layout associated with every x :: Name, including in helpers.
 // The existing lexical pass numbers wildcards and compiles local updates.
 // Collect layout requirements from the same left sides before erasure.
 Constrain
     _ () () => ()
-    env (((((('W,_)) args),_)) rows) (((name,pat,body)) rules)
-        => (((name,ArgumentShapes(ExpandPlan(Template(args),env),pat,env),body)) Constrain(env,rows,rules))
+    env ((((((?Id,_,_)) args),_)) rows) (((name,pat,body)) rules)
+        => (((name,ArgumentShapes(ExpandPlan(Template(Spellings(args)),env),pat,env),body)) Constrain(env,rows,rules))
 ArgumentShapes
     () () _ => ()
-    ('P,('Pad,_),_) _ _ => Invalid ()
-    ('P,arg,rest) ('P,pat,more) env
+    (?P,(?Pad,_),_) _ _ => Invalid ()
+    (?P,arg,rest) (?P,pat,more) env
         => P ArgumentShape(HasPlan(arg),arg,pat,env) ArgumentShapes(rest,more,env)
     raw pat env => RequireShape pat Requirements(raw,env,())
 ArgumentShape
-    'No arg pat env => RequireShape pat Requirements(arg,env,())
-    'Yes arg pat env => C Section(Describe(AnonymousSites(arg,()),env)) pat
+    ?No arg pat env => RequireShape pat Requirements(arg,env,())
+    ?Yes arg pat env => C Section(Describe(AnonymousSites(arg,()),env)) pat
 Requirements
-    ('Label,key,('V,ref)) env acc => (((key,LookupWidth(ref,env))) acc)
-    ('Label,_,item) env acc => Requirements item env acc
-    ('P,a,b) env acc => Requirements b env Requirements(a,env,acc)
+    (?Label,key,(?V,ref)) env acc => (((key,LookupWidth(ref,env))) acc)
+    (?Label,_,item) env acc => Requirements item env acc
+    (?P,a,b) env acc => Requirements b env Requirements(a,env,acc)
     _ _ acc => acc
 RequireShape
-    ('Label,k,part) req => Label k RequireShape(part,req)
-    ('V,key) req => Constrained Find(key,req) key
-    ('P,a,b) req => P RequireShape(a,req) RequireShape(b,req)
+    (?Label,k,part) req => Label k RequireShape(part,req)
+    (?V,key) req => Constrained Find(key,req) key
+    (?P,a,b) req => P RequireShape(a,req) RequireShape(b,req)
     other _ => other
 Constrained
-    'Absent key => V key
-    ('Hit,'Series) key => Series key
-    ('Hit,('Fixed,width,tree)) key => C Fixed(width,tree) V(key)
-Entry (((((('W,name)) args),rhs)) more) => Single Template(args)
-StampRules
-    () _ => ()
-    (((lhs,rhs)) more) path => (((Stamp(lhs,((0) path)),Stamp(rhs,((1) path)))) StampRules(more,((1) path)))
+    ?Absent key => V key
+    (?Hit,?Series) key => Series key
+    (?Hit,(?Fixed,width,tree)) key => C Fixed(width,tree) V(key)
+Entry ((((((?Id,_,_)) args),_)) _) => Single Template(Spellings(args))
+
+// Widths depend on spelling. Keep the stamped rows for lexical resolution.
+// Square brackets already contain raw field names and dimensions.
+Spellings
+    () => ()
+    (((?Id,name,_)) rest) => ((W(name)) Spellings(rest))
+    ((?Arm,ts) : rest) => (Arm(Spellings(ts)) : Spellings(rest))
+    (((?G,ts)) rest) => ((G(Spellings(ts))) Spellings(rest))
+    (((?Vertical,rows)) rest) => ((G(Spellings(FieldLines(Paths(Roots(rows)))))) Spellings(rest))
+    ((token) rest) => ((token) Spellings(rest))
 
 // x :: Name binds x. Its shape comes from the declarations. A group
 // such as s :: (x :: A, y :: B) keeps its ordinary Core meaning for updates.
 Erase
-    ('P,('Pad,_),rest) => Erase rest
-    ('Span,k,_,'Open) => V k
-    ('Span,k,_,('V,_)) => V k
-    ('Span,k,_,child) => Label k Erase(child)
-    ('Label,key,('V,_)) => V key
-    ('Label,key,tree) => Label key Erase(tree)
-    ('P,a,b) => P Erase(a) Erase(b)
+    (?P,(?Pad,_),rest) => Erase rest
+    (?Span,k,_,?Open) => V k
+    (?Span,k,_,(?V,_)) => V k
+    (?Span,k,_,child) => Label k Erase(child)
+    (?Label,key,(?V,_)) => V key
+    (?Label,key,tree) => Label key Erase(tree)
+    (?P,a,b) => P Erase(a) Erase(b)
     tree => tree
 Prepare env tree rules => EntryMode Inspect(rules,()) rules tree env
 EntryMode
-    'Yes (((entry,('P,('Label,_,('P,('Series,key),('P,('C,('Fixed,(()),'Cell),_),()))),()),('Rewrite,_,body))) more) _ _ => DynamicEntry WriteBit key body more
-    'Yes (((entry,('P,('Label,_,('P,('Series,key),('P,('C,('Fixed,(()),'Cell),_),()))),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
-    'Yes (((entry,('P,('P,('Series,key),('P,('C,('Fixed,(()),'Cell),_),())),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
-    'Yes (((entry,('P,('Series,key),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
-    'Yes (((entry,('P,('P,('Series,key),()),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
-    'Yes rules tree env => ReadyRules Yes rules Survey(tree,(),env,Yes)
-ReadyRules 'Yes (((name,pat,body)) more) (before,end)
+    ?Yes (((entry,(?P,(?Label,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),()))),()),(?Rewrite,_,body))) more) _ _ => DynamicEntry WriteBit key body more
+    ?Yes (((entry,(?P,(?Label,_,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),()))),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
+    ?Yes (((entry,(?P,(?P,(?Series,key),(?P,(?C,(?Fixed,(()),?Cell),_),())),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
+    ?Yes (((entry,(?P,(?Series,key),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
+    ?Yes (((entry,(?P,(?P,(?Series,key),()),()),body)) more) _ _ => DynamicEntry ReturnBit key body more
+    ?Yes rules tree env => ReadyRules Yes rules Survey(tree,(),env,Yes)
+ReadyRules ?Yes (((name,pat,body)) more) (before,end)
     => Assemble Specialize((((name,pat,body)) more),name,before,end,()) Alphabet(Bytes(()))

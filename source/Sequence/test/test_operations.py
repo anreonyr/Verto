@@ -8,11 +8,11 @@ from support import BUILD, ROOT, execute
 # Only the adapter is Verto. The inputs and all expected results are Python.
 adapter = """
 Main xs => Cat(Rev(xs),Cat(Turn(xs,(64)),(Member(Has(65,xs)),Order(Compare(xs,(0))))))
-Member 'Yes => 89
-Member 'No => 78
-Order 'Same => 61
-Order 'Deeper => 60
-Order 'Less => 62
+Member ?Yes => 89
+Member ?No => 78
+Order ?Same => 61
+Order ?Deeper => 60
+Order ?Less => 62
 """
 
 with TemporaryDirectory() as tmp:

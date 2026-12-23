@@ -2,9 +2,26 @@
 // Preserve separators in the key: Form alone forgets tuple boundaries.
 Address text => Components text ()
 Components
-    () rev => Symbol Rev(rev)
-    ((47) tail) rev => Path Symbol(Rev(rev)) Components(tail,())
+    () rev => Component Rev(rev)
+    ((47) tail) rev => Path Component(Rev(rev)) Components(tail,())
     ((c) tail) rev => Components tail ((c) rev)
+// A path component has a smaller alphabet than a source word.
+// A dash here belongs to the path. Only a source number can have a sign.
+Component
+    (95) => InvalidPart ()
+    ((first) rest) => ((Initial(first,Kind(first))) Continuation(rest))
+Initial
+    c ?Letter => c
+    45 _ => 45
+    95 _ => 95
+Continuation
+    () => ()
+    ((c) rest) => ((Following(c,Kind(c))) Continuation(rest))
+Following
+    c ?Digit => c
+    c kind => Initial c kind
+InvalidPart ((c) _) => c
+
 Parent name => LastPart Rev(name) ()
 LastPart
     () leaf => ((),leaf)
@@ -24,8 +41,8 @@ Sibling
 // The nearest explicit mount determines the physical prefix. Selectors
 // and port overrides only apply to the exact instance declaring them.
 Location
-    ('Hit,route) _ _ => route
-    'Absent owner bindings => (Descend(Parent(owner),bindings),(77,97,105,110),())
+    (?Hit,route) _ _ => route
+    ?Absent owner bindings => (Descend(Parent(owner),bindings),(77,97,105,110),())
 Descend
     ((),leaf) _ => leaf
     (base,leaf) bindings => Below Location(Find(base,bindings),base,bindings) leaf

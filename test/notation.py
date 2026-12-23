@@ -9,4 +9,4 @@ def check_notation(p, data):
         code = text.replace('::', '').replace('=>', '').replace('<=', '')
         # @(_, n) projects a Site. x@(offset width) and x@offset are
         # obsolete suffixes. A pinned position follows a closed width.
-        assert not re.search(r'=|\w@[(\d]|@\(\s*\d+\s+\d+\s*\)', code), (p, i, row)
+        assert not re.search(r"[='`]|\w@[(\d]|@\(\s*\d+\s+\d+\s*\)", code), (p, i, row)

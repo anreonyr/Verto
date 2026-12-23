@@ -34,62 +34,62 @@ EarlyReuse () => Check (
 // 单个缓冲区。先匹配状态，再处理未匹配的事件。
 
 Advance
-    `
-        Free ('
+    !
+        Free (?
             Acquire
                 => Held
             Submit _
-                => `Error AcquireFirst
+                => !Error AcquireFirst
         )
 
-        Held ('
+        Held (?
             Acquire
                 => Error AlreadyHeld
             Cancel
                 => Free
             Submit ticket
-                => `Flight ticket `Open `Busy
+                => !Flight ticket !Open !Busy
         )
 
-    ('Flight, #ticket, 'Open, gpu)
-        ('
+    (?Flight, #ticket, ?Open, gpu)
+        (?
             Present #ticket
                 => Retire ticket Presented gpu
             Fail #ticket
                 => Retire ticket Failed gpu
         )
 
-    ('Flight, #ticket, _, _)
-        Error DuplicateOutcome <= ('
+    (?Flight, #ticket, _, _)
+        Error DuplicateOutcome <= (?
             Present #ticket
             Fail #ticket
         )
 
-    ('Flight, #ticket, result, 'Busy)
-        ('Complete, #ticket) => Retire ticket result Done
+    (?Flight, #ticket, result, ?Busy)
+        (?Complete, #ticket) => Retire ticket result Done
 
-    ('Flight, #ticket, _, 'Done)
-        ('Complete, #ticket) => Error DuplicateCompletion
+    (?Flight, #ticket, _, ?Done)
+        (?Complete, #ticket) => Error DuplicateCompletion
 
-    ('Flight, ticket, _, _)
-        ('Acquire) => Error StillInUse(ticket)
-        Error AlreadySubmitted(ticket) <= ('
+    (?Flight, ticket, _, _)
+        (?Acquire) => Error StillInUse(ticket)
+        Error AlreadySubmitted(ticket) <= (?
             Submit _
             Cancel
         )
         (_, _) => Error WrongTicket(ticket)
 
     _
-        ('Cancel) => Error NothingHeld
+        (?Cancel) => Error NothingHeld
         (_, _) => Error NoSubmission
         _ => Error InvalidEvent
 
 
 // 呈现已有结果且 GPU 已完成，才释放缓冲区。
 
-Free <= Retire _ `
-    Presented `Done
-    Failed 'Done
+Free <= Retire _ !
+    Presented !Done
+    Failed ?Done
 
 Retire ticket result gpu => Flight ticket result gpu
 
@@ -98,8 +98,8 @@ Retire ticket result gpu => Flight ticket result gpu
 
 Step
     state :: (a, b, _, _)
-        (('A) op) => Commit op state{a => Advance a op}
-        (('B) op) => Commit op state{b => Advance b op}
+        ((?A) op) => Commit op state{a => Advance a op}
+        ((?B) op) => Commit op state{b => Advance b op}
 
     _ _ => Error UnknownBuffer
 
@@ -109,19 +109,19 @@ Step
 Commit
     _
         Error reason <=
-            (('Error, reason), _, _, _)
-            (_, ('Error, reason), _, _)
+            ((?Error, reason), _, _, _)
+            (_, (?Error, reason), _, _)
 
-    ('Submit, ticket) state :: (_, _, _, used)
+    (?Submit, ticket) state :: (_, _, _, used)
         => SubmitOnce ticket used state
 
-    ('Complete, #ticket) (a, b, ((#ticket) rest), used)
-        => `Next (a, b, rest, used)
+    (?Complete, #ticket) (a, b, ((#ticket) rest), used)
+        => !Next (a, b, rest, used)
 
-    ('Complete, _) (_, _, ((head) _), _)
+    (?Complete, _) (_, _, ((head) _), _)
         => Error OutOfOrder(head)
 
-    ('Complete, ticket) _ => Error WrongTicket(ticket)
+    (?Complete, ticket) _ => Error WrongTicket(ticket)
     _ state => Next state
 
 
@@ -149,13 +149,13 @@ Run
         => Continue state event rest Step(state,event)
 
     ()
-        ('Free, 'Free, (), _) => Accepted
+        (?Free, ?Free, (), _) => Accepted
         (a, b, queue, _) => Incomplete (a, b, queue) Drain(a,b,queue)
 
 Continue
-    _ _ rest ('Next, after) => Run rest after
+    _ _ rest (?Next, after) => Run rest after
 
-    (a, b, queue, _) event rest ('Error, reason)
+    (a, b, queue, _) event rest (?Error, reason)
         => Rejected reason (a, b, queue) ((event) rest)
 
 
@@ -165,8 +165,8 @@ Drain a b queue => Local A a Local(B,b,Ordered(queue,a,b))
 
 Local
     slot
-        'Held rest => (((slot, Cancel)) rest)
-        ('Flight, ticket, 'Open, _) rest => (((slot, Present, ticket)) rest)
+        ?Held rest => (((slot, Cancel)) rest)
+        (?Flight, ticket, ?Open, _) rest => (((slot, Present, ticket)) rest)
 
     _ _ rest => rest
 
@@ -174,8 +174,8 @@ Ordered
     () _ _ => ()
 
     ((#ticket) rest)
-        ('Flight, #ticket, _, 'Busy) b => (((A, Complete, ticket)) Ordered(rest,Free,b))
-        a ('Flight, #ticket, _, 'Busy) => (((B, Complete, ticket)) Ordered(rest,a,Free))
+        (?Flight, #ticket, _, ?Busy) b => (((A, Complete, ticket)) Ordered(rest,Free,b))
+        a (?Flight, #ticket, _, ?Busy) => (((B, Complete, ticket)) Ordered(rest,a,Free))
 
 Join
     () ys => ys

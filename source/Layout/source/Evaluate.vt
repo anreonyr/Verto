@@ -2,43 +2,43 @@
 // calls. Inside another expression only its reconstructed value is used.
 Substitute ctx rhs table => Plain Evaluate(ctx,rhs,table)
 Plain
-    ('Rewrite,_,value,_) => value
+    (?Rewrite,_,value,_) => value
     value => value
 Evaluate
-    ctx ('Rewrite,name,body) table => Updated BoundValue(Find(name,table)) Substitute(ctx,body,table) body table
-    _ ('Literal,value) _ => value
-    _ ('Bit,bit) _ => Bit bit
-    ctx ('Whole,old,new) table => ReplaceGroup Bare(Substitute(ctx,old,table)) Substitute(ctx,new,table)
-    ctx ('Label,key,new) table => Assign Bare(BoundValue(Find(key,table))) Substitute(ctx,new,table)
+    ctx (?Rewrite,name,body) table => Updated BoundValue(Find(name,table)) Substitute(ctx,body,table) body table
+    _ (?Literal,value) _ => value
+    _ (?Bit,bit) _ => Bit bit
+    ctx (?Whole,old,new) table => ReplaceGroup Bare(Substitute(ctx,old,table)) Substitute(ctx,new,table)
+    ctx (?Label,key,new) table => Assign Bare(BoundValue(Find(key,table))) Substitute(ctx,new,table)
 Updated
-    _ ('Ask,test) _ _ => Ask test
+    _ (?Ask,test) _ _ => Ask test
     target value body table => Rewrite target value Targets(body,table)
 // Only explicitly replaced occurrences are destinations. A plain V in
 // the rebuilt product is an unchanged read, even if its source aliases.
 Targets
-    ('P,a,b) table => Cat Targets(a,table) Targets(b,table)
-    ('Whole,('V,key),_) table => Domains Bare(BoundValue(Find(key,table)))
-    ('Label,key,_) table => Domains Bare(BoundValue(Find(key,table)))
+    (?P,a,b) table => Cat Targets(a,table) Targets(b,table)
+    (?Whole,(?V,key),_) table => Domains Bare(BoundValue(Find(key,table)))
+    (?Label,key,_) table => Domains Bare(BoundValue(Find(key,table)))
     _ _ => ()
 Domains
-    ('P,a,b) => Cat Domains(a) Domains(b)
-    ('Cell,p,w,_) => ((p,Cat(p,w)))
-    ('Suffix,p) => ((p,Open))
+    (?P,a,b) => Cat Domains(a) Domains(b)
+    (?Cell,p,w,_) => ((p,Cat(p,w)))
+    (?Suffix,p) => ((p,Open))
     _ => ()
 // A pair of wrong-sized edits must not cancel in the parent.
 // A value with no packed target keeps ordinary Core substitution.
 Assign
-    _ ('Ask,test) => Ask test
-    ('P,a,b) value => AssignGroup P(a,b) value Payload(P(a,b))
-    old :: ('Label,'Hash,_) value => CheckedSize SameLength(Image(old,Same,()),Image(value,(),())) value
-    ('Cell,pos,w,tree) value => CheckedSize SameLength(w,Image(value,Fixed(w,tree),())) value
+    _ (?Ask,test) => Ask test
+    (?P,a,b) value => AssignGroup P(a,b) value Payload(P(a,b))
+    old :: (?Label,?Hash,_) value => CheckedSize SameLength(Image(old,Same,()),Image(value,(),())) value
+    (?Cell,pos,w,tree) value => CheckedSize SameLength(w,Image(value,Fixed(w,tree),())) value
     _ value => value
-CheckedSize 'Yes value => value
+CheckedSize ?Yes value => value
 
 // Stop as soon as a condition needs a machine branch. These clauses
 // precede the normal pair and call continuations in Evaluator/Apply.vt.
-Selected ('Ask,test) _ _ _ _ _ => Ask test
-SubLeft ('Ask,test) _ _ _ => Ask test
-SubRight ('Ask,test) _ => Ask test
-SubCall ('Ask,test) _ _ => Ask test
-BoundValue ('Hit,x) => x
+Selected (?Ask,test) _ _ _ _ _ => Ask test
+SubLeft (?Ask,test) _ _ _ => Ask test
+SubRight (?Ask,test) _ => Ask test
+SubCall (?Ask,test) _ _ => Ask test
+BoundValue (?Hit,x) => x

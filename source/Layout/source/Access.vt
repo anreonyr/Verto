@@ -5,9 +5,9 @@ Locate
     ((_) (_) (_) (_) (_) (_) (_) (_) rest) n => Locate rest Count(n)
     shift n => (n,shift)
 Load context rd pos w => RegisterRead context FitsRegister(w,Slots(())) rd pos w
-RegisterRead context 'Yes rd pos w => Access AccessMode(context,w,pos) Locate(pos,(48)) w rd
+RegisterRead context ?Yes rd pos w => Access AccessMode(context,w,pos) Locate(pos,(48)) w rd
 Store context rs pos w => RegisterWrite context FitsRegister(w,Slots(())) rs pos w
-RegisterWrite context 'Yes rs pos w => Commit AccessMode(context,w,pos) Locate(pos,(48)) w rs
+RegisterWrite context ?Yes rs pos w => Commit AccessMode(context,w,pos) Locate(pos,(48)) w rs
 Mode w pos => Aligned NativeSize(w) w pos
 NativeSize
     (_) => Packed
@@ -19,7 +19,7 @@ Larger
     ((56),()) => DoubleWord
     _ => Packed
 Aligned
-    'Packed _ _ => Packed
+    ?Packed _ _ => Packed
     kind _ () => kind
     kind width pos => AlignLoop width width pos kind
 AlignLoop
@@ -28,25 +28,25 @@ AlignLoop
     width () pos kind => AlignLoop width width pos kind
     width ((_) w) ((_) p) kind => AlignLoop width w p kind
 Access
-    ('Chunks,kind,part) (n,()) width reg => ChunkRead kind part width n reg
-    ('Window,kind,low) (n,_) width reg => ReadWindow kind n low width reg
-    'Packed (n,shift) width reg => ReadPieces Pieces(n,shift,width,()) reg
+    (?Chunks,kind,part) (n,()) width reg => ChunkRead kind part width n reg
+    (?Window,kind,low) (n,_) width reg => ReadWindow kind n low width reg
+    ?Packed (n,shift) width reg => ReadPieces Pieces(n,shift,width,()) reg
     kind (n,()) _ reg => (Site(reg,Memory(ReadCode(kind),10,Displacement(n))))
 Commit
-    ('Chunks,kind,part) (n,()) width reg => ChunkWrite kind part width n reg ()
-    ('Window,kind,low) (n,_) width reg => WriteWindow kind n low width reg
-    'Packed (n,shift) width reg => WritePieces Pieces(n,shift,width,()) reg
+    (?Chunks,kind,part) (n,()) width reg => ChunkWrite kind part width n reg ()
+    (?Window,kind,low) (n,_) width reg => WriteWindow kind n low width reg
+    ?Packed (n,shift) width reg => WritePieces Pieces(n,shift,width,()) reg
     kind (n,()) _ reg => (Memory(WriteCode(kind),10,Displacement(n),Cell(reg)))
 ReadCode
-    'DirectByte => (*..)
-    'HalfWord => (*.*)
-    'FullWord => (**.)
-    'DoubleWord => (.**)
+    ?DirectByte => (*..)
+    ?HalfWord => (*.*)
+    ?FullWord => (**.)
+    ?DoubleWord => (.**)
 WriteCode
-    'DirectByte => (...)
-    'HalfWord => (..*)
-    'FullWord => (.*.)
-    'DoubleWord => (.**)
+    ?DirectByte => (...)
+    ?HalfWord => (..*)
+    ?FullWord => (.*.)
+    ?DoubleWord => (.**)
 Displacement rev => ((.) Encode(((),(),(),(),(),(),(),(),(),(),()),Rev(rev)))
 // Leaf functions terminate locally. Encode after all relative spans are known.
 Emit ops => Cat ops (PC(Link(0),Immediate(1,Displacement((48)))))

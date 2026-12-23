@@ -1,19 +1,6 @@
-// Stamp source occurrences before expansion. Paths are strings of 0 and 1.
-// A shared prefix keeps the original identity in every copy.
-StampRows
-    () path => ()
-    (((pad,ts)) more) path => (((pad,Stamp(ts,((0) path)))) StampRows(more,((1) path)))
-Stamp
-    () path => ()
-    ((x) xs) path => ((StampOne(x,((0) path))) Stamp(xs,((1) path)))
 StampOne
-    ('W,name) path => Id name path
-    ('Call,ts) path => Call Stamp(ts,path)
-    ('Front,ts,tail) path => Front Stamp(ts,((0) path)) Stamp(tail,((1) path))
-    ('G,ts) path => G Stamp(ts,path)
-    ('Block,header,rows) path => Block Stamp(header,((0) path)) StampRows(rows,((1) path))
-    ('Vertical,rows) path => Vertical StampRows(rows,path)
-    ('U,rows) path => U StampRows(rows,path)
+    (?Call,ts) path => Call Stamp(ts,path)
+    (?Front,ts,tail) path => Front Stamp(ts,((0) path)) Stamp(tail,((1) path))
     token path => token
 
 // Imports travel as data. Read the vocabulary as bytes, not host strings.
@@ -23,56 +10,24 @@ Imports
     (((pad,ts)) rows) => Cat Exports(ts) Imports(rows)
 Exports
     () => ()
-    ((('W,name)) more) => (((name,Outside,name)) Exports(more))
+    (((?W,name)) more) => (((name,Outside,name)) Exports(more))
 
-Lookup
-    name () => Absent
-    #name (((#name,origin,identity)) more) => Hit origin identity
-    name ((x) xs) => Lookup name xs
-Identity name names => Found Lookup(name,names)
-Found ('Hit,origin,value) => value
-
-// Forward references and repeated rule heads share a file scope.
-Collect
-    () env => env
-    (((((('Id,head,pos)) args),body)) rest) env => Collect rest Decl(body,Root,Decl(args,Root,Declare(head,Head,Root,env)))
-Decl
-    () mode names => names
-    (('Tick) (('Id,name,site)) ts) mode names => Decl ts mode Declare(name,site,mode,names)
-    ((x) xs) mode names => Decl xs mode names
-Declare name origin mode env => DeclareAs Lookup(name,env) name origin mode env
-DeclareAs
-    // Head is a shared marker, never a unique declaration path.
-    ('Hit,'Outside,_) name 'Head 'Root env => (((name,Head,name)) env)
-    ('Hit,'Outside,prior) name site 'Root env => (((name,site,((0) site))) env)
-    'Absent name origin 'Root env => (((name,origin,name)) env)
-    'Absent name site 'InnerMode env => (((name,site,((0) site))) env)
-    ('Hit,#site,identity) name #site mode env => env
-
-// Within a group, local declarations precede outer names.
-Scoped ts side locals names => Resolve ts side locals Cat(Decl(ts,InnerMode,()),names)
-Resolve
-    () side locals names => ()
-    (('Quote) (('Id,name,pos)) rest) 'Left locals names => ((K(Identity(name,names))) Resolve(rest,Left,locals,names))
-    (('Tick) (('Id,name,pos)) rest) side locals names => ((K(Identity(name,names))) Resolve(rest,side,locals,names))
-    ((x) xs) side locals names => ((ResolveToken(x,side,locals,names)) Resolve(xs,side,locals,names))
 ResolveToken
-    ('Id,name,pos) 'Left locals names => W name
-    ('Id,name,pos) 'Right locals names => Use Find(name,locals) name names
-    ('Call,ts) side locals names => Call Scoped(ts,side,locals,names)
-    ('Front,ts,tail) side locals names => Front Scoped(ts,side,locals,names) Scoped(tail,side,locals,names)
-    ('LineItem,ts) 'Left locals names => G Scoped(ts,Left,locals,names)
-    ('LineItem,ts) 'Right locals names => Call Scoped(ts,Right,locals,names)
-    ('G,ts) side locals names => G Scoped(ts,side,locals,names)
-    ('Vertical,rows) side locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),side,locals,names)
-    ('U,rows) side locals names => U UpdatedRows(rows,side,locals,names)
+    (?Call,ts) side locals names => Call Scoped(ts,side,locals,names)
+    (?Front,ts,tail) side locals names => Front Scoped(ts,side,locals,names) Scoped(tail,side,locals,names)
+    (?LineItem,ts) ?Left locals names => G Scoped(ts,Left,locals,names)
+    (?LineItem,ts) ?Right locals names => Call Scoped(ts,Right,locals,names)
+    (?Vertical,rows) side locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),side,locals,names)
     value side locals names => value
 Use
-    'Absent name names => K Identity(name,names)
-    ('Hit,value) name names => W name
-UpdatedRows
-    () side locals names => ()
-    (((pad,tokens)) rest) side locals names => (((pad,Resolve(tokens,side,locals,names))) UpdatedRows(rest,side,locals,names))
+    ?Absent name names => K Identity(name,names)
+    (?Hit,value) name names => W name
+// Standalone programs include an external-name row. Pass its line
+// terminator through Rows intact, even when the row is otherwise empty.
+ReadProgram input => HeaderLine input ()
+HeaderLine
+    ((10) body) rev => Compile body Public(Rev(((10) rev)))
+    ((ch) rest) rev => HeaderLine rest ((ch) rev)
 
 // Source-to-rules. The result is a plain string of triples.
 Compile input public => SourcePaths ReadRows(input,()) public
@@ -81,6 +36,6 @@ SourcePaths rows public => CompileAll rows Collect(rows,public)
 CompileAll
     () names => ()
     ((row) rest) names => ((Define(row,names)) CompileAll(rest,names))
-Define (((('Id,name,site)) args),body) names => ScopedRule Identity(name,names) Numbered(Template(Resolve(args,Left,(),names)),()) body names
+Define ((((?Id,name,site)) args),body) names => ScopedRule Identity(name,names) Numbered(Template(Resolve(args,Left,(),names)),()) body names
 ScopedRule name tree body names => EmitBody name tree body names Index(tree,())
 EmitBody name tree body names locals => LocalRule name tree Resolve(body,Right,locals,names) locals

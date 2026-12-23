@@ -9,8 +9,8 @@ SameTree
     #x #x => Yes
     _ _ => No
 SameRest
-    'No _ _ => No
-    'Yes a b => SameTree a b
+    ?No _ _ => No
+    ?Yes a b => SameTree a b
 
 // Unary lengths consume one slot, including a slot containing ().
 SameLength

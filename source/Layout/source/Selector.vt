@@ -19,18 +19,18 @@ FormalNames
     _ () => ()
     key ((_) w) => ((V(key)) FormalNames(IncrementKey(key),w))
 SelectBody
-    (_,_,_,_,('Group,fields)) => SelectFields fields
-    (_,p,w,_,('Fixed,_,tree)) => RuleBody SelectTree(tree,Formals(p,w))
-    (_,p,w,_,'Open) => RuleBody SelectTree(SpanTree(w),Formals(p,w))
+    (_,_,_,_,(?Group,fields)) => SelectFields fields
+    (_,p,w,_,(?Fixed,_,tree)) => RuleBody SelectTree(tree,Formals(p,w))
+    (_,p,w,_,?Open) => RuleBody SelectTree(SpanTree(w),Formals(p,w))
 SelectFields
     () => ()
-    (((_,_,_,_,'Pad)) more) => SelectFields more
+    (((_,_,_,_,?Pad)) more) => SelectFields more
     ((field) more) => P SelectBody(field) SelectFields(more)
 RuleBody (body,()) => body
 SelectTree
     () args => ((),args)
-    'Cell ((v) rest) => (v,rest)
-    ('P,('Fixed,_,l),('Fixed,_,r)) args => SelectRight SelectTree(l,args) r
+    ?Cell ((v) rest) => (v,rest)
+    (?P,(?Fixed,_,l),(?Fixed,_,r)) args => SelectRight SelectTree(l,args) r
 SelectRight (x,args) r => SelectPair x SelectTree(r,args)
 SelectPair x (y,args) => (P(x,y),args)
 

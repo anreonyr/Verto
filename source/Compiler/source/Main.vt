@@ -5,10 +5,10 @@ Main
     src => Build Input(src)
 // Final bytes, a batch of file keys, or one generator and its byte input.
 Reply
-    ('Targets,names) => ((3) names)
-    ('Ready,result) => ((0) Build(result))
-    ('Read,keys) => ((1) Keys(keys))
-    ('Invoke,key,data,result) => ((2) Cat(key,((0) Escape(data,Build(result)))))
+    (?Targets,names) => ((3) names)
+    (?Ready,result) => ((0) Build(result))
+    (?Read,keys) => ((1) Keys(keys))
+    (?Invoke,key,data,result) => ((2) Cat(key,((0) Escape(data,Build(result)))))
 Keys
     () => ()
     ((k) rest) => Cat k ((0) Keys(rest))
@@ -18,8 +18,5 @@ Escape
     ((x) rest) tail => ((x) Escape(rest,tail))
 Input
     ((0) bytes) => Project bytes
-    src => Separate src ()
-Separate
-    ((10) rest) names => ((77,97,105,110),Compile(rest,Public(Rev(names))))
-    ((b) rest) names => Separate rest ((b) names)
+    src => ((77,97,105,110),ReadProgram(src))
 Build (entry,rules) => LinkImage entry Native(Binary(rules)) Alphabet(Bytes(()))

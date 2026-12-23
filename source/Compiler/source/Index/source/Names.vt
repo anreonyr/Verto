@@ -11,8 +11,8 @@ LocalByte
     () => ()
 Lookup key buckets => Within Find(Bucket(key),buckets) key
 Within
-    'Absent _ => Absent
-    ('Hit,items) key => Find key items
+    ?Absent _ => Absent
+    (?Hit,items) key => Find key items
 // Insert checks uniqueness. Extend shadows a previous list of clauses.
 Insert key value buckets => Store Bucket(key) key value buckets ()
 Extend key value buckets => Store Bucket(key) key value buckets (())

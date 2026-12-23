@@ -1,14 +1,14 @@
 // A separate compile-time entry for inspecting the very same solved
 // tree. Columns: name, absolute bit offset, bit size, guaranteed alignment.
 CompletePlan _ _ record => DescribeRecord record
-DescribeRecord (_,p,n,_,'Pad) => MapLine (45) p n ()
+DescribeRecord (_,p,n,_,?Pad) => MapLine (45) p n ()
 DescribeRecord (k,p,n,(g,_),body) => Cat MapLine(FieldName(k),p,n,g) Submap(body,p,Cat(p,n))
 FieldName
     () => (95)
     ((0) _) => (95)
     k => k
 Submap
-    ('Group,fields) pos end => RowsOf fields pos end
+    (?Group,fields) pos end => RowsOf fields pos end
     _ _ _ => ()
 RowsOf
     () pos end => GapLine pos end
@@ -22,6 +22,6 @@ MapLine k p n g => Cat k ((32) Cat(DigitsOf(p),((32) Cat(DigitsOf(n),((32) Cat(D
 // For a bare declaration, inspect the last record in the source.
 LayoutOnly k sub env => Display AnonymousSites(ExpandPlan(sub,env),()) k env
 Display
-    ('Span,k,spec,body) _ env => ShowRecord Describe(Span(k,spec,body),env)
-    ('P,x,xs) k env => ShowRecord Describe(Label(k,P(x,xs)),env)
+    (?Span,k,spec,body) _ env => ShowRecord Describe(Span(k,spec,body),env)
+    (?P,x,xs) k env => ShowRecord Describe(Label(k,P(x,xs)),env)
 ShowRecord tree => PlanWidths tree () () Declared(tree,())

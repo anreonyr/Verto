@@ -3,65 +3,35 @@ Grouped text => Gather Rows(text) () ()
 Gather () done () => Rev done
 Gather (((pad,row)) rest) done stack => Walk pad row rest () done stack
 Walk pad () rest rev rows stack => Gather rest (((pad,Rev(rev))) rows) stack
-Walk pad (('Bracket) ts) rest rev rows stack => Walk pad ts rest () () ((Bracket(pad,rev,rows)) stack)
-Walk pad (('Tight) ts) rest rev rows stack => Walk pad ts rest () () ((Tight(pad,rev,rows)) stack)
-Walk pad ((93) ts) rest rev rows ((('Bracket,outer,saved,done)) stack)
+Walk pad ((?Bracket) ts) rest rev rows stack => Walk pad ts rest () () ((Bracket(pad,rev,rows)) stack)
+Walk pad ((?Tight) ts) rest rev rows stack => Walk pad ts rest () () ((Tight(pad,rev,rows)) stack)
+Walk pad ((93) ts) rest rev rows (((?Bracket,outer,saved,done)) stack)
     => Walk outer ts rest ((Bracket(RowTokens(Rev(Extra(pad,rev,rows))))) saved) done stack
-Walk pad ((93) ts) rest rev () ((('Tight,outer,saved,done)) stack) => Walk outer ts rest ((Tight(Rev(rev))) saved) done stack
+Walk pad ((93) ts) rest rev () (((?Tight,outer,saved,done)) stack) => Walk outer ts rest ((Tight(Rev(rev))) saved) done stack
 Walk pad ((93) _) _ _ _ _ => Invalid ()
-Walk pad (('Args) ts) rest rev rows stack => Walk pad ts rest () () ((Args(pad,rev,rows)) stack)
+Walk pad ((?CallOpen) ts) rest rev rows stack => Walk pad ts rest () () ((Args(pad,rev,rows)) stack)
 Walk pad (40) rest rev rows stack => Gather rest () ((Vertical(pad,rev,rows)) stack)
 Walk pad ((40) ts) rest rev rows stack => Walk pad ts rest () () ((G(pad,rev,rows)) stack)
 Walk pad (123) rest rev rows stack => Gather rest () ((U(pad,rev,rows)) stack)
 Walk pad ((123) ts) rest rev rows stack => Walk pad ts rest () () ((U(pad,rev,rows)) stack)
 Walk pad ((41) ts) rest rev rows (((kind,outer,saved,done)) stack) => Walk outer ts rest ((Round(kind,outer,pad,rev,rows)) saved) done stack
-Walk pad ((125) ts) rest rev rows ((('U,outer,saved,done)) stack) => Walk outer ts rest ((U(Rev(Extra(pad,rev,rows)))) saved) done stack
+Walk pad ((125) ts) rest rev rows (((?U,outer,saved,done)) stack) => Walk outer ts rest ((U(Rev(Extra(pad,rev,rows)))) saved) done stack
+Walk pad (((?Literal,bytes)) ts) rest rev rows stack => Walk pad ts rest ((Literal(ByteList(bytes))) rev) rows stack
 Walk pad ((x) ts) rest rev rows stack => Walk pad ts rest ((x) rev) rows stack
 RowTokens
     () => ()
     (((_,ts)) rows) => Cat ts RowTokens(rows)
 Extra pad () rows => rows
 Extra pad rev rows => (((pad,Rev(rev))) rows)
-Round 'Args _ _ rev () => Args Rev(rev)
-Round 'G _ _ () () => G ()
-Round 'G outer pad ((last) rev) () => G Rev(((last) rev))
-Round 'G outer pad () rows => Header Demand(SameLength(outer,pad),Rev(rows))
-Round 'Vertical outer pad rev rows => Vertical Rev(Extra(pad,rev,rows))
+Round ?Args _ _ rev () => Args Rev(rev)
+Round ?G _ _ () () => G ()
+Round ?G outer pad ((last) rev) () => G Rev(((last) rev))
+Round ?G outer pad () rows => Header Demand(SameLength(outer,pad),Rev(rows))
+Round ?Vertical outer pad rev rows => Vertical Rev(Extra(pad,rev,rows))
 Header (((pad,header)) children) => Block header children
 
 // Convert each sibling range to (line children). Empty indentation equals the root.
-Roots (((pad,row)) rest) => Finished Forest(pad,(((pad,row)) rest),())
-Finished (roots,()) => roots
-Forest level () acc => (Rev(acc),())
-Forest level (((pad,row)) more) acc => Level Compare(level,pad) level pad row more acc
-Level 'Less level pad row more acc => (Rev(acc),(((pad,row)) more))
-Level 'Same level pad row more acc => Forest level more (((row,())) acc)
-Level 'Deeper level pad row more (((parent,())) acc) => ReturnKids level parent acc Forest(pad,(((pad,row)) more),())
-ReturnKids level parent acc (kids,rows) => Forest level rows (((parent,kids)) acc)
-
-// A parenthesized branch contributes one group per direct arm.
-// The next level belongs to the enclosing string, regardless of arrow position.
-Alternatives () => ()
-Alternatives (((tokens,kids)) siblings) => Cat Complete(tokens,kids,()) Alternatives(siblings)
-Complete () kids rev => ((Rev(rev),kids))
-Complete (('Block,header,arms)) kids rev => WrapArms Rev(rev) header Alternatives(Roots(arms)) kids
-Complete ((x) xs) kids rev => Complete xs kids ((x) rev)
-WrapArms prefix header () kids => ()
-WrapArms prefix header (((body,inside)) more) kids => (((Cat(prefix,(G(Cat(header,body)))),Merge(inside,kids))) WrapArms(prefix,header,more,kids))
-Merge () kids => kids
-Merge inside () => inside
-Paths nodes => Flatten Alternatives(nodes)
-Flatten () => ()
-Flatten (((row,())) rest) => (((row)) Flatten(rest))
-Flatten (((row,kids)) rest) => Cat Extend(row,Paths(kids)) Flatten(rest)
-Extend row () => ()
-Extend row ((path) rest) => ((((row) path)) Extend(row,rest))
-Concat () => ()
-Concat ((row) more) => Cat row Concat(more)
-
-// Reverse only the part from the row with the reverse arrow.
-Direct () prefix => Cut prefix Fwd ()
-Direct ((row) rest) prefix => Orient Has(Back,row) row rest prefix
-Orient 'No row rest prefix => Direct rest Cat(prefix,row)
-Orient 'Yes row rest prefix => Reversed Cut(row,Back,()) prefix Concat(rest)
-Reversed (out,pattern) prefix more => (Cat(prefix,Cat(pattern,more)),out)
+// Layout still needs the delimiter distinction while inferring
+// widths. An implicit arm has one argument per slot.
+ImplicitArm ts => Arm ts
+ExplicitArm ts => G ts

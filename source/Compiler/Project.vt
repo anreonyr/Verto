@@ -1,7 +1,7 @@
 Main () => (("Main.vt"),"Ready Read Invoke Targets",CompilerImports(()),"Main")
 CompilerImports () => (
-    ("Sequence","Rev Cat")
-    ("Reader","Compile Public")
+    ("Sequence","Cat")
+    ("Reader","ReadProgram")
     ("./Tree","Binary")
     ("./Machine","Native")
     ("Octets","Alphabet Bytes")

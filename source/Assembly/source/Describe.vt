@@ -5,9 +5,9 @@ EvaluateProject (text,files)
     => Description Unpack(ReadRun(text,(),(77,97,105,110),P((),()))) files Alphabet(Bytes(()))
 Unpack
     () => ()
-    ('K,(46)) => .
-    ('K,(42)) => *
-    ('P,x,xs) => ((Unpack(x)) Unpack(xs))
+    (?K,(46)) => .
+    (?K,(42)) => *
+    (?P,x,xs) => ((Unpack(x)) Unpack(xs))
 Text
     () _ => ()
     (((a,b,c,d,e,f,g,.)) more) alphabet
@@ -16,7 +16,7 @@ Text
 // The equality against the original lexeme also rejects extra tokens,
 // comments and whitespace. NUL is reserved for the identity separator.
 Symbol bytes => OneWord Public(bytes) bytes Has(0,bytes)
-OneWord ((#key,_,_)) name :: #key 'No => name
+OneWord ((#key,_,_)) name :: #key ?No => name
 Names bytes => WordsIn bytes ()
 WordsIn
     () () => ()
@@ -26,11 +26,11 @@ WordsIn
     ((x) more) rev => WordsIn more ((x) rev)
 
 Description ((owner,entry),units) files alphabet
-    => (Symbol(Text(owner,alphabet)),Symbol(Text(entry,alphabet)),Descriptions(units,files,alphabet))
+    => (Address(Text(owner,alphabet)),Symbol(Text(entry,alphabet)),Descriptions(units,files,alphabet))
 Descriptions
     () _ _ => ()
     (((owner,paths,shared,imports,out)) rest) files a
-        => (((Symbol(Text(owner,a)),SourcesOf(paths,files,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)))) Descriptions(rest,files,a))
+        => (((Address(Text(owner,a)),SourcesOf(paths,files,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)))) Descriptions(rest,files,a))
 // An ordered group of source fragments shares one lexical scope.
 // A missing final newline must never let a comment consume the next file.
 SourcesOf
@@ -38,8 +38,9 @@ SourcesOf
     (path) files a => BoundValue Find(Text(path,a),files)
     ((path) rest) files a => Cat BoundValue(Find(Text(path,a),files)) ((10) SourcesOf(rest,files,a))
 PortName
-    ((46) (47) rest) => ((46) (47) Symbol(rest))
-    name => Symbol name
+    ((46) (47) rest) => ((46) (47) Address(rest))
+    ((47) rest) => ((47) Address(rest))
+    name => Address name
 Links
     () _ => ()
     (((owner,words)) rest) a => SameNames PortName(Text(owner,a)) Names(Text(words,a)) Links(rest,a)

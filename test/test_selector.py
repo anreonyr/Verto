@@ -20,19 +20,19 @@ Run rule :: ((),lhs,rhs) args expected
     => Result Plain(lhs) Plain(rhs) SameTree(Decode(Execute((rule),(),args)),expected)
 Plain
     () => ()
-    ('V,_) => ()
-    ('P,x,y) => Both Plain(x) Plain(y)
+    (?V,_) => ()
+    (?P,x,y) => Both Plain(x) Plain(y)
 Both () () => ()
 Result
-    () () 'Yes => 89
-    () () 'No => 78
+    () () ?Yes => 89
+    () () ?No => 78
 Encode
     () => ()
     ((x) xs) => P K((x)) Encode(xs)
 Decode
     () => ()
-    ('K,(x)) => x
-    ('P,a,b) => ((Decode(a)) Decode(b))
+    (?K,(x)) => x
+    (?P,a,b) => ((Decode(a)) Decode(b))
 
 Digits () => (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15)
 One () => (())

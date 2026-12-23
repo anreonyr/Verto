@@ -6,9 +6,9 @@ Head
     ((32) _) => ()
     ((c) rest) => ((c) Head(rest))
 Export name body => Cat Prefix(()) Cat(Key(name),Cat(Middle(()),Cat(name,Cat(Suffix(()),body))))
-// Library (key) ('P,arg,()) => Box function(Unbox(arg))
+// Library (key) (?P,arg,()) => Box function(Unbox(arg))
 Prefix () => (76,105,98,114,97,114,121,32,40)
-Middle () => (41,32,40,39,80,44,97,114,103,44,40,41,41,32,61,62,32,66,111,120,32)
+Middle () => (41,32,40,63,80,44,97,114,103,44,40,41,41,32,61,62,32,66,111,120,32)
 Suffix () => (40,85,110,98,111,120,40,97,114,103,41,41,10)
 Key
     (c) => Decimal c Alphabet(()) (48)
