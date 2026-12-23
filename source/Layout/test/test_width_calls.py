@@ -61,3 +61,19 @@ for field in ('c[3],5', 'c[3],[5]', 'part[8] :: [c[3],5]'):
         reject('Copy s[16] :: [a[8], b[8] :: [' + field + ']] => '
                's{a => ' + value + '}\nId x => x')
 print('PASS forwarded width evidence, recursive and guarded refusals, branch isolation and group payload')
+
+# The destination has a payload too. A completely padded field can be
+# copied to itself, but a one-bit source cannot be stored into zero bits.
+empty = 'F s[8] :: [8] => s{s => '
+run_case(empty + 's}', range(256), edit=lambda n: n, writes=lambda _: [])
+reject(empty + '*}')
+group = 'F s[16] :: [a[8] :: [x[3],5], '
+reject(group + 'b[8] :: [y[4],4]] => s{a => b}')
+for expr in ('b','Id(b)'):
+    update = '] => s{a => ' + expr + '}\nId x => x'
+    both = group + 'b[8] :: [4,y[3],1]' + update
+    run_case(both, range(0,65536,37), edit=lambda n: (n & ~7) | (n >> 12 & 7))
+    infer = group + 'b,d' + update
+    assert report(infer) == report(group + 'b[3],d[5]' + update)
+    run_case(infer, range(0,65536,37), edit=lambda n: (n & ~7) | (n >> 8 & 7))
+print('PASS payload on both sides, reverse propagation and zero visible bits')
