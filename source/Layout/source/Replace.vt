@@ -1,81 +1,74 @@
 // Compile replacements against the original bindings before rebuilding.
-Values
-    (((?Literal,value)) more) env => P value Values(more,env)
-    () env => ()
-    (((?Bit,bit)) more) env => P Bit(bit) Values(more,env)
-    (((?K,name)) ((?Args,ts)) more) env => P C(name,Arguments(ts,env)) Values(more,env)
-    (((?K,name)) more) env => P K(name) Values(more,env)
-    ((?NewKey) ((?W,name)) more) env => P K(name) Values(more,env)
-    (((?W,name)) ((?U,rows)) more) env => P Update(name,Find(name,env),Changes(rows,env,())) Values(more,env)
-    (((?W,name)) more) env => P V(name) Values(more,env)
-    ((?Arm,ts) : more) env => P Values(ts,env) Values(more,env)
-    (((?G,ts)) more) env => P TreeValue(Has(58,ts),ts,env) Values(more,env)
-    (((?Vertical,rows)) more) env => P Values(LinesAsItems(Paths(Roots(rows))),env) Values(more,env)
-Arguments
-    () _ => ()
-    ts env => ValueItems Delimited(ts,()) env
+Value
+    ((?Literal,value),_) => value
+    ((?Bit,b),_) => Bit (b)
+    ((?W,name),_) => V (name)
+    ((?Arm,ts),env) => Values (ts,env)
+    ((?G,ts),env) => TreeValue (Has(58,ts),ts,env)
+    ((?Vertical,rows),env) => Values (LinesAsItems(Paths(Roots rows)),env)
+Edited (key,rows,env) => Update (key,Find(key,env),Changes(rows,env,()))
 ValueItems
-    () env => ()
-    ((ts) rest) env => P OneValue(ts,env) ValueItems(rest,env)
+    ((),env) => ()
+    (((ts) rest),env) => P (OneValue(ts,env),ValueItems(rest,env))
 OneValue
-    (((?Bit,a)) ((?Bit,b)) more) _ => OnlyBits ((Bit(a)) (Bit(b)) more)
-    ts env => Single Values(ts,env)
+    ((((?Bit,a)) ((?Bit,b)) more),_) => OnlyBits (((Bit(a)) (Bit(b)) more))
+    (ts,env) => Result (ts,env)
 TreeValue
-    ?No ts env => TupleValue Has(Comma,ts) ts env
-    ?Yes ts env => PairValue Cut(ts,58,()) env
-PairValue (prefix,tail) env => AppendPattern ValueItems(Delimited(prefix,()),env) OneValue(tail,env)
+    (?No,ts,env) => TupleValue (Has(Comma,ts),ts,env)
+    (?Yes,ts,env) => PairValue (Cut(ts,58,()),env)
+PairValue ((prefix,tail),env) => AppendPattern (ValueItems(Delimited(prefix,()),env),OneValue(tail,env))
 TupleValue
-    ?Yes ts env => Arguments ts env
-    ?No () _ => ()
-    ?No ts env => TupleLength Values(ts,env)
+    (?Yes,ts,env) => ValueItems (Delimited(ts,()),env)
+    (?No,(),_) => ()
+    (?No,ts :: (((?K,_)) (_) _),env) => P (Result(ts,env),())
+    (?No,ts,env) => TupleLength (Values(ts,env))
 TupleLength
-    (?P,item,()) => P item ()
-    (?P,head,rest) => ValueParts P(head,rest)
+    ((?P,item,())) => P (item,())
+    ((?P,head,rest)) => ValueParts (P(head,rest))
 ValueParts
-    () => ()
-    (?P,(?Bit,b),more) => P Bit(b) ValueParts(more)
+    (()) => ()
+    ((?P,(?Bit,b),more)) => P (Bit(b),ValueParts(more))
     // A final open tail needs no traversal. Earlier fragments must
     // supply a closed prefix, even when the next fragment is empty.
-    (?P,value,()) => value
-    (?P,value,more) => AppendValue value ValueParts(more)
+    ((?P,value,())) => value
+    ((?P,value,more)) => AppendValue (value,ValueParts(more))
 AppendValue
-    () tail => tail
-    (?P,value,rest) tail => P value AppendValue(rest,tail)
-Result ((x) xs) env => Collapse Values(((x) xs),env)
+    ((),tail) => tail
+    ((?P,value,rest),tail) => P (value,AppendValue(rest,tail))
 
 Changes
-    () env acc => acc
-    (((pad,tokens)) rows) env acc => ChangeItems Delimited(tokens,()) rows env acc
+    ((),env,acc) => acc
+    ((((pad,tokens)) rows),env,acc) => ChangeItems (Delimited(tokens,()),rows,env,acc)
 ChangeItems
-    () rows env acc => Changes rows env acc
-    ((ts) rest) rows env acc => AddChange Direct((ts),()) EditRows(rest,rows) env acc
+    ((),rows,env,acc) => Changes (rows,env,acc)
+    (((ts) rest),rows,env,acc) => AddChange (Direct((ts),()),EditRows(rest,rows),env,acc)
 EditRows
-    () rows => rows
-    ((ts) rest) rows => ((((),ts)) EditRows(rest,rows))
-AddChange (((?W,name)),rhs) rows env acc => Changes rows env Put(name,Result(rhs,env),acc)
+    ((),rows) => rows
+    (((ts) rest),rows) => ((((),ts)) EditRows(rest,rows))
+AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Result(rhs,env),acc))
 
 // Each changed site must occur exactly once. Consuming a parent excludes
 // its descendants. Unused edits at the end signal overlap or a foreign target.
-Update name (?Hit,old) ((x) xs) => Rewrite name Rebuilt(Edit(Label(name,old),((x) xs)))
-Rebuilt (value,()) => value
+Update (name,(?Hit,old),((x) xs)) => Rewrite (name,Rebuilt(Edit(Label(name,old),((x) xs))))
+Rebuilt ((value,())) => value
 Edit
-    (?P,a,b) edits => EditedHead Edit(a,edits) b
-    (?Label,name,old) edits => ChooseEdit Find(name,edits) name old edits
-    (?V,name) edits => ChooseEdit Find(name,edits) name V(name) edits
-    item edits => (item,edits)
-EditedHead (left,edits) b => EditedTail left Edit(b,edits)
-EditedTail left (right,edits) => (P(left,right),edits)
+    ((?P,a,b),edits) => EditedHead (Edit(a,edits),b)
+    ((?Label,name,old),edits) => ChooseEdit (Find(name,edits),name,old,edits)
+    ((?V,name),edits) => ChooseEdit (Find(name,edits),name,V(name),edits)
+    (item,edits) => (item,edits)
+EditedHead ((left,edits),b) => EditedTail (left,Edit(b,edits))
+EditedTail (left,(right,edits)) => (P(left,right),edits)
 ChooseEdit
-    (?Hit,new) name (?P,a,b) edits => (Whole(V(name),new),Remove(name,edits))
-    (?Hit,new) name _ edits => (Label(name,new),Remove(name,edits))
-    ?Absent _ (?P,a,b) edits => Edit P(a,b) edits
-    ?Absent name _ edits => (V(name),edits)
+    ((?Hit,new),name,(?P,a,b),edits) => (Whole(V(name),new),Remove(name,edits))
+    ((?Hit,new),name,_,edits) => (Label(name,new),Remove(name,edits))
+    (?Absent,_,(?P,a,b),edits) => Edit (P(a,b),edits)
+    (?Absent,name,_,edits) => (V(name),edits)
 Remove
-    key (((name,value)) more) => RemoveKey SameTree(key,name) key (name,value) more
+    (key,(((name,value)) more)) => RemoveKey (SameTree(key,name),key,(name,value),more)
 RemoveKey
-    ?Yes _ _ more => more
-    ?No key pair more => ((pair) Remove(key,more))
+    (?Yes,_,_,more) => more
+    (?No,key,pair,more) => ((pair) Remove(key,more))
 
-LocalRule name tree body env => CheckedBody name tree Result(body,env) env
-CheckedBody name tree rhs env => Checked CheckTies(env,env,rhs) name tree rhs
-Checked ?Yes name pat rhs => (name,pat,rhs)
+LocalRule (name,tree,body,env) => CheckedBody (name,tree,Result(body,env),env)
+CheckedBody (name,tree,rhs,env) => Checked (CheckTies(env,env,rhs),name,tree,rhs)
+Checked (?Yes,name,pat,rhs) => (name,pat,rhs)

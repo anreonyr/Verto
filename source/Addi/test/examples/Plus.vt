@@ -1,1 +1,1 @@
-Plus r :: (x5,x6) => r{x5 => Add x6 8}
+Plus r :: (x5,x6) => r{x5 => Add (x6,8)}

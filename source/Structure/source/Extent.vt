@@ -1,45 +1,45 @@
 // A byte is exactly eight Bits, low bit first. Count includes the header.
-CheckExtent bytes => VerifySize bytes Measure(bytes,(),())
+CheckExtent (bytes) => VerifySize (bytes,Measure(bytes,(),()))
 VerifySize
-    (first : _) (_,n) => SameByte first Append(n,Drop(n,(........)))
-    _ _ => .
+    ((first : _),(_,n)) => SameByte (first,Append(n,Drop(n,(........))))
+    (_,_) => .
 SameByte
-    #b #b => *
-    _ _ => .
+    (#b,#b) => *
+    (_,_) => .
 Drop
-    () xs => xs
-    (_ : n) (_ : xs) => Drop n xs
-    _ () => ()
+    ((),xs) => xs
+    ((_ : n),(_ : xs)) => Drop (n,xs)
+    (_,()) => ()
 
 // Measure once. Keep the unary count for Lengths and the binary value
 // for reading the header and determining its shortest encoding.
 Measure
-    () marks n => (marks,n)
-    (byte : rest) marks n => CountBits byte (........) rest marks n
-    _ _ _ => ()
+    ((),marks,n) => (marks,n)
+    ((byte : rest),marks,n) => CountBits (byte,(........),rest,marks,n)
+    (_,_,_) => ()
 CountBits
-    () () rest marks n => Measure rest (. : marks) Next(n)
-    (. : bits) (_ : left) rest marks n => CountBits bits left rest marks n
-    (* : bits) (_ : left) rest marks n => CountBits bits left rest marks n
-    _ _ _ _ _ => ()
+    ((),(),rest,marks,n) => Measure (rest,(. : marks),Next(n))
+    ((. : bits),(_ : left),rest,marks,n) => CountBits (bits,left,rest,marks,n)
+    ((* : bits),(_ : left),rest,marks,n) => CountBits (bits,left,rest,marks,n)
+    (_,_,_,_,_) => ()
 Next
-    () => (*)
-    (. : bits) => (* : bits)
-    (* : bits) => (. : Next(bits))
+    (()) => (*)
+    ((. : bits)) => (* : bits)
+    ((* : bits)) => (. : Next(bits))
 
 // A variable-width header carries seven value bits per byte.
 // Try k = 1, 2, ... header slots. Total n = body length + k.
-Lengths body => Begin Measure(body,(),())
+Lengths (body) => Begin (Measure(body,(),()))
 Begin
-    (marks,n) => Advance marks n ()
-    () => ()
-Advance marks n k => Candidate (. : marks) Next(n) (. : k)
-Candidate marks n k => Fit n k marks n k
+    ((marks,n)) => Advance (marks,n,())
+    (()) => ()
+Advance (marks,n,k) => Candidate ((. : marks),Next(n),(. : k))
+Candidate (marks,n,k) => Fit (n,k,marks,n,k)
 Fit
-    () () marks n k => (marks : Advance(marks,n,k))
-    () _ _ _ _ => ()
-    _ () marks n k => Advance marks n k
-    bits (_ : slots) marks n k => Fit Higher(bits) slots marks n k
+    ((),(),marks,n,k) => (marks : Advance(marks,n,k))
+    ((),_,_,_,_) => ()
+    (_,(),marks,n,k) => Advance (marks,n,k)
+    (bits,(_ : slots),marks,n,k) => Fit (Higher(bits),slots,marks,n,k)
 Higher
-    (_,_,_,_,_,_,_ : bits) => bits
-    _ => ()
+    ((_,_,_,_,_,_,_ : bits)) => bits
+    (_) => ()

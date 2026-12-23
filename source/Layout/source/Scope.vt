@@ -1,32 +1,29 @@
 StampOne
-    (?Args,ts) path => Args Stamp(ts,path)
-    token path => token
+    (token,path) => token
 
 ResolveToken
     // A numeric field label is local to the argument. A number can
     // select that field or be literal data, but has no lexical identity.
-    (?Num,digits) ?Right locals _ => NumberUse Find(digits,locals) digits
-    (?Arm,ts) side locals names => Arm Scoped(ts,side,locals,names)
-    (?Args,ts) side locals names => Args Scoped(ts,side,locals,names)
-    (?Vertical,rows) ?Left locals names => G Scoped(FieldLines(Paths(Roots(rows))),Left,locals,names)
-    (?Vertical,rows) ?Right locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),Right,locals,names)
-    value side locals names => value
+    ((?Num,digits),?Right,locals,_) => NumberUse (Find(digits,locals),digits)
+    ((?Arm,ts),side,locals,names) => Arm (Scoped(ts,side,locals,names))
+    ((?Vertical,rows),?Left,locals,names) => G (Scoped(FieldLines(Paths(Roots rows)),Left,locals,names))
+    ((?Vertical,rows),?Right,locals,names) => G (Scoped(LinesAsItems(Paths(Roots rows)),Right,locals,names))
+    (value,side,locals,names) => value
 NumberUse
-    ?Absent digits => K digits
-    _ digits => W digits
+    (?Absent,digits) => Num (digits)
+    (_,digits) => W (digits)
 Use
-    ?Absent name names => WordValue Find(name,names) name
-    (?Hit,_,_) name names => W name
-    (?Hit,value) name names => W name
+    (?Absent,name,names) => WordValue (Find(name,names),name)
+    ((?Hit,_,_),name,names) => W (name)
+    ((?Hit,value),name,names) => W (name)
 WordValue
-    ?Absent name => K name
-    (?Hit,_,key) _ => K key
+    (?Absent,name) => K (name)
+    ((?Hit,_,key),_) => K (key)
 // Source-to-rules. The result is a plain string of triples.
-SourcePaths rows env => CompileAll rows Collect(rows,()) env
+SourcePaths (rows,env) => CompileAll (rows,Collect(rows,()),env)
 CompileAll
-    () names env => ()
-    ((row) rest) names env => ((Define(row,names,env)) CompileAll(rest,names,env))
-Define ((((?Id,name,site)) args),body) names env
-    => ScopedRule name Numbered(Erase(AnonymousSites(ExpandPlan(Template(Resolve(args,Left,(),names)),env),())),()) body names
-ScopedRule name tree body names => EmitBody name tree body names Index(tree,())
-EmitBody name tree body names locals => LocalRule name tree Resolve(body,Right,locals,names) locals
+    ((),names,env) => ()
+    (((row) rest),names,env) => ((Define(row,names,env)) CompileAll(rest,names,env))
+Define (((((?Id,name,site)) args),body),names,env) => ScopedRule (name,Numbered(Erase(AnonymousSites(ExpandPlan(Single Template Resolve(args,Left,(),names),env),())),()),body,names)
+ScopedRule (name,tree,body,names) => EmitBody (name,tree,body,names,Index(tree,()))
+EmitBody (name,tree,body,names,locals) => LocalRule (name,tree,Resolve(body,Right,locals,names),locals)

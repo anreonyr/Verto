@@ -2,70 +2,68 @@
 // its own base guarantee, used for projections, branch operands and edits.
 // A wider instruction is legal only within the exact byte envelope.
 AccessMode
-    (?Layout,base) w pos => AccessSpan base w pos Locate(pos,(48))
-    _ w pos => Mode w pos
-AccessSpan base w pos (n,low) => Envelope base w Drop(low,pos) low RoundUp(Cat(low,w),Eight(()))
-Envelope base w start low extent
-    => TransferKind base start Transaction(FitsRegister(extent,base),Aligned(NativeSize(extent),extent,start),low,w,extent) low w
+    ((?Layout,base),w,pos) => AccessSpan (base,w,pos,Locate(pos,(48)))
+    (_,w,pos) => Mode (w,pos)
+AccessSpan (base,w,pos,(n,low)) => Envelope (base,w,Drop(low,pos),low,RoundUp(Cat(low,w),Eight(())))
+Envelope (base,w,start,low,extent) => TransferKind (base,start,Transaction(FitsRegister(extent,base),Aligned(NativeSize(extent),extent,start),low,w,extent),low,w)
 Transaction
-    ?No _ _ _ _ => Packed
-    _ ?Packed _ _ _ => Packed
-    _ kind () w extent => FullTransfer SameLength(w,extent) kind
-    _ kind low _ _ => PartialTransfer kind low
+    (?No,_,_,_,_) => Packed
+    (_,?Packed,_,_,_) => Packed
+    (_,kind,(),w,extent) => FullTransfer (SameLength(w,extent),kind)
+    (_,kind,low,_,_) => PartialTransfer (kind,low)
 FullTransfer
-    ?Yes kind => kind
-    ?No kind => PartialTransfer kind ()
+    (?Yes,kind) => kind
+    (?No,kind) => PartialTransfer (kind,())
 PartialTransfer
-    ?DirectByte _ => Packed
-    kind low => Window kind low
+    (?DirectByte,_) => Packed
+    (kind,low) => Window (kind,low)
 // Discard the high and low neighbors without a wide immediate mask.
-Extract reg low width => Cat ShiftLeft(reg,Drop(Cat(width,low),Slots(()))) ShiftRight(reg,Drop(width,Slots(())))
-ReadWindow kind n low width reg
-    => ((Site(reg,Memory(ReadCode(kind),10,Displacement(n)))) Extract(reg,low,width))
+Extract (reg,low,width) => Cat (ShiftLeft(reg,Drop(Cat(width,low),Slots(()))),ShiftRight(reg,Drop(width,Slots(()))))
+ReadWindow (kind,n,low,width,reg) => ((Site(reg,Memory(ReadCode(kind),10,Displacement(n)))) Extract(reg,low,width))
 // t6 = old, t5 = ((new << low) XOR old) restricted to the field.
 // XOR t5 into t6, retaining all neighboring bits including padding.
-WriteWindow kind n low width rs => Cat (Site(31,Memory(ReadCode(kind),10,Displacement(n))),Site(30,LeftBits(rs,Amount(low))),Site(30,XorBits(30,31))) MergeWindow(kind,n,low,width)
-MergeWindow kind n low width => Cat Extract(30,low,width) Cat(ShiftLeft(30,low),(Site(30,XorBits(30,31)),Memory(WriteCode(kind),10,Displacement(n),Cell(30))))
+WriteWindow (kind,n,low,width,rs) => Cat ((Site(31,Memory(ReadCode(kind),10,Displacement(n))),Site(30,LeftBits(rs,Amount(low))),Site(30,XorBits(30,31))),MergeWindow(kind,n,low,width))
+MergeWindow (kind,n,low,width) => Cat (Extract(30,low,width),Cat(ShiftLeft(30,low),(Site(30,XorBits(30,31)),Memory(WriteCode(kind),10,Displacement(n),Cell(30)))))
 
 // The result is a finite Form. An immediate constant needs no scratch register.
 ReadValue
-    _ () => Emit Materialize(10,FillHigh((),()))
-    _ (((),w,(?K,bits))) => Emit Materialize(10,FillHigh(w,bits))
-    mode runs => Emit Cat(GatherValue(mode,runs),(Site(10,Either(5,0))))
+    (_,()) => Emit (Materialize(10,FillHigh((),())))
+    (_,(((),w,(?K,bits)))) => Emit (Materialize(10,FillHigh(w,bits)))
+    (mode,runs) => Emit (Cat(GatherValue(mode,runs),(Site(10,Either(5,0)))))
 GatherValue
-    mode ((((),w,source)) more) => Cat FetchPart(mode,w,source) JoinValue(mode,more)
+    (mode,((((),w,source)) more)) => Cat (FetchPart(mode,w,source),JoinValue(mode,more))
 FetchPart
-    mode w (?Cell,p) => Load mode 5 p w
-    _ w (?K,bits) => Materialize 5 FillHigh(w,bits)
+    (mode,w,(?Cell,p)) => Load (mode,5,p,w)
+    (_,w,(?K,bits)) => Materialize (5,FillHigh(w,bits))
 JoinValue
-    _ () => ()
-    mode (((pos,w,source)) rest) => MergeValue FitsRegister(Cat(pos,w),Slots(())) mode pos w source rest
-MergeValue ?Yes mode pos w source rest => Cat Operand(mode,w,source) Cat(ShiftLeft(6,pos),((Site(5,Either(5,6))) JoinValue(mode,rest)))
+    (_,()) => ()
+    (mode,(((pos,w,source)) rest)) => MergeValue (FitsRegister(Cat(pos,w),Slots(())),mode,pos,w,source,rest)
+MergeValue (?Yes,mode,pos,w,source,rest) => Cat (Operand(mode,w,source),Cat(ShiftLeft(6,pos),((Site(5,Either(5,6))) JoinValue(mode,rest))))
 
 // A full 32/64-bit field at a weaker alignment can still use a series
 // of naturally aligned halves or words. The first load cannot clobber
 // the a0 base until all the remaining pieces have been read.
 TransferKind
-    base pos ?Packed () w => SplitTransfer NativeSize(w) Guarantee(base,pos) w
-    _ _ kind _ _ => kind
+    (base,pos,?Packed,(),w) => SplitTransfer (NativeSize(w),Guarantee(base,pos),w)
+    (_,_,kind,_,_) => kind
 SplitTransfer
-    ?Packed _ _ => Packed
-    ?DirectByte _ _ => Packed
-    _ a w => SelectPart FitsRegister(Twice(Twice(Eight(()))),a) FitsRegister(Twice(Eight(())),a)
+    (?Packed,_,_) => Packed
+    (?DirectByte,_,_) => Packed
+    (_,a,w) => SelectPart (FitsRegister(Twice(Twice(Eight(()))),a),FitsRegister(Twice(Eight(())),a))
 SelectPart
-    ?Yes _ => Chunks FullWord Twice(Twice(Eight(())))
-    _ ?Yes => Chunks HalfWord Twice(Eight(()))
-    _ _ => Packed
+    (?Yes,_) => Chunks (FullWord,Twice(Twice(Eight(()))))
+    (_,?Yes) => Chunks (HalfWord,Twice(Eight(())))
+    (_,_) => Packed
 NextPart
-    ?FullWord n => Count Count(Count(Count(n)))
-    ?HalfWord n => Count Count(n)
+    (?FullWord,n) => Count (Count(Count(Count(n))))
+    (?HalfWord,n) => Count (Count(n))
 ChunkRead
-    kind part w n 10 => Cat ChunkRead(kind,part,w,n,5) (Site(10,Either(5,0)))
-    kind part w n rd => ((Site(rd,Memory(ReadCode(kind),10,Displacement(n)))) ChunkTail(kind,part,Drop(part,w),NextPart(kind,n),rd,part))
+    (kind,part,w,n,10) => Cat (ChunkRead(kind,part,w,n,5),(Site(10,Either(5,0))))
+    (kind,part,w,n,rd) => ((Site(rd,Memory(ReadCode(kind),10,Displacement(n)))) ChunkTail(kind,part,Drop(part,w),NextPart(kind,n),rd,part))
 ChunkTail
-    _ _ () _ _ _ => ()
-    kind part w n rd used => ((Site(30,Memory(ReadCode(kind),10,Displacement(n)))) (Site(30,LeftBits(30,Amount(used)))) (Site(rd,Either(rd,30))) ChunkTail(kind,part,Drop(part,w),NextPart(kind,n),rd,Cat(used,part)))
+    (_,_,(),_,_,_) => ()
+    (kind,part,w,n,rd,used) => ((Site(30,Memory(ReadCode(kind),10,Displacement(n)))) (Site(30,LeftBits(30,Amount(used)))) (Site(rd,Either(rd,30))) ChunkTail(kind,part,Drop(part,w),NextPart(kind,n),rd,Cat(used,part)))
 ChunkWrite
-    _ _ () _ _ _ => ()
-    kind part w n rs () => ((Memory(WriteCode(kind),10,Displacement(n),Cell(rs))) ChunkWrite(kind,part,Drop(part,w),NextPart(kind,n),rs,part))
-    kind part w n rs used => ((Site(30,RightBits(rs,Amount(used)))) (Memory(WriteCode(kind),10,Displacement(n),Cell(30))) ChunkWrite(kind,part,Drop(part,w),NextPart(kind,n),rs,Cat(used,part)))
+    (_,_,(),_,_,_) => ()
+    (kind,part,w,n,rs,()) => ((Memory(WriteCode(kind),10,Displacement(n),Cell(rs))) ChunkWrite(kind,part,Drop(part,w),NextPart(kind,n),rs,part))
+    (kind,part,w,n,rs,used) => ((Site(30,RightBits(rs,Amount(used)))) (Memory(WriteCode(kind),10,Displacement(n),Cell(30))) ChunkWrite(kind,part,Drop(part,w),NextPart(kind,n),rs,Cat(used,part)))

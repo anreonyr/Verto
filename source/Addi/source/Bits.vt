@@ -1,58 +1,58 @@
 // Decimal conversion uses little-endian lists of individual bits.
 // Only canonical register spellings x0 .. x31 are accepted.
 Register
-    (120,48) => (.....)
-    ((120) digits) => NonzeroName digits
-NonzeroName ((d) rest) => StartRegister DigitBits(d) rest
-StartRegister ((b) bs) rest => Rev PadBits(Decimal(rest,((b) bs)),(.....))
-Unsigned ((d) rest) => PadBits Decimal(rest,DigitBits(d)) Zeros(())
+    ((120,48)) => (.....)
+    (((120) digits)) => NonzeroName (digits)
+NonzeroName (((d) rest)) => StartRegister (DigitBits(d),rest)
+StartRegister (((b) bs),rest) => Rev PadBits(Decimal(rest,((b) bs)),(.....))
+Unsigned (((d) rest)) => PadBits (Decimal(rest,DigitBits(d)),Zeros(()))
 Decimal
-    () n => n
-    ((d) rest) n => Decimal rest PlusBits(TimesTen(n),DigitBits(d))
-TimesTen n => PlusBits ShiftOne(ShiftOne(ShiftOne(n))) ShiftOne(n)
+    ((),n) => n
+    (((d) rest),n) => Decimal (rest,PlusBits(TimesTen(n),DigitBits(d)))
+TimesTen (n) => PlusBits (ShiftOne(ShiftOne(ShiftOne(n))),ShiftOne(n))
 ShiftOne
-    () => ()
-    n => ((.) n)
+    (()) => ()
+    (n) => ((.) n)
 DigitBits
-    48 => ()
-    49 => (*)
-    50 => (.*)
-    51 => (**)
-    52 => (..*)
-    53 => (*.*)
-    54 => (.**)
-    55 => (***)
-    56 => (...*)
-    57 => (*..*)
+    (48) => ()
+    (49) => (*)
+    (50) => (.*)
+    (51) => (**)
+    (52) => (..*)
+    (53) => (*.*)
+    (54) => (.**)
+    (55) => (***)
+    (56) => (...*)
+    (57) => (*..*)
 PadBits
-    () zeros => zeros
-    ((b) bs) ((_) rest) => ((b) PadBits(bs,rest))
-Zeros () => TwiceBits TwiceBits(TwiceBits((........)))
-TwiceBits xs => Cat xs xs
+    ((),zeros) => zeros
+    (((b) bs),((_) rest)) => ((b) PadBits(bs,rest))
+Zeros (()) => TwiceBits (TwiceBits(TwiceBits((........))))
+TwiceBits (xs) => Cat (xs,xs)
 
 // Add arbitrary unsigned magnitudes. Fixed-width additions drop the final carry.
-PlusBits a b => Ripple a b .
+PlusBits (a,b) => Ripple (a,b,.)
 Ripple
-    () () . => ()
-    () () * => (*)
-    () ((b) bs) c => StepBit FullBit(.,b,c) () bs
-    ((a) xs) () c => StepBit FullBit(a,.,c) xs ()
-    ((a) xs) ((b) ys) c => StepBit FullBit(a,b,c) xs ys
-StepBit (value,carry) xs ys => ((value) Ripple(xs,ys,carry))
+    ((),(),.) => ()
+    ((),(),*) => (*)
+    ((),((b) bs),c) => StepBit (FullBit(.,b,c),(),bs)
+    (((a) xs),(),c) => StepBit (FullBit(a,.,c),xs,())
+    (((a) xs),((b) ys),c) => StepBit (FullBit(a,b,c),xs,ys)
+StepBit ((value,carry),xs,ys) => ((value) Ripple(xs,ys,carry))
 FullBit
-    . . . => (..)
-    . . * => (*.)
-    . * . => (*.)
-    * . . => (*.)
-    . * * => (.*)
-    * . * => (.*)
-    * * . => (.*)
-    * * * => (**)
-Opposite k => Ripple Invert(k) () *
+    (.,.,.) => (..)
+    (.,.,*) => (*.)
+    (.,*,.) => (*.)
+    (*,.,.) => (*.)
+    (.,*,*) => (.*)
+    (*,.,*) => (.*)
+    (*,*,.) => (.*)
+    (*,*,*) => (**)
+Opposite (k) => Ripple (Invert(k),(),*)
 Invert
-    () => ()
-    ((.) xs) => ((*) Invert(xs))
-    ((*) xs) => ((.) Invert(xs))
+    (()) => ()
+    (((.) xs)) => ((*) Invert(xs))
+    (((*) xs)) => ((.) Invert(xs))
 Keep
-    () _ => ()
-    ((_) rest) ((b) bs) => ((b) Keep(rest,bs))
+    ((),_) => ()
+    (((_) rest),((b) bs)) => ((b) Keep(rest,bs))

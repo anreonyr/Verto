@@ -7,6 +7,7 @@ Half :: (Byte, Byte)
 Word :: (Half, Half)
 Double :: (Word, Word)
 Third s :: (a :: Byte, b :: Byte, c :: Half) => First Two(Tail, s)
-Two f x => Apply f Apply(f, x)
-Apply !Tail ((_) xs) => xs
+Two (f,x) => Apply (f,Apply(f,x))
+Apply (?Tail,(_ : xs)) => xs
+Tag () => !Tail
 First ((x) _) => x

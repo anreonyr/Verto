@@ -9,8 +9,8 @@ Step s :: (input :: Byte, flag :: Bit) => s{flag => Any input}
 Any
     * => *
     . => .
-    (left, right) => Or Any(left) right
+    (left, right) => Or (Any left,right)
 
 Or
-    * _ => *
-    . right => Any right
+    (*,_) => *
+    (.,right) => Any right

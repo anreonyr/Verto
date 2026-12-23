@@ -1,6 +1,5 @@
 // Materialize only named subtrees. Absolute gaps remain outside Diff.
 // Every address and alignment proof refers to the same input pointer.
-CompletePlan (((name,pattern,rhs)) rest) base tree
-    => Assemble Specialize((((name,pattern,rhs)) rest),name,Reduce(tree,()),Layout(base),(Layout(base))) Alphabet(Bytes(()))
+CompletePlan ((((name,pattern,rhs)) rest),base,tree) => Assemble (Specialize((((name,pattern,rhs)) rest),name,Reduce(tree,()),Layout(base),(Layout(base))),Alphabet(Bytes(())))
 // Code generation always requires an executable entry.
-LayoutOnly _ _ _ => Invalid ()
+LayoutOnly (_,_,_) => Invalid (())

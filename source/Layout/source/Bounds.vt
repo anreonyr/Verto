@@ -1,287 +1,284 @@
 // Sizes and positions use the same unary counts as Cell. Open is an
 // unknown, not the empty count. Decoding is bounded by RV64I offsets.
 Coordinate
-    ?Hole => Open
-    (?Num,((d) more)) => CountBits Encode(Fourteen(()),((d) more)) ()
+    (?Hole) => Open
+    ((?Num,((d) more))) => CountBits (Encode(Fourteen(()),((d) more)),())
 Dimension
-    ?Hole => Open
-    (?Num,digits) => PositiveCount digits
-Fourteen () => ((),(),(),(),(),(),(),(),(),(),(),(),(),())
+    (?Hole) => Open
+    ((?Num,digits)) => PositiveCount (digits)
+Fourteen (()) => ((),(),(),(),(),(),(),(),(),(),(),(),(),())
 CountBits
-    () n => n
-    ((.) more) n => CountBits more Twice(n)
-    ((*) more) n => CountBits more ((()) Twice(n))
-PositiveCount ((d) more) => NonZero CountBits(Encode(Fourteen(()),((d) more)),())
-NonZero ((x) xs) => ((x) xs)
+    ((),n) => n
+    (((.) more),n) => CountBits (more,Twice(n))
+    (((*) more),n) => CountBits (more,((()) Twice(n)))
+PositiveCount (((d) more)) => NonZero (CountBits(Encode(Fourteen(()),((d) more)),()))
+NonZero (((x) xs)) => ((x) xs)
 Boundary
-    ?Hole => Open
-    (?Num,digits) => Power PositiveCount(digits) (())
-Power n p => GrowPower Compare(n,p) n p
+    (?Hole) => Open
+    ((?Num,digits)) => Power (PositiveCount(digits),(()))
+Power (n,p) => GrowPower (Compare(n,p),n,p)
 GrowPower
-    ?Same n _ => n
-    ?Less n p => Power n Twice(p)
-MaxWidth a b => LargerWidth Compare(a,b) a b
+    (?Same,n,_) => n
+    (?Less,n,p) => Power (n,Twice(p))
+MaxWidth (a,b) => LargerWidth (Compare(a,b),a,b)
 LargerWidth
-    ?Deeper _ b => b
-    _ a _ => a
-Remainder length period => Modulo length period period
+    (?Deeper,_,b) => b
+    (_,a,_) => a
+Remainder (length,period) => Modulo (length,period,period)
 Modulo
-    () _ () => ()
-    () period left => Drop left period
-    length period () => Modulo length period period
-    ((_) rest) period ((_) left) => Modulo rest period left
-RoundUp n a => AdvanceTo n a Remainder(n,a)
+    ((),_,()) => ()
+    ((),period,left) => Drop (left,period)
+    (length,period,()) => Modulo (length,period,period)
+    (((_) rest),period,((_) left)) => Modulo (rest,period,left)
+RoundUp (n,a) => AdvanceTo (n,a,Remainder(n,a))
 AdvanceTo
-    n _ () => n
-    n a low => Cat n Drop(low,a)
-Divisible n a => IsZero Remainder(n,a)
+    (n,_,()) => n
+    (n,a,low) => Cat (n,Drop(low,a))
+Divisible (n,a) => IsZero (Remainder(n,a))
 IsZero
-    () => Yes
-    _ => No
-Demand ?Yes value => value
+    (()) => Yes
+    (_) => No
+Demand (?Yes,value) => value
 // Retain the root offset even through an unaligned parent. Derive
 // gcd(base, offset) by descending the powers of two known at entry.
-Guarantee base pos => ReduceGuarantee Divisible(pos,base) base pos
+Guarantee (base,pos) => ReduceGuarantee (Divisible(pos,base),base,pos)
 ReduceGuarantee
-    ?Yes base _ => base
-    ?No base pos => Guarantee HalveCount(base) pos
+    (?Yes,base,_) => base
+    (?No,base,pos) => Guarantee (HalveCount(base),pos)
 HalveCount
-    () => ()
-    ((_) (_) more) => ((()) HalveCount(more))
+    (()) => ()
+    (((_) (_) more)) => ((()) HalveCount(more))
 
 // Expand named annotated records before indexing their site names.
 // Ordinary named products keep their old exact cons structure.
-ClassifyLayout tree => TagPlan HasPlan(tree) tree
+ClassifyLayout (tree) => TagPlan (HasPlan tree,tree)
 TagPlan
-    ?Yes tree => LayoutDef tree
-    ?No tree => tree
+    (?Yes,tree) => LayoutDef (tree)
+    (?No,tree) => tree
 HasPlan
     (?Spaces,_) => Yes
     (?Pad,_) => Yes
     (?Span,_,_,_) => Yes
     (?Label,_,sub) => HasPlan sub
-    (?P,a,b) => EitherPlan HasPlan(a) HasPlan(b)
+    (?P,a,b) => EitherPlan (HasPlan a,HasPlan b)
     _ => No
 EitherPlan
-    ?No b => b
-    ?Yes _ => Yes
-ExpandPlan tree env => ExpandType tree env ()
+    (?No,b) => b
+    (?Yes,_) => Yes
+ExpandPlan (tree,env) => ExpandType (tree,env,())
 ExpandType
-    (?Spaces,parts) env seen => ExpandSlots parts env seen
-    (?P,x,xs) env seen => P ExpandType(x,env,seen) ExpandType(xs,env,seen)
-    (?Label,k,(?V,ref)) env seen => ExpandAlias LookupWidth(ref,env) k ref env seen
-    (?Label,k,sub) env seen => Label k ExpandType(sub,env,seen)
-    (?Span,k,spec,(?V,ref)) env seen => ApplySpec spec ExpandAlias(LookupWidth(ref,env),k,ref,env,seen)
-    (?Span,k,spec,sub) env seen => Span k spec ExpandType(sub,env,seen)
-    item _ _ => item
+    ((?Spaces,parts),env,seen) => ExpandSlots (parts,env,seen)
+    ((?P,x,xs),env,seen) => P (ExpandType(x,env,seen),ExpandType(xs,env,seen))
+    ((?Label,k,(?V,ref)),env,seen) => ExpandAlias (LookupWidth(ref,env),k,ref,env,seen)
+    ((?Label,k,sub),env,seen) => Label (k,ExpandType(sub,env,seen))
+    ((?Span,k,spec,(?V,ref)),env,seen) => ApplySpec (spec,ExpandAlias(LookupWidth(ref,env),k,ref,env,seen))
+    ((?Span,k,spec,sub),env,seen) => Span (k,spec,ExpandType(sub,env,seen))
+    (item,_,_) => item
 // A fragment in a comma slot forms a nested group. A spread contributes
 // only its members. Both forms share cycle checking and field placement.
 ExpandSlots
-    () _ _ => ()
-    (?P,(?SpreadSlot,ref),more) env seen
-        => AppendPattern Fragment(Has(ref,seen),LookupWidth(ref,env),env,((ref) seen)) ExpandSlots(more,env,seen)
-    (?P,field,more) env seen => P NestedSlot(field,env,seen) ExpandSlots(more,env,seen)
+    ((),_,_) => ()
+    ((?P,(?SpreadSlot,ref),more),env,seen) => AppendPattern (Fragment(Has(ref,seen),LookupWidth(ref,env),env,((ref) seen)),ExpandSlots(more,env,seen))
+    ((?P,field,more),env,seen) => P (NestedSlot(field,env,seen),ExpandSlots(more,env,seen))
 Fragment
-    ?No (?LayoutDef,(?Spaces,parts)) env seen => ExpandSlots parts env seen
+    (?No,(?LayoutDef,(?Spaces,parts)),env,seen) => ExpandSlots (parts,env,seen)
 NestedSlot
-    (?V,name) env seen => SlotReference LookupWidth(name,env) name env seen
-    (?Spaces,parts) env seen => AnonymousGroup ExpandSlots(parts,env,seen)
-    other env seen => ExpandType other env seen
+    ((?V,name),env,seen) => SlotReference (LookupWidth(name,env),name,env,seen)
+    ((?Spaces,parts),env,seen) => AnonymousGroup (ExpandSlots(parts,env,seen))
+    (other,env,seen) => ExpandType (other,env,seen)
 SlotReference
-    (?LayoutDef,body) key env seen => AnonymousGroup Fragment(Has(key,seen),LayoutDef(body),env,((key) seen))
-    _ key _ _ => V key
-AnonymousGroup members => Span () Section(Open,Open,Open) members
+    ((?LayoutDef,body),key,env,seen) => AnonymousGroup (Fragment(Has(key,seen),LayoutDef(body),env,((key) seen)))
+    (_,key,_,_) => V (key)
+AnonymousGroup (members) => Span ((),Section(Open,Open,Open),members)
 ApplySpec
-    (?Section,p,n,a) (?Span,k,(?Section,q,m,b),sub) => Span k Section(Agree(p,q),Agree(n,m),Together(a,b)) sub
-    spec (?Label,k,sub) => Span k spec sub
+    ((?Section,p,n,a),(?Span,k,(?Section,q,m,b),sub)) => Span (k,Section(Agree(p,q),Agree(n,m),Together(a,b)),sub)
+    (spec,(?Label,k,sub)) => Span (k,spec,sub)
 Together
-    ?Open a => a
-    a ?Open => a
-    a b => MaxWidth a b
+    (?Open,a) => a
+    (a,?Open) => a
+    (a,b) => MaxWidth (a,b)
 ExpandAlias
-    (?LayoutDef,tree) k ref env seen => IncludeType Has(ref,seen) tree k env ((ref) seen)
-    _ k ref _ _ => Label k V(ref)
+    ((?LayoutDef,tree),k,ref,env,seen) => IncludeType (Has(ref,seen),tree,k,env,((ref) seen))
+    (_,k,ref,_,_) => Label (k,V(ref))
 IncludeType
-    ?No (?Span,_,spec,sub) k env seen => Span k spec ExpandType(sub,env,seen)
-    ?No sub k env seen => Label k ExpandType(sub,env,seen)
+    (?No,(?Span,_,spec,sub),k,env,seen) => Span (k,spec,ExpandType(sub,env,seen))
+    (?No,sub,k,env,seen) => Label (k,ExpandType(sub,env,seen))
 
 // A field is (key, relative site, extent, required alignment, body).
 // Groups hold ordered fields. Open as a body is an unstructured bit span.
 Describe
-    (?Span,k,(?Section,p,w,a),sub) env => BodyOf k p w a sub env
-    (?Label,k,sub) env => BodyOf k Open Open Open sub env
-    (?P,x,xs) env => ((),Open,Open,Open,Group(Members(P(x,xs),env)))
-    (?V,k) _ => (k,Open,Open,Open,Open)
-    ?Anon _ => ((),Open,Open,Open,Open)
+    ((?Span,k,(?Section,p,w,a),sub),env) => BodyOf (k,p,w,a,sub,env)
+    ((?Label,k,sub),env) => BodyOf (k,Open,Open,Open,sub,env)
+    ((?P,x,xs),env) => ((),Open,Open,Open,Group(Members(P(x,xs),env)))
+    ((?V,k),_) => (k,Open,Open,Open,Open)
+    (?Anon,_) => ((),Open,Open,Open,Open)
 BodyOf
-    k p w a ?Open _ => (k,p,w,a,Open)
-    k p w a (?P,x,xs) env => (k,p,w,a,Group(Members(P(x,xs),env)))
-    k p w a (?V,ref) env => TypedBody k p w a LookupWidth(ref,env)
-TypedBody k p w a (?Fixed,n,t) => (k,p,Agree(w,n),a,Fixed(n,t))
+    (k,p,w,a,?Open,_) => (k,p,w,a,Open)
+    (k,p,w,a,(?P,x,xs),env) => (k,p,w,a,Group(Members(P(x,xs),env)))
+    (k,p,w,a,(?V,ref),env) => TypedBody (k,p,w,a,LookupWidth(ref,env))
+TypedBody (k,p,w,a,(?Fixed,n,t)) => (k,p,Agree(w,n),a,Fixed(n,t))
 Members
-    () _ => ()
-    (?P,(?Pad,w),xs) env => ((((),Open,w,(()),Pad)) Members(xs,env))
-    (?P,x,xs) env => ((Describe(x,env)) Members(xs,env))
+    ((),_) => ()
+    ((?P,(?Pad,w),xs),env) => ((((),Open,w,(()),Pad)) Members(xs,env))
+    ((?P,x,xs),env) => ((Describe(x,env)) Members(xs,env))
 Agree
-    ?Open n => n
-    n ?Open => n
-    n m => Demand SameLength(n,m) n
-Required (k,p,w,a,shape) => MaxWidth Minimum(a) NestedAlign(shape)
+    (?Open,n) => n
+    (n,?Open) => n
+    (n,m) => Demand (SameLength(n,m),n)
+Required ((k,p,w,a,shape)) => MaxWidth (Minimum(a),NestedAlign(shape))
 Minimum
-    ?Open => (())
-    a => a
+    (?Open) => (())
+    (a) => a
 NestedAlign
-    (?Group,fields) => MaxAlign fields
-    _ => (())
+    ((?Group,fields)) => MaxAlign (fields)
+    (_) => (())
 MaxAlign
-    () => (())
-    ((x) xs) => MaxWidth Required(x) MaxAlign(xs)
+    (()) => (())
+    (((x) xs)) => MaxWidth (Required(x),MaxAlign(xs))
 
 // In-place replacements constrain widths in both directions. Collect
 // equivalence edges independently of declaration and update order.
-PlanStart tree entry more => PlanFacts Inspect((entry : more),()) tree (entry : more)
-PlanFacts ?Yes tree rules :: ((_,pat,rhs) : _)
-    => PlanWidths tree rules Edits(rhs,(rules,Index(pat,())),()) Declared(tree,())
+PlanStart (tree,entry,more) => PlanFacts (Inspect((entry : more),()),tree,(entry : more))
+PlanFacts (?Yes,tree,rules :: ((_,pat,rhs) : _)) => PlanWidths (tree,rules,Edits(rhs,(rules,Index(pat,())),()),Declared(tree,()))
 Edits
-    (?Rewrite,_,expr) ctx acc => Edits expr ctx acc
-    (?Label,k,expr) ctx acc => Edits Whole(V(k),expr) ctx acc
-    (?Whole,old,expr) ctx acc => (WidthEdge(WidthSource(old,ctx),WidthSource(expr,ctx)) : Edits(expr,ctx,acc))
-    (?P,x,xs) ctx acc => Edits xs ctx Edits(x,ctx,acc)
-    _ _ acc => acc
+    ((?Rewrite,_,expr),ctx,acc) => Edits (expr,ctx,acc)
+    ((?Label,k,expr),ctx,acc) => Edits (Whole(V(k),expr),ctx,acc)
+    ((?Whole,old,expr),ctx,acc) => (WidthEdge(WidthSource(old,ctx),WidthSource(expr,ctx)) : Edits(expr,ctx,acc))
+    ((?P,x,xs),ctx,acc) => Edits (xs,ctx,Edits(x,ctx,acc))
+    (_,_,acc) => acc
 WidthEdge
-    (?V,k) (?V,other) => Relate k other
-    left right => FieldWidth left right
+    ((?V,k),(?V,other)) => Relate (k,other)
+    (left,right) => FieldWidth (left,right)
 
 // Use the ordinary evaluator for closed calls. Open calls can pass on a
 // width only when the first matching head unconditionally returns its input.
 WidthSource
-    (?C,name,args) (rules,table) => WidthValue FoldExpression(IsGround(args),name,args,rules) table
-    expr (_,table) => WidthValue expr table
+    ((?C,name,args),(rules,table)) => WidthValue (FoldExpression(IsGround(args),name,args,rules),table)
+    (expr,(_,table)) => WidthValue (expr,table)
 
 // A source group contributes its payload, not its physical extent.
 // Index holds precisely the unplaced pattern with padding erased.
 // Only scalar references survive as direct width equalities.
 WidthValue
-    (?V,key) table => WidthBinding Find(key,table) key
-    (?P,a,b) table => P WidthValue(a,table) WidthValue(b,table)
-    expr _ => expr
+    ((?V,key),table) => WidthBinding (Find(key,table),key)
+    ((?P,a,b),table) => P (WidthValue(a,table),WidthValue(b,table))
+    (expr,_) => expr
 WidthBinding
-    (?Hit,item) _ => WidthTerm item
-    ?Absent key => V key
+    ((?Hit,item),_) => WidthTerm (item)
+    (?Absent,key) => V (key)
 // A single visible child has the same payload width as its parent.
 // Collapse only the width expression, never the original binding.
 WidthTerm
-    (?P,item,()) => WidthTerm item
-    (?Label,_,item) => WidthTerm item
-    item => item
+    ((?P,item,())) => WidthTerm (item)
+    ((?Label,_,item)) => WidthTerm (item)
+    (item) => item
 IsGround
-    () => Yes
-    (?Bit,_) => Yes
-    (?Literal,_) => Yes
-    (?K,_) => Yes
-    (?P,a,b) => BothYes IsGround(a) IsGround(b)
-    (?C,_,args) => IsGround args
-    _ => No
+    (()) => Yes
+    ((?Bit,_)) => Yes
+    ((?Literal,_)) => Yes
+    ((?K,_)) => Yes
+    ((?P,a,b)) => BothYes (IsGround(a),IsGround(b))
+    ((?C,_,args)) => IsGround (args)
+    (_) => No
 FoldExpression
-    ?Yes name args rules => Substitute (rules,()) C(name,args) ()
-    ?No name args rules => Forwarded C(name,args) rules ()
+    (?Yes,name,args,rules) => Substitute ((rules,()),C(name,args),())
+    (?No,name,args,rules) => Forwarded (C(name,args),rules,())
 
 // Find observes source order. An earlier guard can change the result, so
 // never skip it in search of a more convenient alternative. A recursive
 // definition gives no evidence. Nested calls in the *argument* are finite
 // source syntax and resume with the caller's path of definitions.
 Forwarded
-    (?C,name,args) rules seen => InspectCall Has(name,seen) Find(name,rules) name args rules seen
-    expr _ _ => expr
+    ((?C,name,args),rules,seen) => InspectCall (Has(name,seen),Find(name,rules),name,args,rules,seen)
+    (expr,_,_) => expr
 InspectCall
-    ?No (?Hit,(?P,(?V,x),()),body) name (?P,arg,()) rules seen
-        => Returned Forwarded(body,rules,(name : seen)) x arg rules seen
-    _ _ _ _ _ _ => Open
+    (?No,(?Hit,(?V,x),body),name,arg,rules,seen) => Returned (Forwarded(body,rules,(name : seen)),x,arg,rules,seen)
+    (_,_,_,_,_,_) => Open
 Returned
-    (?V,#x) #x arg rules seen => Forwarded arg rules seen
-    _ _ _ _ _ => Open
-Declared (key,_,w,_,shape) acc => NestedWidths shape Remember(key,w,acc)
+    ((?V,#x),#x,arg,rules,seen) => Forwarded (arg,rules,seen)
+    (_,_,_,_,_) => Open
+Declared ((key,_,w,_,shape),acc) => NestedWidths (shape,Remember(key,w,acc))
 NestedWidths
-    (?Group,fields) acc => FieldWidths fields acc
-    _ acc => acc
+    ((?Group,fields),acc) => FieldWidths (fields,acc)
+    (_,acc) => acc
 FieldWidths
-    () acc => acc
-    ((x) xs) acc => FieldWidths xs Declared(x,acc)
+    ((),acc) => acc
+    (((x) xs),acc) => FieldWidths (xs,Declared(x,acc))
 Remember
-    () _ acc => acc
-    _ ?Open acc => acc
-    key n acc => SetWidth Find(key,acc) key n acc
+    ((),_,acc) => acc
+    (_,?Open,acc) => acc
+    (key,n,acc) => SetWidth (Find(key,acc),key,n,acc)
 SetWidth
-    ?Absent key n acc => (((key,n)) acc)
-    (?Hit,prior) _ n acc => Demand SameLength(prior,n) acc
+    (?Absent,key,n,acc) => (((key,n)) acc)
+    ((?Hit,prior),_,n,acc) => Demand (SameLength(prior,n),acc)
 ExpressionSize
-    (?Rewrite,_,expr) env => ExpressionSize expr env
-    () _ => ()
-    (?Bit,_) _ => (())
-    (?Literal,tree) env => ExpressionSize tree env
-    (?P,a,b) env => Total ExpressionSize(a,env) ExpressionSize(b,env)
-    (?V,k) env => GetWidth Find(k,env)
-    v :: (?Label,?Hash,_) _ => Footprint v
-    v :: (?Label,(?Fixed,_),_) _ => Footprint v
-    v :: (?Label,(?Group,_,_),_) _ => BitCount Image(v,Same,())
-    (?Label,_,item) env => ExpressionSize item env
-    (?Fixed,w,_) _ => w
-    _ _ => Open
+    ((?Rewrite,_,expr),env) => ExpressionSize (expr,env)
+    ((),_) => ()
+    ((?Bit,_),_) => (())
+    ((?Literal,tree),env) => ExpressionSize (tree,env)
+    ((?P,a,b),env) => Total (ExpressionSize(a,env),ExpressionSize(b,env))
+    ((?V,k),env) => GetWidth (Find(k,env))
+    (v :: (?Label,?Hash,_),_) => Footprint (v)
+    (v :: (?Label,(?Fixed,_),_),_) => Footprint (v)
+    (v :: (?Label,(?Group,_,_),_),_) => BitCount (Image(v,Same,()))
+    ((?Label,_,item),env) => ExpressionSize (item,env)
+    ((?Fixed,w,_),_) => w
+    (_,_) => Open
 Total
-    ?Open _ => Open
-    _ ?Open => Open
-    a b => Cat a b
+    (?Open,_) => Open
+    (_,?Open) => Open
+    (a,b) => Cat (a,b)
 GetWidth
-    ?Absent => Open
-    (?Hit,n) => n
+    (?Absent) => Open
+    ((?Hit,n)) => n
 Propagate
-    () env => env
-    (((?Relate,k,j)) more) env => ShareWidth more k j Agree(GetWidth(Find(k,env)),GetWidth(Find(j,env))) env
-    (((?FieldWidth,a,b)) more) env => CheckWidth more a b Agree(ExpressionSize(a,env),ExpressionSize(b,env)) env
+    ((),env) => env
+    ((((?Relate,k,j)) more),env) => ShareWidth (more,k,j,Agree(GetWidth(Find(k,env)),GetWidth(Find(j,env))),env)
+    ((((?FieldWidth,a,b)) more),env) => CheckWidth (more,a,b,Agree(ExpressionSize(a,env),ExpressionSize(b,env)),env)
 CheckWidth
-    more (?V,k) _ n env => Propagate more Remember(k,n,env)
-    more _ (?V,k) n env => Propagate more Remember(k,n,env)
-    more _ _ _ env => Propagate more env
-ShareWidth more k j n env => Propagate more Remember(k,n,Remember(j,n,env))
+    (more,(?V,k),_,n,env) => Propagate (more,Remember(k,n,env))
+    (more,_,(?V,k),n,env) => Propagate (more,Remember(k,n,env))
+    (more,_,_,_,env) => Propagate (more,env)
+ShareWidth (more,k,j,n,env) => Propagate (more,Remember(k,n,Remember(j,n,env)))
 // Propagation only extends the table. A stable length means no binding was added.
-PlanWidths tree rules edges env => RepeatWidths Propagate(edges,env) env tree rules edges
-RepeatWidths next old tree rules edges => WidthPass SameLength(next,old) next tree rules edges
+PlanWidths (tree,rules,edges,env) => RepeatWidths (Propagate(edges,env),env,tree,rules,edges)
+RepeatWidths (next,old,tree,rules,edges) => WidthPass (SameLength(next,old),next,tree,rules,edges)
 WidthPass
-    ?Yes env tree rules edges => PlaceRoot Resolved(tree,env) rules edges env
-    ?No next tree rules edges => PlanWidths tree rules edges next
-Resolved (k,p,n,a,shape) env => (k,p,Agree(n,GetWidth(Find(k,env))),a,ResolveChildren(shape,env))
+    (?Yes,env,tree,rules,edges) => PlaceRoot (Resolved(tree,env),rules,edges,env)
+    (?No,next,tree,rules,edges) => PlanWidths (tree,rules,edges,next)
+Resolved ((k,p,n,a,shape),env) => (k,p,Agree(n,GetWidth(Find(k,env))),a,ResolveChildren(shape,env))
 ResolveChildren
-    (?Group,fields) env => Group ResolveFields(fields,env)
-    body _ => body
+    ((?Group,fields),env) => Group (ResolveFields(fields,env))
+    (body,_) => body
 ResolveFields
-    () _ => ()
-    ((x) xs) env => ((Resolved(x,env)) ResolveFields(xs,env))
+    ((),_) => ()
+    (((x) xs),env) => ((Resolved(x,env)) ResolveFields(xs,env))
 // A chain of equal-width assignments can determine a whole interval.
-Connected k j edges seen => Reach SameTree(k,j) k j edges seen
+Connected (k,j,edges,seen) => Reach (SameTree(k,j),k,j,edges,seen)
 Reach
-    ?Yes _ _ _ _ => Yes
-    ?No k j edges seen => Visit Has(k,seen) k j edges ((k) seen)
+    (?Yes,_,_,_,_) => Yes
+    (?No,k,j,edges,seen) => Visit (Has(k,seen),k,j,edges,((k) seen))
 Visit
-    ?Yes _ _ _ _ => No
-    ?No k j edges seen => Follow k j edges edges seen
+    (?Yes,_,_,_,_) => No
+    (?No,k,j,edges,seen) => Follow (k,j,edges,edges,seen)
 Follow
-    _ _ () _ _ => No
-    k j (((?Relate,a,b)) rest) edges seen => Via SameTree(k,a) SameTree(k,b) a b k j rest edges seen
-    k j ((_) rest) edges seen => Follow k j rest edges seen
+    (_,_,(),_,_) => No
+    (k,j,(((?Relate,a,b)) rest),edges,seen) => Via (SameTree(k,a),SameTree(k,b),a,b,k,j,rest,edges,seen)
+    (k,j,((_) rest),edges,seen) => Follow (k,j,rest,edges,seen)
 Via
-    ?Yes _ _ b k j rest edges seen => NextLink Connected(b,j,edges,seen) k j rest edges seen
-    _ ?Yes a _ k j rest edges seen => NextLink Connected(a,j,edges,seen) k j rest edges seen
-    _ _ _ _ k j rest edges seen => Follow k j rest edges seen
+    (?Yes,_,_,b,k,j,rest,edges,seen) => NextLink (Connected(b,j,edges,seen),k,j,rest,edges,seen)
+    (_,?Yes,a,_,k,j,rest,edges,seen) => NextLink (Connected(a,j,edges,seen),k,j,rest,edges,seen)
+    (_,_,_,_,k,j,rest,edges,seen) => Follow (k,j,rest,edges,seen)
 NextLink
-    ?Yes _ _ _ _ _ => Yes
-    ?No k j rest edges seen => Follow k j rest edges seen
+    (?Yes,_,_,_,_,_) => Yes
+    (?No,k,j,rest,edges,seen) => Follow (k,j,rest,edges,seen)
 
 // Give each anonymous capture its own unspellable identity. Keep its
 // site for constraints and omit the identity from the user namespace.
 AnonymousSites
-    ?Anon path => V ((0) path)
-    (?Span,(),spec,sub) path => Span ((0) path) spec AnonymousSites(sub,path)
-    (?Span,k,spec,sub) path => Span k spec AnonymousSites(sub,path)
-    (?Label,k,sub) path => Label k AnonymousSites(sub,path)
-    (?P,a,b) path => P AnonymousSites(a,((0) path)) AnonymousSites(b,((1) path))
-    item _ => item
+    (?Anon,path) => V (((0) path))
+    ((?Span,(),spec,sub),path) => Span (((0) path),spec,AnonymousSites(sub,path))
+    ((?Span,k,spec,sub),path) => Span (k,spec,AnonymousSites(sub,path))
+    ((?Label,k,sub),path) => Label (k,AnonymousSites(sub,path))
+    ((?P,a,b),path) => P (AnonymousSites(a,((0) path)),AnonymousSites(b,((1) path)))
+    (item,_) => item

@@ -1,22 +1,22 @@
 // A leading NUL selects a project packet. Plain Core still takes its
 // external names on the first line. Both produce (entry, rules).
 Main
-    ((1) request) => Reply Demand(request)
-    src => Build Input(src)
+    ((1) request) => Reply (Demand(request))
+    src => Build (Input(src))
 // Final bytes, a batch of file keys, or one generator and its byte input.
 Reply
-    (?Targets,names) => ((3) names)
-    (?Ready,result) => ((0) Build(result))
-    (?Read,keys) => ((1) Keys(keys))
-    (?Invoke,key,data,result) => ((2) Cat(key,((0) Escape(data,Build(result)))))
+    ((?Targets,names)) => ((3) names)
+    ((?Ready,result)) => ((0) Build(result))
+    ((?Read,keys)) => ((1) Keys(keys))
+    ((?Invoke,key,data,result)) => ((2) Cat(key,((0) Escape(data,Build(result)))))
 Keys
-    () => ()
-    ((k) rest) => Cat k ((0) Keys(rest))
+    (()) => ()
+    (((k) rest)) => Cat (k,((0) Keys(rest)))
 Escape
-    () tail => ((0) (0) tail)
-    ((0) rest) tail => ((0) (1) Escape(rest,tail))
-    ((x) rest) tail => ((x) Escape(rest,tail))
+    ((),tail) => ((0) (0) tail)
+    (((0) rest),tail) => ((0) (1) Escape(rest,tail))
+    (((x) rest),tail) => ((x) Escape(rest,tail))
 Input
-    ((0) bytes) => Project bytes
-    src => ((77,97,105,110),ReadProgram(src))
-Build (entry,rules) => LinkImage entry Native(Binary(rules)) Alphabet(Bytes(()))
+    (((0) bytes)) => Project (bytes)
+    (src) => ((77,97,105,110),ReadProgram src)
+Build ((entry,rules)) => LinkImage (entry,Native(Binary(rules)),Alphabet(Bytes(())))

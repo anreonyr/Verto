@@ -19,8 +19,8 @@ def literal(x):
     return str(x) if x >= 0 else f'Neg({-x})'
 
 def source(steps):
-    return ''.join(f'S{i} r :: (x5,x6) => r{{x5 => Add x5 {literal(k)}, '
-                   f'x6 => Add x6 {literal(l)}}}\n' for i,(k,l) in enumerate(steps))
+    return ''.join(f'S{i} r :: (x5,x6) => r{{x5 => Add (x5,{literal(k)}), '
+                   f'x6 => Add (x6,{literal(l)})}}\n' for i,(k,l) in enumerate(steps))
 
 # Apply one decoded instruction to two linear (or affine) rows.
 def apply(rows, op):

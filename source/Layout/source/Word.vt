@@ -1,22 +1,21 @@
 // All 32-bit stores use the same selection. Bits above bit 31 may
 // be sign-extended by LUI because this path consumes only the low word.
 BuildForm
-    ?FullWord bits => WordParts Drop(Twice(Twice(Eight(()))),bits)
-    _ bits => Materialize 5 bits
-WordParts (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,aa,ab,ac,ad,ae,af)
-    => WordSplit (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t) (u,v,w,x,y,z,aa,ab,ac,ad,ae,af)
+    (?FullWord,bits) => WordParts (Drop(Twice(Twice(Eight(()))),bits))
+    (_,bits) => Materialize (5,bits)
+WordParts ((a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,aa,ab,ac,ad,ae,af)) => WordSplit ((a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t),(u,v,w,x,y,z,aa,ab,ac,ad,ae,af))
 WordSplit
-    hi ((.) low) => WordOps hi ((.) low)
-    hi ((*) low) => WordOps Increment(hi) ((*) low)
-WordOps hi low => WordPlan Has(*,hi) Has(*,low) hi low
+    (hi,((.) low)) => WordOps (hi,((.) low))
+    (hi,((*) low)) => WordOps (Increment(hi),((*) low))
+WordOps (hi,low) => WordPlan (Has(*,hi),Has(*,low),hi,low)
 WordPlan
-    ?No _ _ low => (Site(5,Immediate(0,low)))
-    ?Yes ?No hi _ => (Site(5,UpperWord(hi)))
-    ?Yes ?Yes hi low => (Site(5,UpperWord(hi)),Site(5,Immediate(5,low)))
+    (?No,_,_,low) => (Site(5,Immediate(0,low)))
+    (?Yes,?No,hi,_) => (Site(5,UpperWord(hi)))
+    (?Yes,?Yes,hi,low) => (Site(5,UpperWord(hi)),Site(5,Immediate(5,low)))
 
 // Used by signed immediates and relative offsets.
-Increment bits => Rev CarryUp(Rev(bits))
+Increment (bits) => Rev CarryUp(Rev bits)
 CarryUp
-    () => ()
-    ((.) more) => ((*) more)
-    ((*) more) => ((.) CarryUp(more))
+    (()) => ()
+    (((.) more)) => ((*) more)
+    (((*) more)) => ((.) CarryUp(more))

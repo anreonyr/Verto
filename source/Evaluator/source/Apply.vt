@@ -1,30 +1,29 @@
 // Resolve helpers in source order. A failed candidate discards only
 // its own captures. An unresolved test suspends the entire expression.
-Execute program name args => Call (program,()) name args
-Call (program,facts) name args => Try (program,facts) program name args No
+Execute (program,name,args) => Call ((program,()),name,args)
+Call ((program,facts),name,args) => Try ((program,facts),program,name,args,No)
 Try
-    _ () name args ?No => Library name args
-    ctx ((key,pat,rhs) : rest) name args seen => Candidate SameTree(name,key) ctx pat rhs rest name args seen
+    (_,(),name,args,?No) => Library (name,args)
+    (ctx,((key,pat,rhs) : rest),name,args,seen) => Candidate (SameTree(name,key),ctx,pat,rhs,rest,name,args,seen)
 Candidate
-    ?Yes (program,facts) pat rhs rest name args _
-        => Selected Match(pat,args,(facts,())) (program,facts) rest name args rhs
-    ?No ctx _ _ rest name args seen => Try ctx rest name args seen
+    (?Yes,(program,facts),pat,rhs,rest,name,args,_) => Selected (Match(pat,args,(facts,())),(program,facts),rest,name,args,rhs)
+    (?No,ctx,_,_,rest,name,args,seen) => Try (ctx,rest,name,args,seen)
 Selected
-    ?No ctx rest name args _ => Try ctx rest name args Yes
-    (?Matched,(_,table)) ctx _ _ _ rhs => Evaluate ctx rhs table
+    (?No,ctx,rest,name,args,_) => Try (ctx,rest,name,args,Yes)
+    ((?Matched,(_,table)),ctx,_,_,_,rhs) => Evaluate (ctx,rhs,table)
 
 // Compare closed values by structure. Layout puts the two cases
 // for operands with pending bit tests ahead of this clause.
-CompareBound left _ right env => Identical SameTree(left,right) env
+CompareBound (left,_,right,env) => Identical (SameTree(left,right),env)
 
 // Both children see the same original bindings. Only the arguments
 // of a call are substituted before dispatching to the next rule.
 Evaluate
-    _ () _ => ()
-    _ (?V,name) table => BoundValue Find(name,table)
-    _ (?K,name) _ => K name
-    ctx (?P,a,b) table => SubLeft Substitute(ctx,a,table) ctx b table
-    ctx (?C,name,expr) table => SubCall Substitute(ctx,expr,table) ctx name
-SubLeft a ctx b table => SubRight Substitute(ctx,b,table) a
-SubRight b a => P a b
-SubCall args ctx name => Call ctx name args
+    (_,(),_) => ()
+    (_,(?V,name),table) => BoundValue (Find(name,table))
+    (_,(?K,name),_) => K (name)
+    (ctx,(?P,a,b),table) => SubLeft (Substitute(ctx,a,table),ctx,b,table)
+    (ctx,(?C,name,expr),table) => SubCall (Substitute(ctx,expr,table),ctx,name)
+SubLeft (a,ctx,b,table) => SubRight (Substitute(ctx,b,table),a)
+SubRight (b,a) => P (a,b)
+SubCall (args,ctx,name) => Call (ctx,name,args)

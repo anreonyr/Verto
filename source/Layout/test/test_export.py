@@ -6,7 +6,7 @@ from notation import check_notation
 from transcript import inputs
 library=Path('../source/Binary32.vt').read_text()
 body = library.encode()
-wrapper = b"Library (102,51,50) (?P,arg,()) => Box f32(Unbox(arg))\n"
+wrapper = b"Library ((102,51,50),arg) => Box (f32 Unbox(arg))\n"
 assert body.startswith(b'f32 ') and b'"0123456789"' in body
 generated = inputs(target('mixed').with_suffix('.src'))['@/mixed/Layout/Library.vt']
 check_notation('Library.vt', generated)
@@ -28,6 +28,6 @@ print('PASS second input, local precedence and literal output')
 # host float conversion, or runtime load is required.
 argument='('+', '.join('('+format(x,'08b')[::-1].translate(str.maketrans('01','.*'))+')' for x in b'3.33333')+')'
 assert code(source.replace('f32 "3.33333"','f32 '+argument))==original
-assert code(source.replace('f32 "3.33333"','f32 Drop("X3.33333")')+'\nDrop ((_) xs) => xs\n')==original
+assert code(source.replace('f32 "3.33333"','f32 Drop "X3.33333"')+'\nDrop ((_) xs) => xs\n')==original
 code(source.replace('f32 "3.33333"','f32 text'),True)
 print('PASS same ASCII bytes via bit literals and a computed suffix; open Cell refused')

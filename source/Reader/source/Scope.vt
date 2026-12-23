@@ -1,41 +1,39 @@
 StampOne
-    (?Call,ts) path => Call Stamp(ts,path)
-    (?Front,ts,tail) path => Front Stamp(ts,((0) path)) Stamp(tail,((1) path))
-    token path => token
+    ((?LineItem,ts),path) => LineItem (Stamp(ts,path))
+    ((?Front,ts,tail),path) => Front (Stamp(ts,((0) path)),Stamp(tail,((1) path)))
+    (token,path) => token
 
 // Imports travel as data. Read the vocabulary as bytes, not host strings.
-Public text => Imports Rows(text)
+Public (text) => Imports (Rows text)
 Imports
-    () => ()
-    (((pad,ts)) rows) => Cat Exports(ts) Imports(rows)
+    (()) => ()
+    ((((pad,ts)) rows)) => Cat (Exports(ts),Imports(rows))
 Exports
-    () => ()
-    (((?W,name)) more) => (((name,Outside,name)) Exports(more))
+    (()) => ()
+    ((((?W,name)) more)) => (((name,Outside,name)) Exports(more))
 
 ResolveToken
-    (?Call,ts) side locals names => Call Scoped(ts,side,locals,names)
-    (?Front,ts,tail) side locals names => Front Scoped(ts,side,locals,names) Scoped(tail,side,locals,names)
-    (?LineItem,ts) ?Left locals names => G Scoped(ts,Left,locals,names)
-    (?LineItem,ts) ?Right locals names => Call Scoped(ts,Right,locals,names)
-    (?Vertical,rows) side locals names => G Scoped(LinesAsItems(Paths(Roots(rows))),side,locals,names)
-    value side locals names => value
+    ((?Front,ts,tail),side,locals,names) => Front (Scoped(ts,side,locals,names),Scoped(tail,side,locals,names))
+    ((?LineItem,ts),?Right,locals,names) => LineItem (Scoped(ts,Right,locals,names))
+    ((?Vertical,rows),side,locals,names) => G (Scoped(LinesAsItems(Paths(Roots rows)),side,locals,names))
+    (value,side,locals,names) => value
 Use
-    ?Absent name names => K Identity(name,names)
-    (?Hit,value) name names => W name
+    (?Absent,name,names) => K (Identity(name,names))
+    ((?Hit,value),name,names) => W (name)
 // Standalone programs include an external-name row. Pass its line
 // terminator through Rows intact, even when the row is otherwise empty.
-ReadProgram input => HeaderLine input ()
+ReadProgram input => HeaderLine (input,())
 HeaderLine
-    ((10) body) rev => Compile body Public(Rev(((10) rev)))
-    ((ch) rest) rev => HeaderLine rest ((ch) rev)
+    (((10) body),rev) => Compile (body,Public(Rev ((10) rev)))
+    (((ch) rest),rev) => HeaderLine (rest,((ch) rev))
 
 // Source-to-rules. The result is a plain string of triples.
-Compile input public => SourcePaths ReadRows(input,()) public
-ReadRows input path => OrientPaths Paths(Roots(StampRows(Grouped(input),path)))
-SourcePaths rows public => CompileAll rows Collect(rows,public)
+Compile (input,public) => SourcePaths (ReadRows(input,()),public)
+ReadRows (input,path) => OrientPaths (Paths(Roots StampRows(Grouped input,path)))
+SourcePaths (rows,public) => CompileAll (rows,Collect(rows,public))
 CompileAll
-    () names => ()
-    ((row) rest) names => ((Define(row,names)) CompileAll(rest,names))
-Define ((((?Id,name,site)) args),body) names => ScopedRule Identity(name,names) Numbered(Template(Resolve(args,Left,(),names)),()) body names
-ScopedRule name tree body names => EmitBody name tree body names Index(tree,())
-EmitBody name tree body names locals => LocalRule name tree Resolve(body,Right,locals,names) locals
+    ((),names) => ()
+    (((row) rest),names) => ((Define(row,names)) CompileAll(rest,names))
+Define (((((?Id,name,site)) args),body),names) => ScopedRule (Identity(name,names),Numbered(Single Template Resolve(args,Left,(),names),()),body,names)
+ScopedRule (name,tree,body,names) => EmitBody (name,tree,body,names,Index(tree,()))
+EmitBody (name,tree,body,names,locals) => LocalRule (name,tree,Resolve(body,Right,locals,names),locals)

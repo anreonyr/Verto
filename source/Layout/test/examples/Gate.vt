@@ -4,8 +4,8 @@ Pair :: (Bit, Bit)
 Nibble :: (Pair, Pair)
 Byte :: (Nibble, Nibble)
 
-Read (x :: Byte, y :: Byte, flag :: Bit) => Choose flag x y
+Read (x :: Byte, y :: Byte, flag :: Bit) => Choose (flag,x,y)
 
 Choose
-    * x _ => x
-    . _ y => y
+    (*,x,_) => x
+    (.,_,y) => y

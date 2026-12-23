@@ -1,60 +1,53 @@
 // First publish every declaration. No provider needs to precede its
 // consumer, and mutually recursive heads keep their original identity.
-Project src => Arrange DescribeProject(src)
-Arrange (owner,entry,units) => CloseProject owner entry IndexUnits(units,())
+Project (src) => Arrange (DescribeProject(src))
+Arrange ((owner,entry,units)) => CloseProject (owner,entry,IndexUnits(units,()))
 IndexUnits
-    () table => Rev table
-    ((owner,src,atoms,imports,out) : more) table
-        => IndexUnits more Put(owner,DeclareUnit(owner,UnitRows(src,owner),atoms,imports,out),table)
+    ((),table) => Rev table
+    (((owner,src,atoms,imports,out) : more),table) => IndexUnits (more,Put(owner,DeclareUnit(owner,UnitRows(src,owner),atoms,imports,out),table))
 // Re-exporting an interface requires no placeholder definition.
 UnitRows
-    () _ => ()
-    src owner => ReadRows src (252 : owner)
-DeclareUnit owner rows atoms imports out
-    => Interface rows LocalNames(Collect(rows,()),owner,AtomNames(atoms,Imports(imports,()))) out
-Interface rows names out => (rows,names,Expose(out,names,()))
+    ((),_) => ()
+    (src,owner) => ReadRows (src,(252 : owner))
+DeclareUnit (owner,rows,atoms,imports,out) => Interface (rows,LocalNames(Collect(rows,()),owner,AtomNames(atoms,Imports(imports,()))),out)
+Interface (rows,names,out) => (rows,names,Expose(out,names,()))
 LocalNames
-    () _ names => names
-    ((name,_,_) : rest) owner names
-        => LocalNames rest owner Put(name,Head(OwnedKey(owner,name)),names)
-OwnedKey owner name => (253 : Cat(owner,(0 : name)))
+    ((),_,names) => names
+    (((name,_,_) : rest),owner,names) => LocalNames (rest,owner,Put(name,Head(OwnedKey(owner,name)),names))
+OwnedKey (owner,name) => (253 : Cat(owner,(0 : name)))
 AtomNames
-    () names => names
-    (name : more) names => AtomNames more Put(name,Head(name),names)
+    ((),names) => names
+    ((name : more),names) => AtomNames (more,Put(name,Head(name),names))
 Imports
-    () names => names
-    ((provider,name,alias) : more) names => Imports more Put(alias,Outside(provider,name),names)
+    ((),names) => names
+    (((provider,name,alias) : more),names) => Imports (more,Put(alias,Outside(provider,name),names))
 
 // Project the local bindings onto the public names. Looking up each
 // requested name here also checks unused exports, including re-exports.
 Expose
-    () _ out => out
-    (name : more) names out => Expose more names Put(name,BoundValue(Find(name,names)),out)
+    ((),_,out) => out
+    ((name : more),names,out) => Expose (more,names,Put(name,BoundValue(Find(name,names)),out))
 
 // A public binding is either a declaration or another public binding.
 // Only the latter needs a further lookup. A repeated edge in this path
 // has no declaration. Ordinary mutual calls stop at their two heads.
 Resolve
-    (?Head,key) _ _ => key
-    (?Outside,owner,name) table seen
-        => FromUnit BoundValue(Find(owner,table)) name table Put(OwnedKey(owner,name),(),seen)
-FromUnit (_,_,out) name table seen => Resolve BoundValue(Find(name,out)) table seen
+    ((?Head,key),_,_) => key
+    ((?Outside,owner,name),table,seen) => FromUnit (BoundValue(Find(owner,table)),name,table,Put(OwnedKey(owner,name),(),seen))
+FromUnit ((_,_,out),name,table,seen) => Resolve (BoundValue(Find(name,out)),table,seen)
 
 // The entry starts at the same public interface as every import.
-CloseProject owner name table
-    => SelectEntry Resolve(Outside(owner,name),table,()) ResolveUnits(table,table)
+CloseProject (owner,name,table) => SelectEntry (Resolve(Outside(owner,name),table,()),ResolveUnits(table,table))
 // An exported Key is a valid value. Only a defined head can be run.
 // Compare the selected flat key with each head before either backend.
-SelectEntry entry rows => LocateEntry entry rows rows
+SelectEntry (entry,rows) => LocateEntry (entry,rows,rows)
 LocateEntry
-    key :: #id ((#id,_,_) : _) rows => (key,rows)
-    key (_ : rest) rows => LocateEntry key rest rows
+    (key :: #id,((#id,_,_) : _),rows) => (key,rows)
+    (key,(_ : rest),rows) => LocateEntry (key,rest,rows)
 ResolveUnits
-    () _ => ()
-    ((_,(rows,bindings,_)) : rest) table
-        => Cat CompileAll(rows,BindingsOf(bindings,table)) ResolveUnits(rest,table)
+    ((),_) => ()
+    (((_,(rows,bindings,_)) : rest),table) => Cat (CompileAll(rows,BindingsOf(bindings,table)),ResolveUnits(rest,table))
 // Resolve every binding in the unit, even if no rule uses the name.
 BindingsOf
-    () _ => ()
-    ((name,binding) : more) table
-        => ((name,Outside,Resolve(binding,table,())) : BindingsOf(more,table))
+    ((),_) => ()
+    (((name,binding) : more),table) => ((name,Outside,Resolve(binding,table,())) : BindingsOf(more,table))

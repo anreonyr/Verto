@@ -1,33 +1,32 @@
 // A netstring counts bytes, including NUL, comments and final newlines.
 // Consume powers of ten directly from the input. A wrong length fails
 // before allocating a list of that length.
-PacketFiles bytes => Sources Record(bytes) ()
-Sources (project,rest) files => (project,FilePairs(rest,files))
+PacketFiles (bytes) => Sources (Record(bytes),())
+Sources ((project,rest),files) => (project,FilePairs(rest,files))
 FilePairs
-    () files => files
-    src files => FileName Record(src) files
-FileName (path :: ((_) _),rest) files => FileBody path Record(rest) files
-FileBody path (body,rest) files => FilePairs rest Put(path,body,files)
+    ((),files) => files
+    (src,files) => FileName (Record(src),files)
+FileName ((path :: ((_) _),rest),files) => FileBody (path,Record(rest),files)
+FileBody (path,(body,rest),files) => FilePairs (rest,Put(path,body,files))
 Record
-    ((48) (58) (44) rest) => ((),rest)
-    ((first) more) => PositiveSize DigitSlots(first,DigitsForSize(())) more
-PositiveSize first :: ((_) _) rest => SizeDigits rest (first)
+    (((48) (58) (44) rest)) => ((),rest)
+    (((first) more)) => PositiveSize (DigitSlots(first,DigitsForSize(())),more)
+PositiveSize (first :: ((_) _),rest) => SizeDigits (rest,(first))
 SizeDigits
-    ((58) src) digits => EndRecord TakeDigits(digits,(),(src,()))
-    ((b) more) digits => SizeDigits more ((DigitSlots(b,DigitsForSize(()))) digits)
-DigitsForSize () => (48,49,50,51,52,53,54,55,56,57)
+    (((58) src),digits) => EndRecord (TakeDigits(digits,(),(src,())))
+    (((b) more),digits) => SizeDigits (more,((DigitSlots(b,DigitsForSize(()))) digits))
+DigitsForSize (()) => (48,49,50,51,52,53,54,55,56,57)
 DigitSlots
-    #b ((#b) _) => ()
-    b ((_) more) => ((()) DigitSlots(b,more))
+    (#b,((#b) _)) => ()
+    (b,((_) more)) => ((()) DigitSlots(b,more))
 TakeDigits
-    () _ pair => pair
-    ((n) rest) depth pair => TakeDigits rest ((()) depth) TakeBlocks(n,depth,pair)
+    ((),_,pair) => pair
+    (((n) rest),depth,pair) => TakeDigits (rest,((()) depth),TakeBlocks(n,depth,pair))
 TakeBlocks
-    () _ pair => pair
-    ((_) remaining) depth pair => TakeBlocks remaining depth TakeBlock(depth,pair)
+    ((),_,pair) => pair
+    (((_) remaining),depth,pair) => TakeBlocks (remaining,depth,TakeBlock(depth,pair))
 TakeBlock
-    () (((x) xs),rev) => (xs,((x) rev))
-    (()) (((a) (b) (c) (d) (e) (f) (g) (h) (i) (j) xs),rev)
-        => (xs,((j) (i) (h) (g) (f) (e) (d) (c) (b) (a) rev))
-    ((_) depth) pair => TakeBlocks DigitsForSize(()) depth pair
-EndRecord (((44) rest),rev) => (Rev(rev),rest)
+    ((),(((x) xs),rev)) => (xs,((x) rev))
+    ((()),(((a) (b) (c) (d) (e) (f) (g) (h) (i) (j) xs),rev)) => (xs,((j) (i) (h) (g) (f) (e) (d) (c) (b) (a) rev))
+    (((_) depth),pair) => TakeBlocks (DigitsForSize(()),depth,pair)
+EndRecord ((((44) rest),rev)) => (Rev rev,rest)

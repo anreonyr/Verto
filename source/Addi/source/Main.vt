@@ -1,17 +1,16 @@
 // A failed selection must not produce a diagnostic atom as a byte.
-Main input => Output Request(Rows(input),input) Alphabet(Bytes(()))
+Main input => Output (Request(Rows input,input),Alphabet(Bytes(())))
 // This is a small input dialect for the demonstration, not a new Core form.
 // ASCII Addi followed by two register names and a signed decimal literal.
 // Direct instruction encoding permits x0. A requested state change does not.
 Request
-    ((_,((?W,(65,100,100,105)),(?W,d),(?W,a),imm))) _
-        => Addi Register(d) Register(a) Signed12(ImmediateValue(imm))
-    _ source => Realize Relation(source)
+    (((_,((?W,(65,100,100,105)),(?W,d),(?W,a),imm))),_) => Addi (Register(d),Register(a),Signed12(ImmediateValue(imm)))
+    (_,source) => Realize (Relation(source))
 ImmediateValue
-    (?Num,((45) digits)) => Rev Keep(Zeros(()),Opposite(Magnitude(Unsigned(digits))))
-    (?Num,digits) => Rev Magnitude(Unsigned(digits))
-Magnitude bits => SafeMagnitude Rev(bits) bits
-SafeMagnitude ((.) _) bits => bits
+    ((?Num,((45) digits))) => Rev Keep(Zeros(()),Opposite(Magnitude(Unsigned(digits))))
+    ((?Num,digits)) => Rev Magnitude(Unsigned(digits))
+Magnitude (bits) => SafeMagnitude (Rev bits,bits)
+SafeMagnitude (((.) _),bits) => bits
 Output
-    () _ => ()
-    (a,b,c,d) alphabet => ToBytes (a,b,c,d) alphabet
+    ((),_) => ()
+    ((a,b,c,d),alphabet) => ToBytes ((a,b,c,d),alphabet)

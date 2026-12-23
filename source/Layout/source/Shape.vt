@@ -2,83 +2,82 @@
 // every name has the same layout. Fixed retains a unary width AND the
 // original cons tree. Cell marks a bit leaf. Alternatives must agree on
 // boundaries as well as total width. Nothing here is emitted at run time.
-Solve rules old => ComparePass rules old Pass(rules,rules,old,())
-ComparePass rules old next => WidthsStable SameTree(old,next) rules next
+Solve (rules,old) => ComparePass (rules,old,Pass(rules,rules,old,()))
+ComparePass (rules,old,next) => WidthsStable (SameTree(old,next),rules,next)
 WidthsStable
-    ?Yes _ next => next
-    ?No rules next => Solve rules next
+    (?Yes,_,next) => next
+    (?No,rules,next) => Solve (rules,next)
 Pass
-    () _ _ acc => acc
-    (((name,body)) rest) rules old acc => Pass rest rules old MergeWidth(name,Width(body,rules,old),acc)
+    ((),_,_,acc) => acc
+    ((((name,body)) rest),rules,old,acc) => Pass (rest,rules,old,MergeWidth(name,Width(body,rules,old),acc))
 MergeWidth
-    name w () => ((name,w))
-    name w (((key,prior)) more) => MergeEntry SameTree(name,key) name w key prior more
+    (name,w,()) => ((name,w))
+    (name,w,(((key,prior)) more)) => MergeEntry (SameTree(name,key),name,w,key,prior,more)
 MergeEntry
-    ?Yes name w _ prior more => (((name,Choice(prior,w))) more)
-    ?No name w key prior more => (((key,prior)) MergeWidth(name,w,more))
-LookupWidth name env => WidthFound Find(name,env)
+    (?Yes,name,w,_,prior,more) => (((name,Choice(prior,w))) more)
+    (?No,name,w,key,prior,more) => (((key,prior)) MergeWidth(name,w,more))
+LookupWidth (name,env) => WidthFound (Find(name,env))
 WidthFound
-    ?Absent => Empty
-    (?Hit,w) => w
+    (?Absent) => Empty
+    ((?Hit,w)) => w
 NamedLayout
-    ?Absent _ _ => Open
-    (?Hit,_) name env => LookupWidth name env
+    (?Absent,_,_) => Open
+    ((?Hit,_),name,env) => LookupWidth (name,env)
 
 // P is cons, Label names a site, V references a named pattern in this reader.
 Width
-    (?LayoutDef,tree) _ _ => LayoutDef tree
-    () _ _ => Fixed () ()
-    (?Label,_,item) rules env => Width item rules env
-    (?Bit,_) _ _ => Fixed (()) Cell
-    (?V,name) rules env => NamedLayout Find(name,rules) name env
-    (?P,a,b) rules env => Sequence Width(a,rules,env) Width(b,rules,env)
-    _ _ _ => Open
+    ((?LayoutDef,tree),_,_) => LayoutDef (tree)
+    ((),_,_) => Fixed ((),())
+    ((?Label,_,item),rules,env) => Width (item,rules,env)
+    ((?Bit,_),_,_) => Fixed ((()),Cell)
+    ((?V,name),rules,env) => NamedLayout (Find(name,rules),name,env)
+    ((?P,a,b),rules,env) => Sequence (Width(a,rules,env),Width(b,rules,env))
+    (_,_,_) => Open
 
 // Adjacent subtrees share no storage. Branches share their starting Site.
 Sequence
-    ?Empty _ => Empty
-    _ ?Empty => Empty
-    ?Open _ => Open
-    _ ?Open => Open
-    (?Fixed,a,left) (?Fixed,b,right)
-        => Fixed Cat(a,b) P(Fixed(a,left),Fixed(b,right))
-    _ _ => Varies
+    (?Empty,_) => Empty
+    (_,?Empty) => Empty
+    (?Open,_) => Open
+    (_,?Open) => Open
+    ((?Fixed,a,left),(?Fixed,b,right)) => Fixed (Cat(a,b),P(Fixed(a,left),Fixed(b,right)))
+    (_,_) => Varies
 Choice
-    ?Empty b => b
-    a ?Empty => a
-    ?Open _ => Open
-    _ ?Open => Open
-    (?Fixed,w,tree) (?Fixed,n,other) => SameProduct SameLength(w,n) SameTree(tree,other) w tree
-    _ _ => Varies
+    (?Empty,b) => b
+    (a,?Empty) => a
+    (?Open,_) => Open
+    (_,?Open) => Open
+    ((?Fixed,w,tree),(?Fixed,n,other)) => SameProduct (SameLength(w,n),SameTree(tree,other),w,tree)
+    (_,_) => Varies
 SameProduct
-    ?Yes ?Yes w tree => Fixed w tree
-    _ _ _ _ => Varies
+    (?Yes,?Yes,w,tree) => Fixed (w,tree)
+    (_,_,_,_) => Varies
 
 // The first rule fixes the calling convention. Helpers have ordered
 // alternatives. Index and CheckTies still reject unmarked rebinding.
-Inspect (((name,_,_)) rest) () => OtherHeads name rest
+Inspect ((((name,_,_)) rest),()) => OtherHeads (name,rest)
 OtherHeads
-    _ () => Yes
-    name (((key,_,_)) more) => DistinctHead SameTree(name,key) name more
-DistinctHead ?No name more => OtherHeads name more
+    (_,()) => Yes
+    (name,(((key,_,_)) more)) => DistinctHead (SameTree(name,key),name,more)
+DistinctHead (?No,name,more) => OtherHeads (name,more)
 // No clause accepts the empty input.
-Invalid ((x) _) => x
+Invalid (((x) _)) => x
 
 // A named product uses the same selector as a bracketed declaration.
 // There is no default width for a naked scalar or wildcard.
 Survey
-    () pos _ _ => ((),pos)
-    (?V,_) pos _ ?Yes => (Suffix(pos),pos)
-    (?Label,_,(?P,a,b)) pos env open => Survey P(a,b) pos env open
-    (?Label,_,(?V,ref)) pos env _ => Known LookupWidth(ref,env) pos
-    (?P,a,b) pos env open => RightPart b env open Survey(a,pos,env,No)
+    ((),pos,_,_) => ((),pos)
+    ((?V,_),pos,_,?Yes) => (Suffix(pos),pos)
+    ((?Label,_,(?P,a,b)),pos,env,open) => Survey (P(a,b),pos,env,open)
+    ((?Label,_,(?V,ref)),pos,env,_) => Known (LookupWidth(ref,env),pos)
+    ((?P,a,b),pos,env,open) => RightPart (b,env,open,Survey(a,pos,env,No))
 // The extent of an aggregate is independent of the register size.
 // Check the limit only when a single register really has to hold a value.
-Known (?Fixed,((a) rest),tree) pos => (Reduce(((),pos,((a) rest),((),(())),Fixed(((a) rest),tree)),()),Cat(pos,((a) rest)))
+Known ((?Fixed,((a) rest),tree),pos) => (Reduce(((),pos,((a) rest),((),(())),Fixed(((a) rest),tree)),()),Cat(pos,((a) rest)))
 FitsRegister
-    () _ => Yes
-    ((_) _) () => No
-    ((_) bits) ((_) slots) => FitsRegister bits slots
+    ((),_) => Yes
+    (((_) _),()) => No
+    (((_) bits),((_) slots)) => FitsRegister (bits,slots)
 
-RightPart b env open (a,pos) => BothParts a Survey(b,pos,env,open)
-BothParts a (b,pos) => (P(a,b),pos)
+RightPart (b,env,open,(a,pos)) => BothParts (a,Survey(b,pos,env,open))
+BothParts (a,(b,pos)) => (P(a,b),pos)

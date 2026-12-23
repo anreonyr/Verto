@@ -7,8 +7,8 @@ Half :: (Byte, Byte)
 Word :: (Half, Half)
 
 Step s :: (word :: Word, hit :: Bit)
-    => s{hit => Same word f32("4.4444")}
+    => s{hit => Same (word,f32 "4.4444")}
 
 Same
-    #x #x => *
-    _ _ => .
+    (#x,#x) => *
+    (_,_) => .

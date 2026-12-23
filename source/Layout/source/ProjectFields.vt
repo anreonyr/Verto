@@ -1,21 +1,21 @@
 // Ordinary layout-language rules. Append to an entry, or rename them.
-Site @p => p
-Cell $c => c
-Form #v => v
+Site (@p) => p
+Cell ($c) => c
+Form (#v) => v
 
-Offset @(_, n) => i32 n
-Size $(n, _, _) => i32 n
-Alignment $(_, a, _) => i32 a
+Offset (@(_, n)) => i32 (n)
+Size ($(n, _, _)) => i32 (n)
+Alignment ($(_, a, _)) => i32 (a)
 
 SameSite
-    @p @p => *
-    _  _  => .
+    (@p,@p) => *
+    (_,_) => .
 SameCell
-    $c $c => *
-    _  _  => .
+    ($c,$c) => *
+    (_,_) => .
 SameSize
-    $(n, _, _) $(n, _, _) => *
-    _          _          => .
+    ($(n, _, _),$(n, _, _)) => *
+    (_,_) => .
 SameForm
-    #v #v => *
-    _  _  => .
+    (#v,#v) => *
+    (_,_) => .

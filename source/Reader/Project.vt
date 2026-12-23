@@ -1,3 +1,3 @@
 Main () => (Reading(()),Tokens(()),(("Sequence","Cat Rev Compare"),("Exact","SameTree"),("Table","Find Put")),"ReadProgram Compile Public Lookup Collect CompileAll ReadRows Rows Kind")
-Reading () => ("Lex.vt","Group.vt","Paths.vt","Identity.vt","Pattern.vt","Scope.vt")
-Tokens () => "K V P C W Letter Digit Num Bit Literal Bracket Tight G U Fwd Back BindAs Hole Comma CallOpen Called Call Front LineItem Hash AtSign Cell MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right"
+Reading (()) => ("Lex.vt","Group.vt","Paths.vt","Identity.vt","Pattern.vt","Expression.vt","Scope.vt")
+Tokens (()) => "K V P C W Letter Digit Num Bit Literal Bracket Tight G U Fwd Back BindAs Hole Comma Front LineItem Hash AtSign Cell MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right"

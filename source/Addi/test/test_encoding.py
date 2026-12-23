@@ -12,7 +12,7 @@ def compile_one(s, reject=False):
 def effect(d,s,n):
     names=f'x{d}' if d==s else f'x{d},x{s}'
     k=str(n) if n>=0 else f'Neg({-n})'
-    return f'Plus r :: ({names}) => r{{x{d} => Add x{s} {k}}}'
+    return f'Plus r :: ({names}) => r{{x{d} => Add (x{s},{k})}}'
 def direct(d,s,n):
     return f'Addi x{d} x{s} {n}'
 items=[(5,6,n) for n in range(-2048,2048)]+[(d,s,[0,1,-1,2047,-2048][(d+s)%5]) for d in range(1,32) for s in range(32)]
@@ -23,7 +23,7 @@ for i,fields in enumerate(items):
     assert compile_one(direct(*fields))==expected,fields
     assert compile_one(effect(*fields))==expected,fields
 print('PASS',len(items),'cases per path against LLVM, 4096 immediates and 992 register pairs')
-bad=['Addi x5 x32 1','Addi x05 x6 8','Addi x5 x6 -','Addi x5 x6 18446744073709551615','Addi x5 x6 -18446744073709551615',effect(0,6,1),'F r :: (x5,x6) => r{x5 => Add x5 x6}','F r :: (x5,x6) => r{x5 => x6\nx6 => x5}', 'F (x5,x5) => (x5,x5)']
+bad=['Addi x5 x32 1','Addi x05 x6 8','Addi x5 x6 -','Addi x5 x6 18446744073709551615','Addi x5 x6 -18446744073709551615',effect(0,6,1),'F r :: (x5,x6) => r{x5 => Add (x5,x6)}','F r :: (x5,x6) => r{x5 => x6\nx6 => x5}', 'F (x5,x5) => (x5,x5)']
 bad += ['F r = (x5,x6) => r{x5 => x6}', 'F r :: (x5 x6) => r{x5 => x6}',
         'F r :: (x5,x6) => r{x5 => Add x6 (Neg 4)}']
 for n in [-2049,2048]:

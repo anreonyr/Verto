@@ -1,7 +1,7 @@
-S0 r :: (x5,x6) => r{x5 => Add x5 2, x6 => Add x6 1}
-S1 r :: (x5,x6) => r{x5 => Add x5 1, x6 => Add x6 1}
-S2 r :: (x5,x6) => r{x5 => Add x5 2, x6 => Add x6 1}
-S3 r :: (x5,x6) => r{x5 => Add x5 2047, x6 => Add x6 Neg(1)}
-S4 r :: (x5,x6) => r{x5 => Add x5 2, x6 => Add x6 1}
-S5 r :: (x5,x6) => r{x5 => Add x5 1, x6 => Add x6 1}
-S6 r :: (x5,x6) => r{x5 => Add x5 2, x6 => Add x6 1}
+S0 r :: (x5,x6) => r{x5 => Add (x5,2), x6 => Add (x6,1)}
+S1 r :: (x5,x6) => r{x5 => Add (x5,1), x6 => Add (x6,1)}
+S2 r :: (x5,x6) => r{x5 => Add (x5,2), x6 => Add (x6,1)}
+S3 r :: (x5,x6) => r{x5 => Add (x5,2047), x6 => Add (x6,Neg(1))}
+S4 r :: (x5,x6) => r{x5 => Add (x5,2), x6 => Add (x6,1)}
+S5 r :: (x5,x6) => r{x5 => Add (x5,1), x6 => Add (x6,1)}
+S6 r :: (x5,x6) => r{x5 => Add (x5,2), x6 => Add (x6,1)}

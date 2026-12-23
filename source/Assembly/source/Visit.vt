@@ -1,71 +1,59 @@
 // Demand consumes the target, Build.vt and the answers accumulated so far.
 // Every descriptor runs in an independent Core environment.
-Demand request => StartBuild Record(request)
-StartBuild (goal,rest) => BeginBuild Symbol(goal) PacketFiles(rest)
-BeginBuild goal (script,files) => Goal goal (script,files,Alphabet(Bytes(()))) ()
-Goal goal env :: (script,_,a) active
-    => Root goal env Put(goal,(),active) Unpack(ReadRun(script,(),goal,P((),()))) a
-Root _ _ _ ((),names) a => Targets Text(names,a)
-Root goal env :: (_,files,a) active (root,entry,settings) _
-    => Discover goal env active Address(Text(root,a)) Symbol(Text(entry,a)) Bindings(settings,(),a)
-Discover goal env :: (_,files,a) active owner entry bindings
-    => Gathered (goal,env,active,owner,entry,bindings) Visit(owner,(files,a,bindings),((),(),()))
+Demand (request) => StartBuild (Record(request))
+StartBuild ((goal,rest)) => BeginBuild (Symbol(goal),PacketFiles(rest))
+BeginBuild (goal,(script,files)) => Goal (goal,(script,files,Alphabet(Bytes(()))),())
+Goal (goal,env :: (script,_,a),active) => Root (goal,env,Put(goal,(),active),Unpack(ReadRun(script,(),goal,())),a)
+Root (_,_,_,((),names),a) => Targets (Text(names,a))
+Root (goal,env :: (_,files,a),active,(root,entry,settings),_) => Discover (goal,env,active,Address(Text(root,a)),Symbol(Text(entry,a)),Bindings(settings,(),a))
+Discover (goal,env :: (_,files,a),active,owner,entry,bindings) => Gathered ((goal,env,active,owner,entry,bindings),Visit(owner,(files,a,bindings),((),(),())))
 
-Instance name a => Segment Symbol(Text(name,a))
-Segment name => CleanSegment name Has(47,name) Has(0,name)
-CleanSegment name :: ((_) _) ?No ?No => name
-Path folder name => Cat folder ((47) name)
+Instance (name,a) => Segment (Symbol(Text(name,a)))
+Segment (name) => CleanSegment (name,Has(47,name),Has(0,name))
+CleanSegment (name :: ((_) _),?No,?No) => name
+Path (folder,name) => Cat (folder,((47) name))
 
 // Instance identity, physical folder and local provider port are independent.
 Bindings
-    () table _ => table
-    (((owner,folder,selector,ports)) rest) table a
-        => Bindings rest Put(Address(Text(owner,a)),(Address(Text(folder,a)),Instance(selector,a),Ports(ports,(),a)),table) a
+    ((),table,_) => table
+    ((((owner,folder,selector,ports)) rest),table,a) => Bindings (rest,Put(Address(Text(owner,a)),(Address(Text(folder,a)),Instance(selector,a),Ports(ports,(),a)),table),a)
 Ports
-    () table _ => table
-    (((port,owner)) rest) table a
-        => Ports rest Put(PortName(Text(port,a)),Address(Text(owner,a)),table) a
+    ((),table,_) => table
+    ((((port,owner)) rest),table,a) => Ports (rest,Put(PortName(Text(port,a)),Address(Text(owner,a)),table),a)
 Target
-    (?Hit,key) _ => key
-    ?Absent key => key
+    ((?Hit,key),_) => key
+    (?Absent,key) => key
 Rebind
-    () _ _ => ()
-    (((port,name,alias)) rest) table owner
-        => (((Target(Find(port,table),Relative(port,owner)),name,alias)) Rebind(rest,table,owner))
+    ((),_,_) => ()
+    ((((port,name,alias)) rest),table,owner) => (((Target(Find(port,table),Relative(port,owner)),name,alias)) Rebind(rest,table,owner))
 CheckPorts
-    () imports => imports
-    (((key,_)) rest) imports => CheckPorts rest PortUsed(key,imports,imports)
+    ((),imports) => imports
+    ((((key,_)) rest),imports) => CheckPorts (rest,PortUsed(key,imports,imports))
 PortUsed
-    #key (((#key,_,_)) _) imports => imports
-    key ((_) rest) imports => PortUsed key rest imports
+    (#key,(((#key,_,_)) _),imports) => imports
+    (key,((_) rest),imports) => PortUsed (key,rest,imports)
 CheckOwners
-    () _ units => Rev units
-    (((key,_)) rest) seen units => UsedOwner Has(key,seen) rest seen units
-UsedOwner ?Yes rest seen units => CheckOwners rest seen units
+    ((),_,units) => Rev units
+    ((((key,_)) rest),seen,units) => UsedOwner (Has(key,seen),rest,seen,units)
+UsedOwner (?Yes,rest,seen,units) => CheckOwners (rest,seen,units)
 
 // Mark before descending. A pending declaration is requested only once.
 // Close the graph only after every reached descriptor has been supplied.
-Visit owner env state :: (seen,_,_) => Known Has(owner,seen) owner env state
+Visit (owner,env,state :: (seen,_,_)) => Known (Has(owner,seen),owner,env,state)
 Known
-    ?Yes _ _ state => state
-    ?No owner env :: (_,_,bindings) (seen,units,missing)
-        => Locate owner env (((owner) seen),units,missing) Location(Find(owner,bindings),owner,bindings)
-Locate owner env :: (files,a,_) state route :: (folder,_,_)
-    => OpenFile owner env state route Path(folder,Text("Project.vt",a)) files
-OpenFile owner env state route key files => OpenUnit Find(key,files) owner env state route key
+    (?Yes,_,_,state) => state
+    (?No,owner,env :: (_,_,bindings),(seen,units,missing)) => Locate (owner,env,(((owner) seen),units,missing),Location(Find(owner,bindings),owner,bindings))
+Locate (owner,env :: (files,a,_),state,route :: (folder,_,_)) => OpenFile (owner,env,state,route,Path(folder,Text("Project.vt",a)),files)
+OpenFile (owner,env,state,route,key,files) => OpenUnit (Find(key,files),owner,env,state,route,key)
 OpenUnit
-    ?Absent _ _ (seen,units,missing) _ key => (seen,units,Include(key,missing))
-    (?Hit,text) owner env :: (_,a,_) state (folder,selector,ports) _
-        => Unit owner env state folder ports Unpack(ReadRun(text,(),selector,P((),()))) a
-Unit owner env state folder ports (paths,shared,imports,out) a
-    => WithEdges owner env state folder paths Names(Text(shared,a)) Rebind(CheckPorts(ports,Links(imports,a)),ports,owner) Names(Text(out,a))
-WithEdges owner env state folder paths atoms imports out
-    => FinishedUnit (owner,folder,paths,atoms,imports,out) Reach(imports,env,state)
+    (?Absent,_,_,(seen,units,missing),_,key) => (seen,units,Include(key,missing))
+    ((?Hit,text),owner,env :: (_,a,_),state,(folder,selector,ports),_) => Unit (owner,env,state,folder,ports,Unpack(ReadRun(text,(),selector,())),a)
+Unit (owner,env,state,folder,ports,(paths,shared,imports,out),a) => WithEdges (owner,env,state,folder,paths,Names(Text(shared,a)),Rebind(CheckPorts(ports,Links(imports,a)),ports,owner),Names(Text(out,a)))
+WithEdges (owner,env,state,folder,paths,atoms,imports,out) => FinishedUnit ((owner,folder,paths,atoms,imports,out),Reach(imports,env,state))
 Reach
-    () _ state => state
-    (((provider,_,_)) rest) env state => Reach rest env Visit(provider,env,state)
-FinishedUnit unit (seen,units,missing) => (seen,((unit) units),missing)
+    ((),_,state) => state
+    ((((provider,_,_)) rest),env,state) => Reach (rest,env,Visit(provider,env,state))
+FinishedUnit (unit,(seen,units,missing)) => (seen,((unit) units),missing)
 Gathered
-    ctx :: (goal,(_,files,a),_,_,_,bindings) (seen,units,())
-        => NextStep ctx CollectParts(CheckOwners(bindings,seen,units),(goal,files,a),((),(),()))
-    _ (_,_,missing) => Read Rev(missing)
+    (ctx :: (goal,(_,files,a),_,_,_,bindings),(seen,units,())) => NextStep (ctx,CollectParts(CheckOwners(bindings,seen,units),(goal,files,a),((),(),())))
+    (_,(_,_,missing)) => Read (Rev missing)

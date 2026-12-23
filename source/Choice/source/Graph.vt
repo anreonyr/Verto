@@ -1,62 +1,56 @@
 // Each node is (matrix reversed-code). Grow a ball of radius two, breadth first.
-Budget () => (**)
-Reach generators => Radius Budget(()) generators ((UnitRows(()),()))
+Budget (()) => (**)
+Reach (generators) => Radius (Budget(()),generators,((UnitRows(()),())))
 Radius
-    () _ nodes => nodes
-    ((_) rest) gs nodes => Radius rest gs Rev(Expand(nodes,gs,Rev(nodes)))
+    ((),_,nodes) => nodes
+    (((_) rest),gs,nodes) => Radius (rest,gs,Rev Expand(nodes,gs,Rev nodes))
 Expand
-    () _ acc => acc
-    (((matrix,code)) rest) gs acc => Expand rest gs Explore(gs,matrix,code,acc)
+    ((),_,acc) => acc
+    ((((matrix,code)) rest),gs,acc) => Expand (rest,gs,Explore(gs,matrix,code,acc))
 Explore
-    () _ _ acc => acc
-    (((_,(op,_))) rest) matrix code acc
-        => Explore rest matrix code InsertNode(Symbolic(op,matrix),op,code,acc)
-InsertNode key op code acc => IncludeNode FindRows(key,acc) key op code acc
+    ((),_,_,acc) => acc
+    ((((_,(op,_))) rest),matrix,code,acc) => Explore (rest,matrix,code,InsertNode(Symbolic(op,matrix),op,code,acc))
+InsertNode (key,op,code,acc) => IncludeNode (FindRows(key,acc),key,op,code,acc)
 IncludeNode
-    ?Absent key op code acc => (((key,((RV64I(op)) code))) acc)
-    _ _ _ _ acc => acc
+    (?Absent,key,op,code,acc) => (((key,((RV64I(op)) code))) acc)
+    (_,_,_,_,acc) => acc
 
 // To find incoming edges, apply each verified inverse to the desired state.
 // A two-edge switch may pass through a temporary state outside the budget.
 // Find those bridges by applying one more verified inverse. Never consume a
 // source row in the transient state. Code is stored in reverse order.
-Graph nodes gs => Incoming nodes nodes gs
+Graph (nodes,gs) => Incoming (nodes,nodes,gs)
 Incoming
-    () _ _ => ()
-    (((matrix,_)) rest) all gs
-        => (((matrix,Edges(gs,matrix,all,gs))) Incoming(rest,all,gs))
+    ((),_,_) => ()
+    ((((matrix,_)) rest),all,gs) => (((matrix,Edges(gs,matrix,all,gs))) Incoming(rest,all,gs))
 Edges
-    () _ _ _ => ()
-    (((_,(op,back))) rest) matrix all gs
-        => Connect Symbolic(back,matrix) op all gs Edges(rest,matrix,all,gs)
-Connect key op all gs edges => IfPresent FindRows(key,all) key RV64I(op) all gs edges
+    ((),_,_,_) => ()
+    ((((_,(op,back))) rest),matrix,all,gs) => Connect (Symbolic(back,matrix),op,all,gs,Edges(rest,matrix,all,gs))
+Connect (key,op,all,gs,edges) => IfPresent (FindRows(key,all),key,RV64I(op),all,gs,edges)
 IfPresent
-    ?Absent key word all gs edges => Bridges gs key word all edges
-    _ key word _ _ edges => (((key,(word))) edges)
+    (?Absent,key,word,all,gs,edges) => Bridges (gs,key,word,all,edges)
+    (_,key,word,_,_,edges) => (((key,(word))) edges)
 Bridges
-    () _ _ _ edges => edges
-    (((_,(op,back))) rest) middle word all edges
-        => Via Symbolic(back,middle) op word all Bridges(rest,middle,word,all,edges)
-Via src op word all edges => JoinBridge FindRows(src,all) src op word edges
+    ((),_,_,_,edges) => edges
+    ((((_,(op,back))) rest),middle,word,all,edges) => Via (Symbolic(back,middle),op,word,all,Bridges(rest,middle,word,all,edges))
+Via (src,op,word,all,edges) => JoinBridge (FindRows(src,all),src,op,word,edges)
 JoinBridge
-    ?Absent _ _ _ edges => edges
-    _ src op word edges => (((src,(word,RV64I(op)))) edges)
+    (?Absent,_,_,_,edges) => edges
+    (_,src,op,word,edges) => (((src,(word,RV64I(op)))) edges)
 
 // Every node is within Budget steps of identity. Twice Budget suffices.
-Close graph table => Propagate TwiceBits(Budget(())) graph table
+Close (graph,table) => Propagate (TwiceBits(Budget(())),graph,table)
 Propagate
-    () _ table => table
-    ((_) rest) graph table => Propagate rest graph Relax(graph,table,table)
+    ((),_,table) => table
+    (((_) rest),graph,table) => Propagate (rest,graph,Relax(graph,table,table))
 Relax
-    () () _ => ()
-    (((key :: ((#a,#b),(#c,#d)),edges)) graph) (((((#a,#b),(#c,#d)),code)) rest) table
-        => (((key,IncomingBest(edges,code,table))) Relax(graph,rest,table))
+    ((),(),_) => ()
+    ((((key :: ((#a,#b),(#c,#d)),edges)) graph),(((((#a,#b),(#c,#d)),code)) rest),table) => (((key,IncomingBest(edges,code,table))) Relax(graph,rest,table))
 IncomingBest
-    () best _ => best
-    (((key,word)) rest) best table
-        => IncomingBest rest Cheaper(best,ExtendCode(word,FindRows(key,table))) table
-ExtendCode route (?Hit,path) => Cat route path
-Cheaper a b => Prefer Compare(a,b) a b
+    ((),best,_) => best
+    ((((key,word)) rest),best,table) => IncomingBest (rest,Cheaper(best,ExtendCode(word,FindRows(key,table))),table)
+ExtendCode (route,(?Hit,path)) => Cat (route,path)
+Cheaper (a,b) => Prefer (Compare(a,b),a,b)
 Prefer
-    ?Less _ b => b
-    _ a _ => a
+    (?Less,_,b) => b
+    (_,a,_) => a

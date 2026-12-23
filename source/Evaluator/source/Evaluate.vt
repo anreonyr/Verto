@@ -1,22 +1,22 @@
 // Core inputs are closed trees. The shared matcher can open a pair directly.
 // The only failure left after dispatch is a mismatched constructor.
-MatchItem pat arg env => Match pat arg env
-MatchSpecial _ _ _ => No
+MatchItem (pat,arg,env) => Match (pat,arg,env)
+MatchSpecial (_,_,_) => No
 
 // Flatten only the selected occurrence, keeping atom spellings opaque.
-Observe ?Hash item _ => Hit Normal(Leaves(item,()))
+Observe (?Hash,item,_) => Hit (Normal(Leaves(item,())))
 Leaves
-    () tail => tail
-    (?K,k) tail => P K(k) tail
-    (?P,a,b) tail => Leaves a Leaves(b,tail)
+    ((),tail) => tail
+    ((?K,k),tail) => P (K(k),tail)
+    ((?P,a,b),tail) => Leaves (a,Leaves(b,tail))
 Normal
-    (?P,x,()) => x
-    xs => xs
+    ((?P,x,())) => x
+    (xs) => xs
 
 // A head with no defining clauses is an ordinary constructor.
-Library name args => P K(name) args
-Try _ () name _ ?Yes => Missing name
-Substitute ctx rhs table => Evaluate ctx rhs table
+Library (name,args) => P (K(name),args)
+Try (_,(),name,_,?Yes) => Missing (name)
+Substitute (ctx,rhs,table) => Evaluate (ctx,rhs,table)
 
 // The input to this entry is the original file, with no host-side tokenization.
-ReadRun input externs name args => Execute Compile(input,Public(externs)) name args
+ReadRun (input,externs,name,args) => Execute (Compile(input,Public(externs)),name,args)

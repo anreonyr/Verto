@@ -2,111 +2,109 @@
 // Aligned fields select one memory instruction. Smaller or misaligned
 // pieces are handled using byte operations, with no over-wide reads.
 Locate
-    ((_) (_) (_) (_) (_) (_) (_) (_) rest) n => Locate rest Count(n)
-    shift n => (n,shift)
-Load context rd pos w => RegisterRead context FitsRegister(w,Slots(())) rd pos w
-RegisterRead context ?Yes rd pos w => Access AccessMode(context,w,pos) Locate(pos,(48)) w rd
-Store context rs pos w => RegisterWrite context FitsRegister(w,Slots(())) rs pos w
-RegisterWrite context ?Yes rs pos w => Commit AccessMode(context,w,pos) Locate(pos,(48)) w rs
-Mode w pos => Aligned NativeSize(w) w pos
+    (((_) (_) (_) (_) (_) (_) (_) (_) rest),n) => Locate (rest,Count(n))
+    (shift,n) => (n,shift)
+Load (context,rd,pos,w) => RegisterRead (context,FitsRegister(w,Slots(())),rd,pos,w)
+RegisterRead (context,?Yes,rd,pos,w) => Access (AccessMode(context,w,pos),Locate(pos,(48)),w,rd)
+Store (context,rs,pos,w) => RegisterWrite (context,FitsRegister(w,Slots(())),rs,pos,w)
+RegisterWrite (context,?Yes,rs,pos,w) => Commit (AccessMode(context,w,pos),Locate(pos,(48)),w,rs)
+Mode (w,pos) => Aligned (NativeSize(w),w,pos)
 NativeSize
-    (_) => Packed
-    (_,_,_,_,_,_,_,_) => DirectByte
-    bits => Larger Locate(bits,(48))
+    ((_)) => Packed
+    ((_,_,_,_,_,_,_,_)) => DirectByte
+    (bits) => Larger (Locate(bits,(48)))
 Larger
-    ((50),()) => HalfWord
-    ((52),()) => FullWord
-    ((56),()) => DoubleWord
-    _ => Packed
+    (((50),())) => HalfWord
+    (((52),())) => FullWord
+    (((56),())) => DoubleWord
+    (_) => Packed
 Aligned
-    ?Packed _ _ => Packed
-    kind _ () => kind
-    kind width pos => AlignLoop width width pos kind
+    (?Packed,_,_) => Packed
+    (kind,_,()) => kind
+    (kind,width,pos) => AlignLoop (width,width,pos,kind)
 AlignLoop
-    _ () () kind => kind
-    _ _ () _ => Packed
-    width () pos kind => AlignLoop width width pos kind
-    width ((_) w) ((_) p) kind => AlignLoop width w p kind
+    (_,(),(),kind) => kind
+    (_,_,(),_) => Packed
+    (width,(),pos,kind) => AlignLoop (width,width,pos,kind)
+    (width,((_) w),((_) p),kind) => AlignLoop (width,w,p,kind)
 Access
-    (?Chunks,kind,part) (n,()) width reg => ChunkRead kind part width n reg
-    (?Window,kind,low) (n,_) width reg => ReadWindow kind n low width reg
-    ?Packed (n,shift) width reg => ReadPieces Pieces(n,shift,width,()) reg
-    kind (n,()) _ reg => (Site(reg,Memory(ReadCode(kind),10,Displacement(n))))
+    ((?Chunks,kind,part),(n,()),width,reg) => ChunkRead (kind,part,width,n,reg)
+    ((?Window,kind,low),(n,_),width,reg) => ReadWindow (kind,n,low,width,reg)
+    (?Packed,(n,shift),width,reg) => ReadPieces (Pieces(n,shift,width,()),reg)
+    (kind,(n,()),_,reg) => (Site(reg,Memory(ReadCode(kind),10,Displacement(n))))
 Commit
-    (?Chunks,kind,part) (n,()) width reg => ChunkWrite kind part width n reg ()
-    (?Window,kind,low) (n,_) width reg => WriteWindow kind n low width reg
-    ?Packed (n,shift) width reg => WritePieces Pieces(n,shift,width,()) reg
-    kind (n,()) _ reg => (Memory(WriteCode(kind),10,Displacement(n),Cell(reg)))
+    ((?Chunks,kind,part),(n,()),width,reg) => ChunkWrite (kind,part,width,n,reg,())
+    ((?Window,kind,low),(n,_),width,reg) => WriteWindow (kind,n,low,width,reg)
+    (?Packed,(n,shift),width,reg) => WritePieces (Pieces(n,shift,width,()),reg)
+    (kind,(n,()),_,reg) => (Memory(WriteCode(kind),10,Displacement(n),Cell(reg)))
 ReadCode
-    ?DirectByte => (*..)
-    ?HalfWord => (*.*)
-    ?FullWord => (**.)
-    ?DoubleWord => (.**)
+    (?DirectByte) => (*..)
+    (?HalfWord) => (*.*)
+    (?FullWord) => (**.)
+    (?DoubleWord) => (.**)
 WriteCode
-    ?DirectByte => (...)
-    ?HalfWord => (..*)
-    ?FullWord => (.*.)
-    ?DoubleWord => (.**)
-Displacement rev => ((.) Encode(((),(),(),(),(),(),(),(),(),(),()),Rev(rev)))
+    (?DirectByte) => (...)
+    (?HalfWord) => (..*)
+    (?FullWord) => (.*.)
+    (?DoubleWord) => (.**)
+Displacement (rev) => ((.) Encode(((),(),(),(),(),(),(),(),(),(),()),Rev rev))
 // Leaf functions terminate locally. Encode after all relative spans are known.
-Emit ops => Cat ops (PC(Link(0),Immediate(1,Displacement((48)))))
+Emit (ops) => Cat (ops,(PC(Link(0),Immediate(1,Displacement((48))))))
 // Split into (byte-displacement, low padding, significant bits,
 // high padding, offset in result). Every tuple covers exactly one byte.
 Pieces
-    _ _ () _ => ()
-    n low width used => Piece n low Drop(low,Eight(())) width () used
+    (_,_,(),_) => ()
+    (n,low,width,used) => Piece (n,low,Drop(low,Eight(())),width,(),used)
 Drop
-    () bits => bits
-    ((_) n) ((_) bits) => Drop n bits
+    ((),bits) => bits
+    (((_) n),((_) bits)) => Drop (n,bits)
 Piece
-    n low () rest part used => (((n,low,part,(),used)) Pieces(Count(n),(),rest,Cat(used,part)))
-    n low high () part used => ((n,low,part,high,used))
-    n low ((_) high) ((_) tail) part used => Piece n low high tail ((()) part) used
-Amount count => ShiftIndex count (48)
+    (n,low,(),rest,part,used) => (((n,low,part,(),used)) Pieces(Count(n),(),rest,Cat(used,part)))
+    (n,low,high,(),part,used) => ((n,low,part,high,used))
+    (n,low,((_) high),((_) tail),part,used) => Piece (n,low,high,tail,((()) part),used)
+Amount (count) => ShiftIndex (count,(48))
 ShiftIndex
-    () digits => Encode ((),(),(),(),(),()) Rev(digits)
-    ((_) xs) digits => ShiftIndex xs Count(digits)
+    ((),digits) => Encode (((),(),(),(),(),()),Rev digits)
+    (((_) xs),digits) => ShiftIndex (xs,Count(digits))
 Ones
-    () => ()
-    ((_) xs) => ((*) Ones(xs))
-ByteImmediate byte => ((.) (.) (.) (.) byte)
+    (()) => ()
+    (((_) xs)) => ((*) Ones(xs))
+ByteImmediate (byte) => ((.) (.) (.) (.) byte)
 ShiftRight
-    _ () => ()
-    reg count => (Site(reg,RightBits(reg,Amount(count))))
+    (_,()) => ()
+    (reg,count) => (Site(reg,RightBits(reg,Amount(count))))
 ShiftLeft
-    _ () => ()
-    reg count => (Site(reg,LeftBits(reg,Amount(count))))
+    (_,()) => ()
+    (reg,count) => (Site(reg,LeftBits(reg,Amount(count))))
 MaskTo
-    _ () _ => ()
-    reg ((_) _) part => (Site(reg,MaskBits(reg,ByteImmediate(Cat(ZerosOf(Drop(part,Eight(()))),Ones(part))))))
-ReadOne (n,low,part,high,used) reg
-    => ((Site(reg,Memory((*..),10,Displacement(n)))) Cat(ShiftRight(reg,low),Cat(MaskTo(reg,high,part),ShiftLeft(reg,used))))
+    (_,(),_) => ()
+    (reg,((_) _),part) => (Site(reg,MaskBits(reg,ByteImmediate(Cat(ZerosOf(Drop(part,Eight(()))),Ones(part))))))
+ReadOne ((n,low,part,high,used),reg) => ((Site(reg,Memory((*..),10,Displacement(n)))) Cat(ShiftRight(reg,low),Cat(MaskTo(reg,high,part),ShiftLeft(reg,used))))
 ReadPieces
-    ((first) more) 10 => Cat ReadOne(first,5) Cat(ReadMore(more,5),(Site(10,Either(5,0))))
-    ((first) more) reg => Cat ReadOne(first,reg) ReadMore(more,reg)
+    (((first) more),10) => Cat (ReadOne(first,5),Cat(ReadMore(more,5),(Site(10,Either(5,0)))))
+    (((first) more),reg) => Cat (ReadOne(first,reg),ReadMore(more,reg))
 ReadMore
-    () _ => ()
-    ((piece) more) reg => Cat ReadOne(piece,30) ((Site(reg,Either(reg,30))) ReadMore(more,reg))
+    ((),_) => ()
+    (((piece) more),reg) => Cat (ReadOne(piece,30),((Site(reg,Either(reg,30))) ReadMore(more,reg)))
 WritePieces
-    () _ => ()
-    ((piece) more) rs => Cat WriteOne(piece,rs) WritePieces(more,rs)
+    ((),_) => ()
+    (((piece) more),rs) => Cat (WriteOne(piece,rs),WritePieces(more,rs))
 WriteOne
-    (n,(),_,(),()) rs => (Memory((...),10,Displacement(n),Cell(rs)))
-    (n,(),_,(),used) rs => (Site(30,RightBits(rs,Amount(used))),Memory((...),10,Displacement(n),Cell(30)))
-    (n,low,part,high,used) rs
-        => ((Site(30,RightBits(rs,Amount(used)))) Cat(MaskTo(30,(()),part),Cat(ShiftLeft(30,low),MergeByte(Displacement(n),ByteImmediate(Cat(Ones(high),Cat(ZerosOf(part),Ones(low))))))))
-MergeByte addr keep => (Site(31,Memory((*..),10,addr)),Site(31,MaskBits(31,keep)),Site(30,Either(31,30)),Memory((...),10,addr,Cell(30)))
+    ((n,(),_,(),()),rs) => (Memory((...),10,Displacement(n),Cell(rs)))
+    ((n,(),_,(),used),rs) => (Site(30,RightBits(rs,Amount(used))),Memory((...),10,Displacement(n),Cell(30)))
+    ((n,low,part,high,used),rs) => ((Site(30,RightBits(rs,Amount(used)))) Cat(MaskTo(30,(()),part),Cat(ShiftLeft(30,low),MergeByte(Displacement(n),ByteImmediate(Cat(Ones(high),Cat(ZerosOf(part),Ones(low))))))))
+MergeByte (addr,keep) => (Site(31,Memory((*..),10,addr)),Site(31,MaskBits(31,keep)),Site(30,Either(31,30)),Memory((...),10,addr,Cell(30)))
 // Signed 12-bit forms fold into one ADDI. Otherwise construct the form in
 // base 256. The first octet is sign-extended; later octets are unsigned.
-Materialize rd bits => Narrow rd bits bits
+Materialize (rd,bits) => Narrow (rd,bits,bits)
 Narrow
-    rd (a,b,c,d,e,f,g,h,i,j,k,l) _ => (Site(rd,Immediate(0,(a,b,c,d,e,f,g,h,i,j,k,l))))
-    rd ((#s) (#s) more) full => Narrow rd ((s) more) full
-    rd _ full => Wide rd Rev(Octets(full,()))
+    (rd,(a,b,c,d,e,f,g,h,i,j,k,l),_) => (Site(rd,Immediate(0,(a,b,c,d,e,f,g,h,i,j,k,l))))
+    (rd,((#s) (#s) more),full) => Narrow (rd,((s) more),full)
+    (rd,_,full) => Wide (rd,Rev Octets(full,()))
 Wide
-    rd (((........)) (((.) xs)) more) => Wide rd ((((.) xs)) more)
-    rd (((********)) (((*) xs)) more) => Wide rd ((((*) xs)) more)
-    rd (((a,b,c,d,e,f,g,h)) rest) => ((Site(rd,Immediate(0,(a,a,a,a,a,b,c,d,e,f,g,h)))) BuildBytes(rd,rest))
+    (rd,(((........)) (((.) xs)) more)) => Wide (rd,((((.) xs)) more))
+    (rd,(((********)) (((*) xs)) more)) => Wide (rd,((((*) xs)) more))
+    (rd,(((a,b,c,d,e,f,g,h)) rest)) => ((Site(rd,Immediate(0,(a,a,a,a,a,b,c,d,e,f,g,h)))) BuildBytes(rd,rest))
 BuildBytes
-    _ () => ()
-    rd (((a,b,c,d,e,f,g,h)) rest) => ((Site(rd,Shift(rd))) (Site(rd,Immediate(rd,(.,.,.,.,a,b,c,d,e,f,g,h)))) BuildBytes(rd,rest))
+    (_,()) => ()
+    (rd,(((a,b,c,d,e,f,g,h)) rest)) => ((Site(rd,Shift(rd))) (Site(rd,Immediate(rd,(.,.,.,.,a,b,c,d,e,f,g,h)))) BuildBytes(rd,rest))

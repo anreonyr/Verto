@@ -1,1 +1,1 @@
-Nested r :: (x6,x5) => r{x5 => Add Add(12,x6) Neg(4)}
+Nested r :: (x6,x5) => r{x5 => Add (Add(12,x6),Neg(4))}

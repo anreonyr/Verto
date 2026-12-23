@@ -1,87 +1,81 @@
 // Compile-time path specialization. Only an undecidable value comparison
 // forks. The original input stays symbolic on both paths, so the matcher,
 // update expander and Diff can all reuse the original bindings.
-Specialize program name before end facts
-    => Residual Call((program,facts),name,P(before,())) program name before end facts
+Specialize (program,name,before,end,facts) => Residual (Call((program,facts),name,before),program,name,before,end,facts)
 Residual
-    (?Ask,key) program name before end facts
-        => Branch end key Specialize(program,name,before,end,(((key,Yes)) facts)) Specialize(program,name,before,end,(((key,No)) facts))
-    (?Rewrite,target,value,places) _ _ _ end _ => WriteRecord end target Bare(value) places
-    value _ _ _ end _ => ResultAt Interval(value) end Bare(value)
+    ((?Ask,key),program,name,before,end,facts) => Branch (end,key,Specialize(program,name,before,end,(((key,Yes)) facts)),Specialize(program,name,before,end,(((key,No)) facts)))
+    ((?Rewrite,target,value,places),_,_,_,end,_) => WriteRecord (end,target,Bare(value),places)
+    (value,_,_,_,end,_) => ResultAt (Interval(value),end,Bare(value))
 
 // Content comparison has already selected corresponding bit ranges.
 Test
-    (pos,(()),(?K,(*))) env => DecideFact TestBit(pos) Yes env
-    (pos,(()),(?K,(.))) env => DecideFact TestBit(pos) No env
-    (pos,w,(?K,bits)) env => DecideFact CompareBits(pos,w,K(bits)) Yes env
-    (a,w,(?Cell,b)) env => TestSites SameLength(a,b) a b w env
+    ((pos,(()),(?K,(*))),env) => DecideFact (TestBit(pos),Yes,env)
+    ((pos,(()),(?K,(.))),env) => DecideFact (TestBit(pos),No,env)
+    ((pos,w,(?K,bits)),env) => DecideFact (CompareBits(pos,w,K(bits)),Yes,env)
+    ((a,w,(?Cell,b)),env) => TestSites (SameLength(a,b),a,b,w,env)
 TestSites
-    ?Yes _ _ _ env => Matched env
-    ?No a b w (facts,table) => Compared Find(CompareBits(b,w,Cell(a)),facts) a b w (facts,table)
+    (?Yes,_,_,_,env) => Matched (env)
+    (?No,a,b,w,(facts,table)) => Compared (Find(CompareBits(b,w,Cell(a)),facts),a,b,w,(facts,table))
 Compared
-    ?Absent a b w env => DecideFact CompareBits(a,w,Cell(b)) Yes env
-    (?Hit,?Yes) _ _ _ env => Matched env
-    (?Hit,?No) _ _ _ _ => No
-DecideFact key want (facts,table) => Answer Find(key,facts) key want (facts,table)
+    (?Absent,a,b,w,env) => DecideFact (CompareBits(a,w,Cell(b)),Yes,env)
+    ((?Hit,?Yes),_,_,_,env) => Matched (env)
+    ((?Hit,?No),_,_,_,_) => No
+DecideFact (key,want,(facts,table)) => Answer (Find(key,facts),key,want,(facts,table))
 Answer
-    ?Absent key _ _ => Ask key
-    (?Hit,#want) _ #want env => Matched env
-    _ _ _ _ => No
+    (?Absent,key,_,_) => Ask (key)
+    ((?Hit,#want),_,#want,env) => Matched (env)
+    (_,_,_,_) => No
 
 // Both children end in ret. The conditional skips the fall-through
 // child when false. No runtime matcher, labels, or stack frames.
-Branch mode key yes no => BranchCode SameTree(yes,no) mode key yes no
+Branch (mode,key,yes,no) => BranchCode (SameTree(yes,no),mode,key,yes,no)
 BranchCode
-    ?Yes _ _ ops _ => ops
-    ?No _ (?TestBit,pos) yes no => BitBranch Locate(pos,(48)) yes no
-    ?No mode (?CompareBits,pos,w,source) yes no
-        => Cat Load(mode,5,pos,w) Cat(Operand(mode,w,source),((SkipUnequal(5,6,Distance(yes))) Cat(yes,no)))
+    (?Yes,_,_,ops,_) => ops
+    (?No,_,(?TestBit,pos),yes,no) => BitBranch (Locate(pos,(48)),yes,no)
+    (?No,mode,(?CompareBits,pos,w,source),yes,no) => Cat (Load(mode,5,pos,w),Cat(Operand(mode,w,source),((SkipUnequal(5,6,Distance(yes))) Cat(yes,no))))
 Operand
-    _ w (?K,bits) => Materialize 6 FillHigh(w,bits)
-    mode w (?Cell,src) => Load mode 6 src w
+    (_,w,(?K,bits)) => Materialize (6,FillHigh(w,bits))
+    (mode,w,(?Cell,src)) => Load (mode,6,src,w)
 // Preserve the loaded byte in t0. t1 holds the masked test. A
 // child starting with exactly the same LBU can use the parent's t0.
 // Never propagate through a write, a different load, or other code.
-BitBranch (addr,low) yes no
-    => ByteBranch Displacement(addr) BitMaskValue(low) yes no
-ByteBranch offset mask yes no
-    => ((Site(5,Memory((*..),10,offset))) (Site(6,MaskBits(5,mask))) ByteArms(ReuseByte(offset,yes),ReuseByte(offset,no)))
+BitBranch ((addr,low),yes,no) => ByteBranch (Displacement(addr),BitMaskValue(low),yes,no)
+ByteBranch (offset,mask,yes,no) => ((Site(5,Memory((*..),10,offset))) (Site(6,MaskBits(5,mask))) ByteArms(ReuseByte(offset,yes),ReuseByte(offset,no)))
 ReuseByte
-    offset (((?Site,5,(?Memory,(*..),10,addr))) more) => ReuseLoad SameTree(offset,addr) addr more
-    _ ops => ops
+    (offset,(((?Site,5,(?Memory,(*..),10,addr))) more)) => ReuseLoad (SameTree(offset,addr),addr,more)
+    (_,ops) => ops
 ReuseLoad
-    ?Yes _ more => more
-    ?No addr more => ((Site(5,Memory((*..),10,addr))) more)
-ByteArms yes no => ((SkipEqual(6,0,Distance(yes))) Cat(yes,no))
-BitMaskValue low => ByteImmediate Cat(ZerosOf(Drop(((()) low),Eight(()))),((*) ZerosOf(low)))
+    (?Yes,_,more) => more
+    (?No,addr,more) => ((Site(5,Memory((*..),10,addr))) more)
+ByteArms (yes,no) => ((SkipEqual(6,0,Distance(yes))) Cat(yes,no))
+BitMaskValue (low) => ByteImmediate (Cat(ZerosOf(Drop(((()) low),Eight(()))),((*) ZerosOf(low))))
 
 // The branch PC is the origin. All instructions are four bytes.
 // Encode bits 11..2 of a forward displacement, up to 1023 words.
-Distance ops => CountWords ops (49)
+Distance (ops) => CountWords (ops,(49))
 CountWords
-    () n => Encode ((),(),(),(),(),(),(),(),(),()) Rev(n)
-    ((_) more) n => CountWords more Count(n)
-BranchWord a b fn bits => RelativeWord a b fn ((.) bits)
+    ((),n) => Encode (((),(),(),(),(),(),(),(),(),()),Rev n)
+    (((_) more),n) => CountWords (more,Count(n))
+BranchWord (a,b,fn,bits) => RelativeWord (a,b,fn,((.) bits))
 
 // Loops need signed displacements. Resolve zero-size marks after choosing
 // the layout, always relative to the branch instruction, in 4-byte units.
-ResolveMarks ops => Relocate ops () MarkPositions(ops,(),())
+ResolveMarks (ops) => Relocate (ops,(),MarkPositions(ops,(),()))
 MarkPositions
-    () _ labels => labels
-    (((?Label,key)) more) pc labels => MarkPositions more pc Put(key,pc,labels)
-    ((_) more) pc labels => MarkPositions more ((()) pc) labels
+    ((),_,labels) => labels
+    ((((?Label,key)) more),pc,labels) => MarkPositions (more,pc,Put(key,pc,labels))
+    (((_) more),pc,labels) => MarkPositions (more,((()) pc),labels)
 Relocate
-    () _ _ => ()
-    (((?Label,_)) more) pc labels => Relocate more pc labels
-    ((op) more) pc labels => ((RelativeOp(op,pc,labels)) Relocate(more,((()) pc),labels))
+    ((),_,_) => ()
+    ((((?Label,_)) more),pc,labels) => Relocate (more,pc,labels)
+    (((op) more),pc,labels) => ((RelativeOp(op,pc,labels)) Relocate(more,((()) pc),labels))
 RelativeOp
-    (?JumpEq,a,b,mark) pc labels => OffsetEq a b RelativeBits(pc,BoundValue(Find(mark,labels)))
-    (?JumpNe,a,b,mark) pc labels => OffsetNe a b RelativeBits(pc,BoundValue(Find(mark,labels)))
-    op _ _ => op
+    ((?JumpEq,a,b,mark),pc,labels) => OffsetEq (a,b,RelativeBits(pc,BoundValue(Find(mark,labels))))
+    ((?JumpNe,a,b,mark),pc,labels) => OffsetNe (a,b,RelativeBits(pc,BoundValue(Find(mark,labels))))
+    (op,_,_) => op
 RelativeBits
-    ((_) here) ((_) there) => RelativeBits here there
-    () forward => ((.) CountWords(forward,(48)))
-    back () => Increment Flip(((.) CountWords(back,(48))))
-RelativeWord a b fn (sign,u,v,w,x,y,z,i,j,k,l)
-    => Little ((sign,v,w,x,y,z,i),RegBits(b),RegBits(a),fn,(j,k,l,.,u),(**...**))
-RegisterWord a b d fn => Little ((.......),RegBits(b),RegBits(a),fn,RegBits(d),(.**..**))
+    (((_) here),((_) there)) => RelativeBits (here,there)
+    ((),forward) => ((.) CountWords(forward,(48)))
+    (back,()) => Increment (Flip(((.) CountWords(back,(48)))))
+RelativeWord (a,b,fn,(sign,u,v,w,x,y,z,i,j,k,l)) => Little (((sign,v,w,x,y,z,i),RegBits(b),RegBits(a),fn,(j,k,l,.,u),(**...**)))
+RegisterWord (a,b,d,fn) => Little (((.......),RegBits(b),RegBits(a),fn,RegBits(d),(.**..**)))

@@ -1,193 +1,190 @@
 // Field patterns. A naked name marks one site. A shared name marks content.
 // Keep labels until all simultaneous replacements have been expanded.
 Field
-    (?Literal,value) => Literal value
-    (?Bit,bit) => Bit bit
+    (?Literal,value) => Literal (value)
+    (?Bit,bit) => Bit (bit)
     ?Hole => Anon
-    (?Num,digits) => K digits
-    (?W,name) => V name
-    (?K,name) => K name
+    (?Num,digits) => K (digits)
+    (?W,name) => V (name)
+    (?K,name) => K (name)
     (?Arm,ts) => Template ts
-    (?G,ts) => TreePattern Has(58,ts) ts
-    (?Bracket,ts) => Spaces SpaceGroup(Has(Comma,ts),ts)
-    (?Vertical,rows) => Field G(FieldLines(Paths(Roots(rows))))
+    (?G,ts) => TreePattern (Has(58,ts),ts)
+    (?Bracket,ts) => Spaces (SpaceGroup(Has(Comma,ts),ts))
+    (?Vertical,rows) => Field G(FieldLines(Paths(Roots rows)))
 
 // Only a width can take a pinned offset. In a pattern the three
 // prefixes accept the same variable, wildcard or grouped pattern.
 Template
     () => ()
-    ((name) ((?Tight,spec)) (?AtSign) (p) rest) => Slot name Dimensions(p,spec) rest
-    ((name) ((?Tight,spec)) rest) => Slot name Dimensions(Hole,spec) rest
-    ((?AtSign) (t) rest) => P C(Site,SitePattern(ProjectionPattern(t))) Template(rest)
-    ((?Cell) (t) rest) => P C(Cell,CellPattern(ProjectionPattern(t))) Template(rest)
-    ((?Hash) (t) rest) => P C(Hash,ProjectionPattern(t)) Template(rest)
-    (((?Num,label)) (?BindAs) more) => Attach label Template(more)
-    (((?W,label)) (?BindAs) more) => Attach label Template(more)
-    ((?MatchKey) ((?W,name)) rest) => P K(name) Template(rest)
-    ((?NewKey) ((?W,name)) rest) => P K(name) Template(rest)
-    ((token) rest) => P Field(token) Template(rest)
+    ((name) ((?Tight,spec)) (?AtSign) (p) rest) => Slot (name,Dimensions(p,spec),rest)
+    ((name) ((?Tight,spec)) rest) => Slot (name,Dimensions(Hole,spec),rest)
+    ((?AtSign) (t) rest) => P (C(Site,SitePattern(ProjectionPattern(t))),Template rest)
+    ((?Cell) (t) rest) => P (C(Cell,CellPattern(ProjectionPattern(t))),Template rest)
+    ((?Hash) (t) rest) => P (C(Hash,ProjectionPattern(t)),Template rest)
+    (((?Num,label)) (?BindAs) more) => Attach (label,Template more)
+    (((?W,label)) (?BindAs) more) => Attach (label,Template more)
+    ((?MatchKey) ((?W,name)) rest) => P (K(name),Template rest)
+    ((?NewKey) ((?W,name)) rest) => P (K(name),Template rest)
+    ((token) rest) => P (Field token,Template rest)
 Slot
-    (?Num,label) spec rest => Slot W(label) spec rest
-    ?Hole spec rest => P Span((),spec,Open) Template(rest)
-    (?W,name) spec ((?BindAs) (field) more) => P Span(name,spec,Field(field)) Template(more)
-    (?W,name) spec rest => P Span(name,spec,Open) Template(rest)
+    ((?Num,label),spec,rest) => Slot (W(label),spec,rest)
+    (?Hole,spec,rest) => P (Span((),spec,Open),Template rest)
+    ((?W,name),spec,((?BindAs) (field) more)) => P (Span(name,spec,Field field),Template more)
+    ((?W,name),spec,rest) => P (Span(name,spec,Open),Template rest)
 Dimensions
-    p (w) => Section Coordinate(p) Dimension(w) Open
-    p (w,a) => Section Coordinate(p) Dimension(w) Boundary(a)
+    (p,(w)) => Section (Coordinate(p),Dimension(w),Open)
+    (p,(w,a)) => Section (Coordinate(p),Dimension(w),Boundary(a))
 ProjectionPattern
-    (?G,ts) => Field G(ts)
-    ?Hole => Anon
-    (?W,key) => V key
+    ((?G,ts)) => Field G(ts)
+    (?Hole) => Anon
+    ((?W,key)) => V (key)
 // A whole descriptor or an exact decomposition has the same arity in
 // both readers. Malformed shapes are errors even in an unused clause.
 SitePattern
-    row :: (?P,_,(?P,_,())) => row
-    x => DescriptorName x
+    (row :: (?P,_,(?P,_,()))) => row
+    (x) => DescriptorName (x)
 CellPattern
-    row :: (?P,_,(?P,_,(?P,_,()))) => row
-    x => DescriptorName x
+    (row :: (?P,_,(?P,_,(?P,_,())))) => row
+    (x) => DescriptorName (x)
 DescriptorName
-    (?V,key) => V key
-    ?Anon => Anon
-Attach label (?P,item,more) => P Label(label,item) more
+    ((?V,key)) => V (key)
+    (?Anon) => Anon
+Attach (label,(?P,item,more)) => P (Label(label,item),more)
 
 // Commas protect each complete item, including aliases and annotations.
 // A single item is a singleton. Adjacent groups concatenate their items,
 // with at most one unknown suffix on the pattern side.
 Delimited
-    (x) rev => (Rev(((x) rev)))
-    ((?Comma) (y) ys) ((x) xs) => ((Rev(((x) xs))) Delimited(((y) ys),()))
-    ((?Comma) _) _ => Invalid ()
-    ((x) xs) rev => Delimited xs ((x) rev)
+    ((x),rev) => (Rev ((x) rev))
+    (((?Comma) (y) ys),((x) xs)) => ((Rev ((x) xs)) Delimited(((y) ys),()))
+    (((?Comma) _),_) => Invalid (())
+    (((x) xs),rev) => Delimited (xs,((x) rev))
 // Keep the explicit right subtree as one item, even for a single Bit.
 TreePattern
-    ?No ts => FormGroup Has(Comma,ts) ts
-    ?Yes ts => PairPattern Cut(ts,58,())
-PairPattern (prefix,tail) => AppendPattern FormItems(Delimited(prefix,())) OneForm(tail)
+    (?No,ts) => FormGroup (Has(Comma,ts),ts)
+    (?Yes,ts) => PairPattern (Cut(ts,58,()))
+PairPattern ((prefix,tail)) => AppendPattern (FormItems(Delimited(prefix,())),OneForm(tail))
 FormGroup
-    ?Yes ts => FormItems Delimited(ts,())
-    ?No () => ()
-    ?No (one) => Template (one)
-    ?No (((?G,ts)) more) => AppendPattern Field(G(ts)) FormParts(more)
-    ?No (((?Bit,b)) more) => P Bit(b) FormParts(more)
-    ?No ts => P Single(Template(ts)) ()
+    (?Yes,ts) => FormItems (Delimited(ts,()))
+    (?No,()) => ()
+    (?No,(one)) => Template (one)
+    (?No,(((?G,ts)) more)) => AppendPattern (Field G(ts),FormParts(more))
+    (?No,(((?Bit,b)) more)) => P (Bit(b),FormParts(more))
+    (?No,ts) => P (Single Template ts,())
 FormItems
-    () => ()
-    ((ts) rest) => P OneForm(ts) FormItems(rest)
+    (()) => ()
+    (((ts) rest)) => P (OneForm(ts),FormItems(rest))
 OneForm
-    (((?Bit,a)) ((?Bit,b)) more) => OnlyBits ((Bit(a)) (Bit(b)) more)
-    ts => Single Template(ts)
+    ((((?Bit,a)) ((?Bit,b)) more)) => OnlyBits (((Bit(a)) (Bit(b)) more))
+    (ts) => Single Template ts
 OnlyBits
-    () => ()
-    (((?Bit,b)) more) => P Bit(b) OnlyBits(more)
+    (()) => ()
+    ((((?Bit,b)) more)) => P (Bit(b),OnlyBits(more))
 FormParts
-    () => ()
-    (((?Bit,b)) rest) => P Bit(b) FormParts(rest)
-    (((?G,ts)) rest) => AppendPattern Field(G(ts)) FormParts(rest)
-    ts => Single Template(ts)
+    (()) => ()
+    ((((?Bit,b)) rest)) => P (Bit(b),FormParts(rest))
+    ((((?G,ts)) rest)) => AppendPattern (Field G(ts),FormParts(rest))
+    (ts) => Single Template ts
 AppendPattern
-    () tail => tail
-    (?P,first,rest) tail => P first AppendPattern(rest,tail)
-    other () => other
+    ((),tail) => tail
+    ((?P,first,rest),tail) => P (first,AppendPattern(rest,tail))
+    (other,()) => other
 
 // Keep fragment references until named layouts have been collected.
 SpaceGroup
-    ?Yes ts => SpaceItems Delimited(ts,())
-    ?No () => ()
-    ?No (t) => P SpaceItem((t)) ()
-    ?No ((name) ((?Bracket,spec)) (?AtSign) rest) => P SpaceItem(((name) (Bracket(spec)) (AtSign) rest)) ()
-    ?No ((name) ((?Tight,spec)) rest) => P SpaceItem(((name) (Tight(spec)) rest)) ()
-    ?No ((name) (?BindAs) rest) => P SpaceItem(((name) (BindAs) rest)) ()
-    ?No ts => SpaceParts ts
+    (?Yes,ts) => SpaceItems (Delimited(ts,()))
+    (?No,()) => ()
+    (?No,(t)) => P (SpaceItem((t)),())
+    (?No,((name) ((?Bracket,spec)) (?AtSign) rest)) => P (SpaceItem(((name) (Bracket(spec)) (AtSign) rest)),())
+    (?No,((name) ((?Tight,spec)) rest)) => P (SpaceItem(((name) (Tight(spec)) rest)),())
+    (?No,((name) (?BindAs) rest)) => P (SpaceItem(((name) (BindAs) rest)),())
+    (?No,ts) => SpaceParts (ts)
 SpaceItems
-    () => ()
-    ((ts) rest) => P SpaceItem(ts) SpaceItems(rest)
+    (()) => ()
+    (((ts) rest)) => P (SpaceItem(ts),SpaceItems(rest))
 SpaceItem
-    (((?W,name)) ((?Bracket,spec)) (?AtSign) (p) rest) => Single Slot(W(name),Dimensions(p,spec),rest)
-    (((?W,name)) ((?Bracket,spec)) rest) => Single Slot(W(name),Dimensions(Hole,spec),rest)
-    ((?Num,digits)) => Pad PositiveCount(digits)
-    ts => Single Template(ts)
+    ((((?W,name)) ((?Bracket,spec)) (?AtSign) (p) rest)) => Single Slot(W(name),Dimensions(p,spec),rest)
+    ((((?W,name)) ((?Bracket,spec)) rest)) => Single Slot(W(name),Dimensions(Hole,spec),rest)
+    (((?Num,digits))) => Pad (PositiveCount(digits))
+    (ts) => Single Template ts
 SpaceParts
-    () => ()
-    (((?W,name)) more) => P SpreadSlot(name) SpaceParts(more)
-    (((?Bracket,ts)) more) => AppendPattern SpaceGroup(Has(Comma,ts),ts) SpaceParts(more)
+    (()) => ()
+    ((((?W,name)) more)) => P (SpreadSlot(name),SpaceParts(more))
+    ((((?Bracket,ts)) more)) => AppendPattern (SpaceGroup(Has(Comma,ts),ts),SpaceParts(more))
 
 // Labels keep the original occurrence. A projection without an explicit
 // label gets a private key, so rebuilding a parent preserves every child.
 Numbered
-    (?Label,name,(?C,kind,pat)) path => Label name C(kind,pat)
-    (?C,kind,pat) path => Label ((0) path) C(kind,pat)
-    (?P,a,b) path => P Numbered(a,((0) path)) Numbered(b,((1) path))
-    (?Label,name,item) path => Label name Numbered(item,path)
-    ?Anon path => V ((0) path)
-    other path => other
+    ((?Label,name,(?C,kind,pat)),path) => Label (name,C(kind,pat))
+    ((?C,kind,pat),path) => Label (((0) path),C(kind,pat))
+    ((?P,a,b),path) => P (Numbered(a,((0) path)),Numbered(b,((1) path)))
+    ((?Label,name,item),path) => Label (name,Numbered(item,path))
+    (?Anon,path) => V (((0) path))
+    (other,path) => other
 
 // Each row starts with its key. Return all remaining fields unchanged.
 Find
-    key () => Absent
-    key ((((name) fields)) rest) => FoundRow SameTree(key,name) key fields rest
+    (key,()) => Absent
+    (key,((((name) fields)) rest)) => FoundRow (SameTree(key,name),key,fields,rest)
 FoundRow
-    ?Yes _ fields _ => ((Hit) fields)
-    ?No key _ rest => Find key rest
-Put key value env => Unique Find(key,env) key value env
-Unique ?Absent key value env => (((key,value)) env)
+    (?Yes,_,fields,_) => ((Hit) fields)
+    (?No,key,_,rest) => Find (key,rest)
+Put (key,value,env) => Unique (Find(key,env),key,value,env)
+Unique (?Absent,key,value,env) => (((key,value)) env)
 Index
-    (?P,a,b) env => Index b Index(a,env)
-    (?Label,key,item) env => Index item Put(key,item,env)
-    (?V,((0) path)) env => env
-    (?V,name) env => Put name V(name) env
-    (?C,kind,pat) env => IndexProjection kind pat env
-    other env => env
+    ((?P,a,b),env) => Index (b,Index(a,env))
+    ((?Label,key,item),env) => Index (item,Put(key,item,env))
+    ((?V,((0) path)),env) => env
+    ((?V,name),env) => Put (name,V(name),env)
+    ((?C,kind,pat),env) => IndexProjection (kind,pat,env)
+    (other,env) => env
 IndexProjection
-    _ () env => env
-    _ ?Anon env => env
-    _ (?Bit,_) env => env
-    _ (?K,_) env => env
-    kind (?P,a,b) env => IndexProjection kind b IndexProjection(kind,a,env)
-    kind (?V,key) env => MarkShared Find(key,env) key kind env
+    (_,(),env) => env
+    (_,?Anon,env) => env
+    (_,(?Bit,_),env) => env
+    (_,(?K,_),env) => env
+    (kind,(?P,a,b),env) => IndexProjection (kind,b,IndexProjection(kind,a,env))
+    (kind,(?V,key),env) => MarkShared (Find(key,env),key,kind,env)
 MarkShared
-    ?Absent key kind env => (((key,Shared,kind)) env)
-    (?Hit,?Shared,#kind) key #kind env => (((key,Bound,kind)) env)
-    (?Hit,?Bound,#kind) key #kind env => env
+    (?Absent,key,kind,env) => (((key,Shared,kind)) env)
+    ((?Hit,?Shared,#kind),key,#kind,env) => (((key,Bound,kind)) env)
+    ((?Hit,?Bound,#kind),key,#kind,env) => env
 
 // A projection is useful either as a constraint on repeated occurrences
 // or as a binding for the replacement. The same rule applies to all three.
 CheckTies
-    () _ _ => Yes
-    (((key,?Shared,_)) rest) env rhs => CheckBound Find(key,env) key rest env rhs
-    ((_) rest) env rhs => CheckTies rest env rhs
+    ((),_,_) => Yes
+    ((((key,?Shared,_)) rest),env,rhs) => CheckBound (Find(key,env),key,rest,env,rhs)
+    (((_) rest),env,rhs) => CheckTies (rest,env,rhs)
 CheckBound
-    (?Hit,?Bound,_) _ rest env rhs => CheckTies rest env rhs
-    (?Hit,?Shared,_) key rest env rhs => Demand References(key,rhs) CheckTies(rest,env,rhs)
+    ((?Hit,?Bound,_),_,rest,env,rhs) => CheckTies (rest,env,rhs)
+    ((?Hit,?Shared,_),key,rest,env,rhs) => Demand (References(key,rhs),CheckTies(rest,env,rhs))
 References
-    key (?V,name) => SameTree key name
-    key (?C,_,args) => References key args
-    key (?P,a,b) => EitherPlan References(key,a) References(key,b)
-    key (?Label,_,expr) => References key expr
-    key (?Whole,_,expr) => References key expr
-    key (?Rewrite,_,expr) => References key expr
-    _ _ => No
+    (key,(?V,name)) => SameTree (key,name)
+    (key,(?C,_,args)) => References (key,args)
+    (key,(?P,a,b)) => EitherPlan (References(key,a),References(key,b))
+    (key,(?Label,_,expr)) => References (key,expr)
+    (key,(?Whole,_,expr)) => References (key,expr)
+    (key,(?Rewrite,_,expr)) => References (key,expr)
+    (_,_) => No
 
 // Use the same item boundaries before and after scope resolution.
 // A prefix and its argument occupy one line and one comma slot.
 FieldLines
-    () => ()
-    ((path) more) => FieldLine Concat(path) Separate(FieldLines(more))
+    (()) => ()
+    (((path) more)) => FieldLine (Concat(path),Separate(FieldLines(more)))
 Separate
-    () => ()
-    items => ((Comma) items)
+    (()) => ()
+    (items) => ((Comma) items)
 FieldLine
-    ts :: ((_) ((?Tight,_)) _) tail => Cat ts tail
-    ts :: ((_) (?BindAs) _) tail => Cat ts tail
-    (?AtSign,t) tail => ((AtSign) (t) tail)
-    (?Cell,t) tail => ((Cell) (t) tail)
-    (?Hash,t) tail => ((Hash) (t) tail)
-    tokens tail => ((AsItem(tokens)) tail)
+    (ts :: ((_) ((?Tight,_)) _),tail) => Cat (ts,tail)
+    (ts :: ((_) (?BindAs) _),tail) => Cat (ts,tail)
+    ((?AtSign,t),tail) => ((AtSign) (t) tail)
+    ((?Cell,t),tail) => ((Cell) (t) tail)
+    ((?Hash,t),tail) => ((Hash) (t) tail)
+    (tokens,tail) => ((AsItem(tokens)) tail)
 LinesAsItems
-    () => ()
-    ((path) more) => ((AsItem(Concat(path))) LinesAsItems(more))
-AsItem (token) => token
-AsItem tokens => G tokens
-
-Apply (?P,(?K,name),args) => C name args
-Apply items => items
+    (()) => ()
+    (((path) more)) => ((AsItem(Concat(path))) LinesAsItems(more))
+AsItem ((token)) => token
+AsItem (tokens) => LineItem (tokens)

@@ -31,8 +31,8 @@ for spec in (b's[16] :: [a, x[9]@3, b]\n', b's[16] :: [[a] [x[9]@3] [b]]\n'):
     assert execute(target('map'), spec) == b's 0 16 8\na 0 3 8\nx 3 9 1\nb 12 4 4\n'
 execute(target('mixed'), b'F s[16] :: [a, x[9 8]@3, b] => x\n', reject=True)
 
-for name, before, after in [('SameThree', b'(*...) x', b'x (*...)'),
-                            ('SplitCommon', b'Use ((*.), (..)) x (*...)', b'Use x (*...) ((*.), (..))')]:
+for name, before, after in [('SameThree', b'(*...),x', b'x,(*...)'),
+                            ('SplitCommon', b'Use (((*.), (..)),x,(*...))', b'Use (x,(*...),((*.), (..)))')]:
     src = Path('examples', name + '.vt').read_bytes()
     changed = src.replace(before, after)
     assert src != changed and mixed(src) == mixed(changed)

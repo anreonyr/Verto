@@ -1,179 +1,174 @@
 // Raw byte lines. Ignore comments and empty lines, keep the indentation as a list.
-Rows input => Scan input () () ()
-Scan () pad text rows => Rev Push(pad,text,rows)
-Scan ((10) rest) pad text rows => Scan rest () () Push(pad,text,rows)
-Scan ((13) (10) rest) pad text rows => Scan ((10) rest) pad text rows
-Scan ((13) rest) pad text rows => InvalidToken ()
-Scan ((34) rest) pad text rows => QuotedLine rest pad ((34) text) rows
-QuotedLine ((34) rest) pad text rows => Scan rest pad ((34) text) rows
-QuotedLine ((13) rest) pad text rows => InvalidToken ()
-QuotedLine ((10) rest) pad text rows => InvalidToken ()
-QuotedLine ((ch) rest) pad text rows => QuotedLine rest pad ((ch) text) rows
-Scan ((47) (47) rest) pad text rows => Comment rest Push(pad,text,rows)
-Scan ((32) rest) pad () rows => Scan rest ((0) pad) () rows
-Scan ((9) rest) pad () rows => Scan rest ((0) (0) (0) (0) pad) () rows
-Scan ((ch) rest) pad text rows => Scan rest pad ((ch) text) rows
-Comment () rows => Rev rows
-Comment ((10) rest) rows => Scan rest () () rows
-Comment ((ch) rest) rows => Comment rest rows
-Push pad () rows => rows
-Push pad text rows => (((pad,Lex(Rev(text),(),()))) rows)
+Rows input => Scan (input,(),(),())
+Scan ((),pad,text,rows) => Rev Push(pad,text,rows)
+Scan (((10) rest),pad,text,rows) => Scan (rest,(),(),Push(pad,text,rows))
+Scan (((13) (10) rest),pad,text,rows) => Scan (((10) rest),pad,text,rows)
+Scan (((13) rest),pad,text,rows) => InvalidToken (())
+Scan (((34) rest),pad,text,rows) => QuotedLine (rest,pad,((34) text),rows)
+QuotedLine (((34) rest),pad,text,rows) => Scan (rest,pad,((34) text),rows)
+QuotedLine (((13) rest),pad,text,rows) => InvalidToken (())
+QuotedLine (((10) rest),pad,text,rows) => InvalidToken (())
+QuotedLine (((ch) rest),pad,text,rows) => QuotedLine (rest,pad,((ch) text),rows)
+Scan (((47) (47) rest),pad,text,rows) => Comment (rest,Push(pad,text,rows))
+Scan (((32) rest),pad,(),rows) => Scan (rest,((0) pad),(),rows)
+Scan (((9) rest),pad,(),rows) => Scan (rest,((0) (0) (0) (0) pad),(),rows)
+Scan (((ch) rest),pad,text,rows) => Scan (rest,pad,((ch) text),rows)
+Comment ((),rows) => Rev rows
+Comment (((10) rest),rows) => Scan (rest,(),(),rows)
+Comment (((ch) rest),rows) => Comment (rest,rows)
+Push (pad,(),rows) => rows
+Push (pad,text,rows) => (((pad,Lex(Rev text,(),()))) rows)
 
 // The lexer uses byte codes only. The resulting tokens are ordinary Verto values.
-Lex () word acc => Rev Flush(word,acc)
-Lex ((61) (62) rest) word acc => Lex rest () ((Fwd) Flush(word,acc))
-Lex ((60) (61) rest) word acc => Lex rest () ((Back) Flush(word,acc))
-Lex ((58) (58) rest) word acc => Lex rest () ((BindAs) Flush(word,acc))
+Lex ((),word,acc) => Rev Flush(word,acc)
+Lex (((61) (62) rest),word,acc) => Lex (rest,(),((Fwd) Flush(word,acc)))
+Lex (((60) (61) rest),word,acc) => Lex (rest,(),((Back) Flush(word,acc)))
+Lex (((58) (58) rest),word,acc) => Lex (rest,(),((BindAs) Flush(word,acc)))
 
-// A tight argument list can only follow a name. A tight bracket
-// can also follow a label or a hole. Keep the lexeme in either case.
-Lex ((40) rest) ((x) xs) acc => Lex rest () CallStart(Spelling(Rev(((x) xs))),acc)
-CallStart name :: (?W,_) acc => ((CallOpen) (name) acc)
-Lex ((91) rest) () acc => Lex rest () ((Bracket) acc)
-Lex ((91) rest) word acc => Lex rest () ((Tight) Flush(word,acc))
-Lex ((34) rest) word acc => StringTokens rest () Flush(word,acc) Codes(())
+// Parentheses always group a tree. Only field dimensions retain adjacency.
+Lex (((91) rest),(),acc) => Lex (rest,(),((Bracket) acc))
+Lex (((91) rest),word,acc) => Lex (rest,(),((Tight) Flush(word,acc)))
+Lex (((34) rest),word,acc) => StringTokens (rest,(),Flush(word,acc),Codes(()))
 
 // These classes are disjoint. Digits can continue a name. After an
 // initial digit, only a decimal spelling can reach Num.
-Lex ((ch) rest) word acc => Tokenize Kind(ch) ch rest word acc
-Tokenize ?Space _ rest word acc => Lex rest () Flush(word,acc)
-Tokenize (?Mark,token) _ rest word acc => Lex rest () ((token) Flush(word,acc))
-Tokenize ?Letter ch rest word acc => Lex rest ((ch) word) acc
-Tokenize ?Word ch rest word acc => Lex rest ((ch) word) acc
-Tokenize ?Digit ch rest word acc => Lex rest ((ch) word) acc
-Flush () acc => acc
-Flush ((x) xs) acc => ((Spelling(Rev(((x) xs)))) acc)
+Lex (((ch) rest),word,acc) => Tokenize (Kind(ch),ch,rest,word,acc)
+Tokenize (?Space,_,rest,word,acc) => Lex (rest,(),Flush(word,acc))
+Tokenize ((?Mark,token),_,rest,word,acc) => Lex (rest,(),((token) Flush(word,acc)))
+Tokenize (?Letter,ch,rest,word,acc) => Lex (rest,((ch) word),acc)
+Tokenize (?Word,ch,rest,word,acc) => Lex (rest,((ch) word),acc)
+Tokenize (?Digit,ch,rest,word,acc) => Lex (rest,((ch) word),acc)
+Flush ((),acc) => acc
+Flush (((x) xs),acc) => ((Spelling Rev ((x) xs)) acc)
 Spelling
     (95) => Hole
-    text :: (45,first : rest) => Spell Kind(first) text rest
-    text :: (first : rest) => Spell Kind(first) text rest
+    text :: (45,first : rest) => Spell (Kind(first),text,rest)
+    text :: (first : rest) => Spell (Kind(first),text,rest)
 Spell
-    ?Letter text _ => W text
-    ?Word text _ => W text
-    ?Digit text rest => DecimalToken rest text
+    (?Letter,text,_) => W (text)
+    (?Word,text,_) => W (text)
+    (?Digit,text,rest) => DecimalToken (rest,text)
 DecimalToken
-    () text => Num text
-    (c : cs) text => MoreDigits Kind(c) cs text
-MoreDigits ?Digit cs text => DecimalToken cs text
+    ((),text) => Num (text)
+    ((c : cs),text) => MoreDigits (Kind(c),cs,text)
+MoreDigits (?Digit,cs,text) => DecimalToken (cs,text)
 
 // This alphabet is shared, including tokens only consumed by Layout.
-Kind 93 => Mark 93
-Kind 35 => Mark Hash
-Kind 64 => Mark AtSign
-Kind 36 => Mark Cell
-Kind 46 => Mark Bit(.)
-Kind 42 => Mark Bit(*)
-Kind 32 => Space
-Kind 9 => Space
-Kind 40 => Mark 40
-Kind 41 => Mark 41
-Kind 123 => Mark 123
-Kind 125 => Mark 125
-Kind 63 => Mark MatchKey
-Kind 33 => Mark NewKey
-Kind 58 => Mark 58
-Kind 44 => Mark Comma
+Kind (93) => Mark (93)
+Kind (35) => Mark (Hash)
+Kind (64) => Mark (AtSign)
+Kind (36) => Mark (Cell)
+Kind (46) => Mark (Bit(.))
+Kind (42) => Mark (Bit(*))
+Kind (32) => Space
+Kind (9) => Space
+Kind (40) => Mark (40)
+Kind (41) => Mark (41)
+Kind (123) => Mark (123)
+Kind (125) => Mark (125)
+Kind (63) => Mark (MatchKey)
+Kind (33) => Mark (NewKey)
+Kind (58) => Mark (58)
+Kind (44) => Mark (Comma)
 
 // Printable ASCII left after the delimiters and reserved punctuation.
 // A byte outside the alphabet has no matching clause.
 Kind
     Digit <=
-        48
-        49
-        50
-        51
-        52
-        53
-        54
-        55
-        56
-        57
+        (48)
+        (49)
+        (50)
+        (51)
+        (52)
+        (53)
+        (54)
+        (55)
+        (56)
+        (57)
     Letter <=
-        97
-        98
-        99
-        100
-        101
-        102
-        103
-        104
-        105
-        106
-        107
-        108
-        109
-        110
-        111
-        112
-        113
-        114
-        115
-        116
-        117
-        118
-        119
-        120
-        121
-        122
-        65
-        66
-        67
-        68
-        69
-        70
-        71
-        72
-        73
-        74
-        75
-        76
-        77
-        78
-        79
-        80
-        81
-        82
-        83
-        84
-        85
-        86
-        87
-        88
-        89
-        90
+        (97)
+        (98)
+        (99)
+        (100)
+        (101)
+        (102)
+        (103)
+        (104)
+        (105)
+        (106)
+        (107)
+        (108)
+        (109)
+        (110)
+        (111)
+        (112)
+        (113)
+        (114)
+        (115)
+        (116)
+        (117)
+        (118)
+        (119)
+        (120)
+        (121)
+        (122)
+        (65)
+        (66)
+        (67)
+        (68)
+        (69)
+        (70)
+        (71)
+        (72)
+        (73)
+        (74)
+        (75)
+        (76)
+        (77)
+        (78)
+        (79)
+        (80)
+        (81)
+        (82)
+        (83)
+        (84)
+        (85)
+        (86)
+        (87)
+        (88)
+        (89)
+        (90)
     Word <=
-        95
-        43
-        45
-        47
-        37
-        38
-        60
-        62
-        94
-        124
-        126
-        59
-        92
+        (95)
+        (43)
+        (45)
+        (47)
+        (37)
+        (38)
+        (60)
+        (62)
+        (94)
+        (124)
+        (126)
+        (59)
+        (92)
 
-InvalidToken ((x) _) => x
-Cut ((x) xs) k rev => CutAt SameTree(k,x) x xs k rev
+InvalidToken (((x) _)) => x
+Cut (((x) xs),k,rev) => CutAt (SameTree(k,x),x,xs,k,rev)
 CutAt
-    ?Yes _ xs _ rev => (Rev(rev),xs)
-    ?No x xs k rev => Cut xs k ((x) rev)
+    (?Yes,_,xs,_,rev) => (Rev rev,xs)
+    (?No,x,xs,k,rev) => Cut (xs,k,((x) rev))
 
 Single (?P,x,()) => x
-Collapse (?P,x,()) => x
-Collapse items => Apply items
 
 // A quoted byte is a group of eight literal Bits, in ascending Site order.
 StringTokens
-    ((34) rest) chars acc _ => Lex rest () ((Literal(Rev(chars))) acc)
-    ((c) rest) chars acc codes => StringTokens rest ((LiteralByte(c,codes,(........))) chars) acc codes
+    (((34) rest),chars,acc,_) => Lex (rest,(),((Literal(Rev chars)) acc))
+    (((c) rest),chars,acc,codes) => StringTokens (rest,((LiteralByte(c,codes,(........))) chars),acc,codes)
 LiteralByte
-    #c ((#c) _) bits => bits
-    c ((_) rest) bits => LiteralByte c rest NextByte(bits)
+    (#c,((#c) _),bits) => bits
+    (c,((_) rest),bits) => LiteralByte (c,rest,NextByte(bits))
 NextByte
-    ((.) more) => ((*) more)
-    ((*) more) => ((.) NextByte(more))
-Codes () => (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127)
+    (((.) more)) => ((*) more)
+    (((*) more)) => ((.) NextByte(more))
+Codes (()) => (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127)

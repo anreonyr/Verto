@@ -1,93 +1,89 @@
 // Only a contiguous interval ending in a captured open suffix carries the
 // pointer-and-bit return convention. All finite results return Form in a0.
 ResultAt
-    (?Hit,pos,?Open) _ _ => ViewAt Locate(pos,(48))
-    _ mode (?Cell,pos,width,_) => Emit Load(mode,10,pos,width)
-    _ mode value => ReadValue mode Runs((),Image(value,(),()))
-ViewAt (addr,low) => Emit (Site(10,Immediate(10,Displacement(addr))),Site(11,Immediate(0,BitIndex(low))))
-BitIndex low => Cat (......) Amount(low)
+    ((?Hit,pos,?Open),_,_) => ViewAt (Locate(pos,(48)))
+    (_,mode,(?Cell,pos,width,_)) => Emit (Load(mode,10,pos,width))
+    (_,mode,value) => ReadValue (mode,Runs((),Image(value,(),())))
+ViewAt ((addr,low)) => Emit ((Site(10,Immediate(10,Displacement(addr))),Site(11,Immediate(0,BitIndex(low)))))
+BitIndex (low) => Cat ((......),Amount(low))
 // Validate the final write before eliminating self-copies. Nested pure
 // substitutions never reach this boundary.
 // Check the original binding before Bare erases a wholly padded group.
 // A constructed tuple may collect independent destinations. Its empty
 // terminator has no position, and is never a destination on its own.
-WriteRecord mode before after places
-    => WriteChecked BothYes(Writable(before),Disjoint(places)) mode Bare(before) after
+WriteRecord (mode,before,after,places) => WriteChecked (BothYes(Writable(before),Disjoint(places)),mode,Bare(before),after)
 Writable
-    (?P,item,rest) => BothYes Writable(item) WritableRest(rest)
-    value => Physical Interval(value)
+    ((?P,item,rest)) => BothYes (Writable(item),WritableRest(rest))
+    (value) => Physical (Interval(value))
 WritableRest
-    () => Yes
-    rest => Writable rest
+    (()) => Yes
+    (rest) => Writable (rest)
 Physical
-    (?Hit,_,_) => Yes
-    ?Absent => No
+    ((?Hit,_,_)) => Yes
+    (?Absent) => No
 Disjoint
-    () => Yes
-    (((p,end)) rest) => Demand BeforeEach(p,end,rest) Disjoint(rest)
+    (()) => Yes
+    ((((p,end)) rest)) => Demand (BeforeEach(p,end,rest),Disjoint(rest))
 BeforeEach
-    _ _ () => Yes
-    p end (((q,stop)) rest) => Demand EitherPlan(EndsBefore(end,q),EndsBefore(stop,p)) BeforeEach(p,end,rest)
+    (_,_,()) => Yes
+    (p,end,(((q,stop)) rest)) => Demand (EitherPlan(EndsBefore(end,q),EndsBefore(stop,p)),BeforeEach(p,end,rest))
 // An open tail has a lower bound only. It cannot end before a second
 // range. A finite range ending at the start of the tail is disjoint.
 EndsBefore
-    ?Open _ => No
-    end start => FitsRegister end start
-WriteChecked ?Yes mode before after => Emit Schedule(mode,Diff(before,after),(6,7,28,29,11,12,13,14,15,16,17),(),())
+    (?Open,_) => No
+    (end,start) => FitsRegister (end,start)
+WriteChecked (?Yes,mode,before,after) => Emit (Schedule(mode,Diff(before,after),(6,7,28,29,11,12,13,14,15,16,17),(),()))
 Diff
-    () () => ()
-    (?Suffix,p) (?Suffix,q) => Demand SameLength(p,q) ()
-    (?P,a,b) (?P,c,d) => Cat Diff(a,c) Diff(b,d)
-    (?Cell,pos,w,tree) value => ChangesAt Align(pos,w,Image(value,Fixed(w,tree),()))
-ChangesAt (?Hit,changes) => changes
+    ((),()) => ()
+    ((?Suffix,p),(?Suffix,q)) => Demand (SameLength(p,q),())
+    ((?P,a,b),(?P,c,d)) => Cat (Diff(a,c),Diff(b,d))
+    ((?Cell,pos,w,tree),value) => ChangesAt (Align(pos,w,Image(value,Fixed(w,tree),())))
+ChangesAt ((?Hit,changes)) => changes
 
 // Preserve all sources before writes. Width mismatches fail. A partial
 // byte merge reads the CURRENT byte to keep any earlier, adjacent edits.
 Schedule
-    _ () _ reads writes => Cat reads writes
-    mode (((dst,width,(?Cell,src))) more) regs reads writes
-        => ScheduleCopy SameLength(dst,src) mode dst width src more regs reads writes
-    mode (((dst,width,(?K,bits))) more) regs reads writes
-        => Schedule mode more regs reads Cat(writes,StoreForm(mode,dst,width,FillHigh(width,bits)))
+    (_,(),_,reads,writes) => Cat (reads,writes)
+    (mode,(((dst,width,(?Cell,src))) more),regs,reads,writes) => ScheduleCopy (SameLength(dst,src),mode,dst,width,src,more,regs,reads,writes)
+    (mode,(((dst,width,(?K,bits))) more),regs,reads,writes) => Schedule (mode,more,regs,reads,Cat(writes,StoreForm(mode,dst,width,FillHigh(width,bits))))
 ScheduleCopy
-    ?Yes mode _ _ _ more regs reads writes => Schedule mode more regs reads writes
-    ?No mode dst width src more ((reg) regs) reads writes
-        => Schedule mode more regs Cat(reads,Load(mode,reg,src,width)) Cat(writes,Store(mode,reg,dst,width))
+    (?Yes,mode,_,_,_,more,regs,reads,writes) => Schedule (mode,more,regs,reads,writes)
+    (?No,mode,dst,width,src,more,((reg) regs),reads,writes) => Schedule (mode,more,regs,Cat(reads,Load(mode,reg,src,width)),Cat(writes,Store(mode,reg,dst,width)))
 // A known single bit needs only a byte read, an immediate mask, and
 // a byte write. It always reads the latest contents of the destination.
 StoreForm
-    _ pos (()) form => StoreBit Locate(pos,(48)) Has(*,form)
-    mode pos width form => StoreValue mode Has(*,form) pos width form
-StoreBit (n,shift) bit => BitOps Displacement(n) BitMask(bit,Drop(((()) shift),Eight(())),shift)
+    (_,pos,(()),form) => StoreBit (Locate(pos,(48)),Has(*,form))
+    (mode,pos,width,form) => StoreValue (mode,Has(*,form),pos,width,form)
+StoreBit ((n,shift),bit) => BitOps (Displacement(n),BitMask(bit,Drop(((()) shift),Eight(())),shift))
 BitMask
-    ?Yes high low => OrBits 5 ByteImmediate(Cat(ZerosOf(high),((*) ZerosOf(low))))
-    ?No high low => MaskBits 5 ByteImmediate(Cat(Ones(high),((.) Ones(low))))
-BitOps addr op => (Site(5,Memory((*..),10,addr)),Site(5,op),Memory((...),10,addr,Cell(5)))
+    (?Yes,high,low) => OrBits (5,ByteImmediate(Cat(ZerosOf(high),((*) ZerosOf(low)))))
+    (?No,high,low) => MaskBits (5,ByteImmediate(Cat(Ones(high),((.) Ones(low)))))
+BitOps (addr,op) => (Site(5,Memory((*..),10,addr)),Site(5,op),Memory((...),10,addr,Cell(5)))
 StoreValue
-    mode ?No pos width _ => Store mode 0 pos width
-    mode ?Yes pos width form => Cat BuildForm(NativeSize(width),form) Store(mode,5,pos,width)
+    (mode,?No,pos,width,_) => Store (mode,0,pos,width)
+    (mode,?Yes,pos,width,form) => Cat (BuildForm(NativeSize(width),form),Store(mode,5,pos,width))
 
-Eight () => ((),(),(),(),(),(),(),())
-Fits slots bits original => FitsAligned slots Rev(bits) original
+Eight (()) => ((),(),(),(),(),(),(),())
+Fits (slots,bits,original) => FitsAligned (slots,Rev bits,original)
 FitsAligned
-    (x) ((sign) rest) original => VerifySign sign rest original
-    ((_) slots) ((_) rest) original => FitsAligned slots rest original
+    ((x),((sign) rest),original) => VerifySign (sign,rest,original)
+    (((_) slots),((_) rest),original) => FitsAligned (slots,rest,original)
 VerifySign
-    _ () original => original
-    #s ((#s) more) original => VerifySign s more original
+    (_,(),original) => original
+    (#s,((#s) more),original) => VerifySign (s,more,original)
 // Keep the original bytes of one ASCII word. The first character is the
 // lowest-address byte of the little-endian form. No terminator or padding.
 Characters
-    () _ => ()
-    ((ch) more) alphabet => Cat Characters(more,alphabet) ByteForm(ch,alphabet,(48))
+    ((),_) => ()
+    (((ch) more),alphabet) => Cat (Characters(more,alphabet),ByteForm(ch,alphabet,(48)))
 ByteForm
-    #ch ((#ch) _) ds => Seven Encode(Eight(()),Rev(ds))
-    ch ((_) rest) ds => ByteForm ch rest Count(ds)
-Seven ((.) rest) => ((.) rest)
-FillHigh width bits => PadInto width Slots(()) bits
+    (#ch,((#ch) _),ds) => Seven (Encode(Eight(()),Rev ds))
+    (ch,((_) rest),ds) => ByteForm (ch,rest,Count(ds))
+Seven (((.) rest)) => ((.) rest)
+FillHigh (width,bits) => PadInto (width,Slots(()),bits)
 PadInto
-    () rest bits => Cat ZerosOf(rest) bits
-    ((_) w) ((_) rest) bits => PadInto w rest bits
+    ((),rest,bits) => Cat (ZerosOf(rest),bits)
+    (((_) w),((_) rest),bits) => PadInto (w,rest,bits)
 ZerosOf
-    () => ()
-    ((_) more) => ((.) ZerosOf(more))
+    (()) => ()
+    (((_) more)) => ((.) ZerosOf(more))

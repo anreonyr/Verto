@@ -2,28 +2,28 @@
 // packets is built in front of a suffix. Each non-label occupies eight bytes.
 // The two predicates have runtime implementations. Projection remains
 // ordinary binary code, shared by all references in the program.
-Native ((((),_)) (((254),_)) rows) => Blocks rows
+Native (((((),_)) (((254),_)) rows)) => Blocks (rows)
 Blocks
-    () => ()
-    (((name,term)) more) => ((Label(name)) EndTerm(term,Blocks(more)))
+    (()) => ()
+    ((((name,term)) more)) => ((Label(name)) EndTerm(term,Blocks(more)))
 
 // x9 is the input tree. x10 is the current value.
 Value
-    ?Arg rest => ((GetArg) rest)
-    ?Nil rest => ((GetNil) rest)
-    (?Constant,name) rest => ((GetAtom) (Literal(name)) rest)
-    (?RefA,x) rest => Value x ((LeftRef) rest)
-    (?RefB,x) rest => Value x ((RightRef) rest)
-    (?Fork,x,y) rest => Value x ((Save) Value(y,((MakePair) rest)))
-    (?Jump,name,x) rest => Value x ((Invoke) (Address(name)) rest)
+    (?Arg,rest) => ((GetArg) rest)
+    (?Nil,rest) => ((GetNil) rest)
+    ((?Constant,name),rest) => ((GetAtom) (Literal(name)) rest)
+    ((?RefA,x),rest) => Value (x,((LeftRef) rest))
+    ((?RefB,x),rest) => Value (x,((RightRef) rest))
+    ((?Fork,x,y),rest) => Value (x,((Save) Value(y,((MakePair) rest))))
+    ((?Jump,name,x),rest) => Value (x,((Invoke) (Address(name)) rest))
 
 // A guard has at least one short failure exit. WhenNil and WhenPair test
 // opposite outcomes. Both keep the original parameter for the next clause.
 EndTerm
-    ?Reject rest => ((Abort) rest)
-    (?Jump,name,x) rest => Value x ((Recur) (Address(name)) rest)
-    (?Decide,test,yes,?Reject) rest => Value test ((WhenNil) (Reject) EndTerm(yes,rest))
-    (?Decide,test,yes,(?Jump,name,?Arg)) rest => Value test ((WhenNil) (Address(name)) EndTerm(yes,rest))
-    (?Decide,test,?Reject,no) rest => Value test ((WhenPair) (Reject) EndTerm(no,rest))
-    (?Decide,test,(?Jump,name,?Arg),no) rest => Value test ((WhenPair) (Address(name)) EndTerm(no,rest))
-    x rest => Value x ((GiveBack) rest)
+    (?Reject,rest) => ((Abort) rest)
+    ((?Jump,name,x),rest) => Value (x,((Recur) (Address(name)) rest))
+    ((?Decide,test,yes,?Reject),rest) => Value (test,((WhenNil) (Reject) EndTerm(yes,rest)))
+    ((?Decide,test,yes,(?Jump,name,?Arg)),rest) => Value (test,((WhenNil) (Address(name)) EndTerm(yes,rest)))
+    ((?Decide,test,?Reject,no),rest) => Value (test,((WhenPair) (Reject) EndTerm(no,rest)))
+    ((?Decide,test,(?Jump,name,?Arg),no),rest) => Value (test,((WhenPair) (Address(name)) EndTerm(no,rest)))
+    (x,rest) => Value (x,((GiveBack) rest))

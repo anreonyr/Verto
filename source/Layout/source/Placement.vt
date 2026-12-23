@@ -1,184 +1,171 @@
 // Split siblings at pinned sites. Within a run the upper bound is the
 // earlier of the next anchor and the containing extent. Use absolute
 // offsets for alignment, relative offsets only for interpreting @.
-PlaceRoot tree rules edges env => PlanBase MaxWidth(Eight(()),Required(tree)) tree rules edges env
-PlanBase base tree rules edges env => InferPlan tree rules edges base env Learn(tree,(),edges,())
+PlaceRoot (tree,rules,edges,env) => PlanBase (MaxWidth(Eight(()),Required(tree)),tree,rules,edges,env)
+PlanBase (base,tree,rules,edges,env) => InferPlan (tree,rules,edges,base,env,Learn(tree,(),edges,()))
 InferPlan
-    tree rules edges _ env ((fact) facts) => PlanWidths tree rules edges Cat(((fact) facts),env)
-    tree rules edges base _ () => ResolvedPlan rules base LocateRoot(tree,base)
-LocateRoot (k,p,n,a,body) base => RootAt k Offset(p) n a body base
+    (tree,rules,edges,_,env,((fact) facts)) => PlanWidths (tree,rules,edges,Cat(((fact) facts),env))
+    (tree,rules,edges,base,_,()) => ResolvedPlan (rules,base,LocateRoot(tree,base))
+LocateRoot ((k,p,n,a,body),base) => RootAt (k,Offset(p),n,a,body,base)
 Offset
-    ?Open => ()
-    p => p
-RootAt k start n a body base => RootWidth k start ExtentOf(n,body,start,base) a body base
+    (?Open) => ()
+    (p) => p
+RootAt (k,start,n,a,body,base) => RootWidth (k,start,ExtentOf(n,body,start,base),a,body,base)
 ExtentOf
-    ?Open (?Group,fields) start base => Natural fields start base
-    n _ _ _ => NonZero n
-Natural fields start base => RoundUp Drop(start,PlacedEnd(PlaceList(fields,start,Open,base),start)) base
-RootWidth k start n a body base => PlaceOne (k,start,n,a,body) start base
+    (?Open,(?Group,fields),start,base) => Natural (fields,start,base)
+    (n,_,_,_) => NonZero (n)
+Natural (fields,start,base) => RoundUp (Drop(start,PlacedEnd(PlaceList(fields,start,Open,base),start)),base)
+RootWidth (k,start,n,a,body,base) => PlaceOne ((k,start,n,a,body),start,base)
 PlacedEnd
-    () prior => prior
-    (((k,p,n,g,body)) fields) _ => PlacedEnd fields Cat(p,n)
+    ((),prior) => prior
+    ((((k,p,n,g,body)) fields),_) => PlacedEnd (fields,Cat(p,n))
 
 // Width equations are solved before optional padding. A single free
 // field (or a class of equal fields) consumes the whole remaining run.
 Learn
-    (k,p,n,a,(?Group,fields)) parent edges env
-        => LearnAt k Cat(parent,Offset(p)) Agree(n,GetWidth(Find(k,env))) a fields edges env
-    _ _ _ env => env
-LearnAt k start n a fields edges env
-    => LearnChildren fields start edges LearnGroup(AllKnown(fields),k,start,n,a,fields,edges,env)
+    ((k,p,n,a,(?Group,fields)),parent,edges,env) => LearnAt (k,Cat(parent,Offset(p)),Agree(n,GetWidth(Find(k,env))),a,fields,edges,env)
+    (_,_,_,env) => env
+LearnAt (k,start,n,a,fields,edges,env) => LearnChildren (fields,start,edges,LearnGroup(AllKnown(fields),k,start,n,a,fields,edges,env))
 LearnChildren
-    () _ _ env => env
-    ((x) xs) start edges env => LearnChildren xs start edges Learn(x,start,edges,env)
+    ((),_,_,env) => env
+    (((x) xs),start,edges,env) => LearnChildren (xs,start,edges,Learn(x,start,edges,env))
 LearnGroup
-    ?Yes k start ?Open a fields _ env => Remember k Natural(fields,start,MaxWidth(Eight(()),MaxWidth(Minimum(a),MaxAlign(fields)))) env
-    ?Yes _ _ _ _ _ _ env => env
-    ?No _ start n _ fields edges env => LearnRuns fields start Total(start,n) start () edges env
+    (?Yes,k,start,?Open,a,fields,_,env) => Remember (k,Natural(fields,start,MaxWidth(Eight(()),MaxWidth(Minimum(a),MaxAlign(fields)))),env)
+    (?Yes,_,_,_,_,_,_,env) => env
+    (?No,_,start,n,_,fields,edges,env) => LearnRuns (fields,start,Total(start,n),start,(),edges,env)
 AllKnown
-    () => Yes
-    (((_,_,?Open,_,_)) _) => No
-    ((_) xs) => AllKnown xs
+    (()) => Yes
+    ((((_,_,?Open,_,_)) _)) => No
+    (((_) xs)) => AllKnown (xs)
 LearnRuns
-    () _ end start rev edges env => LearnRun start end rev edges env
-    (((k,?Open,n,a,t)) rest) origin end start rev edges env
-        => LearnRuns rest origin end start (((k,n,Minimum(a))) rev) edges env
-    (((k,p,n,a,t)) rest) origin end start rev edges env
-        => LearnRuns rest origin end Cat(origin,p) ((k,n,Minimum(a))) edges LearnRun(start,Cat(origin,p),rev,edges,env)
+    ((),_,end,start,rev,edges,env) => LearnRun (start,end,rev,edges,env)
+    ((((k,?Open,n,a,t)) rest),origin,end,start,rev,edges,env) => LearnRuns (rest,origin,end,start,(((k,n,Minimum(a))) rev),edges,env)
+    ((((k,p,n,a,t)) rest),origin,end,start,rev,edges,env) => LearnRuns (rest,origin,end,Cat(origin,p),((k,n,Minimum(a))),edges,LearnRun(start,Cat(origin,p),rev,edges,env))
 LearnRun
-    _ ?Open _ _ env => env
-    start end rev edges env => LeftEdge Rev(rev) start end edges env
+    (_,?Open,_,_,env) => env
+    (start,end,rev,edges,env) => LeftEdge (Rev rev,start,end,edges,env)
 // First advance past the fixed prefix, including mandatory alignment.
 // The same calculation from the right gives the largest usable end
 // before an aligned suffix. No optional padding consumes an open field.
 LeftEdge
-    () _ _ _ env => env
-    (((k,?Open,a)) rest) start end edges env => RightEdge Rev(rest) RoundUp(start,a) end k edges env
-    (((_,n,a)) rest) start end edges env => LeftEdge rest Cat(RoundUp(start,a),n) end edges env
+    ((),_,_,_,env) => env
+    ((((k,?Open,a)) rest),start,end,edges,env) => RightEdge (Rev rest,RoundUp(start,a),end,k,edges,env)
+    ((((_,n,a)) rest),start,end,edges,env) => LeftEdge (rest,Cat(RoundUp(start,a),n),end,edges,env)
 RightEdge
-    () start end k _ env => Remember k NonZero(Drop(start,end)) env
-    (((j,?Open,a)) rest) start end k edges env => Budget rest Drop(start,end) (k,j) edges env
-    (((_,n,a)) rest) start end k edges env => RightEdge rest start RoundDown(Drop(n,end),a) k edges env
-RoundDown p a => Drop Remainder(p,a) p
+    ((),start,end,k,_,env) => Remember (k,NonZero(Drop(start,end)),env)
+    ((((j,?Open,a)) rest),start,end,k,edges,env) => Budget (rest,Drop(start,end),(k,j),edges,env)
+    ((((_,n,a)) rest),start,end,k,edges,env) => RightEdge (rest,start,RoundDown(Drop(n,end),a),k,edges,env)
+RoundDown (p,a) => Drop (Remainder(p,a),p)
 Budget
-    () left unknown edges env => ShareBudget unknown left edges env
-    (((k,?Open,_)) rest) left keys edges env => Budget rest left ((k) keys) edges env
-    (((_,n,_)) rest) left keys edges env => Budget rest Drop(n,left) keys edges env
+    ((),left,unknown,edges,env) => ShareBudget (unknown,left,edges,env)
+    ((((k,?Open,_)) rest),left,keys,edges,env) => Budget (rest,left,((k) keys),edges,env)
+    ((((_,n,_)) rest),left,keys,edges,env) => Budget (rest,Drop(n,left),keys,edges,env)
 
 ShareBudget
-    () _ _ env => env
-    ((key) more) left edges env => SplitBudget Tied(key,more,edges) key ((()) more) left env
+    ((),_,_,env) => env
+    (((key) more),left,edges,env) => SplitBudget (Tied(key,more,edges),key,((()) more),left,env)
 Tied
-    _ () _ => Yes
-    () _ _ => No
-    k ((j) more) edges => TiedNext Connected(k,j,edges,()) k more edges
+    (_,(),_) => Yes
+    ((),_,_) => No
+    (k,((j) more),edges) => TiedNext (Connected(k,j,edges,()),k,more,edges)
 TiedNext
-    ?Yes k more edges => Tied k more edges
-    ?No _ _ _ => No
+    (?Yes,k,more,edges) => Tied (k,more,edges)
+    (?No,_,_,_) => No
 SplitBudget
-    ?Yes key fields left env => Remember key NonZero(Divide(left,fields)) env
-    ?No _ _ _ env => env
+    (?Yes,key,fields,left,env) => Remember (key,NonZero(Divide(left,fields)),env)
+    (?No,_,_,_,env) => env
 Divide
-    () _ => ()
-    n fields => ((()) Divide(Drop(fields,n),fields))
+    ((),_) => ()
+    (n,fields) => ((()) Divide(Drop(fields,n),fields))
 
 // Prefer the ABI alignment only if the remaining hard constraints fit.
 // Pinned offsets are checked, never rounded. A free field can be packed
 // when a later boundary already fixes the available space.
-PlaceList fields start limit base => Positions fields start start limit base
+PlaceList (fields,start,limit,base) => Positions (fields,start,start,limit,base)
 Positions
-    () _ _ _ _ => ()
-    (((k,p,w,a,body)) more) origin cursor limit base
-        => LocateField p (k,p,NonZero(w),a,body) more origin cursor limit base
+    ((),_,_,_,_) => ()
+    ((((k,p,w,a,body)) more),origin,cursor,limit,base) => LocateField (p,(k,p,NonZero(w),a,body),more,origin,cursor,limit,base)
 LocateField
-    ?Open field more origin cursor limit base => ChooseSite field more origin cursor limit base Preferred(field)
-    p field more origin cursor limit base => PlaceAt Cat(origin,p) field more origin cursor limit base
+    (?Open,field,more,origin,cursor,limit,base) => ChooseSite (field,more,origin,cursor,limit,base,Preferred(field))
+    (p,field,more,origin,cursor,limit,base) => PlaceAt (Cat(origin,p),field,more,origin,cursor,limit,base)
 Preferred
-    (_,_,_,?Open,body) => MaxWidth Eight(()) NestedAlign(body)
-    (_,_,_,a,_) => a
-ChooseSite field more origin cursor limit base align
-    => TrySite RoundUp(cursor,align) field more origin cursor limit base
-TrySite p (k,q,w,a,body) more origin cursor limit base
-    => UseSite SpaceFor(more,Cat(p,w),origin,limit) p (k,q,w,a,body) more origin cursor limit base
+    ((_,_,_,?Open,body)) => MaxWidth (Eight(()),NestedAlign(body))
+    ((_,_,_,a,_)) => a
+ChooseSite (field,more,origin,cursor,limit,base,align) => TrySite (RoundUp(cursor,align),field,more,origin,cursor,limit,base)
+TrySite (p,(k,q,w,a,body),more,origin,cursor,limit,base) => UseSite (SpaceFor(more,Cat(p,w),origin,limit),p,(k,q,w,a,body),more,origin,cursor,limit,base)
 UseSite
-    ?Yes p field more origin cursor limit base => PlaceAt p field more origin cursor limit base
-    ?No _ (k,q,w,a,body) more origin cursor limit base
-        => PlaceAt RoundUp(cursor,Minimum(a)) (k,q,w,a,body) more origin cursor limit base
+    (?Yes,p,field,more,origin,cursor,limit,base) => PlaceAt (p,field,more,origin,cursor,limit,base)
+    (?No,_,(k,q,w,a,body),more,origin,cursor,limit,base) => PlaceAt (RoundUp(cursor,Minimum(a)),(k,q,w,a,body),more,origin,cursor,limit,base)
 SpaceFor
-    () cursor _ limit => Within cursor limit
-    (((_,?Open,w,a,_)) more) cursor origin limit => SpaceFor more Cat(RoundUp(cursor,Minimum(a)),w) origin limit
-    (((_,p,_,_,_)) _) cursor origin _ => FitsRegister cursor Cat(origin,p)
+    ((),cursor,_,limit) => Within (cursor,limit)
+    ((((_,?Open,w,a,_)) more),cursor,origin,limit) => SpaceFor (more,Cat(RoundUp(cursor,Minimum(a)),w),origin,limit)
+    ((((_,p,_,_,_)) _),cursor,origin,_) => FitsRegister (cursor,Cat(origin,p))
 Within
-    _ ?Open => Yes
-    n limit => FitsRegister n limit
-PlaceAt p (k,q,w,a,body) more origin cursor limit base
-    => Ordered FitsRegister(cursor,p) Within(Cat(p,w),limit) p (k,q,w,a,body) more origin limit base
-Ordered ?Yes ?Yes p (k,q,w,a,body) more origin limit base
-    => ((PlaceOne((k,q,w,a,body),p,base)) Positions(more,origin,Cat(p,w),limit,base))
-PlaceOne (k,_,w,a,body) p base => ValidateAlignment Divisible(p,Minimum(a)) k p w Minimum(a) body base
-ValidateAlignment ?Yes k p w a body base => (k,p,w,(Guarantee(base,p),a),InsideSpan(body,p,w,base))
+    (_,?Open) => Yes
+    (n,limit) => FitsRegister (n,limit)
+PlaceAt (p,(k,q,w,a,body),more,origin,cursor,limit,base) => Ordered (FitsRegister(cursor,p),Within(Cat(p,w),limit),p,(k,q,w,a,body),more,origin,limit,base)
+Ordered (?Yes,?Yes,p,(k,q,w,a,body),more,origin,limit,base) => ((PlaceOne((k,q,w,a,body),p,base)) Positions(more,origin,Cat(p,w),limit,base))
+PlaceOne ((k,_,w,a,body),p,base) => ValidateAlignment (Divisible(p,Minimum(a)),k,p,w,Minimum(a),body,base)
+ValidateAlignment (?Yes,k,p,w,a,body,base) => (k,p,w,(Guarantee(base,p),a),InsideSpan(body,p,w,base))
 InsideSpan
-    (?Group,fields) p w base => Group PlaceList(fields,p,Cat(p,w),base)
-    body _ _ _ => body
+    ((?Group,fields),p,w,base) => Group (PlaceList(fields,p,Cat(p,w),base))
+    (body,_,_,_) => body
 
 // A cut is a pattern-side call. Select again from the whole original
 // argument; only an explicitly extracted sequence resets its left context.
 Reapply
-    shape (?Label,?Hash,x) env => FromContent shape Image(x,Same,()) env
-    shape (?Label,tag,x) env => FromNames shape Originals(tag,x) env
-    shape value env => Recut shape env Interval(value) ()
-FromContent shape bits env => Recut shape env Hit((),BitCount(bits)) ((),bits)
+    (shape,(?Label,?Hash,x),env) => FromContent (shape,Image(x,Same,()),env)
+    (shape,(?Label,tag,x),env) => FromNames (shape,Originals(tag,x),env)
+    (shape,value,env) => Recut (shape,env,Interval(value),())
+FromContent (shape,bits,env) => Recut (shape,env,Hit((),BitCount(bits)),((),bits))
 FromNames
-    shape names :: (((?V,_)) _) env => Recut shape env SourceInterval(names) ()
-    shape names :: (((?V,p,_)) _) env => Recut shape env Hit(p,CountItems(names)) (p,ReadNames(names))
+    (shape,names :: (((?V,_)) _),env) => Recut (shape,env,SourceInterval(names),())
+    (shape,names :: (((?V,p,_)) _),env) => Recut (shape,env,Hit(p,CountItems(names)),(p,ReadNames(names)))
 Recut
-    _ _ ?Absent _ => Absent
-    _ _ (?Hit,_,?Open) _ => Absent
-    _ _ (?Hit,_,()) _ => Absent
-    (k,?Open,n,a,body) env (?Hit,p,w) src => CheckCut n w (k,p,w,a,body) env src
-    _ _ _ _ => Absent
+    (_,_,?Absent,_) => Absent
+    (_,_,(?Hit,_,?Open),_) => Absent
+    (_,_,(?Hit,_,()),_) => Absent
+    ((k,?Open,n,a,body),env,(?Hit,p,w),src) => CheckCut (n,w,(k,p,w,a,body),env,src)
+    (_,_,_,_) => Absent
 CheckCut
-    ?Open _ tree env src => CutPlan RoomFor(tree) tree env src
-    n w tree env src => CutWidth SameLength(n,w) tree env src
+    (?Open,_,tree,env,src) => CutPlan (RoomFor(tree),tree,env,src)
+    (n,w,tree,env,src) => CutWidth (SameLength(n,w),tree,env,src)
 CutWidth
-    ?Yes tree env src => CutPlan RoomFor(tree) tree env src
-    ?No _ _ _ => Absent
+    (?Yes,tree,env,src) => CutPlan (RoomFor(tree),tree,env,src)
+    (?No,_,_,_) => Absent
 // Alignment is tested against the logical origin of the actual argument.
 // Relative anchors keep that origin even when the preceding fields advance.
-RoomFor (_,p,w,a,body) => BothYes Divisible(p,Minimum(a)) FitsExtent(LeastEnd(body,p),Cat(p,w))
+RoomFor ((_,p,w,a,body)) => BothYes (Divisible(p,Minimum(a)),FitsExtent(LeastEnd(body,p),Cat(p,w)))
 LeastEnd
-    (?Group,fields) p => LeastFields fields p Hit(p)
-    _ p => Hit ((()) p)
+    ((?Group,fields),p) => LeastFields (fields,p,Hit(p))
+    (_,p) => Hit (((()) p))
 LeastFields
-    () _ result => result
-    _ _ ?Absent => Absent
-    (((_,?Open,n,a,body)) rest) origin (?Hit,cursor)
-        => LeastAt Yes n body RoundUp(cursor,Minimum(a)) rest origin
-    (((_,offset,n,a,body)) rest) origin (?Hit,cursor)
-        => LeastAnchor Cat(origin,offset) cursor n a body rest origin
-LeastAnchor p cursor n a body rest origin
-    => LeastAt BothYes(FitsRegister(cursor,p),Divisible(p,Minimum(a))) n body p rest origin
+    ((),_,result) => result
+    (_,_,?Absent) => Absent
+    ((((_,?Open,n,a,body)) rest),origin,(?Hit,cursor)) => LeastAt (Yes,n,body,RoundUp(cursor,Minimum(a)),rest,origin)
+    ((((_,offset,n,a,body)) rest),origin,(?Hit,cursor)) => LeastAnchor (Cat(origin,offset),cursor,n,a,body,rest,origin)
+LeastAnchor (p,cursor,n,a,body,rest,origin) => LeastAt (BothYes(FitsRegister(cursor,p),Divisible(p,Minimum(a))),n,body,p,rest,origin)
 LeastAt
-    ?No _ _ _ _ _ => Absent
-    ?Yes ?Open body p rest origin => LeastFields rest origin LeastEnd(body,p)
-    ?Yes n body p rest origin => LeastFields rest origin LimitExtent(LeastEnd(body,p),Cat(p,n))
-LimitExtent result end => Bounded FitsExtent(result,end) end
+    (?No,_,_,_,_,_) => Absent
+    (?Yes,?Open,body,p,rest,origin) => LeastFields (rest,origin,LeastEnd(body,p))
+    (?Yes,n,body,p,rest,origin) => LeastFields (rest,origin,LimitExtent(LeastEnd(body,p),Cat(p,n)))
+LimitExtent (result,end) => Bounded (FitsExtent(result,end),end)
 Bounded
-    ?No _ => Absent
-    ?Yes end => Hit end
+    (?No,_) => Absent
+    (?Yes,end) => Hit (end)
 FitsExtent
-    ?Absent _ => No
-    (?Hit,cursor) end => FitsRegister cursor end
+    (?Absent,_) => No
+    ((?Hit,cursor),end) => FitsRegister (cursor,end)
 CutPlan
-    ?Yes tree (facts,_) src => FitPlan Available(src,tree,Find(Layout,facts)) tree Overlay(src)
-    ?No _ _ _ => Absent
+    (?Yes,tree,(facts,_),src) => FitPlan (Available(src,tree,Find(Layout,facts)),tree,Overlay(src))
+    (?No,_,_,_) => Absent
 Available
-    (_,_) _ _ => Yes
-    () tree (?Hit,a) => FitsRegister Required(tree) a
-    () tree ?Absent => FitsRegister Required(tree) Slots(())
+    ((_,_),_,_) => Yes
+    ((),tree,(?Hit,a)) => FitsRegister (Required(tree),a)
+    ((),tree,?Absent) => FitsRegister (Required(tree),Slots(()))
 FitPlan
-    ?No _ _ => Absent
-    ?Yes tree action => PlanWidths tree action () Declared(tree,())
+    (?No,_,_) => Absent
+    (?Yes,tree,action) => PlanWidths (tree,action,(),Declared(tree,()))
 ResolvedPlan
-    (?Overlay,src) _ record => Hit Reduce(record,src)
-    rules base record => CompletePlan rules base record
+    ((?Overlay,src),_,record) => Hit (Reduce(record,src))
+    (rules,base,record) => CompletePlan (rules,base,record)

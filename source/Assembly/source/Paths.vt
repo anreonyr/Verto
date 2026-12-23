@@ -1,49 +1,49 @@
 // A project key is a nonempty list of names, separated by slash bytes.
 // Preserve separators in the key: Form alone forgets tuple boundaries.
-Address text => Components text ()
+Address (text) => Components (text,())
 Components
-    () rev => Component Rev(rev)
-    ((47) tail) rev => Path Component(Rev(rev)) Components(tail,())
-    ((c) tail) rev => Components tail ((c) rev)
+    ((),rev) => Component (Rev rev)
+    (((47) tail),rev) => Path (Component(Rev rev),Components(tail,()))
+    (((c) tail),rev) => Components (tail,((c) rev))
 // A path component has a smaller alphabet than a source word.
 // A dash here belongs to the path. Only a source number can have a sign.
 Component
-    (95) => InvalidPart ()
-    ((first) rest) => ((Initial(first,Kind(first))) Continuation(rest))
+    ((95)) => InvalidPart (())
+    (((first) rest)) => ((Initial(first,Kind(first))) Continuation(rest))
 Initial
-    c ?Letter => c
-    45 _ => 45
-    95 _ => 95
+    (c,?Letter) => c
+    (45,_) => 45
+    (95,_) => 95
 Continuation
-    () => ()
-    ((c) rest) => ((Following(c,Kind(c))) Continuation(rest))
+    (()) => ()
+    (((c) rest)) => ((Following(c,Kind(c))) Continuation(rest))
 Following
-    c ?Digit => c
-    c kind => Initial c kind
-InvalidPart ((c) _) => c
+    (c,?Digit) => c
+    (c,kind) => Initial (c,kind)
+InvalidPart (((c) _)) => c
 
-Parent name => LastPart Rev(name) ()
+Parent (name) => LastPart (Rev name,())
 LastPart
-    () leaf => ((),leaf)
-    ((47) prefix) leaf => (Rev(prefix),leaf)
-    ((c) rest) leaf => LastPart rest ((c) leaf)
+    ((),leaf) => ((),leaf)
+    (((47) prefix),leaf) => (Rev prefix,leaf)
+    (((c) rest),leaf) => LastPart (rest,((c) leaf))
 
 // A bare reference selects a sibling, ./ a child, / a root project.
 // The caller chooses whether this is an instance or a physical address.
 Relative
-    ((46) (47) path) base => Path base Address(path)
-    ((47) path) _ => Address path
-    path base => Sibling Parent(base) Address(path)
+    (((46) (47) path),base) => Path (base,Address(path))
+    (((47) path),_) => Address (path)
+    (path,base) => Sibling (Parent(base),Address(path))
 Sibling
-    ((),_) path => path
-    (scope,_) path => Path scope path
+    (((),_),path) => path
+    ((scope,_),path) => Path (scope,path)
 
 // The nearest explicit mount determines the physical prefix. Selectors
 // and port overrides only apply to the exact instance declaring them.
 Location
-    (?Hit,route) _ _ => route
-    ?Absent owner bindings => (Descend(Parent(owner),bindings),(77,97,105,110),())
+    ((?Hit,route),_,_) => route
+    (?Absent,owner,bindings) => (Descend(Parent(owner),bindings),(77,97,105,110),())
 Descend
-    ((),leaf) _ => leaf
-    (base,leaf) bindings => Below Location(Find(base,bindings),base,bindings) leaf
-Below (folder,_,_) leaf => Path folder leaf
+    (((),leaf),_) => leaf
+    ((base,leaf),bindings) => Below (Location(Find(base,bindings),base,bindings),leaf)
+Below ((folder,_,_),leaf) => Path (folder,leaf)

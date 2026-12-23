@@ -1,25 +1,25 @@
 // Bucket by the first byte of the local spelling. Alternate clauses
 // share a bucket. Only the complete flat label establishes identity.
 Bucket
-    ((255) rest) => Bucket rest
-    ((253) rest) => LocalByte rest
-    ((b) _) => b
-    () => ()
+    (((255) rest)) => Bucket (rest)
+    (((253) rest)) => LocalByte (rest)
+    (((b) _)) => b
+    (()) => ()
 LocalByte
-    ((0) (b) _) => b
-    ((_) rest) => LocalByte rest
-    () => ()
-Lookup key buckets => Within Find(Bucket(key),buckets) key
+    (((0) (b) _)) => b
+    (((_) rest)) => LocalByte (rest)
+    (()) => ()
+Lookup (key,buckets) => Within (Find(Bucket(key),buckets),key)
 Within
-    ?Absent _ => Absent
-    (?Hit,items) key => Find key items
+    (?Absent,_) => Absent
+    ((?Hit,items),key) => Find (key,items)
 // Insert checks uniqueness. Extend shadows a previous list of clauses.
-Insert key value buckets => Store Bucket(key) key value buckets ()
-Extend key value buckets => Store Bucket(key) key value buckets (())
+Insert (key,value,buckets) => Store (Bucket(key),key,value,buckets,())
+Extend (key,value,buckets) => Store (Bucket(key),key,value,buckets,(()))
 Store
-    b key value () _ => ((b,((key,value))))
-    b :: #id key value (((#id,items)) rest) mode => (((b,Entry(mode,key,value,items))) rest)
-    b key value ((item) rest) mode => ((item) Store(b,key,value,rest,mode))
+    (b,key,value,(),_) => ((b,((key,value))))
+    (b :: #id,key,value,(((#id,items)) rest),mode) => (((b,Entry(mode,key,value,items))) rest)
+    (b,key,value,((item) rest),mode) => ((item) Store(b,key,value,rest,mode))
 Entry
-    () key value items => Put key value items
-    (()) key value items => (((key,value)) items)
+    ((),key,value,items) => Put (key,value,items)
+    ((()),key,value,items) => (((key,value)) items)

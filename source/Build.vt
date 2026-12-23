@@ -9,12 +9,12 @@ lift () => ("Choice/Lift","Main",())
 mixed () => ("Layout","Main",())
 map () => ("Layout","Main",(("Layout","Layout","Map",())))
 search () => ("Choice","Main",())
-final () => Choice "Final"
-audit () => Choice "Audit"
-pairs () => Choice "Pairs"
-onlyAdd () => Choice "OnlyAdd"
-onlySub () => Choice "OnlySub"
-Choice selector => ("Choice","Main",(("Choice","Choice",selector,())))
+final () => Choice ("Final")
+audit () => Choice ("Audit")
+pairs () => Choice ("Pairs")
+onlyAdd () => Choice ("OnlyAdd")
+onlySub () => Choice ("OnlySub")
+Choice (selector) => ("Choice","Main",(("Choice","Choice",selector,())))
 
 // Public target inventory. Each entry is independently buildable.
 all () => ((),"interpret reverse position link lift addi search final pairs audit map mixed")

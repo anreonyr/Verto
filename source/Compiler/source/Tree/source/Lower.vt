@@ -2,15 +2,15 @@
 // Data encoding: empty = nil, list cell = (nil,(head,tail)), literal = (nonempty,bits).
 // A path is an ordinary expression made from Arg, RefA and RefB.
 // The anonymous label (empty name) compares two raw trees. nil means equal.
-TreeEqual () => Decide RefA(Arg) EqEmpty(()) EqPair(())
-EqEmpty () => Decide RefB(Arg) Nil Fork(Nil,Nil)
-EqPair () => Decide RefB(Arg) Fork(Nil,Nil) EqBoth(())
-EqBoth () => Decide Jump((),Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))) Jump((),Fork(RefB(RefA(Arg)),RefB(RefB(Arg)))) Fork(Nil,Nil)
+TreeEqual (()) => Decide (RefA(Arg),EqEmpty(()),EqPair(()))
+EqEmpty (()) => Decide (RefB(Arg),Nil,Fork(Nil,Nil))
+EqPair (()) => Decide (RefB(Arg),Fork(Nil,Nil),EqBoth(()))
+EqBoth (()) => Decide (Jump((),Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))),Jump((),Fork(RefB(RefA(Arg)),RefB(RefB(Arg)))),Fork(Nil,Nil))
 
 // Private labels begin with a non-ASCII byte. Compare projected leaves
 // without rebuilding either argument. Only a use of the Form constructs it.
-Binary program => GroupRows program () ()
-Prelude () => (
+Binary (program) => GroupRows (program,(),())
+Prelude (()) => (
     ((),TreeEqual(()))
     ((254),Jump((),Fork(Jump((254,1),RefA(Arg)),Jump((254,1),RefB(Arg)))))
     ((254,1),Jump((254,4),Jump((254,2),Fork(Arg,Nil))))
@@ -24,44 +24,44 @@ Prelude () => (
 // Record each head once in source order. Grouped clauses also answer
 // constructor vs call queries without searching every duplicate head.
 GroupRows
-    () order defs => Cat Prelude(()) EmitRows(Rev(order),defs)
-    (((name,p,q)) rows) order defs => AddRow Lookup(name,defs) name (p,q) rows order defs
+    ((),order,defs) => Cat (Prelude(()),EmitRows(Rev order,defs))
+    ((((name,p,q)) rows),order,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,order,defs)
 AddRow
-    ?Absent name row rows order defs => GroupRows rows ((name) order) Extend(name,(row),defs)
-    (?Hit,same) name row rows order defs => GroupRows rows order Extend(name,((row) same),defs)
+    (?Absent,name,row,rows,order,defs) => GroupRows (rows,((name) order),Extend(name,(row),defs))
+    ((?Hit,same),name,row,rows,order,defs) => GroupRows (rows,order,Extend(name,((row) same),defs))
 EmitRows
-    () _ => ()
-    ((name) rest) defs => Cat Chain(name,Rev(BoundValue(Lookup(name,defs))),defs) EmitRows(rest,defs)
+    ((),_) => ()
+    (((name) rest),defs) => Cat (Chain(name,Rev BoundValue(Lookup(name,defs)),defs),EmitRows(rest,defs))
 Chain
-    key ((p,q)) defs => ((key,Plan(((p,Arg)),(),q,defs,Reject)))
-    key (((p,q)) more) defs => (((key,Plan(((p,Arg)),(),q,defs,Jump(((255) key),Arg)))) Chain(((255) key),more,defs))
+    (key,((p,q)),defs) => ((key,Plan(((p,Arg)),(),q,defs,Reject)))
+    (key,(((p,q)) more),defs) => (((key,Plan(((p,Arg)),(),q,defs,Jump(((255) key),Arg)))) Chain(((255) key),more,defs))
 
 // A failed branch jumps to the next clause of the same head.
 // No runtime variable table. Every capture is replaced by a path from Arg.
 Plan
-    () env body defs fail => BuildTree body env defs
-    ((((),path)) todo) env body defs fail => Decide path Plan(todo,env,body,defs,fail) fail
-    ((((?K,name),path)) todo) env body defs fail => TestTree path Constant(name) Plan(todo,env,body,defs,fail) fail
-    ((((?V,key),path)) todo) env body defs fail => Bind Find(key,env) key path todo env body defs fail
-    (((?Anon,_)) todo) env body defs fail => Plan todo env body defs fail
-    ((((?Label,name,pat),path)) todo) env body defs fail => Bind Find(name,env) name path (((pat,path)) todo) env body defs fail
-    ((((?C,?Hash,pat),path)) todo) env body defs fail => Plan (((pat,Jump((254,1),path))) todo) env body defs fail
-    ((((?P,a,b),path)) todo) env body defs fail => GuardCell path Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail) fail
+    ((),env,body,defs,fail) => BuildTree (body,env,defs)
+    (((((),path)) todo),env,body,defs,fail) => Decide (path,Plan(todo,env,body,defs,fail),fail)
+    (((((?K,name),path)) todo),env,body,defs,fail) => TestTree (path,Constant(name),Plan(todo,env,body,defs,fail),fail)
+    (((((?V,key),path)) todo),env,body,defs,fail) => Bind (Find(key,env),key,path,todo,env,body,defs,fail)
+    ((((?Anon,_)) todo),env,body,defs,fail) => Plan (todo,env,body,defs,fail)
+    (((((?Label,name,pat),path)) todo),env,body,defs,fail) => Bind (Find(name,env),name,path,(((pat,path)) todo),env,body,defs,fail)
+    (((((?C,?Hash,pat),path)) todo),env,body,defs,fail) => Plan ((((pat,Jump((254,1),path))) todo),env,body,defs,fail)
+    (((((?P,a,b),path)) todo),env,body,defs,fail) => GuardCell (path,Plan((((a,RefA(RefB(path)))) ((b,RefB(RefB(path)))) todo),env,body,defs,fail),fail)
 Bind
-    ?Absent key path todo env body defs fail => Plan todo (((key,path)) env) body defs fail
-    (?Hit,prior) _ path todo env body defs fail => TestTree path prior Plan(todo,env,body,defs,fail) fail
+    (?Absent,key,path,todo,env,body,defs,fail) => Plan (todo,(((key,path)) env),body,defs,fail)
+    ((?Hit,prior),_,path,todo,env,body,defs,fail) => TestTree (path,prior,Plan(todo,env,body,defs,fail),fail)
 // Fuse equal projections only after the ordinary repeated binding is known.
 TestTree
-    (?Jump,(254,1),left) (?Jump,(254,1),right) yes fail => Decide Jump((254),Fork(left,right)) yes fail
-    left right yes fail => Decide Jump((),Fork(left,right)) yes fail
-GuardCell path yes fail => Decide path fail Decide(RefA(path),yes,fail)
+    ((?Jump,(254,1),left),(?Jump,(254,1),right),yes,fail) => Decide (Jump((254),Fork(left,right)),yes,fail)
+    (left,right,yes,fail) => Decide (Jump((),Fork(left,right)),yes,fail)
+GuardCell (path,yes,fail) => Decide (path,fail,Decide(RefA(path),yes,fail))
 
 BuildTree
-    () env defs => Nil
-    (?K,name) env defs => Constant name
-    (?V,key) env defs => BoundValue Find(key,env)
-    (?P,l,r) env defs => Fork Nil Fork(BuildTree(l,env,defs),BuildTree(r,env,defs))
-    (?C,name,args) env defs => Dispatch Lookup(name,defs) name BuildTree(args,env,defs)
+    ((),env,defs) => Nil
+    ((?K,name),env,defs) => Constant (name)
+    ((?V,key),env,defs) => BoundValue (Find(key,env))
+    ((?P,l,r),env,defs) => Fork (Nil,Fork(BuildTree(l,env,defs),BuildTree(r,env,defs)))
+    ((?C,name,args),env,defs) => Dispatch (Lookup(name,defs),name,BuildTree(args,env,defs))
 Dispatch
-    (?Hit,_) name args => Jump name args
-    ?Absent name args => Fork Nil Fork(Constant(name),args)
+    ((?Hit,_),name,args) => Jump (name,args)
+    (?Absent,name,args) => Fork (Nil,Fork(Constant(name),args))

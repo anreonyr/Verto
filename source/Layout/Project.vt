@@ -1,13 +1,13 @@
-Map () => Layout "Report.vt"
-Main () => Layout "Compile.vt"
-Layout finish => (Sources(finish),Vocabulary(()),Dependencies(()),"Main")
-Dependencies () => (
+Map () => Layout ("Report.vt")
+Main () => Layout ("Compile.vt")
+Layout (finish) => (Sources(finish),Vocabulary(()),Dependencies(()),"Main")
+Dependencies (()) => (
     ("Sequence","Cat Rev Compare")
     ("Exact","SameTree SameLength")
     ("Octets","Little Octets ToByte ToBytes Alphabet Bytes")
 )
 
-Sources finish => (
+Sources (finish) => (
     "Mixed.vt"
     "Shape.vt"
     "Write.vt"
@@ -18,6 +18,7 @@ Sources finish => (
     ((),"/Reader","Identity.vt")
     "Pattern.vt"
     "Replace.vt"
+    ((),"/Reader","Expression.vt")
     "Scope.vt"
     ((),"/Evaluator","Match.vt")
     "Selector.vt"
@@ -43,4 +44,4 @@ Sources finish => (
     finish
 )
 
-Vocabulary () => "K V P C W Letter Digit Num CallOpen G U Fwd Back BindAs Bit Hole Comma Hash MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Arm Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right Matched Site Cell Memory PC Link Literal Fixed Immediate Shift Empty Open Varies Packed DirectByte HalfWord FullWord DoubleWord LeftBits RightBits MaskBits Either UpperWord OrBits Ask TestBit CompareBits SkipEqual SkipUnequal Series Suffix ReturnBit WriteBit Repeat StopZero StopOne Cached Finish JumpEq JumpNe OffsetEq OffsetNe SumBits XorBits ShiftBy ShiftBack Args Spaces SpreadSlot Span Group Layout LayoutDef Overlay FieldWidth Relate Section Whole Window Chunks Bracket Tight Pad AtSign Rewrite"
+Vocabulary (()) => "K V P C W Letter Digit Num G U Fwd Back BindAs Bit Hole Comma Hash MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Arm Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right Matched Site Cell Memory PC Link Literal Fixed Immediate Shift Empty Open Varies Packed DirectByte HalfWord FullWord DoubleWord LeftBits RightBits MaskBits Either UpperWord OrBits Ask TestBit CompareBits SkipEqual SkipUnequal Series Suffix ReturnBit WriteBit Repeat StopZero StopOne Cached Finish JumpEq JumpNe OffsetEq OffsetNe SumBits XorBits ShiftBy ShiftBack LineItem Spaces SpreadSlot Span Group Layout LayoutDef Overlay FieldWidth Relate Section Whole Window Chunks Bracket Tight Pad AtSign Rewrite"
