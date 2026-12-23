@@ -26,7 +26,7 @@ Run xs => Reverse xs
 | [source](source) | [目标](source/Build.vt)、[发现](source/Assembly/source/Visit.vt)、[供给与生成](source/Assembly/source/Supply.vt)、[名称解析](source/Assembly/source/Compose.vt) |
 | [tool](tool) | 可自举的种子、[RV64I 运行器](tool/run.c)、[输入输出适配](tool/supply.c) |
 | [test](test) | [跨工程验证](test/test_form.py)、[递归发现](test/run.py)、[校验记录](test/proof) |
-| [document](document) | [语法](document/syntax.md)、[如何组织工程](document/project.md)、[自举与验证](document/modules.md)、[后续工作](document/TODO.md) |
+| [document](document) | [语法](document/syntax.md)、[如何组织工程](document/project.md)、[自举与验证](document/modules.md)、[这次推导为什么停在这里](document/stopping.md)、[后续工作](document/TODO.md) |
 
 ## 工程可以包含工程
 
