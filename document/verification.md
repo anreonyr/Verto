@@ -236,7 +236,7 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 |---|---|---|
 | R0 | `3da4cdb509d505286cc02b42a2ce671729db542efc0431e096b6bbb56b6b2d41` | 起始版本，只增加对照测试 |
 | R1–R3 | `854bc1bf48c782359898e553d3da5323e09d0208b71ce1e8fe54185ae8a18a6a` | Core 读取器接受带显式右子树的配对。空间投影和自描述库独立于种子 |
-| R4 | `ad415e235dfc24989a39e2299d3e6457f064d4985d0ec08dde05678203af866e` | 共用词法、分叉和身份解析，迁移前缀，装配器直接公开绑定并检查路径分段。种子由 1,087,216 字节变为 1,113,544 字节 |
+| R4 | `e8f58ec3669141df5a16edb2f74a1b7b7f29c540f5ec0ac1f1e8d7c9c96b6e49` | 共用词法、分叉和身份解析，迁移前缀，装配器直接公开绑定并检查路径分段。种子由 1,087,216 字节变为 1,113,784 字节 |
 
 同一份源码在分叉中展开多次时，Core 和 Layout 都通过 [Identity](../source/Reader/source/Identity.vt) 在 [Paths](../source/Reader/source/Paths.vt) 展开前记录出现路径。旧的 Layout 在展开后给每条规则重新编号，因而将同一处声明误判为两处。布局只在计算字段约束时取回拼写，解析身份时保留出现路径。[共用对照](../test/test_prefixes.py) 覆盖同一前缀的两条分支、独立重名、内层遮蔽、前向引用、裸名捕获和非法前缀。
 
