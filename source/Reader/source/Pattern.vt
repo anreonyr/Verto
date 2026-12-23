@@ -10,6 +10,7 @@ Field
 
 Template
     () => ()
+    (('Front) tail) => Single Template(tail)
     ((('W,label)) ('BindAs) more) => Attach label Template(more)
     ((('C,kind)) (t) rest) => P C(kind,Argument(t)) Template(rest)
     (('Quote) (('W,name)) rest) => P K(name) Template(rest)
@@ -116,6 +117,7 @@ AsItem
 // Compile replacements against the original bindings before rebuilding.
 Values
     () env => ()
+    (('Front) tail) env => Single Values(tail,env)
     ((('Num,bytes)) more) env => P K(bytes) Values(more,env)
     ((('K,name)) more) env => P K(name) Values(more,env)
     (('Tick) (('W,name)) more) env => P K(name) Values(more,env)

@@ -63,7 +63,16 @@ OrientPaths ((path) more) => ((Direct(path,())) OrientPaths(more))
 // A comma closes one item. A group without commas can join fragments.
 // Strip separators before stamping names so local scope is shared by all items.
 GroupTokens (x) => G (x)
-GroupTokens ts => Packed HasToken(Comma,ts) ts
+GroupTokens ts => WithTail ts ts
+// The colon ends the fixed prefix. The right child is one raw item,
+// including a bare Bit, never the singleton manufactured by TailTokens.
+WithTail
+    () ts => Packed HasToken(Comma,ts) ts
+    ((58) _) ts => PairTokens Cut(ts,58,())
+    ((_) more) ts => WithTail more ts
+// Keep both sides under the same G until declarations have been resolved.
+// A bare Front separates the tail from the items. It cannot occur in source.
+PairTokens (prefix,tail) => G Cat(Items(prefix),((Front) OneItem(tail)))
 Packed
     'Yes ts => G Items(ts)
     'No ts :: ((('C,_)) _) => G OneItem(ts)

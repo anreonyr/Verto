@@ -1,0 +1,60 @@
+// A list counts slots. A tree counts Bit leaves. Neither count is a Site.
+Append
+    () ys => ys
+    (x : xs) ys => (x : Append(xs,ys))
+
+// Cut a proper list after one slot per dot. () signals a missing cut.
+Split
+    () xs => Suffix xs xs
+    (. : n) (x : xs) => Extend x Split(n,xs)
+    _ _ => ()
+Suffix
+    () rest => ((),rest)
+    (_ : xs) rest => Suffix xs rest
+    _ _ => ()
+Extend
+    x (left,right) => ((x : left),right)
+    _ () => ()
+
+// Both traversals preserve the order of leaves. Only Shape keeps empty nodes.
+Shape
+    () => ()
+    . => .
+    * => .
+    (a : b) => (Shape(a) : Shape(b))
+
+Leaves
+    () tail => tail
+    . tail => (. : tail)
+    * tail => (* : tail)
+    (a : b) tail => Leaves a Leaves(b,tail)
+
+Length tree => Leaves Shape(tree) ()
+Form tree => Normalize Leaves(tree,())
+Normalize
+    (x) => x
+    xs => xs
+
+// Restore accepts exactly the canonical Form, including an unboxed single Bit.
+Restore
+    shape . => Complete Fill(shape,(.))
+    shape * => Complete Fill(shape,(*))
+    _ (_) => ()
+    shape bits => Complete Fill(shape,bits)
+
+// Return (value, unconsumed input). Failure () is distinct from ((),()).
+Fill
+    () bits => ((),bits)
+    . (. : bits) => (.,bits)
+    . (* : bits) => (*,bits)
+    (a : b) bits => FillRight Fill(a,bits) b
+    _ _ => ()
+FillRight
+    (x,bits) b => Rejoin x Fill(b,bits)
+    () _ => ()
+Rejoin
+    x (y,rest) => ((x : y),rest)
+    _ () => ()
+Complete
+    (tree,()) => (tree)
+    _ => ()

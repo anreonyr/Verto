@@ -28,7 +28,7 @@ def structure():
     check('Main () => Piece((65,66),(66))\nPiece ((a) rest :: #t) #t => ((a) rest)', b'', b'AB')
     check('Main () => Piece((*..))\nPiece (* xs) => Rest(xs)\nRest (..) => (65)', b'', b'A')
     for source in [
-        'Main (x xs) => x', 'Main (x : xs) => x', 'Main x := y', 'Main s = (a,b) => a',
+        'Main (x xs) => x', 'Main (x : y : xs) => x', 'Main x := y', 'Main s = (a,b) => a',
         'Main (x,,y) => y', 'Main (x,) => x', 'Main (x,y] => x', 'Main (x,y => x',
         'Main s[8] :: [a b] => s', 'Main s@8 => s', 'Main s => [.*]',
         'Main s :: (a,b) => s{a := b}', 'Main (#a #a) => a', "Main ('Main a) => a",

@@ -1,0 +1,65 @@
+"""The right child is an arbitrary tree. A byte stream still needs a proper tail."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from core_helpers import compile_source, execute
+from support import target
+from test_form import inspect
+
+rules = """
+Right (_ : y) => y
+Swap (a : b) => (b : a)
+SwapFirst (a, b : rest) => (b, a : rest)
+Mark
+    . => 1
+    (.) => 2
+    () => 3
+    ((., *) : *) => 4
+    (., *, *) => 5
+    (* : .) => 6
+    (*, .) => 7
+    ((.), .) => 8
+    _ => 0
+Same
+    #v #v => 9
+    _ _ => 0
+Change x :: (a : b) => x{a => b}
+"""
+tests = [
+    ('Mark(Right((* : .)))', 1), ('Mark(Right((*, .)))', 2),
+    ('Mark(Right((() : ())))', 3), ('Mark(Swap((*, ., *)))', 4),
+    ('Mark(SwapFirst((*, ., *)))', 5), ('Mark(Swap(Swap((* : .))))', 6),
+    ('Mark(Swap(Swap((*, .))))', 7), ('Mark(Change((* : (.))))', 8),
+    ('Same((* : .),(*, .))', 9), ('Mark((*,. : ()))', 7),
+]
+inspect(tests, rules, target('interpret'))
+for bad in [':', ': x', 'x :', 'x : y : z', 'x, : y', 'x : y,z', 'x : ,y',
+            'x : y z', 'x,,y : z']:
+    compile_source('Main (' + bad + ') => ()', reject=True)
+    compile_source('Main (x,y,z) => (' + bad + ')', reject=True)
+compile_source('Main xs => F(xs : xs)\nF _ => ()', reject=True)
+with TemporaryDirectory() as tmp:
+    image = Path(tmp) / 'bytes'
+    image.write_bytes(compile_source('Main () => (65 : 66)'))
+    assert execute(image, b'').returncode == 1
+print('PASS explicit tails, structural paths, shared content, byte output boundary')
+
+# Every empty branch contributes zero bits. It still occupies its own
+# occurrence and may independently be selected as the replacement target.
+rules += """
+EditLeft p :: (a : b) => p{a => *}
+EditRight p :: (a : b) => p{b => *}
+Locate
+    (* : ()) => 11
+    (() : *) => 12
+    (* : .) => 13
+    ((*) : .) => 14
+    _ => 0
+Append
+    () ys => ys
+    (x : xs) ys => (x : Append(xs,ys))
+"""
+inspect([('Locate(EditLeft((())))', 11), ('Locate(EditRight((())))', 12),
+         ('Locate(Append((*),.))', 13), ('Locate(Append(((*)),.))', 14),
+         ('Locate(Right(((()) : (* : .))))', 13)], rules, target('interpret'))
+print('PASS distinct empty occurrences at a single offset and non-list Append tails')

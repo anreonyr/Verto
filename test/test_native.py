@@ -13,7 +13,7 @@ def layout(source, fail=False):
 
 
 start = 'F s[8] :: [a[4],b[4]] => '
-for pattern in ['(a b)', '(a : b)', '(a :: b c)', '(#a #a)', 'a = (x,y)', '(a,,b)', '(a,)']:
+for pattern in ['(a b)', '(a : b : c)', '(a :: b c)', '(#a #a)', 'a = (x,y)', '(a,,b)', '(a,)']:
     core('Main '+pattern+' => ()', True)
     layout(start+'a\nUnused '+pattern+' => .', True)
 for expr in ['s{a := b}', 's{a => b,a => a}', 's{a => b,}', 's{a}', 's{b => }']:
