@@ -143,7 +143,7 @@ PlanStart tree (name,pat,rhs) more
     => PlanFacts Inspect((((name,pat,rhs)) more),()) tree (((name,pat,rhs)) more) Edits(rhs,())
 PlanFacts 'Yes tree rules edges
     => InitialWidths tree rules FoldEdges(edges,rules)
-InitialWidths tree rules edges => PlanWidths tree rules edges Declared(tree,Constants(edges,()))
+InitialWidths tree rules edges => PlanWidths tree rules edges Declared(tree,())
 // Ask the existing evaluator for constant widths. Public names can be
 // shadowed by local definitions, so spelling alone cannot prove a size.
 FoldEdges
@@ -182,10 +182,6 @@ Edits
     ('Label,k,expr) acc => ((FieldWidth(k,expr)) Edits(expr,acc))
     ('P,x,xs) acc => Edits xs Edits(x,acc)
     _ acc => acc
-Constants
-    () acc => acc
-    ((('FieldWidth,k,expr)) rest) acc => Constants rest Remember(k,ExpressionSize(expr,acc),acc)
-    ((_) rest) acc => Constants rest acc
 ExpressionSize
     ('Rewrite,_,expr) env => ExpressionSize expr env
     () _ => ()

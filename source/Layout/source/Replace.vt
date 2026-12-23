@@ -8,7 +8,7 @@ Values
     (('Tick) (('W,name)) more) env => P K(name) Values(more,env)
     ((('W,name)) (('U,rows)) more) env => P Update(name,Find(name,env),Changes(rows,env,())) Values(more,env)
     ((('W,name)) more) env => P V(name) Values(more,env)
-    ((('G,ts)) more) env => P TupleValue(Has(Comma,ts),ts,env) Values(more,env)
+    ((('G,ts)) more) env => P TreeValue(Has(58,ts),ts,env) Values(more,env)
     ((('Vertical,rows)) more) env => P Values(LinesAsItems(Paths(Roots(rows))),env) Values(more,env)
 Arguments
     () _ => ()
@@ -19,6 +19,10 @@ ValueItems
 OneValue
     ((('Bit,a)) (('Bit,b)) more) _ => OnlyBits ((Bit(a)) (Bit(b)) more)
     ts env => Single Values(ts,env)
+TreeValue
+    'No ts env => TupleValue Has(Comma,ts) ts env
+    'Yes ts env => PairValue Cut(ts,58,()) env
+PairValue (prefix,tail) env => AppendPattern ValueItems(Delimited(prefix,()),env) OneValue(tail,env)
 TupleValue
     'Yes ts env => Arguments ts env
     'No () _ => ()

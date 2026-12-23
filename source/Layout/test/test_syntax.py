@@ -24,7 +24,7 @@ for invalid in ('+', '-', '()', '[0]', '[1]'):
 # containing one bit of padding. Check even helpers that are never called.
 sample = store('(*..**.*.)')
 assert code(sample+'Unused [1] => *\n') == code(sample)
-for invalid in ('[0]', 'x[]', 'x[1 2 3]', '(x y)', '(x : y)', 'x = #v',
+for invalid in ('[0]', 'x[]', 'x[1 2 3]', '(x y)', '(x : y : z)', 'x = #v',
                 'x@8', 'x@(3 9)', '(x,)', '(x,,y)', '[x,,y]'):
     code(sample+'Unused '+invalid+' => *\n', True)
 print('PASS shape distinctions, quotes, comments, widths, layout syntax and malformed patterns')

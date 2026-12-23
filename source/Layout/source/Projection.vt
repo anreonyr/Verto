@@ -69,7 +69,9 @@ SpellCount
     ((_) more) digits => SpellCount more Count(digits)
 Footprint
     ('Label,('Group,_,args),_) => CountItems args
-    ('Label,('Fixed,_),x) => CountItems Free(x,())
+    ('Label,('Fixed,_),x) => Footprint x
+    ('V,_) => (())
+    ('V,_,_) => (())
     ('Label,'Hash,x) => BitCount Image(x,Same,())
     ('Fixed,w,_) => w
     ('Bit,_) => (())
@@ -78,20 +80,22 @@ Footprint
     _ => Open
 CellTerm
     'Open _ => Absent
-    _ value => Hit Outline(value)
+    w value => Hit Outline(w,value)
 Descriptor w a children => P Numeral(w) P(Numeral(a),P(children,()))
+// Fixed and constructed products expose the SAME pair tree. Walk it
+// directly, without building a duplicate tree of widths for the descriptor.
 Outline
-    ('Label,('Fixed,a),x) => ProductDescription a ProductTree(x)
-    x :: ('Label,'Hash,_) => ProductDescription (()) FieldTree(x)
-    ('Label,('Group,a,args),row) => Descriptor CountItems(args) a GroupRows(FirstIndex(args),row)
-    ('P,x,xs) => Descriptor Footprint(P(x,xs)) (()) DenseRows((),P(x,xs))
-    value => FlatDescriptor Footprint(value)
-ProductDescription a ('Fixed,w,t) => Descriptor w a TreeRows(t,())
-FlatDescriptor w => Descriptor w (()) TreeRows(SpanTree(w),())
-TreeRows
-    ('P,('Fixed,w,tree),('Fixed,_,rest)) p
-        => P PairOf(Numeral(p),Descriptor(w,(()),TreeRows(tree,()))) TreeRows(rest,Cat(p,w))
-    _ _ => ()
+    w ('Label,('Group,a,args),row) => Descriptor w a GroupRows(FirstIndex(args),row)
+    w ('Label,('Fixed,a),x) => Descriptor w a Children(x)
+    w ('Label,'Hash,('P,_,_)) => Descriptor w (()) BitRows((),w)
+    w ('Fixed,_,_) => Descriptor w (()) BitRows((),w)
+    w x => Descriptor w (()) Children(x)
+Children
+    ('P,x,xs) => DenseRows () P(x,xs)
+    _ => ()
+BitRows
+    _ () => ()
+    p ((_) rest) => P PairOf(Numeral(p),Descriptor((()),(()),())) BitRows(((()) p),rest)
 FirstIndex
     ((('V,key)) _) => InputIndex key
     ((('V,p,_)) _) => p
@@ -101,10 +105,15 @@ GroupRows
 PlacedRows
     _ () => ()
     p ('P,x :: ('Label,tag,body),rest)
-        => P PairOf(Numeral(Drop(p,FirstIndex(Originals(tag,body)))),Outline(x)) PlacedRows(p,rest)
+        => P ChildAt(Drop(p,FirstIndex(Originals(tag,body))),Footprint(x),x) PlacedRows(p,rest)
+// A proper row ends at (). A final non-pair is the last field. Both
+// forms expose all their bits, without changing the original right subtree.
 DenseRows
     _ () => ()
-    p ('P,x,xs) => P PairOf(Numeral(p),Outline(x)) DenseRows(Cat(p,Footprint(x)),xs)
+    p ('P,x,xs) => DenseItem p Footprint(x) x xs
+    p tail => DenseItem p Footprint(tail) tail ()
+DenseItem p w x xs => P ChildAt(p,w,x) DenseRows(Cat(p,w),xs)
+ChildAt p w x => PairOf Numeral(p) Outline(w,x)
 FieldTree
     ('Label,('Fixed,_),x) => ProductTree x
     v :: ('Label,'Hash,x) => FlatField Footprint(v) x
