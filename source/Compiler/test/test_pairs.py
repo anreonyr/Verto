@@ -43,3 +43,23 @@ with TemporaryDirectory() as tmp:
     image.write_bytes(compile_source('Main () => (65 : 66)'))
     assert execute(image, b'').returncode == 1
 print('PASS explicit tails, structural paths, shared content, byte output boundary')
+
+# Every empty branch contributes zero bits. It still occupies its own
+# occurrence and may independently be selected as the replacement target.
+rules += """
+EditLeft p :: (a : b) => p{a => *}
+EditRight p :: (a : b) => p{b => *}
+Locate
+    (* : ()) => 11
+    (() : *) => 12
+    (* : .) => 13
+    ((*) : .) => 14
+    _ => 0
+Append
+    () ys => ys
+    (x : xs) ys => (x : Append(xs,ys))
+"""
+inspect([('Locate(EditLeft((())))', 11), ('Locate(EditRight((())))', 12),
+         ('Locate(Append((*),.))', 13), ('Locate(Append(((*)),.))', 14),
+         ('Locate(Right(((()) : (* : .))))', 13)], rules, target('interpret'))
+print('PASS distinct empty occurrences at a single offset and non-list Append tails')
