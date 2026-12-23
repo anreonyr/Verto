@@ -241,3 +241,9 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 同一份源码在分叉中展开多次时，Core 和 Layout 都通过 [Identity](../source/Reader/source/Identity.vt) 在 [Paths](../source/Reader/source/Paths.vt) 展开前记录出现路径。旧的 Layout 在展开后给每条规则重新编号，因而将同一处声明误判为两处。布局只在计算字段约束时取回拼写，解析身份时保留出现路径。[共用对照](../test/test_prefixes.py) 覆盖同一前缀的两条分支、独立重名、内层遮蔽、前向引用、裸名捕获和非法前缀。
 
 源码输入、各可执行目标与三代种子分别记录在 [inputs](../test/proof/inputs.sha256)、[targets](../test/proof/targets.sha256) 和 [generations](../test/proof/generations.sha256)。历史样例机器码及搜索表仍使用原有对照。复核过程见[从平铺工程重建种子](modules.md#从改造前的编译器复核种子)。
+
+### R5 的对读验证
+
+[三字节示例](reading.md)将每一处省略和补全交给编译器验证。Sequence、Exact、Table、Evaluator 和 Assembly 中的首尾分解换用单冒号。只做这些改写时，种子、第一代编译器和 12 个公开目标与 R4 逐字节相同。
+
+行尾分发 `?` 时，`Present #ticket` 占两项。R4 已让两个入口共享分叉展开和身份解析。[分叉测试](../test/test_shared_reader.py)对照隐式分项、显式逗号和单冒号右子树。[阅读测试](../test/test_reading.py)从使用方核对原式与展开式的行为。R5 只更新发生变化的源码输入记录。

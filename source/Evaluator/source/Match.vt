@@ -16,7 +16,7 @@ MatchProjection
 Unify
     ?Absent name value env => BindName name value env
     (?Hit,old) name value env => CompareBound old name value env
-BindName name value (facts,table) => Matched (facts,(((name,value)) table))
+BindName name value (facts,table) => Matched (facts,((name,value) : table))
 Identical
     ?Yes env => Matched env
     ?No _ => No

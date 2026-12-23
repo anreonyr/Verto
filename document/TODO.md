@@ -57,3 +57,9 @@ Swap [lo[2], hi[2]] => (hi, lo)
 | 执行器与自举性能 | `make selfhost && make test-core test-native` |
 
 完成每项整改后运行 `make clean && make -j2 verify`，核对三代自举、工具与样例重建结果。若种子或参考机器码改变，在[验证记录](verification.md)中说明原因并附上新旧结果对照。
+
+## 从子串到自描述
+
+[追踪项 #16](https://github.com/anreonyr/Verto/issues/16) 的六步对照可从[同一份输入](reading.md)复验。R0 固定输入、切点和反例。R1 给配对保留右子树。R2 检验子串的物理来源与写回。R3 检查整棵树、内容和计入自身的长度。R4 从名称追到声明。R5 复核简写、展开、实例和真实指令。
+
+已保留的边界见[声明与编码](bindings.md)、[位置与约束](../source/Layout/document/intervals.md)和[多解的长度](../source/Structure/Extent.md)。若要进一步改变这些选择，先指出哪些已有匹配结果允许变化。
