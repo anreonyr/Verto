@@ -1,0 +1,14 @@
+// Independent prefix fixtures. '0' is empty, '+' opens an ordered pair.
+Tree
+    (48 : rest) => ((),rest)
+    (46 : rest) => (.,rest)
+    (42 : rest) => (*,rest)
+    (43 : rest) => Right Tree(rest)
+Right (a,rest) => Both a Tree(rest)
+Both a (b,rest) => ((a : b),rest)
+
+Show
+    () tail => (48 : tail)
+    . tail => (46 : tail)
+    * tail => (42 : tail)
+    (a : b) tail => (43 : Show(a,Show(b,tail)))
