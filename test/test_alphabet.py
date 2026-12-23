@@ -2,6 +2,7 @@
 from support import ROOT, target
 from test_form import execute, inspect
 import sys
+from string import ascii_letters
 sys.path.append(str(ROOT / 'source/Layout/test'))
 from check_cpu import run_case
 
@@ -11,6 +12,17 @@ def reject(source):
     execute(target('interpret'), b'Main () => ()\n' + source, reject=True)
     execute(target('mixed'), b'Read s[8] => *\n' + source, reject=True)
 
+
+# Single-byte names are an independent check of the source alphabet.
+# Check legal declarations together, but isolate each expected failure.
+names = (ascii_letters + '+-/%&<>^|~;\\').encode()
+declarations = b''.join(b'Get%d () => !%c\n' % (i, c) for i, c in enumerate(names))
+execute(target('core'), b'\nMain () => ()\n' + declarations)
+execute(target('interpret'), b'Main () => ()\n' + declarations)
+execute(target('mixed'), b'Read s[8] => *\n' + declarations)
+for c in range(128):
+    if c not in names:
+        reject(b'Get () => !%c\n' % c)
 
 # Decimal is a whole token, with its spelling still intact. Digits are
 # legal continuations of a name. A tight call has a name at its head.
@@ -71,3 +83,14 @@ run_case('Read s[8] :: [44[8]] => 44', range(256), result=lambda n: n, writes=la
 run_case('Read s[8] :: [3,x[5]] => x', range(256), result=lambda n: n >> 3, writes=lambda _: [])
 run_case('Read s[8] => i8 44', range(256), result=lambda _: 44, writes=lambda _: [])
 print('PASS distinct numeric labels, width, padding, literal data and simultaneous writes')
+
+# Header and body must use the same line boundary. Never join names
+# across a carriage return or pass half a CRLF to the alphabet.
+for reader in (target('core'), target('lift')):
+    for row in (b'', b'Foo', b'Foo Bar'):
+        source = row + b'\nMain () => (65)\n'
+        assert execute(reader, source) == execute(reader, source.replace(b'\n', b'\r\n'))
+    source = b'Foo\nMain () => Is Foo\nIs ?Foo => (65)\n'
+    assert execute(reader, source) == execute(reader, source.replace(b'\n', b'\r\n'))
+    execute(reader, b'F\roo\nMain () => (65)\n', reject=True)
+print('PASS LF and CRLF external names and body in core and lift')

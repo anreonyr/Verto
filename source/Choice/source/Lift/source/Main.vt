@@ -1,9 +1,6 @@
 // Read the same selector source as the encoder. The first line supplies externs.
 // Output one ordinary Verto rule containing the discovered operation names.
-Main input => Header input ()
-Header
-    ((10) body) rev => CatalogText Shapes(Compile(body,Public(Rev(rev))))
-    ((x) xs) rev => Header xs ((x) rev)
+Main input => CatalogText Shapes(ReadProgram(input))
 CatalogText ops => Cat (67,97,116,97,108,111,103,32,40,41,32,61,62,32,40) NamesText(ops)
 NamesText
     () => (41,10)

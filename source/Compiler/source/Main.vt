@@ -18,8 +18,5 @@ Escape
     ((x) rest) tail => ((x) Escape(rest,tail))
 Input
     ((0) bytes) => Project bytes
-    src => Separate src ()
-Separate
-    ((10) rest) names => ((77,97,105,110),Compile(rest,Public(Rev(names))))
-    ((b) rest) names => Separate rest ((b) names)
+    src => ((77,97,105,110),ReadProgram(src))
 Build (entry,rules) => LinkImage entry Native(Binary(rules)) Alphabet(Bytes(()))
