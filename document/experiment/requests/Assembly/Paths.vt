@@ -1,0 +1,61 @@
+// A project key is a nonempty list of names, separated by slash bytes.
+// Preserve separators in the key: Form alone forgets tuple boundaries.
+Address (text) => Components (text,())
+Components
+    ((),rev) => Component (Rev rev)
+    (((47) tail),rev) => Path (Component(Rev rev),Components(tail,()))
+    (((c) tail),rev) => Components (tail,((c) rev))
+// A path component has a smaller alphabet than a source word.
+// A dash here belongs to the path. Only a source number can have a sign.
+Component
+    ((95)) => InvalidPart (())
+    (((first) rest)) => ((Initial(first,Kind(first))) Continuation(rest))
+Initial
+    (c,?Letter) => c
+    (45,_) => 45
+    (95,_) => 95
+Continuation
+    (()) => ()
+    (((c) rest)) => ((Following(c,Kind(c))) Continuation(rest))
+Following
+    (c,?Digit) => c
+    (c,kind) => Initial (c,kind)
+InvalidPart (((c) _)) => c
+
+Parent (name) => LastPart (Rev name,())
+LastPart
+    ((),leaf) => ((),leaf)
+    (((47) prefix),leaf) => (Rev prefix,leaf)
+    (((c) rest),leaf) => LastPart (rest,((c) leaf))
+
+// A bare reference selects a sibling, ./ a child, / a root project.
+// The caller chooses whether this is an instance or a physical address.
+Relative
+    (((46) (47) path),base) => Path (base,Address(path))
+    (((47) path),_) => Address (path)
+    (path,base) => Sibling (Parent(base),Address(path))
+Sibling
+    (((),_),path) => path
+    ((scope,_),path) => Path (scope,path)
+
+// Both edges select a declaration by exact provider identity. Only
+// after the match do we have a file key suitable for the byte transport.
+Descriptor (provider,a) => Path (Text("Project",a),Cat(provider,Text(".vt",a)))
+Route (owner,bindings) => Routed (Find(owner,bindings),Parent(owner),bindings)
+Routed
+    ((?Hit,route),_,_) => route
+    (?Absent,((),name),_) => Default (name)
+    (?Absent,(parent,leaf),bindings) => Below (Route(parent,bindings),leaf)
+Below ((provider,_,_),leaf) => Default (Path(provider,leaf))
+Default (provider) => (provider,(77,97,105,110),())
+
+// A descriptor can serve several instances. Match the provider first,
+// never the concatenation of a provider and a fragment name.
+Origin (provider,(name,folder,parts),a) => Offered (provider,Text(name,a),Address(Text(folder,a)),parts,a)
+Offered (#provider,#provider,folder,parts,a) => (folder,ExportsOf(parts,a,()))
+ExportsOf
+    ((),_,table) => table
+    (((name,dir,file) : rest),a,table) => ExportsOf (rest,a,Put(Instance(name,a),FileAt(Text(dir,a),Segment(Text(file,a))),table))
+FileAt
+    ((),leaf) => leaf
+    (dir,leaf) => Path (Address(dir),leaf)
