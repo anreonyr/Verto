@@ -115,7 +115,7 @@ old、r 都看见输入位 1 和 2。old 从逻辑偏移 1 开始，第一个满
 
 1. [Pattern.vt](../source/Pattern.vt) 读取前缀与后面的模式。[Bounds.vt](../source/Bounds.vt) 和 [Placement.vt](../source/Placement.vt) 解出字段切点、容量与对齐要求。声明要求的对齐与 [map 的实际保证](../source/Report.vt) 分开计算。
 2. [Compile.vt](../source/Compile.vt) 把固定入口的划分交给 `Reduce`，辅助规则对原绑定重划时也走这条路径。只在查询位置或布局时，[Projection.vt](../source/Projection.vt) 才从绑定范围和声明构造相应的描述。
-3. Core 解释器和布局入口共用 [Match.vt](../../Evaluator/source/Match.vt) 和 [Apply.vt](../../Evaluator/source/Apply.vt)。`Match` 先绑定出现位置，再解构投影结果。`Unify` 负责首次绑定与后续比较。匹配失败时，下一分支从自己的局部环境开始。选定规则后，右侧每一项读取同一份原绑定，配对和递归调用都在共享规则中求值。原生 Core 编译器在 [Apply.vt](../../Compiler/source/Tree/source/Apply.vt) 将捕获得到的访问路径代入右侧。
+3. Core 解释器和布局入口共用 [Match.vt](../../Evaluator/source/Match.vt) 和 [Apply.vt](../../Evaluator/source/Apply.vt)。`Match` 先绑定出现位置，再解构投影结果。`Unify` 负责首次绑定与后续比较。匹配失败时，下一分支从自己的局部环境开始。选定规则后，右侧每一项读取同一份原绑定，配对和递归调用都在共享规则中求值。原生 Core 编译器在 [Apply.vt](../../Compiler/source/Tree/Apply.vt) 将捕获得到的访问路径代入右侧。
 4. 常量和已证实相同的输入位在编译期就能比较。[布局工程](../Project.vt) 把局部比较和求值分支排在共享的默认规则之前。需要读取输入才能确定的条件会中断当前求值，由 [Branch.vt](../source/Branch.vt) 生成机器分支。选择共同内容的读取来源不会授予写回位置。
 5. 最终显式更新按原绑定确定目标。无写入来源的目标、重复或相交的目标都会被拒绝。机器后端按目标边界保护填充和未选位。部分写入没有原子性保证。详见[共同内容与原始位置](content.md)。
 

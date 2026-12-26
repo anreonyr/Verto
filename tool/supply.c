@@ -50,7 +50,7 @@ static int segment(const char *name) {
 }
 // The compiler has already selected the physical address. Only a real
 // Project.vt introduces an owner and the extra source/ step. A directory
-// without a marker can group projects, but cannot supply files itself.
+// without a marker can hold fragments only below a real source/ root.
 static int descend(int base, const char *part, const char *key, int *owner) {
     if (!segment(part) || strchr(part, '.') || (*part >= '0' && *part <= '9')
         || !strcmp(part, "_")) fail(key);
@@ -71,6 +71,7 @@ static Bytes load(const char *key) {
     char *path = strdup(key);
     if (!path) fail("memory");
     int base = directory;
+    int in_source = 0;
     char *leaf = path, *next;
     while ((next = strchr(leaf, '/'))) {
         *next++ = 0;
@@ -79,7 +80,7 @@ static Bytes load(const char *key) {
         if (base != directory) close(base);
         leaf = next;
         if (!marked) {
-            if (!strchr(leaf, '/')) fail(key);
+            if (!strcmp(leaf, "Project.vt") || (!in_source && !strchr(leaf, '/'))) fail(key);
             base = owner;
             continue;
         }
@@ -92,7 +93,10 @@ static Bytes load(const char *key) {
         if (base < 0) {
             if (errno != ENOENT || strchr(leaf, '/')) fail(key);
             base = owner;
-        } else close(owner);
+        } else {
+            close(owner);
+            in_source = 1;
+        }
     }
     if (!segment(leaf) || (base == directory && strcmp(leaf, "Build.vt"))) fail(key);
     int fd = openat(base, leaf, O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC);

@@ -6,7 +6,7 @@
 
 ## 1　机器规则给了什么
 
-在 `source/Compiler/source/Machine/source/ISA.vt` 中，通用 ADD 的左侧已经描述了写哪个寄存器、读取哪些旧值。
+在 `source/Compiler/source/Machine/ISA.vt` 中，通用 ADD 的左侧已经描述了写哪个寄存器、读取哪些旧值。
 
 ```verto
 RV64I

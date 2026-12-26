@@ -100,3 +100,47 @@ with TemporaryDirectory() as d:
         program(bad)
         build(expect=None)
     print('PASS nested binary arguments, duplicate outputs, cyclic and failing generators, invalid paths')
+
+    # A directory inside an implementation carries only the files named by
+    # the owner. All selected clauses compete in the same lexical scope.
+    write('App/source/Rules/Body/First.vt', 'Pick _ => (89)')
+    write('App/source/Rules/Body/Last.vt', 'Pick () => (78)')
+    write('App/source/Rules/Body/Unused.vt', 'invalid')
+    write('App/source/Main.vt', 'Run () => Pick ()')
+    first = '((),"./Rules/Body","First.vt")'
+    last = '((),"./Rules/Body","Last.vt")'
+    program(f'{first},{last},"Main.vt"')
+    assert set(build()) == {'App/Project.vt', 'App/Rules/Body/First.vt',
+                            'App/Rules/Body/Last.vt', 'App/Main.vt'}
+    assert current()
+    write('App/source/Rules/Body/Unused.vt', 'still invalid')
+    assert current()
+    write('App/source/Rules/Body/First.vt', 'Pick _ => (88)')
+    assert not current()
+    program(f'{last},{first},"Main.vt"')
+    build(expect=b'N')
+
+    # A named group cannot fall back to the owner's own Main.vt. A bare
+    # fragment still names a single file, never a slash-separated path.
+    for bad in ['((),"./Rules/Body","Main.vt")', '"Rules/Body/First.vt"']:
+        program(bad + ',"Main.vt"')
+        build(expect=None)
+
+    # The selected bytes belong to each importer. The same spelling in
+    # the same file does not give two distinct instances the same tag.
+    write('App/source/Rules/Tag.vt', 'Value () => !Blue')
+    write('App/Project.vt', 'Main () => ((((),"./Rules","Tag.vt"),"Main.vt"),"",'
+                            '(("Peer","Value","Other")),"Run")')
+    write('Peer/Project.vt', 'Main () => ((((),"/App/Rules","Tag.vt")),"",(),"Value")')
+    write('App/source/Main.vt', 'Run () => Test (Value (),Other ())\n'
+                                'Test (#v,#v) => (89)\nTest (_,_) => (78)')
+    assert list(build(expect=b'N')).count('App/Rules/Tag.vt') == 1
+    assert current()
+    marker = root / 'App/source/Rules/Project.vt'
+    marker.symlink_to(root / 'App/Project.vt')
+    assert not current()
+    build(expect=None)
+    marker.unlink()
+    # A fragment directory has no descriptor of its own.
+    build('(("App","App/Rules","Main",()))', expect=None)
+    print('PASS ordered fragments, nested paths, cache and distinct importing scopes')

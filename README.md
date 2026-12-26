@@ -22,7 +22,7 @@ printf abcd | build/run build/reverse.elf
 | [Main.vt](source/Examples/Reverse/source/Main.vt) | `Run xs => Reverse xs` |
 | [Operations.vt](source/Sequence/source/Operations.vt) | `Rev` 通过 `Turn` 把输入逐项移到结果串首 |
 
-`Examples` 只是物理目录，里面的 [Position](source/Examples/Position) 和 [Reverse](source/Examples/Reverse) 各有自己的声明。移动工程时修改目标的物理绑定。私有声明仍属于原实例。[工程地址、绑定与作用域](document/project.md)说明了子工程和同名工程怎样解析。
+`Examples` 只是物理目录，里面的 [Position](source/Examples/Position) 和 [Reverse](source/Examples/Reverse) 各有自己的声明。移动工程时修改目标的物理绑定。私有声明仍属于原实例。[工程地址、绑定与作用域](document/project.md)说明了子工程和同名工程怎样解析。[工程划分](document/scopes.md)记录了为什么编译器的四组源码可以共用一个工程，而生成器仍需单独构建。
 
 ## 从一条规则看两条执行路径
 
@@ -48,10 +48,10 @@ build/run build/a.elf
 |---|---|---|
 | 读取 | [Reader](source/Reader/Project.vt) 负责词法、分组、身份和模式 | 复用同一个 Reader |
 | 确定上下文 | [Context.vt](source/Evaluator/source/Context.vt) | 装入相同的上下文规则 |
-| 选择子句 | [Select](source/Evaluator/source/Select.vt) 依次试配 | [Select](source/Compiler/source/Tree/source/Select.vt) 为每个串首生成候选链 |
-| 匹配 | [Match](source/Evaluator/source/Match.vt) 绑定出现并比较 | [Match](source/Compiler/source/Tree/source/Match.vt) 生成对路径的观察与判断 |
-| 代入 | [Apply](source/Evaluator/source/Apply.vt) 用绑定重建结果 | [Apply](source/Compiler/source/Tree/source/Apply.vt) 构造结果表达式 |
-| 输出 | [Interpreter](source/Interpreter/source/Main.vt) 序列化结果 | [Machine](source/Compiler/source/Machine/Project.vt) 生成指令，[Image](source/Compiler/source/Image/Project.vt) 链接 ELF |
+| 选择子句 | [Select](source/Evaluator/source/Select.vt) 依次试配 | [Select](source/Compiler/source/Tree/Select.vt) 为每个串首生成候选链 |
+| 匹配 | [Match](source/Evaluator/source/Match.vt) 绑定出现并比较 | [Match](source/Compiler/source/Tree/Match.vt) 生成对路径的观察与判断 |
+| 代入 | [Apply](source/Evaluator/source/Apply.vt) 用绑定重建结果 | [Apply](source/Compiler/source/Tree/Apply.vt) 构造结果表达式 |
+| 输出 | [Interpreter](source/Interpreter/source/Main.vt) 序列化结果 | [Machine](source/Compiler/source/Machine/Lower.vt) 生成指令，[Image](source/Compiler/source/Image/LinkImage.vt) 链接 ELF |
 
 表中顺序帮助定位代码。实际求值时，消费者的模式决定何时展开每一处结果。
 

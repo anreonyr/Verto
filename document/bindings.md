@@ -47,7 +47,7 @@ make test SCOPE=Assembly
 
 因此本轮保留数字拼写和 Key 的声明身份。可以用 Bit 描述二者，但若普通配对能直接解构该编码，则旧程序会观察到新的内部结构。若手写同形 Bit 树与声明产生的 Key 要有不同的命中结果，单靠树相等无法区分两者。决定允许哪种观察后，才能更换编码。编译器内部的编号、驻留地址和源文件偏移都不作为跨实例的声明合同。
 
-[语法](syntax.md) 规定普通结构观察与 Form 的区别。[机器运行时](../source/Compiler/source/Machine/source/Runtime.vt) 还将原始输入字节映射到常量区。改变数字编码时应同时复核 [256 个字节的往返](../source/Compiler/test/test_execution.py)、旧种子迁移、三代自举和公开目标的独立复现。
+[语法](syntax.md) 规定普通结构观察与 Form 的区别。[机器运行时](../source/Compiler/source/Machine/Runtime.vt) 还将原始输入字节映射到常量区。改变数字编码时应同时复核 [256 个字节的往返](../source/Compiler/test/test_execution.py)、旧种子迁移、三代自举和公开目标的独立复现。
 
 ## 从模式走到机器指令
 
@@ -57,7 +57,7 @@ make test SCOPE=Assembly
 |---|---|---|
 | [Lookup](../source/Reader/source/Scope.vt) 和 [Find](../source/Table/source/Lookup.vt) | 同一名字域内的完整拼写 | 按首字节选择候选桶，桶内仍比较完整名字 |
 | [Match](../source/Evaluator/source/Match.vt) | 先区分空结构、原子和配对。两个 K 比较其已解析的身份 | 同一映像中，在身份和编号一一对应的条件下比较编号 |
-| [LinkImage](../source/Compiler/source/Image/source/LinkImage.vt) | 标准拼写的 0 到 255 对应输入输出字节，其余常量按首次使用驻留 | 编号和地址可随映像变化。公开名的别名应在驻留之前解析到原声明 |
+| [LinkImage](../source/Compiler/source/Image/LinkImage.vt) | 标准拼写的 0 到 255 对应输入输出字节，其余常量按首次使用驻留 | 编号和地址可随映像变化。公开名的别名应在驻留之前解析到原声明 |
 
 将每个名称字节补到八位，`X1c` 与 `Xq1` 就各有三个固定边界。若保留的是每个字节的最短编码，也可以按字节逐项比较，但在取 Form 之前必须另外保留分界。两种方案都只解决拼写。将词法身份也改为公开的 Bit 编号，会让程序能够检查编号或手工重建它。此时调整声明顺序、重命名的结果可能被观察到。
 

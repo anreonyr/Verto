@@ -8,7 +8,9 @@ from transcript import inputs
 if __name__ == '__main__':
     audit(compile_input('audit.elf', ''), 'both')
     files = inputs(target('audit').with_suffix('.src'))
-    assert 'Compiler/Machine/Project.vt' not in files
+    assert {key for key in files if key.startswith('Compiler/')} == {
+        'Compiler/Machine/Fields.vt', 'Compiler/Machine/ISA.vt',
+    }
     catalog = files['@/audit/Choice/Catalog.vt']
     check_notation('Catalog.vt', catalog)
     assert catalog == b'Catalog () => (Plus,Sub)\n'

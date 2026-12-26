@@ -10,7 +10,7 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 从 `tool/seed.elf` 开始，分别用上一代处理 [Build.vt](../source/Build.vt) 的 `core` 目标。每代都从空记录读取工程。`make selfhost` 逐字节比较种子与三代编译器，以及三份完整输入。种子与每代结果的预期摘要见 [generations.sha256](../test/proof/generations.sha256)。
 
-[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Select.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
+[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Core.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
 
 ### 两个入口怎样复用规则
 
@@ -72,7 +72,7 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 1. `Demand → Goal → Visit → ReadRun` 每轮按当时的文件集合执行声明。缺文件时不能提前认定下一轮依赖。保留每轮执行，改为在 `StringTokens` 进入一段引号时生成一次字符表。`TakeBlock` 一次消费十字节时直接建立逆序前缀，保留短输入失败与尾部分隔符检查。
 2. `CollectParts → Materialize → Arrange → CompileAll` 仍按实际路径和实例解析。生成器的 ELF 编译包含在发出运行请求的那一轮。独立的 `run` 行只包含执行该 ELF 产生源码的成本。
 3. `Build → Binary` 原来逐个规则头重扫余下规则，`BuildTree` 还遍历完整且重复的头列表。现在 `GroupRows` 按首次出现记录顺序，每组逆序累积后恢复原顺序，查询同一索引区分调用与构造。`LinkImage` 的 `Measure` 检查标签唯一性，`ResolveCode` 按完整标签取址。局部名首字节仅选择候选桶，不能决定名称相等。专用的空标签、254、255 前缀及带实例名的标签都保留完整身份。
-4. 固定 core 输入，先按头分组并对链接标签分桶，指令数降至 2,904,645,687，堆为 1,024,153,728 字节。再让两个阶段都使用 [Index](../source/Compiler/source/Index/source/Names.vt)，分别为 2,506,699,409 和 968,365,392。合并读取和匹配改动后得到上表结果。
+4. 固定 core 输入，先按头分组并对链接标签分桶，指令数降至 2,904,645,687，堆为 1,024,153,728 字节。再让两个阶段都使用 [Index](../source/Compiler/source/Index/Names.vt)，分别为 2,506,699,409 和 968,365,392。合并读取和匹配改动后得到上表结果。
 
 ### 固定 ELF 检查运行器
 

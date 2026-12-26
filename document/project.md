@@ -1,6 +1,6 @@
 # 一个工程怎样找到另一个工程
 
-[Reader](../source/Reader/source/Group.vt) 的 `Header` 处理缩进，[Machine](../source/Compiler/source/Machine/source/Elf.vt) 的 `Header` 产生 ELF 文件头。二者若在同一作用域，添加一条宽泛的后备规则就可能改变另一方的行为。反过来，[Layout](../source/Layout/Project.vt) 生成的 `Library` 必须和 `Quote.vt` 中的后备分支竞争匹配，顺序也必须保留。
+[Reader](../source/Reader/source/Group.vt) 的 `Header` 处理缩进，[Machine](../source/Compiler/source/Machine/Elf.vt) 的 `Header` 产生 ELF 文件头。二者若在同一作用域，添加一条宽泛的后备规则就可能改变另一方的行为。反过来，[Layout](../source/Layout/Project.vt) 生成的 `Library` 必须和 `Quote.vt` 中的后备分支竞争匹配，顺序也必须保留。
 
 因此，先判断哪些分支需要共同匹配。一个工程实例拥有一个名称环境，内部片段有序，其他实例只通过显式导出的名称访问它。**文件决定从哪里取字节，实例决定名称属于谁，入口决定这次执行什么。**
 
@@ -27,28 +27,30 @@ reverse () => ("Reverse","Run",(("Reverse","Examples/Reverse","Main",())))
 | 物理地址 | 中间层 | 对应的实现片段 |
 |---|---|---|
 | `Examples/Reverse` | Examples 只分类 | [source/Examples/Reverse/source/Main.vt](../source/Examples/Reverse/source/Main.vt) |
-| `Compiler/Image` | Compiler 拥有规则 | [source/Compiler/source/Image/source/LinkImage.vt](../source/Compiler/source/Image/source/LinkImage.vt) |
-| `Layout/Export` | Layout 拥有规则 | [source/Layout/source/Export/source/Main.vt](../source/Layout/source/Export/source/Main.vt) |
+| `Compiler/Image` | Compiler 是工程，Image 只分组源码 | [source/Compiler/source/Image/LinkImage.vt](../source/Compiler/source/Image/LinkImage.vt) |
+| `Layout/Export` | Layout 和 Export 各有声明 | [source/Layout/source/Export/source/Main.vt](../source/Layout/source/Export/source/Main.vt) |
 
 [供给程序](../tool/supply.c)从源码根沿给定地址逐段打开目录。普通目录直接进入下一段。遇到普通文件 `Project.vt` 才建立工程边界，声明在原地读取，实现和子工程进入该工程的 `source/`。对没有 `source/` 的早期平铺工程，仍可直接读取声明旁的片段，不能从那里进入子工程。存在 `source/` 时缺少片段就报错。单独构建子工程只核对沿途标记，不执行父声明。
 
-普通目录自身无法提供声明、片段或测试。没有标记的 `source`、`test` 是保留的结构目录，避免缺失父工程时把残留源码或测试夹具读成分组。目录段允许 ASCII 字母、数字、下划线和连字符，不能以数字开头，也不能只写一个下划线。空段、点段、回退、符号链接和非普通文件标记都会被拒绝。
+普通目录不创建工程实例。源码根下的分组只能通往工程，例如 `Examples` 不能直接提供片段。进入某个工程的 `source/` 后，普通目录也能存放显式选取的片段。例如 [Compiler](../source/Compiler/Project.vt) 的 `((),"./Index","Names.vt")` 取出 `Compiler/Index/Names.vt`，其规则与 `Main.vt` 同属 Compiler。目录不会被整批读取。
+
+没有标记的 `source`、`test` 是保留的结构目录，避免缺失父工程时把残留源码或测试夹具读成分组。目录段允许 ASCII 字母、数字、下划线和连字符，不能以数字开头，也不能只写一个下划线。空段、点段、回退、符号链接和非普通文件标记都会被拒绝。
 
 [测试发现](../test/run.py)可以按地址 `Examples/Reverse`、分组 `Examples` 或检出路径 `source/Examples/Reverse` 选择范围。测试运行器不执行 Build.vt，也不按实例名反查物理目录。[搬迁测试](../test/test_folders.py)验证了同名目录、子实例继承、旧缓存失效和两种路径的对应。
 
-21 个工程中有 15 个根层实例来源，另有 6 个子工程。Compiler 包含 [Tree](../source/Compiler/source/Tree)、[Index](../source/Compiler/source/Index)、[Image](../source/Compiler/source/Image) 和 [Machine](../source/Compiler/source/Machine)。Choice 包含 [Lift](../source/Choice/source/Lift)，Layout 包含 [Export](../source/Layout/source/Export)。Examples 没有 Project.vt。
+仓库有 17 份工程声明。15 份位于工程层级的根部，另两份是 [Choice/Lift](../source/Choice/source/Lift/Project.vt) 和 [Layout/Export](../source/Layout/source/Export/Project.vt)。[工程划分](scopes.md)记录了保留这些边界的依据。
 
 ### 同一名称在哪个范围内解析
 
-[Paths.vt](../source/Assembly/source/Paths.vt) 中的 `Relative` 把导入端口解析为实例地址。下面三行都来自实际声明。
+[Paths.vt](../source/Assembly/source/Paths.vt) 中的 `Relative` 按同一套相对地址规则解析导入和片段。导入从实例地址出发，片段从物理地址出发。
 
 | 使用者 | 导入 | 解析到 |
 |---|---|---|
-| Compiler | `("./Machine","Native")` | 自己的子实例 `Compiler/Machine` |
-| Compiler/Image | `("Machine","Aligned Assemble …")` | 同层实例 `Compiler/Machine` |
-| Compiler/Machine | `("/Sequence","Cat")` | 根层共享实例 `Sequence` |
+| [Reverse](../source/Examples/Reverse/Project.vt) | `("Sequence","Rev","Reverse")` | 同层实例 `Sequence`，本地使用 `Reverse` |
+| [搬迁测试](../test/test_folders.py)中的 App | `("./Inner","Echo","Run")` | 子实例 `App/Inner`，本地使用 `Run` |
+| [Choice/Lift](../source/Choice/source/Lift/Project.vt) | `("/Sequence","Cat Has")` | 根层共享实例 `Sequence` |
 
-普通名称从当前实例所在层开始，`./` 从当前实例自身开始，`/` 从根层开始。后面都可以继续写多段。每种引用只产生一个地址。同层 Machine 缺失时，即使根层也有 Machine，构建仍然失败。跨层回调可以显式绑定端口。目录没有赋予任何私有名称的访问权。
+普通名称从当前实例所在层开始，`./` 从当前实例自身开始，`/` 从根层开始。后面都可以继续写多段。每种引用只产生一个地址。若 App 缺失 Inner，即使根层也有 Inner，构建仍然失败。跨层回调可以显式绑定端口。目录没有赋予任何私有名称的访问权。
 
 `Build.vt` 中的根实例、绑定表中的实例和物理地址、端口的目标实例都使用规范地址，例如 `Layout/Export`。它们已经从根开始，无需相对前缀。端口表的左侧保留导入处的原始拼写。生成器名称依旧指向 Build.vt 中的普通目标，例如 `link () => ("Layout/Export","Main",())`。
 
@@ -144,7 +146,7 @@ Main () => ((),"",(("Sequence","Rev","Reverse")),"Reverse")
 | 片段表达式 | 用途 |
 |---|---|
 | `"Main.vt"` | 读取本工程 source 中的文件 |
-| `((),"/Compiler/Machine","ISA.vt")` | 取另一目录的字节，放入当前作用域或作为数据。不会引入 Machine 的名称 |
+| `((),"/Compiler/Machine","ISA.vt")` | 取另一目录的字节，放入当前作用域或作为数据。不会导入 Compiler 的名称 |
 | `((),selectors)` | 在当前位置展开一组有序片段 |
 | `((),"link","Library.vt",("Binary32.vt"))` | 求值 link 目标，用参数字节运行所得程序，把输出放入当前位置 |
 
