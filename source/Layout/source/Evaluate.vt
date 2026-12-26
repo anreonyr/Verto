@@ -37,7 +37,7 @@ Assign
 CheckedSize (?Yes,value) => value
 
 // Stop as soon as a condition needs a machine branch. These clauses
-// precede the ordinary reconstruction and context rules in Evaluator/Apply.vt.
+// precede the shared rules in Evaluator/Select.vt and Evaluator/Apply.vt.
 Selected ((?Ask,test),_,_,_,_) => Ask (test)
 SubLeft ((?Ask,test),_,_,_) => Ask (test)
 SubRight ((?Ask,test),_) => Ask (test)

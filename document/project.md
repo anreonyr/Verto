@@ -6,29 +6,37 @@
 
 ## 工程目录
 
-每个工程用 `Project.vt` 选择 `source/` 中的片段。需要测试时增加 `test/`，需要说明时增加 `document/`。例如 [Addi](../source/Addi) 的指令翻译和编码在 [source](../source/Addi/source) 中，LLVM 对照与输入样例在 [test](../source/Addi/test) 中。Python 负责[发现测试](testing.md)，工程声明无需登记测试。
+[Build.vt](../source/Build.vt) 里的一条目标规则就能说明目标、实例和路径的区别。
 
-请求中的 `Reverse/Main.vt` 是逻辑键。宿主按这个键打开 `source/Reverse/source/Main.vt`。目录中一旦有 `source/`，片段缺失就报错，不回退到工程根。对没有 `source/` 的早期外部工程，仍可直接读取声明旁的片段。声明本身固定在工程根。这样移动文件不改变输入记录、规则顺序或名称身份。
+~~~verto
+reverse () => ("Reverse","Run",(("Reverse","Examples/Reverse","Main",())))
+~~~
+
+| 名字 | 谁使用它 | 移动目录时是否变化 |
+|---|---|---|
+| `reverse` | 构建命令选择的目标 | 不变 |
+| `Reverse` | [装配](../source/Assembly/source/Compose.vt)用来确定私有名称的工程实例 | 不变 |
+| `Examples/Reverse` | [定位规则](../source/Assembly/source/Paths.vt)选定的物理地址 | 改这里 |
+| `Main` | 在 Project.vt 中执行的声明入口 | 不变 |
+| `Run` | 从实例导出的程序入口 | 不变 |
+
+例如 `Reverse` 里的 `Sequence` 导入仍指向根层的 Sequence。新增 Examples 这一层不会把它改成 Examples/Sequence。物理地址不同的两份同名工程可以共存，解析只访问本次绑定指定的那份。没有任何绑定时，默认物理地址从实例地址导出。单独移动目录后要更新绑定。
 
 ## 物理嵌套从哪里来
 
-观察 [Compiler](../source/Compiler/Project.vt) 的导入。Tree 负责生成决策树，Machine 生成机器指令，Image 完成链接。三者都由编译器组合。Image 和 Compiler 都使用 Machine，二者需要指向同一实例。另一方面，Reader 和 Sequence 同时服务于多个独立程序，把它们藏进 Compiler 会让别的使用者依赖编译器的目录。
-
-据此把 19 个工程分成 14 个根层工程和 5 个子工程。
-
-| 父工程 | 直接子工程 | 为什么放在这里 |
+| 物理地址 | 中间层 | 对应的实现片段 |
 |---|---|---|
-| [Compiler](../source/Compiler) | [Tree](../source/Compiler/source/Tree)、[Image](../source/Compiler/source/Image)、[Machine](../source/Compiler/source/Machine) | 三者共同实现编译器，分别拥有规则与导出。Choice 仅读取 Machine 的两个源码片段 |
-| [Choice](../source/Choice) | [Lift](../source/Choice/source/Lift) | 从实际选择器提取 Choice 的操作目录 |
-| [Layout](../source/Layout) | [Export](../source/Layout/source/Export) | 为 Layout 生成浮点库的调用规则，也能单独作为 link 目标构建 |
+| `Examples/Reverse` | Examples 只分类 | [source/Examples/Reverse/source/Main.vt](../source/Examples/Reverse/source/Main.vt) |
+| `Compiler/Image` | Compiler 拥有规则 | [source/Compiler/source/Image/source/LinkImage.vt](../source/Compiler/source/Image/source/LinkImage.vt) |
+| `Layout/Export` | Layout 拥有规则 | [source/Layout/source/Export/source/Main.vt](../source/Layout/source/Export/source/Main.vt) |
 
-### 每深入一层需要什么
+[供给程序](../tool/supply.c)从源码根沿给定地址逐段打开目录。普通目录直接进入下一段。遇到普通文件 `Project.vt` 才建立工程边界，声明在原地读取，实现和子工程进入该工程的 `source/`。对没有 `source/` 的早期平铺工程，仍可直接读取声明旁的片段，不能从那里进入子工程。存在 `source/` 时缺少片段就报错。单独构建子工程只核对沿途标记，不执行父声明。
 
-逻辑地址从源码根开始。每读一段名称，进入当前目录的 `source/名称/`，核对该层存在普通文件 `Project.vt`。例如 `Compiler/Image` 要经过 `source/Compiler/Project.vt` 和 `source/Compiler/source/Image/Project.vt` 两个标记。实现片段 `Compiler/Image/LinkImage.vt` 在 [Image 的 source 目录](../source/Compiler/source/Image/source/LinkImage.vt) 中。
+普通目录自身无法提供声明、片段或测试。没有标记的 `source`、`test` 是保留的结构目录，避免缺失父工程时把残留源码或测试夹具读成分组。目录段允许 ASCII 字母、数字、下划线和连字符，不能以数字开头，也不能只写一个下划线。空段、点段、回退、符号链接和非普通文件标记都会被拒绝。
 
-标记只表明该目录是一层工程。直接构建 `Layout/Export` 时，宿主只检查 Layout 的标记，编译器只索取 Export 的声明和实现。祖先的源码、规则、导入、导出和测试都不会自动加入子工程。工程名由 ASCII 字母、数字、下划线和连字符组成，不能以数字开头或单独写成下划线。拒绝空段、点段、回退路径、符号链接和缺少中间标记的目录。
+[测试发现](../test/run.py)可以按地址 `Examples/Reverse`、分组 `Examples` 或检出路径 `source/Examples/Reverse` 选择范围。测试运行器不执行 Build.vt，也不按实例名反查物理目录。[搬迁测试](../test/test_folders.py)验证了同名目录、子实例继承、旧缓存失效和两种路径的对应。
 
-[供给程序](../tool/supply.c)按请求沿目录打开文件。[Python 运行器](../test/run.py)按照同一层级发现测试。二者到达同一个工程后，编译器只跟随声明选中的依赖，测试运行器可以枚举其全部子工程。
+21 个工程中有 15 个根层实例来源，另有 6 个子工程。Compiler 包含 [Tree](../source/Compiler/source/Tree)、[Index](../source/Compiler/source/Index)、[Image](../source/Compiler/source/Image) 和 [Machine](../source/Compiler/source/Machine)。Choice 包含 [Lift](../source/Choice/source/Lift)，Layout 包含 [Export](../source/Layout/source/Export)。Examples 没有 Project.vt。
 
 ### 同一名称在哪个范围内解析
 
@@ -46,27 +54,21 @@
 
 ## 按需输入
 
-[Build.vt](../source/Build.vt) 接收目标名。选择 `reverse` 时，规则给出根实例、公开入口和本次绑定。
-
-~~~verto
-reverse () => ("Reverse","Run",())
-~~~
-
-每个工程目录只约定一份 `Project.vt`。默认执行其中的 `Main ()`，它依次返回有序片段、共享原子、导入和导出。以下是 [Reverse](../source/Reverse/Project.vt) 的完整声明。
+每个工程目录只约定一份 `Project.vt`。默认执行其中的 `Main ()`，它依次返回有序片段、共享原子、导入和导出。以下是 [Reverse](../source/Examples/Reverse/Project.vt) 的完整声明。
 
 ~~~verto
 Main () => (("Main.vt"),"",(("Sequence","Rev","Reverse")),"Run")
 ~~~
 
-[Run](../source/Reverse/source/Main.vt) 只调用本地名 `Reverse`。导入三元组把它指向 `Sequence` 的 `Rev`。同名导入可以写成 `("Sequence","Cat Rev")`。工程声明和实际程序分别求值，二者都可定义名为 `Main` 的规则。
+[Run](../source/Examples/Reverse/source/Main.vt) 只调用本地名 `Reverse`。导入三元组把它指向 `Sequence` 的 `Rev`。同名导入可以写成 `("Sequence","Cat Rev")`。工程声明和实际程序分别求值，二者都可定义名为 `Main` 的规则。
 
 从空记录开始，编译器在 [Visit.vt](../source/Assembly/source/Visit.vt) 中反复求值。下面列出实际的三批文件请求。
 
 | 已知事实 | 新请求 | 原因 |
 |---|---|---|
-| 目标根是 Reverse | `Reverse/Project.vt` | 取得根的局部声明 |
+| 目标根是 Reverse | `Examples/Reverse/Project.vt` | 取得根的局部声明 |
 | Reverse 导入 Sequence | `Sequence/Project.vt` | 找到提供者自己的声明 |
-| 所有可达声明齐备 | `Sequence/Operations.vt`、`Reverse/Main.vt` | 只读取选定片段 |
+| 所有可达声明齐备 | `Sequence/Operations.vt`、`Examples/Reverse/Main.vt` | 只读取选定片段 |
 
 `Sequence` 自己声明 `Operations.vt`。如果它更换文件名，修改自己的声明即可。未选中的工程即使声明损坏也不会被打开。初始的 `Build.vt` 仍是整份读取和解析的。按需粒度是可达实例和它选择的片段，已声明但未使用的导入也要检查。
 
@@ -170,7 +172,7 @@ Selectors () => (Instruction(()),"Sub.vt")
 | 2 | 零结尾的结果键、转义的输入、生成器 ELF | 使用 RV64I 运行器执行并追加结果。输入中的零编码为 0 1，0 0 结束输入 |
 | 3 | 目标名列表 | 供批量构建逐个调用，列表由 `all ()` 给出 |
 
-宿主不解释工程声明。现有 Linux 适配只接受由逐层工程名和文件名构成的输入键，拒绝隐藏段、越界路径、符号链接和重复请求。允许读取源码根内符合约定的文件，不能把名称可见性当成文件权限隔离。请只使用可信源码、种子和记录。
+宿主不解释工程声明。现有 Linux 适配只接受由分类目录、工程名和文件名构成的输入键，拒绝隐藏段、越界路径、符号链接和重复请求。允许读取源码根内符合约定的文件，不能把名称可见性当成文件权限隔离。请只使用可信源码、种子和记录。
 
 输入记录是本次求值的快照。把完整的 `.src` 再交给运行器会直接使用已有答案，输出带首字节 0 的 ELF。独立复核生成器需要从空记录再构建一次。`make replay` 采用后一种方式。每轮会从累计输入重新求值。再次构建同一目标时，可以[用上次的记录检查输入](testing.md#跨次复用)。复现使用的第三代永远从空记录开始。
 

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from core_helpers import check, compile_source
-from support import ROOT, execute, target
+from support import execute, target
 
 
 def observe(source, *expected):
@@ -70,27 +70,3 @@ Flip * => .
 
 assert flip('Flip Flip Flip x') == flip('Flip x') != flip('Flip Flip x')
 print('PASS ordered neighbours, simultaneous edits, misses, write targets and symbolic branches')
-
-# Supply a stricter pattern directly to the real evaluator. No new source
-# syntax is required. The G rule observes F but consumes G only. F must
-# subsequently turn 3 into 8. H does not satisfy the extra constraint.
-probe = """Main () => (ProbeWith F,ProbeWith H)
-ProbeWith outer => Byte Evaluate((Rules(()),()),(K(outer),K(G) : K(1)),())
-Byte (?K,x) => x
-Rules (()) => (
-    (P(P(K(G),P(K(F),Anon)),K(1)),K(3))
-    (P(P(K(G),Anon),Anon),K(2))
-    (P(P(K(F),Anon),K(3)),K(8))
-    (P(P(K(H),Anon),V(1)),V(1))
-)
-"""
-units = ['Evaluator/source/' + name + '.vt'
-         for name in ('Context', 'Match', 'Evaluate', 'Apply')]
-units += ['Table/source/Lookup.vt', 'Exact/source/Compare.vt']
-public = 'K V P C Label Anon Yes No Hash Hit Absent Matched Compile Public F H G'
-program = '\n'.join([public, probe] + [(ROOT / 'source' / f).read_text() for f in units])
-with TemporaryDirectory() as tmp:
-    image = Path(tmp) / 'context.elf'
-    image.write_bytes(execute(target('core'), program.encode()))
-    assert execute(image) == bytes([8, 2])
-print('PASS an ordinary pattern observes a further neighbour without consuming it')

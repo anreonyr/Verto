@@ -6,7 +6,7 @@ from check_cpu import code, run_case
 from support import ROOT, execute, target
 
 sys.path.insert(0, str(ROOT / 'test'))
-from test_form import inspect
+from compare_core import inspect
 
 
 def table(src):

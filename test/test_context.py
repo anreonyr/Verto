@@ -3,7 +3,7 @@ from itertools import permutations
 import sys
 
 from support import ROOT, target
-from test_form import inspect
+from compare_core import inspect
 
 sys.path.append(str(ROOT / 'source/Layout/test'))
 from check_cpu import run_case

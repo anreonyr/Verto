@@ -1,1 +1,13 @@
-Main () => ((((),"/Evaluator","Context.vt"),"Lower.vt"),"K V P C Yes No Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves",(("/Sequence","Cat Rev"),("Index","Lookup Extend"),("/Table","Find BoundValue")),"Binary")
+Main () => (Sources(()),Terms(()),Imports(()),"Binary")
+Sources (()) => (
+    ((),"/Evaluator","Context.vt")
+    "Select.vt"
+    "Match.vt"
+    "Apply.vt"
+)
+Imports (()) => (
+    ("/Sequence","Cat Rev")
+    ("Index","Lookup Extend")
+    ("/Table","Find BoundValue")
+)
+Terms (()) => "K V P C Yes No Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves"

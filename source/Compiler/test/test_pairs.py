@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 from core_helpers import compile_source, execute
 from support import target
-from test_form import inspect
+from compare_core import inspect
 
 rules = """
 Right (_ : y) => y

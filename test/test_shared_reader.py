@@ -1,7 +1,7 @@
 """The same declarations and arm bodies pass through both real readers."""
 import sys
 from support import ROOT, target
-from test_form import execute, inspect
+from compare_core import execute, inspect
 
 sys.path.append(str(ROOT / 'source/Layout/test'))
 from check_cpu import code, run_case

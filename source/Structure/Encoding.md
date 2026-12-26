@@ -69,6 +69,6 @@ ABAB 表示两个名字都找回各自的声明。AABB 表示总是命中表中�
 ## 结论与迁移边界
 
 1. **拼写和身份。** [词法读取](../Reader/source/Lex.vt)保留数字拼写。[作用域](../Reader/source/Scope.vt)区分固定引用和局部捕获。[装配](../Assembly/source/Compose.vt)按实例取得声明。[模式与结果](../Reader/source/Pattern.vt)把原子、变量、配对和调用分别交给后续规则。保留数字原子的拼写和 Key 的声明身份。允许用户拆解或手工重建身份之前，不能承诺用公开的 Bit 树替代两者并保持旧行为。
-2. **普通规则。** [Match](../Evaluator/source/Match.vt) 保留配对边界，重复绑定才进入 [CompareBound](../Evaluator/source/Apply.vt)。给定编码后，逐项比较、叶子遍历、计数和长度校验都可以用普通替换表达。位数固定时可以把整名比较退化为叶序列比较。[空间投影](../Layout/source/Projection.vt)仍需从原绑定取得位置和完整跨度。
-3. **后端。** [Lower](../Compiler/source/Tree/source/Lower.vt) 可以把捕获编成访问路径，把固定身份编成常量。[LinkImage](../Compiler/source/Image/source/LinkImage.vt) 与 [Runtime](../Compiler/source/Machine/source/Runtime.vt) 对标准输入字节共享常量表。只要同一映像内每个可区分的原子有唯一表示，且别名共享表示，后端就可以驻留并直接比较。把原子改为可见配对会改变原子匹配、解构及 Form，无法仅靠替换常量地址来实现。
+2. **普通规则。** [Match](../Evaluator/source/Match.vt) 保留配对边界，重复绑定才进入 [CompareBound](../Evaluator/source/Select.vt)。给定编码后，逐项比较、叶子遍历、计数和长度校验都可以用普通替换表达。位数固定时可以把整名比较退化为叶序列比较。[空间投影](../Layout/source/Projection.vt)仍需从原绑定取得位置和完整跨度。
+3. **后端。** [Match](../Compiler/source/Tree/source/Match.vt) 和 [Apply](../Compiler/source/Tree/source/Apply.vt) 可以把捕获编成访问路径，把固定身份编成常量。[LinkImage](../Compiler/source/Image/source/LinkImage.vt) 与 [Runtime](../Compiler/source/Machine/source/Runtime.vt) 对标准输入字节共享常量表。只要同一映像内每个可区分的原子有唯一表示，且别名共享表示，后端就可以驻留并直接比较。把原子改为可见配对会改变原子匹配、解构及 Form，无法仅靠替换常量地址来实现。
 4. **后续若改编码。** 先仅替换内部查找键，在名称表中对照所有拼写，检查别名、同名遮蔽、独立实例与分叉。再单独决定前导零、空结构和手写身份是否允许改变原匹配结果。最后调整常量区和字节边界，检查[全部 256 个输入字节](../Compiler/test/test_execution.py)。每一步用 `make clean && make -j2 verify` 复核三代自举、独立重建和历史机器码，另记录编译器体积、编译与运行各自的指令数及堆用量。

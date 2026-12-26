@@ -1,77 +1,15 @@
 """Run ordinary Verto project rules, compile the selected program, then run its ELF."""
 from pathlib import Path
-from subprocess import run
 from tempfile import TemporaryDirectory
-from support import BUILD, target
 
-COMPILER = target('core')
-if not __debug__:
-    raise RuntimeError('Run the tests with assertions enabled')
-
-
-def net(data):
-    if isinstance(data, str):
-        data = data.encode()
-    return str(len(data)).encode() + b':' + data + b','
-
-
-def packet(source, files):
-    return b'\0' + net(source) + b''.join(net(path) + net(body) for path, body in files)
-
-
-def literal(value):
-    if isinstance(value, str):
-        return '"' + value + '"'
-    return '(' + ','.join(map(literal, value)) + ')'
-
-
-def module(name, exports, imports=(), *, atoms='', files=None):
-    return name, files if files is not None else (name,), atoms, imports, exports
-
-
-def project(*modules, entry=('App', 'Run')):
-    return 'Main () => ' + literal((entry, modules)) + '\n'
-
-
-def execute(image, data):
-    return run([BUILD / 'run', image], input=data, capture_output=True, timeout=60)
-
-
-def reject(label, data):
-    for image in (COMPILER, target('interpret')):
-        result = execute(image, data)
-        assert result.returncode == 1 and not result.stdout, (
-            label, image.name, result.returncode, len(result.stdout), result.stderr[-400:])
-
-
-def check(label, source, files, expected, data=b''):
-    request = packet(source, files)
-    # All positive inputs expecting an empty argument return numeric
-    # atoms. Compare their spellings against the native byte stream.
-    if not data and expected is not None:
-        interpreted = execute(target('interpret'), request)
-        assert interpreted.returncode == 0 and interpreted.stdout == b''.join(
-            str(x).encode() + b'\n' for x in expected), (label, interpreted)
-    if expected is None:
-        reject(label, request)
-        return
-    built = execute(COMPILER, request)
-    assert built.returncode == 0 and built.stdout.startswith(b'\x7fELF'), (
-        label, built.returncode, built.stderr[-400:])
-    with TemporaryDirectory() as directory:
-        image = Path(directory) / 'test.elf'
-        image.write_bytes(built.stdout)
-        result = execute(image, data)
-    assert (result.returncode, result.stdout) == (0, expected), (
-        label, result.returncode, result.stdout[:80], result.stderr[-400:])
-    return built.stdout
+from packets import COMPILER, check, execute, module, net, packet, project, reject
 
 
 def standalone():
     # A rule head shadows an external name by its spelling. Two such
     # declarations must not be interned under the common marker Head.
     for names in ('', 'Main', 'A B', 'Main A B'):
-        source = names + '\nMain () => (A(()),B(()))\nA () => 65\nB () => 66\n'
+        source = names + '\nMain () => (A (),B ())\nA () => 65\nB () => 66\n'
         result = execute(COMPILER, source.encode())
         assert result.returncode == 0, (names, result.stderr)
         with TemporaryDirectory() as directory:
@@ -85,13 +23,13 @@ def standalone():
 def composition():
     # A rule computes the module name and constructs the project by substitution.
     computed = '''Main () => Describe Join("Ap","p")
-Join () ys => ys
-Join ((x) xs) ys => ((x) Join(xs,ys))
+Join ((),ys) => ys
+Join ((x : xs),ys) => (x : Join(xs,ys))
 Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",(),"Value"),(app,("app.vt"),"",(("Lib","Value","Get")),"Run")))
 '''
     lib = module('Lib', 'Value', files=('lib.vt',))
     app = module('App', 'Run', (('Lib', 'Value', 'Get'),), files=('app.vt',))
-    files = [('lib.vt', 'Value () => 65'), ('app.vt', 'Run () => (Get(()))')]
+    files = [('lib.vt', 'Value () => 65'), ('app.vt', 'Run () => (Get ())')]
     direct = check('literal project', project(lib, app), files, b'A')
     generated = check('computed project', computed, files, b'A')
     reordered = check('reordered transport', project(lib, app), files[::-1], b'A')
@@ -109,7 +47,7 @@ Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",(),"Value"),(app,("app.vt"),"
     check('local shadows import', project(lib, app),
           [files[0], ('app.vt', 'Run (Get) => (Get)')], b'Z', b'Z')
     check('import conflicts with head', project(lib, app),
-          [files[0], ('app.vt', 'Run () => (Get(()))\nGet () => 88')], None)
+          [files[0], ('app.vt', 'Run () => (Get ())\nGet () => 88')], None)
     print('PASS computed project, imports, file lookup and duplicate declarations')
 
 
@@ -119,14 +57,14 @@ def scope():
     a, b = ('Left', 'Value', 'A'), ('Right', 'Value', 'B')
     files = [('Left', 'Value () => Pick ()\nPick _ => 65\nPick () => 88'),
              ('Right', 'Value () => Main ()\nMain () => Pick ()\nPick () => 66'),
-             ('App', 'Run () => (A(()),B(()))')]
+             ('App', 'Run () => (A (),B ())')]
     app = module('App', 'Run', (a, b))
     check('private Pick and Main, ordered clauses', project(left, right, app), files, b'AB')
     check('independent providers', project(right, left, app), files, b'AB')
     swapped = module('App', 'Run', (('Right', 'Value', 'A'), ('Left', 'Value', 'B')))
     check('only bindings change targets', project(left, right, swapped), files, b'BA')
     check('no implicit visibility', project(left, right, app),
-          files[:2] + [('App', 'Run () => (Pick(()))')], None)
+          files[:2] + [('App', 'Run () => (Pick ())')], None)
     for label, links in [
         ('private import', (('Left', 'Pick', 'A'), b)),
         ('ambiguous import', (a, b, ('Right', 'Value', 'A'))),
@@ -136,7 +74,7 @@ def scope():
     # The repeated Key has the same spelling and lexical path in both modules.
     for definition in ['Value () => !Blue', 'Value () => (!Blue)']:
         tags = [('Left', definition), ('Right', definition),
-                ('App', 'Run () => Test A(()) B(())\nTest #x #x => (89)\nTest _ _ => (78)')]
+                ('App', 'Run () => Test (A (),B ())\nTest (#x,#x) => (89)\nTest (_,_) => (78)')]
         check('independent keys', project(left, right, app), tags, b'N')
         aliases = module('App', 'Run', (a, ('Left', 'Value', 'B')))
         check('two aliases share identity', project(left, aliases), tags[::2], b'Y')
@@ -152,7 +90,7 @@ def exports():
     lib = module('Lib', 'Value Blue')
     app = module('App', 'Run', (('Via', 'Get Tint'),))
     files = [('Lib', 'Value () => !Blue'), ('Via', 'Local () => 0'),
-             ('App', "Run () => Test Get(())\nTest ?Tint => (89)\nTest _ => (78)")]
+             ('App', "Run () => Test Get ()\nTest ?Tint => (89)\nTest _ => (78)")]
     links = (('Lib', 'Value', 'Get'), ('Lib', 'Blue', 'Tint'))
     via = module('Via', 'Get Tint', links)
     check('re-exported rule and tag', project(app, via, lib), files, b'Y')
@@ -168,7 +106,7 @@ def exports():
     left = module('Left', 'A', (('Lib', 'Value', 'A'),), files=())
     right = module('Right', 'B', (('Lib', 'Value', 'B'),), files=())
     both = module('App', 'Run', (('Left', 'A'), ('Right', 'B')))
-    test = 'Run () => Test A(()) B(())\nTest #x #x => (89)\nTest _ _ => (78)'
+    test = 'Run () => Test (A (),B ())\nTest (#x,#x) => (89)\nTest (_,_) => (78)'
     check('diamond through empty modules', project(left, right, both, lib),
           [files[0], ('App', test)], b'Y')
     check('re-exported entry', project(left, module('Lib', 'Value'), entry=('Left', 'A')),
@@ -180,9 +118,9 @@ def exports():
 
 
 def recursion():
-    even = 'Even () => 65\nEven ((_) xs) => Odd xs'
-    odd = 'Odd () => 66\nOdd ((_) xs) => Even xs'
-    run_even = 'Run () => (Even((1,2)),Even((1)))'
+    even = 'Even () => 65\nEven (_ : xs) => Odd xs'
+    odd = 'Odd () => 66\nOdd (_ : xs) => Even xs'
+    run_even = 'Run () => (Even (1,2),Even (1))'
     check('local recursion', project(module('App', 'Run')),
           [('App', '\n'.join((run_even, odd, even)))], b'AB')
     e = module('E', 'Even', (('O', 'Odd'),))
@@ -200,15 +138,15 @@ def recursion():
 
 def syntax_and_order():
     seq = module('Seq', 'Join')
-    files = [('Seq', 'Join () ys => ys\nJoin ((x) xs) ys => ((x) Join(xs,ys))'),
-             ('App', 'Run (p,q : xs) => Join xs (p,q)')]
+    files = [('Seq', 'Join ((),ys) => ys\nJoin ((x : xs),ys) => (x : Join(xs,ys))'),
+             ('App', 'Run (p,q : xs) => Join (xs,(p,q))')]
     app = project(seq, module('App', 'Run', (('Seq', 'Join'),)))
     check('explicit dependency', app, files, b'cdab', b'abcd')
     check('imports cannot change grouping', app,
           [files[0], ('App', 'Run (p,q : xs) => (xs (p) (q))')], None)
     check('no ambient Join', project(seq, module('App', 'Run')), files, None)
     files = [('one', 'Pick _ => 65 // no final newline'),
-             ('two', 'Pick () => 66'), ('call', 'Run () => (Pick(()))')]
+             ('two', 'Pick () => 66'), ('call', 'Run () => (Pick ())')]
     for paths, expected in [(('one', 'two', 'call'), b'A'), (('two', 'one', 'call'), b'B')]:
         check('declared fragment order', project(module('App', 'Run', files=paths)), files, expected)
     print('PASS only explicit Join uses a binding, fragments retain declared order')

@@ -13,7 +13,7 @@ Swap [lo[2], hi[2]] => (hi, lo)
 ```
 
 - [x] 跟踪三个实参的六种排列。由[共用的 Match](../source/Evaluator/source/Match.vt) 保留每次命中的原绑定并匹配投影结果。[布局入口](../source/Layout/source/Projection.vt) 将尚未确定的位比较交给运行时分支。
-- [x] 共用分解、绑定和匹配失败处理。[Apply](../source/Evaluator/source/Apply.vt) 按源序选择规则，处理空串、原子、变量、配对和递归调用。[布局求值](../source/Layout/source/Evaluate.vt) 在共享规则之前处理待决分支和写回。
+- [x] 共用分解、绑定和匹配失败处理。[Select](../source/Evaluator/source/Select.vt) 按源序选择规则，[Apply](../source/Evaluator/source/Apply.vt) 处理空串、原子、变量、配对和递归调用。[布局求值](../source/Layout/source/Evaluate.vt) 在共享规则之前处理待决分支和写回。
 - [x] 将 `Use` 的共同约束分别交给 Core 解释器、[原生执行器](../source/Compiler/source/Machine/source/Runtime.vt)和布局入口。用各自的输出规则验证 `v` 可按 2+2 重新划分，`a :: #v` 中的 `a` 保留本次命中的结构和已有位置。确认布局入口只有最终的显式更新写回。
 
 **验收**　六种排列得到相同的共同 Form。上例对全部 256 个输入字节，低四位为 1 时返回 4，其余返回 0，均不写内存。另用 `*` 和 `(*)` 检查普通模式仍能区分分组。

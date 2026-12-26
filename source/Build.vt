@@ -1,8 +1,8 @@
 // Target = (root instance, public entry, per-instance bindings).
 core () => ("Compiler","Main",())
 interpret () => ("Interpreter","Main",())
-position () => ("Position","Main",())
-reverse () => ("Reverse","Run",())
+position () => ("Position","Main",(("Position","Examples/Position","Main",())))
+reverse () => ("Reverse","Run",(("Reverse","Examples/Reverse","Main",())))
 addi () => ("Addi","Main",())
 link () => ("Layout/Export","Main",())
 lift () => ("Choice/Lift","Main",())

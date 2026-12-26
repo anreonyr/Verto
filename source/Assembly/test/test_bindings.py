@@ -1,6 +1,6 @@
 """Exercise public references with the same packet in both execution paths."""
 from support import ROOT
-from test_packets import check, module, project
+from packets import check, module, project
 
 
 def aliases():
@@ -27,7 +27,7 @@ def instance_keys():
     # The declaration follows a reference to it. Neither source position nor
     # the spelling is sufficient when two instances read the same fragment.
     impl = 'Value () => Tag\nDeclare () => !Tag'
-    files = [('Lib', impl), ('App', "Run () => Test Get(())\nTest x :: ?Alias => (89)\nTest _ => (78)")]
+    files = [('Lib', impl), ('App', "Run () => Test Get ()\nTest x :: ?Alias => (89)\nTest _ => (78)")]
     left = module('Left', 'Value Tag', files=('Lib',))
     right = module('Right', 'Value Tag', files=('Lib',))
     via = module('Text', 'Alias', (('Left', 'Tag', 'Alias'),), files=())
@@ -58,7 +58,7 @@ def name_boundaries():
     lib = module('Lib', 'X1c Xq1')
     app = module('App', 'Run', (('Lib', 'Xq1 X1c'),))
     files = [('Lib', 'X1c () => 65\nXq1 () => 66'),
-             ('App', 'Run () => (X1c(()),Xq1(()))')]
+             ('App', 'Run () => (X1c (),Xq1 ())')]
     check('byte boundaries', project(app, lib), files, b'AB')
 
 
@@ -71,12 +71,12 @@ def leaf_identity():
     Same(65,"A")
     Same("A",(*.....*.))
     Same(Tag,"Tag")
-    Accept(Tag)
-    Accept("Tag")
-    Accept((Tag))
+    Accept Tag
+    Accept "Tag"
+    Accept (Tag)
 )
-Same #v #v => 89
-Same _ _ => 78
+Same (#v,#v) => 89
+Same (_,_) => 78
 Accept ?Tag => 89
 Accept _ => 78
 Declare () => !Tag

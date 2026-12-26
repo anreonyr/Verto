@@ -1,7 +1,7 @@
 """The selectors used for encoding also drive catalog generation."""
 from support import execute, target
 from transcript import inputs
-from test_audit import audit
+from catalog import audit
 
 for goal, mode, selected, omitted in (
         ('onlyAdd', 'add', 'Compiler/Machine/ISA.vt', 'Choice/Sub.vt'),

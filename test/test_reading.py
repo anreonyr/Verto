@@ -2,7 +2,7 @@
 import re
 import sys
 from support import ROOT, execute, target
-from test_form import inspect
+from compare_core import inspect
 
 sys.path.append(str(ROOT / 'source/Layout/test'))
 from check_cpu import code, run_case

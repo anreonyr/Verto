@@ -4,6 +4,7 @@ from concurrent.futures import as_completed, ThreadPoolExecutor
 from time import monotonic
 import os
 import re
+import stat
 from pathlib import Path
 from subprocess import run
 import sys
@@ -12,26 +13,31 @@ from tempfile import TemporaryDirectory
 from support import ROOT, BUILD
 
 
-def project(parent, name):
-    """One physical step, including the same marker checks as tool/supply.c."""
+def descend(folder, name):
+    """One physical address component, following tool/supply.c."""
     if not re.fullmatch(r'[A-Za-z_-][A-Za-z0-9_-]*', name) or name == '_':
         return None
-    source = parent / 'source'
-    child = source / name
-    marker = child / 'Project.vt'
-    if (source.is_symlink() or child.is_symlink() or marker.is_symlink()
-            or not marker.is_file()):
+    child = folder / name
+    if folder.is_symlink() or child.is_symlink() or not child.is_dir():
         return None
-    return child
+    try:
+        mode = (child / 'Project.vt').lstat().st_mode
+    except FileNotFoundError:
+        # A detached implementation or fixture is never a project group.
+        if name not in ('source', 'test'):
+            return child, False
+    else:
+        if stat.S_ISREG(mode):
+            return child, True
+    return None
 
 
-def children(base):
-    source = base / 'source'
-    if source.is_dir() and not source.is_symlink():
-        for path in sorted(source.iterdir()):
-            child = project(base, path.name)
-            if child is not None:
-                yield child
+def children(folder):
+    if folder.is_dir() and not folder.is_symlink():
+        for path in sorted(folder.iterdir()):
+            node = descend(folder, path.name)
+            if node is not None:
+                yield node
 
 
 def local(base):
@@ -43,49 +49,51 @@ def local(base):
                 yield f
 
 
-def discover(base):
-    yield from local(base)
-    for child in children(base):
-        yield from discover(child)
-
-
-def physical(parts):
-    """Accept a checkout path only if each edge is a declared project."""
-    base = ROOT
-    while parts:
-        if parts[0] == 'test':
-            return [p for p in local(base) if len(parts) == 1 or parts[1:] == [p.name]]
-        if parts[0] != 'source':
-            return []
-        if len(parts) == 1:
-            return [p for child in children(base) for p in discover(child)]
-        base = project(base, parts[1])
-        if base is None:
-            return []
-        parts = parts[2:]
-    return list(discover(base))
+def discover(base, owner=True):
+    if owner:
+        yield from local(base)
+        base = base / 'source'
+    for child, marked in children(base):
+        yield from discover(child, marked)
 
 
 def select(scope):
     if scope == '.':
         return list(discover(ROOT))
     parts = scope.split('/')
-    if parts[0] in ('source', 'test'):
-        return physical(parts)
-    # A logical path such as Layout/Export uses the same edges as the compiler.
-    base = ROOT
-    for name in parts:
-        base = project(base, name)
-        if base is None:
+    # A checkout path spells out source/ at every real project. The folder
+    # address omits those steps. Neither performs a search by instance name.
+    checkout = parts[0] in ('source', 'test')
+    base, owner = ROOT, True
+    for i, name in enumerate(parts):
+        if owner:
+            if checkout and name == 'test':
+                return [p for p in local(base) if not parts[i+1:] or parts[i+1:] == [p.name]]
+            base = base / 'source'
+            if checkout:
+                if name != 'source':
+                    return []
+                owner = False
+                continue
+        node = descend(base, name)
+        if node is None:
             break
-    if base is not None:
-        return list(discover(base))
+        base, owner = node
+    else:
+        return list(discover(base, owner))
+    if checkout:
+        return []
     if len(parts) != 1:
         return []
     # Lowercase shortcuts never search for an unqualified descendant.
     key = scope.lower()
     if key == 'smoke':
         return [p for p in discover(ROOT) if p.stem == 'test_smoke']
+    if key == 'rules':
+        return select('Evaluator') + [
+            ROOT / 'test/test_grammar.py', ROOT / 'test/test_neighbours.py',
+            ROOT / 'test/test_demand.py',
+        ]
     if key == 'core':
         return select('Compiler') + select('Exact') + [
             ROOT / 'test/test_form.py', ROOT / 'test/test_space.py',
@@ -94,12 +102,14 @@ def select(scope):
     if key == 'native':
         return [ROOT / 'test/test_native.py', ROOT / 'test/test_notation.py', ROOT / 'test/test_runner.py']
     if key == 'project':
-        return select('Assembly') + select('Reverse')
+        return select('Assembly') + select('Examples') + [
+            ROOT / 'test/test_discovery.py', ROOT / 'test/test_folders.py',
+        ]
     name, _, check = key.partition('-')
-    matches = [p for p in children(ROOT) if p.name.lower() == name]
+    matches = [node for node in children(ROOT / 'source') if node[0].name.lower() == name]
     if len(matches) != 1:
         return []
-    files = list(discover(matches[0]))
+    files = list(discover(*matches[0]))
     if check:
         check = check.removeprefix('check_')
         files = [p for p in files if p.stem == 'test_' + check]

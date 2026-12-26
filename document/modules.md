@@ -10,13 +10,13 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 从 `tool/seed.elf` 开始，分别用上一代处理 [Build.vt](../source/Build.vt) 的 `core` 目标。每代都从空记录读取工程。`make selfhost` 逐字节比较种子与三代编译器，以及三份完整输入。种子与每代结果的预期摘要见 [generations.sha256](../test/proof/generations.sha256)。
 
-[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Evaluate.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
+[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Select.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
 
 ### 两个入口怎样复用规则
 
-[Evaluator](../source/Evaluator/Project.vt) 和 [Layout](../source/Layout/Project.vt) 都装入 [Match.vt](../source/Evaluator/source/Match.vt) 和 [Apply.vt](../source/Evaluator/source/Apply.vt)。同一份源码在各自的名称环境里绑定。前者匹配有序分项，处理新变量与重复绑定。后者按源码次序选择规则、代入各项并递归调用。
+[Evaluator](../source/Evaluator/Project.vt) 和 [Layout](../source/Layout/Project.vt) 在各自实例里装入同一组片段。[Context](../source/Evaluator/source/Context.vt) 提供上下文模式，[Select](../source/Evaluator/source/Select.vt) 按源序选择候选，[Match](../source/Evaluator/source/Match.vt) 处理绑定与比较，[Apply](../source/Evaluator/source/Apply.vt) 重建结果。[Core](../source/Evaluator/source/Core.vt) 只提供普通求值入口和观察规则。布局工程按存储、读取、匹配、放置和生成分组，所有组仍共享一个作用域。
 
-装配次序决定同名分支的优先级。布局入口将 [Projection.vt](../source/Layout/source/Projection.vt) 和 [Evaluate.vt](../source/Layout/source/Evaluate.vt) 放在共享的 `Apply.vt` 之前。带未决位比较的实参先交给布局规则，已经确定的普通串沿用结构比较。遇到依赖输入的条件时，布局入口先保留待生成的分支，避免把它当作普通配对的一项。这个顺序也让最终更新保留目标、嵌套更新只传递结果。生成普通选择规则的路径见[从声明到替换](../source/Layout/document/projection.md#从声明到替换)。
+装配次序决定同名分支的优先级。布局入口将 [Projection.vt](../source/Layout/source/Projection.vt) 和 [Evaluate.vt](../source/Layout/source/Evaluate.vt) 放在共享的 `Select.vt` 和 `Apply.vt` 之前。带未决位比较的实参先交给布局规则，已经确定的普通串沿用结构比较。遇到依赖输入的条件时，布局入口先保留待生成的分支，避免把它当作普通配对的一项。这个顺序也让最终更新保留目标、嵌套更新只传递结果。生成普通选择规则的路径见[从声明到替换](../source/Layout/document/projection.md#从声明到替换)。
 
 [Reader](../source/Reader/Project.vt) 与 [Layout](../source/Layout/Project.vt) 直接使用同一份 Lex、Paths、Identity。Lex 将引号内容分成每字节八位的串，收集完整数字和名称。两个入口在分组时才分别构造 Core 模式和 Layout 的位操作数。Paths 在当前层判断逗号与冒号，保留更深层分组。Identity 在分叉前记录路径，在分叉后登记并解析身份。Layout 额外读取空间声明，并在产生写回前检查物理来源。Addi 也直接使用 Rows，带负号的立即数来自 Num。独立编译器和 Lift 通过同一条 ReadProgram 规则读取外部名称行。行尾完整交给 Rows，因此首行与正文都支持 LF 和 CRLF。
 

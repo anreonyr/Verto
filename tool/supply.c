@@ -48,15 +48,23 @@ static int segment(const char *name) {
     const char *alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.";
     return *name && *name != '.' && !name[strspn(name, alphabet)];
 }
-// Each project edge crosses exactly one source/ directory. Require the
-// marker at every level without parsing or loading any ancestor declarations.
-static int project(int base, const char *part, const char *key) {
+// The compiler has already selected the physical address. Only a real
+// Project.vt introduces an owner and the extra source/ step. A directory
+// without a marker can group projects, but cannot supply files itself.
+static int descend(int base, const char *part, const char *key, int *owner) {
     if (!segment(part) || strchr(part, '.') || (*part >= '0' && *part <= '9')
         || !strcmp(part, "_")) fail(key);
     int fd = openat(base, part, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+    if (fd < 0) fail(key);
     struct stat st;
-    if (fd < 0 || fstatat(fd, "Project.vt", &st, AT_SYMLINK_NOFOLLOW)
-        || !S_ISREG(st.st_mode)) fail(key);
+    if (!fstatat(fd, "Project.vt", &st, AT_SYMLINK_NOFOLLOW)) {
+        if (!S_ISREG(st.st_mode)) fail(key);
+        *owner = 1;
+    } else {
+        // Never enter an orphaned implementation or a test fixture as a group.
+        if (errno != ENOENT || !strcmp(part, "source") || !strcmp(part, "test")) fail(key);
+        *owner = 0;
+    }
     return fd;
 }
 static Bytes load(const char *key) {
@@ -66,9 +74,15 @@ static Bytes load(const char *key) {
     char *leaf = path, *next;
     while ((next = strchr(leaf, '/'))) {
         *next++ = 0;
-        int owner = project(base, leaf, key);
+        int marked;
+        int owner = descend(base, leaf, key, &marked);
         if (base != directory) close(base);
         leaf = next;
+        if (!marked) {
+            if (!strchr(leaf, '/')) fail(key);
+            base = owner;
+            continue;
+        }
         if (!strcmp(leaf, "Project.vt")) {
             base = owner;
             break;

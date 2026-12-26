@@ -41,7 +41,7 @@ with TemporaryDirectory() as tmp:
     leaf = project('Kit/Leaf',
                    '(("Main.vt"),"",(("Peer","Run","P"),("/Shared","Run","S"),'
                    '("./Item","Run","I")),"Run")',
-                   'Run () => (P(()),S(()),I(()))')
+                   'Run () => (P (),S (),I ())')
     peer = project('Kit/Peer', plain, 'Run () => 65')
     project('Kit/Leaf/Item', plain, 'Run () => 67')
     project('Shared', plain, 'Run () => 66')
@@ -60,7 +60,7 @@ with TemporaryDirectory() as tmp:
     # private tag. Only an explicit edge to the same instance makes it equal.
     project('Kit/Leaf/Item', plain, 'Run () => !Private')
     project('App', '(("Main.vt"),"",(("Left","Run","A"),("Right","Run","B")),"Run")',
-            'Run () => Check A(()) B(())\nCheck #v #v => (89)\nCheck _ _ => (78)')
+            'Run () => Check (A (),B ())\nCheck (#v,#v) => (89)\nCheck (_,_) => (78)')
     left = '("Left","Kit","Main",())'
     right = '("Right","Kit","Main",())'
     distinct = build('App', b'N', f'({left},{right})')
@@ -87,8 +87,8 @@ with TemporaryDirectory() as tmp:
     build('Box', None, cycle)
     print('PASS nested recursion and private exports across parent and child')
 
-    # Only a real project can be an intermediate node. Check canonical keys
-    # and reject links without asking the host to search for alternatives.
+    # A project owns its source/ subtree. Removing its marker must not
+    # turn that subtree into a group or admit a symlink as a marker.
     marker = lib / 'Project.vt'
     marker.unlink()
     build('Kit/Leaf', None)
@@ -99,7 +99,7 @@ with TemporaryDirectory() as tmp:
     build('Alias', None)
     for bad in ('/Shared', 'Shared/', 'Kit//Leaf', '.', '..', '../Peer', 'Kit/./Leaf', 'Kit/../Peer'):
         build(bad, None)
-    print('PASS required ancestor markers, links and noncanonical paths')
+    print('PASS damaged parent markers, links and noncanonical paths')
 
     # The raw file has precisely the old target/owner/slot spelling.
     project('test', 'bad')
@@ -116,7 +116,7 @@ with TemporaryDirectory() as tmp:
     # A repeated mount shares physical inputs but never a generated slot
     # across distinct instances. The two produced modules own distinct tags.
     project('Pair', '(("Main.vt"),"",(("Left","Run","A"),("Right","Run","B")),"Run")',
-            'Run () => Check A(()) B(())\nCheck #v #v => (89)\nCheck _ _ => (78)')
+            'Run () => Check (A (),B ())\nCheck (#v,#v) => (89)\nCheck (_,_) => (78)')
     project('Pack', '((),"",(("./Part","Run")),"Run")')
     part = project('Pack/Part', '((((),"copy","Body.vt",("input"))),"",(),"Run")')
     put(part / 'source/input', 'Run () => !Token')

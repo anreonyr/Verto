@@ -32,7 +32,7 @@ with TemporaryDirectory() as d:
 
     write('Broken/Project.vt', 'invalid !!!')
     write('App/Project.vt', 'Main () => (("Main.vt"),"",(("A","Value","A"),("B","Value","B")),"Run")')
-    write('App/source/Main.vt', 'Run () => Test A(()) B(())\nTest #v #v => (89)\nTest _ _ => (78)')
+    write('App/source/Main.vt', 'Run () => Test (A (),B ())\nTest (#v,#v) => (89)\nTest (_,_) => (78)')
     write('Lib/Project.vt', 'Main () => (("Main.vt"),"",(),"Value")')
     write('Lib/Main.vt', 'Value () => !Blue')
     left = '("Left","Lib","Main",())'

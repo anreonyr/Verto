@@ -1,6 +1,6 @@
 """The same spatial predicates operate on explicit Core and placed Layout data."""
 import sys
-from test_form import inspect
+from compare_core import inspect
 from support import target, execute, ROOT
 
 sys.path.insert(0, str(ROOT/'source/Layout/test'))

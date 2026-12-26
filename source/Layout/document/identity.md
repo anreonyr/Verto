@@ -16,7 +16,7 @@ Same
 
 [共享匹配规则](../../Evaluator/source/Match.vt) 逐层分解实参，保留本次命中的原绑定。`#v` 展开为模式侧调用。调用成功后，匹配器把返回值交给 v。`#(u,u)` 则先分出返回串的两项，再要求它们相同。若返回串不符合模式，本条分支的局部捕获随之丢弃。
 
-[Core 解释器](../../Evaluator/source/Evaluate.vt) 按顺序收集叶子，跳过空串，将唯一的叶子还原为原子。原子保留完整拼写。重复名称由 `Unify` 交给 [Apply.vt](../../Evaluator/source/Apply.vt) 的 `CompareBound`，逐层比较已经规范化的 Form。普通模式仍能通过 `a :: #v` 的 a 取得原始分组。
+[Core 解释器](../../Evaluator/source/Core.vt) 按顺序收集叶子，跳过空串，将唯一的叶子还原为原子。原子保留完整拼写。重复名称由 `Unify` 交给 [Apply.vt](../../Evaluator/source/Select.vt) 的 `CompareBound`，逐层比较已经规范化的 Form。普通模式仍能通过 `a :: #v` 的 a 取得原始分组。
 
 布局入口还会遇到运行时才知道的位。
 

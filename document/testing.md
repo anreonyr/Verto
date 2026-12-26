@@ -4,10 +4,14 @@
 
 ## 从一个工程开始
 
+`make test-rules` 单独跑语法、邻接关系、外层观察和求值器内部上下文。四项用于快速复核这条路径。全量发现继续包含所有历史测试。
+
 [Addi](../source/Addi) 的 `Project.vt` 决定有哪些规则共同匹配。`source/` 放片段，`test/` 放检查和它们的输入。测试脚本不参与工程编译，也无需在工程声明里登记。没有本地测试或文档的工程可以省略相应目录。
 
 ~~~sh
 make test-addi
+make test-rules
+make test SCOPE=Examples/Reverse
 python3 -B test/run.py --list source/Layout
 make test SCOPE=source/Layout/test/test_triple.py
 make test SCOPE=source/Assembly
@@ -24,13 +28,15 @@ make -j2 verify
 | `make test SCOPE=source/Addi/test/test_encoding.py` | 只跑该文件 |
 | `make test SCOPE=source` | 全部子工程，不含顶层联合检查 |
 | `make test SCOPE=test` | 只跑仓库层的联合检查 |
+| `make test SCOPE=Examples` | 只枚举这一分类下的真实工程 |
+| `make test SCOPE=Examples/Reverse` | 与 `source/Examples/Reverse` 指向相同的工程 |
 | `make smoke` | 递归选择各工程的 `test_smoke.py` |
 | `make test` | 仓库和所有子工程，按实际调用构建 |
 | `make verify` | 全量测试、三代自举、从空输入独立重建、历史摘要 |
 
-[发现规则](../test/run.py)先取当前层 `test/test_*.py`，再沿 `source/子工程/Project.vt` 进入下一层，重复同一过程。文件名排序使发现顺序稳定。并行执行时，各文件可能按不同顺序完成。每个文件在自己的目录里用独立 Python 进程运行。普通辅助文件、样例、假工程和符号链接指向的子目录不参加递归。选择空范围或某项检查失败，命令返回非零。
+[发现规则](../test/run.py)先取当前层 `test/test_*.py`，再进入 `source/`。没有标记的分类目录继续向下枚举，有 `Project.vt` 的目录才接纳本地测试并递归进入其源码目录。文件名排序使发现顺序稳定。并行执行时，各文件可能按不同顺序完成。每个文件在自己的目录里用独立 Python 进程运行。普通辅助文件、样例、假工程和符号链接指向的子目录不参加递归。选择空范围或某项检查失败，命令返回非零。
 
-**测试沿目录归属递归，编译沿导入依赖递归。** 测试 Addi 需要编译它导入的规则，但不会因此触发 Reader 自己的测试。编译器和测试运行器对每一级都检查同一份 Project.vt，详见[物理嵌套](project.md)。例如选择 Layout 会运行自身及子工程 Export 的检查。只选 Layout/Export 时只构建 link。测试针对物理工程执行一次，验证多实例行为时由该测试显式构造对应绑定。
+**测试沿目录归属递归，编译沿导入依赖递归。** 测试 Addi 需要编译它导入的规则，但不会因此触发 Reader 自己的测试。编译器和测试运行器按相同的标记区分分类目录和工程，详见[物理嵌套](project.md)。例如选择 Layout 会运行自身及子工程 Export 的检查。只选 Layout/Export 时只构建 link。测试针对物理工程执行一次，验证多实例行为时由该测试显式构造对应绑定。
 
 ## 实际归属和直接依赖
 
@@ -43,15 +49,18 @@ make -j2 verify
 | Assembly | 同源多实例、[物理嵌套](../source/Assembly/test/test_nested.py)、按需供给、生成顺序及拒绝路径 | 种子与临时源码树，无需构建 Layout 或 Choice |
 | [Choice](../source/Choice/test) | 两种观察边界的最短路径、操作目录、指令对、选择器子集 | 分别请求 `search` 与 `final`、`audit`、`pairs`、`onlyAdd` 与 `onlySub` |
 | [Compiler](../source/Compiler/test) | 结构、拼接、更新、ABI、流式比较、投影解构与失败输出 | `core`、`interpret` 和本地样例 |
+| [Evaluator](../source/Evaluator/test) | 左邻顺序、精确范围、取用与保留 | `core` 与求值器私有规则 |
 | [Exact](../source/Exact/test) | 树边界、槽数和 36 种分组等价 | `core` 与自己的比较规则 |
 | [Export](../source/Layout/source/Export/test) | 从任意首条规则推导导出名称 | `link` |
 | [Layout](../source/Layout/test) | 字段、分支、循环、字面量、访存、重划、三元同一性 | `mixed`，实际调用时才编译所需示例 |
 | Layout | 位置表、投影、组合与入口选择 | 额外使用 `map` |
 | Layout | 比较实际生成的浮点库与独立导出结果 | `mixed`、`link` |
-| [Position](../source/Position/test) | 内容相同且位置不同，非法写回 | `position`、`core` |
-| [Reverse](../source/Reverse/test) | 反转结果、四个逻辑键与完整记录重放 | `reverse` 和种子 |
+| [Position](../source/Examples/Position/test) | 内容相同且位置不同，非法写回 | `position`、`core` |
+| [Reverse](../source/Examples/Reverse/test) | 反转结果、四个逻辑键与完整记录重放 | `reverse` 和种子 |
 | [Sequence](../source/Sequence/test) | 以临时调用方验证五个导出 | 种子、真实声明与源码，Python 计算预期字节 |
 | [仓库](../test) | Form 对照、两个入口共用规则、源码记法、测试发现自身 | 分别使用 `core` 与 `interpret`、`core` 与 `mixed`、静态源码、隔离目录 |
+
+共享辅助模块与测试分开。跨引擎对照放在 [compare_core.py](../test/compare_core.py)，私有求值规则的装配放在 [evaluator.py](../test/evaluator.py)。[工程包](../source/Assembly/test/packets.py)、[指令](../source/Choice/test/instructions.py)和[操作目录](../source/Choice/test/catalog.py)的辅助代码留在各自工程。
 
 [test_space.py](../test/test_space.py) 用显式三项串检查空间信息、分组与缺失项。[test_selector.py](../test/test_selector.py) 把布局生成的规则交给 Core 求值器。[test_context.py](../test/test_context.py) 则用相同的规则分别检查显式描述与布局投影，涉及 `core`、`interpret` 和 `mixed`。这些跨工程检查放在仓库根测试目录。
 
@@ -110,5 +119,7 @@ for data in (b'', b'abcd', b'\x00\xff'):
 Python 的文件观察覆盖当前测试入口。直接由外部进程读取的任意文件、网络和未记录的环境变量没有通用的追踪机制。新增这类测试时应通过 Python 读取输入并传给子进程，或让该检查每次都执行。完整验证不依赖历史观察。
 
 ## 兼容与复核
+
+分类目录保留在物理地址中。原先的 `make test-reverse` 和 `make test-position` 改用 `make test SCOPE=Examples/Reverse` 和 `make test SCOPE=Examples/Position`。也可以用 `make test SCOPE=Examples` 运行两项。
 
 原有 `make test-core`、`test-project`、`test-native` 保留为常用组合，`test-layout-check_identity` 等旧选择也可用。新增工程不需要修改这些快捷入口。历史种子复核依赖 Git 对象，单独执行 `python3 test/origin.py`，详见[自举与验证](modules.md)。

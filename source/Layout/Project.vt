@@ -8,10 +8,26 @@ Dependencies (()) => (
 )
 
 Sources (finish) => (
+    ((),Storage(()))
+    ((),Reading(()))
+    ((),Matching(()))
+    ((),Placement(()))
+    // Residual comparisons and branch suspension precede the shared defaults.
+    ((),"/Evaluator","Select.vt")
+    ((),"/Evaluator","Apply.vt")
+    ((),Emission(finish))
+)
+
+// These ordered groups share one scope. Moving a clause past a default
+// can change which rule is selected.
+Storage (()) => (
     "Mixed.vt"
     "Shape.vt"
     "Write.vt"
     "Access.vt"
+)
+
+Reading (()) => (
     ((),"/Reader","Syntax.vt")
     ((),"/Reader","Lex.vt")
     "Group.vt"
@@ -21,11 +37,17 @@ Sources (finish) => (
     "Replace.vt"
     ((),"/Reader","Expression.vt")
     "Scope.vt"
+)
+
+Matching (()) => (
     ((),"/Evaluator","Context.vt")
     ((),"/Evaluator","Match.vt")
     "Selector.vt"
     "Substitute.vt"
     "Evaluate.vt"
+)
+
+Placement (()) => (
     "Decimal.vt"
     "Encoding.vt"
     "Bounds.vt"
@@ -33,8 +55,9 @@ Sources (finish) => (
     "Transfers.vt"
     "Refine.vt"
     "Projection.vt"
-    // Residual comparisons and branch suspension precede the shared defaults.
-    ((),"/Evaluator","Apply.vt")
+)
+
+Emission (finish) => (
     "Sequence.vt"
     "Image.vt"
     // Library tries the f32 export before the fallback in Quote.

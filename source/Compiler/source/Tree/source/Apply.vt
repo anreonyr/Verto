@@ -1,0 +1,16 @@
+// The native backend specializes the same lexical nesting. Ordinary
+// rules ignore older words, so no parent or work list is needed here.
+// Build the suffix expression here. Its consumer decides when to open it.
+BuildTree
+    (((?K,name) : tail),env,defs) => Dispatch (BuildTree(tail,env,defs),Lookup(name,defs),name)
+    ((),env,defs) => Nil
+    ((?K,name),env,defs) => Constant (name)
+    ((?V,key),env,defs) => Capture (BoundValue(Find(key,env)))
+    ((?P,l,r),env,defs) => Fork (Nil,Fork(BuildTree(l,env,defs),BuildTree(r,env,defs)))
+// A path stays a reference. A captured projection is observed only at use.
+Capture
+    ((?Jump,(254,1),path)) => Delay ((254,1),path)
+    (path) => path
+Dispatch
+    (args,(?Hit,_),name) => Delay (name,args)
+    (args,?Absent,name) => Fork (Nil,Fork(Constant(name),args))
