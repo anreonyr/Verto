@@ -59,15 +59,17 @@ Main ~ => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
 
 ## 升级顺序
 
-以下命令复核局部定位改动，终点固定为仍使用空括号的 `c867df5`。先在旧目录中编译包含新定位规则的过渡版本 `0b428b6`，再用它读取成对地址。后续的[空串迁移](empty.md#从旧种子重建)会改变种子。
+以下命令复核局部定位改动，终点固定为仍使用空括号的 `c867df5`。旧记录的 `1327d8f` 和 `0b428b6` 无法从当前历史取回。下面改用可复现的 `5e7ef3c` 和 `409f98b`，上文的历史测量仍按原版本标注。先在原目录中编译 `409f98b` 的新定位规则，再用它读取成对地址。后续的[空串迁移](empty.md#从旧种子重建)会改变种子。
+
+直接把 `c867df5` 的 `Build.vt` 交给 `5e7ef3c` 时，首次请求即退出 1。过渡版返回 `Language/Compiler/Project.vt`。两次完整输入分别为 87,998 和 88,479 字节。得到的两份 ELF 都是 1,247,336 字节，SHA-256 为 `fa7229bfbbdbe718c3089f37f652ee5ac2e68a1e4ba3b1ef0f03ddcb1aeaf1df`。以下单段复核信任 `5e7ef3c` 种子，其 SHA-256 为 `ae8f2e7311f741bfa964aa6ebd4324f4fc299b35a4581e5f90ee0465502306c6`。[完整复核](origin.md)则从平铺种子生成它。
 
 ~~~sh
 set -eu
 make build/run build/supply
 work=$(mktemp -d)
-git archive 0b428b6341569e8d512dd04f7b0b79b2893ed7d1 source > "$work/stage.tar"
+git archive 409f98b69c7bf07426d9b5609410e09bd3641ab7 source > "$work/stage.tar"
 tar -xf "$work/stage.tar" -C "$work"
-git show 1327d8fe5bb5581a2bce36d24159edf829fb1c9c:tool/seed.elf > "$work/before"
+git show 5e7ef3c07b761791a6dbd9ebbbb8837c1a18fb3e:tool/seed.elf > "$work/before"
 build/supply "$work/before" "$work/source" core "$work/old.src" > "$work/stage"
 end=c867df5309c0ace4086af0e886ceb9d03072809c
 mkdir "$work/grouped"

@@ -15,9 +15,9 @@ AFTER = '0f166925e0337ce9645aeb8f33341426d67131b8'
 
 
 def sources(revision, directory):
-    archive = check_output(['git', 'archive', '--format=zip', revision, 'source'])
+    archive = check_output(['git', 'archive', '--format=zip', revision + ':source'])
     with ZipFile(BytesIO(archive)) as files:
-        files.extractall(directory)
+        files.extractall(directory / 'source')
     return directory / 'source'
 
 
@@ -46,6 +46,23 @@ def compile_core(compiler, tree, image):
     return transcript
 
 
+def check_empty(old, target):
+    # Old syntax captures ~ in "core ~", but Choice binds only selector.
+    script = (target / 'Build.vt').read_bytes()
+    if first_request(old, script) != (1, b''):
+        raise ValueError('expected the old reader to reject Build.vt')
+    control = script.replace(b'selector,~', b'selector,()')
+    if first_request(old, control) != (0, b'\x01Language/Compiler/Project.vt\0'):
+        raise ValueError('unexpected first dependency after changing Choice')
+
+
+def mark_empty(stage):
+    # Only the old lexer changes. Its own empty group still uses ().
+    lexer = stage / 'Language/Reader/source/Lex.vt'
+    text = lexer.read_bytes().replace(b'        (126)\n', b'')
+    lexer.write_bytes(text.replace(b'Kind (46)', b'Kind (126) => Mark (G(()))\nKind (46)'))
+
+
 def reproduce(before, after):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -55,18 +72,8 @@ def reproduce(before, after):
         stage = sources(before, root / 'old')
         target = sources(after, root / 'new')
 
-        # Old syntax captures ~ in "core ~", but Choice binds only selector.
-        script = (target / 'Build.vt').read_bytes()
-        if first_request(old, script) != (1, b''):
-            raise ValueError('expected the old reader to reject Build.vt')
-        control = script.replace(b'selector,~', b'selector,()')
-        if first_request(old, control) != (0, b'\x01Language/Compiler/Project.vt\0'):
-            raise ValueError('unexpected first dependency after changing Choice')
-
-        # Only the old lexer changes. Its own empty group still uses ().
-        lexer = stage / 'Language/Reader/source/Lex.vt'
-        text = lexer.read_bytes().replace(b'        (126)\n', b'')
-        lexer.write_bytes(text.replace(b'Kind (46)', b'Kind (126) => Mark (G(()))\nKind (46)'))
+        check_empty(old, target)
+        mark_empty(stage)
         reader = root / 'reader.elf'
         request = compile_core(old, stage, reader)
         verify(request, '5cc7e02e7e456fc347a875f912d742f9c82d9c505e0f21ca64291651ee079606')

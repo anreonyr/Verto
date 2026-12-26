@@ -97,6 +97,6 @@ make -j2 replay BUILD_JOBS=2
 for f in test/proof/*.sha256; do sha256sum --quiet -c "$f" || exit 1; done
 ~~~
 
-`test-project` 检查装配、工程地址、测试发现和两个示例。`test-rules` 检查语法、邻接、求值器的上下文和按需执行。`replay` 比对三代编译器、独立重建的目标和 Layout 样例。完整的 `make verify` 还会执行所有自动发现的测试并核对五份摘要清单。跨版本种子复核单独运行，见[从旧种子重建](document/empty.md#从旧种子重建)。测试需要 Python 3.9 或更新版本，全量验证还需 Unicorn 2.1.4 和 LLVM 19。
+`test-project` 检查装配、工程地址、测试发现和两个示例。`test-rules` 检查语法、邻接、求值器的上下文和按需执行。`replay` 比对三代编译器、独立重建的目标和 Layout 样例。完整的 `make verify` 还会执行所有自动发现的测试并核对五份摘要清单。使用带完整历史的仓库时，`make origin` 可以从平铺工程的旧编译器重建当前种子，见[信任起点和复现步骤](document/origin.md)。测试需要 Python 3.9 或更新版本，全量验证还需 Unicorn 2.1.4 和 LLVM 19。
 
 构建自己的工程树时，可将源码根传给 `build/supply tool/seed.elf source reverse build/example.src >build/example.elf`。依赖记录、缓存策略与更多命令见[自举说明](document/modules.md)和[测试归属](document/testing.md)。

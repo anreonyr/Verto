@@ -19,6 +19,10 @@ build/supply: tool/supply.c | build
 build/%.elf: FORCE build/run build/supply
 	sh tool/build.sh tool/seed.elf "$*" "$(@:.elf=)" $(if $(filter core,$*),$(bootstrap),$(policy))
 
+.PHONY: origin
+origin: build/run build/supply
+	python3 -u test/origin.py
+
 .PHONY: diagnostics
 diagnostics: build/core.elf build/interpret.elf build/mixed.elf build/map.elf build/symbols.elf build/widths.elf build/origins.elf
 

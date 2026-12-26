@@ -22,9 +22,13 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 ## 从改造前的编译器复核种子
 
-[局部定位的升级顺序](placement.md#升级顺序)仅覆盖 `1327d8f` 至 `c867df5`。该阶段两份编译器相同。空串迁移改变了读取器及调用形状，须从 `c867df5` 单独[重建空串版种子](empty.md#从旧种子重建)。之后依次[重建 V1.2 的字节输出运行时](output.md#从-v11-复核种子)和[重建 V1.3 的诊断版本](diagnostics.md#从-v12-复核种子)。跨版本复核需要对应历史，日常三代自举只读取当前工作树。
+~~~sh
+make origin
+~~~
 
-[更早的历史复核脚本](../test/origin.py) 从平铺版本 `ba39d20` 出发，复现 `8c9257d` 并替换读取器的两个字符编号。它尚未覆盖中间的语法演进。在 `1327d8f` 上复测时，历史读取器在读取该版本的 Compiler 声明时已拒绝输入。这条历史链仍有缺口，不计入本次复核。
+[从平铺工程重建第一版种子](origin.md)列出固定提交、信任范围和每次编译的输入。只从 `ba39d20` 读取 `seed/core.elf` 参与构建。经按需工程、前缀、单串、[局部定位](placement.md#升级顺序)、[空串](empty.md#从旧种子重建)、[字节输出](output.md#从-v11-复核种子)和[诊断](diagnostics.md#从-v12-复核种子)，逐段得到当前种子。生成最终 ELF 后再与历史种子及工作树种子比较。
+
+[历史清单](../test/origin.sha256)记录起点和 14 组输入与产物。`make origin` 需要历史对象，单独运行。`make verify` 只使用当前工作树。若只想复核空串迁移，可从 `c867df5` 单独运行 `python3 -B test/upgrade.py`，先构建 `build/run` 和 `build/supply`。
 
 ## 如何复核整棵源码树
 
@@ -42,7 +46,7 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 | [programs](../test/proof/programs.sha256) | 75 个布局样例，沿用上版摘要 |
 | [baseline](../test/proof/baseline.sha256) | 64 个历史样例，沿用上版摘要 |
 
-第三代独立执行 `all` 列举的 12 个目标并核对每个目标的完整记录和 ELF。生成的 Library 和 Catalog 包含在这些记录里。[重放测试](../test/replay.py) 还运行新的 audit 和 mixed，分别核对操作目录和全部布局样例，并把两代一致的样例写到 `build/layout/` 供摘要复核。
+第三代独立执行 `all` 列举的 12 个目标并核对每个目标的完整记录和 ELF。第三代的 `lift` 和 `link` 还会单独运行，按各自工程声明的顺序重算四份 Catalog 和两份 Library，并与六条记录中的生成结果逐字节比较。[重放测试](../test/replay.py) 还运行新的 audit 和 mixed，分别核对操作目录和全部布局样例，并把两代一致的样例写到 `build/layout/` 供摘要复核。
 
 [测试组织](testing.md)说明了各检查的归属和独立运行方式。完整输入包含 Build.vt、工程地址和生成结果，相关摘要随源码变更。旧记录应交给当时的种子重放。
 
