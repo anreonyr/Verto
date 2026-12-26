@@ -1,9 +1,7 @@
-// Each row is (pattern, replacement). The ordinary matcher checks the
-// whole subject, including its head. A miss alone does not grant a fallback.
-Execute (program,name,args) => Call ((program,()),P(K(name),args))
-Call ((program,facts),subject) => Try ((program,facts),program,subject)
+Execute (program,name,args) => Start (Contexts program,name,args,())
+Start (program,name,args,facts) => Try ((program,facts),program,P(P(K(name),()),args))
 Try
-    ((program,_),(),(?P,(?K,name),args)) => Fallback (FirstHead(name,program),name,args)
+    ((program,_),(),(?P,(?P,(?K,name),_),args)) => Fallback (FirstHead(name,program),name,args)
     ((program,facts),((pat,rhs) : rest),subject) => Selected (Match(pat,subject,(facts,())),(program,facts),rest,subject,rhs)
 Selected
     (?No,ctx,rest,subject,_) => Try (ctx,rest,subject)
@@ -13,7 +11,7 @@ Selected
 // A defined head that rejected this input must not become a constructor.
 FirstHead
     (_,()) => Absent
-    (name,(((?P,(?K,key),pat),rhs) : more)) => FirstRow (SameTree(name,key),name,pat,rhs,more)
+    (name,(((?P,(?P,(?K,key),_),pat),rhs) : more)) => FirstRow (SameTree(name,key),name,pat,rhs,more)
 FirstRow
     (?Yes,_,pat,rhs,_) => Hit (pat,rhs)
     (?No,name,_,_,more) => FirstHead (name,more)
@@ -23,14 +21,20 @@ Fallback (?Absent,name,args) => Library (name,args)
 // for operands with pending bit tests ahead of this clause.
 CompareBound (left,_,right,env) => Identical (SameTree(left,right),env)
 
-// Both children see the same original bindings. Only the arguments
-// of a call are substituted before dispatching to the next rule.
-Evaluate
+// Substitute the focus once. The pending words belong to this item.
+Evaluate (ctx,rhs,table) => AtSite (ctx,Around(rhs,()),table)
+AtSite (ctx,(left,focus),table) => Resume (ctx,left,Rebuild(ctx,focus,table))
+Rebuild
     (_,(),_) => ()
     (_,(?V,name),table) => BoundValue (Find(name,table))
     (_,(?K,name),_) => K (name)
     (ctx,(?P,a,b),table) => SubLeft (Substitute(ctx,a,table),ctx,b,table)
-    (ctx,((?K,name) : expr),table) => SubCall (Substitute(ctx,expr,table),ctx,name)
 SubLeft (a,ctx,b,table) => SubRight (Substitute(ctx,b,table),a)
 SubRight (b,a) => P (a,b)
-SubCall (args,ctx,name) => Call (ctx,P(K(name),args))
+
+// Each step consumes exactly one word. The final step stays in tail
+// position. Only inner results lose write targets.
+Resume
+    (_,(),value) => value
+    (ctx :: (program,_),left :: (?P,_,()),value) => Try (ctx,program,P(left,Plain value))
+    (ctx :: (program,_),left :: (?P,_,older),value) => Resume (ctx,older,Try(ctx,program,P(left,Plain value)))

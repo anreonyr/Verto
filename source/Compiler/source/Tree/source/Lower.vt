@@ -9,7 +9,7 @@ EqBoth (()) => Decide (Jump((),Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))),Jump((),Fo
 
 // Private labels begin with a non-ASCII byte. Compare projected leaves
 // without rebuilding either argument. Only a use of the Form constructs it.
-Binary (program) => GroupRows (program,(),())
+Binary (program) => GroupRows (Contexts program,(),())
 Prelude (()) => (
     ((),TreeEqual(()))
     ((254),Jump((),Fork(Jump((254,1),RefA(Arg)),Jump((254,1),RefB(Arg)))))
@@ -26,7 +26,7 @@ Prelude (()) => (
 // constructor vs call queries without searching every duplicate head.
 GroupRows
     ((),order,defs) => Cat (Prelude(()),EmitRows(Rev order,defs))
-    (((((?P,(?K,name),p),q)) rows),order,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,order,defs)
+    (((((?P,(?P,(?K,name),?Anon),p),q)) rows),order,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,order,defs)
 AddRow
     (?Absent,name,row,rows,order,defs) => GroupRows (rows,((name) order),Extend(name,(row),defs))
     ((?Hit,same),name,row,rows,order,defs) => GroupRows (rows,order,Extend(name,((row) same),defs))
@@ -57,12 +57,17 @@ TestTree
     (left,right,yes,fail) => Decide (Jump((),Fork(left,right)),yes,fail)
 GuardCell (path,yes,fail) => Decide (path,fail,Decide(RefA(path),yes,fail))
 
-BuildTree
+// Left neighbours are known when this source item is compiled.
+BuildTree (body,env,defs) => AtSite (Around(body,()),env,defs)
+AtSite ((left,focus),env,defs) => Resume (left,Rebuild(focus,env,defs),defs)
+Rebuild
     ((),env,defs) => Nil
     ((?K,name),env,defs) => Constant (name)
     ((?V,key),env,defs) => BoundValue (Find(key,env))
     ((?P,l,r),env,defs) => Fork (Nil,Fork(BuildTree(l,env,defs),BuildTree(r,env,defs)))
-    (((?K,name) : args),env,defs) => Dispatch (Lookup(name,defs),name,BuildTree(args,env,defs))
+Resume
+    ((),value,_) => value
+    ((?P,(?K,name),older),value,defs) => Resume (older,Dispatch(Lookup(name,defs),name,value),defs)
 Dispatch
     ((?Hit,_),name,args) => Jump (name,args)
     (?Absent,name,args) => Fork (Nil,Fork(Constant(name),args))

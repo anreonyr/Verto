@@ -1,9 +1,10 @@
 // Compile-time path specialization. Only an undecidable value comparison
 // forks. The original input stays symbolic on both paths, so the matcher,
 // update expander and Diff can all reuse the original bindings.
-Specialize (program,name,before,end,facts) => Residual (Call((program,facts),P(K(name),before)),program,name,before,end,facts)
+Specialize (rows,name,before,end,facts) => Explore (Contexts rows,name,before,end,facts)
+Explore (program,name,before,end,facts) => Residual (Start(program,name,before,facts),program,name,before,end,facts)
 Residual
-    ((?Ask,key),program,name,before,end,facts) => Branch (end,key,Specialize(program,name,before,end,(((key,Yes)) facts)),Specialize(program,name,before,end,(((key,No)) facts)))
+    ((?Ask,key),program,name,before,end,facts) => Branch (end,key,Explore(program,name,before,end,(((key,Yes)) facts)),Explore(program,name,before,end,(((key,No)) facts)))
     ((?Rewrite,target,value,places),_,_,_,end,_) => WriteRecord (end,target,Bare(value),places)
     (value,_,_,_,end,_) => ResultAt (Interval(value),end,Bare(value))
 

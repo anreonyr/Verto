@@ -1,10 +1,10 @@
 // A replacement in tail position keeps its original target across helper
 // calls. Inside another expression only its reconstructed value is used.
-Substitute (ctx,rhs,table) => Plain (Evaluate(ctx,rhs,table))
+Substitute (ctx,rhs,table) => Plain Evaluate(ctx,rhs,table)
 Plain
-    ((?Rewrite,_,value,_)) => value
-    (value) => value
-Evaluate
+    (?Rewrite,_,value,_) => value
+    value => value
+Rebuild
     (ctx,(?Rewrite,name,body),table) => Updated (BoundValue(Find(name,table)),Substitute(ctx,body,table),body,table)
     (_,(?Literal,value),_) => value
     (_,(?Bit,bit),_) => Bit (bit)
@@ -36,9 +36,9 @@ Assign
 CheckedSize (?Yes,value) => value
 
 // Stop as soon as a condition needs a machine branch. These clauses
-// precede the normal pair and call continuations in Evaluator/Apply.vt.
+// precede the ordinary reconstruction and context rules in Evaluator/Apply.vt.
 Selected ((?Ask,test),_,_,_,_) => Ask (test)
 SubLeft ((?Ask,test),_,_,_) => Ask (test)
 SubRight ((?Ask,test),_) => Ask (test)
-SubCall ((?Ask,test),_,_) => Ask (test)
+Resume (_,_,(?Ask,test)) => Ask (test)
 BoundValue ((?Hit,x)) => x

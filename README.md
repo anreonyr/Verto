@@ -1,12 +1,8 @@
 # Verto
 
-> 本分支用[普通规则定义语法](document/grammar.md)，记录了上下文匹配、反例和实测代价。默认语法不变，仍有 42 个旧测试失败。
-
-> 上一轮验证[出现位置与求值](document/context.md)。保留单串语法和串首匹配。仍有未迁移的旧测试，暂不合并。
-
-> 本分支是建立在单串规则之上的[串首匹配实验](document/head-tree.md)。兼容性与性能仍在验证，暂不合并。
-
-> 本地单串规则实验，存在不兼容改动。请先读[语法、反例与验证边界](document/one-tree.md)。下方示例与旧文档尚未全部迁移。
+> 本分支验证[让模式匹配子串与左邻](document/neighbours.md)。默认语法保持不变。自举与独立重建通过，仍有 42 个旧测试脚本失败，暂不合并。
+>
+> 前序实验依次验证[单串规则](document/one-tree.md)、[串首匹配](document/head-tree.md)、[出现位置](document/context.md)和[语法规则](document/grammar.md)。下方示例和旧文档尚未全部迁移。
 
 Verto 用模式描述输入，用替换规则构造结果。编译器把普通规则编译为 RV64I Linux ELF。编译器、库和用户程序都用自己的 `Project.vt` 声明边界。选择目标、发现依赖、绑定实例、生成源码也由 Verto 规则完成。
 

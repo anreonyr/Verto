@@ -21,6 +21,7 @@ Sources (finish) => (
     "Replace.vt"
     ((),"/Reader","Expression.vt")
     "Scope.vt"
+    ((),"/Evaluator","Context.vt")
     ((),"/Evaluator","Match.vt")
     "Selector.vt"
     "Substitute.vt"
