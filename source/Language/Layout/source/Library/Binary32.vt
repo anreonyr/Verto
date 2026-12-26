@@ -8,26 +8,26 @@ FParse
     ((((**.*.*..)) rest)) => FDecimalParts (.,rest)
     (text) => FDecimalParts (.,text)
 FDecimalParts (sign,((d) ds)) => FWhole (sign,ds,(FDecimalDigit(d)))
-FDecimalDigit (d) => FCheckedDigit (FHas(d,FDigits(())),d)
+FDecimalDigit (d) => FCheckedDigit (FHas(d,FDigits ~),d)
 FCheckedDigit (*,d) => d
 FWhole
-    (sign,(),rev) => FBinary (sign,FTrim(FRev(rev)),())
-    (sign,(((.***.*..)) (d) ds),rev) => FBinary (sign,FTrim(FRev(rev)),FTrim(FRev((FDecimalDigit(d) : FFractionDigits(ds)))))
+    (sign,~,rev) => FBinary (sign,FTrim(FRev(rev)),~)
+    (sign,(((.***.*..)) (d) ds),rev) => FBinary (sign,FTrim(FRev(rev)),FTrim(FRev((FDecimalDigit(d) : FFractionDigits ds))))
     (sign,((d) ds),rev) => FWhole (sign,ds,((FDecimalDigit(d)) rev))
 FFractionDigits
-    (()) => ()
-    (((d) ds)) => (FDecimalDigit(d) : FFractionDigits(ds))
+    ~ => ~
+    ((d) ds) => (FDecimalDigit(d) : FFractionDigits ds)
 
 // Integer part: divide by two, prepend the remainder. Exponent is biased.
 // If there are no full bits, seek the leading one in the fraction.
-FBias (()) => (.*******)
-FFractionWidth (()) => (.......................)
+FBias ~ => (.*******)
+FFractionWidth ~ => (.......................)
 FBinary
-    (s,(),()) => ((s) (...............................))
-    (s,(),frac) => FBelow (s,FBias(()),frac)
-    (s,n,frac) => FIntegral (s,FBias(()),FHalf(n),(),frac)
+    (s,~,~) => ((s) (...............................))
+    (s,~,frac) => FBelow (s,FBias ~,frac)
+    (s,n,frac) => FIntegral (s,FBias ~,FHalf(n),~,frac)
 FIntegral
-    (s,e,((),*),tail,frac) => FMantissa (s,e,tail,frac)
+    (s,e,(~,*),tail,frac) => FMantissa (s,e,tail,frac)
     (s,(*******.),(more,b),tail,frac) => FInfinity (s)
     (s,e,(more,b),tail,frac) => FIntegral (s,FIncrement(e),FHalf(more),((b) tail),frac)
 FInfinity (s) => ((s) (********.......................))
@@ -37,33 +37,33 @@ FInfinity (s) => ((s) (********.......................))
 // selects a subnormal with the same bit weight and no implicit one.
 FBelow (s,e,frac) => FLeading (s,FDecrement(e),FDoubleFraction(frac))
 FLeading
-    (s,e,(*,rest)) => FMantissa (s,e,(),rest)
-    (s,(.......*),(.,rest)) => FMantissa (s,(........),(),rest)
+    (s,e,(*,rest)) => FMantissa (s,e,~,rest)
+    (s,(.......*),(.,rest)) => FMantissa (s,(........),~,rest)
     (s,e,(.,rest)) => FBelow (s,e,rest)
-FMantissa (s,e,tail,frac) => FTakeBits (s,e,FFractionWidth(()),tail,frac,())
+FMantissa (s,e,tail,frac) => FTakeBits (s,e,FFractionWidth ~,tail,frac,~)
 FTakeBits
-    (s,e,(),tail,frac,rev) => FGuard (s,e,rev,FNextBit(tail,frac))
+    (s,e,~,tail,frac,rev) => FGuard (s,e,rev,FNextBit(tail,frac))
     (s,e,((_) slots),tail,frac,rev) => FKept (s,e,slots,rev,FNextBit(tail,frac))
 FKept (s,e,slots,rev,(b,tail,frac)) => FTakeBits (s,e,slots,tail,frac,((b) rev))
 FNextBit
     (((b) tail),frac) => (b,tail,frac)
-    ((),frac) => FFractionBit (FDoubleFraction(frac))
-FFractionBit ((b,rest)) => (b,(),rest)
+    (~,frac) => FFractionBit (FDoubleFraction(frac))
+FFractionBit ((b,rest)) => (b,~,rest)
 
 // The residual decimal string is empty exactly at zero. The 24th
 // fraction bit is the guard. A nonzero remainder breaks a tie upward.
 FGuard
     (s,e,rev,(.,_,_)) => (s : FCat(e,FRev(rev)))
-    (s,e,((.) more),(*,tail,())) => FEvenTie (s,FCat(e,FRev(((.) more))),FHas(*,tail))
+    (s,e,((.) more),(*,tail,~)) => FEvenTie (s,FCat(e,FRev(((.) more))),FHas(*,tail))
     (s,e,rev,(*,_,_)) => (s : FIncrement(FCat(e,FRev(rev))))
 FEvenTie
     (s,bits,.) => ((s) bits)
     (s,bits,*) => (s : FIncrement(bits))
-FIncrement (bits) => FRev (FCarryUp(FRev(bits)))
+FIncrement (bits) => FRev (FCarryUp FRev(bits))
 FCarryUp
-    (()) => ()
-    (((.) more)) => ((*) more)
-    (((*) more)) => (. : FCarryUp(more))
+    ~ => ~
+    ((.) more) => ((*) more)
+    ((*) more) => (. : FCarryUp more)
 FDecrement (bits) => FRev (FBorrow(FRev(bits)))
 FBorrow
     (((*) more)) => ((.) more)
@@ -72,26 +72,26 @@ FBorrow
 // Shift decimal fraction left one binary position. Use the digit alphabet
 // from division by two. Trailing decimal
 // zeroes can be dropped without changing the value of a fraction.
-FDoubleFraction (rev) => FDoubleMore (rev,.,())
+FDoubleFraction (rev) => FDoubleMore (rev,.,~)
 FDoubleMore
-    ((),carry,acc) => (carry,FTrim(FRev(acc)))
-    (((d) ds),carry,acc) => FDoubleNext (ds,acc,FDoubleDigit(d,carry,FDigits(()),FDigits(()),.))
+    (~,carry,acc) => (carry,FTrim(FRev(acc)))
+    (((d) ds),carry,acc) => FDoubleNext (ds,acc,FDoubleDigit(d,carry,FDigits ~,FDigits ~,.))
 FDoubleNext (ds,acc,(d,carry)) => FDoubleMore (ds,carry,((d) acc))
 FDoubleDigit
-    (dsHead,carry,ds,(),.) => FDoubleDigit (dsHead,carry,ds,FDigits(()),*)
+    (dsHead,carry,ds,~,.) => FDoubleDigit (dsHead,carry,ds,FDigits ~,*)
     (#d,.,((#d) _),((a) (b) rest),hi) => (a,hi)
     (#d,*,((#d) _),((a) (b) rest),hi) => (b,hi)
     (d,carry,((_) ds),((_) (_) rest),hi) => FDoubleDigit (d,carry,ds,rest,hi)
 
-FHalf (text) => FScanDigits (text,.,())
+FHalf (text) => FScanDigits (text,.,~)
 FScanDigits
-    ((),bit,rev) => (FTrim(FRev(rev)),bit)
-    (((d) ds),carry,rev) => FStep (ds,FSelect(d,FDigits(()),FRow(carry)),rev)
+    (~,bit,rev) => (FTrim(FRev(rev)),bit)
+    (((d) ds),carry,rev) => FStep (ds,FSelect(d,FDigits ~,FRow(carry)),rev)
 FStep (ds,(q,bit),rev) => FScanDigits (ds,bit,((q) rev))
 FTrim
     ((((....**..)) rest)) => FTrim (rest)
     (text) => text
-FDigits (()) => "0123456789"
+FDigits ~ => "0123456789"
 FRow
     (.) => "01234"
     (*) => "56789"
@@ -101,11 +101,11 @@ FSelect
     (d,((_) (_) ds),((_) qs)) => FSelect (d,ds,qs)
 
 FHas
-    (key,()) => .
+    (key,~) => .
     (#key,((#key) _)) => *
     (key,((_) more)) => FHas (key,more)
 FTurn
-    ((),acc) => acc
+    (~,acc) => acc
     (((x) xs),acc) => FTurn (xs,((x) acc))
-FRev (xs) => FTurn (xs,())
+FRev (xs) => FTurn (xs,~)
 FCat (a,b) => FTurn (FRev(a),b)

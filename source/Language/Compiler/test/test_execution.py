@@ -20,10 +20,10 @@ assert compiled(frames) == b'Accepted\nStillInUse 41\n'
 assert compiled(frames.replace(b'(A,Fail,41)', b'(A,Fail,99)', 1)) == b'WrongTicket 41\n'
 assert compiled(sample('echo.vt'), b'abc\0\xff') == b'\xff\0cba'
 assert compiled(b'\nMain input => (65,10)\n') == b'A\n'
-compiled(b'\nMain (0) => ()\n', reject=True)
+compiled(b'\nMain (0) => ~\n', reject=True)
 assert compiled(sample('bits.vt')) == b'ABCDEFGG'
 for bad in ('[10]', '[]', '[*]', '[.', '*]'):
-    execute(target('core'), f'\nMain () => {bad}\n'.encode(), reject=True)
+    execute(target('core'), f'\nMain ~ => {bad}\n'.encode(), reject=True)
 print('PASS frames, mutated ticket, binary echo, constant, bits and invalid groups')
 
 with TemporaryDirectory() as tmp:

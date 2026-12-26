@@ -14,7 +14,8 @@ def execute(image, data, reject=False):
     return p.stdout
 
 def inspect(cases, helper, interpreter):
-    src = ('Main () => (' + ','.join(expr for expr, _ in cases) + ')\n' + helper).encode()
+    row = '(' + ','.join(expr for expr, _ in cases) + ')' if cases else '~'
+    src = ('Main ~ => ' + row + '\n' + helper).encode()
     expected = bytes(want for _, want in cases)
     with TemporaryDirectory() as tmp:
         exe = Path(tmp) / 'suite.elf'

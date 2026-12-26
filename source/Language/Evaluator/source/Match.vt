@@ -6,7 +6,7 @@ Match
     ((?C,kind,pat),arg,env) => MatchProjection (Observe(kind,arg,env),pat,env)
     ((?V,name),item,(facts,table)) => Unify (Find(name,table),name,item,(facts,table))
     (?Anon,_,env) => Matched (env)
-    ((),(),env) => Matched (env)
+    (~,~,env) => Matched (env)
     ((?K,name),(?K,other),env) => Identical (SameTree(name,other),env)
     ((?P,a,b),(?P,x,xs),env) => MatchRest (MatchItem(a,x,env),b,xs)
     (pat,arg,env) => MatchSpecial (pat,arg,env)

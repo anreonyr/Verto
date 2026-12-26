@@ -2,10 +2,10 @@
 // packets is built in front of a suffix. Each non-label occupies eight bytes.
 // The two predicates have runtime implementations. Projection remains
 // ordinary binary code, shared by all references in the program.
-Native (((((),_)) (((254),_)) rows)) => Blocks (rows)
+Native ((((~,_)) (((254),_)) rows)) => Blocks rows
 Blocks
-    (()) => ()
-    ((((name,term)) more)) => ((Label(name)) EndTerm(term,Blocks(more)))
+    ~ => ~
+    (((name,term)) more) => ((Label(name)) EndTerm(term,Blocks more))
 
 // x9 is the input tree. x10 is the current value.
 Value

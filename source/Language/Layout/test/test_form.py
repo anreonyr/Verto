@@ -40,7 +40,7 @@ execute(code(Path('examples/Sign.vt').read_text().replace('-4.4444','4.4444')),[
 execute(ex('Head'),[(0,8,0x34)],tag='head',show=3)
 execute(code(base+'F (a :: Word) => f32 "4.4444"'),project=lambda _:0x408e3886)
 execute(code(base+'F s :: (x :: Byte) => s{x => Head "4.4444"}\nHead "4.4444" => 7'),[(0,8,7)])
-execute(code(base+'F s :: (x :: Byte) => s{x => Empty ""}\nEmpty () => 31'),[(0,8,31)])
+execute(code(base+'F s :: (x :: Byte) => s{x => Empty ""}\nEmpty ~ => 31'),[(0,8,31)])
 execute(code(base+'Set s :: (x :: Byte) => s{x => Head "4.4444"}\nHead ((b) rest) => b'),[(0,8,52)])
 execute(code(base+'F s :: (x :: Word) => s{x => f32 "4.4444"}\nf32 y => 123'),[(0,32,123)])
 for text in ['4.44','//. ', '(.#)', '=>{}', ' // ', '+-: ', '44AA']:

@@ -71,15 +71,15 @@ assert every(padded, ('(*, a, .)','((*, a), .)','y'), range(4096),
 print('PASS non-contiguous input, constant and live segments')
 
 for terms, same in [
-        (('()', '(())', '((), ())'), True),
-        (('*', '(*)', '((*), ())'), True),
-        (('()', '(.)', '(())'), False),
+        (('~', '(~)', '(~, ~)'), True),
+        (('*', '(*)', '((*), ~)'), True),
+        (('~', '(.)', '(~)'), False),
         (('(*...)', '((*), (..))', '((*.), (..))'), False),
         (('"A"', 'i8 65', bits(65,8)), True),
         (('i8 -1', 'i16 -1', bits(255,8)), False),
         (('1', '01', '001'), False),
         (('0', '.', '(.)'), False),
-        (('0', '()', '(())'), False)]:
+        (('0', '~', '(~)'), False)]:
     assert every(tiny, terms, [0], lambda _: int(same)) == int(same)
 assert every(tiny, ('x','(*)','*'), [0,1], lambda i:i)==1
 assert every(tiny, ('x','1','*'), [0,1], lambda _:0)==0
@@ -108,7 +108,7 @@ print('PASS six orders at 8/16/32/64-bit base alignment')
 for arg, pattern, expected in [
         ('((*.), (..))','(a, b, c, d)',0), ('((*.), (..))','(a, b)',1),
         ('(*...)','((a, b), (c, d))',0), ('((*.), (..))','(*...)',0),
-        ('(())','()',0), ('((.))','(.)',0), ('(.)','.',0),
+        ('(~)','~',0), ('((.))','(.)',0), ('(.)','.',0),
         ('(x, (x))','(*, *)',0), ('((x), x)','(*, *)',0),
         ('(x, (x))','(#v, #v)',1), ('((x), x)','(#v, #v)',1)]:
     src = tiny+f'Pick {arg}\nPick\n    {pattern} => *\n    _ => .\n'

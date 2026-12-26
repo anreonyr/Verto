@@ -9,7 +9,7 @@ def standalone():
     # A rule head shadows an external name by its spelling. Two such
     # declarations must not be interned under the common marker Head.
     for names in ('', 'Main', 'A B', 'Main A B'):
-        source = names + '\nMain () => (A (),B ())\nA () => 65\nB () => 66\n'
+        source = names + '\nMain ~ => (A ~,B ~)\nA ~ => 65\nB ~ => 66\n'
         result = execute(COMPILER, source.encode())
         assert result.returncode == 0, (names, result.stderr)
         with TemporaryDirectory() as directory:
@@ -22,14 +22,14 @@ def standalone():
 
 def composition():
     # A rule computes the module name and constructs the project by substitution.
-    computed = '''Main () => Describe Join("Ap","p")
-Join ((),ys) => ys
+    computed = '''Main ~ => Describe Join("Ap","p")
+Join (~,ys) => ys
 Join ((x : xs),ys) => (x : Join(xs,ys))
-Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",(),"Value"),(app,("app.vt"),"",(("Lib","Value","Get")),"Run")))
+Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",~,"Value"),(app,("app.vt"),"",(("Lib","Value","Get")),"Run")))
 '''
     lib = module('Lib', 'Value', files=('lib.vt',))
     app = module('App', 'Run', (('Lib', 'Value', 'Get'),), files=('app.vt',))
-    files = [('lib.vt', 'Value () => 65'), ('app.vt', 'Run () => (Get ())')]
+    files = [('lib.vt', 'Value ~ => 65'), ('app.vt', 'Run ~ => (Get ~)')]
     direct = check('literal project', project(lib, app), files, b'A')
     generated = check('computed project', computed, files, b'A')
     reordered = check('reordered transport', project(lib, app), files[::-1], b'A')
@@ -43,11 +43,11 @@ Describe app => ((app,"Run"),(("Lib",("lib.vt"),"",(),"Value"),(app,("app.vt"),"
     check('missing provider', project(app), files[1:], None)
     check('duplicate path', project(lib, app), files + files[:1], None)
     check('duplicate module', project(lib, lib, app), files, None)
-    check('unknown export', project(lib, app), [('lib.vt', 'Other () => 65'), files[1]], None)
+    check('unknown export', project(lib, app), [('lib.vt', 'Other ~ => 65'), files[1]], None)
     check('local shadows import', project(lib, app),
           [files[0], ('app.vt', 'Run (Get) => (Get)')], b'Z', b'Z')
     check('import conflicts with head', project(lib, app),
-          [files[0], ('app.vt', 'Run () => (Get ())\nGet () => 88')], None)
+          [files[0], ('app.vt', 'Run ~ => (Get ~)\nGet ~ => 88')], None)
     print('PASS computed project, imports, file lookup and duplicate declarations')
 
 
@@ -55,16 +55,16 @@ def scope():
     left = module('Left', 'Value')
     right = module('Right', 'Value')
     a, b = ('Left', 'Value', 'A'), ('Right', 'Value', 'B')
-    files = [('Left', 'Value () => Pick ()\nPick _ => 65\nPick () => 88'),
-             ('Right', 'Value () => Main ()\nMain () => Pick ()\nPick () => 66'),
-             ('App', 'Run () => (A (),B ())')]
+    files = [('Left', 'Value ~ => Pick ~\nPick _ => 65\nPick ~ => 88'),
+             ('Right', 'Value ~ => Main ~\nMain ~ => Pick ~\nPick ~ => 66'),
+             ('App', 'Run ~ => (A ~,B ~)')]
     app = module('App', 'Run', (a, b))
     check('private Pick and Main, ordered clauses', project(left, right, app), files, b'AB')
     check('independent providers', project(right, left, app), files, b'AB')
     swapped = module('App', 'Run', (('Right', 'Value', 'A'), ('Left', 'Value', 'B')))
     check('only bindings change targets', project(left, right, swapped), files, b'BA')
     check('no implicit visibility', project(left, right, app),
-          files[:2] + [('App', 'Run () => (Pick ())')], None)
+          files[:2] + [('App', 'Run ~ => (Pick ~)')], None)
     for label, links in [
         ('private import', (('Left', 'Pick', 'A'), b)),
         ('ambiguous import', (a, b, ('Right', 'Value', 'A'))),
@@ -72,9 +72,9 @@ def scope():
     ]:
         check(label, project(left, right, module('App', 'Run', links)), files, None)
     # The repeated Key has the same spelling and lexical path in both modules.
-    for definition in ['Value () => !Blue', 'Value () => (!Blue)']:
+    for definition in ['Value ~ => !Blue', 'Value ~ => (!Blue)']:
         tags = [('Left', definition), ('Right', definition),
-                ('App', 'Run () => Test (A (),B ())\nTest (#x,#x) => (89)\nTest (_,_) => (78)')]
+                ('App', 'Run ~ => Test (A ~,B ~)\nTest (#x,#x) => (89)\nTest (_,_) => (78)')]
         check('independent keys', project(left, right, app), tags, b'N')
         aliases = module('App', 'Run', (a, ('Left', 'Value', 'B')))
         check('two aliases share identity', project(left, aliases), tags[::2], b'Y')
@@ -82,15 +82,15 @@ def scope():
     imports = (('AB', 'C', 'A'), ('A', 'BC', 'B'))
     check('module and name boundary',
           project(module('AB', 'C'), module('A', 'BC'), module('App', 'Run', imports)),
-          [('AB', 'C () => 65'), ('A', 'BC () => 66'), files[-1]], b'AB')
+          [('AB', 'C ~ => 65'), ('A', 'BC ~ => 66'), files[-1]], b'AB')
     print('PASS private heads, clause priority, key identity, aliases and lexical scope')
 
 
 def exports():
     lib = module('Lib', 'Value Blue')
     app = module('App', 'Run', (('Via', 'Get Tint'),))
-    files = [('Lib', 'Value () => !Blue'), ('Via', 'Local () => 0'),
-             ('App', "Run () => Test Get ()\nTest ?Tint => (89)\nTest _ => (78)")]
+    files = [('Lib', 'Value ~ => !Blue'), ('Via', 'Local ~ => 0'),
+             ('App', "Run ~ => Test Get ~\nTest ?Tint => (89)\nTest _ => (78)")]
     links = (('Lib', 'Value', 'Get'), ('Lib', 'Blue', 'Tint'))
     via = module('Via', 'Get Tint', links)
     check('re-exported rule and tag', project(app, via, lib), files, b'Y')
@@ -100,27 +100,27 @@ def exports():
     check('alias of tag is not executable', project(via, lib, entry=('Via', 'Tint')),
           files[:2], None)
     check('shared atom in a pattern', project(module('App', 'Run', atoms='Blue')),
-          [('App', "Run () => Test Blue\nTest ?Blue => (89)")], b'Y')
+          [('App', "Run ~ => Test Blue\nTest ?Blue => (89)")], b'Y')
     # Two facades expose one declaration under different names. Neither
     # facade requires a source file or a wrapper, even as the entry point.
     left = module('Left', 'A', (('Lib', 'Value', 'A'),), files=())
     right = module('Right', 'B', (('Lib', 'Value', 'B'),), files=())
     both = module('App', 'Run', (('Left', 'A'), ('Right', 'B')))
-    test = 'Run () => Test (A (),B ())\nTest (#x,#x) => (89)\nTest (_,_) => (78)'
+    test = 'Run ~ => Test (A ~,B ~)\nTest (#x,#x) => (89)\nTest (_,_) => (78)'
     check('diamond through empty modules', project(left, right, both, lib),
           [files[0], ('App', test)], b'Y')
     check('re-exported entry', project(left, module('Lib', 'Value'), entry=('Left', 'A')),
-          [('Lib', 'Value () => (65)')], b'A')
+          [('Lib', 'Value ~ => (65)')], b'A')
     check('unused private import', project(module('App', 'Run'), left, module('Lib', '')),
-          [('Lib', 'Value () => (65)'), ('App', 'Run () => (66)')], None)
+          [('Lib', 'Value ~ => (65)'), ('App', 'Run ~ => (66)')], None)
     check('empty interface has no definitions', project(module('App', 'Run', files=())), [], None)
     print('PASS explicit re-exports, empty modules, diamond, shared atoms and callable entry selection')
 
 
 def recursion():
-    even = 'Even () => 65\nEven (_ : xs) => Odd xs'
-    odd = 'Odd () => 66\nOdd (_ : xs) => Even xs'
-    run_even = 'Run () => (Even (1,2),Even (1))'
+    even = 'Even ~ => 65\nEven (_ : xs) => Odd xs'
+    odd = 'Odd ~ => 66\nOdd (_ : xs) => Even xs'
+    run_even = 'Run ~ => (Even (1,2),Even (1))'
     check('local recursion', project(module('App', 'Run')),
           [('App', '\n'.join((run_even, odd, even)))], b'AB')
     e = module('E', 'Even', (('O', 'Odd'),))
@@ -132,13 +132,13 @@ def recursion():
     e = module('E', 'Even', (('O', 'Odd', 'Even'),))
     o = module('O', 'Odd', (('E', 'Even', 'Odd'),))
     check('ungrounded cycle', project(app, e, o),
-          [files[0], ('O', 'Other () => 1'), ('E', 'Other () => 2')], None)
+          [files[0], ('O', 'Other ~ => 1'), ('E', 'Other ~ => 2')], None)
     print('PASS local and cross-module recursion, rejection of unbound cycles')
 
 
 def syntax_and_order():
     seq = module('Seq', 'Join')
-    files = [('Seq', 'Join ((),ys) => ys\nJoin ((x : xs),ys) => (x : Join(xs,ys))'),
+    files = [('Seq', 'Join (~,ys) => ys\nJoin ((x : xs),ys) => (x : Join(xs,ys))'),
              ('App', 'Run (p,q : xs) => Join (xs,(p,q))')]
     app = project(seq, module('App', 'Run', (('Seq', 'Join'),)))
     check('explicit dependency', app, files, b'cdab', b'abcd')
@@ -146,7 +146,7 @@ def syntax_and_order():
           [files[0], ('App', 'Run (p,q : xs) => (xs (p) (q))')], None)
     check('no ambient Join', project(seq, module('App', 'Run')), files, None)
     files = [('one', 'Pick _ => 65 // no final newline'),
-             ('two', 'Pick () => 66'), ('call', 'Run () => (Pick ())')]
+             ('two', 'Pick ~ => 66'), ('call', 'Run ~ => (Pick ~)')]
     for paths, expected in [(('one', 'two', 'call'), b'A'), (('two', 'one', 'call'), b'B')]:
         check('declared fragment order', project(module('App', 'Run', files=paths)), files, expected)
     print('PASS only explicit Join uses a binding, fragments retain declared order')
@@ -167,7 +167,7 @@ def framing_and_entry():
         ('duplicate atom', project(module('App', 'Run', atoms='X X'))),
         ('atom as entry', project(module('App', 'Main', atoms='Main'), entry=('App', 'Main'))),
         ('empty module name', project(module('', 'Run', files=('App',)), entry=('', 'Run'))),
-        ('malformed descriptor', 'Main () => (("App","Run"),(("App",("App"))))\n'),
+        ('malformed descriptor', 'Main ~ => (("App","Run"),(("App",("App"))))\n'),
     ]:
         check(label, description, files, None)
     valid = packet(source, files)
@@ -193,13 +193,13 @@ def reserved_identities():
         ('runtime label', '((.*******))'),
         ('private owner and declaration', '((*.******),(*.....*.),(........),(.*....*.))'),
     ]:
-        source = f'''Main () => Describe {bits}
-Describe x => (("App",x),(("A",("a"),"",(),""),("App",("app"),x,(),x)))
+        source = f'''Main ~ => Describe {bits}
+Describe x => (("App",x),(("A",("a"),"",~,""),("App",("app"),x,~,x)))
 '''
-        check(label, source, [('a', 'B () => (65)'), ('app', 'Other () => ()')], None)
+        check(label, source, [('a', 'B ~ => (65)'), ('app', 'Other ~ => ~')], None)
     # Validate the shared vocabulary even if the bad atom is never referenced.
-    invalid = 'Main () => (("App","Run"),(("App",("app"),((*.******)),(),"Run")))\n'
-    check('non-ASCII atom', invalid, [('app', 'Run () => (65)')], None)
+    invalid = 'Main ~ => (("App","Run"),(("App",("app"),((*.******)),~,"Run")))\n'
+    check('non-ASCII atom', invalid, [('app', 'Run ~ => (65)')], None)
     print('PASS runtime and module identities stay outside the source vocabulary')
 
 

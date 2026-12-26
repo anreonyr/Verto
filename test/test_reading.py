@@ -44,7 +44,7 @@ rules = ''.join((lib / name).read_text() for name in
 rules += pair + """
 Read
     (((**......), (.*...*..), (*...*...))) => 1
-    () => 0
+    ~ => 0
     _ => 2
 """
 valid = '((**......), (*...*...), (.*...*..))'
@@ -58,8 +58,8 @@ inspect([(f'Read Record Encode({valid})', 1),
 main = '\nMain xs => Join (xs,(65))\n'
 assert execute(target('core'), (main + join).encode()) == execute(
     target('core'), (main + prepend).encode())
-inspect([('Accept Initial ()', 1), ('Accept ()', 0),
-         ('Accept Reset ()', 1)], keys, target('interpret'))
+inspect([('Accept Initial ~', 1), ('Accept ~', 0),
+         ('Accept Reset ~', 1)], keys, target('interpret'))
 
 # The vertical prefix expands exactly one level. In particular the second
 # token remains a Form constraint on the ticket, not a reference to a Key.

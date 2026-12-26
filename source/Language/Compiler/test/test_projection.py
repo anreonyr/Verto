@@ -2,14 +2,14 @@
 from core_helpers import check, compile_source
 from support import execute, target
 
-program = """Main () => (
+program = """Main ~ => (
     Twice ((65),(65))
     Twice (65,66)
     Twice (65)
-    Empty ((),())
+    Empty (~,~)
     Pick ((65),(66))
     Keep ((65),(66))
-    Any ()
+    Any ~
     Repeat((65,66),65)
     Repeat((65,66),67)
     Tails((65,66),(67,66))
@@ -20,7 +20,7 @@ program = """Main () => (
 Twice
     #(x,x) => x
     _ => 78
-Empty #() => 69
+Empty #~ => 69
 Pick #(_,y) => y
 Keep a :: #(_,_) => Inspect a
 Inspect

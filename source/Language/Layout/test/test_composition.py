@@ -23,9 +23,9 @@ def writeback():
     inputs = range(256)
     form = '\nForm #v => v'
     for head in ['F x[8] => ', prefix+'F x :: Byte => ']:
-        for expr in ['()', '((), ())', 'Form ()']:
+        for expr in ['~', '(~, ~)', 'Form ~']:
             run(head+expr+form, inputs, result=lambda _:0, writes=lambda _:[])
-        code(head+'x{x => ()}', True)
+        code(head+'x{x => ~}', True)
         for expr in ['(*.......)', '((*...), (....))', 'Form (*.......)']:
             run(head+expr+form, inputs, result=lambda _:1, writes=lambda _:[])
             run(head+'x{x => '+expr+'}'+form, inputs, edit=lambda _:1,

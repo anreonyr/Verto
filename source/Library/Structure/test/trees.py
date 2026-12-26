@@ -17,10 +17,10 @@ def trees(pairs):
 def compile_probe(tmp, names, source):
     # Compile through a real import so a missing export fails the check.
     root = Path(tmp)
-    (root / 'Build.vt').write_text('check () => ("Probe","Run",())\n')
+    (root / 'Build.vt').write_text('check ~ => ("Probe","Run",~)\n')
     (root / 'Probe').mkdir()
     (root / 'Probe/Project.vt').write_text(
-        'Main () => (("Run.vt"),"",(("Structure","' + names + '")),"Run")\n')
+        'Main ~ => (("Run.vt"),"",(("Structure","' + names + '")),"Run")\n')
     (root / 'Probe/Run.vt').write_text(Path('Probe.vt').read_text() + source)
     (root / 'Structure/source').mkdir(parents=True)
     for path in [Path('../Project.vt'), *Path('../source').glob('*.vt')]:

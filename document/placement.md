@@ -3,13 +3,13 @@
 [Build.vt](../source/Build.vt) 选择目标、根实例和程序入口。每个 [Project.vt](../source/Examples/Reverse/Project.vt) 声明直接需要的实例。显式绑定仍可以为某个目标改变工程来源、声明入口或端口。主机的 [supply.c](../tool/supply.c) 只打开编译器给出的文件键。
 
 ~~~verto
-reverse () => (("Examples","Reverse"),"Run",())
+reverse ~ => (("Examples","Reverse"),"Run",~)
 ~~~
 
 构建 Reverse 不需要在 Build 中再写一遍 Sequence。Reverse 自己声明导入。
 
 ~~~verto
-Main () => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
+Main ~ => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
 ~~~
 
 这是一对普通的串。第一条指定物理分组，第二条指定实例端口。`Library/Sequence` 只在取文件时出现。装配后的规则身份仍由 `Sequence` 和 `Rev` 决定。裸字符串端口、批量导入和改名仍然有效。
@@ -59,7 +59,7 @@ Main () => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
 
 ## 升级顺序
 
-先在旧目录中编译包含新定位规则的过渡版本，再用得到的编译器读取成对地址。两步分别对应 `0b428b6` 与当前分组版本。下列命令在完整的分支历史上运行，只将旧版本的种子用作起点。
+以下命令复核局部定位改动，终点固定为仍使用空括号的 `c867df5`。先在旧目录中编译包含新定位规则的过渡版本 `0b428b6`，再用它读取成对地址。后续的[空串迁移](empty.md#从旧种子重建)会改变种子。
 
 ~~~sh
 set -eu
@@ -69,7 +69,12 @@ git archive 0b428b6341569e8d512dd04f7b0b79b2893ed7d1 source > "$work/stage.tar"
 tar -xf "$work/stage.tar" -C "$work"
 git show 1327d8fe5bb5581a2bce36d24159edf829fb1c9c:tool/seed.elf > "$work/before"
 build/supply "$work/before" "$work/source" core "$work/old.src" > "$work/stage"
-build/supply "$work/stage" source core "$work/new.src" > "$work/after"
+end=c867df5309c0ace4086af0e886ceb9d03072809c
+mkdir "$work/grouped"
+git archive "$end" source > "$work/grouped.tar"
+tar -xf "$work/grouped.tar" -C "$work/grouped"
+build/supply "$work/stage" "$work/grouped/source" core "$work/new.src" > "$work/after"
 cmp "$work/stage" "$work/after"
-cmp "$work/after" tool/seed.elf
+git show "$end:tool/seed.elf" > "$work/expected"
+cmp "$work/after" "$work/expected"
 ~~~

@@ -13,14 +13,14 @@ def observe(source, *expected):
 
 
 # Every comma starts a fresh chain. No two adjacent steps commute.
-observe("""Main () => (Outer Middle Inner 0,Middle Inner 0,Inner 0,0)
+observe("""Main ~ => (Outer Middle Inner 0,Middle Inner 0,Inner 0,0)
 Inner 0 => 1
 Middle 1 => 2
 Outer 2 => 3
 """, 3, 2, 1, 0)
 
 # Simultaneous substitution creates (F,42). Only the second item applies F.
-observe("""Main () => (See Edit (41,F),See F (42))
+observe("""Main ~ => (See Edit (41,F),See F (42))
 Edit s :: (x,y) => s{x => y,y => Next x}
 Next 41 => 42
 F (42) => (99)
@@ -29,7 +29,7 @@ See (x) => x
 """, 42, 99)
 
 # A defined but unmatched inner word cannot become a constructor.
-miss = """Main () => Outer Middle Inner 0
+miss = """Main ~ => Outer Middle Inner 0
 Inner 0 => 1
 Middle 2 => 9
 Outer (?Middle : 1) => (3)

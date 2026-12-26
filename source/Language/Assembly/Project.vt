@@ -1,5 +1,5 @@
-Main () => (("Packet.vt","Describe.vt","Compose.vt","Paths.vt","Visit.vt","Supply.vt"),"K P Letter Digit No Hit Head Outside Ready Read Invoke Targets Yes Absent",ProjectImports(()),"Project Demand")
-ProjectImports (()) => (
+Main ~ => (("Packet.vt","Describe.vt","Compose.vt","Paths.vt","Visit.vt","Supply.vt"),"K P Letter Digit No Hit Head Outside Ready Read Invoke Targets Yes Absent",ProjectImports ~,"Project Demand")
+ProjectImports ~ => (
     (("Library","Sequence"),"Cat Rev Has")
     (("Library","Table"),"Find Put BoundValue")
     (("Language","Reader"),"Kind Public Collect CompileAll ReadRows")

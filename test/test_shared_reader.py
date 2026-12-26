@@ -8,18 +8,18 @@ from check_cpu import code, run_case
 
 
 def reject(rule):
-    standalone = ('Main () => ()\n' + rule + '\n').encode()
+    standalone = ('Main ~ => ~\n' + rule + '\n').encode()
     execute(target('core'), b'\n' + standalone, reject=True)
     execute(target('interpret'), standalone, reject=True)
     code('Read s[8] => *\n' + rule + '\n', deny=True)
 
 
 for name in ('9', '09', '3A'):
-    reject(f'Get () => !{name}')
-    reject(f'Test ?{name} => ()')
-    reject(f'Test (!{name} : _) => ()')
-    reject(f'{name} () => ()')
-code('Read s[9] => Check s\nCheck $(?9, _, _) => *\nCheck _ => .\nGet () => !9', deny=True)
+    reject(f'Get ~ => !{name}')
+    reject(f'Test ?{name} => ~')
+    reject(f'Test (!{name} : _) => ~')
+    reject(f'{name} ~ => ~')
+code('Read s[9] => Check s\nCheck $(?9, _, _) => *\nCheck _ => .\nGet ~ => !9', deny=True)
 run_case('Read s[9] => Check s\nCheck $(9, _, _) => *\nCheck _ => .', [0,511], result=lambda _: 1)
 run_case('Read s[9] => Check s\nCheck $(09, _, _) => *\nCheck _ => .', [0,511], result=lambda _: 0)
 

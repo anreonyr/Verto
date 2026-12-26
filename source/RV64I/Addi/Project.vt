@@ -1,5 +1,5 @@
-Main () => (("Translate.vt","Bits.vt","Main.vt"),"K V P W Num Outside Site Cell Neg Add Sub Const ReadOnly Multiple",Imports(()),"Main")
-Imports (()) => (
+Main ~ => (("Translate.vt","Bits.vt","Main.vt"),"K V P W Num Outside Site Cell Neg Add Sub Const ReadOnly Multiple",Imports ~,"Main")
+Imports ~ => (
     (("Library","Sequence"),"Cat Rev")
     (("Library","Octets"),"Alphabet Bytes Little ToBytes")
     (("Library","Table"),"Put")

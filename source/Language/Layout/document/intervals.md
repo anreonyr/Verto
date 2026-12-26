@@ -12,7 +12,7 @@ Right (_ : r) => r
 
 在输入的低两位依次为 `*`、`.` 时，`p` 是 `(* : .)`，`Right` 取到位 1 处的 `.`。把声明改成 `Pair :: (Bit, Bit)`，右子树变成 `(.)`。普通匹配保留这层区别。对这两个值观察 `#v` 都得到 `(*.)`，观察 `$c` 都得到两个依次位于偏移 0、1 的一位字段。
 
-[Projection.vt](../source/Matching/Projection.vt) 的 `DenseRows` 沿右子树枚举，遇到 `()` 结束，遇到最后一个非配对值则把它计入最后一项。此约定只用于生成空间描述。原配对照常参与结构匹配。对相邻物理字段 `x`、`y`，`(x : y)` 可以取得连续的 Site。颠倒顺序、重复同一字段、跨过一个空隙或把尾部换成常量都会使位置匹配失败。
+[Projection.vt](../source/Matching/Projection.vt) 的 `DenseRows` 沿右子树枚举，遇到 `~` 结束，遇到最后一个非配对值则把它计入最后一项。此约定只用于生成空间描述。原配对照常参与结构匹配。对相邻物理字段 `x`、`y`，`(x : y)` 可以取得连续的 Site。颠倒顺序、重复同一字段、跨过一个空隙或把尾部换成常量都会使位置匹配失败。
 
 固定乘积和普通构造共用这次枚举。查询 Cell 时省去了先用 `ProductTree` 构造一份宽度树、再用 `TreeRows` 遍历该树的过程。命名类型匹配与机器操作数仍会用到那棵树。每项返回自己的跨度和描述。父项直接使用返回的跨度，详见[保留信息与成本](ownership.md)。
 
@@ -21,9 +21,9 @@ Right (_ : r) => r
 [普通规则的对照](../test/test_intervals.py) 先取出无物理位置的 Form，给同一串传入两个引用。
 
 ~~~verto
-Swap xs => Halve xs xs ()
+Swap xs => Halve xs xs ~
 Halve
-    () right rev => Join right Reverse(rev,())
+    ~ right rev => Join right Reverse(rev,~)
     (_, _ : scan) (x : xs) rev => Halve scan xs (x : rev)
 ~~~
 

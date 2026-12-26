@@ -78,9 +78,9 @@ for args in permutations(['x','(a, b)','((a), b)']):
     run(src,range(256),result=lambda i:first(i)&7)
 print('PASS edited grouped fields preserve gap bits and untouched siblings')
 
-for args in permutations(['()','(())','((), ())']):
-    run(use(tiny,args,'Empty v','Empty () => *'),[0],result=lambda _:1)
-for args in permutations(['*','(*)','((*), ())']):
+for args in permutations(['~','(~)','(~, ~)']):
+    run(use(tiny,args,'Empty v','Empty ~ => *'),[0],result=lambda _:1)
+for args in permutations(['*','(*)','((*), ~)']):
     run(use(tiny,args,'One v','One\n    (*) => .\n    * => *'),[0],result=lambda _:1)
 for args in permutations(['x','(x)','((x))']):
     run(use(tiny,args,'First v','First ((h) _) => h'),range(16),result=lambda i:i&1)

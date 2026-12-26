@@ -6,19 +6,19 @@ from trees import trees, compile_probe
 
 probe = """
 Run
-    () => ()
+    ~ => ~
     input => Result Input input
 Input
     (48 : rest) => Prepend (.,Input rest)
     (49 : rest) => Prepend (*,Input rest)
-    (10 : rest) => ((),rest)
+    (10 : rest) => (~,rest)
 Prepend (bit,(word,tail)) => ((bit : word),tail)
 Result (word,rest) => Report (Decode(word),Run rest)
 Report
-    ((),tail) => (10 : tail)
+    (~,tail) => (10 : tail)
     ((tree),tail) => Show (tree,Output(Encode(tree),tail))
 Output
-    ((),tail) => (10 : tail)
+    (~,tail) => (10 : tail)
     ((. : bits),tail) => (48 : Output(bits,tail))
     ((* : bits),tail) => (49 : Output(bits,tail))
 """

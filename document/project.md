@@ -9,7 +9,7 @@
 [Build.vt](../source/Build.vt) 里的一条目标规则就能说明目标、实例和路径的区别。
 
 ~~~verto
-reverse () => (("Examples","Reverse"),"Run",())
+reverse ~ => (("Examples","Reverse"),"Run",~)
 ~~~
 
 | 名字 | 谁使用它 | 移动目录时是否变化 |
@@ -32,7 +32,7 @@ reverse () => (("Examples","Reverse"),"Run",())
 
 [供给程序](../tool/supply.c)从源码根沿给定地址逐段打开目录。普通目录直接进入下一段。遇到普通文件 `Project.vt` 才建立工程边界，声明在原地读取，实现和子工程进入该工程的 `source/`。对没有 `source/` 的早期平铺工程，仍可直接读取声明旁的片段，不能从那里进入子工程。存在 `source/` 时缺少片段就报错。单独构建子工程只核对沿途标记，不执行父声明。
 
-普通目录不创建工程实例。源码根下的分组只能通往工程，例如 `Examples` 不能直接提供片段。进入某个工程的 `source/` 后，普通目录也能存放显式选取的片段。例如 [Compiler](../source/Language/Compiler/Project.vt) 的 `((),"./Index","Names.vt")` 取出 `Language/Compiler/Index/Names.vt`，其规则与 `Main.vt` 同属 Compiler。目录不会被整批读取。
+普通目录不创建工程实例。源码根下的分组只能通往工程，例如 `Examples` 不能直接提供片段。进入某个工程的 `source/` 后，普通目录也能存放显式选取的片段。例如 [Compiler](../source/Language/Compiler/Project.vt) 的 `(~,"./Index","Names.vt")` 取出 `Language/Compiler/Index/Names.vt`，其规则与 `Main.vt` 同属 Compiler。目录不会被整批读取。
 
 没有标记的 `source`、`test` 是保留的结构目录，避免缺失父工程时把残留源码或测试夹具读成分组。目录段允许 ASCII 字母、数字、下划线和连字符，不能以数字开头，也不能只写一个下划线。空段、点段、回退、符号链接和非普通文件标记都会被拒绝。
 
@@ -52,7 +52,7 @@ reverse () => (("Examples","Reverse"),"Run",())
 
 普通名称从当前实例所在层开始，`./` 从当前实例自身开始，`/` 从根层开始。后面都可以继续写多段。每种引用只产生一个地址。若 App 缺失 Inner，即使根层也有 Inner，构建仍然失败。跨层回调可以显式绑定端口。目录没有赋予任何私有名称的访问权。
 
-`Build.vt` 中的根实例、绑定表中的实例和物理地址、端口的目标实例都使用规范地址，例如 `Layout/Export`。它们已经从根开始，无需相对前缀。端口表的左侧保留导入处的端口拼写，不含物理分组。生成器名称依旧指向 Build.vt 中的普通目标，例如 `link () => (("Language","Layout/Export"),"Main",())`。
+`Build.vt` 中的根实例、绑定表中的实例和物理地址、端口的目标实例都使用规范地址，例如 `Layout/Export`。它们已经从根开始，无需相对前缀。端口表的左侧保留导入处的端口拼写，不含物理分组。生成器名称依旧指向 Build.vt 中的普通目标，例如 `link ~ => (("Language","Layout/Export"),"Main",~)`。
 
 ## 物理前缀在哪里声明
 
@@ -80,10 +80,10 @@ reverse () => (("Examples","Reverse"),"Run",())
 
 ## 按需输入
 
-每个工程目录只约定一份 `Project.vt`。默认执行其中的 `Main ()`，它依次返回有序片段、共享原子、导入和导出。以下是 [Reverse](../source/Examples/Reverse/Project.vt) 的完整声明。
+每个工程目录只约定一份 `Project.vt`。默认执行其中的 `Main ~`，它依次返回有序片段、共享原子、导入和导出。以下是 [Reverse](../source/Examples/Reverse/Project.vt) 的完整声明。
 
 ~~~verto
-Main () => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
+Main ~ => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
 ~~~
 
 [Run](../source/Examples/Reverse/source/Main.vt) 只调用本地名 `Reverse`。导入三元组把这个名字指向 `Sequence` 的 `Rev`。同名导入可以写成 `(("Library","Sequence"),"Cat Rev")`。工程声明和实际程序分别求值，二者都可定义名为 `Main` 的规则。
@@ -103,10 +103,10 @@ Main () => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
 默认实例名、目录名相同，导入端口直接指向同名实例。需要替换时，目标提供一张稀疏表。每项写成 `(实例,目录,声明入口,局部端口绑定)`。下面的规则可以独立放入另一个源码根的 `Build.vt`。
 
 ~~~verto
-test () => ("App","Run",(
+test ~ => ("App","Run",(
     ("App","App","Main",(("A","Left"),("B","Right")))
-    ("Left","Lib","Main",())
-    ("Right","Lib","Main",())
+    ("Left","Lib","Main",~)
+    ("Right","Lib","Main",~)
 ))
 ~~~
 
@@ -130,7 +130,7 @@ test () => ("App","Run",(
 
 1. 保留默认值时，两棵树只读取一份物理文件，私有标签不同。
 2. 将 Right 的绑定写成 `("Right","Kit","Main",(("./Leaf","Left/Leaf")))` 后，两端使用同一个 Leaf 实例，私有标签也相同。
-3. 仅为 `Right/Leaf/Item` 指定 `("Right/Leaf/Item","Other","Pick",())` 可以替换右侧叶子的来源和声明入口，左侧不变。若已绑定为共享 Leaf，右侧独立叶子不可达，此项会被拒绝。
+3. 仅为 `Right/Leaf/Item` 指定 `("Right/Leaf/Item","Other","Pick",~)` 可以替换右侧叶子的来源和声明入口，左侧不变。若已绑定为共享 Leaf，右侧独立叶子不可达，此项会被拒绝。
 
 [嵌套测试](../source/Language/Assembly/test/test_nested.py) 编译上述三种情况，还覆盖父子递归、私有名称、同名提供者、缺失标记和生成器冲突。片段表达式中的外部来源也使用上述三种写法，但相对基准是当前**物理目录**。它取的是字节，没有经过端口替换。
 
@@ -156,7 +156,7 @@ test () => ("App","Run",(
 再导出保留原始定义。可沿着 [Flip、Reverse 和 Rev](bindings.md) 逐步检查来源。例如独立的 `Text/Project.vt` 可以只写下面这条规则。其他工程从 `Text` 导入 `Reverse` 时得到原来的 `Sequence.Rev`。
 
 ~~~verto
-Main () => ((),"",((("Library","Sequence"),"Rev","Reverse")),"Reverse")
+Main ~ => (~,"",((("Library","Sequence"),"Rev","Reverse")),"Reverse")
 ~~~
 
 ### 为什么内部键要保留边界
@@ -170,20 +170,20 @@ Main () => ((),"",((("Library","Sequence"),"Rev","Reverse")),"Reverse")
 | 片段表达式 | 用途 |
 |---|---|
 | `"Main.vt"` | 读取本工程 source 中的文件 |
-| `((),"/Language/Compiler/Machine","ISA.vt")` | 取另一目录的字节，放入当前作用域或作为数据。不会导入 Compiler 的名称 |
-| `((),selectors)` | 在当前位置展开一组有序片段 |
-| `((),"link","Library.vt",(((),"./Library","Binary32.vt")))` | 求值 link 目标，用参数字节运行所得程序，把输出放入当前位置 |
+| `(~,"/Language/Compiler/Machine","ISA.vt")` | 取另一目录的字节，放入当前作用域或作为数据。不会导入 Compiler 的名称 |
+| `(~,selectors)` | 在当前位置展开一组有序片段 |
+| `(~,"link","Library.vt",((~,"./Library","Binary32.vt")))` | 求值 link 目标，用参数字节运行所得程序，把输出放入当前位置 |
 
 最后一项来自 [Layout](../source/Language/Layout/Project.vt)。`link` 选择 [Export](../source/Language/Layout/source/Export/Project.vt)，输出的源码排在 `Quote.vt` 前面。目标 `map` 与 `mixed` 共享这一过程，分别选择 `Report.vt` 和 `Compile.vt` 收尾。
 
 [Choice](../source/RV64I/Choice/Project.vt) 更能说明为何顺序属于工程。指令选择器既是编码规则，也是生成操作目录的输入。
 
 ~~~verto
-Instruction () => ((),"/Language/Compiler/Machine","ISA.vt")
-Selectors () => (Instruction(()),"Sub.vt")
+Instruction ~ => (~,"/Language/Compiler/Machine","ISA.vt")
+Selectors ~ => (Instruction ~,"Sub.vt")
 ~~~
 
-同一个 `selectors` 值在规则列表中用 `((),selectors)` 展开，又在 `((),"lift","Catalog.vt",(("symbols") selectors))` 中传给提取器。改变这一个值就同时改变编码器和提取器。`onlyAdd`、`onlySub` 覆盖两种单独选择。源码片段间插入换行以隔开行注释，生成器的参数按原字节连续拼接。
+同一个 `selectors` 值在规则列表中用 `(~,selectors)` 展开，又在 `(~,"lift","Catalog.vt",(("symbols") selectors))` 中传给提取器。改变这一个值就同时改变编码器和提取器。`onlyAdd`、`onlySub` 覆盖两种单独选择。源码片段间插入换行以隔开行注释，生成器的参数按原字节连续拼接。
 
 `Parts` 先展开参数，`Generate` 再挑最内层尚无结果的步骤，递归调用原来的 `Goal`。生成器有自己的根和绑定。其 ELF、输入字节和回填键由 Verto 给出。回填键使用保留的 `@/` 前缀，再依次写目标、完整实例地址和槽名，例如 `@/audit/Choice/Catalog.vt`。物理工程名不能以 `@` 开头，因而多层源码路径不会被当成已经生成的结果。同一实例内的槽名只许声明一次。普通导入可以相互递归，生成器若直接或间接需要尚在生成的自身，则无法提供第一份结果，构建失败。
 
@@ -196,7 +196,7 @@ Selectors () => (Instruction(()),"Sub.vt")
 | 0 | ELF | 输出成品 |
 | 1 | 以零结尾的文件键序列 | 逐个读取并追加到记录 |
 | 2 | 零结尾的结果键、转义的输入、生成器 ELF | 使用 RV64I 运行器执行并追加结果。输入中的零编码为 0 1，0 0 结束输入 |
-| 3 | 目标名列表 | 供批量构建逐个调用，列表由 `all ()` 给出 |
+| 3 | 目标名列表 | 供批量构建逐个调用，列表由 `all ~` 给出 |
 
 宿主不解释工程声明。现有 Linux 适配只接受由分类目录、工程名和文件名构成的输入键，拒绝隐藏段、越界路径、符号链接和重复请求。允许读取源码根内符合约定的文件，不能把名称可见性当成文件权限隔离。请只使用可信源码、种子和记录。
 

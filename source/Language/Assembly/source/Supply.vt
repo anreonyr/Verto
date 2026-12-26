@@ -6,25 +6,25 @@ AddOnce
     (?Yes,_,keys) => keys
     (?No,key,keys) => ((key) keys)
 CollectParts
-    ((),_,state) => ((),state)
+    (~,_,state) => (~,state)
     ((((owner,folder,paths,atoms,imports,out)) rest),env :: (goal,files,a),state) => UnitKeys ((owner,atoms,imports,out),rest,env,Parts(paths,(folder,owner,goal,files,a),state))
 UnitKeys (head,rest,env,(keys,state)) => PrependUnit (head,keys,CollectParts(rest,env,state))
 PrependUnit ((owner,atoms,imports,out),keys,(rest,state)) => ((((owner,keys,atoms,imports,out)) rest),state)
 Parts
-    ((),_,state) => ((),state)
+    (~,_,state) => (~,state)
     (((part) rest),env,state) => ContinueParts (rest,env,Part(part,env,state))
 ContinueParts (rest,env,(keys,state)) => MergeKeys (keys,Parts(rest,env,state))
 MergeKeys (front,(keys,state)) => (Cat(front,keys),state)
 Part
-    (((),group),env,state) => Parts (group,env,state)
-    (((),from,file),(folder,_,_,files,a),state) => SourceKey (Path(Relative(Text(from,a),folder),Segment(Text(file,a))),files,state)
-    (((),tool,slot,args),env :: (_,owner,goal,files,a),state) => Producer (((64) (47) Path(goal,Path(owner,Segment(Text(slot,a))))),Instance(tool,a),files,Parts(args,env,state))
+    ((~,group),env,state) => Parts (group,env,state)
+    ((~,from,file),(folder,_,_,files,a),state) => SourceKey (Path(Relative(Text(from,a),folder),Segment(Text(file,a))),files,state)
+    ((~,tool,slot,args),env :: (_,owner,goal,files,a),state) => Producer (((64) (47) Path(goal,Path(owner,Segment(Text(slot,a))))),Instance(tool,a),files,Parts(args,env,state))
     (name,(folder,_,_,files,a),state) => SourceKey (Path(folder,Segment(Text(name,a))),files,state)
 SourceKey (key,files,state) => Supplied (Find(key,files),key,state)
 Supplied
     ((?Hit,_),key,state) => ((key),state)
     (?Absent,key,(missing,jobs,claimed)) => ((key),(Include(key,missing),jobs,claimed))
-Producer (key,tool,files,(inputs,(missing,jobs,claimed))) => Claimed (Put(key,(),claimed),key,missing,Pending(Find(key,files),key,tool,inputs,jobs))
+Producer (key,tool,files,(inputs,(missing,jobs,claimed))) => Claimed (Put(key,~,claimed),key,missing,Pending(Find(key,files),key,tool,inputs,jobs))
 Claimed (claimed :: (_ : _),key,missing,jobs) => ((key),(missing,jobs,claimed))
 Pending
     ((?Hit,_),_,_,_,jobs) => jobs
@@ -33,20 +33,20 @@ Pending
 // The first unfulfilled job is innermost. Resolve its own project by the
 // same rules. Active targets reject producer cycles independently of imports.
 NextStep
-    ((_,(_,files,_),_,owner,entry,_),(units,((),(),_))) => Ready (Arrange((owner,entry,Materialize(units,files))))
-    (ctx,(_,((),jobs,_))) => Generate (ctx,Rev jobs)
+    ((_,(_,files,_),_,owner,entry,_),(units,(~,~,_))) => Ready (Arrange((owner,entry,Materialize(units,files))))
+    (ctx,(_,(~,jobs,_))) => Generate (ctx,Rev jobs)
     (_,(_,(missing,_,_))) => Read (Rev missing)
 Generate ((_,env :: (_,files,_),active,_,_,_),(((key,tool,inputs)) _)) => Resume (key,inputs,files,Goal(tool,env,active))
 Resume
     (key,inputs,files,(?Ready,rules)) => Invoke (key,ArgumentsOf(inputs,files),rules)
     (_,_,_,pending) => pending
 ArgumentsOf
-    ((),_) => ()
+    (~,_) => ~
     (((key) rest),files) => Cat (BoundValue(Find(key,files)),ArgumentsOf(rest,files))
 Materialize
-    ((),_) => ()
+    (~,_) => ~
     ((((owner,keys,atoms,imports,out)) rest),files) => (((owner,FragmentsOf(keys,files),atoms,imports,out)) Materialize(rest,files))
 FragmentsOf
-    ((),_) => ()
+    (~,_) => ~
     ((key),files) => BoundValue (Find(key,files))
     (((key) rest),files) => Cat (BoundValue(Find(key,files)),((10) FragmentsOf(rest,files)))

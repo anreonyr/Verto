@@ -25,7 +25,7 @@ RV64I
 [Choice 工程](Project.vt) 用一份 `Selectors` 同时给编码器与[提取器](source/Lift/source/Main.vt)供给有序源码。提取器调用 Verto 的 `Compile`，在得到的模式树中查找 `RV64I (?Site,d,(op,(?Cell,a),(?Cell,b)))`，要求三个槽位彼此独立。当前生成的 `@/audit/Choice/Catalog.vt` 只有一行。
 
 ```verto
-Catalog () => (Plus,Sub)
+Catalog ~ => (Plus,Sub)
 ```
 
 构造表征时枚举 d、a、b 的实际寄存器。三个模式槽位可以代入相同的寄存器号。输出机器码时调用同一组 `RV64I` 规则的右侧。Core 的访存、控制流和环境调用不符合这个形状。`source/RV64I/Addi/source/Translate.vt` 的 ADDI 用于实现增量。
@@ -42,13 +42,11 @@ Catalog () => (Plus,Sub)
 
 ```verto
 Undo
-    _ _ () => Absent
-    op matrix ((q) tail)
-        => Both UnitRows(()) Symbolic(q,matrix) Symbolic(op,Symbolic(q,UnitRows(()))) q op matrix tail
-
+    (_,_,~) => Absent
+    (op,matrix,((q) tail)) => Both (UnitRows ~,Symbolic(q,matrix),Symbolic(op,Symbolic(q,UnitRows ~)),q,op,matrix,tail)
 Both
-    ((#a,#b),(#c,#d)) ((#a,#b),(#c,#d)) ((#a,#b),(#c,#d)) q _ _ _ => Hit q
-    _ _ _ _ op matrix tail => Undo op matrix tail
+    (((#a,#b),(#c,#d)),((#a,#b),(#c,#d)),((#a,#b),(#c,#d)),q,_,_,_) => Hit (q)
+    (_,_,_,_,op,matrix,tail) => Undo (op,matrix,tail)
 ```
 
 第一项是 I。每个矩阵先分成两行，每行再分成两个系数。三个矩阵对应位置的系数分别受 `#a`、`#b`、`#c`、`#d` 约束。这一步必须在系数内部取 Form。单位矩阵和 `((2,0),(0,0))` 的正系数都一共含两个正号，直接对整张矩阵取 Form 会丢掉正号所属的位置。

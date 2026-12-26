@@ -33,7 +33,7 @@ run(pair + 'Swap p\nSwap s :: (a : b) => s{a => b, b => a}', inputs,
 # right child is one more field; no new group is inferred around it.
 for entry, value in ((pair, 'p'), (fields, '(x : y)'), (fields, '(* : .)')):
     constant(entry + 'Last ' + value +
-             '\nLast $(2, _, ((0, (1, _, ())), (1, (1, _, ())))) => *', 1)
+             '\nLast $(2, _, ((0, (1, _, ~)), (1, (1, _, ~)))) => *', 1)
     constant(entry + 'SameCell (' + value + ', (*, .))\n' + helpers, 1)
     constant(entry + 'Size ' + value + '\n' + helpers, 2)
 
@@ -56,15 +56,15 @@ print('PASS layout pairs: tail structure, both descriptors, Site, Form, recut an
 # plain sequence with no Site. Two elements of scan consume one of xs.
 halves = """
 Form #v => v
-Swap xs => Halve (xs,xs,())
+Swap xs => Halve (xs,xs,~)
 Halve
-    ((),right,rev) => Join (right,Reverse(rev,()))
+    (~,right,rev) => Join (right,Reverse(rev,~))
     ((_, _ : scan),(x : xs),rev) => Halve (scan,xs,(x : rev))
 Reverse
-    ((),acc) => acc
+    (~,acc) => acc
     ((x : xs),acc) => Reverse (xs,(x : acc))
 Join
-    ((),ys) => ys
+    (~,ys) => ys
     ((x : xs),ys) => (x : Join(xs,ys))
 """
 

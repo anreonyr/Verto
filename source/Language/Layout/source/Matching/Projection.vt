@@ -15,9 +15,9 @@ BothYes
     (_,_) => No
 WithLeaves
     (?No,_) => Absent
-    (?Yes,value) => Hit (CommonValue(Image(value,Same,())))
+    (?Yes,value) => Hit (CommonValue Image(value,Same,~))
 CompareBound
-    ((?Label,?Hash,(?P,a,b)),name,(?Label,?Hash,(?P,x,y)),env) => Unified (Image(P(a,b),Same,()),Image(P(x,y),Same,()),name,env,P)
+    ((?Label,?Hash,(?P,a,b)),name,(?Label,?Hash,(?P,x,y)),env) => Unified (Image(P(a,b),Same,~),Image(P(x,y),Same,~),name,env,P)
     ((?Label,?Hash,(?Bit,a)),name,(?Label,?Hash,(?Bit,b)),env) => Unified ((a),(b),name,env,Bit)
 Unified (left,right,name,env,shape) => AfterTest (CompareLists(left,right,env),name,left,right,shape)
 AfterTest
@@ -25,8 +25,8 @@ AfterTest
     (other,_,_,_,_) => other
 // A tail of a projected sequence stays a sequence, even at length one.
 Joined
-    (?P,bits) => ContentRow (bits)
-    (?Bit,bits) => CommonValue (bits)
+    (?P,bits) => ContentRow bits
+    (?Bit,bits) => CommonValue bits
 
 SiteTerm
     ((?Hit,p,_)) => Hit (PairOf(K((97,48)),Numeral(p)))
@@ -38,14 +38,14 @@ Interval
     ((?P,x,xs)) => ExtendSpan (Interval(x),xs)
     (_) => Absent
 SourceInterval
-    ((((?V,key)) xs)) => Hit (InputIndex(key),((()) CountItems(xs)))
+    ((((?V,key)) xs)) => Hit (InputIndex(key),(~ : CountItems xs))
     (_) => Absent
 // Only a trailing open suffix may extend a finite prefix. It has no end
 // at which another field could be attached.
 ExtendSpan
     (?Absent,_) => Absent
     ((?Hit,_,?Open),_) => Absent
-    (span,()) => span
+    (span,~) => span
     ((?Hit,p,w),rest) => ConnectSpan (p,w,Cat(p,w),Interval(rest))
 ConnectSpan
     (p,w,end,(?Hit,q,n)) => ExtendAt (SameLength(end,q),p,w,n)
@@ -58,83 +58,83 @@ ExtendAt
 // Canonical Cell = (width required-alignment ((relative-offset child)...)).
 // Gaps follow from the offsets and extent. No names, absolute addresses,
 // actual data or incidental base guarantees occur in this term.
-// () denotes a leaf. A wholly padded group has the distinct list (()).
-PairOf (a,b) => P (a,P(b,()))
+// ~ denotes a leaf. A wholly padded group has the distinct list (~).
+PairOf (a,b) => P (a,P(b,~))
 Numeral (n) => K (DigitsOf(n))
 DigitsOf (n) => SpellCount (n,(48))
 SpellCount
-    ((),digits) => Rev digits
-    (((_) more),digits) => SpellCount (more,Count(digits))
+    (~,digits) => Rev digits
+    (((_) more),digits) => SpellCount (more,Count digits)
 Footprint
-    ((?Label,(?Group,_,args),_)) => CountItems (args)
-    ((?Label,(?Fixed,_),x)) => Footprint (x)
-    ((?V,_)) => (())
-    ((?V,_,_)) => (())
-    ((?Label,?Hash,x)) => BitCount (Image(x,Same,()))
-    ((?Fixed,w,_)) => w
-    ((?Bit,_)) => (())
-    (()) => ()
-    ((?P,x,xs)) => Total (Footprint(x),Footprint(xs))
-    (_) => Open
+    (?Label,(?Group,_,args),_) => CountItems args
+    (?Label,(?Fixed,_),x) => Footprint x
+    (?V,_) => (~)
+    (?V,_,_) => (~)
+    (?Label,?Hash,x) => BitCount Image(x,Same,~)
+    (?Fixed,w,_) => w
+    (?Bit,_) => (~)
+    ~ => ~
+    (?P,x,xs) => Total (Footprint x,Footprint xs)
+    _ => Open
 // Return (width : descriptor) to the parent. Only the descriptor escapes
 // this traversal. An open or unsized child prevents a finite Cell.
 CellTerm
     (?Absent) => Absent
     ((_ : cell)) => Hit (cell)
-Descriptor (w,a,children) => P (Numeral(w),P(Numeral(a),P(children,())))
+Descriptor (w,a,children) => P (Numeral(w),P(Numeral(a),P(children,~)))
 Outline
-    ((?Label,(?Group,a,args),row)) => Measured (a,(CountItems(args) : GroupRows(FirstIndex(args),row)))
+    ((?Label,(?Group,a,args),row)) => Measured (a,(CountItems args : GroupRows(FirstIndex(args),row)))
     ((?Label,(?Fixed,a),x)) => ProductCell (a,x)
-    (v :: (?Label,?Hash,(?P,_,_))) => BitCell (Footprint(v))
+    (v :: (?Label,?Hash,(?P,_,_))) => BitCell (Footprint v)
     ((?Fixed,w,_)) => BitCell (w)
-    (x) => ProductCell ((()),x)
+    (x) => ProductCell ((~),x)
 ProductCell
-    (a,x :: (?P,_,_)) => Measured (a,DenseRows((),x))
-    (a,x) => Measured (a,(Footprint(x) : ()))
+    (a,x :: (?P,_,_)) => Measured (a,DenseRows(~,x))
+    (a,x) => Measured (a,(Footprint x : ~))
 Measured
     (_,?Absent) => Absent
     (_,(?Open : _)) => Absent
     (a,(w : children)) => (w : Descriptor(w,a,children))
 BitCell
     (?Open) => Absent
-    (w) => Measured ((()),(w : BitRows((),w)))
+    (w) => Measured ((~),(w : BitRows(~,w)))
 BitRows
-    (_,()) => ()
-    (p,((_) rest)) => P (PairOf(Numeral(p),Descriptor((()),(()),())),BitRows(((()) p),rest))
+    (_,~) => ~
+    (p,((_) rest)) => P (PairOf(Numeral(p),Descriptor((~),(~),~)),BitRows((~ : p),rest))
 FirstIndex
     ((((?V,key)) _)) => InputIndex (key)
     ((((?V,p,_)) _)) => p
 GroupRows
-    (_,()) => P ((),())
+    (_,~) => P (~,~)
     (p,row) => PlacedRows (p,row)
 PlacedRows
-    (_,()) => ()
+    (_,~) => ~
     (p,(?P,x :: (?Label,tag,body),rest)) => P (ChildAt(Drop(p,FirstIndex(Originals(tag,body))),Outline(x)),PlacedRows(p,rest))
 ChildAt (p,(_ : cell)) => PairOf (Numeral(p),cell)
 
 // DenseRows returns the final offset and all children in source order.
 // A terminal non-pair consumes one last slot, a proper tail consumes none.
 DenseRows
-    (p,()) => (p : ())
+    (p,~) => (p : ~)
     (p,(?P,x,xs)) => DenseItem (p,Outline(x),xs)
-    (p,tail) => DenseItem (p,Outline(tail),())
+    (p,tail) => DenseItem (p,Outline(tail),~)
 DenseItem
     (_,?Absent,_) => Absent
     (p,(w : cell),xs) => DenseHead (p,cell,DenseRows(AdvanceSite(p,w),xs))
 AdvanceSite
-    ((),w) => w
+    (~,w) => w
     (p,w) => Cat (w,p)
 DenseHead
     (_,_,?Absent) => Absent
     (p,cell,(end : rest)) => (end : P(PairOf(Numeral(p),cell),rest))
 
 FieldTree
-    ((?Label,(?Fixed,_),x)) => ProductTree (x)
-    (v :: (?Label,?Hash,x)) => FlatField (Footprint(v),x)
+    ((?Label,(?Fixed,_),x)) => ProductTree x
+    (v :: (?Label,?Hash,x)) => FlatField (Footprint v,x)
     (_) => Absent
 FlatField
     (?Open,_) => Absent
-    (w,(?P,_,_)) => Fixed (w,FlatTree(w))
+    (w,(?P,_,_)) => Fixed (w,FlatTree w)
     (w,_) => Fixed (w,SpanTree(w))
 NamedField
     (?Yes,value) => Hit (value)

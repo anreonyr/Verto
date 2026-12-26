@@ -71,7 +71,7 @@ reject(empty + '*}')
 # No scalar variable needs a width here. The report and code generator
 # must still check the whole group's four visible bits, excluding padding.
 row = 'F s[8] :: [a[2],b[2],4] => s{s => '
-for value in ('()', '(***)', '(b,a,a)'):
+for value in ('~', '(***)', '(b,a,a)'):
     reject(row + value + '}')
 assert report(row + '(b,a)}') == b's 0 8 8\na 0 2 8\nb 2 2 2\n- 4 4 0\n'
 run_case(row + '(b,a)}', range(256),

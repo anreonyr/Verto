@@ -6,20 +6,20 @@ base = Path('examples/LiteralForms.vt').read_text().split('Set s')[0]
 def store(value, shape='Byte'):
     return base + f'F s :: (x :: {shape}) => s{{x => {value}}}\n'
 
-shapes = ['()', '.', '*', '(.)', '(*)', '(())', '((.))']
+shapes = ['~', '.', '*', '(.)', '(*)', '(~)', '((.))']
 rules = 'Classify\n' + ''.join(f'    {term} => {k}\n' for k,term in enumerate(shapes,11))
 for k,term in enumerate(shapes,11):
     execute(code(store('Classify '+term)+rules), [(0,8,k)])
-assert code(store('Classify ((.) ())')+rules) == code(store('Classify (.)')+rules)
-assert code(store('Classify ""')+rules) == code(store('Classify ()')+rules)
+assert code(store('Classify ((.) ~)')+rules) == code(store('Classify (.)')+rules)
+assert code(store('Classify ""')+rules) == code(store('Classify ~')+rules)
 assert code(store('(*..**.*.)')+'// [] * .\n') == code(store('(*..**.*.)'))
 code(store('*..**.*.'), True)
-assert code(store('Join ((*..*), (*.*.))')+'Join\n    ((), y) => y\n    ((h : t), y) => (h : Join(t, y))\n') == code(store('(*..**.*.)'))
+assert code(store('Join ((*..*), (*.*.))')+'Join\n    (~, y) => y\n    ((h : t), y) => (h : Join(t, y))\n') == code(store('(*..**.*.)'))
 for text in ('[10]', '*..*', '//.*'):
     execute(code(store('"'+text+'"','Word')), [(0,32,int.from_bytes(text.encode(),'little'))])
-for invalid in ('[10]', '[0]', '[1]', '[*]', '[]', '(........]', '[........)', '()', '(*..)', '(*........)'):
+for invalid in ('[10]', '[0]', '[1]', '[*]', '[]', '(........]', '[........)', '~', '(*..)', '(*........)'):
     code(store(invalid), True)
-for invalid in ('+', '-', '()', '[0]', '[1]'):
+for invalid in ('+', '-', '~', '[0]', '[1]'):
     code(store(invalid,'Bit'), True)
 # The same brackets are illegal as data, but [1] is now a valid layout
 # containing one bit of padding. Check even helpers that are never called.

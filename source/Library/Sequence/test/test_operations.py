@@ -20,11 +20,11 @@ with TemporaryDirectory() as tmp:
     lib = base / 'Sequence'
     copytree('../source', lib / 'source')
     copy('../Project.vt', lib)
-    (base / 'Build.vt').write_text('probe () => ("Client","Main",())\n')
+    (base / 'Build.vt').write_text('probe ~ => ("Client","Main",~)\n')
     client = base / 'Client'
     (client / 'source').mkdir(parents=True)
     (client / 'Project.vt').write_text(
-        'Main () => (("Main.vt"),"Yes No Same Deeper Less",'
+        'Main ~ => (("Main.vt"),"Yes No Same Deeper Less",'
         '(("Sequence","Cat Rev Turn Has Compare")),"Main")\n')
     (client / 'source/Main.vt').write_text(adapter)
     image = base / 'probe.elf'
