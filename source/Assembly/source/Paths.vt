@@ -38,12 +38,38 @@ Sibling
     (((),_),path) => path
     ((scope,_),path) => Path (scope,path)
 
-// The nearest explicit mount determines the physical prefix. Selectors
-// and port overrides only apply to the exact instance declaring them.
-Location
-    ((?Hit,route),_,_) => route
-    (?Absent,owner,bindings) => (Descend(Parent(owner),bindings),(77,97,105,110),())
-Descend
-    (((),leaf),_) => leaf
-    ((base,leaf),bindings) => Below (Location(Find(base,bindings),base,bindings),leaf)
-Below ((folder,_,_),leaf) => Path (folder,leaf)
+// A qualified reference starts with a string of bytes. In an ordinary
+// two-letter name the first element is a byte and its head is a bit.
+Reference
+    ((prefix :: ((_ : _) : _),port),a) => Qualified (Text(prefix,a),Text(port,a))
+    (port,a) => ((),Text(port,a))
+// Require the whole canonical prefix even when a binding replaces it.
+Qualified (prefix,port) => CheckedPrefix (Address(prefix),prefix,port)
+CheckedPrefix (name :: #valid,#valid,port) => (name,port)
+
+
+// A local child or a nested sibling stays under the same logical root.
+// An absolute reference or a peer at the top level starts a new root.
+GroupOf
+    (prefix :: (_ : _),_,_) => prefix
+    ((),((47) _),_) => ()
+    ((),((46) (47) _),(group,_)) => group
+    ((),_,(group,owner)) => NestedGroup (Has(47,owner),group)
+NestedGroup
+    (?No,_) => ()
+    (?Yes,group) => group
+
+// Resolve from the root, even if the parent was never visited. Only a
+// binding on that root replaces its group for the whole logical tree.
+Location (owner,group,bindings) => AtLevel (Parent(owner),Find(owner,bindings),group,bindings)
+AtLevel
+    (((),_),(?Hit,route),_,_) => ((),route)
+    (((),leaf),?Absent,group,_) => (group,Default(Under(group,leaf)))
+    ((base,leaf),binding,group,bindings) => Below (Location(base,group,bindings),binding,leaf)
+Below
+    ((group,_),(?Hit,route),_) => (group,route)
+    ((group,(folder,_,_)),?Absent,leaf) => (group,Default(Path(folder,leaf)))
+Under
+    ((),leaf) => leaf
+    (group,leaf) => Path (group,leaf)
+Default (folder) => (folder,(77,97,105,110),())

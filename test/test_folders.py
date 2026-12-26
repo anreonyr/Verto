@@ -27,8 +27,9 @@ with TemporaryDirectory() as tmp:
         assert p.returncode == (0 if expected else 2), (scope, p.stderr)
         assert p.stdout.splitlines() == list(expected), (scope, p.stdout)
 
-    def compile_at(folder, reject=False):
-        write('Build.vt', f'echo () => ("App","Run",(("App","{folder}","Main",())))')
+    def compile_at(folder, reject=False, *, declaration=None):
+        declaration = declaration or f'("App","Run",(("App","{folder}","Main",())))'
+        write('Build.vt', 'echo () => ' + declaration)
         p = run([BUILD / 'supply', ROOT / 'tool/seed.elf', tree, 'echo', root / 'record'],
                 cwd=ROOT, capture_output=True, timeout=45)
         assert p.returncode == int(reject), (folder, p.stderr[-500:])
@@ -79,7 +80,13 @@ with TemporaryDirectory() as tmp:
     compile_at('Consumer')
     (tree / 'Examples/Project.vt').unlink()
 
+    direct, selected = compile_at(folder, declaration='(("Examples/Streams","App"),"Run",())')
+    assert direct == original
+    # An explicit replacement must not hide an ill-formed default.
+    compile_at(folder, reject=True, declaration=(
+        f'(("Examples/..","App"),"Run",(("App","{folder}","Main",())))'))
     moved, reads = compile_at(folder)
+    assert reads == selected
     assert original == moved
     assert reads == {folder + k[len('App'):]: v for k, v in keys.items()}
     copy(root / 'record', root / 'saved')

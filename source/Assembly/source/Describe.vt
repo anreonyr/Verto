@@ -39,8 +39,10 @@ PortName
     (name) => Address (name)
 Links
     ((),_) => ()
-    ((((owner,words)) rest),a) => SameNames (PortName(Text(owner,a)),Names(Text(words,a)),Links(rest,a))
-    ((((owner,key,alias)) rest),a) => (((PortName(Text(owner,a)),Symbol(Text(key,a)),Symbol(Text(alias,a)))) Links(rest,a))
+    (((provider : names) : rest),a) => Imported (PortName(Text(provider,a)),names,a,Links(rest,a))
+Imported
+    (owner,(words),a,tail) => SameNames (owner,Names(Text(words,a)),tail)
+    (owner,(key,alias),a,tail) => ((owner,Symbol(Text(key,a)),Symbol(Text(alias,a))) : tail)
 SameNames
     (owner,((key) rest),tail) => MoreNames (owner,rest,(((owner,key,key)) tail))
 MoreNames

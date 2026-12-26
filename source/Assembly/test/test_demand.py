@@ -144,3 +144,70 @@ with TemporaryDirectory() as d:
     # A fragment directory has no descriptor of its own.
     build('(("App","App/Rules","Main",()))', expect=None)
     print('PASS ordered fragments, nested paths, cache and distinct importing scopes')
+
+    # A two-character name is still one port. The qualified spelling
+    # pairs two strings and can import a whole list or rename one rule.
+    write('AB/Project.vt', 'Main () => (("Main.vt"),"",(),"Run")')
+    write('AB/Main.vt', 'Run () => (65)')
+    write('Libs/AB/Project.vt', 'Main () => (("Main.vt"),"",(),"Run Extra")')
+    write('Libs/AB/Main.vt', 'Run () => (66)\nExtra () => (67)')
+    write('App/Project.vt', 'Main () => ((),"",(("AB","Run")),"Run")')
+    build(expect=b'A')
+    write('App/Project.vt', 'Main () => ((),"",((("Libs","AB"),"Run Extra")),"Run")')
+    assert 'Libs/AB/Project.vt' in build(expect=b'B')
+    write('App/Project.vt', 'Main () => ((),"",((("Libs","AB"),"Extra","Run")),"Run")')
+    assert not current()
+    build(expect=b'C')
+    # Redirecting a port discards its local default, without importing
+    # the original provider. Malformed defaults are still rejected.
+    redirect = '(("App","App","Main",(("AB","AB"))))'
+    for group in ('Libs', 'Libs/..', 'Libs//Bad', 'Libs/9', '.'):
+        write('App/Project.vt', f'Main () => ((),"",((("{group}","AB"),"Run")),"Run")')
+        if group == 'Libs':
+            assert 'Libs/AB/Project.vt' not in build(redirect, b'A')
+        else:
+            build(redirect, None)
+
+    # Parent mounts follow their branch. A sibling reached by Leaf must
+    # still use the physical location of Kit, without evaluating a global map.
+    write('App/Project.vt', 'Main () => ((),"",((("Group","Kit"),"Run")),"Run")')
+    write('Group/Kit/Project.vt', 'Main () => ((),"",(("./Leaf","Run")),"Run")')
+    write('Group/Kit/source/Leaf/Project.vt', 'Main () => ((),"",(("Peer","Run")),"Run")')
+    write('Group/Kit/source/Peer/Project.vt', 'Main () => (("Main.vt"),"",(),"Run")')
+    write('Group/Kit/source/Peer/Main.vt', 'Run () => (89)')
+    assert 'Group/Kit/Peer/Main.vt' in build()
+
+    # Two branches reach AB. Repeated paths agree or fail independent of
+    # traversal order. An explicit binding decides both before comparison.
+    write('Other/AB/Project.vt', 'Main () => (("Main.vt"),"",(),"Run")')
+    write('Other/AB/Main.vt', 'Run () => (68)')
+    write('Left/Project.vt', 'Main () => ((),"",((("Libs","AB"),"Run")),"Run")')
+    write('App/source/Main.vt', 'Run () => (89)')
+    for a, b in [('Left', 'Right'), ('Right', 'Left')]:
+        write('App/Project.vt', f'Main () => (("Main.vt"),"",'
+              f'(("{a}","Run","First"),("{b}","Run","Second")),"Run")')
+        write('Right/Project.vt', 'Main () => ((),"",((("Libs","AB"),"Run")),"Run")')
+        assert 'Libs/AB/Project.vt' in build()
+        write('Right/Project.vt', 'Main () => ((),"",((("Other","AB"),"Run")),"Run")')
+        build(expect=None)
+        files = build('(("AB","Other/AB","Main",()))')
+        assert 'Other/AB/Main.vt' in files and 'Libs/AB/Project.vt' not in files
+    print('PASS local defaults, two-letter ports, rebind, inherited mounts and diamonds')
+
+    # Entering a nested instance by its full address has to locate its
+    # siblings exactly as descending through its parent would. The root
+    # copy is deliberately valid and returns a different byte.
+    write('G/Kit/Project.vt', 'Main () => ((),"",(("./Leaf","Run")),"Run")')
+    write('G/Kit/source/Leaf/Project.vt', 'Main () => ((),"",(("Peer","Run")),"Run")')
+    write('G/Kit/source/Peer/Project.vt', 'Main () => (("Main.vt"),"",(),"Run")')
+    write('G/Kit/source/Peer/Main.vt', 'Run () => (89)')
+    write('Kit/Project.vt', 'unused')
+    write('Kit/source/Peer/Project.vt', 'Main () => (("Main.vt"),"",(),"Run")')
+    write('Kit/source/Peer/Main.vt', 'Run () => (78)')
+    write('App/source/Main.vt', 'Run () => First ()')
+    for a, b in [('Kit', 'Kit/Leaf'), ('Kit/Leaf', 'Kit')]:
+        write('App/Project.vt', f'Main () => (("Main.vt"),"",'
+              f'((("G","{a}"),"Run","First"),(("G","{b}"),"Run","Second")),"Run")')
+        files = build()
+        assert 'G/Kit/Peer/Main.vt' in files and 'Kit/Peer/Project.vt' not in files
+    print('PASS one-letter prefix and consistent nested peers for both orders')
