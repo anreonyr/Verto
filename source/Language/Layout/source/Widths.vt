@@ -1,0 +1,51 @@
+// This entry is selected only to explain a failed layout. Use the same
+// reads, equations, propagation, pinned runs and budget as map and mixed.
+// No width report is available for a non-layout entry or a bare declaration.
+EntryPath (?No,_,_,_) => ~
+LayoutOnly (_,_,_) => ~
+
+// Open as a fact key is distinct from every source spelling and path.
+SplitBudget
+    (?No,key,fields :: (_ : more),left,env) => Demand (FitsRegister(fields,left),((Open,No,left,(key : more)) : env))
+    (?Yes,key,fields,left,env) => BoundBudget (Divisible(left,fields),key,fields,left,env)
+BoundBudget
+    (?Yes,key,fields,left :: (_ : _),env) => Remember (key,Divide(left,fields),env)
+    (_,key,(_ : more),left,env) => ((Open,Yes,left,(key : more)) : env)
+
+// Another group may still supply a missing width. Propagate only real
+// bindings, and report the first unresolved run only at a fixed point.
+InferPlan (tree,rules,edges,_,env,facts) => Separate (facts,~,~,tree,rules,edges,env)
+Separate
+    // A known contradiction cannot be repaired by a pending run.
+    (((?Open,?Yes,left,keys) : _),_,_,tree,rules,edges,_) => Evidence (Yes,left,keys,tree,rules,edges)
+    (((?Open,?No,left,keys) : rest),known,_,tree,rules,edges,env) => Separate (rest,known,(left,keys),tree,rules,edges,env)
+    ((fact : rest),known,reason,tree,rules,edges,env) => Separate (rest,(fact : known),reason,tree,rules,edges,env)
+    (~,known :: (_ : _),_,tree,rules,edges,env) => PlanWidths (tree,rules,edges,Cat(Rev known,env))
+    (~,~,~,_,_,_,_) => ~
+    (~,~,(left,keys),tree,rules,edges,_) => Evidence (No,left,keys,tree,rules,edges)
+Evidence (tied,left,keys,tree,(((?P,(?K,name),_),_) : _),edges) => Cat (Columns(Reason tied,name,DigitsOf(left) : BudgetNames(keys,~)),Cat(WidthLines tree,EqualLines Rev edges))
+
+// Machine-readable rows. The first column is missing, conflict, width or equal.
+Reason
+    ?No => (109,105,115,115,105,110,103)
+    ?Yes => (99,111,110,102,108,105,99,116)
+Columns
+    (last) => Cat (last,(10))
+    (first : more) => Cat (first,(32 : Columns more))
+// Budget prepends the interior keys to the two ends of the run.
+BudgetNames
+    ((first,last),rev) => (FieldName first : Cat(Rev rev,(FieldName last)))
+    ((key : keys),rev) => BudgetNames (keys,(FieldName key : rev))
+WidthLines
+    (_,_,?Open,_,body) => InsideLines body
+    (key,_,n,_,body) => Cat (Columns((119,105,100,116,104),FieldName key,DigitsOf(n)),InsideLines body)
+InsideLines
+    (?Group,fields) => MemberLines fields
+    _ => ~
+MemberLines
+    ~ => ~
+    (x : xs) => Cat (WidthLines x,MemberLines xs)
+EqualLines
+    ~ => ~
+    ((?Relate,a,b) : rest) => Cat (Columns((101,113,117,97,108),FieldName a,FieldName b),EqualLines rest)
+    (_ : rest) => EqualLines rest

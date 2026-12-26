@@ -10,18 +10,25 @@ Image
     ((?Literal,value),shape,rest) => Image (value,shape,rest)
     ((?Bit,bit),_,rest) => ((bit) rest)
     ((?K,text),?Same,rest) => ((K(text)) rest)
-    ((?K,text),shape,rest) => Atom (text,shape,rest)
+    ((?K,text),shape,rest) => Atom (shape,text,rest)
     ((?Cell,pos,w,_),_,rest) => Locations (pos,w,rest)
     ((?Fixed,w,bits),_,rest) => Prefix (w,Rev bits,rest)
     ((?P,a,b),(?Fixed,_,(?P,left,right)),rest) => Image (a,left,Image(b,right,rest))
     ((?P,a,b),?Same,rest) => Image (a,Same,Image(b,Same,rest))
+    ((?P,a,b),?Open,rest) => Image (a,Open,Image(b,Open,rest))
     ((?P,a,b),_,rest) => Image (a,~,Image(b,~,rest))
+// Same preserves a spelling above. A probe (~) may find no image.
+// A final result (Open) requires real bits, so retain the offending
+// spelling at this guard instead of passing Absent to the bit encoder.
 Atom
-    (text,(?Fixed,w,_),rest) => Prefix (w,Rev DecimalAt(w,text),rest)
-    (_,~,_) => Absent
+    ((?Fixed,w,_),text,rest) => Prefix (w,Rev DecimalAt(w,text),rest)
+    (~,_,_) => Absent
 DecimalAt
-    (w,((45) (d) ds)) => SignedAt (w,Signed(((45) (d) ds)))
-    (w,((d) ds)) => UnsignedAt (FitsRegister(w,Slots ~),w,((d) ds))
+    (w,text :: (45,d : _)) => DecimalStart (Kind(d),text,w,Yes)
+    (w,text :: (d : _)) => DecimalStart (Kind(d),text,w,No)
+DecimalStart
+    (?Digit,text,w,?Yes) => SignedAt (w,Signed(text))
+    (?Digit,text,w,?No) => UnsignedAt (FitsRegister(w,Slots ~),w,text)
 SignedAt (w,bits) => Fits (w,bits,bits)
 UnsignedAt (?Yes,w,ds) => Encode (w,ds)
 Prefix

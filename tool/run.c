@@ -33,6 +33,69 @@ static inline U read64(U p) {
   memcpy(&v, mem + p, 8);
   return v;
 }
+/* The Verto backend leaves the failing guard's address in x31 and the
+   continuation on its observation stack. Inspect only already materialized
+   cells on a guest failure. An unknown or incomplete value is not a fault. */
+static U peek(U p) {
+  if ((p & 7) || p < rw || p > size - 8)
+    return 0;
+  U v;
+  memcpy(&v, mem + p, 8);
+  return v;
+}
+static U pair(U node) {
+  /* Source cons = Pair(Nil, Pair(head, tail)). */
+  if (peek(node) != base + 964 || peek(node + 8) != 0x2000040)
+    return 0;
+  U children = peek(node + 16);
+  return peek(children) == base + 964 ? children : 0;
+}
+/* Evaluator.Fallback's second argument is the exhausted head's spelling.
+   Never call Open to obtain missing bytes. Bound both traversal and output. */
+static int second_argument(char *out, size_t limit) {
+  static const char hex[] = "0123456789abcdef";
+  U first = pair(x[9]), second = pair(peek(first + 16));
+  U list = peek(second + 8);
+  size_t i = 0;
+  while (peek(list) != base + 936) {
+    U cell = pair(list), head = peek(cell + 8);
+    if (!cell || peek(head) != base + 992 || i + 2 >= limit)
+      return 0;
+    U key = peek(head + 8);
+    if (key < 0x3000000 || key >= 0x3010000 || (key & 255))
+      return 0;
+    out[i++] = hex[(key >> 12) & 15];
+    out[i++] = hex[(key >> 8) & 15];
+    list = peek(cell + 16);
+  }
+  out[i] = 0;
+  return i != 0;
+}
+static void trace_failure(void) {
+  const char *trace = getenv("VERTO_TRACE");
+  if (!trace || strcmp(trace, "1"))
+    return;
+  const char *reason = "unknown", *arg = "-";
+  char bytes[513];
+  U guard = x[31], site = 0, observer = 0;
+  int demanded = 0;
+  /* A retry carries the next clause's PC. Only the last guard points
+     at Die. OpenCall saves the observer just below Enter's frame. */
+  if (guard >= base + 1928 && guard <= end - 8 && !(guard & 7) &&
+      read64(guard) == base + 824) {
+    reason = "no-rule";
+    site = guard - 8;
+    demanded = peek(x[18] - 8) == base + 1608;
+    if (demanded)
+      observer = peek(x[18] - 24);
+    if (second_argument(bytes, sizeof bytes))
+      arg = bytes;
+  } else if (guard == base + 1804 || guard == base + 1880) {
+    reason = "output";
+  }
+  fprintf(stderr, "verto reason=%s pc=%" PRIu64 " demanded=%d observer=%" PRIu64
+          " arg2=%s\n", reason, site, demanded, observer, arg);
+}
 int main(int argc, char **argv) {
   if (argc != 2)
     return 2;
@@ -111,6 +174,8 @@ int main(int argc, char **argv) {
       if (u != 115)
         stop("not ecall");
       if (x[17] == 93) {
+        if (x[10] == 1)
+          trace_failure();
         fprintf(stderr,
                 "exit=%" PRIu64 " steps=%" PRIu64 " add=%" PRIu64
                 " ld=%" PRIu64 " sd=%" PRIu64

@@ -19,6 +19,9 @@ build/supply: tool/supply.c | build
 build/%.elf: FORCE build/run build/supply
 	sh tool/build.sh tool/seed.elf "$*" "$(@:.elf=)" $(if $(filter core,$*),$(bootstrap),$(policy))
 
+.PHONY: diagnostics
+diagnostics: build/core.elf build/interpret.elf build/mixed.elf build/map.elf build/symbols.elf build/widths.elf build/origins.elf
+
 all: build/core.elf
 	sh tool/series.sh $< '' $(policy) $(BUILD_JOBS)
 selfhost replay verify ci: bootstrap = fresh

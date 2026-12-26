@@ -1,0 +1,296 @@
+"""Report failed Verto observations on stderr. Build with make diagnostics."""
+import argparse
+from hashlib import sha256
+import os
+from pathlib import Path
+from subprocess import TimeoutExpired, run
+import sys
+from tempfile import TemporaryDirectory
+
+from locations import Sources
+
+BUILD = Path(__file__).resolve().parents[1] / 'build'
+
+
+def execute(image, data, timeout=None):
+    return run([BUILD / 'run', image], input=data, capture_output=True, timeout=timeout,
+               env=dict(os.environ, VERTO_TRACE='1'))
+
+
+def inspect(goal, data):
+    # A failed auxiliary build must not hide the program's exit status.
+    try:
+        result = execute(BUILD / (goal + '.elf'), data, timeout=120)
+    except TimeoutExpired:
+        return b''
+    return result.stdout if result.returncode == 0 else b''
+
+
+def key(raw):
+    # Chain prefixes each remaining alternative with 255. OwnedKey retains
+    # the instance address separately from the local head spelling.
+    name = raw.lstrip(b'\xff')
+    owner = b''
+    if name.startswith(b'\xfd'):
+        owner, name = name[1:].split(b'\0', 1)
+    return owner.decode('ascii'), name.decode('ascii'), len(raw) - len(raw.lstrip(b'\xff')) + 1
+
+
+def labels(data):
+    pos = 0
+    while pos < len(data):
+        address = int.from_bytes(data[pos:pos+8], 'little')
+        pos += 8
+        name = bytearray()
+        while data[pos:pos+2] != b'\0\0':
+            name.append(data[pos])
+            pos += 2 if data[pos] == 0 else 1
+        pos += 2
+        yield address, bytes(name)
+
+
+def tool_labels(goal):
+    """Cache only tool addresses. User programs never enter the cache."""
+    request = (BUILD / (goal + '.src')).read_bytes()
+    digest = sha256(request)
+    for image in ('symbols', goal):
+        digest.update(sha256((BUILD / (image + '.elf')).read_bytes()).digest())
+    path = BUILD / (goal + '.labels')
+    try:
+        record = path.read_bytes()
+        if len(record) > 32 and record[:32] == sha256(digest.digest() + record[32:]).digest():
+            return list(labels(record[32:]))
+    except OSError:
+        pass
+    data = inspect('symbols', request)
+    if data:
+        try:
+            with TemporaryDirectory(dir=BUILD) as tmp:
+                cache = Path(tmp) / 'labels'
+                cache.write_bytes(sha256(digest.digest() + data).digest() + data)
+                cache.replace(path)
+        except OSError:
+            pass  # Read-only builds can still report the failure.
+    return list(labels(data))
+
+
+def nearest(symbols, pc):
+    for address, name in reversed(symbols):
+        if address <= pc:
+            return key(name)
+    return '', '', 0
+
+
+def qualified(owner, name):
+    return f'{owner}.{name}' if owner else name
+
+
+class Report:
+    def __init__(self, sources):
+        self.src = sources
+        self.lines = []
+
+    def add(self, code, message, sites):
+        # A spelling can have several occurrences. Keep all candidates rather
+        # than assigning an arbitrary occurrence to an expanded clause.
+        sites = list(dict.fromkeys(sites))
+        if not sites:
+            self.lines.append(f'{self.src.path}: {code}: {message}')
+        elif len(sites) > 1 and code in ('unresolved-name', 'unresolved-value', 'missing-site',
+                                          'demand-failed', 'no-rule', 'use', 'call', 'import',
+                                          'overlapping-targets', 'unused-target'):
+            self.lines.append(f'{self.src.path}: {code}: {message}')
+            for s in sites:
+                self.lines.append(f'{s.location()}: candidate: {s.rule}: {s.word}')
+        else:
+            for s in sites:
+                self.lines.append(f'{s.location()}: {code}: {s.rule}: {message}')
+
+    def imports(self, destinations):
+        for alias, target, uses, declarations in self.src.aliases(destinations):
+            relation = qualified(*alias) + ' -> ' + qualified(*target)
+            self.add('import', relation, declarations)
+            if uses:
+                self.add('use', relation, uses)
+
+    def rejected(self, owner, name, demanded, observer, clause=None):
+        code = 'demand-failed' if demanded else 'no-rule'
+        detail = f'no matching clause for {qualified(owner, name)}'
+        if clause:
+            detail += f' (exhausted {clause})'
+        if observer:
+            detail += f', required by {observer}'
+        refs = self.src.find(name, owner)
+        uses = [s for s in refs if s.rule != name]
+        declarations = self.src.declarations(owner, name)
+        if len(uses) > 1 and declarations:
+            self.add(code, detail, declarations)
+            self.add('use', f'possible uses of {name}', uses)
+        else:
+            self.add(code, detail, uses or declarations)
+        self.imports([(owner, name)])
+
+    def widths(self, data):
+        rows = data.decode('ascii').splitlines()
+        if not rows:
+            return False
+        kind, rule, left, *fields = rows[0].split()
+        if kind not in ('missing', 'conflict') or len(fields) < 2:
+            return False
+        facts = [line.split() for line in rows[1:]]
+        message = f'{" + ".join(fields)} = {left} bits'
+        if kind == 'missing':
+            message += ', another independent width constraint is required'
+        else:
+            message += f', cannot divide into {len(fields)} equal positive integer widths'
+        sites = [s for field in fields for s in self.src.find(field, rule=rule)
+                 if not s.in_result]
+        self.add('width-' + kind, message, sites[:1] or self.src.find(rule)[:1])
+        for site in sites[1:]:
+            self.add('field', f'{site.word} shares this budget', [site])
+        for tag, a, b in facts:
+            if tag == 'width':
+                refs = self.src.find(a, rule=rule)
+                self.add('width', f'{a} = {b} bits', [s for s in refs if s.following == '['] or refs)
+            elif tag == 'equal':
+                refs = [s for s in self.src.find(a, rule=rule) if s.following == '=>']
+                self.add('write', f'width({a}) = width({b})', refs or self.src.update_sites())
+        return True
+
+    def explain(self, goal, source, label, observer, arg, demanded):
+        owner, rule, clause = label
+        caller = observer[1]
+        if goal == 'run':
+            self.rejected(owner, rule, demanded, caller or ('output' if demanded else ''), clause)
+            return
+        if rule == 'Fallback' and arg:
+            unit, name, _ = key(arg)
+            # Serialize first probes the outer result. Its second arm
+            # observes an item. Plain observes an argument during evaluation.
+            nested = caller != 'Serialize' or observer[2] != 1
+            self.rejected(unit, name, nested, caller)
+            return
+        if goal in ('mixed', 'map') and (rule, caller) in (('Modulo', 'AdvanceTo'), ('Drop', 'Divide')):
+            if self.widths(inspect('widths', source)):
+                return
+        if rule in ('Found', 'Repeated', 'Unique', 'PublicBinding', 'Export', 'Atom', 'DecimalStart') and arg:
+            name = arg.decode('ascii')
+            refs = self.src.find(name)
+            if rule in ('PublicBinding', 'Export'):
+                targets = [remote for _, remote in self.src.imports if remote[1] == name
+                           and remote not in self.src.exports]
+                self.add('missing-export', f'no public binding for {name}', refs)
+                self.imports(targets)
+            elif rule == 'Repeated':
+                self.add('duplicate-declaration', f'{name} declared more than once',
+                         [s for s in refs if s.prior == '!'] or refs)
+            elif rule == 'Unique':
+                writes = [s for s in refs if s.following == '=>']
+                if caller == 'Changes' and writes:
+                    for write in writes:
+                        self.add('overlapping-targets', f'{name} updated twice', [write])
+                else:
+                    self.add('duplicate-binding', f'duplicate binding {name}', refs)
+            elif rule in ('Atom', 'DecimalStart'):
+                self.add('missing-width' if name.lstrip('-').isdigit() else 'unresolved-value',
+                         f'{name} cannot supply bits for this result', refs)
+            else:
+                self.add('unresolved-name', f'no binding for {name}', refs)
+                self.imports([(unit, s.rule) for unit, sites in self.src.fragments.items()
+                              for s in refs if s in sites])
+            return
+        updates = self.src.update_sites()
+        if rule in ('WriteLocated', 'SeparateWrites', 'Rebuilt') and updates:
+            if rule == 'WriteLocated':
+                self.add('missing-site', 'writeback requires an original storage interval', updates)
+            elif rule == 'SeparateWrites':
+                self.add('overlapping-targets', 'two writes cover the same input bits', updates)
+            else:
+                self.add('unused-target', 'target outside this binding or covered by a parent', updates)
+            for head in dict.fromkeys(s.rule for s in updates):
+                calls = [s for s in self.src.find(head) if s.rule != head]
+                if calls:
+                    self.add('call', f'argument to {head}', calls)
+            return
+        if rule == 'Serialize':
+            self.add('invalid-output', 'expected an atom list ending in ~', self.src.find('Main'))
+            return
+        self.add('rejected', f'{goal} rejected input in {qualified(owner, rule)}'
+                 + (f', required by {caller}' if caller else ''), [])
+
+
+def failure(goal, path, data, request, stderr):
+    trace = next((line for line in stderr.splitlines() if line.startswith(b'verto ')), None)
+    if not trace:
+        return f'{path}: {goal} failed\n' + stderr.decode('utf-8', 'replace')
+    fields = dict(item.split(b'=', 1) for item in trace.split()[1:])
+    if fields[b'reason'] == b'output':
+        return f'{path}: invalid-output: expected canonical bytes 0..255 and an empty tail'
+    if fields[b'reason'] != b'no-rule':
+        return f'{path}: {goal} rejected the result'
+    # The executed tool's own final request gives its labels. For an emitted
+    # program the source packet passed to the compiler is already available.
+    symbols = list(labels(inspect('symbols', request))) if goal == 'run' else tool_labels(goal)
+    pc = int(fields[b'pc'])
+    site = nearest(symbols, pc)
+    observer = nearest(symbols, int(fields[b'observer']))
+    if not site[1]:
+        return f'{path}: {goal} rejected input at PC {pc}'
+    arg = fields[b'arg2']
+    arg = bytes.fromhex(arg.decode()) if arg != b'-' and goal != 'run' else b''
+    project = data.startswith((b'\0', b'\1')) and goal in ('core', 'interpret', 'run')
+    origins = inspect('origins', data) if project else b''
+    report = Report(Sources(path, b'' if project and not origins else data, origins))
+    report.explain(goal, data, site, observer, arg, fields[b'demanded'] == b'1')
+    return '\n'.join(report.lines)
+
+
+def diagnose(goal, path, data, stdin=b'', names=b''):
+    project = data.startswith((b'\0', b'\1'))
+    request = data
+    if goal in ('core', 'run') and not project:
+        request = names + b'\n' + data
+    stage = 'core' if goal == 'run' else goal
+    result = execute(BUILD / (stage + '.elf'), request)
+    if not result.returncode and goal == 'run':
+        image = result.stdout
+        if data.startswith(b'\1'):
+            if not image.startswith(b'\0'):
+                return 1, b'', f'{path}: run requires a completed build transcript'
+            image = image[1:]
+        with TemporaryDirectory() as tmp:
+            file = Path(tmp) / 'program.elf'
+            file.write_bytes(image)
+            stage = 'run'
+            result = execute(file, stdin)
+    if not result.returncode:
+        return 0, result.stdout, ''
+    try:
+        message = failure(stage, path, data, request, result.stderr)
+    except (ValueError, IndexError, KeyError, OSError, StopIteration) as err:
+        message = f'{path}: {stage} failed, source information unavailable ({err})'
+    return result.returncode, result.stdout, message
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('goal', choices=['map', 'mixed', 'core', 'interpret', 'run'])
+    parser.add_argument('source', nargs='?', default='-', help='source or project request')
+    parser.add_argument('--input', type=Path, help='standard input file for run')
+    parser.add_argument('--names', default='', help='external names for single-file core or run')
+    args = parser.parse_args()
+    try:
+        data = sys.stdin.buffer.read() if args.source == '-' else Path(args.source).read_bytes()
+        status, result, message = diagnose(args.goal, args.source, data,
+                                          args.input.read_bytes() if args.input else b'',
+                                          args.names.encode('ascii'))
+    except (OSError, UnicodeError) as err:
+        parser.error(str(err))
+    sys.stdout.buffer.write(result)
+    if message:
+        print(message, file=sys.stderr)
+    return status
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,3 +1,4 @@
+Widths ~ => (("Widths.vt" : Sources("Report.vt")),Vocabulary ~,Dependencies ~,"Main")
 Map ~ => Layout ("Report.vt")
 Main ~ => Layout ("Compile.vt")
 Layout (finish) => (Sources(finish),Vocabulary ~,Dependencies ~,"Main")

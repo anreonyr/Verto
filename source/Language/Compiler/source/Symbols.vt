@@ -1,0 +1,15 @@
+// Resolve only the labels of the same program that Build would link.
+// File and generator requests must already be satisfied in a transcript.
+Symbols
+    ((1) request) => ReadySymbols (Demand(request))
+    src => NamesOf (Input(src))
+ReadySymbols ((?Ready,program)) => NamesOf (program)
+NamesOf ((_,rules)) => MeasureNames (Native(Binary(rules)))
+MeasureNames (ops) => WithLabels (ops,Measure(ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),ByteNames(Bytes ~,(48)),Bytes ~))
+WithLabels (ops,(_,labels,_)) => Records (ops,labels)
+// Each record is a little-endian virtual address followed by the escaped
+// label. A zero byte is 00 01, and 00 00 ends the label.
+Records
+    (~,_) => ~
+    ((((?Label,key)) rest),labels) => Splice (BoundValue(Lookup(key,labels)),Escape(key,Records(rest,labels)))
+    (((_) rest),labels) => Records (rest,labels)

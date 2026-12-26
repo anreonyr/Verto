@@ -16,3 +16,6 @@ onlySub ~ => Choice ("OnlySub")
 Choice (selector) => ("Choice","Main",(("Choice","RV64I/Choice",selector,~)))
 
 all ~ => (~,"interpret reverse position link lift addi search final pairs audit map mixed")
+symbols ~ => ("Compiler","Symbols",(("Compiler","Language/Compiler","Symbols",~)))
+widths ~ => ("Layout","Main",(("Layout","Language/Layout","Widths",~)))
+origins ~ => (("Language","Origins"),"Main",~)

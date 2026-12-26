@@ -21,3 +21,5 @@ Imports ~ => (
 )
 
 Vocabulary ~ => "Ready Read Invoke Targets K V P C Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves Suspend Inspect Complete Site Cell Plus Memory PC Link Environment Neg GetArg GetNil LeftRef RightRef Save MakePair GetByte GetSymbol Recur GiveBack Abort WhenNil WhenPair Address Literal"
+
+Symbols ~ => ((("Symbols.vt") Sources ~),Vocabulary ~,Imports ~,"Symbols")

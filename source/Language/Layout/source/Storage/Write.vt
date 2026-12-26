@@ -3,7 +3,7 @@
 ResultAt
     ((?Hit,pos,?Open),_,_) => ViewAt (Locate(pos,(48)))
     (_,mode,(?Cell,pos,width,_)) => Emit (Load(mode,10,pos,width))
-    (_,mode,value) => ReadValue (mode,Runs(~,Image(value,~,~)))
+    (_,mode,value) => ReadValue (mode,Runs(~,Image(value,Open,~)))
 ViewAt ((addr,low)) => Emit ((Site(10,Immediate(10,Displacement(addr))),Site(11,Immediate(0,BitIndex(low)))))
 BitIndex (low) => Cat ((......),Amount(low))
 // Validate the final write before eliminating self-copies. Nested pure
@@ -11,7 +11,10 @@ BitIndex (low) => Cat ((......),Amount(low))
 // Check the original binding before Bare erases a wholly padded group.
 // A constructed tuple may collect independent destinations. Its empty
 // terminator has no position, and is never a destination on its own.
-WriteRecord (mode,before,after,places) => WriteChecked (BothYes(Writable(before),Disjoint places),mode,Bare(before),after)
+// A value can lose its physical site even when there is only one write.
+// Check the intervals only after every destination has a site.
+WriteRecord (mode,before,after,places) => WriteLocated (Writable(before),mode,before,after,places)
+WriteLocated (?Yes,mode,before,after,places) => WriteChecked (Disjoint places,mode,Bare(before),after)
 Writable
     ((?P,item,rest)) => BothYes (Writable(item),WritableRest rest)
     (value) => Physical (Interval(value))
@@ -26,7 +29,8 @@ Disjoint
     (((p,end)) rest) => Demand (BeforeEach(p,end,rest),Disjoint rest)
 BeforeEach
     (_,_,~) => Yes
-    (p,end,(((q,stop)) rest)) => Demand (EitherPlan(EndsBefore(end,q),EndsBefore(stop,p)),BeforeEach(p,end,rest))
+    (p,end,(((q,stop)) rest)) => SeparateWrites (EitherPlan(EndsBefore(end,q),EndsBefore(stop,p)),p,end,rest)
+SeparateWrites (?Yes,p,end,rest) => BeforeEach (p,end,rest)
 // An open tail has a lower bound only. It cannot end before a second
 // range. A finite range ending at the start of the tail is disjoint.
 EndsBefore

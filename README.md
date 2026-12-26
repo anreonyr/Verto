@@ -63,6 +63,8 @@ build/run build/a.elf
 
 原生结果必须是以 `~` 结束的字节串。`(65,007)` 在解释器中保留 `007`，原生程序会在写出 `A` 前拒绝整个结果。详见[输出规则与自举复核](document/output.md)。
 
+要追溯失败的规则，可先运行 `make diagnostics`，再执行 `python3 -B tool/diagnose.py run 文件.vt`。用 `map` 或 `mixed` 代替 `run` 可以检查布局。诊断只写到标准错误，原始输出仍可重定向到文件。见[从失败规则回到源码](document/diagnostics.md)。
+
 | 操作 | 解释执行 | 编译为原生代码 |
 |---|---|---|
 | 读取 | [Reader](source/Language/Reader/Project.vt) 负责词法、分组、身份和模式 | 复用同一个 Reader |

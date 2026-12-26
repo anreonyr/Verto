@@ -1,0 +1,129 @@
+"""Exercise the real guests and the optional stderr channel, including lazy failures."""
+from subprocess import run
+import sys
+
+from support import ROOT, execute, target
+
+sys.path.insert(0, str(ROOT / 'tool'))
+from diagnose import diagnose
+
+for goal in ('core', 'interpret', 'map', 'mixed', 'symbols', 'widths', 'origins'):
+    target(goal)
+
+
+def check(goal, source, *notes, expected=None, data=b''):
+    if isinstance(source, str):
+        source = source.encode()
+    rc, payload, message = diagnose(goal, 'sample.vt', source, data)
+    if expected is not None:
+        assert (rc, payload, message) == (0, expected, ''), (goal, source, message)
+    else:
+        assert (rc, payload) == (1, b''), (goal, source, rc, payload[:40])
+        for note in notes:
+            assert note in message, (goal, note, message)
+    return message
+
+
+swap = 'Swap s[24] :: [n[8], a, b] => s{a => b, b => a}'
+for goal in ('map', 'mixed'):
+    payload = execute(target(goal), swap.encode())
+    if goal == 'map':
+        assert payload == b's 0 24 8\nn 0 8 8\na 8 8 8\nb 16 8 8\n'
+    else:
+        assert payload == bytes.fromhex('0343250083431500a30065002301750067800000')
+    check(goal, swap, expected=payload)
+    check(goal, swap.replace('s{a => b, b => a}', '(b, a)'),
+          ':1:22: width-missing: Swap', 'a + b = 16 bits', 'n = 8 bits', 's = 24 bits')
+    check(goal, swap.replace('24', '23'), 'width-conflict', 'a + b = 15 bits',
+          ':1:6: width: Swap: s = 23 bits', ':1:16: width: Swap: n = 8 bits',
+          ':1:33: write: Swap: width(a) = width(b)', ':1:41: write:')
+    check(goal, '// Swap 24\r\nMove row[23] :: [tag[2], left, right] => row{left => right, right => left}',
+          ':2:6: width: Move', 'left + right = 21 bits', 'width(left) = width(right)')
+    # One unresolved run cannot hide a contradiction in a different run.
+    msg = check(goal, 'Read data[17] :: [x,y,z[_]@8,w] => data{z => w,w => z}',
+                'width-conflict', 'z + w = 9 bits')
+    assert 'width-missing' not in msg
+    check(goal, 'Read s[8] => *\nTag ~ => !Blue\nOther ~ => !Blue',
+          ':2:11: duplicate-declaration', ':3:13: duplicate-declaration', 'Blue')
+    check(goal, 'Read s[8] :: [a[4],b[4]] => s{a => b,a => b}',
+          ':1:31: overlapping-targets', ':1:38: overlapping-targets')
+
+# map can finish without ever needing the body or the final physical write.
+for source, notes in [
+    ('Read s[8] :: [a[4],b[4]] => s{a => missing}', (':1:36: unresolved-value', 'missing')),
+    ('Read s[8] :: [a[1], b[7]] => Flip a\nFlip\n    . => *\n    * => Missing ~',
+     (':4:10: unresolved-value: Flip', 'Missing')),
+    ('Read s[8] => U Form s\nForm #v => v\nU r => r{r => r}', (':3:8: missing-site', 'call: Read')),
+    ('Read s[8] :: [a[4],b[4]] => U (a,a)\nU r :: (x,y) => r{x => y,y => x}',
+     (':2:17: overlapping-targets', 'call: Read')),
+]:
+    check('map', source, expected=execute(target('map'), source.encode()))
+    check('mixed', source, *notes)
+check('mixed', 'Read s[8] => 65', 'missing-width', '65')
+print('PASS solved layouts, width evidence, original locations and writeback', flush=True)
+
+for goal in ('run', 'interpret'):
+    check(goal, 'Main ~ => Pick 0\nPick 1 => (65)\nPick _ => (66)',
+          expected=b'B' if goal == 'run' else b'66\n')
+    check(goal, 'Main ~ => Drop Loop ~\nDrop _ => (65)\nLoop x => Loop x',
+          expected=b'A' if goal == 'run' else b'65\n')
+    check(goal, 'Main ~ => Pick Fail 0\nPick 1 => (65)\nPick _ => (66)\nFail 1 => 0',
+          ':1:16: demand-failed', 'no matching clause for Fail')
+    check(goal, 'Main ~ => Fail 0\nFail 1 => 11', ':1:11: no-rule', 'Fail')
+    check(goal, 'Main 0 => (65)', ':1:1: no-rule', 'Main')
+    check(goal, 'Main ~ => (65,Fail 0)\nFail 1 => 0', 'demand-failed', 'Fail')
+    msg = check(goal, 'Main ~ => Pick (Fail 0,Fail 1)\nPick (x,_) => (x)\nFail 1 => 3',
+                'candidate:', 'no matching clause for Fail')
+    assert ':1:24: demand-failed' not in msg
+check('run', 'Main x => x', expected=b'\0A\xff', data=b'\0A\xff')
+check('run', 'Main ~ => (65,007)', 'invalid-output')
+check('core', 'Main ~ => Foo<Bar ~// Foo<Bar', ':1:11: unresolved-name', 'Foo<Bar')
+check('core', 'Main ~ => foo// comment', ':1:11: unresolved-name', 'foo')
+
+
+def record(data):
+    return b'%d:' % len(data) + data + b','
+
+
+def packet(provider, imported='Value'):
+    descriptor = (b'Main ~ => (("App","Run"),(("App",("App.vt"),"",(("Via","Get","Flip")),"Run"),'
+                  b'("Via",~,"",(("Lib","' + imported.encode() + b'","Get")),"Get"),'
+                  b'("Lib",("Lib.vt"),"",~,"Value")))')
+    return b'\0' + b''.join(map(record, (descriptor, b'App.vt', b'Run ~ => (Flip ~)',
+                                         b'Lib.vt', provider)))
+
+
+for goal in ('run', 'interpret'):
+    check(goal, packet(b'Value 0 => 65'), 'Lib.vt:1:1:', 'App.Flip -> Via.Get', 'Via.Get -> Lib.Value')
+    check(goal, packet(b'Value\n    ~ => 65\n    0 => Missing ~'),
+          'Lib.vt:3:10: unresolved-name', 'App.vt:1:11: use:', 'Via.Get -> Lib.Value')
+    check(goal, packet(b'Value ~ => 65', 'Unknown'), 'missing-export', 'Via.Get -> Lib.Unknown')
+    check(goal, packet(b'Value ~ => 65'), expected=b'A' if goal == 'run' else b'65\n')
+
+# A completed demand transcript carries physical project paths. Diagnose
+# the second arm in its original fragment, following both import aliases.
+files = {
+    b'App/Project.vt': b'Main ~ => (("Run.vt"),"",(("Via","Get","Flip")),"Run")',
+    b'Via/Project.vt': b'Main ~ => (~,"",(("Lib","Value","Get")),"Get")',
+    b'Lib/Project.vt': b'Main ~ => (("Impl.vt"),"",~,"Value")',
+    b'App/Run.vt': b'Run ~ => (Flip ~)',
+    b'Lib/Impl.vt': b'Value\n    ~ => 65\n    0 => Missing ~',
+}
+request = b'\1' + record(b'probe') + record(b'probe ~ => ("App","Run",~)')
+while files:
+    reply = execute(target('core'), request)
+    assert reply.startswith(b'\1') and reply.endswith(b'\0')
+    for key in reply[1:-1].split(b'\0'):
+        request += record(key) + record(files.pop(key))
+check('core', request, 'Lib/Impl.vt:3:10: unresolved-name', 'Via/Project.vt:1:33: import',
+      'App/Project.vt:1:40: import', 'App/Run.vt:1:11: use')
+check('run', request.replace(b'Missing ~', b'65       '), expected=b'A')
+
+# The process interface must not mix diagnostics or host statistics with bytes.
+for body, status in [(b'Main ~ => (65)', 0), (b'Main 0 => (65)', 1)]:
+    proc = run([sys.executable, '-B', ROOT / 'tool/diagnose.py', 'run'], input=body,
+               capture_output=True, timeout=60)
+    assert proc.returncode == status, proc.stderr
+    assert proc.stdout == (b'A' if not status else b'')
+    assert (b'no-rule:' in proc.stderr) if status else not proc.stderr
+print('PASS guarded retry, demanded calls, ignored divergence, renamed imports and stderr')

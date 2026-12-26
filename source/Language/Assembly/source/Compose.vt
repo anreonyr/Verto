@@ -36,7 +36,8 @@ Published (out :: (_ : _),more,names,rows) => Expose (more,names,out,rows)
 Resolve
     ((?Head,key),_,_) => key
     ((?Outside,owner,name),table,seen) => FromUnit (BoundValue(Find(owner,table)),name,table,Put(OwnedKey(owner,name),~,seen))
-FromUnit ((_,_,out),name,table,seen :: (_ : _)) => Resolve (BoundValue(Find(name,out)),table,seen)
+FromUnit ((_,_,out),name,table,seen :: (_ : _)) => Resolve (PublicBinding(Find(name,out),name),table,seen)
+PublicBinding ((?Hit,binding),_) => binding
 
 // The entry starts at the same public interface as every import.
 CloseProject (owner,name,table) => SelectEntry (Resolve(Outside(owner,name),table,~),ResolveUnits(table,table))

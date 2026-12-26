@@ -17,8 +17,10 @@ Lookup
     (name,~) => Absent
     (#name,(((#name,origin,identity)) more)) => Hit (origin,identity)
     (name,((x) xs)) => Lookup (name,xs)
-Identity (name,names) => Found (Lookup(name,names))
-Found ((?Hit,origin,value)) => value
+// Keep the spelling next to the lookup that can reject it. Passing the
+// original argument does not request an additional projection.
+Identity (name,names) => Found (Lookup(name,names),name)
+Found ((?Hit,origin,value),_) => value
 
 // Forward references and repeated rule heads share a file scope.
 Collect
@@ -35,8 +37,8 @@ DeclareAs
     ((?Hit,?Outside,prior),name,site,?Root,env) => (((name,site,((0) site))) env)
     (?Absent,name,origin,?Root,env) => (((name,origin,name)) env)
     (?Absent,name,site,?InnerMode,env) => (((name,site,((0) site))) env)
-    ((?Hit,prior,_),_,site,_,env) => Repeated (SameTree(prior,site),env)
-Repeated (?Yes,env) => env
+    ((?Hit,prior,_),name,site,_,env) => Repeated (SameTree(prior,site),name,env)
+Repeated (?Yes,_,env) => env
 
 // Within a group, local declarations precede outer names.
 Scoped (ts,side,locals,names) => Resolve (ts,side,locals,Cat(Decl(ts,InnerMode,~),names))

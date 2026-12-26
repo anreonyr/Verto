@@ -1,0 +1,44 @@
+// Accept only complete packets. Evaluate Build and Project descriptors,
+// never the selected program or a generator. Keep the names before Resolve.
+Main
+    (0 : bytes) => Flat (PacketFiles(bytes),Alphabet(Bytes ~))
+    (1 : bytes) => Complete (Demand(bytes))
+Complete ((?Ready,report)) => report
+
+Flat ((script,files),a) => FlatProject (Unpack ReadRun(script,~,(77,97,105,110),~),files,a)
+FlatProject (((owner,entry),units),files,a) => Cat (Line((69),Address(Text(owner,a)),Symbol(Text(entry,a))),FlatUnits(units,files,a))
+FlatUnits
+    (~,_,_) => ~
+    (((owner,paths,shared,imports,out) : rest),files,a) => Cat (UnitReport(Address(Text(owner,a)),~,KeysOf(paths,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)),files),FlatUnits(rest,files,a))
+KeysOf
+    (~,_) => ~
+    ((path : rest),a) => (Text(path,a) : KeysOf(rest,a))
+
+// This arm precedes the normal Gathered. Retain the physical folder
+// before CollectParts projects it away, and check that no work is pending.
+Gathered ((goal,(_,files,a),_,owner,entry,bindings),(seen,units,~)) => Ready (Cat(Line((69),owner,entry),Projects(CheckOwners(bindings,seen,units),goal,files,a,(~,~,~))))
+Projects
+    (~,_,_,_,(~,~,_)) => ~
+    (((owner,folder,paths,atoms,links,out) : rest),goal,files,a,state) => ProjectRow (owner,folder,atoms,links,out,rest,goal,files,a,Parts(paths,(folder,owner,goal,files,a),state))
+ProjectRow (owner,folder,atoms,links,out,rest,goal,files,a,(keys,state)) => Cat (UnitReport(owner,Path(folder,Text("Project.vt",a)),keys,atoms,links,out,files),Projects(rest,goal,files,a,state))
+
+// TAB fields, LF records. E entry, U unit, F ordered fragment, A atom,
+// I local alias and its provider, X export, D expanded clause head.
+UnitReport (owner,project,keys,atoms,links,out,files) => Cat (Line((85),owner,project),Cat(Named((70),owner,keys),Cat(Named((65),owner,atoms),Cat(Aliases(owner,links),Cat(Named((88),owner,out),Heads(owner,FragmentsOf(keys,files)))))))
+Named
+    (_,_,~) => ~
+    (tag,owner,(key : rest)) => Cat (Line(tag,owner,key),Named(tag,owner,rest))
+Aliases
+    (_,~) => ~
+    (owner,((provider,key,alias) : rest)) => Cat (Line((73),owner,alias,provider,key),Aliases(owner,rest))
+Heads
+    (_,~) => ~
+    (owner,src) => Definitions (owner,ReadRows(src,(252 : owner)))
+Definitions
+    (_,~) => ~
+    (owner,(((((_,name,_)) _),_) : rest)) => Cat (Line((68),owner,name),Definitions(owner,rest))
+Line
+    (last) => Cat (CheckedField last,(10))
+    (item : rest) => Cat (CheckedField item,(9 : Line rest))
+CheckedField text => Safe (Has(0,text),Has(9,text),Has(10,text),Has(13,text),text)
+Safe (?No,?No,?No,?No,text) => text
