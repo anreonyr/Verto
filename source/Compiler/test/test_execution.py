@@ -17,7 +17,7 @@ def sample(name):
 
 frames = b' '.join(sample('protocol.names').split()) + b'\n' + sample('frames.vt') + sample('check.vt')
 assert compiled(frames) == b'Accepted\nStillInUse 41\n'
-assert compiled(frames.replace(b'A Fail 41', b'A Fail 99')) == b'WrongTicket 41\n'
+assert compiled(frames.replace(b'(A,Fail,41)', b'(A,Fail,99)', 1)) == b'WrongTicket 41\n'
 assert compiled(sample('echo.vt'), b'abc\0\xff') == b'\xff\0cba'
 assert compiled(b'\nMain input => (65,10)\n') == b'A\n'
 compiled(b'\nMain (0) => ()\n', reject=True)

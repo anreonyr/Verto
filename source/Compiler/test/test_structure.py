@@ -13,20 +13,20 @@ def structure():
         ('Swap', b'ab', b'ba'), ('Slots', b'abcd', b'adXbcY'),
     ]:
         check(sample(name), data, expected)
-    check('Main () => Bytes "" "A" "//"\nBytes () ((*.....*.)) ((****.*..),(****.*..)) => (65)', b'', b'A')
+    check('Main () => Bytes ("","A","//")\nBytes ((),((*.....*.)),((****.*..),(****.*..))) => (65)', b'', b'A')
     check('Main ((x) xs) => (x)', b'a', b'a')
     check('Main ((x) xs) => xs', b'a', b'')
-    check('Main () => Head(((65,66),67))\nHead ((x) xs) => x', b'', b'AB')
-    check('Main () => Copy((*.,.*))\nCopy ((*.),(.*)) => (65)', b'', b'A')
+    check('Main () => Head ((65,66),67)\nHead ((x) xs) => x', b'', b'AB')
+    check('Main () => Copy (*.,.*)\nCopy ((*.),(.*)) => (65)', b'', b'A')
     check('Main () => (65,66)', b'', b'AB')
     check('(65,66) <= Main ()', b'', b'AB')
-    check('Main () => Same((65,65))\nSame (left :: #v,#v) => (v,left)', b'', b'AA')
+    check('Main () => Same (65,65)\nSame (left :: #v,#v) => (v,left)', b'', b'AA')
     check('Main ((a) (b)) => ((b) (a))', b'ab', b'ba')
     check('Main (x) => (x)\nMain x => (66)', b'ab', b'B')
-    check('Main (x,y) => Pick((x,y))\nPick x y => ()\nPick (x,y) => (y,x)', b'ab', b'ba')
-    check('Main () => Both (65) (66)\nBoth a b => Join a b\n' + sample('Join'), b'', b'AB')
-    check('Main () => Piece((65,66),(66))\nPiece ((a) rest :: #t) #t => ((a) rest)', b'', b'AB')
-    check('Main () => Piece((*..))\nPiece (* xs) => Rest(xs)\nRest (..) => (65)', b'', b'A')
+    check('Main (x,y) => Pick ((x,y))\nPick (x,y) => ()\nPick ((x,y)) => (y,x)', b'ab', b'ba')
+    check('Main () => Both ((65),(66))\nBoth (a,b) => Join (a,b)\n' + sample('Join'), b'', b'AB')
+    check('Main () => Piece((65,66),(66))\nPiece ((a : rest :: #t),#t) => ((a) rest)', b'', b'AB')
+    check('Main () => Piece (*..)\nPiece (* xs) => Rest xs\nRest (..) => (65)', b'', b'A')
     for source in [
         'Main (x xs) => x', 'Main (x : y : xs) => x', 'Main x := y', 'Main s = (a,b) => a',
         'Main (x,,y) => y', 'Main (x,) => x', 'Main (x,y] => x', 'Main (x,y => x',
@@ -48,8 +48,8 @@ def slots():
         changed = bytes(next(remaining) if mark == '*' else x for x, mark in zip(data, mask))
         values = '(' + ','.join(map(str, new)) + ')'
         expr = f'Fill(({mask}),xs,{values})'
-        source = f'Main xs => Check Gather(({mask}),xs) {expr} Gather(({mask}),{expr})\n'
-        source += 'Check a b c => Join a Join(b,c)\n' + sample('Join') + rules
+        source = f'Main xs => Check (Gather(({mask}),xs),{expr},Gather(({mask}),{expr}))\n'
+        source += 'Check (a,b,c) => Join (a,Join(b,c))\n' + sample('Join') + rules
         check(source, data, old + changed + new)
     print('PASS all 16 four-slot masks, extraction, replacement and preservation')
 
