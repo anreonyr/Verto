@@ -1,6 +1,6 @@
 # 工程请求何时才需要文件名
 
-这个实验从 [工程身份实验](../provision/README.md)的 17 个提供者出发，去掉独立的发布与定位 ELF、已发布索引、物理来源清单和路径中的 Local、Public 分隔词。实验用 基线树 `1bd62c0` 中的种子编译新的 Assembly。正常编译入口和已有自举证明不受影响。
+这个实验从 [工程身份实验](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/provision/README.md)的 17 个提供者出发，去掉独立的发布与定位 ELF、已发布索引、物理来源清单和路径中的 Local、Public 分隔词。实验用 基线树 `1bd62c0` 中的种子编译新的 Assembly。正常编译入口和已有自举证明不受影响。
 
 ## 两个相同的 Machine
 
@@ -47,7 +47,7 @@ Provide () => ("Compiler","Language/Compiler/source",(
 
 ## 测量
 
-[目标明细](evidence/targets.tsv) 包含 15 个目标及程序摘要。[逐键记录](evidence/keys.tsv) 不含头部 Build.vt，包含生成器的结果键。每项统计从空输入记录开始至得到结果的全部 RV64I 指令，包含生成器。旧发布方案还计入逐键定位。宿主文件系统耗时、首次构建工具和一次性的发布不计入日常构建。
+[目标明细](evidence/targets.tsv) 包含 15 个目标及程序摘要。[逐键记录](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/requests/evidence/keys.tsv) 不含头部 Build.vt，包含生成器的结果键。每项统计从空输入记录开始至得到结果的全部 RV64I 指令，包含生成器。旧发布方案还计入逐键定位。宿主文件系统耗时、首次构建工具和一次性的发布不计入日常构建。
 
 | 目标 | 目录绑定 | 已发布 | 本次结构请求 | 相比已发布 |
 |---|---:|---:|---:|---:|
@@ -59,7 +59,7 @@ Provide () => ("Compiler","Language/Compiler/source",(
 
 上轮发布全部 17 份声明另耗 742,487,532 条指令。把它加回一次，本轮仍更贵。当前每轮重放整个已收到的输入。只借用原文的目标需要先取得提供者声明，再读取选中的字节，后续轮次还会重放相关声明。onlySub 有 32 个键，上轮有 30 个。两者差异来自新增的两份声明。上轮由定位工具单独核对，本轮由编译器本身读取。
 
-还试过提前处理已拿到的工程，在等待其他声明时先索取本地源码。[六项目标的对照](evidence/schedule.tsv) 显示 mixed 与 onlySub 分别减少 2.55% 和 1.73%，core 增加 2.04%。提前放入大文件也会增加重放成本。本包选择先完成导入遍历再收集片段。
+还试过提前处理已拿到的工程，在等待其他声明时先索取本地源码。[六项目标的对照](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/requests/evidence/schedule.tsv) 显示 mixed 与 onlySub 分别减少 2.55% 和 1.73%，core 增加 2.04%。提前放入大文件也会增加重放成本。本包选择先完成导入遍历再收集片段。
 
 | 产物 | 上轮字节 | 本轮字节 |
 |---|---:|---:|
@@ -70,7 +70,7 @@ Provide () => ("Compiler","Language/Compiler/source",(
 
 100 个需求程序的解释器和原生结果均符合预期，生成代码相同。另测 12 个小程序和 889 组输入，逐项核对输出、退出状态、运行指令、堆和栈记录。75 个 Layout 样例及操作目录与基线一致。三代 core 的 ELF 与输入记录分别一致，另从实际请求的闭包重建 reverse、onlySub、mixed。独立包不复制生成的槽位，只带已请求的物理输入和 Build.vt。
 
-[书写量](evidence/readability.tsv) 统计 Build.vt 和 17 份声明。相比上轮，非空代码行保持 188，括号对从 449 减至 435，含斜杠的字符串从 48 减至 23，总字节从 8,935 增至 9,026。使用者读到的是工程和片段，提供者需要写出自己的实现根。数字可以比较书写负担，不能单独证明更易读。
+[书写量](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/requests/evidence/readability.tsv) 统计 Build.vt 和 17 份声明。相比上轮，非空代码行保持 188，括号对从 449 减至 435，含斜杠的字符串从 48 减至 23，总字节从 8,935 增至 9,026。使用者读到的是工程和片段，提供者需要写出自己的实现根。数字可以比较书写负担，不能单独证明更易读。
 
 ## 复现
 
