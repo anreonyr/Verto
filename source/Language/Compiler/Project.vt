@@ -1,18 +1,18 @@
-Main () => (Sources(()),Vocabulary(()),Imports(()),"Main")
+Main ~ => (Sources ~,Vocabulary ~,Imports ~,"Main")
 
-Sources (()) => (
-    ((),"./Index","Names.vt")
-    ((),"Evaluator","Context.vt")
-    ((),From("./Tree",("Select.vt","Match.vt","Apply.vt")))
-    ((),From("./Machine",("Elf.vt","Fields.vt","ISA.vt","Image.vt","Lower.vt","Runtime.vt")))
-    ((),"./Image","LinkImage.vt")
+Sources ~ => (
+    (~,"./Index","Names.vt")
+    (~,"Evaluator","Context.vt")
+    (~,From("./Tree",("Select.vt","Match.vt","Apply.vt")))
+    (~,From("./Machine",("Elf.vt","Fields.vt","ISA.vt","Image.vt","Lower.vt","Runtime.vt")))
+    (~,"./Image","LinkImage.vt")
     "Main.vt"
 )
 From
-    (_,()) => ()
-    (folder,(file : rest)) => (((),folder,file) : From(folder,rest))
+    (_,~) => ~
+    (folder,(file : rest)) => ((~,folder,file) : From(folder,rest))
 
-Imports (()) => (
+Imports ~ => (
     (("Library","Sequence"),"Cat Rev")
     (("Language","Reader"),"ReadProgram")
     (("Library","Table"),"Find Put BoundValue")
@@ -20,4 +20,4 @@ Imports (()) => (
     (("Language","Assembly"),"Project Demand")
 )
 
-Vocabulary (()) => "Ready Read Invoke Targets K V P C Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves Suspend Inspect Complete Site Cell Plus Memory PC Link Environment Neg GetArg GetNil LeftRef RightRef Save MakePair GetAtom Recur GiveBack Abort WhenNil WhenPair Address Literal"
+Vocabulary ~ => "Ready Read Invoke Targets K V P C Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves Suspend Inspect Complete Site Cell Plus Memory PC Link Environment Neg GetArg GetNil LeftRef RightRef Save MakePair GetAtom Recur GiveBack Abort WhenNil WhenPair Address Literal"

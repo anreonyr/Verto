@@ -23,9 +23,9 @@ with TemporaryDirectory() as tmp:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(data + '\n')
 
-    put('source/Build.vt', 'echo () => ("Parent","Echo",())')
+    put('source/Build.vt', 'echo ~ => ("Parent","Echo",~)')
     parent = Path('source/Parent')
-    put(parent / 'Project.vt', 'Main () => (("Main.vt"),"",'
+    put(parent / 'Project.vt', 'Main ~ => (("Main.vt"),"",'
                                '(("./Child","Echo","Call")),"Echo")')
     put(parent / 'source/Main.vt', 'Echo xs => Call xs')
     put(parent / 'test/test_first.py', "from support import target, execute\n"
@@ -33,7 +33,7 @@ with TemporaryDirectory() as tmp:
     put(parent / 'test/examples/test_fake.py', 'raise AssertionError')
     put(parent / 'test/helper.py', 'raise AssertionError')
     child = parent / 'source/Child'
-    put(child / 'Project.vt', 'Main () => (("Main.vt"),"",(),"Echo")')
+    put(child / 'Project.vt', 'Main ~ => (("Main.vt"),"",~,"Echo")')
     put(child / 'source/Main.vt', 'Echo xs => xs')
     put(child / 'test/test_second.py', "from support import target\nfrom transcript import inputs\n"
                                       "files = inputs(target('echo').with_suffix('.src'))\n"
@@ -74,7 +74,7 @@ with TemporaryDirectory() as tmp:
     marker.unlink()
     marker.with_suffix('.saved').rename(marker)
     assert 'HIT echo' in invoke(child)
-    put('source/Build.vt', 'echo () => ("Parent","Echo",())  ')
+    put('source/Build.vt', 'echo ~ => ("Parent","Echo",~)  ')
     assert 'BUILD echo' in invoke(child)
     assert invoke('Parent/Child') == only
     assert invoke(parent / 'source') == only

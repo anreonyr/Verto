@@ -28,8 +28,8 @@ with TemporaryDirectory() as tmp:
         assert p.stdout.splitlines() == list(expected), (scope, p.stdout)
 
     def compile_at(folder, reject=False, *, declaration=None):
-        declaration = declaration or f'("App","Run",(("App","{folder}","Main",())))'
-        write('Build.vt', 'echo () => ' + declaration)
+        declaration = declaration or f'("App","Run",(("App","{folder}","Main",~)))'
+        write('Build.vt', 'echo ~ => ' + declaration)
         p = run([BUILD / 'supply', ROOT / 'tool/seed.elf', tree, 'echo', root / 'record'],
                 cwd=ROOT, capture_output=True, timeout=45)
         assert p.returncode == int(reject), (folder, p.stderr[-500:])
@@ -44,9 +44,9 @@ with TemporaryDirectory() as tmp:
         return run([BUILD / 'supply', '--check', tree, 'echo', root / 'saved'],
                    cwd=ROOT, capture_output=True).returncode == 0
 
-    write('App/Project.vt', 'Main () => ((),"",(("./Inner","Echo","Run")),"Run")')
+    write('App/Project.vt', 'Main ~ => (~,"",(("./Inner","Echo","Run")),"Run")')
     write('App/test/test_outer.py', '')
-    write('App/source/Inner/Project.vt', 'Main () => (("Main.vt"),"",(),"Echo")')
+    write('App/source/Inner/Project.vt', 'Main ~ => (("Main.vt"),"",~,"Echo")')
     write('App/source/Inner/source/Main.vt', 'Echo xs => xs')
     write('App/source/Inner/test/test_inner.py', '')
     original, keys = compile_at('App')
@@ -73,18 +73,18 @@ with TemporaryDirectory() as tmp:
     compile_at('Examples', reject=True)
     # A valid fragment in a plain folder still has no supplying project.
     write('Examples/Loose.vt', 'Run xs => xs')
-    write('Consumer/Project.vt', 'Main () => ((((),"/Examples","Loose.vt")),"",(),"Run")')
+    write('Consumer/Project.vt', 'Main ~ => (((~,"/Examples","Loose.vt")),"",~,"Run")')
     compile_at('Consumer', reject=True)
     # The same reference works as soon as Examples is a real flat project.
-    write('Examples/Project.vt', 'Main () => ((),"",(),"")')
+    write('Examples/Project.vt', 'Main ~ => (~,"",~,"")')
     compile_at('Consumer')
     (tree / 'Examples/Project.vt').unlink()
 
-    direct, selected = compile_at(folder, declaration='(("Examples/Streams","App"),"Run",())')
+    direct, selected = compile_at(folder, declaration='(("Examples/Streams","App"),"Run",~)')
     assert direct == original
     # An explicit replacement must not hide an ill-formed default.
     compile_at(folder, reject=True, declaration=(
-        f'(("Examples/..","App"),"Run",(("App","{folder}","Main",())))'))
+        f'(("Examples/..","App"),"Run",(("App","{folder}","Main",~)))'))
     moved, reads = compile_at(folder)
     assert reads == selected
     assert original == moved

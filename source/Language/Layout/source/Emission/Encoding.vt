@@ -21,7 +21,7 @@ RV64I
 Upper ((a,b,c,d,e,f,g,_,_,_,_,_)) => (a,b,c,d,e,f,g)
 Lower ((_,_,_,_,_,_,_,a,b,c,d,e)) => (a,b,c,d,e)
 Assemble
-    ((),_) => ()
+    (~,_) => ~
     (((instr) rest),table) => Cat (ToBytes(RV64I(instr),table),Assemble(rest,table))
 RegBits
     (0) => (.....)

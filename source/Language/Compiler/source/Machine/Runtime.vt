@@ -1,6 +1,6 @@
 // Five-instruction runtime. The label comments describe offsets from 0x10000.
 // Services are ordinary site replacement patterns. No BEQ or ADDI.
-Kernel (()) => (
+Kernel ~ => (
     // +416 Start   Linux process entry, no arguments after the program name. argc = 1.
     Site (12,Memory(2,0))
     Site (8,Plus(Cell(12),Cell(12)))
@@ -420,7 +420,7 @@ Kernel (()) => (
     PC (Link(0),Plus(Cell(8),1372))
 )
 
-Requests (()) => (
+Requests ~ => (
     Suspend (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1668)))
     Inspect (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),564)))
     Complete (PC(Link(31),Plus(Cell(8),1508)),Site(0,Plus(Cell(0),Cell(0))))
@@ -439,8 +439,8 @@ Requests (()) => (
     WhenPair (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),4)))
 )
 
-FailurePC (()) => (56,3,1,0,0,0,0,0)
-EqualityPC (()) => (252,3,1,0,0,0,0,0)
+FailurePC ~ => (56,3,1,0,0,0,0,0)
+EqualityPC ~ => (252,3,1,0,0,0,0,0)
 
-FormPC (()) => (176,4,1,0,0,0,0,0)
-Padding (()) => (0,0,0,0,0,0,0,0)
+FormPC ~ => (176,4,1,0,0,0,0,0)
+Padding ~ => (0,0,0,0,0,0,0,0)

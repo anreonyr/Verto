@@ -84,22 +84,22 @@ for n in range(9):
 prefix=source('ReadAny').split('\nAny\n')[0]+'\nAny\n'
 rhs={None:'Any rest',0:'.',1:'*'}
 for z,o,e in itertools.product([None,0,1],[None,0,1],[0,1]):
-    src=prefix+f"    ((.) rest) => {rhs[z]}\n    ((*) rest) => {rhs[o]}\n    () => {rhs[e]}\n"
+    src=prefix+f"    ((.) rest) => {rhs[z]}\n    ((*) rest) => {rhs[o]}\n    ~ => {rhs[e]}\n"
     fn=Runner(code(src))
     for n in range(6):
         for x in range(1<<n):
             fn.run(n,x,(z,o,e))
 print('18 transition tables and shadowing OK')
 for bad in [
-    prefix+"    ((x) xs) => Any x\n    () => .",
-    prefix+"    ((x) xs) => Any Any(xs)\n    () => .",
+    prefix+"    ((x) xs) => Any x\n    ~ => .",
+    prefix+"    ((x) xs) => Any Any(xs)\n    ~ => .",
     prefix+"    ((x) xs) => Any xs",
-    prefix+"    ((*) xs) => *\n    () => .",
+    prefix+"    ((*) xs) => *\n    ~ => .",
     prefix+"    (x, y) => *\n    _ => .",
     prefix+"    ((#x) #x) => *\n    _ => .",
     source('ReadAny').replace('((Bit) Flags)','((Bit) Bad)'),
     source('ReadAny').replace('((Bit) Flags)','((Bit) Flags)\nFlags :: (Bit, Bit)'),
-    source('ReadAny').replace('Flags :: ()\n',''),
+    source('ReadAny').replace('Flags :: ~\n',''),
     source('ReadAny').replace('Bit :: .\nBit :: *','Bit :: (., .)\nBit :: (*, *)'),
     source('DynamicAny').replace('out => Any flags','flags => Any flags')
 ]:

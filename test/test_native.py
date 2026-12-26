@@ -14,7 +14,7 @@ def layout(source, fail=False):
 
 start = 'F s[8] :: [a[4],b[4]] => '
 for pattern in ['(a b)', '(a : b : c)', '(a :: b c)', '(#a #a)', 'a = (x,y)', '(a,,b)', '(a,)']:
-    core('Main '+pattern+' => ()', True)
+    core('Main '+pattern+' => ~', True)
     layout(start+'a\nUnused '+pattern+' => .', True)
 for expr in ['s{a := b}', 's{a => b,a => a}', 's{a => b,}', 's{a}', 's{b => }']:
     core('Main s :: (a,b) => '+expr, True)
@@ -24,10 +24,10 @@ print('PASS both readers reject ambiguous partitions, legacy forms and malformed
 with tempfile.TemporaryDirectory() as d:
     exe = Path(d) / 'test.elf'
     # A grouping is a pattern boundary. It cannot change the Form of a capture.
-    exe.write_bytes(core('Main () => Eq (((*.),(..)),(*...))\nEq (#v,#v) => (89)\nEq (_,_) => (78)'))
+    exe.write_bytes(core('Main ~ => Eq (((*.),(..)),(*...))\nEq (#v,#v) => (89)\nEq (_,_) => (78)'))
     assert execute(exe, b'') == b'Y'
     assert layout(start+'Eq (((*.),(..)),(*...))\nEq (#v,#v) => *\nEq (_,_) => .') == layout(start+'*')
-    exe.write_bytes(core('Main () => Check "3.33333"\nCheck (a,b,c,d,e,f,g) => (55)'))
+    exe.write_bytes(core('Main ~ => Check "3.33333"\nCheck (a,b,c,d,e,f,g) => (55)'))
     assert execute(exe, b'') == b'7'
 print('PASS common Form in both entries, 7 ASCII bytes')
 
@@ -58,14 +58,14 @@ for a,b,c in permutations(terms):
                (f'AtMiddle({a},{b},{c})',b==terms[0])]
 for args in permutations([terms[0],terms[1],'(.*..)']):
     checks.append(('Agree('+','.join(args)+')',False))
-checks += [('Agree((),(()),((),()))', True),('Agree(*,(*),((*,())))',True),
+checks += [('Agree(~,(~),(~,~))', True),('Agree(*,(*),((*,~)))',True),
            ('Agree(19,(19),((19)))',True),('Agree(19,(1,9),19)',False),
            ('Agree(*,1,*)',False),('Agree("A",(*.....*.),(( *.....*. )))',True),
            ('Leaf (*)',False), ('Leaf Project (*)',True),
            ('Four ((*.),(..))',False),('Four Project ((*.),(..))',True)]
 with tempfile.TemporaryDirectory() as d:
     exe = Path(d) / 'common.elf'
-    exe.write_bytes(core('Main () => ('+','.join('ToByte '+x for x,_ in checks)
+    exe.write_bytes(core('Main ~ => ('+','.join('ToByte '+x for x,_ in checks)
                          +')\nToByte * => 89\nToByte . => 78\n'+shared))
     verdicts = execute(exe, b'')
     assert len(verdicts) == len(checks)

@@ -8,35 +8,35 @@ from check_cpu import run_case
 
 
 def reject(source):
-    execute(target('core'), b'\nMain () => ()\n' + source, reject=True)
-    execute(target('interpret'), b'Main () => ()\n' + source, reject=True)
+    execute(target('core'), b'\nMain ~ => ~\n' + source, reject=True)
+    execute(target('interpret'), b'Main ~ => ~\n' + source, reject=True)
     execute(target('mixed'), b'Read s[8] => *\n' + source, reject=True)
 
 
 # Single-byte names are an independent check of the source alphabet.
 # Check legal declarations together, but isolate each expected failure.
-names = (ascii_letters + '+-/%&<>^|~;\\').encode()
-declarations = b''.join(b'Get%d () => !%c\n' % (i, c) for i, c in enumerate(names))
-execute(target('core'), b'\nMain () => ()\n' + declarations)
-execute(target('interpret'), b'Main () => ()\n' + declarations)
+names = (ascii_letters + '+-/%&<>^|;\\').encode()
+declarations = b''.join(b'Get%d ~ => !%c\n' % (i, c) for i, c in enumerate(names))
+execute(target('core'), b'\nMain ~ => ~\n' + declarations)
+execute(target('interpret'), b'Main ~ => ~\n' + declarations)
 execute(target('mixed'), b'Read s[8] => *\n' + declarations)
 for c in range(128):
     if c not in names:
-        reject(b'Get () => !%c\n' % c)
+        reject(b'Get ~ => !%c\n' % c)
 
 # Decimal is a whole token, with its spelling still intact. Digits are
 # legal continuations of a name. A rule application has a name at its head.
 for digit in b'0123456789':
     first = bytes([digit])
     for raw in (first, b'-' + first, first + b'X'):
-        reject(b'Get () => !' + raw)
-        reject(b'Get ?' + raw + b' => ()')
-        reject(b'Get () => ' + raw + b'(())')
-    reject(b'Get () => ' + first + b'X')
+        reject(b'Get ~ => !' + raw)
+        reject(b'Get ?' + raw + b' => ~')
+        reject(b'Get ~ => ' + raw + b'(~)')
+    reject(b'Get ~ => ' + first + b'X')
 for bad in (b'X\rY', b'X\x00Y', b'X\x1fY', b'X\x7fY', b'X\x80Y', b'X\xffY'):
-    reject(b'Get () => !' + bad)
+    reject(b'Get ~ => !' + bad)
 for bad in (b'\x80', b'\xff', b'\r', b'\n', b'\xc3\xa9'):
-    reject(b'Get () => "' + bad + b'"')
+    reject(b'Get ~ => "' + bad + b'"')
 
 # All single-line ASCII content, including controls, comment markers and
 # punctuation. Test byte order and the high bit independently of the reader.
@@ -57,13 +57,13 @@ for start in range(0, len(alphabet), 8):
 
 # A source atom, a byte, a character spelling and a declaration are different.
 rules = """
-Id () => !X09 // 非 ASCII 注释、"、!、? 和 // 都不进入源码
+Id ~ => !X09 // 非 ASCII 注释、"、!、? 和 // 都不进入源码
 Hit ?X09 => 1
 Hit _ => 0
 Same (#x,#x) => 1
 Same (_,_) => 0
 """.replace('\n', '\r\n')
-cases = [('Hit Id ()', 1), ('Hit "X09"', 0), ('Same(09,9)', 0),
+cases = [('Hit Id ~', 1), ('Hit "X09"', 0), ('Same(09,9)', 0),
          ('Same(-9,9)', 0), ('Same(-9,-9)', 1), ('Same(65,"A")', 0),
          ('Same("A",(*.....*.))', 1), ('Same("9",9)', 0),
          ('Same("//",(****.*..****.*..))', 1)]
@@ -88,9 +88,9 @@ print('PASS distinct numeric labels, width, padding, literal data and simultaneo
 # across a carriage return or pass half a CRLF to the alphabet.
 for reader in (target('core'), target('lift')):
     for row in (b'', b'Foo', b'Foo Bar'):
-        source = row + b'\nMain () => (65)\n'
+        source = row + b'\nMain ~ => (65)\n'
         assert execute(reader, source) == execute(reader, source.replace(b'\n', b'\r\n'))
-    source = b'Foo\nMain () => Is Foo\nIs ?Foo => (65)\n'
+    source = b'Foo\nMain ~ => Is Foo\nIs ?Foo => (65)\n'
     assert execute(reader, source) == execute(reader, source.replace(b'\n', b'\r\n'))
-    execute(reader, b'F\roo\nMain () => (65)\n', reject=True)
+    execute(reader, b'F\roo\nMain ~ => (65)\n', reject=True)
 print('PASS LF and CRLF external names and body in core and lift')

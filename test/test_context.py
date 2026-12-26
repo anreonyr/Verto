@@ -9,7 +9,7 @@ sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import run_case
 
 rules = (ROOT / 'test/examples/Context.vt').read_text()
-adapter = (ROOT / 'source/Language/Layout/source/Library/ProjectFields.vt').read_text() + '\nSite _ => ()\n'
+adapter = (ROOT / 'source/Language/Layout/source/Library/ProjectFields.vt').read_text() + '\nSite _ => ~\n'
 cases = []
 
 
@@ -20,7 +20,7 @@ def check(entry, rule, projected, explicit, want):
 
 
 def flat(n, align=1):
-    bits = ','.join(f'({i},(1,1,()))' for i in range(n))
+    bits = ','.join(f'({i},(1,1,~))' for i in range(n))
     return f'({n},{align},({bits}))'
 
 
@@ -31,18 +31,18 @@ check(nine, 'WidthOf', 'Cell x', flat(9), 9)
 check(nine, 'SameOrigin', '(Site s,Site a)', '((7,0),(7,0))', 1)
 check(nine, 'SameWidth', '(Cell s,Cell a)',
       f'((16,1,((0,{flat(3)}),(3,{flat(9)}),(12,{flat(4)}))),{flat(3)})', 0)
-check(nine, 'SameOrigin', '(Site Form x,Site x)', '((),(7,3))', 0)
-check(nine, 'SameOrigin', '(Site (a,b),Site a)', '((),(7,0))', 0)
+check(nine, 'SameOrigin', '(Site Form x,Site x)', '(~,(7,3))', 0)
+check(nine, 'SameOrigin', '(Site (a,b),Site a)', '(~,(7,0))', 0)
 
 # Equal spans and top-level offsets, but x's first bit is itself a group.
 pair = 'F s[8] :: [x[2] :: [a[1] :: [b[1]],c[1]], y[2]]'
-nested = '(2,1,((0,(1,1,((0,(1,1,()))))),(1,(1,1,()))))'
+nested = '(2,1,((0,(1,1,((0,(1,1,~))))),(1,(1,1,~))))'
 check(pair, 'SameWidth', '(Cell x,Cell y)', f'({nested},{flat(2)})', 1)
 check(pair, 'FirstLeaf', 'Cell x', nested, 0)
 check(pair, 'FirstLeaf', 'Cell y', flat(2), 1)
 check(pair, 'SameOrigin', '(Site x,Site y)', '((7,0),(7,2))', 0)
 check(pair, 'SameOrigin', '(Site (x,y),Site x)', '((7,0),(7,0))', 1)
-check(pair, 'SameOrigin', '(Site (*...),Site x)', '((),(7,0))', 0)
+check(pair, 'SameOrigin', '(Site (*...),Site x)', '(~,(7,0))', 0)
 check('F s[8] :: [x[4 8]]', 'AlignmentOf', 'Cell x', flat(4, 8), 8)
 
 for hole, payload, off in [('5', 11, 8), ('_[5]', 16, 3)]:

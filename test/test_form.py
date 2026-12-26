@@ -15,7 +15,7 @@ def main():
     a, b, c = '(*...)', '((*.),(..))', '((*.),.,.)'
     cases = [(f'Three({x},{y},{z})', {a:52,b:50,c:51}[y]) for x,y,z in permutations([a,b,c])]
     cases += [(f'Three({x},{y},{z})', 78) for x,y,z in permutations([a,b,'(.*..)'])]
-    cases += [('Shape Form (())',0), ('Shape Form (*,())',1),
+    cases += [('Shape Form (~)',0), ('Shape Form (*,~)',1),
               ('Shape Form (19)',5), ('Shape Form ((*.),(..))',4),
               ('Atom (*)',78), ('Atom Form (*)',89),
               (f'BoundaryTest {a}',52), (f'BoundaryTest {b}',50),
@@ -26,15 +26,15 @@ def main():
     count = inspect(cases, helper, interpreter)
     # An independent list of leaf sequences. Include ordering, empty slots,
     # prefixes of unequal length and numeric atoms distinct from bit leaves.
-    items = [('()', ''), ('(())',''), ('((),())',''), ('*','*'), ('(*)','*'),
+    items = [('~', ''), ('(~)',''), ('(~,~)',''), ('*','*'), ('(*)','*'),
              ('1','1'), ('(1)','1'), ('19','K'), ('(19)','K'), ('(1,9)','19'),
-             ('(*.)','*.'), ('(.,*)','.*'), ('((*) (.,()))','*.'),
+             ('(*.)','*.'), ('(.,*)','.*'), ('((*) (.,~))','*.'),
              (a,'*...'),(b,'*...'),(c,'*...')]
     for p in range(0,len(items),4):
         rows = [(f'Same({x},{y})',89 if left==right else 78)
                 for (x,left),(y,right) in product(items[p:p+4],items)]
         count += inspect(rows, helper, interpreter)
-    for invalid in ['Main #v => ()','Main (#v,v) => v','Main a :: #v => a',
+    for invalid in ['Main #v => ~','Main (#v,v) => v','Main a :: #v => a',
                     'Main s :: (a :: #v,#v) => s{v => a}']:
         execute(target('core'), ('\n'+invalid+'\n').encode(), reject=True)
     print('PASS Core interpreter and RV64I agree with',count,'Form expectations, 4 invalid captures rejected')
@@ -63,9 +63,9 @@ if __name__ == '__main__':
     split_common()
 
     # Separated alternatives and unrelated heads in the same name bucket.
-    inspect([('Alpha *',1),('Alpha .',2),('Also ()',3)], """
+    inspect([('Alpha *',1),('Alpha .',2),('Also ~',3)], """
 Alpha * => 1
-Also () => 3
+Also ~ => 3
 Alpha _ => 2
 Alpha * => 4
 """,target('interpret'))

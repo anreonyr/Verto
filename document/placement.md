@@ -3,13 +3,13 @@
 [Build.vt](../source/Build.vt) 选择目标、根实例和程序入口。每个 [Project.vt](../source/Examples/Reverse/Project.vt) 声明直接需要的实例。显式绑定仍可以为某个目标改变工程来源、声明入口或端口。主机的 [supply.c](../tool/supply.c) 只打开编译器给出的文件键。
 
 ~~~verto
-reverse () => (("Examples","Reverse"),"Run",())
+reverse ~ => (("Examples","Reverse"),"Run",~)
 ~~~
 
 构建 Reverse 不需要在 Build 中再写一遍 Sequence。Reverse 自己声明导入。
 
 ~~~verto
-Main () => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
+Main ~ => (("Main.vt"),"",((("Library","Sequence"),"Rev","Reverse")),"Run")
 ~~~
 
 这是一对普通的串。第一条指定物理分组，第二条指定实例端口。`Library/Sequence` 只在取文件时出现。装配后的规则身份仍由 `Sequence` 和 `Rev` 决定。裸字符串端口、批量导入和改名仍然有效。

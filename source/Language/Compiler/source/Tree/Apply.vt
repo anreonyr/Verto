@@ -3,7 +3,7 @@
 // Build the suffix expression here. Its consumer decides when to open it.
 BuildTree
     (((?K,name) : tail),env,defs) => Dispatch (BuildTree(tail,env,defs),Lookup(name,defs),name)
-    ((),env,defs) => Nil
+    (~,env,defs) => Nil
     ((?K,name),env,defs) => Constant (name)
     ((?V,key),env,defs) => Capture (BoundValue(Find(key,env)))
     ((?P,l,r),env,defs) => Fork (Nil,Fork(BuildTree(l,env,defs),BuildTree(r,env,defs)))

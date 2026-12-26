@@ -22,18 +22,18 @@ def constant(src, expected):
 factor = """
 Space (w, _, kids) => (w,Places kids)
 Places
-    () => ()
-    (()) => (())
+    ~ => ~
+    (~) => (~)
     ((p,c) : more) => ((p,Space c) : Places more)
 Need (_, a, kids) => (a,Limits kids)
 Limits
-    () => ()
-    (()) => (())
+    ~ => ~
+    (~) => (~)
     ((_,c) : more) => (Need c : Limits more)
 Recover ((w,kids),(a,limits)) => (w,a,Merge(kids,limits))
 Merge
-    ((),()) => ()
-    ((()),(())) => (())
+    (~,~) => ~
+    ((~),(~)) => (~)
     (((p,c) : more),(a : rest)) => ((p,Recover(c,a)) : Merge(more,rest))
 Rebuild c => Recover (Space c,Need c)
 """
@@ -47,11 +47,11 @@ Equal ($c,$c) => 1
 Equal (_,_) => 0
 Same ((p,a,b),(q,c,d)) => SameCuts (a,c)
 SameCuts
-    ((#w,((#p,(#n,())))),(#w,((#p,(#n,()))))) => 1
+    ((#w,((#p,(#n,~)))),(#w,((#p,(#n,~))))) => 1
     (_,_) => 0
 """
-strong = '((10,0),(8,1,((0,(8,8,())))),(........))'
-weak = strong.replace('(8,8,())', '(8,1,())')
+strong = '((10,0),(8,1,((0,(8,8,~)))),(........))'
+weak = strong.replace('(8,8,~)', '(8,1,~)')
 tail = weak.replace('(8,1,((0,', '(16,1,((0,')
 inspect([(f'Equal(Again {strong},{strong})', 1),
          (f'Equal(Again {strong},{weak})', 0),
@@ -63,7 +63,7 @@ words = [3, 0x0803, 0xabab03, 0xffffff] + [3 | (1 << i) for i in range(8, 24)]
 views = [
     ('5', ['- 11 5 0'], '((0,(3,1,_)),(8,(8,1,_)))'),
     ('_[5]', ['_ 11 5 1'], '((0,(3,1,_)),(3,(5,1,(_,_,_,_,_))),(8,(8,1,_)))'),
-    ('[5]', ['_ 11 5 1', '- 11 5 0'], '((0,(3,1,_)),(3,(5,1,(()))),(8,(8,1,_)))'),
+    ('[5]', ['_ 11 5 1', '- 11 5 0'], '((0,(3,1,_)),(3,(5,1,(~))),(8,(8,1,_)))'),
 ]
 for hole, middle, children in views:
     head = f'Read s[24] :: [n[8], data[16] :: [lo[3], {hole}, hi[8]]] => '

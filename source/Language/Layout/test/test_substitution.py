@@ -39,9 +39,9 @@ def contexts():
     read(head + 'Align r\nAlign $(_,a,_) => i32 a', 1)
     pair = 'F s[8] :: [x[4], y[4]] => '
     read(pair + 'Where (x,y)\nWhere (@(base,_),@(base,p)) => i32 p', 4)
-    read(pair + '(Has (x,y),Has (x,(),y))' + HAS, 1)
-    read(pair + 'Together ((x,y),(x,(),y))\nTogether ($c,$c) => *\nTogether (_,_) => .', 0)
-    read(pair + 'Together ((x,y),(x,(),y))\nTogether (#v,#v) => *\nTogether (_,_) => .', 1)
+    read(pair + '(Has (x,y),Has (x,~,y))' + HAS, 1)
+    read(pair + 'Together ((x,y),(x,~,y))\nTogether ($c,$c) => *\nTogether (_,_) => .', 0)
+    read(pair + 'Together ((x,y),(x,~,y))\nTogether (#v,#v) => *\nTogether (_,_) => .', 1)
 
     # A recut uses the whole argument. Extracting the payload first loses
     # its padding. No physical reads may be inferred from an unbounded tail.
@@ -122,7 +122,7 @@ def legal_updates():
     # Bare erases padding. Only the original physical group can be a target.
     run_case('F s[8] :: [8] => s{s => s}', OCTETS, edit=lambda x: x, writes=lambda _: [])
     code('F x[8] => Use Form x' + FORM + 'Use r :: [8] => r{r => r}', deny=True)
-    code('F x[8] => U ()\nU r => r{r => ()}', deny=True)
+    code('F x[8] => U ~\nU r => r{r => ~}', deny=True)
     print('PASS repeated reads, single-occurrence writes, disjoint swaps, pure and mixed results')
 
 

@@ -26,7 +26,7 @@ execute(ex('Set'),[(128,64,44)])
 # Refuse invalid declarations, narrowing, unknown sizes, mismatched swaps and overflow.
 for bad in ['F ((x) xs) => x','F (x :: Absent) => x','Loop :: Loop\nF (x :: Loop) => x',
     "F (x :: ?Bit) => x",'Var :: .\nVar :: (*, *)\nF (x :: Var) => x',
-    'Bits :: ()\nBits :: ((Bit) Bits)\nF (x :: Bits) => x',
+    'Bits :: ~\nBits :: ((Bit) Bits)\nF (x :: Bits) => x',
     'F ((x :: Bit) xs) => Fail xs\nFail ((a) _) => a','F s :: (a :: Half, b :: Byte) => s{a => b, b => a}',
     'F s :: (x :: Byte) => s{x => 256}','F s :: (x :: Byte) => s{x => -129}',
     'F s :: (x :: Byte) => s{x => i8 128}','F s :: (x :: Byte) => s{x => i16 44}',

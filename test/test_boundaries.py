@@ -9,9 +9,9 @@ from check_cpu import code, run_case
 # The very same binding has a visible effect only at an explicit call.
 cat = '\nCat (x,y) => {}\n'
 body = cat + 'Join (a,b) => b\n'
-main = 'Main () => Cat ((65),(66))'
+main = 'Main ~ => Cat ((65),(66))'
 entry = 'Read s[8] => Cat ((*),(.))'
-for expr in ('Join x y', '(x y)', '(x ())', '(x (y))', '((*) x y)', '(Join(x,y) x)'):
+for expr in ('Join x y', '(x y)', '(x ~)', '(x (y))', '((*) x y)', '(Join(x,y) x)'):
     src = main + body.format(expr)
     compile_source(src, reject=True)
     execute(target('interpret'), src.encode(), reject=True)
@@ -32,7 +32,7 @@ for expr in ('((*) y)', '(* : y)'):
 print('PASS explicit dynamic concatenation and static prefixes in both readers')
 
 for call in ('F . *', 'F .*'):
-    src = f'Main () => {call}\nF (x,y) => (2)\n'
+    src = f'Main ~ => {call}\nF (x,y) => (2)\n'
     compile_source(src, reject=True)
     execute(target('interpret'), src.encode(), reject=True)
     code(f'Read s[8] => {call}\nF (x,y) => *\n', deny=True)
@@ -43,7 +43,7 @@ images = []
 for forms, answer in zip(groups, (2, 1)):
     group = []
     for call in forms:
-        src = f'Main () => {call}\nF (x,y) => (2)\nF ((x,y)) => (1)\n'
+        src = f'Main ~ => {call}\nF (x,y) => (2)\nF ((x,y)) => (1)\n'
         layout = f'Read s[8] => {call}\nF (x,y) => *\nF ((x,y)) => .\n'
         assert execute(target('interpret'), src.encode()) == f'{answer}\n'.encode()
         check(src, b'', bytes([answer]))

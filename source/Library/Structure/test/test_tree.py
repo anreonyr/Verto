@@ -4,12 +4,12 @@ from tempfile import TemporaryDirectory
 from support import execute, target
 from trees import trees, compile_probe
 
-# Shape, Form and Length match (tree). Native projects the raw tree directly.
+# Shape takes the raw tree. Form and Length match (tree). Native projects the raw tree directly.
 probe = """
 Run
-    () => ()
+    ~ => ~
     input => Inspect Tree input
-Inspect (t,rest) => Fields (Shape(t),Form(t),Length(t),Native t,Run rest)
+Inspect (t,rest) => Fields (Shape t,Form(t),Length(t),Native t,Run rest)
 Native #v => v
 Fields (s,f,n,native,tail)
     => Show (s,Show(f,Show(n,Show(native,Show(Restore(s,f),tail)))))
@@ -32,13 +32,13 @@ with TemporaryDirectory() as tmp:
 
 # Exercise exact exhaustion, empty slots, out-of-range cuts and improper tails.
 cases = """
-Main () => (
-    First Split((.),((),*,.))
+Main ~ => (
+    First Split((.),(~,*,.))
     Last Split((..),(*,.))
     Empty Split((...),(*,.))
     Empty Split((*),(*,.))
     Empty Split((.),(* : .))
-    Whole Split((),(*,.))
+    Whole Split(~,(*,.))
     Whole Split((.),(*,.))
     Atom Restore(.,*)
     Empty Restore(.,(*))
@@ -46,17 +46,17 @@ Main () => (
     Empty Restore(.,(.*))
     Empty Restore(*,*)
     Pair Restore((. : .),(*.))
-    Pair Restore(Shape((* : .)),Form((* : .)))
-    Nil Restore((),())
+    Pair Restore(Shape (* : .),Form((* : .)))
+    Nil Restore(~,~)
 )
-First ((()),(*,.)) => 1
-Last ((*,.),()) => 2
-Empty () => 3
+First ((~),(*,.)) => 1
+Last ((*,.),~) => 2
+Empty ~ => 3
 Whole (left,right) => Check Append(left,right)
 Check (*,.) => 4
 Atom (*) => 5
 Pair ((* : .)) => 6
-Nil (()) => 7
+Nil (~) => 7
 """
 program = (cases + Path('../source/Tree.vt').read_text()).encode()
 wanted = bytes([1, 2, 3, 3, 3, 4, 4, 5, 3, 3, 3, 3, 6, 6, 7])
@@ -71,7 +71,7 @@ print('PASS 3873 trees, ordinary and projected Form, exact restoration and list 
 # would also accept an implementation that never moved either child.
 swaps = """
 Run
-    () => ()
+    ~ => ~
     input => WriteBoth Tree input
 WriteBoth (t,rest) => Show (Swap t,Show(Swap Swap t,Run rest))
 Swap (a : b) => (b : a)

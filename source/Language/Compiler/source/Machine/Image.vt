@@ -1,6 +1,6 @@
 Assemble
-    ((),_) => ()
+    (~,_) => ~
     (((instr) rest),table) => Cat (ToBytes(RV64I(instr),table),Assemble(rest,table))
 Packets
-    ((),_) => ()
+    (~,_) => ~
     (((((key) instructions)) rest),table) => (((key,Assemble(instructions,table))) Packets(rest,table))

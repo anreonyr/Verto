@@ -2,8 +2,8 @@
 // A failed branch jumps to the next clause of the same head.
 // No runtime variable table. Every capture is replaced by a path from Arg.
 Plan
-    ((),env,body,defs,fail) => BuildTree (body,env,defs)
-    (((((),path)) todo),env,body,defs,fail) => Decide (Open(path),Plan(todo,env,body,defs,fail),fail)
+    (~,env,body,defs,fail) => BuildTree (body,env,defs)
+    ((((~,path)) todo),env,body,defs,fail) => Decide (Open(path),Plan(todo,env,body,defs,fail),fail)
     (((((?K,name),path)) todo),env,body,defs,fail) => TestTree (path,Constant(name),Plan(todo,env,body,defs,fail),fail)
     (((((?V,key),path)) todo),env,body,defs,fail) => Bind (Find(key,env),key,path,todo,env,body,defs,fail)
     ((((?Anon,_)) todo),env,body,defs,fail) => Plan (todo,env,body,defs,fail)
@@ -16,5 +16,5 @@ Bind
 // Fuse equal projections only after the ordinary repeated binding is known.
 TestTree
     ((?Jump,(254,1),left),(?Jump,(254,1),right),yes,fail) => Decide (Jump((254),Fork(Leaves(left),Leaves(right))),yes,fail)
-    (left,right,yes,fail) => Decide (Jump((),Fork(Open(left),Open(right))),yes,fail)
+    (left,right,yes,fail) => Decide (Jump(~,Fork(Open(left),Open(right))),yes,fail)
 GuardCell (path,yes,fail) => Decide (Open(path),fail,Decide(RefA(path),yes,fail))

@@ -22,6 +22,8 @@ def packet(source, files):
 def literal(value):
     if isinstance(value, str):
         return '"' + value + '"'
+    if not value:
+        return '~'
     return '(' + ','.join(map(literal, value)) + ')'
 
 
@@ -30,7 +32,7 @@ def module(name, exports, imports=(), *, atoms='', files=None):
 
 
 def project(*modules, entry=('App', 'Run')):
-    return 'Main () => ' + literal((entry, modules)) + '\n'
+    return 'Main ~ => ' + literal((entry, modules)) + '\n'
 
 
 def execute(image, data):

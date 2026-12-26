@@ -10,7 +10,7 @@ SameWidth
     (_,_) => 0
 FirstLeaf (_,_,((_,child),_)) => IsLeaf child
 IsLeaf
-    (_,_,()) => 1
+    (_,_,~) => 1
     (_,_,_) => 0
 SecondOffset
     (_,_,(_,(p,_))) => p

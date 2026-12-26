@@ -13,13 +13,13 @@ Run
     (2 : bytes) => Flag CheckExtent(((........) : Body bytes))
     (3 : bytes) => Flag CheckExtent(((********) : Body bytes))
 Body
-    () => ()
+    ~ => ~
     (_ : more) => ((.......*) : Body more)
 Counts
-    () => ()
+    ~ => ~
     (marks : rest) => Dots (marks,Counts rest)
 Dots
-    ((),tail) => (10 : tail)
+    (~,tail) => (10 : tail)
     ((. : marks),tail) => (46 : Dots(marks,tail))
 Flag . => (0)
 Flag * => (1)
@@ -41,19 +41,19 @@ with TemporaryDirectory() as tmp:
     assert execute(image, bytes([2]) + bytes(255)) == bytes([0])
 
 cases = """
-Main () => (
+Main ~ => (
     Flag CheckExtent(((**......), (*...*...), (.*...*..)))
     Flag CheckExtent(((.*......), (*...*...), (.*...*..)))
     Flag CheckExtent(((*.......)))
     Flag CheckExtent(((*.......), (........)))
-    Flag CheckExtent(((.*......), ()))
+    Flag CheckExtent(((.*......), ~))
     Flag CheckExtent(((.*......), (........*)))
-    Flag CheckExtent(((.*......), (.,.,.,.,.,.,.,())))
+    Flag CheckExtent(((.*......), (.,.,.,.,.,.,.,~)))
     Empty Lengths(((*..)))
 )
 Flag . => 0
 Flag * => 1
-Empty () => 0
+Empty ~ => 0
 """
 source = (cases + Path('../source/Tree.vt').read_text() + Path('../source/Extent.vt').read_text()).encode()
 expected = bytes([1, 0, 1, 0, 0, 0, 0, 0])

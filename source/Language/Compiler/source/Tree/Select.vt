@@ -2,17 +2,17 @@
 // Data encoding: empty = nil, list cell = (nil,(head,tail)), literal = (nonempty,bits).
 // A path is an ordinary expression made from Arg, RefA and RefB.
 // The anonymous label (empty name) compares two raw trees. nil means equal.
-TreeEqual (()) => Decide (RefA(Arg),EqEmpty(()),EqPair(()))
-EqEmpty (()) => Decide (RefB(Arg),Nil,Fork(Nil,Nil))
-EqPair (()) => Decide (RefB(Arg),Fork(Nil,Nil),EqBoth(()))
-EqBoth (()) => Decide (Jump((),Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))),Jump((),Fork(RefB(RefA(Arg)),RefB(RefB(Arg)))),Fork(Nil,Nil))
+TreeEqual ~ => Decide (RefA(Arg),EqEmpty ~,EqPair ~)
+EqEmpty ~ => Decide (RefB(Arg),Nil,Fork(Nil,Nil))
+EqPair ~ => Decide (RefB(Arg),Fork(Nil,Nil),EqBoth ~)
+EqBoth ~ => Decide (Jump(~,Fork(RefA(RefA(Arg)),RefA(RefB(Arg)))),Jump(~,Fork(RefB(RefA(Arg)),RefB(RefB(Arg)))),Fork(Nil,Nil))
 
 // Private labels begin with a non-ASCII byte. Compare projected leaves
 // without rebuilding either argument. Only a use of the Form constructs it.
-Binary (program) => GroupRows (Contexts program,(),())
-Prelude (()) => (
-    ((),TreeEqual(()))
-    ((254),Jump((),Fork(Jump((254,1),RefA(Arg)),Jump((254,1),RefB(Arg)))))
+Binary (program) => GroupRows (Contexts program,~,~)
+Prelude ~ => (
+    (~,TreeEqual ~)
+    ((254),Jump(~,Fork(Jump((254,1),RefA(Arg)),Jump((254,1),RefB(Arg)))))
     ((254,1),Jump((254,4),Jump((254,2),Fork(Leaves(Arg),Nil))))
     ((254,2),Decide(RefA(Arg),RefB(Arg),Jump((254,3),Arg)))
     ((254,3),Decide(RefA(RefA(Arg)),Jump((254,7),Arg),Fork(Nil,Fork(RefA(Arg),RefB(Arg)))))
@@ -25,14 +25,14 @@ Prelude (()) => (
 // Record each head once in source order. Grouped clauses also answer
 // constructor vs call queries without searching every duplicate head.
 GroupRows
-    ((),order,defs) => Cat (Prelude(()),EmitRows(Rev order,defs))
+    (~,order,defs) => Cat (Prelude ~,EmitRows(Rev order,defs))
     (((((?P,(?P,(?K,name),?Anon),p),q)) rows),order,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,order,defs)
 AddRow
     (?Absent,name,row,rows,order,defs) => GroupRows (rows,((name) order),Extend(name,(row),defs))
     ((?Hit,same),name,row,rows,order,defs) => GroupRows (rows,order,Extend(name,((row) same),defs))
 EmitRows
-    ((),_) => ()
+    (~,_) => ~
     (((name) rest),defs) => Cat (Chain(name,Rev BoundValue(Lookup(name,defs)),defs),EmitRows(rest,defs))
 Chain
-    (key,((p,q)),defs) => ((key,Plan(((p,Arg)),(),q,defs,Reject)))
-    (key,(((p,q)) more),defs) => (((key,Plan(((p,Arg)),(),q,defs,Jump(((255) key),Arg)))) Chain(((255) key),more,defs))
+    (key,((p,q)),defs) => ((key,Plan(((p,Arg)),~,q,defs,Reject)))
+    (key,(((p,q)) more),defs) => (((key,Plan(((p,Arg)),~,q,defs,Jump(((255) key),Arg)))) Chain(((255) key),more,defs))

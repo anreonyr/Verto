@@ -1,7 +1,7 @@
 // A、B 共用一条提交队列。每个票号只能使用一次。
 // 缓冲区、事件、检查结果和错误原因沿用外部协议中的符号。
 
-Render () => Check (
+Render ~ => Check (
     (A,Acquire)
     (A,Submit,41)
     (B,Acquire)
@@ -18,7 +18,7 @@ Render () => Check (
     (A,Present,43)
 )
 
-EarlyReuse () => Check (
+EarlyReuse ~ => Check (
     (A,Acquire)
     (A,Submit,41)
     (A,Fail,41)
@@ -99,7 +99,7 @@ Commit
 SubmitOnce
     (#ticket,(#ticket : _),_) => Error (ReusedTicket(ticket))
     (ticket,(_ : rest),state) => SubmitOnce (ticket,rest,state)
-    (ticket,(),state :: (_,_,queue,used)) => Next (state{
+    (ticket,~,state :: (_,_,queue,used)) => Next (state{
         queue => Join (queue,(ticket))
         used => (ticket : used)
     })
@@ -107,12 +107,12 @@ SubmitOnce
 
 // 顺序读取事件。失败时保留原状态和未执行的事件。
 
-Check events => Run (events,(Free,Free,(),()))
+Check events => Run (events,(Free,Free,~,~))
 
 Run
     ((event : rest),state) => Continue (state,event,rest,Step(state,event))
-    ((),(?Free,?Free,(),_)) => Accepted
-    ((),(a,b,queue,_)) => Incomplete ((a,b,queue),Drain(a,b,queue))
+    (~,(?Free,?Free,~,_)) => Accepted
+    (~,(a,b,queue,_)) => Incomplete ((a,b,queue),Drain(a,b,queue))
 
 Continue
     (_,_,rest,(?Next,after)) => Run (rest,after)
@@ -129,10 +129,10 @@ Local
     (_,_,rest) => rest
 
 Ordered
-    ((),_,_) => ()
+    (~,_,_) => ~
     ((#ticket : rest),(?Flight,#ticket,_,?Busy),b) => ((A,Complete,ticket) : Ordered(rest,Free,b))
     ((#ticket : rest),a,(?Flight,#ticket,_,?Busy)) => ((B,Complete,ticket) : Ordered(rest,a,Free))
 
 Join
-    ((),ys) => ys
+    (~,ys) => ys
     ((x : xs),ys) => (x : Join (xs,ys))

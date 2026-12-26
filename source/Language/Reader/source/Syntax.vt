@@ -1,12 +1,12 @@
 // Match bytes with their left and right context before the byte fallback.
-Lex (((61) (62) rest),word,acc) => Lex (rest,(),((Fwd) Flush(word,acc)))
-Lex (((60) (61) rest),word,acc) => Lex (rest,(),((Back) Flush(word,acc)))
-Lex (((58) (58) rest),word,acc) => Lex (rest,(),((BindAs) Flush(word,acc)))
+Lex (((61) (62) rest),word,acc) => Lex (rest,~,((Fwd) Flush(word,acc)))
+Lex (((60) (61) rest),word,acc) => Lex (rest,~,((Back) Flush(word,acc)))
+Lex (((58) (58) rest),word,acc) => Lex (rest,~,((BindAs) Flush(word,acc)))
 
 // Parentheses always group a tree. Only field dimensions retain adjacency.
-Lex (((91) rest),(),acc) => Lex (rest,(),((Bracket) acc))
-Lex (((91) rest),word,acc) => Lex (rest,(),((Tight) Flush(word,acc)))
-Lex (((34) rest),word,acc) => StringTokens (rest,(),Flush(word,acc),Codes(()))
+Lex (((91) rest),~,acc) => Lex (rest,~,((Bracket) acc))
+Lex (((91) rest),word,acc) => Lex (rest,~,((Tight) Flush(word,acc)))
+Lex (((34) rest),word,acc) => StringTokens (rest,~,Flush(word,acc),Codes ~)
 
 // One position. A singleton ends the row. Otherwise the left token
 // must have a spelling that denotes a symbol before it is read as a value.

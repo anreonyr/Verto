@@ -1,6 +1,6 @@
 Bit :: .
 Bit :: *
-Flags :: ()
+Flags :: ~
 Flags :: ((Bit) Flags)
 
 Read flags :: Flags => Any flags
@@ -8,4 +8,4 @@ Read flags :: Flags => Any flags
 Any
     ((*) _) => *
     ((.) xs) => Any xs
-    () => .
+    ~ => .

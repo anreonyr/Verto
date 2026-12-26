@@ -4,6 +4,8 @@ Verto 用模式描述一串输入，用替换规则构造结果。可以直接�
 
 本分支实验由外层模式决定读取哪些子串。规则的顺序仍然有效。实现、性能和已知差异见[按需执行实验](document/experiment/observed.md)。历史样例与全量测试仍在迁移。
 
+空串写作 `~`，`(~)` 是含一个空串的串。旧版源码与库调用的改法见[空串迁移](document/empty.md)。
+
 ## 跑一遍 Reverse
 
 需要小端 64 位 Linux、GNU Make、C11 编译器和可用的 `/proc/self/fd`。运行器预留 8 GiB 虚拟地址空间。以下命令在仓库根目录运行。
@@ -40,7 +42,7 @@ printf abcd | build/run build/reverse.elf
 ## 从一条规则看两条执行路径
 
 ~~~verto
-Main () => Pick (1,Fail 0,7)
+Main ~ => Pick (1,Fail 0,7)
 Pick (0,x,_) => (x)
 Pick (1,_,y) => (y)
 Fail 1 => 11
@@ -50,8 +52,8 @@ Fail 1 => 11
 
 ~~~sh
 make build/interpret.elf build/core.elf
-printf 'Main () => (65)\n' | build/run build/interpret.elf
-printf '\nMain () => (65)\n' | build/run build/core.elf >build/a.elf
+printf 'Main ~ => (65)\n' | build/run build/interpret.elf
+printf '\nMain ~ => (65)\n' | build/run build/core.elf >build/a.elf
 build/run build/a.elf
 ~~~
 

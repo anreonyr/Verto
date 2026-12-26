@@ -44,13 +44,13 @@ Pick
 Record bits => Open Decode(bits)
 Open
     (s) => Checked (CheckExtent(s), s)
-    () => ()
+    ~ => ~
 Checked
     (*, (n, a, b)) => ((n, b, a))
-    (_, _) => ()
+    (_, _) => ~
 ~~~
 
-这里输入的是 [Encode](../source/Library/Structure/Description.md) 产生的描述串。Decode 读完一棵树的形状，再按叶子数读内容，成功时把树包成一项。Open 取回原树 s。[CheckExtent](../source/Library/Structure/Extent.md) 数出 s 中的字节总数，计入头部本身，最后一条成功规则再限定恰有三项。成功结果仍包成一项。结构损坏、总长不符或项数不对均得到 `()`。
+这里输入的是 [Encode](../source/Library/Structure/Description.md) 产生的描述串。Decode 读完一棵树的形状，再按叶子数读内容，成功时把树包成一项。Open 取回原树 s。[CheckExtent](../source/Library/Structure/Extent.md) 数出 s 中的字节总数，计入头部本身，最后一条成功规则再限定恰有三项。成功结果仍包成一项。结构损坏、总长不符或项数不对均得到 `~`。
 
 编码只描述值。假如将正文读作 `[lo[3], 5, hi[8]]`，从 `03 00 00` 改成 `03 08 00` 只翻转了一个填充位。两次得到的有效内容和形状都一样。对原正文重新划分却能读回不同的低字节。要保留这种能力，须保留原输入。若还要写回，读者应能从规则里指出具体目标。
 
@@ -60,13 +60,13 @@ Checked
 
 ~~~verto
 Join
-    ((),ys) => ys
+    (~,ys) => ys
     ((x : xs),ys) => (x : Join(xs,ys))
 ~~~
 
 ~~~verto
 Join
-    ((),ys) => ys
+    (~,ys) => ys
     (((x) xs),ys) => ((x) Join(xs,ys))
 ~~~
 
@@ -77,7 +77,7 @@ Join
 ## 读名字时追到声明
 
 ~~~verto
-Initial () => !Free
+Initial ~ => !Free
 Accept
     x :: ?Free => Confirm x
     _ => 0
@@ -105,7 +105,7 @@ make test SCOPE=Library/Structure
 
 | 问题 | 可由普通规则完成的部分 | 必须保留的信息及反例 |
 |---|---|---|
-| [#8 配对](https://github.com/anreonyr/Verto/issues/8) | [首尾分解、连接与交换](../source/Language/Compiler/test/test_pairs.py)都使用原有的配对和替换 | `(())` 的两个空子树都占 [0,0)，单改其中一个要知道它在左还是右。输出字节串仍需检查空尾 |
+| [#8 配对](https://github.com/anreonyr/Verto/issues/8) | [首尾分解、连接与交换](../source/Language/Compiler/test/test_pairs.py)都使用原有的配对和替换 | `(~)` 的两个空子树都占 [0,0)，单改其中一个要知道它在左还是右。输出字节串仍需检查空尾 |
 | [#9 切点](https://github.com/anreonyr/Verto/issues/9) | [两个步长的遍历](../source/Language/Layout/document/intervals.md)能等分已知的正规串。无条件恒等调用可以传递等宽条件 | 未知字段需要父组预算和约束。[写回两侧](../source/Language/Layout/document/widths.md)使用有效位数。去掉交换只构造 `(b,a)`，就无法从 16 唯一求出 8 和 8 |
 | [#12 位置](https://github.com/anreonyr/Verto/issues/12) | 跳过的区间由父跨度和子项的起止点得到。实际地址决定可保证的对齐 | [五位的三种写法](../source/Language/Layout/document/ownership.md)使后项同址，却有不同的有效序号或子项数。声明要求也不能由实际地址反推 |
 | [#13 结构](https://github.com/anreonyr/Verto/issues/13) | [Shape 和 Form](../source/Library/Structure/README.md)唯一恢复有限纯 Bit 树。观察 Cell 时一次遍历计算跨度和描述，省去另建宽度树 | 重新切开跳过的五位要保留原输入。描述可以复制，写入仍要找到原位置，检查重叠和可写性 |

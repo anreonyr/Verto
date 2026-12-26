@@ -7,7 +7,7 @@ from support import execute, target
 
 
 def observe(body, rules, expected, inputs=()):
-    source = f'Main () => {body}\n{rules}\nFail 1 => 11\n'
+    source = f'Main ~ => {body}\n{rules}\nFail 1 => 11\n'
     text = execute(target('interpret'), source.encode(), reject=expected is None)
     assert text == b''.join(b'%d\n' % n for n in expected or ()), (source, text)
     with TemporaryDirectory() as tmp:
@@ -40,13 +40,13 @@ observe('Test (7,8,Fail 0)', 'Test #x => Drop x\nDrop _ => (7)', bytes([7]))
 first = 'Test #x => First x\nFirst (a : _) => (a)'
 observe('Test (7,8,Fail 1)', first, bytes([7]))
 observe('Test (7,8,Fail 0)', first, None)
-observe('Test ((7,8,Fail 0),())', 'Test (#x,#x) => (7)\nTest _ => (0)', None)
+observe('Test ((7,8,Fail 0),~)', 'Test (#x,#x) => (7)\nTest _ => (0)', None)
 # Repeated structural bindings compare only as far as the first difference.
 # A nested comparison may itself call rules and use the comparison stack.
 site = 'T (@x,@x) => (7)\nT _ => (8)\nId x => x'
-observe('T (((1,2),(),()),((Id 1,2),(),()))', site, bytes([7]))
-observe('T (((1,Fail 0),(),()),((Id 2,2),(),()))', site, bytes([8]))
-observe('T (((1,Fail 0),(),()),((Id 1,2),(),()))', site, None)
+observe('T (((1,2),~,~),((Id 1,2),~,~))', site, bytes([7]))
+observe('T (((1,Fail 0),~,~),((Id 2,2),~,~))', site, bytes([8]))
+observe('T (((1,Fail 0),~,~),((Id 1,2),~,~))', site, None)
 cell = 'T ($x,$x) => (7)\nT _ => (8)\nCheck 1 => 1'
-observe('T (((),(Check 1,2,3),()),((),(1,Check 1,3),()))', cell, bytes([8]))
+observe('T ((~,(Check 1,2,3),~),(~,(1,Check 1,3),~))', cell, bytes([8]))
 print('PASS demand, failure, dynamic selection, projections and complete output')

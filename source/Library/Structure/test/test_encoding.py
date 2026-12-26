@@ -29,33 +29,33 @@ def check(label, rules, expected):
 
 # Two genuine rule heads. The table stores references to them. Resolve starts
 # only after a name lookup. Reversing the table exposes a first-match collision.
-queries = [f'Find ({key} (),{order} ())' for order in ('Forward', 'Backward')
+queries = [f'Find ({key} ~,{order} ~)' for order in ('Forward', 'Backward')
            for key in ('Left', 'Right')]
 program = """
-Forward () => ((Left (),X1c),(Right (),Xq1))
-Backward () => ((Right (),Xq1),(Left (),X1c))
+Forward ~ => ((Left ~,X1c),(Right ~,Xq1))
+Backward ~ => ((Right ~,Xq1),(Left ~,X1c))
 Find (name,table) => Resolve (Lookup(name,table),X1c,Xq1)
 Resolve
-    (#k,#k,_) => X1c ()
-    (#k,_,#k) => Xq1 ()
+    (#k,#k,_) => X1c ~
+    (#k,_,#k) => Xq1 ~
     (_,_,_) => 0
-X1c () => 65
-Xq1 () => 66
+X1c ~ => 65
+Xq1 ~ => 66
 """
 
 flat = """
 Lookup
     (#k,((#k,ref) : _)) => ref
     (name,(_ : rest)) => Lookup (name,rest)
-    (_,()) => ()
+    (_,~) => ~
 """
 
 per_byte = """
 Lookup
     (name,((key,ref) : rest)) => Select (Equal(name,key),ref,name,rest)
-    (_,()) => ()
+    (_,~) => ~
 Equal
-    ((),()) => *
+    (~,~) => *
     ((#x : xs),(#x : ys)) => Equal (xs,ys)
     (_,_) => .
 Select
@@ -89,9 +89,9 @@ for label, spellings, lookup, expected in [
         ('shortest grouped, per byte', bits, per_byte, b'ABAB'),
         ('eight bits per byte', fixed, flat, b'ABAB')]:
     left, right = spellings
-    keys = f'Left () => {left}\nRight () => {right}\n'
+    keys = f'Left ~ => {left}\nRight ~ => {right}\n'
     common = program + keys + lookup
-    check(label, 'Main () => ' + row(queries) + common, expected)
+    check(label, 'Main ~ => ' + row(queries) + common, expected)
     for query, value in zip(queries, expected):
         # Layout returns a single RV64I result. Neither input may be written.
         run_case('Read s[8] => i32 ' + query + common, [0, 255],
@@ -100,21 +100,21 @@ for label, spellings, lookup, expected in [
 # Applying the same lossy projection to numeric values changes observable
 # matches. In particular, 1 and 9 happen to concatenate to the low bits of 19.
 comparisons = """
-Main () => (
+Main ~ => (
     Same(09,9)
-    Same(0,())
+    Same(0,~)
     Same(19,(1,9))
     Same(65,"A")
     Same(X1c,"X1c")
     Pair 19
     Pair X1c
-    Same(Leading (),Nine ())
-    Same(Zero (),())
-    Same(Nineteen (),(One (),Nine ()))
+    Same(Leading ~,Nine ~)
+    Same(Zero ~,~)
+    Same(Nineteen ~,(One ~,Nine ~))
     Same((*.....*.),"A")
-    Same(Spelling (),"X1c")
-    Pair Nineteen ()
-    Pair Spelling ()
+    Same(Spelling ~,"X1c")
+    Pair Nineteen ~
+    Pair Spelling ~
 )
 Same
     (#x,#x) => 1
@@ -122,9 +122,11 @@ Same
 Pair
     (_ : _) => 1
     _ => 0
-X1c () => 65
-Spelling () => ((...**.*.),(*...**..),(**...**.))
+X1c ~ => 65
+Spelling ~ => ((...**.*.),(*...**..),(**...**.))
 """
 for name, text in [('Leading', '09'), ('Nine', '9'), ('Zero', '0'), ('Nineteen', '19'), ('One', '1')]:
-    comparisons += f'{name} () => ({shortest(int(text))})\n'
+    bits = shortest(int(text))
+    value = f'({bits})' if bits else '~'
+    comparisons += f'{name} ~ => {value}\n'
 check('atoms and candidate encodings', comparisons, bytes(7) + bytes([1])*7)
