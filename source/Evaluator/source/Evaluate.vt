@@ -1,5 +1,8 @@
-// Core inputs are closed trees. The shared matcher can open a pair directly.
-// The only failure left after dispatch is a mismatched constructor.
+// Reading validates the whole, nonempty rule stream before a rule may
+// discard part of its argument. This observes source, never a rule result.
+Execute (program :: #(_ : _),name,args) => Start (Contexts program,name,args,())
+
+// Ordinary Verto patterns demand one layer at a time.
 MatchItem (pat,arg,env) => Match (pat,arg,env)
 MatchSpecial (_,_,_) => No
 
@@ -11,11 +14,14 @@ Leaves
     ((?P,a,b),tail) => Leaves (a,Leaves(b,tail))
 Normal
     ((?P,x,())) => x
-    (xs) => xs
+    // Observing a Form needs the entire leaf sequence, even when the
+    // caller subsequently discards the tail of that projection.
+    (xs :: #(_ : _)) => xs
+    (()) => ()
 
-// A head with no defining clauses is an ordinary constructor.
+// No fallback for Hit. A demanded inner failure cannot match an outer
+// wildcard. An absent head remains an ordinary constructor.
 Library (name,args) => P (K(name),args)
-Fallback ((?Hit,_,_),name,_) => Missing (name)
 Plain value => value
 Substitute (ctx,rhs,table) => Evaluate (ctx,rhs,table)
 

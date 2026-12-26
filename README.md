@@ -1,8 +1,8 @@
 # Verto
 
-> 本分支验证[让原串的嵌套决定替换顺序](document/local-rewrite.md)。默认语法保持不变。自举与独立重建通过，仍有 42 个旧测试脚本失败，暂不合并。
+> 本分支验证[由外层模式决定观察范围](document/observed.md)。默认写法不变，未读取的子串可以跳过。自编译成本与深层转发的栈开销上升，暂不合并。
 >
-> 前序实验依次验证[子串与左邻](document/neighbours.md)、[单串规则](document/one-tree.md)、[串首匹配](document/head-tree.md)、[出现位置](document/context.md)和[语法规则](document/grammar.md)。下方示例和旧文档尚未全部迁移。
+> 前序实验依次验证[局部替换](document/local-rewrite.md)、[子串与左邻](document/neighbours.md)、[单串规则](document/one-tree.md)、[串首匹配](document/head-tree.md)、[出现位置](document/context.md)和[语法规则](document/grammar.md)。下方示例和旧文档尚未全部迁移。
 
 Verto 用模式描述输入，用替换规则构造结果。编译器把普通规则编译为 RV64I Linux ELF。编译器、库和用户程序都用自己的 `Project.vt` 声明边界。选择目标、发现依赖、绑定实例、生成源码也由 Verto 规则完成。
 

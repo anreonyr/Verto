@@ -10,7 +10,7 @@ UnitRows
     ((),_) => ()
     (src,owner) => ReadRows (src,(252 : owner))
 DeclareUnit (owner,rows,atoms,imports,out) => Interface (rows,LocalNames(Collect(rows,()),owner,AtomNames(atoms,Imports(imports,()))),out)
-Interface (rows,names,out) => (rows,names,Expose(out,names,()))
+Interface (rows,names,out) => Expose (out,names,(),rows)
 LocalNames
     ((),_,names) => names
     (((name,_,_) : rest),owner,names) => LocalNames (rest,owner,Put(name,Head(OwnedKey(owner,name)),names))
@@ -25,8 +25,10 @@ Imports
 // Project the local bindings onto the public names. Looking up each
 // requested name here also checks unused exports, including re-exports.
 Expose
-    ((),_,out) => out
-    ((name : more),names,out) => Expose (more,names,Put(name,BoundValue(Find(name,names)),out))
+    ((),names,out,rows) => (rows,names,out)
+    ((name : more),names,out,rows) => Export (Find(name,names),name,more,names,out,rows)
+Export ((?Hit,binding),name,more,names,out,rows) => Published (Put(name,binding,out),more,names,rows)
+Published (out :: (_ : _),more,names,rows) => Expose (more,names,out,rows)
 
 // A public binding is either a declaration or another public binding.
 // Only the latter needs a further lookup. A repeated edge in this path
@@ -34,7 +36,7 @@ Expose
 Resolve
     ((?Head,key),_,_) => key
     ((?Outside,owner,name),table,seen) => FromUnit (BoundValue(Find(owner,table)),name,table,Put(OwnedKey(owner,name),(),seen))
-FromUnit ((_,_,out),name,table,seen) => Resolve (BoundValue(Find(name,out)),table,seen)
+FromUnit ((_,_,out),name,table,seen :: (_ : _)) => Resolve (BoundValue(Find(name,out)),table,seen)
 
 // The entry starts at the same public interface as every import.
 CloseProject (owner,name,table) => SelectEntry (Resolve(Outside(owner,name),table,()),ResolveUnits(table,table))
@@ -46,8 +48,9 @@ LocateEntry
     (key,(_ : rest),rows) => LocateEntry (key,rest,rows)
 ResolveUnits
     ((),_) => ()
-    (((_,(rows,bindings,_)) : rest),table) => Cat (CompileAll(rows,BindingsOf(bindings,table)),ResolveUnits(rest,table))
+    (((_,(rows,bindings,_)) : rest),table) => Cat (BindingsOf(bindings,table,rows,()),ResolveUnits(rest,table))
 // Resolve every binding in the unit, even if no rule uses the name.
 BindingsOf
-    ((),_) => ()
-    (((name,binding) : more),table) => ((name,Outside,Resolve(binding,table,())) : BindingsOf(more,table))
+    ((),_,rows,names) => CompileAll (rows,Rev names)
+    (((name,binding) : more),table,rows,names) => Resolved (Resolve(binding,table,()),name,more,table,rows,names)
+Resolved (key :: (_ : _),name :: (_ : _),more,table,rows,names) => BindingsOf (more,table,rows,((name,Outside,key) : names))

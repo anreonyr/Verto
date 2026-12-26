@@ -15,15 +15,23 @@ Value
     ((?RefA,x),rest) => Value (x,((LeftRef) rest))
     ((?RefB,x),rest) => Value (x,((RightRef) rest))
     ((?Fork,x,y),rest) => Value (x,((Save) Value(y,((MakePair) rest))))
+    ((?Delay,name,x),rest) => Value (x,((Suspend) (Address(name)) rest))
+    ((?Open,x),rest) => Value (x,((Inspect) rest))
+    ((?Leaves,x),rest) => Value (x,((Complete) rest))
     ((?Jump,name,x),rest) => Value (x,((Invoke) (Address(name)) rest))
 
 // A guard has at least one short failure exit. WhenNil and WhenPair test
 // opposite outcomes. Both keep the original parameter for the next clause.
 EndTerm
+    // Reaching a rule in result position already demands its outer cell.
+    ((?Delay,name,x),rest) => Value (x,((Recur) (Address(name)) rest))
     (?Reject,rest) => ((Abort) rest)
     ((?Jump,name,x),rest) => Value (x,((Recur) (Address(name)) rest))
     ((?Decide,test,yes,?Reject),rest) => Value (test,((WhenNil) (Reject) EndTerm(yes,rest)))
     ((?Decide,test,yes,(?Jump,name,?Arg)),rest) => Value (test,((WhenNil) (Address(name)) EndTerm(yes,rest)))
     ((?Decide,test,?Reject,no),rest) => Value (test,((WhenPair) (Reject) EndTerm(no,rest)))
     ((?Decide,test,(?Jump,name,?Arg),no),rest) => Value (test,((WhenPair) (Address(name)) EndTerm(no,rest)))
+    ((?RefA,x),rest) => Value (RefA(x),((Inspect) (GiveBack) rest))
+    ((?RefB,x),rest) => Value (RefB(x),((Inspect) (GiveBack) rest))
+    (?Arg,rest) => ((GetArg) (Inspect) (GiveBack) rest)
     (x,rest) => Value (x,((GiveBack) rest))

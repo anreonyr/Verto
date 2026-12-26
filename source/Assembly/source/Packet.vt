@@ -2,7 +2,11 @@
 // Consume powers of ten directly from the input. A wrong length fails
 // before allocating a list of that length.
 PacketFiles (bytes) => Sources (Record(bytes),())
-Sources ((project,rest),files) => (project,FilePairs(rest,files))
+// Even a descriptor which reads no files consumes the entire packet.
+Sources ((project,rest),files) => Framed (project,FilePairs(rest,files))
+Framed
+    (project,()) => (project,())
+    (project,files :: (_ : _)) => (project,files)
 FilePairs
     ((),files) => files
     (src,files) => FileName (Record(src),files)

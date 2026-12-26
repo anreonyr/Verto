@@ -34,7 +34,7 @@ Rules (()) => (
 units = ['Evaluator/source/' + name + '.vt'
          for name in ('Context', 'Match', 'Evaluate', 'Apply')]
 units += ['Table/source/Lookup.vt', 'Exact/source/Compare.vt']
-public = 'K V P C Label Anon Yes No Hash Hit Absent Matched Missing Compile Public A B G Relay'
+public = 'K V P C Label Anon Yes No Hash Hit Absent Matched Compile Public A B G Relay'
 program = '\n'.join([public, probe] + [(ROOT / 'source' / f).read_text() for f in units])
 with TemporaryDirectory() as tmp:
     image = Path(tmp) / 'neighbours.elf'

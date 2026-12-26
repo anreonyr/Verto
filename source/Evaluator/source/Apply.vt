@@ -1,4 +1,3 @@
-Execute (program,name,args) => Start (Contexts program,name,args,())
 Start (program,name,args,facts) => Try ((program,facts),program,P(P(K(name),()),args))
 Try
     ((program,_),(),(?P,(?P,(?K,name),_),args)) => Fallback (FirstHead(name,program),name,args)
@@ -21,13 +20,12 @@ Fallback (?Absent,name,args) => Library (name,args)
 // for operands with pending bit tests ahead of this clause.
 CompareBound (left,_,right,env) => Identical (SameTree(left,right),env)
 
-// The source item owns the order. Expose its parent to the matcher,
-// but never use the match subject to decide which word to run next.
+// The pattern in Try decides how much of Inside is observed. Passing a
+// binding or dropping it does not inspect the suffix. A new item starts fresh.
 Evaluate (ctx,rhs,table) => Inside (ctx,rhs,table,())
 Inside
     (ctx,((a : b) : tail),table,outer) => Under (ctx,P((a : b),outer),tail,table)
     (ctx,focus,table,_) => Rebuild (ctx,focus,table)
-// Put the recursive result first. The backend can wait with just one argument tree.
 Under (ctx,left,tail,table) => Replace (Inside(ctx,tail,table,left),ctx,left)
 Replace (value,ctx :: (program,_),left) => Try (ctx,program,P(left,Plain value))
 

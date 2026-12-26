@@ -1,3 +1,4 @@
+Execute (program,name,args) => Start (Contexts program,name,args,())
 // A replacement in tail position keeps its original target across helper
 // calls. Inside another expression only its reconstructed value is used.
 Substitute (ctx,rhs,table) => Plain Evaluate(ctx,rhs,table)

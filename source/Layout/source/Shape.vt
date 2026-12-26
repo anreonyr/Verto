@@ -55,7 +55,9 @@ SameProduct
 
 // The first rule fixes the calling convention. Helpers have ordered
 // alternatives. Index and CheckTies still reject unmarked rebinding.
-Inspect (((((?P,(?K,name),_),_)) rest),()) => OtherHeads (name,rest)
+// Read the entire rule stream, as in Core, including unused helpers.
+Inspect (rules :: #(_ : _),()) => CheckHeads rules
+CheckHeads (((?P,(?K,name),_),_) : rest) => OtherHeads (name,rest)
 OtherHeads
     (_,()) => Yes
     (name,((((?P,(?K,key),_),_)) more)) => DistinctHead (SameTree(name,key),name,more)

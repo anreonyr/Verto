@@ -7,4 +7,4 @@ Backend (()) => (
     "Lower.vt"
     "Runtime.vt"
 )
-Instructions (()) => "Label Arg Nil RefA RefB Fork Constant Decide Jump Reject Site Cell Plus Memory PC Link Environment Neg GetArg GetNil LeftRef RightRef Save MakePair GetAtom Invoke Recur GiveBack Abort WhenNil WhenPair Address Literal"
+Instructions (()) => "Label Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves Suspend Inspect Complete Site Cell Plus Memory PC Link Environment Neg GetArg GetNil LeftRef RightRef Save MakePair GetAtom Invoke Recur GiveBack Abort WhenNil WhenPair Address Literal"

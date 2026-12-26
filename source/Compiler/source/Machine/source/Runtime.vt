@@ -77,16 +77,17 @@ Kernel (()) => (
     Site (18,Plus(Cell(18),Cell(28)))
     Site (5,Memory(8,192))
     PC (Link(0),Plus(Cell(5),0))
-    // Unreachable padding preserves the fixed runtime addresses.
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
+    // +704 CompareChildren   An earlier difference leaves later children untouched.
+    // Preserve both occurrences and the comparison base across nested matches.
+    Memory (18,0,Cell(6))
+    Memory (18,8,Cell(5))
+    Memory (18,16,Cell(20))
+    Site (18,Plus(Cell(18),Cell(29)))
+    Site (10,Plus(Cell(5),Cell(0)))
+    Site (7,Memory(10,0))
+    PC (Link(31),Plus(Cell(7),564))
+    Site (10,Memory(18,Neg(24)))
+    PC (Link(0),Plus(Cell(8),1440))
     // +740 Print   Emit the second byte of each byte atom address.
     Site (20,Plus(Cell(10),Cell(0)))
     Site (17,Memory(8,344))
@@ -97,7 +98,7 @@ Kernel (()) => (
     Site (6,Memory(20,16))
     Site (20,Memory(6,16))
     Site (5,Memory(6,8))
-    Memory (11,Neg(1),Cell(5))
+    PC (Link(0),Plus(Cell(8),1744))
     Site (10,Plus(Cell(12),Cell(0)))
     Environment (0)
     Site (5,Plus(Cell(10),Cell(10)))
@@ -170,7 +171,7 @@ Kernel (()) => (
     PC (Link(0),Plus(Cell(8),1068))
     PC (Link(0),Plus(Cell(8),1188))
     PC (Link(0),Plus(Cell(8),1188))
-    PC (Link(0),Plus(Cell(8),1076))
+    PC (Link(0),Plus(Cell(8),1756))
     PC (Link(0),Plus(Cell(8),824))
     // +1020 Compare   Iterative structural equality. Stack top always has a continuation.
     Site (20,Plus(Cell(18),Cell(0)))
@@ -213,13 +214,13 @@ Kernel (()) => (
     Site (18,Plus(Cell(18),Cell(29)))
     Site (5,Memory(5,8))
     Site (6,Memory(6,8))
-    PC (Link(0),Plus(Cell(8),1044))
+    PC (Link(0),Plus(Cell(8),704))
     // +1156 Pop
     Site (7,Memory(8,400))
     Site (18,Plus(Cell(18),Cell(7)))
     Site (5,Memory(18,8))
     Site (6,Memory(18,16))
-    PC (Link(0),Plus(Cell(8),1044))
+    PC (Link(0),Plus(Cell(8),704))
     // +1176 Agree
     Site (18,Plus(Cell(20),Cell(0)))
     Site (10,Plus(Cell(23),Cell(0)))
@@ -270,7 +271,7 @@ Kernel (()) => (
     Site (5,Memory(5,8))
     PC (Link(0),Plus(Cell(8),1256))
     // +1320 AtomDispatchLeft
-    PC (Link(0),Plus(Cell(8),1280))
+    PC (Link(0),Plus(Cell(8),1768))
     // +1324 StartRight
     Site (17,Memory(8,376))
     Memory (18,0,Cell(14))
@@ -301,7 +302,7 @@ Kernel (()) => (
     Site (5,Memory(5,8))
     PC (Link(0),Plus(Cell(8),1340))
     // +1412 AtomDispatchRight
-    PC (Link(0),Plus(Cell(8),1372))
+    PC (Link(0),Plus(Cell(8),1776))
     // +1416 TestAtom   Compare by interned atom identity. A shorter left side cannot match.
     Memory (5,16,Cell(17))
     Memory (6,16,Cell(16))
@@ -311,15 +312,16 @@ Kernel (()) => (
     PC (Link(0),Plus(Cell(8),1176))
     // +1436 Exhausted
     PC (Link(0),Plus(Cell(8),1188))
-    // The buffer contains only Nil or Atom. Skip the Pair tag slots.
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
+    // +1440 CompareRight   The Form cursor only uses Nil and Atom slots.
+    // A forced child now contains its result, so restore the original pointers.
+    Site (7,Memory(10,0))
+    PC (Link(31),Plus(Cell(7),564))
+    Site (7,Memory(8,400))
+    Site (18,Plus(Cell(18),Cell(7)))
+    Site (6,Memory(18,0))
+    Site (5,Memory(18,8))
+    Site (20,Memory(18,16))
+    PC (Link(0),Plus(Cell(8),1044))
     Site (0,Plus(Cell(0),Cell(0)))
     Site (0,Plus(Cell(0),Cell(0)))
     Site (0,Plus(Cell(0),Cell(0)))
@@ -329,9 +331,99 @@ Kernel (()) => (
     // +1492 RightContinue
     Site (13,Plus(Cell(13),Cell(21)))
     PC (Link(0),Plus(Cell(8),1416))
+    // +1500 OpenNil   Tag +564 returns a single layer. Tag +568 visits all leaves.
+    PC (Link(0),Plus(Cell(31),0))
+    PC (Link(0),Plus(Cell(8),1536))
+    // +1508 Complete   Keep the original occurrence. Visit the head before the tail.
+    Memory (18,0,Cell(10))
+    Memory (18,8,Cell(31))
+    Site (18,Plus(Cell(18),Cell(28)))
+    PC (Link(0),Plus(Cell(8),1564))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // +1528 OpenPair
+    PC (Link(0),Plus(Cell(31),0))
+    PC (Link(0),Plus(Cell(8),1700))
+    // +1536 Finish
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (10,Memory(18,0))
+    Site (31,Memory(18,8))
+    PC (Link(0),Plus(Cell(31),0))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // +1556 OpenAtom
+    PC (Link(0),Plus(Cell(31),0))
+    PC (Link(0),Plus(Cell(8),1536))
+    // +1564 Visit
+    Site (5,Memory(10,0))
+    PC (Link(31),Plus(Cell(5),564))
+    Site (5,Memory(10,0))
+    PC (Link(0),Plus(Cell(5),568))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // +1584 OpenCall   The extra frame retains the cell and its observer during the call.
+    Memory (18,0,Cell(10))
+    Memory (18,8,Cell(31))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (6,Memory(10,16))
+    Site (10,Memory(10,8))
+    PC (Link(7),Plus(Cell(8),1648))
+    // +1608 Share   Copy the returned layer once. Atom payloads retain their interned address.
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (6,Memory(18,0))
+    Site (31,Memory(18,8))
+    Site (5,Memory(10,0))
+    Memory (6,0,Cell(5))
+    Site (5,Memory(10,8))
+    Memory (6,8,Cell(5))
+    Site (5,Memory(10,16))
+    Memory (6,16,Cell(5))
+    PC (Link(0),Plus(Cell(31),0))
+    // +1648 Enter
+    Memory (18,0,Cell(9))
+    Memory (18,8,Cell(7))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (9,Plus(Cell(10),Cell(0)))
+    PC (Link(0),Plus(Cell(6),0))
+    // +1668 Suspend   Three words hold the observation tag, original argument and rule address.
+    Site (5,Memory(8,408))
+    Memory (19,0,Cell(5))
+    Memory (19,8,Cell(10))
+    Site (5,Memory(31,0))
+    Memory (19,16,Cell(5))
+    Site (10,Plus(Cell(19),Cell(0)))
+    Site (19,Plus(Cell(19),Cell(29)))
+    PC (Link(0),Plus(Cell(31),8))
+    // +1700 Children   A source pair contains one internal pair of head and tail.
+    Site (6,Memory(10,16))
+    Site (10,Memory(6,8))
+    Site (6,Memory(6,16))
+    Memory (18,0,Cell(6))
+    Site (18,Plus(Cell(18),Cell(21)))
+    PC (Link(31),Plus(Cell(8),1508))
+    Site (18,Plus(Cell(18),Cell(26)))
+    Site (10,Memory(18,0))
+    PC (Link(0),Plus(Cell(8),1564))
+    // +1736 Output   Finish the result before the first write, including partial failures.
+    PC (Link(31),Plus(Cell(8),1508))
+    PC (Link(0),Plus(Cell(8),740))
+    // +1744 Payload   Read through a shared atom before printing its byte.
+    Site (5,Memory(5,8))
+    Memory (11,Neg(1),Cell(5))
+    PC (Link(0),Plus(Cell(8),772))
+    // +1756 EqualAtoms
+    Site (5,Memory(5,8))
+    Site (6,Memory(6,8))
+    PC (Link(0),Plus(Cell(8),1076))
+    // +1768 FormLeft
+    Site (5,Memory(5,8))
+    PC (Link(0),Plus(Cell(8),1280))
+    // +1776 FormRight
+    Site (5,Memory(5,8))
+    PC (Link(0),Plus(Cell(8),1372))
 )
 
 Requests (()) => (
+    Suspend (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1668)))
+    Inspect (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),564)))
+    Complete (PC(Link(31),Plus(Cell(8),1508)),Site(0,Plus(Cell(0),Cell(0))))
     GetArg (Site(10,Plus(Cell(9),Cell(0))),Site(0,Plus(Cell(0),Cell(0))))
     GetNil (Site(10,Plus(Cell(23),Cell(0))),Site(0,Plus(Cell(0),Cell(0))))
     LeftRef (Site(10,Memory(10,8)),Site(0,Plus(Cell(0),Cell(0))))
@@ -351,4 +443,4 @@ FailurePC (()) => (56,3,1,0,0,0,0,0)
 EqualityPC (()) => (252,3,1,0,0,0,0,0)
 
 FormPC (()) => (176,4,1,0,0,0,0,0)
-Padding (()) => (0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)
+Padding (()) => (0,0,0,0,0,0,0,0)

@@ -24,7 +24,8 @@ SourceKey (key,files,state) => Supplied (Find(key,files),key,state)
 Supplied
     ((?Hit,_),key,state) => ((key),state)
     (?Absent,key,(missing,jobs,claimed)) => ((key),(Include(key,missing),jobs,claimed))
-Producer (key,tool,files,(inputs,(missing,jobs,claimed))) => ((key),(missing,Pending(Find(key,files),key,tool,inputs,jobs),Put(key,(),claimed)))
+Producer (key,tool,files,(inputs,(missing,jobs,claimed))) => Claimed (Put(key,(),claimed),key,missing,Pending(Find(key,files),key,tool,inputs,jobs))
+Claimed (claimed :: (_ : _),key,missing,jobs) => ((key),(missing,jobs,claimed))
 Pending
     ((?Hit,_),_,_,_,jobs) => jobs
     (?Absent,key,tool,inputs,jobs) => (((key,tool,inputs)) jobs)
