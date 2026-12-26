@@ -2,9 +2,9 @@
 from itertools import permutations
 from check_cpu import code, ex, stats, Path, run_case as run
 
-def use(head,args,rhs,helper='',pat='#v #v #v',fallback='.'):
-    return (head+'Use '+' '.join(args)+'\nUse\n    '+pat+' => '+rhs+
-            '\n    _ _ _ => '+fallback+'\n'+helper+'\n')
+def use(head,args,rhs,helper='',pat='(#v,#v,#v)',fallback='.'):
+    return (head+'Use ('+','.join(args)+')\nUse\n    '+pat+' => '+rhs+
+            '\n    (_,_,_) => '+fallback+'\n'+helper+'\n')
 
 tiny='F s[8] :: [x[4]] => '
 nested='F s[8] :: [x[4] :: [a[2], b[2]]] => '
@@ -25,7 +25,7 @@ for head,grouped in [(tiny,False),(nested,True),(prefix+'F s :: (x :: Flat) => '
         run(use(head,args,'Swap v',swap),range(256),result=lambda i:4*hit(i))
         for pos,name in enumerate(('left','middle','right')):
             flat = args[pos]==A or (args[pos]=='x' and not grouped)
-            run(use(head,args,'Shape '+name,shape,'left :: #v middle :: #v right :: #v'),
+            run(use(head,args,'Shape '+name,shape,'(left :: #v,middle :: #v,right :: #v)'),
                 range(256),result=lambda i:flat and hit(i))
 print('PASS four layouts, six permutations, common and three labelled shapes, 2+2 cuts')
 
@@ -35,7 +35,7 @@ same=[i*0x010101 for i in range(256)]
 for args in permutations('xyz'):
     run(use(three,args,'v'),same,result=lambda i:i&255,last=0)
     for k,name in enumerate(('l','m','r')):
-        src=use(three,args,name,pat='l :: #v m :: #v r :: #v')
+        src=use(three,args,name,pat='(l :: #v,m :: #v,r :: #v)')
         run(src,same,result=lambda i:i&255,last='xyz'.index(args[k]))
 print('PASS common read and all original labelled byte addresses')
 
@@ -48,15 +48,15 @@ def change(head,name,value):
     return (head+'Mark s\nMark\n    r :: (l :: #v, m :: #v, h :: #v) => r{'+
             name+' => '+value+'}\n    r => r{r => r}\n')
 for k,name in enumerate('lmh'):
-    run(change(three,name,'*.*..*.*'),same+other,
+    run(change(three,name,'(*.*..*.*)'),same+other,
         edit=lambda i:((i&~(255<<(8*k)))|(0xa5<<(8*k))) if equal3(i) else i,
         writes=lambda i:[(k,1)] if equal3(i) else [])
     run(change(three,name,'v'),same+other,edit=lambda i:i)
 run(three+'s{s => Use s}\nUse\n    r :: (#v, #v, #v) => r\n    r => r\n',
     same+other,edit=lambda i:i,writes=lambda i:[])
-code(change(three,'v','........'),True)
-code(change(three,'m','....'),True)
-code(tiny+'Use x x\nUse #v #v => v{v => ....}\n', True)
+code(change(three,'v','(........)'),True)
+code(change(three,'m','(....)'),True)
+code(tiny+'Use (x,x)\nUse (#v,#v) => v{v => (....)}\n', True)
 print('PASS single-site edits, unchanged reconstruction, explicit target and width checks')
 
 def first(i):
@@ -70,7 +70,7 @@ for args in permutations('xyz'):
         result=lambda i:rotate(i>>12) if match(i) else 1)
 print('PASS 393216 live RHS executions, all input and padding combinations')
 for name,mask in [('l',0xc3),('m',0xf00),('h',0xf000)]:
-    run(change(padded,name,'****'),range(65536),edit=lambda i:i|mask if match(i) else i)
+    run(change(padded,name,'(****)'),range(65536),edit=lambda i:i|mask if match(i) else i)
     run(change(padded,name,'v'),range(0,65536,97),edit=lambda i:i)
 # Repartition across a physical gap even when every argument has that gap.
 for args in permutations(['x','(a, b)','((a), b)']):
@@ -92,7 +92,7 @@ print('PASS empty, one bit, recursive head, forwarding and full flat destructuri
 
 def bits(n,w):
     return '('+''.join('*' if n>>k&1 else '.' for k in range(w))+')'
-for w,v,form in [(8,65,'"A"'), (8,255,'i8(-1)'), (32,0x408e3886,'f32("4.4444")')]:
+for w,v,form in [(8,65,'"A"'), (8,255,'i8 -1'), (32,0x408e3886,'f32 "4.4444"')]:
     for args in permutations(['x',form,bits(v,w)]):
         run(use(f'F s[{w}] :: [x[{w}]] => ',args,'v'),
             [v]+[v^(1<<k) for k in range(w)],result=lambda i:v if i==v else 0)
@@ -107,11 +107,11 @@ run(use(tiny,['19']*3,'Width v','Width\n    a[1] => *\n    _ => .'),[0],result=l
 # A fresh occurrence may use v as an ordinary source for a different
 # destination. Neither the tie nor the fallback may redirect that edit.
 for args in permutations(['x',A,B]):
-    src=tiny.replace('x[4]','x[4], y[4]@4')+'s{y => Use '+' '.join(args)+'}\nUse\n    #v #v #v => v\n    _ _ _ => (....)\n'
+    src=tiny.replace('x[4]','x[4], y[4]@4')+'s{y => Use ('+','.join(args)+')}\nUse\n    (#v,#v,#v) => v\n    (_,_,_) => (....)\n'
     run(src,range(256),edit=lambda i:(i&15)|(16 if hit(i) else 0))
 # Nested applications and independent names must keep their captures local.
-mix='Mix x y (x) ((y))'
-rule='\nMix #u #v #u #v => (v, u)\n'
+mix='Mix (x,y,(x),((y)))'
+rule='\nMix (#u,#v,#u,#v) => (v, u)\n'
 head='F s[8] :: [x[4], y[4]@4] => '
 exchange=lambda i:((i&15)<<4)|(i>>4)
 run(head+mix+rule,range(256),result=exchange,writes=lambda _:[])

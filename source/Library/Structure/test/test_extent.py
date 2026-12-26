@@ -8,19 +8,19 @@ from trees import compile_probe
 # Construct a proper list of octets. Use a nonzero last bit in the body.
 probe = """
 Run
-    (0 : bytes) => Counts Lengths(Body(bytes))
-    (1 : bytes) => Flag CheckExtent(Body(bytes))
-    (2 : bytes) => Flag CheckExtent(((........) : Body(bytes)))
-    (3 : bytes) => Flag CheckExtent(((********) : Body(bytes)))
+    (0 : bytes) => Counts Lengths(Body bytes)
+    (1 : bytes) => Flag CheckExtent(Body bytes)
+    (2 : bytes) => Flag CheckExtent(((........) : Body bytes))
+    (3 : bytes) => Flag CheckExtent(((********) : Body bytes))
 Body
     () => ()
-    (_ : more) => ((.......*) : Body(more))
+    (_ : more) => ((.......*) : Body more)
 Counts
     () => ()
-    (marks : rest) => Dots marks Counts(rest)
+    (marks : rest) => Dots (marks,Counts rest)
 Dots
-    () tail => (10 : tail)
-    (. : marks) tail => (46 : Dots(marks,tail))
+    ((),tail) => (10 : tail)
+    ((. : marks),tail) => (46 : Dots(marks,tail))
 Flag . => (0)
 Flag * => (1)
 """
@@ -42,14 +42,14 @@ with TemporaryDirectory() as tmp:
 
 cases = """
 Main () => (
-    Flag(CheckExtent(((**......), (*...*...), (.*...*..))))
-    Flag(CheckExtent(((.*......), (*...*...), (.*...*..))))
-    Flag(CheckExtent(((*.......))))
-    Flag(CheckExtent(((*.......), (........))))
-    Flag(CheckExtent(((.*......), ())))
-    Flag(CheckExtent(((.*......), (........*))))
-    Flag(CheckExtent(((.*......), (.,.,.,.,.,.,.,()))))
-    Empty(Lengths(((*..))))
+    Flag CheckExtent(((**......), (*...*...), (.*...*..)))
+    Flag CheckExtent(((.*......), (*...*...), (.*...*..)))
+    Flag CheckExtent(((*.......)))
+    Flag CheckExtent(((*.......), (........)))
+    Flag CheckExtent(((.*......), ()))
+    Flag CheckExtent(((.*......), (........*)))
+    Flag CheckExtent(((.*......), (.,.,.,.,.,.,.,())))
+    Empty Lengths(((*..)))
 )
 Flag . => 0
 Flag * => 1

@@ -22,8 +22,13 @@ WithNames (tree,env,((((((?Id,name,_)) _),body)) rest),names) => PlanStart (Desc
 // Collect layout requirements from the same left sides before erasure.
 Constrain
     (_,(),()) => ()
-    (env,((((((?Id,_,_)) args),_)) rows),((((?P,head,pat),body)) rules)) => (((P(head,ConstrainedTree(ExpandPlan(Single Template Spellings args,env),pat,env)),body)) Constrain(env,rows,rules))
-ConstrainedTree (tree,pat,env) => ConstrainTree (HasPlan tree,tree,pat,env)
+    (env,((((((?Id,_,_)) args),_)) rows),((((?P,head,pat),body)) rules)) => (((P(head,ConstrainedTree(Single Template Spellings args,pat,env)),body)) Constrain(env,rows,rules))
+// Match ordinary pairs component by component. Expand a bracketed layout
+// only at its own occurrence so its fields describe one interval together.
+ConstrainedTree
+    ((?P,a,b),(?P,x,xs),env) => P (ConstrainedTree(a,x,env),ConstrainedTree(b,xs,env))
+    (raw,pat,env) => ExpandedShape (ExpandPlan(raw,env),pat,env)
+ExpandedShape (tree,pat,env) => ConstrainTree (HasPlan tree,tree,pat,env)
 ConstrainTree
     (?No,arg,pat,env) => RequireShape (pat,Requirements(arg,env,()))
     (?Yes,arg,pat,env) => C (Section(Describe(AnonymousSites(arg,()),env)),pat)

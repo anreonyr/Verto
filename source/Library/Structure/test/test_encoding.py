@@ -29,38 +29,38 @@ def check(label, rules, expected):
 
 # Two genuine rule heads. The table stores references to them. Resolve starts
 # only after a name lookup. Reversing the table exposes a first-match collision.
-queries = [f'Find({key}(()),{order}(()))' for order in ('Forward', 'Backward')
+queries = [f'Find ({key} (),{order} ())' for order in ('Forward', 'Backward')
            for key in ('Left', 'Right')]
 program = """
-Forward () => ((Left(()),X1c),(Right(()),Xq1))
-Backward () => ((Right(()),Xq1),(Left(()),X1c))
-Find name table => Resolve Lookup(name,table) X1c Xq1
+Forward () => ((Left (),X1c),(Right (),Xq1))
+Backward () => ((Right (),Xq1),(Left (),X1c))
+Find (name,table) => Resolve (Lookup(name,table),X1c,Xq1)
 Resolve
-    #k #k _ => X1c ()
-    #k _ #k => Xq1 ()
-    _ _ _ => 0
+    (#k,#k,_) => X1c ()
+    (#k,_,#k) => Xq1 ()
+    (_,_,_) => 0
 X1c () => 65
 Xq1 () => 66
 """
 
 flat = """
 Lookup
-    #k ((#k,ref) : _) => ref
-    name (_ : rest) => Lookup name rest
-    _ () => ()
+    (#k,((#k,ref) : _)) => ref
+    (name,(_ : rest)) => Lookup (name,rest)
+    (_,()) => ()
 """
 
 per_byte = """
 Lookup
-    name ((key,ref) : rest) => Select Equal(name,key) ref name rest
-    _ () => ()
+    (name,((key,ref) : rest)) => Select (Equal(name,key),ref,name,rest)
+    (_,()) => ()
 Equal
-    () () => *
-    (#x : xs) (#x : ys) => Equal xs ys
-    _ _ => .
+    ((),()) => *
+    ((#x : xs),(#x : ys)) => Equal (xs,ys)
+    (_,_) => .
 Select
-    * ref _ _ => ref
-    . _ name rest => Lookup name rest
+    (*,ref,_,_) => ref
+    (.,_,name,rest) => Lookup (name,rest)
 """
 
 
@@ -106,19 +106,19 @@ Main () => (
     Same(19,(1,9))
     Same(65,"A")
     Same(X1c,"X1c")
-    Pair(19)
-    Pair(X1c)
-    Same(Leading(()),Nine(()))
-    Same(Zero(()),())
-    Same(Nineteen(()),(One(()),Nine(())))
+    Pair 19
+    Pair X1c
+    Same(Leading (),Nine ())
+    Same(Zero (),())
+    Same(Nineteen (),(One (),Nine ()))
     Same((*.....*.),"A")
-    Same(Spelling(()),"X1c")
-    Pair(Nineteen(()))
-    Pair(Spelling(()))
+    Same(Spelling (),"X1c")
+    Pair Nineteen ()
+    Pair Spelling ()
 )
 Same
-    #x #x => 1
-    _ _ => 0
+    (#x,#x) => 1
+    (_,_) => 0
 Pair
     (_ : _) => 1
     _ => 0

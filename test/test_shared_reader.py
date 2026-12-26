@@ -29,30 +29,32 @@ Tags
         Present => 1
         Fail => 0
 """
-for sep in (' ', ', ', ' : '):
+# Each implicit slot expands to a comma-delimited item. A colon instead
+# leaves the final ticket as an unboxed right child.
+for first, sep in ((' ', ' '), (', ', ', '), (', ', ' : ')):
     single = ', ' if sep == ' ' else sep
     vertical = f"""
-Outcome #ticket
+Outcome
     1 <= (?
-        Present{sep}#ticket
-        Fail{sep}#ticket
+        Present{first}#ticket{sep}#ticket
+        Fail{first}#ticket{sep}#ticket
     )
-Outcome _ _ => 0
+Outcome _ => 0
 """
     inline = f"""
-Outcome #ticket (?Present{single}#ticket) => 1
-Outcome #ticket (?Fail{single}#ticket) => 1
-Outcome _ _ => 0
+Outcome (?Present, #ticket{single}#ticket) => 1
+Outcome (?Fail, #ticket{single}#ticket) => 1
+Outcome _ => 0
 """
     expected = []
     for name in ('Present','Fail'):
         for a in '.*':
             for b in '.*':
-                expected.append((f'Outcome({a},({name}{single}{b}))', int(a == b)))
+                expected.append((f'Outcome({name}, {a}{single}{b})', int(a == b)))
     for form in (vertical, inline):
         inspect(expected, tags + form, target('interpret'))
     for name in ('Present','Fail'):
-        entry = 'Read s[8] :: [x[1], y[1]] => Outcome x (' + name + single + 'y)\n'
+        entry = f'Read s[8] :: [x[1], y[1]] => Outcome ({name}, x{single}y)\n'
         images = []
         for form in (vertical, inline):
             layout = (tags + form).replace('=> 1', '=> *').replace('=> 0', '=> .').replace('1 <=','* <=')

@@ -4,14 +4,15 @@ from tempfile import TemporaryDirectory
 from support import execute, target
 from trees import trees, compile_probe
 
+# Shape, Form and Length match (tree). Native projects the raw tree directly.
 probe = """
 Run
     () => ()
-    input => Inspect Tree(input)
-Inspect (t,rest) => Fields Shape(t) Form(t) Length(t) Native(t) Run(rest)
+    input => Inspect Tree input
+Inspect (t,rest) => Fields (Shape(t),Form(t),Length(t),Native t,Run rest)
 Native #v => v
-Fields s f n native tail
-    => Show s Show(f,Show(n,Show(native,Show(Restore(s,f),tail))))
+Fields (s,f,n,native,tail)
+    => Show (s,Show(f,Show(n,Show(native,Show(Restore(s,f),tail)))))
 """
 
 
@@ -32,21 +33,21 @@ with TemporaryDirectory() as tmp:
 # Exercise exact exhaustion, empty slots, out-of-range cuts and improper tails.
 cases = """
 Main () => (
-    First(Split((.),((),*,.)))
-    Last(Split((..),(*,.)))
-    Empty(Split((...),(*,.)))
-    Empty(Split((*),(*,.)))
-    Empty(Split((.),(* : .)))
-    Whole(Split((),(*,.)))
-    Whole(Split((.),(*,.)))
-    Atom(Restore(.,*))
-    Empty(Restore(.,(*)))
-    Empty(Restore((. : .),*))
-    Empty(Restore(.,(.*)))
-    Empty(Restore(*,*))
-    Pair(Restore((. : .),(*.)))
-    Pair(Restore(Shape((* : .)),Form((* : .))))
-    Nil(Restore((),()))
+    First Split((.),((),*,.))
+    Last Split((..),(*,.))
+    Empty Split((...),(*,.))
+    Empty Split((*),(*,.))
+    Empty Split((.),(* : .))
+    Whole Split((),(*,.))
+    Whole Split((.),(*,.))
+    Atom Restore(.,*)
+    Empty Restore(.,(*))
+    Empty Restore((. : .),*)
+    Empty Restore(.,(.*))
+    Empty Restore(*,*)
+    Pair Restore((. : .),(*.))
+    Pair Restore(Shape((* : .)),Form((* : .)))
+    Nil Restore((),())
 )
 First ((()),(*,.)) => 1
 Last ((*,.),()) => 2
@@ -71,8 +72,8 @@ print('PASS 3873 trees, ordinary and projected Form, exact restoration and list 
 swaps = """
 Run
     () => ()
-    input => WriteBoth Tree(input)
-WriteBoth (t,rest) => Show Swap(t) Show(Swap(Swap(t)),Run(rest))
+    input => WriteBoth Tree input
+WriteBoth (t,rest) => Show (Swap t,Show(Swap Swap t,Run rest))
 Swap (a : b) => (b : a)
 """
 with TemporaryDirectory() as tmp:
