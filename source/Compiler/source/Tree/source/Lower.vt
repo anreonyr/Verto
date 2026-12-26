@@ -57,17 +57,15 @@ TestTree
     (left,right,yes,fail) => Decide (Jump((),Fork(left,right)),yes,fail)
 GuardCell (path,yes,fail) => Decide (path,fail,Decide(RefA(path),yes,fail))
 
-// Left neighbours are known when this source item is compiled.
-BuildTree (body,env,defs) => AtSite (Around(body,()),env,defs)
-AtSite ((left,focus),env,defs) => Resume (left,Rebuild(focus,env,defs),defs)
-Rebuild
+// The native backend specializes the same lexical nesting. Ordinary
+// rules ignore older words, so no parent or work list is needed here.
+// As in Under, compute the suffix before building the rest of the argument.
+BuildTree
+    (((?K,name) : tail),env,defs) => Dispatch (BuildTree(tail,env,defs),Lookup(name,defs),name)
     ((),env,defs) => Nil
     ((?K,name),env,defs) => Constant (name)
     ((?V,key),env,defs) => BoundValue (Find(key,env))
     ((?P,l,r),env,defs) => Fork (Nil,Fork(BuildTree(l,env,defs),BuildTree(r,env,defs)))
-Resume
-    ((),value,_) => value
-    ((?P,(?K,name),older),value,defs) => Resume (older,Dispatch(Lookup(name,defs),name,value),defs)
 Dispatch
-    ((?Hit,_),name,args) => Jump (name,args)
-    (?Absent,name,args) => Fork (Nil,Fork(Constant(name),args))
+    (args,(?Hit,_),name) => Jump (name,args)
+    (args,?Absent,name) => Fork (Nil,Fork(Constant(name),args))

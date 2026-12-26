@@ -1,9 +1,3 @@
-// Collect the words of this source item nearest first. A value starts
-// with an atomic tag or is empty. No substituted value visits Around.
-Around
-    (((a : b) : more),left) => Around (more,P((a : b),left))
-    (focus,left) => (left,focus)
-
 // A clause constrains the nearest word and the whole focus. Leave
 // older words in the subject, outside the replacement.
 Contexts

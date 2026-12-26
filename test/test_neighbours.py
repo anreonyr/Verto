@@ -74,8 +74,8 @@ print('PASS ordered neighbours, simultaneous edits, misses, write targets and sy
 # Supply a stricter pattern directly to the real evaluator. No new source
 # syntax is required. The G rule observes F but consumes G only. F must
 # subsequently turn 3 into 8. H does not satisfy the extra constraint.
-probe = """Main () => (Under F,Under H)
-Under outer => Byte Evaluate((Rules(()),()),(K(outer),K(G) : K(1)),())
+probe = """Main () => (ProbeWith F,ProbeWith H)
+ProbeWith outer => Byte Evaluate((Rules(()),()),(K(outer),K(G) : K(1)),())
 Byte (?K,x) => x
 Rules (()) => (
     (P(P(K(G),P(K(F),Anon)),K(1)),K(3))

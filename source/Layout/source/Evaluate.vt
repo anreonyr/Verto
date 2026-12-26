@@ -40,5 +40,5 @@ CheckedSize (?Yes,value) => value
 Selected ((?Ask,test),_,_,_,_) => Ask (test)
 SubLeft ((?Ask,test),_,_,_) => Ask (test)
 SubRight ((?Ask,test),_) => Ask (test)
-Resume (_,_,(?Ask,test)) => Ask (test)
+Replace ((?Ask,test),_,_) => Ask (test)
 BoundValue ((?Hit,x)) => x

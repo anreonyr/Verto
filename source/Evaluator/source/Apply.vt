@@ -21,9 +21,18 @@ Fallback (?Absent,name,args) => Library (name,args)
 // for operands with pending bit tests ahead of this clause.
 CompareBound (left,_,right,env) => Identical (SameTree(left,right),env)
 
-// Substitute the focus once. The pending words belong to this item.
-Evaluate (ctx,rhs,table) => AtSite (ctx,Around(rhs,()),table)
-AtSite (ctx,(left,focus),table) => Resume (ctx,left,Rebuild(ctx,focus,table))
+// The source item owns the order. Expose its parent to the matcher,
+// but never use the match subject to decide which word to run next.
+Evaluate (ctx,rhs,table) => Inside (ctx,rhs,table,())
+Inside
+    (ctx,((a : b) : tail),table,outer) => Under (ctx,P((a : b),outer),tail,table)
+    (ctx,focus,table,_) => Rebuild (ctx,focus,table)
+// Put the recursive result first. The backend can wait with just one argument tree.
+Under (ctx,left,tail,table) => Replace (Inside(ctx,tail,table,left),ctx,left)
+Replace (value,ctx :: (program,_),left) => Try (ctx,program,P(left,Plain value))
+
+// A product starts fresh items. Neither bindings nor returned data
+// are traversed again as source.
 Rebuild
     (_,(),_) => ()
     (_,(?V,name),table) => BoundValue (Find(name,table))
@@ -31,10 +40,3 @@ Rebuild
     (ctx,(?P,a,b),table) => SubLeft (Substitute(ctx,a,table),ctx,b,table)
 SubLeft (a,ctx,b,table) => SubRight (Substitute(ctx,b,table),a)
 SubRight (b,a) => P (a,b)
-
-// Each step consumes exactly one word. The final step stays in tail
-// position. Only inner results lose write targets.
-Resume
-    (_,(),value) => value
-    (ctx :: (program,_),left :: (?P,_,()),value) => Try (ctx,program,P(left,Plain value))
-    (ctx :: (program,_),left :: (?P,_,older),value) => Resume (ctx,older,Try(ctx,program,P(left,Plain value)))
