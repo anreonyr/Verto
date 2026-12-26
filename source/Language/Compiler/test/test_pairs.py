@@ -39,8 +39,10 @@ for bad in [':', ': x', 'x :', 'x : y : z', 'x, : y', 'x : y,z', 'x : ,y',
     compile_source('Main (x,y,z) => (' + bad + ')', reject=True)
 with TemporaryDirectory() as tmp:
     image = Path(tmp) / 'bytes'
-    image.write_bytes(compile_source('Main ~ => (65 : 66)'))
-    assert execute(image, b'').returncode == 1
+    for body in ('(65 : 66)', '(65,(*))', '(65,~)', '(65,66 : Tail ~)'):
+        image.write_bytes(compile_source(f'Main ~ => {body}\nTail ~ => 67'))
+        result = execute(image, b'')
+        assert (result.returncode, result.stdout) == (1, b''), body
 print('PASS explicit tails, structural paths, shared content, byte output boundary')
 
 # Every empty branch contributes zero bits. It still occupies its own

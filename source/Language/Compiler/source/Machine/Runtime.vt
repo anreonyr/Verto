@@ -88,7 +88,7 @@ Kernel ~ => (
     PC (Link(31),Plus(Cell(7),564))
     Site (10,Memory(18,Neg(24)))
     PC (Link(0),Plus(Cell(8),1440))
-    // +740 Print   Emit the second byte of each byte atom address.
+    // +740 Print   Only validated ByteNames entries reach this pass.
     Site (20,Plus(Cell(10),Cell(0)))
     Site (17,Memory(8,344))
     // +748 Output
@@ -401,9 +401,9 @@ Kernel ~ => (
     Site (18,Plus(Cell(18),Cell(26)))
     Site (10,Memory(18,0))
     PC (Link(0),Plus(Cell(8),1564))
-    // +1736 Output   Finish the result before the first write, including partial failures.
-    PC (Link(31),Plus(Cell(8),1508))
-    PC (Link(0),Plus(Cell(8),740))
+    // +1736 Output   Keep the root. Validate the byte list before the first write.
+    Memory (18,0,Cell(10))
+    PC (Link(0),Plus(Cell(8),1792))
     // +1744 Payload   Read through a shared atom before printing its byte.
     Site (5,Memory(5,8))
     Memory (11,Neg(1),Cell(5))
@@ -418,6 +418,49 @@ Kernel ~ => (
     // +1776 FormRight
     Site (5,Memory(5,8))
     PC (Link(0),Plus(Cell(8),1372))
+    // Tag +848 observes a list, tag +852 observes one element.
+    // +1784 Nil is the only terminator. It cannot be a byte.
+    PC (Link(0),Plus(Cell(8),1900))
+    PC (Link(0),Plus(Cell(8),824))
+    // +1792 Reserve space for the root and the pending tail.
+    Site (18,Plus(Cell(18),Cell(28)))
+    // +1796 List   Open only the current layer. A failure still produces no output.
+    Site (5,Memory(10,0))
+    PC (Link(31),Plus(Cell(5),564))
+    Site (5,Memory(10,0))
+    PC (Link(0),Plus(Cell(5),848))
+    // +1812 Pair is valid along the spine but never in a byte slot.
+    PC (Link(0),Plus(Cell(8),1820))
+    PC (Link(0),Plus(Cell(8),824))
+    // +1820 Check the head before inspecting the tail. A call may borrow x20.
+    Site (6,Memory(10,16))
+    Site (10,Memory(6,8))
+    Site (6,Memory(6,16))
+    Memory (18,Neg(8),Cell(6))
+    PC (Link(0),Plus(Cell(8),1872))
+    // +1840 Atom is never a list. Check the shared payload, including after OpenCall.
+    PC (Link(0),Plus(Cell(8),824))
+    Site (5,Memory(10,8))
+    Site (5,Memory(5,24))
+    Site (5,Plus(Cell(5),Cell(8)))
+    PC (Link(0),Plus(Cell(5),1860))
+    // +1860 Byte slots start at zero. Non-byte slots carry the offset to Die.
+    Site (10,Memory(18,Neg(8)))
+    PC (Link(0),Plus(Cell(8),1796))
+    PC (Link(0),Plus(Cell(8),824))
+    // +1872 Element
+    Site (5,Memory(10,0))
+    PC (Link(31),Plus(Cell(5),564))
+    Site (5,Memory(10,0))
+    PC (Link(0),Plus(Cell(5),852))
+    // +1888 Only the linker creates non-byte atoms. Preserve their ordinary identity.
+    Site (10,Memory(31,0))
+    Memory (10,24,Cell(21))
+    PC (Link(0),Plus(Cell(8),880))
+    // +1900 Print the already observed root.
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (10,Memory(18,0))
+    PC (Link(0),Plus(Cell(8),740))
 )
 
 Requests ~ => (
@@ -430,7 +473,8 @@ Requests ~ => (
     RightRef (Site(10,Memory(10,16)),Site(0,Plus(Cell(0),Cell(0))))
     Save (Memory(18,0,Cell(10)),Site(18,Plus(Cell(18),Cell(21))))
     MakePair (PC(Link(31),Plus(Cell(8),844)),Site(0,Plus(Cell(0),Cell(0))))
-    GetAtom (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),876)))
+    GetSymbol (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1888)))
+    GetByte (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),876)))
     Invoke (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),892)))
     Recur (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),908)))
     GiveBack (PC(Link(0),Plus(Cell(8),920)),Site(0,Plus(Cell(0),Cell(0))))

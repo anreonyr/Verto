@@ -26,7 +26,22 @@ observe('Twice Fail 1', 'Twice x => (x,x)', bytes([11, 11]))
 pick = 'Pick 12 => (4)\nPick _ => (3)'
 observe('Pick Fail 1', pick, bytes([3]))
 observe('Pick Fail 0', pick, None)
-observe('(1,Fail 0)', '', None)  # No partial output on failure.
+observe('(65,Fail 0)', '', None)
+observe('(65 : Fail 0)', '', None)
+observe('Keep (65,Fail 0)', 'Keep (x,_) => (x)', b'A')
+
+# A rejected head must not demand the tail. A shared call can return an
+# atom whose payload lives elsewhere. Check it even after an equality test.
+observe('~', '''Main (0) => (256 : Loop ~)
+Main (1) => (65,(Loop ~) : Loop ~)
+Main (2) => Twice Value 65
+Main (3) => Twice Value 256
+Main (4) => Twice Value 255
+Loop x => Loop x
+Value x => x
+Twice x => Pick (x,x)
+Pick (x :: #v,#v) => (x,x)''', b'', [(b'\0', None), (b'\1', None), (b'\2', b'AA'),
+                            (b'\3', None), (b'\4', b'\xff\xff')])
 
 # Only the input changes. Both selectors run against the very same ELF.
 observe('Run 1', """Main (n) => Run n

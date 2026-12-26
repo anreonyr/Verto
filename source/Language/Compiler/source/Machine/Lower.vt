@@ -1,5 +1,6 @@
 // Lower the exact tree language produced by Tree. A list of machine
-// packets is built in front of a suffix. Each non-label occupies eight bytes.
+// packets is built in front of a suffix. Each packet occupies eight bytes.
+// Literal expands to a load and its address once the spelling is known.
 // The two predicates have runtime implementations. Projection remains
 // ordinary binary code, shared by all references in the program.
 Native ((((~,_)) (((254),_)) rows)) => Blocks rows
@@ -11,7 +12,7 @@ Blocks
 Value
     (?Arg,rest) => ((GetArg) rest)
     (?Nil,rest) => ((GetNil) rest)
-    ((?Constant,name),rest) => ((GetAtom) (Literal(name)) rest)
+    ((?Constant,name),rest) => ((Literal(name)) rest)
     ((?RefA,x),rest) => Value (x,((LeftRef) rest))
     ((?RefB,x),rest) => Value (x,((RightRef) rest))
     ((?Fork,x,y),rest) => Value (x,((Save) Value(y,((MakePair) rest))))
