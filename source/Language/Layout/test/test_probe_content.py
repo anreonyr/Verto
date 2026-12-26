@@ -8,10 +8,10 @@ from unicorn.riscv_const import UC_RISCV_REG_RA as RA,UC_RISCV_REG_PC as PC,UC_R
 elf = sys.argv[1] if len(sys.argv)>1 else target('mixed')
 terms={'A':'(*...)','B':'((*.), (..))','X':'x'}
 tests=[
- ('tie','#v #v #v','*','','111111'),
- ('shape','#v #v #v','Shape v','Shape\n    (a, b) => *\n    (a, b, c, d) => .','000000'),
- ('middle','#v middle :: #v #v','Shape middle','Shape\n    (a, b) => *\n    (a, b, c, d) => .',None),
- ('split','#v #v #v','Split v','Split\n    [lo[2], hi[2]] => *\n    _ => .','111111'),
+ ('tie','(#v,#v,#v)','*','','111111'),
+ ('shape','(#v,#v,#v)','Shape v','Shape\n    (a, b) => *\n    (a, b, c, d) => .','000000'),
+ ('middle','(#v,middle :: #v,#v)','Shape middle','Shape\n    (a, b) => *\n    (a, b, c, d) => .',None),
+ ('split','(#v,#v,#v)','Split v','Split\n    [lo[2], hi[2]] => *\n    _ => .','111111'),
 ]
 orders=list(map(''.join,permutations('ABX')))
 print('order',*orders)
@@ -19,8 +19,8 @@ errors=0
 for label,pat,rhs,helper,want in tests:
     values=[]
     for order in orders:
-        args=' '.join(terms[x] for x in order)
-        src=f'F s[8] :: [x[4]] => Use {args}\nUse\n    {pat} => {rhs}\n    _ _ _ => .\n{helper}\n'
+        args=','.join(terms[x] for x in order)
+        src=f'F s[8] :: [x[4]] => Use ({args})\nUse\n    {pat} => {rhs}\n    (_,_,_) => .\n{helper}\n'
         blob=subprocess.run([RUN,elf],input=src.encode(),capture_output=True,check=True,timeout=15).stdout
         cpu=Uc(UC_ARCH_RISCV,UC_MODE_RISCV64)
         cpu.mem_map(0x10000,4096)

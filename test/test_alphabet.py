@@ -25,7 +25,7 @@ for c in range(128):
         reject(b'Get () => !%c\n' % c)
 
 # Decimal is a whole token, with its spelling still intact. Digits are
-# legal continuations of a name. A tight call has a name at its head.
+# legal continuations of a name. A rule application has a name at its head.
 for digit in b'0123456789':
     first = bytes([digit])
     for raw in (first, b'-' + first, first + b'X'):
@@ -49,8 +49,8 @@ for start in range(0, len(alphabet), 8):
     chars = alphabet[start:start+8]
     text = '"' + ''.join(map(chr, chars)) + '"'
     pattern = '(' + ','.join('(' + bits(c) + ')' for c in chars) + ')'
-    inspect([('Matches(' + text + ')', 1)], 'Matches ' + pattern + ' => 1\nMatches _ => 0\n',
-            target('interpret'))
+    inspect([('Matches ' + text, 1), ('Matches(' + text + ')', 0)],
+            'Matches ' + pattern + ' => 1\nMatches _ => 0\n', target('interpret'))
     run_case('Read s[8] => ' + text + '\n', [0, 255],
              result=lambda _: int.from_bytes(bytes(chars), 'little'), writes=lambda _: [])
 
@@ -60,10 +60,10 @@ rules = """
 Id () => !X09 // 非 ASCII 注释、"、!、? 和 // 都不进入源码
 Hit ?X09 => 1
 Hit _ => 0
-Same #x #x => 1
-Same _ _ => 0
+Same (#x,#x) => 1
+Same (_,_) => 0
 """.replace('\n', '\r\n')
-cases = [('Hit(Id(()))', 1), ('Hit("X09")', 0), ('Same(09,9)', 0),
+cases = [('Hit Id ()', 1), ('Hit "X09"', 0), ('Same(09,9)', 0),
          ('Same(-9,9)', 0), ('Same(-9,-9)', 1), ('Same(65,"A")', 0),
          ('Same("A",(*.....*.))', 1), ('Same("9",9)', 0),
          ('Same("//",(****.*..****.*..))', 1)]

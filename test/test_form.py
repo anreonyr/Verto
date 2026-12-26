@@ -15,13 +15,13 @@ def main():
     a, b, c = '(*...)', '((*.),(..))', '((*.),.,.)'
     cases = [(f'Three({x},{y},{z})', {a:52,b:50,c:51}[y]) for x,y,z in permutations([a,b,c])]
     cases += [(f'Three({x},{y},{z})', 78) for x,y,z in permutations([a,b,'(.*..)'])]
-    cases += [('Shape(Form((())))',0), ('Shape(Form((*,())))',1),
-              ('Shape(Form((19)))',5), ('Shape(Form(((*.),(..))))',4),
-              ('Atom(( * ))',78), ('Atom(Form((*)))',89),
-              (f'BoundaryTest({a})',52), (f'BoundaryTest({b})',50),
+    cases += [('Shape Form (())',0), ('Shape Form (*,())',1),
+              ('Shape Form (19)',5), ('Shape Form ((*.),(..))',4),
+              ('Atom (*)',78), ('Atom Form (*)',89),
+              (f'BoundaryTest {a}',52), (f'BoundaryTest {b}',50),
               ('KeepRows(((*.),(..)),((*),(...)))',78),
               ('Same(((*.),(..)),((*),(...)))',89),
-              ('Edit(((*...),((*.),(..))))',89),
+              ('Edit ((*...),((*.),(..)))',89),
               ('Same("A",(*.....*.))',89), ('Same("A",(.*....*.))',78)]
     count = inspect(cases, helper, interpreter)
     # An independent list of leaf sequences. Include ordering, empty slots,
@@ -34,7 +34,7 @@ def main():
         rows = [(f'Same({x},{y})',89 if left==right else 78)
                 for (x,left),(y,right) in product(items[p:p+4],items)]
         count += inspect(rows, helper, interpreter)
-    for invalid in ['Main #v => ()','Main #v v => v','Main a :: #v => a',
+    for invalid in ['Main #v => ()','Main (#v,v) => v','Main a :: #v => a',
                     'Main s :: (a :: #v,#v) => s{v => a}']:
         execute(target('core'), ('\n'+invalid+'\n').encode(), reject=True)
     print('PASS Core interpreter and RV64I agree with',count,'Form expectations, 4 invalid captures rejected')
@@ -44,8 +44,8 @@ def main():
 def split_common():
     rules = """
 Use
-    #v #v #v => Swap v
-    _ _ _ => 0
+    (#v,#v,#v) => Swap v
+    (_,_,_) => 0
 Swap (l,h,x,y) => Pack (x,y,l,h)
 Pack (..*.) => 4
 Pack _ => 99
@@ -63,7 +63,7 @@ if __name__ == '__main__':
     split_common()
 
     # Separated alternatives and unrelated heads in the same name bucket.
-    inspect([('Alpha(*)',1),('Alpha(.)',2),('Also(())',3)], """
+    inspect([('Alpha *',1),('Alpha .',2),('Also ()',3)], """
 Alpha * => 1
 Also () => 3
 Alpha _ => 2

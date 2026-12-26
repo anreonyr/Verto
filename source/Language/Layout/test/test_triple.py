@@ -24,10 +24,10 @@ cpu.mem_map(0x20000,4096)
 runs=compiled=failures=0
 def test(head,order,expected):
     global runs,compiled,failures
-    args=' '.join(terms[i] for i in order)
-    pattern=' '.join(['#v']*len(order))
-    fallback=' '.join(['_']*len(order))
-    src=head+' => s{hit => Same '+args+'}\nSame\n    '+pattern+' => *\n    '+fallback+' => .\n'
+    args=','.join(terms[i] for i in order)
+    pattern=','.join(['#v']*len(order))
+    fallback=','.join(['_']*len(order))
+    src=head+f' => s{{hit => Same ({args})}}\nSame\n    ({pattern}) => *\n    ({fallback}) => .\n'
     blob=subprocess.run([RUN,target('mixed')],input=src.encode(),capture_output=True,check=True,timeout=15).stdout
     assert 0 < len(blob)<4096,src
     compiled+=1

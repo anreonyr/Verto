@@ -16,7 +16,7 @@ def check(blob, cases):
         assert cpu.reg_read(PC)==0x10ff0 and cpu.reg_read(A0)==0x20000
         assert int.from_bytes(cpu.mem_read(0x20000,8),'little')==want,(old,want,blob.hex())
         stats['executions']+=1
-same='\nSame\n    #x #x => *\n    _ _ => .\n'
+same='\nSame\n    (#x,#x) => *\n    (_,_) => .\n'
 def bits(n):return '('+' '.join('*' if n&(1<<i) else '.' for i in range(4))+')'
 for n in range(16):
     writes=[];matches=[]
@@ -24,7 +24,7 @@ for n in range(16):
         w=code(base+f'Set s :: (x :: {shape}) => s{{x => {bits(n)}}}')
         writes.append(w)
         check(w,((old,(old&~15)|n) for old in range(256)))
-        m=code(base+f'Test s :: (x :: {shape}, hit :: Bit) => s{{hit => Same x {bits(n)}}}'+same)
+        m=code(base+f'Test s :: (x :: {shape}, hit :: Bit) => s{{hit => Same (x,{bits(n)})}}'+same)
         matches.append(m)
         check(m,((old,(old&~16)|(((old&15)==n)<<4)) for old in range(256)))
     assert len(set(writes))==len(set(matches))==1
@@ -32,7 +32,7 @@ print('PASS flat, paired and asymmetric keys; 16 values x 256 initial bytes; ide
 for a,b in [('Flat','Nibble'),('Nibble','Flat'),('Odd','Flat')]:
     copy=code(base+f'F s :: (x :: {a}, y :: {b}) => s{{x => y}}')
     check(copy,((i,(i&240)|(i>>4)) for i in range(256)))
-    cmp=code(base+f'F s :: (x :: {a}, y :: {b}, h :: Bit) => s{{h => Same x y}}'+same)
+    cmp=code(base+f'F s :: (x :: {a}, y :: {b}, h :: Bit) => s{{h => Same (x,y)}}'+same)
     check(cmp,((i,(i&255)|(((i&15)==((i>>4)&15))<<8)) for i in range(512)))
     swap=code(base+f'F s :: (x :: {a}, y :: {b}) => s{{x => y, y => x}}')
     check(swap,((i,((i&15)<<4)|(i>>4)) for i in range(256)))
@@ -42,7 +42,7 @@ for shape in ('FlatWord','Word'):
     f=code(base+extra+f'F s :: (x :: {shape}) => s{{x => f32 "4.4444"}}')
     assert f==ex('Float')
     execute(f,[(0,32,0x408e3886)])
-    m=code(base+extra+f'F s :: (x :: {shape}, h :: Bit) => s{{h => Same x f32("4.4444")}}'+same)
+    m=code(base+extra+f'F s :: (x :: {shape}, h :: Bit) => s{{h => Same (x,f32 "4.4444")}}'+same)
     check(m,((v,v|((v==0x408e3886)<<32)) for v in [0,0x408e3886,0x408e3887]))
 for val in ('(* . .)','(* . . . *)'):
     code(base+'F s :: (x :: Nibble) => s{x => '+val+'}',True)

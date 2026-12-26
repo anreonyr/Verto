@@ -61,11 +61,11 @@ def writeback():
 
     # The tail call edits x. As a nested expression it supplies a value for y.
     head = 'F s[16] :: [x[8], y[8]] => '
-    change = '\nChange r :: [a[4], b[4]] => r{a => ****}'
+    change = '\nChange r :: [a[4], b[4]] => r{a => (****)}'
     run(head+'Change x'+change, words, edit=lambda x:x|15, writes=lambda _:[(0,1)])
     run(head+'s{y => Change x}'+change, words,
         edit=lambda x:(x & 255) | (((x & 240) | 15) << 8))
-    code(head+'Change Form(x)'+change+form, True)
+    code(head+'Change Form x'+change+form, True)
     print('PASS pure Form returns, explicit targets, finite tails, widths, padding and nested edits')
 
 
@@ -100,18 +100,18 @@ def layout():
     run(sample('Pattern'),all8,edit=lambda _:89)
     print('PASS same Site, Size and Form yet two different writebacks, and named Byte pattern, 3 x 256 executions')
     for view,expected in [('@p',0),('$(n,_,_)',1),('$c',1),('#v',0)]:
-        src=f'F s[16] :: [a[8],b[8]] => Check a b\nCheck {view} {view} => *\nCheck _ _ => .'
+        src=f'F s[16] :: [a[8],b[8]] => Check (a,b)\nCheck ({view},{view}) => *\nCheck (_,_) => .'
         run(src,[0x102,0x201],result=lambda x:expected)
     f='F s[8] :: [x[4],z[4]] => Use '
     for args in permutations(['((*.),(..))','x','(*...)']):
-        src=f+' '.join(args)+'\nUse #v #v #v => Shape v\nUse _ _ _ => .\nShape (a,b) => .\nShape (a,b,c,d) => *'
+        src=f+'('+','.join(args)+')'+'\nUse (#v,#v,#v) => Shape v\nUse (_,_,_) => .\nShape (a,b) => .\nShape (a,b,c,d) => *'
         run(src,all8,result=lambda x:int((x&15)==1))
         # The same input re-cut as two pairs. Watch stores as well as bytes.
         split = sample('SplitCommon').split('\n', 1)[1]
-        run(f+' '.join(args)+'\n'+split, all8,
+        run(f+'('+','.join(args)+')'+'\n'+split, all8,
             result=lambda x:4 if (x&15)==1 else 0, writes=lambda _:[])
-        keep = '\nUse #v a :: #v #v => HasSite a\nUse _ _ _ => .\nHasSite @_ => *\nHasSite _ => .'
-        run(f+' '.join(args)+keep, all8,
+        keep = '\nUse (#v,a :: #v,#v) => HasSite a\nUse (_,_,_) => .\nHasSite @_ => *\nHasSite _ => .'
+        run(f+'('+','.join(args)+')'+keep, all8,
             result=lambda x:int(args[1]=='x' and (x&15)==1), writes=lambda _:[])
     for src in ['F s[8] :: [a[4],b[4]] => s{a => b,a => a}',
                 'F s[8] :: [g[8] :: [a[4],b[4]]] => s{g => g,a => b}']:
@@ -119,14 +119,14 @@ def layout():
     print('PASS Site, Size and Cell agree with their own definitions, 6 permutations of triple Form, conflicting edits rejected')
     size=sample('Size')
     run(size,[0,255,65535],result=lambda _:11)
-    run(size.replace('Size Form(s)','Size s'),[0,255,65535],result=lambda _:16)
+    run(size.replace('Size Form s','Size s'),[0,255,65535],result=lambda _:16)
     run(size.replace('lo[3],5','lo[3],_[5]'),[0,255,65535],result=lambda _:16)
     run(sample('Identity'),all16,result=lambda n:int(n>>8==n&255))
     packed=lambda n:(n&7)|((n>>8)<<3)
     run(sample('Recut'),all16,result=packed)
     run('F s[16] :: [lo[3],5,hi[8]] => Form s\nForm #v => v',all16,result=packed)
     for pattern,val in [('@p',1),('$(n,_,_)',0),('$c',0)]:
-        run(f'F s[8] :: [a[3],b[5]] => Test s a\nTest {pattern} {pattern} => *\nTest _ _ => .',
+        run(f'F s[8] :: [a[3],b[5]] => Test (s,a)\nTest ({pattern},{pattern}) => *\nTest (_,_) => .',
             all8,result=lambda _:val)
     print('PASS recut 8+8 to 3+5+8, physical vs effective widths, same Site and different Size')
     print('PASS total layout executions',stats['executions'])

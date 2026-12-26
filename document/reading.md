@@ -30,24 +30,24 @@ Swap s[24] :: [n[8], a[8], b[8]] => s{
 ~~~verto
 Swap s[24] :: [n[8], a[8], b[8]] => s{a => Pick(n,b,a), b => Pick(n,a,b)}
 Pick
-    (**......) next _ => next
-    _ _ old => old
+    ((**......), next, _) => next
+    (_, _, old) => old
 ~~~
 
 短写法遇到 `02 11 22` 仍会产生 `02 22 11`。上面的 Pick 则只在头部等于 3 时选择新值。低位在前，`(**......)` 就是 3。头部为 2 时，两个目标选回各自的原值，内存内容保持 `02 11 22`。这个结论只涉及最终值，不能推断机器没有执行存储。
 
-这里把宽度写全。若只把 b 包进 `Id(b)`，定义 `Id x => x` 足以证明等宽。[宽度推导](../source/Language/Layout/document/widths.md)可以穿过这样的调用。Pick 会根据 n 选择不同实参，无法按恒等调用推断。固定 24 位的规则可以直接匹配 3。要支持任意长度的正文，还要能从整串算出 3。
+这里把宽度写全。若只把 b 包进 `Id b`，定义 `Id x => x` 足以证明等宽。[宽度推导](../source/Language/Layout/document/widths.md)可以穿过这样的调用。Pick 会根据 n 选择不同实参，无法按恒等调用推断。固定 24 位的规则可以直接匹配 3。要支持任意长度的正文，还要能从整串算出 3。
 
 ## 如果输入本身还描述了分组
 
 ~~~verto
 Record bits => Open Decode(bits)
 Open
-    (s) => Checked CheckExtent(s) s
+    (s) => Checked (CheckExtent(s), s)
     () => ()
 Checked
-    * (n, a, b) => ((n, b, a))
-    _ _ => ()
+    (*, (n, a, b)) => ((n, b, a))
+    (_, _) => ()
 ~~~
 
 这里输入的是 [Encode](../source/Library/Structure/Description.md) 产生的描述串。Decode 读完一棵树的形状，再按叶子数读内容，成功时把树包成一项。Open 取回原树 s。[CheckExtent](../source/Library/Structure/Extent.md) 数出 s 中的字节总数，计入头部本身，最后一条成功规则再限定恰有三项。成功结果仍包成一项。结构损坏、总长不符或项数不对均得到 `()`。
@@ -60,14 +60,14 @@ Checked
 
 ~~~verto
 Join
-    () ys => ys
-    (x : xs) ys => (x : Join(xs,ys))
+    ((),ys) => ys
+    ((x : xs),ys) => (x : Join(xs,ys))
 ~~~
 
 ~~~verto
 Join
-    () ys => ys
-    ((x) xs) ys => ((x) Join(xs,ys))
+    ((),ys) => ys
+    (((x) xs),ys) => ((x) Join(xs,ys))
 ~~~
 
 这两份 Join 生成相同的可执行文件。冒号左边恰好取一项，右边取剩余子树。对于普通列表，余串可以是空串。遇到 `(* : .)`，右侧是一个 Bit，不能继续按列表连接。`(*,.)` 的右侧却是 `(.)`。两者都只有两片有效叶，不能单凭偏移和长度决定分组。

@@ -68,19 +68,19 @@ for program in [flip.replace('Flip flag','Flip .'),flip.replace("* => .","* => *
 # Input aliases fold at compile time, while two sites with the same
 # layout remain a content test.
 same=source('Equal')
-known=code(same.replace('Same a b','Same a a'))
+known=code(same.replace('Same (a,b)','Same (a,a)'))
 assert not branches(known)
 run(known,'same site',[(0,65536,None,None)])
 # Re-test the same site on the taken path, also in the opposite polarity.
-again=flip.replace("* => .","* => .").replace('Flip flag','Outer flag flag')+"""
+again=flip.replace('Flip flag','Outer (flag,flag)')+"""
 Outer
-    * x => Flip x
-    . x => Flip x
+    (*,x) => Flip x
+    (.,x) => Flip x
 """
 assert code(again)==ex('Flip')
 bit='Bit :: .\nBit :: *\n'
 # Widths need not be byte-aligned.
-small=bit+'Pair :: (Bit, Bit)\nStep s :: (f :: Bit, a :: Pair, b :: Pair) => s{f => Equal a b}\nEqual #x #x => *\nEqual _ _ => .\n'
+small=bit+'Pair :: (Bit, Bit)\nStep s :: (f :: Bit, a :: Pair, b :: Pair) => s{f => Equal (a,b)}\nEqual (#x,#x) => *\nEqual (_,_) => .\n'
 run(code(small),'packed equality',((x,put(x,0,((x>>1)&3)==((x>>3)&3)),None,None) for x in range(256)))
 # Guard selection must see input state, even if the same record changes.
 both=bit+"""Step s :: (a :: Bit, b :: Bit) => s{
@@ -111,6 +111,6 @@ run(ex('SelectForm'),'choose f32',(((i<<32)|0xbadf00d0,(i<<32)|(0x408e3886 if i&
 assert branches(ex('SelectForm'))==1
 # An encoded byte produced by the ordinary head pattern. Swap the operands
 # so a known Form is now the first occurrence of #x.
-ascii_src=source('MatchForm').replace('word :: Word','word :: Byte').replace('word f32("4.4444")','First("4") word')+'\nFirst ((x) _) => x\n'
+ascii_src=source('MatchForm').replace('word :: Word','word :: Byte').replace('word,f32 "4.4444"','First "4",word')+'\nFirst ((x) _) => x\n'
 run(code(ascii_src),'quoted head',((x,put(x,8,x==52),None,None) for x in range(256)))
 print('PASS runtime',dict(stats))

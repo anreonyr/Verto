@@ -15,18 +15,18 @@
 | `(*..*)` | 与 `(* . . *)` 相同的四项串 | 4 |
 | `((*.),(.*))` | 两个二项串 | 4 |
 
-`F .*` 和 `F . *` 都给 F 两个参数。`F (.*)` 给 F 一个两项串。匹配侧和替换侧遵循相同的分词规则。`*` 匹配一个确定的 Bit，通配仍写 `_`。十进制整数、寄存器编号和字节编号继续使用数字。
+每条规则只接收一个串。`F (.*)` 和 `F (. *)` 都给 F 同一个两项串。`F .*` 与 `F . *` 都缺少分组，读取时会被拒绝。匹配侧和替换侧遵循相同的分词规则。`*` 匹配一个确定的 Bit，通配仍写 `_`。十进制整数、寄存器编号和字节编号继续使用数字。
 
 ~~~verto
 Join
-    () ys => ys
-    (x : xs) ys => (x : Join(xs,ys))
+    ((),ys) => ys
+    ((x : xs),ys) => (x : Join(xs,ys))
 ~~~
 
 - `(x)` 封装一项。`(a,b,c)` 等价于 `((a) (b) (c))`，每个操作数各占一个位置。在普通的水平分组里，`(a b c)` 以变量开头，无法直接得到前缀，两个入口均拒绝。
 - `(x : xs)` 消费恰好一项，将剩余部分交给 xs。空尾仍是有效匹配。左侧最多有一个开放片段，且在末尾。遇到 `(x xs)` 不能推断切点，读取器拒绝这条模式。
-- 右侧也只展开已知前缀，末尾可以开放。`((x) ys)` 构造 `(x : ys)`。连接未知长度的串要显式写 `Join xs ys`。上面两条定义中每次递归消费一个头。若原来写 `(a b c)`，保持原结合顺序的迁移写法为 `Join a Join(b,c)`。若原来写 `(xs (p) (q))`，改写为 `Join xs (p,q)`。即使右边是空串，`(xs ())` 仍不合法。迁移时注意，旧版 Layout 会直接保留 xs，旧版 Core 会调用 `Join xs ()`。定义可以自行决定结果，不能统一删掉空尾。
-- `F (a,b)` 向 F 传一个二项串。`F(a,b)` 传两个参数，等价于最外层的 `F a b`。`F((a,b))` 又是传一个参数。紧贴 Key 的括号用于调用，规则头本身写作 `F x y`。调用时建议用 `F((a,b))` 和 `F(a,b)` 让参数个数可见。格式化时保留名称与左括号之间的分隔状态，也要保留 `x[8]` 的紧贴关系。
+- 右侧也只展开已知前缀，末尾可以开放。`((x) ys)` 构造 `(x : ys)`。连接未知长度的串要显式写 `Join (xs,ys)`。上面两条定义中每次递归消费一个头。若原来写 `(a b c)`，保持原结合顺序的迁移写法为 `Join (a,Join(b,c))`。若原来写 `(xs (p) (q))`，改写为 `Join (xs,(p,q))`。即使右边是空串，`(xs ())` 仍不合法。迁移时注意，旧版 Layout 会直接保留 xs，旧版 Core 会调用 `Join xs ()`。定义可以自行决定结果，不能统一删掉空尾。
+- `F (a,b)` 和 `F(a,b)` 向 F 传同一个二项串。`F ((a,b))` 传一个单项串，其中唯一的元素是二项串。规则头写作 `F (x,y)` 或 `F ((x,y))`，与输入结构对应。`F G x` 先将 x 交给 G，再将结果交给 F。`(F,G,x)` 则保留三项数据。字段宽度 `x[8]` 中的左方括号仍须紧贴名称。
 - 逗号槽中的连续 Bit 形成一项。`(*.,.*)` 与 `((*.),(.*))` 等形。单个 Bit 与单元素串仍可区分。
 - `模式 => 结果` 与 `结果 <= 模式` 表达同一方向的替换。规则按展开后的书写顺序尝试，首个完整匹配决定替换结果。
 - `//` 后到行尾为注释。空行不产生元素。
@@ -43,7 +43,7 @@ SwapFirst (a, b : rest) => (b, a : rest)
 
 `Right (* : .)` 得到 `.`，`Right (*, .)` 得到 `(.)`。两个输入的 Form 都是 `(*.)`。两个返回值取 Form 都得到 `.`。对三项串，`Swap` 交换第一项与整个尾部，`SwapFirst` 仅交换前两项。
 
-`((x) xs)` 仍可表示首尾分解，可写为 `(x : xs)`。保留旧片段的连接规则，特别是 `((x) .)` 以单项串收尾，而 `(x : .)` 以 Bit 收尾。调用参数要传一棵树时写 `F((a : b))`，单冒号不能替代参数分隔符或 `::`。内部配对可以有任意右子树，输出字节串仍须以空串结束。普通规则见 [Structure](../source/Library/Structure/README.md)，物理字段、非空尾与连续位置见[空间区间](../source/Language/Layout/document/intervals.md)。
+`((x) xs)` 仍可表示首尾分解，可写为 `(x : xs)`。保留旧片段的连接规则，特别是 `((x) .)` 以单项串收尾，而 `(x : .)` 以 Bit 收尾。写 `F (a : b)` 传入这棵树，写 `F ((a : b))` 多包一层。单冒号不能替代 `::`。内部配对可以有任意右子树，输出字节串仍须以空串结束。普通规则见 [Structure](../source/Library/Structure/README.md)，物理字段、非空尾与连续位置见[空间区间](../source/Language/Layout/document/intervals.md)。
 
 ## 2. 名称、捕获与引用
 
@@ -95,7 +95,7 @@ Reset _ => Free
 ## 3. 同一内容与不同位置
 
 ~~~verto
-Replace pair :: (left :: #x,#x) y => pair{left => y}
+Replace (pair :: (left :: #x,#x),y) => pair{left => y}
 
 Swap pair :: (a,b) => pair{
     a => b
@@ -103,7 +103,7 @@ Swap pair :: (a,b) => pair{
 }
 ~~~
 
-`Replace (41,41) 42` 得到 `(42,41)`。两个位置共享内容约束，只有第一个位置叫 `left`。共同内容 `x` 不能单独指定替换目标。
+`Replace ((41,41),42)` 得到 `(42,41)`。两个位置共享内容约束，只有第一个位置叫 `left`。共同内容 `x` 不能单独指定替换目标。
 
 同一组花括号里的替换从原串读取，并同时生效。`Swap (1,2)` 得到 `(2,1)`。目标须位于所命名结构内部，不能重复或相互覆盖。布局入口最终写回时，还要逐项核对原绑定。两个名字可以读取同一位，却不能在一组替换中都向它写入。检查在消除自复制前完成。
 
@@ -115,12 +115,12 @@ Tags
         Present => Yes
         Fail => No
 
-Outcome #ticket
+Outcome
     Free <= (?
-        Present #ticket
-        Fail #ticket
+        Present #ticket #ticket
+        Fail #ticket #ticket
     )
-Outcome _ _ => No
+Outcome _ => No
 
 Flag !Free => 1
 Flag !Yes => 1
@@ -132,9 +132,9 @@ Flag !No => 0
 ~~~verto
 Tags !Present => Yes
 Tags !Fail => No
-Outcome #ticket (?Present,#ticket) => Free
-Outcome #ticket (?Fail,#ticket) => Free
-Outcome _ _ => No
+Outcome (?Present,#ticket,#ticket) => Free
+Outcome (?Fail,#ticket,#ticket) => Free
+Outcome _ => No
 
 Flag !Free => 1
 Flag !Yes => 1
@@ -144,16 +144,15 @@ Flag !No => 0
 缩进共享路径前缀，退回上层即结束该段共享。沿叶行的源码顺序展开，保留重复项。规则分叉产生有序规则，纵向数据分叉产生有序元素。
 
 - 行尾的 `!` 或 `?` 作用于各直接子行的首个符号。只分发一层，不跨过括号寻找符号，也不作用于后面的参数。
-- `Outcome` 的第一条展开式为 `Outcome #ticket (?Present,#ticket) => Free`。行尾的 `?` 只绑定 Present，后面的 `#ticket` 继续要求两个票号的内容一致。
+- `Outcome` 的第一条展开式为 `Outcome (?Present,#ticket,#ticket) => Free`。行尾的 `?` 只绑定 Present，后面的 `#ticket` 继续要求两个票号的内容一致。
 - `Tags` 的两个分支分别建立 `Present` 和 `Fail`。`Outcome` 的前两个分支匹配它们，共享替换结果 `Free`，各自检查票号。票号不一致时进入最后一条，得到 `No`。
 - 有行内前缀的括号分叉由前缀和一个直接子行组成子串，更深层的行延续外层路径。边界由括号和缩进确定。仅有左括号结束一行时，括号内按纵向列表读取。
 - 是否提取前缀由作者决定。等价改写应保持结构、身份、规则优先级和元素顺序。
 
 ~~~verto
 Trace () => (
-    Free
-        Present 41
-        Fail 42
+    (Free,Present,41)
+    (Free,Fail,42)
 )
 ~~~
 
@@ -198,7 +197,7 @@ Set s :: (x :: Nibble, y :: Flat)
 
 ~~~verto
 Form #v => v
-Observe #v middle :: #v #v => (v,middle)
+Observe (#v,middle :: #v,#v) => (v,middle)
 ~~~
 
 `Form (())` 得到 `()`，`Form (*)` 得到 `*`，`Form ((*.),(..))` 得到 `(*...)`。普通模式 `(*)` 仍只匹配包含一个 `*` 的串。若需要比较两棵树的分组，逐层写出匹配边界，如 [SameTree](../source/Library/Exact/source/Compare.vt)。若要保留系数等字段的界线，在每个字段内单独约束 Form。
@@ -225,7 +224,7 @@ Swap #(lo, hi) => (hi, lo)
 
 位置与布局都可以直接匹配数字。例如 `@(_, 3)` 只接受位偏移为 3 的位置，`$(9, _, _)` 要求总跨度为 9。数字原子按拼写匹配，`09` 与 `9` 不同。布局声明里的命名位置（如 `44 :: Byte`）、宽度与填充仍按声明语法解析。
 
-**从 PR #6 迁移**　两个入口的左侧模式都用 `$c` 取代 `Layout(c)`。右侧仍可调用名为 `Layout` 的普通规则。原来取跨度的 `$n` 要改成 `$(n, _, _)`。尤其要检查旧的 `$n $n`，这条模式仍能编译，现在会比较完整的 Cell。若只要求等宽，请写 `$(n, _, _) $(n, _, _)`。
+**从 PR #6 迁移**　两个入口的左侧模式都用 `$c` 取代 `Layout(c)`。右侧仍可调用名为 `Layout` 的普通规则。原来取跨度的 `$n` 要改成 `$(n, _, _)`。`($n, $n)` 会比较完整的 Cell。若只要求等宽，请写 `($(n, _, _), $(n, _, _))`。
 
 解释器和布局入口共用[匹配规则](../source/Language/Evaluator/source/Match.vt)与[代入规则](../source/Language/Evaluator/source/Apply.vt)。同一规则右侧各项都读取匹配时留下的绑定，嵌套调用先代入实参，再按源码顺序选取规则。若比较依赖尚未读入的机器位，布局编译器保留这个条件，分别处理成立和不成立的分支。
 
@@ -243,7 +242,7 @@ make build/core.elf
 printf abcd | build/run /tmp/verto-splice.elf
 ```
 
-输出为 `cdab`。[Splice.vt](../source/Language/Compiler/test/examples/Splice.vt) 中前两项各有一层封装，匹配所得尾串放到最前面。
+输出为 `cdab`。[Splice.vt](../source/Language/Compiler/test/examples/Splice.vt) 中把匹配所得尾串放到最前面，再接上前两项。
 
 ## Core 中显式提供空间
 
@@ -251,15 +250,15 @@ Core 可以接收普通三项串 `(site,cell,content)`。例如 `((10,3),(9,1,()
 
 ~~~verto
 Main () => Read ((10,3),(9,1,()),(*........))
-Read a :: @p => Answer p a
-Answer (_,offset) $(width,_,_) => (offset,width)
+Read a :: @p => Answer (p,a)
+Answer ((_,offset),$(width,_,_)) => (offset,width)
 ~~~
 
 编译执行返回两个字节 3、9。`@p` 绑定位置二元组，`a` 保留原实参。`Answer` 从 p 取偏移，从 a 的 Cell 取跨度。也可以先绑定整个 Cell，再把它交给普通规则解构。将后两行替换为下列规则，结果相同。
 
 ~~~verto
-Read a :: $c => Answer a c
-Answer @(_,offset) (width,_,_) => (offset,width)
+Read a :: $c => Answer (a,c)
+Answer (@(_,offset),(width,_,_)) => (offset,width)
 ~~~
 
 具名投影在同一条规则中重复时逐层比较，单独出现时须使用。缺少对应结构会让当前分支失败。位置匹配不要求已知跨度。只判断位置是否存在可用 `@_`。
