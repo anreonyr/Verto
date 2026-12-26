@@ -1,0 +1,66 @@
+// The initial input ends after Build.vt. Each file below is an ordinary
+// suspended occurrence. The whole build shares one compiled script.
+Demand (request) => StartBuild (Record(request))
+StartBuild ((goal,rest)) => BeginBuild (Symbol(goal),Record(rest))
+BeginBuild (goal,(script,())) => ResultOf (Goal(goal,(Compile(script,()),Alphabet(Bytes(()))),(),()))
+ResultOf ((result,_)) => result
+Goal (goal,env :: (script,a),active,scope) => Root ((goal,env,Put(goal,(),active),scope),Unpack(Execute(script,goal,())),a)
+Root
+    ((_,_,(_ : _),scope),((),names),a) => (Targets(Text(names,a)),scope)
+    (ctx,(owner,entry,routes : more),a) => Discover (
+        ctx
+        Address (Text(owner,a))
+        Symbol (Text(entry,a))
+        Bindings (routes,(),a)
+        Channel (more,a)
+    )
+Channel
+    ((),_) => ()
+    (((unit,name)),a) => (OwnedKey(Address(Text(unit,a)),Symbol(Text(name,a))))
+Discover ((goal,env :: (_,a),active :: (_ : _),scope),owner,entry,bindings,port) => Gathered ((owner,entry,port),(goal,env,active),bindings,Visit(owner,(a,bindings),((),(),scope,())))
+
+// An explicit route selects a provider, entry and optional port bindings.
+Bindings
+    ((),table,_) => table
+    ((((owner,provider,selector,ports)) rest),table,a) => Bindings (rest,Put(Address(Text(owner,a)),(Address(Text(provider,a)),Instance(selector,a),Ports(ports,(),a)),table),a)
+Ports
+    ((),table,_) => table
+    ((((port,owner)) rest),table,a) => Ports (rest,Put(PortName(Text(port,a)),Address(Text(owner,a)),table),a)
+Target
+    ((?Hit,key),_,_) => key
+    (?Absent,port,owner) => Relative (port,owner)
+CheckPorts
+    ((),imports) => imports
+    ((((key,_)) rest),imports) => CheckPorts (rest,PortUsed(key,imports,imports))
+PortUsed
+    (#key,(((#key : _)) _),imports) => imports
+    (key,((_) rest),imports) => PortUsed (key,rest,imports)
+CheckOwners
+    ((),_,units) => Rev units
+    ((((key,_)) rest),seen,units) => UsedOwner (Find(key,seen),rest,seen,units)
+UsedOwner ((?Hit,_),rest,seen,units) => CheckOwners (rest,seen,units)
+
+// Close cycles on the instance. Files and shared fragments are keyed by
+// provider. A redirect changes the former without cloning the latter.
+Visit (owner,env :: (_,bindings),state :: (seen,_,_,_)) => Known (Find(owner,seen),owner,env,state,bindings)
+Known
+    ((?Hit,_),_,_,state,_) => state
+    (?Absent,owner,env,(seen,units,scope,offers),bindings) => OpenFile (owner,env,(((owner,()) : seen),units,offers),Route(owner,bindings),scope)
+OpenFile (owner,env :: (a,_),state,route :: (provider,_,_),scope) => OpenUnit (owner,env,state,route,File(Descriptor(provider,a),scope),a)
+OpenUnit (owner,env,(seen,units,offers),(provider,selector,ports),(text,scope),a) => Unit (owner,env,(seen,units,scope,offers),provider,ports,Compile(text,()),selector,a)
+// One declaration, two independent projections. Selecting a different
+// entry cannot change who owns its scope or what a shared fragment means.
+Unit (owner,env,state,provider,ports,rules,selector,a) => InterfaceOf (owner,env,state,provider,ports,Origin(provider,Unpack(Execute(rules,Text("Provide",a),())),a),Unpack(Execute(rules,selector,())),a)
+InterfaceOf (owner,env,state,provider,ports,offer,(paths,shared,imports,out),a) => Opened (owner,env,state,provider,ports,offer,(paths,Names(Text(shared,a)),Names(Text(out,a))),Edges(imports,a))
+Edges
+    ((),_) => ()
+    (((port : names) : rest),a) => ((PortName(Text(port,a)) : names) : Edges(rest,a))
+Opened (owner,env,(seen,units,scope,offers),provider,ports,offer :: (folder,_),body,imports) => FinishedUnit (owner,folder,body,Reach(CheckPorts(ports,imports),owner,ports,env,(seen,units,scope,((provider,offer) : offers))))
+Reach
+    ((),_,_,_,state) => ((),state)
+    (((port : names) : rest),owner,ports,env,state) => Follow (Target(Find(port,ports),port,owner),names,rest,owner,ports,env,state)
+Follow (next,names,rest,owner,ports,env :: (a,_),state) => Attach (next,names,a,Reach(rest,owner,ports,env,Visit(next,env,state)))
+Attach (provider,names,a,(tail,state)) => (Imported(provider,names,a,tail),state)
+FinishedUnit (owner,folder,(paths,atoms,out),(imports,(seen,units,scope,offers))) => (seen,((owner,folder,paths,atoms,imports,out) : units),scope,offers)
+Gathered (root,ctx,bindings,(seen,units,scope,offers)) => Prepared (root,CollectParts(CheckOwners(bindings,seen,units),ctx,(offers,scope)))
+Prepared ((owner,entry,port),(units,(_,scope))) => (Ready(Arrange((owner,entry,units)),port),scope)

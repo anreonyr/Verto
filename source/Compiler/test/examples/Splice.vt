@@ -1,3 +1,0 @@
-Main ((p) (q) xs) => (xs (p) (q))
-Join () ys => ys
-Join ((x) xs) ys => ((x) Join(xs,ys))

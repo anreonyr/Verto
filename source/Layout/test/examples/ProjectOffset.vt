@@ -1,3 +1,0 @@
-Read s[16] :: [a, x[9]@3, b] => Offset Site(x)
-Site @p => p
-Offset (_, n) => i32 n

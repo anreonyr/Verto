@@ -1,0 +1,17 @@
+PASS interpreter/native demand and equal ELF digests for 100 programs
+PASS 12 native programs, 889 input/output/exit/instruction/heap/stack records
+PASS 75 Layout outputs against reference and proof digests, and catalog.bin
+PASS reverse 1 4 keys 7008 bytes including independent generation of 0 slots
+PASS onlySub 1 32 keys 828032 bytes including independent generation of 1 slots
+PASS core 1 43 keys 1279456 bytes including independent generation of 0 slots
+PASS core 2 43 keys 1279456 bytes including independent generation of 0 slots
+PASS mixed 1 47 keys 2048832 bytes including independent generation of 1 slots
+PASS parent folder, marker decoy and three independent children
+PASS borrowing, relocation, unused input and cache invalidation
+PASS identical leaf sequence, distinct field boundaries, both orders
+PASS private identities, duplicate/unused routes and one physical read
+PASS missing, duplicate, malformed and mismatched offers
+PASS generator and independent byte-identical cold rebuild
+PASS 27 compiler invocations
+PASS 25 loader checks
+PASS two-letter local file, one-letter pair, no search for other names, explicit entry

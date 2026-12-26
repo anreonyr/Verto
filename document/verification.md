@@ -118,7 +118,7 @@ sha256sum --quiet -c test/proof/programs.sha256
 
 ## 匹配、空间与表征的联合验证
 
-[PR #6](https://github.com/anreonyr/Verto/pull/6) 从 89e1340 的 [SplitCommon.vt](../source/Layout/test/examples/SplitCommon.vt) 出发。A 表示 `((*.),(..))`，B 表示 `(*...)`，X 表示在位 0 开始的四位字段。每列都是已独立划定的一个实参。F 为 `(*...)`，Q 为从 X 读取的四位。表中的比较表示逻辑条件，生成器可以合并相邻位的判断。
+[PR #6](https://github.com/anreonyr/Verto/pull/6) 从 89e1340 的 [SplitCommon.vt](../source/Language/Layout/test/examples/SplitCommon.vt) 出发。A 表示 `((*.),(..))`，B 表示 `(*...)`，X 表示在位 0 开始的四位字段。每列都是已独立划定的一个实参。F 为 `(*...)`，Q 为从 X 读取的四位。表中的比较表示逻辑条件，生成器可以合并相邻位的判断。
 
 | 参数顺序 | 第一次绑定 | 第二次比较 | 第三次比较 | 中间实参 a |
 |---|---|---|---|---|
@@ -129,11 +129,11 @@ sha256sum --quiet -c test/proof/programs.sha256
 | X A B | Q | Q 与 F | F 与 F | 两组，无址 |
 | X B A | Q | Q 与 F | F 与 F | 四项，无址 |
 
-[公共规则](../source/Evaluator/source/Match.vt)按 P 拆分，头部匹配成功才继续尾部。首次绑定进入本次分支的表。失败时下一条规则取得新表。原对象另有名字时，在投影前保留。在 [1d7ed00](https://github.com/anreonyr/Verto/tree/1d7ed00) 中，Core 用 `Tie` 记录出现位置，布局用 `Slice` 保留尚未读取的位。后续替换见下节。未决结果 `Ask` 直接经过 `MatchRest` 交给分支生成器。验证成功后，`JoinBits` 优先选常量，所以 Q 与 F 匹配后只需继续比较 F。
+[公共规则](../source/Language/Evaluator/source/Match.vt)按 P 拆分，头部匹配成功才继续尾部。首次绑定进入本次分支的表。失败时下一条规则取得新表。原对象另有名字时，在投影前保留。在 [1d7ed00](https://github.com/anreonyr/Verto/tree/1d7ed00) 中，Core 用 `Tie` 记录出现位置，布局用 `Slice` 保留尚未读取的位。后续替换见下节。未决结果 `Ask` 直接经过 `MatchRest` 交给分支生成器。验证成功后，`JoinBits` 优先选常量，所以 Q 与 F 匹配后只需继续比较 F。
 
 三种最小差异分别是 `*` 和 `(*)` 的普通模式能区分分组、`#v` 匹配 `19` 时保留整个数字原子、四位输入字段与常量比较时必须等实际字节到达。布局能取到字段的物理位置，Core 只有收到[显式描述](syntax.md#core-中显式提供空间)才能观察它。对位置和布局的重复约束比较完整结构，不能把布局的子项分界抹平。
 
-[Core 测试](../test/test_form.py)用三个不同分组穷举 16 个低半字节及六种顺序，由解释器和原生编译器分别输出数字和字节。[布局测试](../source/Layout/test/test_composition.py)重划为 2+2，六种顺序各跑 256 个字节。每种有 16 个输入返回 4，其余返回 0。写入钩子另查零次存储。标签版本还检查中间实参是否有址。九位更新覆盖全部 65,536 个输入，保留掩码以外的七位。[共同反例](../test/test_space.py)让两个入口执行相同的比较规则，覆盖同址不同长、等长不同布局、相同内容不同位置、填充与匿名有效位。
+[Core 测试](../test/test_form.py)用三个不同分组穷举 16 个低半字节及六种顺序，由解释器和原生编译器分别输出数字和字节。[布局测试](../source/Language/Layout/test/test_composition.py)重划为 2+2，六种顺序各跑 256 个字节。每种有 16 个输入返回 4，其余返回 0。写入钩子另查零次存储。标签版本还检查中间实参是否有址。九位更新覆盖全部 65,536 个输入，保留掩码以外的七位。[共同反例](../test/test_space.py)让两个入口执行相同的比较规则，覆盖同址不同长、等长不同布局、相同内容不同位置、填充与匿名有效位。
 
 ### 种子和产物
 
@@ -156,7 +156,7 @@ sha256sum --quiet -c test/proof/programs.sha256
 
 ## 来源、划分与同时替换
 
-本轮基线为 [1d7ed00](https://github.com/anreonyr/Verto/commit/1d7ed00d586ec541a81e89cf2ff165f07a955d9e)。在 [Selector.vt](../source/Layout/source/Selector.vt) 中，切点决定右侧引用哪些原变量。物理输入上的恒等代入直接留下右侧。重划提取过的内容时，将实参交给 [Match.vt](../source/Evaluator/source/Match.vt) 与 [Apply.vt](../source/Evaluator/source/Apply.vt)。生成的规则可以脱离布局入口求值。
+本轮基线为 [1d7ed00](https://github.com/anreonyr/Verto/commit/1d7ed00d586ec541a81e89cf2ff165f07a955d9e)。在 [Selector.vt](../source/Language/Layout/source/Matching/Selector.vt) 中，切点决定右侧引用哪些原变量。物理输入上的恒等代入直接留下右侧。重划提取过的内容时，将实参交给 [Match.vt](../source/Language/Evaluator/source/Match.vt) 与 [Apply.vt](../source/Language/Evaluator/source/Apply.vt)。生成的规则可以脱离布局入口求值。
 
 ### 怎样区分相同内容的不同来源
 
@@ -165,12 +165,12 @@ sha256sum --quiet -c test/proof/programs.sha256
 | [生成的规则](../test/test_selector.py) | 递归检查模式和结果只含空串、变量、配对。在 Core 中直接执行五条规则，覆盖填充、匿名有效位、全填充组、嵌套组和非零起点的固定乘积。 |
 | [投影与重建](../test/test_space.py) | 位置、跨度与布局均能解构。重建外层串时，保留原来的三项实参。相同叶序但递归分组不同的布局不相等。数字常量按拼写匹配，`@(_,3)` 和 `$(9,_,_)` 分别检查位置与跨度。 |
 | [同一批辅助规则](../test/test_context.py) | 解释执行和原生 Core 对照 131 项期望。布局端用真实位置或构造串执行对应规则，检查返回结果与零次写入。 |
-| [原串与重划](../source/Layout/test/test_substitution.py) | 逻辑起点 1 与提取后的起点 0 对两位对齐给出不同结果。重划原串仍可读取填充。全填充的物理组可自更新，纯构造的全填充组与空串不能成为写回目标。 |
-| [共同内容](../source/Compiler/test/test_projection.py) | 检查重复变量、分支回退、保留原分组，以及一项余串与单叶的区别。 |
+| [原串与重划](../source/Language/Layout/test/test_substitution.py) | 逻辑起点 1 与提取后的起点 0 对两位对齐给出不同结果。重划原串仍可读取填充。全填充的物理组可自更新，纯构造的全填充组与空串不能成为写回目标。 |
+| [共同内容](../source/Language/Compiler/test/test_projection.py) | 检查重复变量、分支回退、保留原分组，以及一项余串与单叶的区别。 |
 
 ### 四个位上的全部有序选择
 
-[selections](../source/Layout/test/test_substitution.py) 把低四位作为原绑定，从高四位取得替换值。长度 0 到 4 共有 341 个有序选择。对长度 n 的每种选择，穷举 16 个原值及全部 2ⁿ 种新值。读取允许重复，校验 74,896 次结果并检查零次存储。空选择只做读取。64 种非空且互不重复的选择产生 10,112 次更新，逐次核对返回基址、整个输入和两侧保护区。另有 276 种选择含重复目标，在生成机器码之前全部拒绝。
+[selections](../source/Language/Layout/test/test_substitution.py) 把低四位作为原绑定，从高四位取得替换值。长度 0 到 4 共有 341 个有序选择。对长度 n 的每种选择，穷举 16 个原值及全部 2ⁿ 种新值。读取允许重复，校验 74,896 次结果并检查零次存储。空选择只做读取。64 种非空且互不重复的选择产生 10,112 次更新，逐次核对返回基址、整个输入和两侧保护区。另有 276 种选择含重复目标，在生成机器码之前全部拒绝。
 
 同一组显式写回即使两个新值相同，或一个更新会被优化为自复制，也要在消除自复制之前检查物理范围。开放尾部有起点但无已知终点，两个尾部必定相交。正好在尾部起点结束的前缀可以与它并列，判定无需读取尾部。只读重用和子表达式中的纯替换没有这个限制。上述验证针对替换后的结果，不保证处理器上多条存储指令具有原子性。
 
@@ -203,7 +203,7 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 
 ## 完整 Cell 与子模式
 
-[Core 读取器](../source/Reader/source/Pattern.vt)和[布局读取器](../source/Layout/source/Pattern.vt)都将 `$c` 解释为完整 Cell。旧模式 `Layout(c)` 已移除。旧程序的 `$n $n` 仍能编译，但会比较完整的三项串。只要求等宽时应写 `$(n, _, _) $(n, _, _)`。可对照[迁移说明](syntax.md#匹配投影结果)和[库规则](../source/Layout/source/ProjectFields.vt)。
+[Core 读取器](../source/Language/Reader/source/Pattern.vt)和[布局读取器](../source/Language/Layout/source/Reading/Pattern.vt)都将 `$c` 解释为完整 Cell。旧模式 `Layout(c)` 已移除。旧程序的 `$n $n` 仍能编译，但会比较完整的三项串。只要求等宽时应写 `$(n, _, _) $(n, _, _)`。可对照[迁移说明](syntax.md#匹配投影结果)和[库规则](../source/Language/Layout/source/Library/ProjectFields.vt)。
 
 [空间测试](../test/test_space.py)把同样的约束交给 Core 解释器、原生 Core 和布局入口。下面各例中，每一对字段都等宽且有效内容相同。
 
@@ -215,7 +215,7 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 
 同一 Cell 内的 `$(n, n, _)` 比较宽度和对齐。不同实参上的 `$c $(c, _, _)` 把完整三项串与一个宽度原子交给同一套绑定规则，比较失败后继续下一分支。旧投影放在左侧会被拒绝，右侧仍能调用用户定义的普通规则 `Layout`。
 
-[Core 分组](../source/Reader/source/Group.vt)对 `@`、`$`、`#` 共用前缀处理。例子 `Tail ((_) $c) => Width c` 跳过首项，再从余串取得 Cell。纵向列表中，投影与它的参数共占一项，放在首行或末行都与逗号写法一致。
+[Core 分组](../source/Language/Reader/source/Group.vt)对 `@`、`$`、`#` 共用前缀处理。例子 `Tail ((_) $c) => Width c` 跳过首项，再从余串取得 Cell。纵向列表中，投影与它的参数共占一项，放在首行或末行都与逗号写法一致。
 
 ### 自举与复现
 
@@ -238,7 +238,7 @@ for file in test/proof/*.sha256; do sha256sum --quiet -c "$file" || exit 1; done
 | R1–R3 | `854bc1bf48c782359898e553d3da5323e09d0208b71ce1e8fe54185ae8a18a6a` | Core 读取器接受带显式右子树的配对。空间投影和自描述库独立于种子 |
 | R4 | `e8f58ec3669141df5a16edb2f74a1b7b7f29c540f5ec0ac1f1e8d7c9c96b6e49` | 共用词法、分叉和身份解析，迁移前缀，装配器直接公开绑定并检查路径分段。种子由 1,087,216 字节变为 1,113,784 字节 |
 
-同一份源码在分叉中展开多次时，Core 和 Layout 都通过 [Identity](../source/Reader/source/Identity.vt) 在 [Paths](../source/Reader/source/Paths.vt) 展开前记录出现路径。旧的 Layout 在展开后给每条规则重新编号，因而将同一处声明误判为两处。布局只在计算字段约束时取回拼写，解析身份时保留出现路径。[共用对照](../test/test_prefixes.py) 覆盖同一前缀的两条分支、独立重名、内层遮蔽、前向引用、裸名捕获和非法前缀。
+同一份源码在分叉中展开多次时，Core 和 Layout 都通过 [Identity](../source/Language/Reader/source/Identity.vt) 在 [Paths](../source/Language/Reader/source/Paths.vt) 展开前记录出现路径。旧的 Layout 在展开后给每条规则重新编号，因而将同一处声明误判为两处。布局只在计算字段约束时取回拼写，解析身份时保留出现路径。[共用对照](../test/test_prefixes.py) 覆盖同一前缀的两条分支、独立重名、内层遮蔽、前向引用、裸名捕获和非法前缀。
 
 源码输入、各可执行目标与三代种子分别记录在 [inputs](../test/proof/inputs.sha256)、[targets](../test/proof/targets.sha256) 和 [generations](../test/proof/generations.sha256)。历史样例机器码及搜索表仍使用原有对照。复核过程见[从平铺工程重建种子](modules.md#从改造前的编译器复核种子)。
 

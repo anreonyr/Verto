@@ -1,9 +1,9 @@
 """The ASCII source alphabet, quoted octets and numeric spellings have different boundaries."""
 from support import ROOT, target
-from test_form import execute, inspect
+from compare_core import execute, inspect
 import sys
 from string import ascii_letters
-sys.path.append(str(ROOT / 'source/Layout/test'))
+sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import run_case
 
 

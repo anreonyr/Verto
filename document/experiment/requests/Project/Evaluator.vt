@@ -1,0 +1,15 @@
+Provide () => ("Evaluator","Language/Evaluator/source",(("Context","","Context.vt"),("Match","","Match.vt"),("Select","","Select.vt"),("Apply","","Apply.vt")))
+
+Main () => (Sources(()),"K V P C Label Anon Yes No Hash Hit Absent Matched",Imports(()),"ReadRun Execute")
+Sources (()) => (
+    "Context.vt"
+    "Match.vt"
+    "Core.vt"
+    "Select.vt"
+    "Apply.vt"
+)
+Imports (()) => (
+    ("Table","Find BoundValue")
+    ("Exact","SameTree")
+    ("Reader","Compile Public")
+)

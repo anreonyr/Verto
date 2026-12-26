@@ -1,0 +1,75 @@
+// A project key is a nonempty list of names, separated by slash bytes.
+// Preserve separators in the key: Form alone forgets tuple boundaries.
+Address (text) => Components (text,())
+Components
+    ((),rev) => Component (Rev rev)
+    (((47) tail),rev) => Path (Component(Rev rev),Components(tail,()))
+    (((c) tail),rev) => Components (tail,((c) rev))
+// A path component has a smaller alphabet than a source word.
+// A dash here belongs to the path. Only a source number can have a sign.
+Component
+    ((95)) => InvalidPart (())
+    (((first) rest)) => ((Initial(first,Kind(first))) Continuation(rest))
+Initial
+    (c,?Letter) => c
+    (45,_) => 45
+    (95,_) => 95
+Continuation
+    (()) => ()
+    (((c) rest)) => ((Following(c,Kind(c))) Continuation(rest))
+Following
+    (c,?Digit) => c
+    (c,kind) => Initial (c,kind)
+InvalidPart (((c) _)) => c
+
+Parent (name) => LastPart (Rev name,())
+LastPart
+    ((),leaf) => ((),leaf)
+    (((47) prefix),leaf) => (Rev prefix,leaf)
+    (((c) rest),leaf) => LastPart (rest,((c) leaf))
+
+// A bare reference selects a sibling, ./ a child, / a root project.
+// The caller chooses whether this is an instance or a physical address.
+Relative
+    (((46) (47) path),base) => Path (base,Address(path))
+    (((47) path),_) => Address (path)
+    (path,base) => Sibling (Parent(base),Address(path))
+Sibling
+    (((),_),path) => path
+    ((scope,_),path) => Path (scope,path)
+
+// A qualified reference starts with a string of bytes. In an ordinary
+// two-letter name the first element is a byte and its head is a bit.
+Reference
+    ((prefix :: ((_ : _) : _),port),a) => Qualified (Text(prefix,a),Text(port,a))
+    (port,a) => ((),Text(port,a))
+// Require the whole canonical prefix even when a binding replaces it.
+Qualified (prefix,port) => CheckedPrefix (Address(prefix),prefix,port)
+CheckedPrefix (name :: #valid,#valid,port) => (name,port)
+
+
+// A local child or a nested sibling stays under the same logical root.
+// An absolute reference or a peer at the top level starts a new root.
+GroupOf
+    (prefix :: (_ : _),_,_) => prefix
+    ((),((47) _),_) => ()
+    ((),((46) (47) _),(group,_)) => group
+    ((),_,(group,owner)) => NestedGroup (Has(47,owner),group)
+NestedGroup
+    (?No,_) => ()
+    (?Yes,group) => group
+
+// Resolve from the root, even if the parent was never visited. Only a
+// binding on that root replaces its group for the whole logical tree.
+Location (owner,group,bindings) => AtLevel (Parent(owner),Find(owner,bindings),group,bindings)
+AtLevel
+    (((),_),(?Hit,route),_,_) => ((),route)
+    (((),leaf),?Absent,group,_) => (group,Default(Under(group,leaf)))
+    ((base,leaf),binding,group,bindings) => Below (Location(base,group,bindings),binding,leaf)
+Below
+    ((group,_),(?Hit,route),_) => (group,route)
+    ((group,(folder,_,_)),?Absent,leaf) => (group,Default(Path(folder,leaf)))
+Under
+    ((),leaf) => leaf
+    (group,leaf) => Path (group,leaf)
+Default (folder) => (folder,(77,97,105,110),())

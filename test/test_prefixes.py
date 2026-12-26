@@ -1,9 +1,9 @@
 """Use the same Key on either side of a rule and across a fork."""
 import sys
 from support import ROOT, target
-from test_form import inspect, execute
+from compare_core import inspect, execute
 
-sys.path.append(str(ROOT / 'source/Layout/test'))
+sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import code, run_case
 
 # With ? omitted a name captures anything, even if Free is visible.

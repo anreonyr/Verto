@@ -20,7 +20,7 @@ for goal in names:
 assert execute(BUILD / 'replay-audit.elf') == (ROOT / 'test/proof/catalog.bin').read_bytes()
 out = BUILD / 'layout'
 out.mkdir(exist_ok=True)
-samples = sorted((ROOT / 'source/Layout/test/examples').glob('*.vt'))
+samples = sorted((ROOT / 'source/Language/Layout/test/examples').glob('*.vt'))
 assert samples
 for f in samples:
     source = f.read_bytes()

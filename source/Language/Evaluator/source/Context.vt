@@ -1,0 +1,5 @@
+// A clause constrains the nearest word and the whole focus. Leave
+// older words in the subject, outside the replacement.
+Contexts
+    () => ()
+    (((?P,key,pat),rhs) : more) => ((P(P(key,Anon),pat),rhs) : Contexts more)

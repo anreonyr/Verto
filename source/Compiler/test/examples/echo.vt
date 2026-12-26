@@ -1,6 +1,0 @@
-
-Main src => Rev src
-Rev xs => Turn xs ()
-Turn
-    () acc => acc
-    ((x) xs) acc => Turn xs ((x) acc)

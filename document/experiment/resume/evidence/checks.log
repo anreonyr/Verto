@@ -1,0 +1,37 @@
+BUILT old/stage 1279456 bytes 5955311279 steps
+BUILT new/driver 1297904 bytes 6307127205 steps
+BUILT new/first 1261384 bytes 6259804038 steps
+BUILT resume/build/core 1261384 bytes 5145199535 steps
+BUILT resume/build/reverse 7008 bytes 117023214 steps
+PASS parent folder, marker decoy and three independent children
+PASS borrowing, relocation, unused input and cache invalidation
+PASS identical leaf sequence, distinct field boundaries, both orders
+PASS private identities, duplicate/unused routes and one physical read
+PASS missing, duplicate, malformed and mismatched offers
+PASS generator and independent byte-identical cold rebuild
+PASS 27 compiler invocations
+PASS two-letter local file, one-letter pair, no search for other names, explicit entry
+PASS 25 loader checks
+PASS nested arguments, empty file, NUL, high bytes, changed and unrelated inputs
+PASS empty result, fragment boundary, duplicate sibling and nested slots
+PASS two consumer slots, one shared producer slot, exact physical closure
+PASS rejected direct and indirect producer cycles, failure, missing input, legal import cycle
+PASS 13 compiler invocations
+PASS ordinary Exchange, explicit binding, missing binding, bad seed and extra initial bytes
+PASS standalone external names, distinct shadowed heads and Main
+PASS computed project, imports, file lookup and duplicate declarations
+PASS private heads, clause priority, key identity, aliases and lexical scope
+PASS explicit re-exports, empty modules, diamond, shared atoms and callable entry selection
+PASS local and cross-module recursion, rejection of unbound cycles
+PASS only explicit Join uses a binding, fragments retain declared order
+PASS binary-safe framing, malformed records and invalid entry points
+PASS runtime and module identities stay outside the source vocabulary
+PASS interpreter/native demand and equal ELF digests for 100 programs
+PASS 12 native programs, 889 input/output/exit/instruction/heap/stack records
+PASS 75 Layout outputs against reference and proof digests, and catalog.bin
+PASS reverse 1 4 keys 7008 bytes including independent generation of 0 slots
+PASS core 1 44 keys 1261384 bytes including independent generation of 0 slots
+PASS core 2 44 keys 1261384 bytes including independent generation of 0 slots
+PASS onlySub 1 32 keys 828032 bytes including independent generation of 1 slots
+PASS mixed 1 47 keys 2048832 bytes including independent generation of 1 slots
+PASS 15 exact images and answer sets, 60432121149 steps

@@ -1,0 +1,10 @@
+// A grouped item in a product can itself be a row. Only source rows
+// re-enter Item. Values produced by replacement never pass through here.
+Value
+    ((?Num,text),_) => K (text)
+    (ts :: (((_ : _)) _),env) => Item (ts,env)
+    (token,_) => Symbol token
+Values
+    ((),_) => ()
+    ((((?W,key)) ((?U,rows)) more),env) => P (Edited(key,rows,env),Values(more,env))
+    (((x) xs),env) => P (Value(x,env),Values(xs,env))
