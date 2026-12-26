@@ -24,7 +24,7 @@ def flat(n, align=1):
     return f'({n},{align},({bits}))'
 
 
-# Core uses 7 for the opaque base and () when the interval is absent.
+# Core uses 7 for the opaque base and ~ when the interval is absent.
 nine = 'F s[16] :: [a,x[9]@3,b]'
 check(nine, 'OffsetOf', 'Site x', '(7,3)', 3)
 check(nine, 'WidthOf', 'Cell x', flat(9), 9)

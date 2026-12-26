@@ -2,7 +2,7 @@
 
 Verto 用模式描述一串输入，用替换规则构造结果。可以直接解释规则，也可以用 Verto 编写的编译器生成 RV64I Linux ELF。
 
-外层模式决定需要观察哪些子串，规则按书写顺序匹配。见[按需执行与已知差异](document/experiment/observed.md)。历史样例与全量测试仍在迁移。
+外层模式决定需要观察哪些子串，规则按书写顺序匹配。见[按需执行与已知差异](document/experiment/observed.md)。
 
 [工程请求](document/experiment/requests/README.md)和[原位续算](document/experiment/resume/README.md)在独立目录中构建。下文介绍仓库根目录的常规编译器。
 
@@ -93,6 +93,6 @@ make -j2 replay BUILD_JOBS=2
 for f in test/proof/*.sha256; do sha256sum --quiet -c "$f" || exit 1; done
 ~~~
 
-`test-project` 检查装配、工程地址、测试发现和两个示例。`test-rules` 检查语法、邻接、求值器的上下文和按需执行。`replay` 比对三代编译器、独立重建的目标和 Layout 样例。完整的 `make verify` 还会执行所有历史测试，当前仍有失败。测试需要 Python 3.9 或更新版本，全量验证还需 Unicorn 2.1.4 和 LLVM 19。
+`test-project` 检查装配、工程地址、测试发现和两个示例。`test-rules` 检查语法、邻接、求值器的上下文和按需执行。`replay` 比对三代编译器、独立重建的目标和 Layout 样例。完整的 `make verify` 还会执行所有自动发现的测试并核对五份摘要清单。跨版本种子复核单独运行，见[从旧种子重建](document/empty.md#从旧种子重建)。测试需要 Python 3.9 或更新版本，全量验证还需 Unicorn 2.1.4 和 LLVM 19。
 
 构建自己的工程树时，可将源码根传给 `build/supply tool/seed.elf source reverse build/example.src >build/example.elf`。依赖记录、缓存策略与更多命令见[自举说明](document/modules.md)和[测试归属](document/testing.md)。

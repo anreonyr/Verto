@@ -163,7 +163,7 @@ def selections():
     for n in range(5):
         inputs = range(16 << n)
         for order in product(range(4), repeat=n):
-            row = '(' + ','.join('abcd'[p] for p in order) + ')'
+            row = '~' if not order else '(' + ','.join('abcd'[p] for p in order) + ')'
 
             def selected(x):
                 return sum(((x >> p) & 1) << i for i, p in enumerate(order))

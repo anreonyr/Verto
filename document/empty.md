@@ -40,9 +40,37 @@ CountItems
 | [FlattenBits](../source/Library/Octets/source/Convert.vt) | `FlattenBits (fields)` | `FlattenBits fields` |
 | [Shape](../source/Library/Structure/source/Tree.vt) | `Shape (tree)` | `Shape tree` |
 
-特别留意 `Shape (~)`。它现在返回 `(~)`，要取得空树的形状请传 `Shape ~`。保留原有输入形状的规则仍按各自定义调用，例如 `Form(tree)` 和 `Length(tree)`。
+两种旧调用只换空串符号仍能运行，但结果会改变。
+
+- `Shape (~)` 返回 `(~)`。要取得空树的形状，请传 `Shape ~`。
+- `FlattenBits (((.),(*)))` 返回两个分组 `((.),(*))`。去掉多余的一层，`FlattenBits ((.),(*))` 才得到 `(.,*)`。
+
+保留原有输入形状的规则仍按各自定义调用，例如 `Form(tree)` 和 `Length(tree)`。
 
 生成过 Verto 源码的工程需重新生成相关片段。[Export](../source/Language/Layout/source/Export/source/Main.vt) 生成的调用改为 `Box f32 Unbox arg`，与 [Quote](../source/Language/Layout/source/Emission/Quote.vt) 的单参规则配套。[Lift](../source/RV64I/Choice/source/Lift/source/Main.vt) 生成 `Catalog ~`。
+
+## 从旧种子重建
+
+在完整克隆的根目录运行以下命令。日常构建和 `make verify` 无需旧提交。
+
+~~~sh
+make build/run build/supply
+python3 -B test/upgrade.py
+~~~
+
+[复核脚本](../test/upgrade.py)固定了输入与目标。旧编译器把 `~` 读成名称。`core ~` 会捕获输入，右侧的 `~` 也跟着引用这份输入。在 [Build.vt](https://github.com/anreonyr/Verto/blob/0f166925e0337ce9645aeb8f33341426d67131b8/source/Build.vt#L16) 的 `Choice (selector)` 中，左侧只绑定 selector，右侧的 `~` 没有来源。旧种子在首次请求依赖前就拒绝整个文件。仅把这一处改回 `()`，它就会请求 `Language/Compiler/Project.vt`。此对照只验证首次请求。
+
+1. 从 `c867df5` 取种子和源码。在临时副本的 `Lex.vt` 中将 126 从名称字符移出，加入 `Kind (126) => Mark (G(()))`。这条规则用旧语法写出空分组。
+2. 让旧种子编译这个副本。得到的过渡编译器既理解空括号，也能读取 `~`。
+3. 用它编译 `0f16692` 原样的源码。新版本的 Core 和 Layout 已拒绝空括号。最后才从该提交取出目标种子作逐字节对照。
+
+| 阶段 | 工程输入字节 | ELF 字节 | ELF SHA-256 |
+|---|---:|---:|---|
+| 起点 `c867df5` | — | 1,247,336 | `fa7229bfbbdbe718c3089f37f652ee5ac2e68a1e4ba3b1ef0f03ddcb1aeaf1df` |
+| 过渡读取器 | 88,492 | 1,247,536 | `6b30009c5f88b1bd27af14e99d4cfac31fd390a1fb68c3a0c0539eaae7eea2c6` |
+| 空串版 `0f16692` | 87,797 | 1,232,928 | `8be1e02860c858f1f972effd429bc707b0115683b36132fec37b2e3f0d908c19` |
+
+两次完整工程输入的摘要也由脚本核对。起点之前的[历史读取器缺口](modules.md#从改造前的编译器复核种子)仍由 [#31](https://github.com/anreonyr/Verto/issues/31) 跟踪。
 
 ## 核对范围
 
