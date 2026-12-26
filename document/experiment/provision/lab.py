@@ -1,4 +1,4 @@
-"""Compare a separate Verto provider experiment with the original 42466fc.
+"""Compare a separate Verto provider experiment with the original grouped source tree.
 Run at the repository root. Everything except the guest build tools lives
 in one temporary directory, or a new directory passed via --out.
 """
@@ -8,7 +8,8 @@ import argparse, json, shutil, subprocess, sys, tempfile
 from view import build, snapshot, publish, sha
 
 here=Path(__file__).resolve().parent
-baseline='42466fc0cce60972d389a060fe0d7d460c768b70'
+# Pin the Git tree so re-created commits with the same files work too.
+baseline='1bd62c0c043de6f28179d56278e324478cf60c34'
 goals='reverse core mixed onlySub position interpret addi lift link pairs audit onlyAdd search final map'.split()
 
 def stock(src,g,out):

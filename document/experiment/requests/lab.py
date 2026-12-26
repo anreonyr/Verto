@@ -6,7 +6,8 @@ import argparse,csv,hashlib,shutil,sys,subprocess,tempfile,re
 from concurrent.futures import ThreadPoolExecutor
 from cold import parse
 here=Path(__file__).resolve().parent
-base='42466fc0cce60972d389a060fe0d7d460c768b70'
+# Pin the Git tree so re-created commits with the same files work too.
+base='1bd62c0c043de6f28179d56278e324478cf60c34'
 goals={x['goal']:x for x in csv.DictReader((here/'evidence/before.tsv').open(),delimiter='\t')}
 def prepare(out):
     old=out/'old'
