@@ -1,15 +1,18 @@
 # 语法与执行实验
 
-这些记录保存了各轮的代码路径、测量条件和当时的结论。当前目录和可运行入口见[仓库首页](../../README.md)。不同轮次可能改变语法或求值行为，测量数字应与各自的基线对照。
+当前编译器的读取顺序见[按需执行](observed.md)。要复现工程装配实验，请先完整克隆仓库，在根目录运行 `python3 -B document/experiment/resume/run.py`。它从 `requests` 取得基线、引导脚本和回归测试，在临时目录生成实验工程。
+
+第 1 至 6 轮和第 8 轮已归档。下表链接到合并 #25 时的记录。离线复查时，在完整克隆中运行 `git worktree add --detach ../verto-history 904927f` 即可取得当时的源码和数据。
 
 | 顺序 | 记录 | 主要问题 |
 |---|---|---|
-| 1 | [单串规则](one-tree.md) | 调用需要独立的参数列表吗 |
-| 2 | [串首匹配](head-tree.md) | 如何把规则名纳入普通模式 |
-| 3 | [出现位置](context.md) | 同一个词什么时候作为数据出现 |
-| 4 | [语法规则](grammar.md) | 哪些约束能在读取时用 Verto 自身表达 |
-| 5 | [子串与左邻](neighbours.md) | 如何让左邻参与匹配且只替换当前出现 |
-| 6 | [局部替换](local-rewrite.md) | 怎样保留更远的上下文，避免独立的恢复步骤 |
+| 1 | [单串规则](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/one-tree.md) | 调用需要独立的参数列表吗 |
+| 2 | [串首匹配](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/head-tree.md) | 如何把规则名纳入普通模式 |
+| 3 | [出现位置](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/context.md) | 同一个词什么时候作为数据出现 |
+| 4 | [语法规则](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/grammar.md) | 哪些约束能在读取时用 Verto 自身表达 |
+| 5 | [子串与左邻](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/neighbours.md) | 如何让左邻参与匹配且只替换当前出现 |
+| 6 | [局部替换](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/local-rewrite.md) | 怎样保留更远的上下文，避免独立的恢复步骤 |
 | 7 | [按需执行](observed.md) | 外层模式需要实际读取哪些子串 |
-| 8 | [工程身份](provision/README.md) | 提供者如何自行声明身份，并让使用者只依赖逻辑名称 |
+| 8 | [工程身份](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/provision/README.md) | 提供者如何自行声明身份，并让使用者只依赖逻辑名称 |
 | 9 | [工程请求](requests/README.md) | 哪些边界必须一直保留到片段和身份分别匹配完毕 |
+| 10 | [原位续算](resume/README.md) | 如何在缺失文件的出现处继续求值，并保留已完成的部分 |
