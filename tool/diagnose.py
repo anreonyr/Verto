@@ -90,21 +90,31 @@ class Report:
         self.src = sources
         self.lines = []
 
-    def add(self, code, message, sites):
+    def add(self, code, message, sites, *, candidates=False):
         # A spelling can have several occurrences. Keep all candidates rather
         # than assigning an arbitrary occurrence to an expanded clause.
         sites = list(dict.fromkeys(sites))
         if not sites:
             self.lines.append(f'{self.src.path}: {code}: {message}')
-        elif len(sites) > 1 and code in ('unresolved-name', 'unresolved-value', 'missing-site',
-                                          'demand-failed', 'no-rule', 'use', 'call', 'import',
-                                          'overlapping-targets', 'unused-target'):
+        elif candidates or (len(sites) > 1 and code in (
+                'unresolved-name', 'unresolved-value', 'missing-site', 'demand-failed',
+                'no-rule', 'use', 'call', 'import', 'overlapping-targets', 'unused-target')):
             self.lines.append(f'{self.src.path}: {code}: {message}')
             for s in sites:
                 self.lines.append(f'{s.location()}: candidate: {s.rule}: {s.word}')
         else:
             for s in sites:
                 self.lines.append(f'{s.location()}: {code}: {s.rule}: {message}')
+
+    def conflict(self, name, *, writes=False):
+        code = 'overlapping-targets' if writes else 'duplicate-declaration'
+        detail = f'{name} updated twice' if writes else f'{name} declared more than once'
+        groups = list(self.src.conflicts(name, writes))
+        if len(groups) == 1:
+            for site in groups[0]:
+                self.add(code, detail, [site])
+        else:
+            self.add(code, detail, (site for group in groups for site in group), candidates=True)
 
     def imports(self, destinations):
         for alias, target, uses, declarations in self.src.aliases(destinations):
@@ -120,15 +130,19 @@ class Report:
             detail += f' (exhausted {clause})'
         if observer:
             detail += f', required by {observer}'
-        refs = self.src.find(name, owner)
-        uses = [s for s in refs if s.rule != name]
+        uses = [s for s in self.src.find(name, owner) if not s.head and s.prior not in ('!', '?')]
         declarations = self.src.declarations(owner, name)
-        if len(uses) > 1 and declarations:
+        # The entry can be invoked implicitly and aliases can call across
+        # modules. In either case even a single local use is ambiguous.
+        target = (owner, name)
+        external = target == self.src.entry or any(dest == target for _, dest in self.src.imports)
+        if declarations and (len(uses) > 1 or external):
             self.add(code, detail, declarations)
-            self.add('use', f'possible uses of {name}', uses)
+            if uses:
+                self.add('use', f'possible uses of {name}', uses, candidates=True)
         else:
             self.add(code, detail, uses or declarations)
-        self.imports([(owner, name)])
+        self.imports([target])
 
     def widths(self, data):
         rows = data.decode('ascii').splitlines()
@@ -153,11 +167,11 @@ class Report:
                 refs = self.src.find(a, rule=rule)
                 self.add('width', f'{a} = {b} bits', [s for s in refs if s.following == '['] or refs)
             elif tag == 'equal':
-                refs = [s for s in self.src.find(a, rule=rule) if s.following == '=>']
+                refs = [s for s in self.src.find(a, rule=rule) if s.write_target()]
                 self.add('write', f'width({a}) = width({b})', refs or self.src.update_sites())
         return True
 
-    def explain(self, goal, source, label, observer, arg, demanded):
+    def explain(self, goal, source, label, observer, arg, demanded, root):
         owner, rule, clause = label
         caller = observer[1]
         if goal == 'run':
@@ -165,9 +179,9 @@ class Report:
             return
         if rule == 'Fallback' and arg:
             unit, name, _ = key(arg)
-            # Serialize first probes the outer result. Its second arm
-            # observes an item. Plain observes an argument during evaluation.
-            nested = caller != 'Serialize' or observer[2] != 1
+            # Both the outer result and each tail enter Serialize's first
+            # arm. Only the initial observation returns directly to Output.
+            nested = not (root and caller == 'Serialize' and observer[2] == 1)
             self.rejected(unit, name, nested, caller)
             return
         if goal in ('mixed', 'map') and (rule, caller) in (('Modulo', 'AdvanceTo'), ('Drop', 'Divide')):
@@ -182,13 +196,10 @@ class Report:
                 self.add('missing-export', f'no public binding for {name}', refs)
                 self.imports(targets)
             elif rule == 'Repeated':
-                self.add('duplicate-declaration', f'{name} declared more than once',
-                         [s for s in refs if s.prior == '!'] or refs)
+                self.conflict(name)
             elif rule == 'Unique':
-                writes = [s for s in refs if s.following == '=>']
-                if caller == 'Changes' and writes:
-                    for write in writes:
-                        self.add('overlapping-targets', f'{name} updated twice', [write])
+                if caller == 'Changes':
+                    self.conflict(name, writes=True)
                 else:
                     self.add('duplicate-binding', f'duplicate binding {name}', refs)
             elif rule in ('Atom', 'DecimalStart'):
@@ -241,7 +252,7 @@ def failure(goal, path, data, request, stderr):
     project = data.startswith((b'\0', b'\1')) and goal in ('core', 'interpret', 'run')
     origins = inspect('origins', data) if project else b''
     report = Report(Sources(path, b'' if project and not origins else data, origins))
-    report.explain(goal, data, site, observer, arg, fields[b'demanded'] == b'1')
+    report.explain(goal, data, site, observer, arg, fields[b'demanded'] == b'1', fields[b'root'] == b'1')
     return '\n'.join(report.lines)
 
 

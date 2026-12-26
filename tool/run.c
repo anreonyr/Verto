@@ -78,7 +78,7 @@ static void trace_failure(void) {
   const char *reason = "unknown", *arg = "-";
   char bytes[513];
   U guard = x[31], site = 0, observer = 0;
-  int demanded = 0;
+  int demanded = 0, root = 0;
   /* A retry carries the next clause's PC. Only the last guard points
      at Die. OpenCall saves the observer just below Enter's frame. */
   if (guard >= base + 1928 && guard <= end - 8 && !(guard & 7) &&
@@ -86,15 +86,20 @@ static void trace_failure(void) {
     reason = "no-rule";
     site = guard - 8;
     demanded = peek(x[18] - 8) == base + 1608;
-    if (demanded)
+    if (demanded) {
       observer = peek(x[18] - 24);
+      /* Enter and OpenCall saved two words each. The observer's own
+         return goes to Output only on the initial result, never when
+         Serialize was itself suspended in the delayed tail. */
+      root = peek(x[18] - 40) == base + 1736;
+    }
     if (second_argument(bytes, sizeof bytes))
       arg = bytes;
   } else if (guard == base + 1804 || guard == base + 1880) {
     reason = "output";
   }
   fprintf(stderr, "verto reason=%s pc=%" PRIu64 " demanded=%d observer=%" PRIu64
-          " arg2=%s\n", reason, site, demanded, observer, arg);
+          " root=%d arg2=%s\n", reason, site, demanded, observer, root, arg);
 }
 int main(int argc, char **argv) {
   if (argc != 2)

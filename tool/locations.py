@@ -17,6 +17,11 @@ class Site:
     prior: str
     following: str
     in_result: bool
+    head: bool
+    scope: tuple
+
+    def write_target(self):
+        return self.scope[:1] == ('{',) and (self.following == '=>' or self.prior == '<=')
 
     def location(self):
         return f'{self.file}:{self.line}:{self.column}'
@@ -36,16 +41,25 @@ def scan(filename, data):
             rows.append((number, len(line[:words[0][0]-1].replace(b'\t', b'    ')), words))
     margin = min((indent for _, indent, _ in rows), default=0)
     rule = ''
+    groups = []
     for number, indent, words in rows:
-        if indent == margin:
+        head = None
+        if indent == margin and not groups:
             names = [word for _, word in words]
-            rule = names[names.index('<=') + 1] if '<=' in names[:-1] else names[0]
-        in_result = False
+            head = names.index('<=') + 1 if '<=' in names[:-1] and '=>' not in names else 0
+            rule = names[head]
+        in_result = bool(head)
         for i, (col, word) in enumerate(words):
-            if word == '=>':
-                in_result = True
+            if word in ('=>', '<='):
+                in_result = word == '=>'
+            scope = groups[-1] if groups else ()
             yield Site(filename, number, col, rule, word,
-                       words[i-1][1] if i else '', words[i+1][1] if i+1 < len(words) else '', in_result)
+                       words[i-1][1] if i else '', words[i+1][1] if i+1 < len(words) else '',
+                       in_result or any(g[0] == '{' for g in groups), i == head, scope)
+            if word in ('(', '{', '['):
+                groups.append((word, filename, number, col))
+            elif word in (')', '}', ']') and groups:
+                groups.pop()
 
 
 def records(packet):
@@ -66,6 +80,7 @@ class Sources:
         self.projects = {}
         self.imports = []
         self.exports = set()
+        self.entry = ('', 'Main')
         if not origins:
             self.fragments[''] = list(scan(path, source))
             return
@@ -81,6 +96,8 @@ class Sources:
             if not row:
                 continue
             tag, owner, key, *rest = row.split('\t')
+            if tag == 'E':
+                self.entry = (owner, key)
             if tag == 'U':
                 self.projects[owner] = list(scan(key or path, files[key] if key else script))
                 self.fragments[owner] = []
@@ -97,7 +114,26 @@ class Sources:
                 for s in sites if s.word == word and (rule is None or s.rule == rule)]
 
     def declarations(self, owner, name):
-        return [s for s in self.find(name, owner) if s.rule == name and not s.prior]
+        return [s for s in self.find(name, owner) if s.head]
+
+    def conflicts(self, name, writes=False):
+        # Root declarations share an instance, even across source fragments.
+        # Inner groups and separate update expressions each have their own keys.
+        for sites in self.fragments.values():
+            groups = {}
+            for site in sites:
+                if site.word != name:
+                    continue
+                if writes:
+                    if not site.write_target():
+                        continue
+                elif not (site.head or site.prior == '!'):
+                    continue
+                groups.setdefault(site.scope, []).append(site)
+            for group in groups.values():
+                # Multiple clauses of the same head are legal.
+                if len(group) > 1 and (writes or any(s.prior == '!' for s in group)):
+                    yield group
 
     def aliases(self, targets):
         """Walk the recorded binding edges backwards, including re-exports."""

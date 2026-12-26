@@ -1,4 +1,7 @@
 """Infer width only from a proven binding, preserve the selected source and storage."""
+from pathlib import Path
+import re
+
 from check_cpu import code, run_case
 from support import execute, target
 
@@ -23,6 +26,16 @@ direct = explicit + 's{a => b, b => a}'
 base = report(direct)
 assert base == b's 0 24 8\nn 0 8 8\na 8 8 8\nb 16 8 8\n'
 expected = code(direct)
+
+# Exercise the guide verbatim. Pass(b) would pass a singleton instead
+# of the original field and lose the evidence needed for this cut.
+guide = (Path(__file__).resolve().parents[1] / 'document/widths.md').read_text(encoding='utf-8')
+plain, forwarded = re.findall(r'^~~~verto\n(.*?)^~~~$', guide, re.M | re.S)
+for example in (plain, forwarded):
+    assert report(example) == base
+    assert run_case(example, values, edit=swap) == expected
+reject(forwarded.replace('Pass b', 'Pass(b)').replace('Pass a', 'Pass(a)'))
+
 forward = 's{a => Id b, b => Id a}'
 for expr, rules in [
         (forward, 'Id x => x'),

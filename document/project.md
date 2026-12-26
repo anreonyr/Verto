@@ -38,7 +38,7 @@ reverse ~ => (("Examples","Reverse"),"Run",~)
 
 [测试发现](../test/run.py)可以按地址 `Examples/Reverse`、分组 `Examples` 或检出路径 `source/Examples/Reverse` 选择范围。测试运行器不执行 Build.vt，也不按实例名反查物理目录。[搬迁测试](../test/test_folders.py)验证了同名目录、子实例继承、旧缓存失效和两种路径的对应。
 
-仓库有 17 份工程声明。15 份位于工程层级的根部，另两份是 [Choice/Lift](../source/RV64I/Choice/source/Lift/Project.vt) 和 [Layout/Export](../source/Language/Layout/source/Export/Project.vt)。[工程划分](scopes.md)记录了保留这些边界的依据。
+仓库有 18 份工程声明。包括[诊断用的 Origins](../source/Language/Origins/Project.vt) 在内，16 份位于工程层级的根部，另两份是 [Choice/Lift](../source/RV64I/Choice/source/Lift/Project.vt) 和 [Layout/Export](../source/Language/Layout/source/Export/Project.vt)。[工程划分](scopes.md)记录了保留这些边界的依据。
 
 ### 同一名称在哪个范围内解析
 
@@ -151,7 +151,7 @@ test ~ => ("App","Run",(
 | 数据 Key | 可单独导出、改名、匹配。没有规则定义的 Key 可以用于构造数据，不能作为程序入口 |
 | 共享原子 | 适用于约定同一拼写的协议，如 `Hit` 与 `Absent`。需要所有权隔离的标签应本地声明后导出 |
 | 缺失与冲突 | 缺失文件、缺失提供者、私有导入、同层重复绑定、未定义的导出均失败，包括未使用的导入 |
-| 连接依赖 | `Join xs ys` 和其他调用一样，需要本地声明或导入。[Fragments](../source/Language/Reader/source/Group.vt) 只展开已知前缀。即使导入了 Join，`(xs ys)` 仍会被拒绝 |
+| 连接依赖 | `Join (xs,ys)` 和其他调用一样，需要本地声明或导入。[Fragments](../source/Language/Reader/source/Group.vt) 只展开已知前缀。即使导入了 Join，`(xs ys)` 仍会被拒绝 |
 
 再导出保留原始定义。可沿着 [Flip、Reverse 和 Rev](bindings.md) 逐步检查来源。例如独立的 `Text/Project.vt` 可以只写下面这条规则。其他工程从 `Text` 导入 `Reverse` 时得到原来的 `Sequence.Rev`。
 

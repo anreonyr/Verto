@@ -43,10 +43,22 @@ for goal in ('map', 'mixed'):
     msg = check(goal, 'Read data[17] :: [x,y,z[_]@8,w] => data{z => w,w => z}',
                 'width-conflict', 'z + w = 9 bits')
     assert 'width-missing' not in msg
-    check(goal, 'Read s[8] => *\nTag ~ => !Blue\nOther ~ => !Blue',
-          ':2:11: duplicate-declaration', ':3:13: duplicate-declaration', 'Blue')
-    check(goal, 'Read s[8] :: [a[4],b[4]] => s{a => b,a => b}',
-          ':1:31: overlapping-targets', ':1:38: overlapping-targets')
+    # Group scope survives a line break. Names in other clauses, updates
+    # and nested declarations are independent of the failing sites.
+    msg = check(goal, 'Read s[8] => *\nTag ~ => !Blue\nOther ~ => !Blue\nLocal ~ => (!Blue)',
+                ':2:11: duplicate-declaration', ':3:13: duplicate-declaration', 'Blue')
+    assert 'Local' not in msg
+    double = 'Read s[8] :: [a[4],b[4]] => s{a => b,a => b}'
+    msg = check(goal, double + '\nOther a => a\nNext s[8] :: [a[4],b[4]] => s{a => a}',
+                ':1:31: overlapping-targets', ':1:38: overlapping-targets')
+    assert 'Other' not in msg and 'Next' not in msg
+    msg = check(goal, double + '\n' + double.replace('Read', 'Next'),
+                'overlapping-targets', ':1:31: candidate:', ':2:31: candidate:')
+    assert msg.count('candidate:') == 4
+    msg = check(goal, 'Swap s[23] :: [n[8], a, b] => s{\n    a => b\n    b => a\n}',
+                'width-conflict', ':2:5: write:', ':3:5: write:')
+    assert msg.count(': field:') == 1
+
 
 # map can finish without ever needing the body or the final physical write.
 for source, notes in [
@@ -72,6 +84,18 @@ for goal in ('run', 'interpret'):
     check(goal, 'Main ~ => Fail 0\nFail 1 => 11', ':1:11: no-rule', 'Fail')
     check(goal, 'Main 0 => (65)', ':1:1: no-rule', 'Main')
     check(goal, 'Main ~ => (65,Fail 0)\nFail 1 => 0', 'demand-failed', 'Fail')
+    check(goal, 'Main ~ => (Fail 0 : ~)\nFail 1 => 0', ':1:12: demand-failed', 'Fail')
+    check(goal, 'Main ~ => (65 : Fail 0)\nFail 1 => 0', ':1:17: demand-failed', 'Fail')
+    check(goal, 'Main ~ => (65,66 : Fail 0)\nFail 1 => 0', ':1:20: demand-failed', 'Fail')
+    # No syntactic use proves which occurrence was taken, especially
+    # for the implicit entry and for calls inside their own rule.
+    msg = check(goal, 'Main 0 => (65)\nUnused ~ => Main 0',
+                ':1:1: no-rule: Main', ':2:13: candidate: Unused')
+    assert ':2:13: no-rule:' not in msg
+    for rule, position in [('F 0 => F 1', ':2:8:'), ('F\n    0 => F 1', ':3:10:')]:
+        msg = check(goal, 'Main ~ => F 0\n' + rule, ':2:1: no-rule: F',
+                    ':1:11: candidate: Main', position + ' candidate: F')
+        assert ':1:11: no-rule:' not in msg
     msg = check(goal, 'Main ~ => Pick (Fail 0,Fail 1)\nPick (x,_) => (x)\nFail 1 => 3',
                 'candidate:', 'no matching clause for Fail')
     assert ':1:24: demand-failed' not in msg
@@ -85,11 +109,11 @@ def record(data):
     return b'%d:' % len(data) + data + b','
 
 
-def packet(provider, imported='Value'):
+def packet(provider, imported='Value', app=b'Run ~ => (Flip ~)'):
     descriptor = (b'Main ~ => (("App","Run"),(("App",("App.vt"),"",(("Via","Get","Flip")),"Run"),'
                   b'("Via",~,"",(("Lib","' + imported.encode() + b'","Get")),"Get"),'
                   b'("Lib",("Lib.vt"),"",~,"Value")))')
-    return b'\0' + b''.join(map(record, (descriptor, b'App.vt', b'Run ~ => (Flip ~)',
+    return b'\0' + b''.join(map(record, (descriptor, b'App.vt', app,
                                          b'Lib.vt', provider)))
 
 
@@ -97,8 +121,22 @@ for goal in ('run', 'interpret'):
     check(goal, packet(b'Value 0 => 65'), 'Lib.vt:1:1:', 'App.Flip -> Via.Get', 'Via.Get -> Lib.Value')
     check(goal, packet(b'Value\n    ~ => 65\n    0 => Missing ~'),
           'Lib.vt:3:10: unresolved-name', 'App.vt:1:11: use:', 'Via.Get -> Lib.Value')
+    msg = check(goal, packet(b'Value 0 => 65\nUnused ~ => Value 0'),
+                'Lib.vt:1:1: demand-failed: Value', 'Lib.vt:2:13: candidate: Unused',
+                'App.vt:1:11: use:', 'Via.Get -> Lib.Value')
+    assert 'Lib.vt:2:13: demand-failed' not in msg
     check(goal, packet(b'Value ~ => 65', 'Unknown'), 'missing-export', 'Via.Get -> Lib.Unknown')
     check(goal, packet(b'Value ~ => 65'), expected=b'A' if goal == 'run' else b'65\n')
+
+    app = b'Run ~ => (Flip ~)\nA ~ => !Blue'
+    provider = b'Value ~ => 3\nTag ~ => !Blue'
+    check(goal, packet(provider, app=app), expected=b'3\n' if goal == 'interpret' else b'\x03')
+    msg = check(goal, packet(provider + b'\nOther ~ => !Blue', app=app),
+                'Lib.vt:2:11: duplicate-declaration', 'Lib.vt:3:13: duplicate-declaration')
+    assert 'App.vt' not in msg
+    msg = check(goal, packet(b'Value ~ => 65', app=b'Run 0 => (65)\nUnused ~ => Run 0'),
+                'App.vt:1:1: no-rule: Run', 'App.vt:2:13: candidate: Unused')
+    assert 'App.vt:2:13: no-rule:' not in msg
 
 # A completed demand transcript carries physical project paths. Diagnose
 # the second arm in its original fragment, following both import aliases.
