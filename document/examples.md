@@ -39,13 +39,13 @@ x 从偏移 3 开始，跨过一个字节边界。a 的宽度是 3，b 的宽度
 Read s[16] :: [lo[3], 5, hi[8]] => (lo, hi)
 ~~~
 
-把十六个输入位从低到高依次命名为 a 到 p。起点和宽度确定后，[编译器](../source/Layout/source/Selector.vt)生成一条普通规则。把内部变量改成这些名字，就能直接看出每个结果来自哪里。
+把十六个输入位从低到高依次命名为 a 到 p。起点和宽度确定后，[编译器](../source/Language/Layout/source/Matching/Selector.vt)生成一条普通规则。把内部变量改成这些名字，就能直接看出每个结果来自哪里。
 
 ~~~verto
 Cut (a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p) => ((a,b,c),(i,j,k,l,m,n,o,p))
 ~~~
 
-这条规则与手写规则使用相同的[匹配](../source/Evaluator/source/Match.vt)和[代入](../source/Evaluator/source/Apply.vt)过程。填充 d 到 h 仍在 s 中。重划 s 时能再次选择它们，重划 `Form(s)` 时只有十一位可用。要知道 hi 从哪里开始，可把入口右侧改为 `Offset hi` 并添加规则 `Offset @(_, n) => i32 n`，结果为 8。详见[从声明到替换](../source/Layout/document/projection.md#从声明到替换)。
+这条规则与手写规则使用相同的[匹配](../source/Language/Evaluator/source/Match.vt)和[代入](../source/Language/Evaluator/source/Apply.vt)过程。填充 d 到 h 仍在 s 中。重划 s 时能再次选择它们，重划 `Form(s)` 时只有十一位可用。要知道 hi 从哪里开始，可把入口右侧改为 `Offset hi` 并添加规则 `Offset @(_, n) => i32 n`，结果为 8。详见[从声明到替换](../source/Language/Layout/document/projection.md#从声明到替换)。
 
 ### 匹配边界与 Form
 
@@ -66,9 +66,9 @@ F s[16] :: [a[8],b[8]] => s{a => b,b => a}
 F s[16] :: [a[8],b[8]] => s{s => s}
 ~~~
 
-第一行返回交换后的有效位，第二行交换内存中的两个字节，第三行返回原基址并跳过全部存储。有限结果按有效宽度零扩展到 a0。连续开放尾部返回字节指针和位内偏移。子表达式中的更新只构造值，入口的最终更新才写回。重复读取同一位是合法的。同组显式写回目标即使名字不同，也不能覆盖同一位。详见[返回约定](../source/Layout/document/content.md)。
+第一行返回交换后的有效位，第二行交换内存中的两个字节，第三行返回原基址并跳过全部存储。有限结果按有效宽度零扩展到 a0。连续开放尾部返回字节指针和位内偏移。子表达式中的更新只构造值，入口的最终更新才写回。重复读取同一位是合法的。同组显式写回目标即使名字不同，也不能覆盖同一位。详见[返回约定](../source/Language/Layout/document/content.md)。
 
 ### 其他入口
 
-- `"3.33333"` 保留七个 ASCII 字节。布局程序写 `f32 "3.33333"` 时调用 [Binary32.vt](../source/Layout/source/Binary32.vt) 的普通规则，编译期求出 32 个 Bit。
+- `"3.33333"` 保留七个 ASCII 字节。布局程序写 `f32 "3.33333"` 时调用 [Binary32.vt](../source/Language/Layout/source/Library/Binary32.vt) 的普通规则，编译期求出 32 个 Bit。
 - Addi 的两个入口接受寄存器状态替换或直接指令。表征搜索器接受 x5、x6 上的平移和交换。它从选择规则提取 ADD、SUB，验证逆变换并比较指令数。

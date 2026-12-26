@@ -10,26 +10,21 @@ sha256sum --quiet -c test/proof/generations.sha256
 
 从 `tool/seed.elf` 开始，分别用上一代处理 [Build.vt](../source/Build.vt) 的 `core` 目标。每代都从空记录读取工程。`make selfhost` 逐字节比较种子与三代编译器，以及三份完整输入。种子与每代结果的预期摘要见 [generations.sha256](../test/proof/generations.sha256)。
 
-[Compiler](../source/Compiler/Project.vt) 导入 [Assembly](../source/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Assembly/source/Visit.vt) 用 [Evaluator](../source/Evaluator/source/Core.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
+[Compiler](../source/Language/Compiler/Project.vt) 导入 [Assembly](../source/Language/Assembly/Project.vt) 提供的 `Demand` 和 `Project`。[Assembly](../source/Language/Assembly/source/Visit.vt) 用 [Evaluator](../source/Language/Evaluator/source/Core.vt) 的 `ReadRun` 解释工程声明，得到一组按实例绑定的规则，再交给编译器。编译器重建自己时，由上一代执行这些步骤，不需要宿主预先列出库文件。
 
 ### 两个入口怎样复用规则
 
-[Evaluator](../source/Evaluator/Project.vt) 和 [Layout](../source/Layout/Project.vt) 在各自实例里装入同一组片段。[Context](../source/Evaluator/source/Context.vt) 提供上下文模式，[Select](../source/Evaluator/source/Select.vt) 按源序选择候选，[Match](../source/Evaluator/source/Match.vt) 处理绑定与比较，[Apply](../source/Evaluator/source/Apply.vt) 重建结果。[Core](../source/Evaluator/source/Core.vt) 只提供普通求值入口和观察规则。布局工程按存储、读取、匹配、放置和生成分组，所有组仍共享一个作用域。
+[Evaluator](../source/Language/Evaluator/Project.vt) 和 [Layout](../source/Language/Layout/Project.vt) 在各自实例里装入同一组片段。[Context](../source/Language/Evaluator/source/Context.vt) 提供上下文模式，[Select](../source/Language/Evaluator/source/Select.vt) 按源序选择候选，[Match](../source/Language/Evaluator/source/Match.vt) 处理绑定与比较，[Apply](../source/Language/Evaluator/source/Apply.vt) 重建结果。[Core](../source/Language/Evaluator/source/Core.vt) 只提供普通求值入口和观察规则。布局工程的 [Project.vt](../source/Language/Layout/Project.vt) 依次装入存储、读取、匹配、放置与生成所需的片段。文件可以分放在不同目录，仍共享同一个作用域。
 
-装配次序决定同名分支的优先级。布局入口将 [Projection.vt](../source/Layout/source/Projection.vt) 和 [Evaluate.vt](../source/Layout/source/Evaluate.vt) 放在共享的 `Select.vt` 和 `Apply.vt` 之前。带未决位比较的实参先交给布局规则，已经确定的普通串沿用结构比较。遇到依赖输入的条件时，布局入口先保留待生成的分支，避免把它当作普通配对的一项。这个顺序也让最终更新保留目标、嵌套更新只传递结果。生成普通选择规则的路径见[从声明到替换](../source/Layout/document/projection.md#从声明到替换)。
+装配次序决定同名分支的优先级。布局入口将 [Projection.vt](../source/Language/Layout/source/Matching/Projection.vt) 和 [Evaluate.vt](../source/Language/Layout/source/Matching/Evaluate.vt) 放在共享的 `Select.vt` 和 `Apply.vt` 之前。带未决位比较的实参先交给布局规则，已经确定的普通串沿用结构比较。遇到依赖输入的条件时，布局入口先保留待生成的分支，避免把它当作普通配对的一项。这个顺序也让最终更新保留目标、嵌套更新只传递结果。生成普通选择规则的路径见[从声明到替换](../source/Language/Layout/document/projection.md#从声明到替换)。
 
-[Reader](../source/Reader/Project.vt) 与 [Layout](../source/Layout/Project.vt) 直接使用同一份 Lex、Paths、Identity。Lex 将引号内容分成每字节八位的串，收集完整数字和名称。两个入口在分组时才分别构造 Core 模式和 Layout 的位操作数。Paths 在当前层判断逗号与冒号，保留更深层分组。Identity 在分叉前记录路径，在分叉后登记并解析身份。Layout 额外读取空间声明，并在产生写回前检查物理来源。Addi 也直接使用 Rows，带负号的立即数来自 Num。独立编译器和 Lift 通过同一条 ReadProgram 规则读取外部名称行。行尾完整交给 Rows，因此首行与正文都支持 LF 和 CRLF。
+[Reader](../source/Language/Reader/Project.vt) 与 [Layout](../source/Language/Layout/Project.vt) 直接使用同一份 Lex、Paths、Identity。Lex 将引号内容分成每字节八位的串，收集完整数字和名称。两个入口在分组时才分别构造 Core 模式和 Layout 的位操作数。Paths 在当前层判断逗号与冒号，保留更深层分组。Identity 在分叉前记录路径，在分叉后登记并解析身份。Layout 额外读取空间声明，并在产生写回前检查物理来源。Addi 也直接使用 Rows，带负号的立即数来自 Num。独立编译器和 Lift 通过同一条 ReadProgram 规则读取外部名称行。行尾完整交给 Rows，因此首行与正文都支持 LF 和 CRLF。
 
 ## 从改造前的编译器复核种子
 
-独立复核需要本地 Git 历史含有平铺工程 [ba39d20](https://github.com/anreonyr/Verto/commit/ba39d2027ad39684ca8d2bede9754fa7639e9480) 和仍使用旧前缀的 [8c9257d](https://github.com/anreonyr/Verto/commit/8c9257d5e8014de1a545457864437196363f66b8)。若本地缺少后者，可先运行 `git fetch origin refs/pull/18/head`。
+从局部定位实施前的 `1327d8f` 复现当前种子，按[升级顺序](placement.md#升级顺序)构建过渡版本，再构建分组后的源码。旧目录和新目录两次生成的编译器相同。
 
-~~~sh
-make build/run build/supply
-python3 test/origin.py
-~~~
-
-[复核脚本](../test/origin.py) 读取平铺工程的种子、声明和片段，用 8c9257d 的编译器入口和装配规则适配旧输入格式。先用得到的中间编译器重建 8c9257d 的种子并逐字节比较。随后在临时副本中仅修改读取器的两个字符编号，让它读懂 `?` 和 `!`。用重建的种子编译这份过渡源码，再由过渡编译器构建当前源码，结果与仓库种子逐字节比较。日常构建与验证均无需旧源码或 Git 历史。
+[更早的历史复核脚本](../test/origin.py) 从平铺版本 `ba39d20` 出发，复现 `8c9257d` 并替换读取器的两个字符编号。它尚未覆盖中间的语法演进。在 `1327d8f` 上复测时，历史读取器在读取该版本的 Compiler 声明时已拒绝输入。这条历史链仍有缺口，不计入本次复核。
 
 ## 如何复核整棵源码树
 
@@ -72,7 +67,7 @@ for manifest in test/proof/*.sha256; do sha256sum --quiet -c "$manifest"; done
 1. `Demand → Goal → Visit → ReadRun` 每轮按当时的文件集合执行声明。缺文件时不能提前认定下一轮依赖。保留每轮执行，改为在 `StringTokens` 进入一段引号时生成一次字符表。`TakeBlock` 一次消费十字节时直接建立逆序前缀，保留短输入失败与尾部分隔符检查。
 2. `CollectParts → Materialize → Arrange → CompileAll` 仍按实际路径和实例解析。生成器的 ELF 编译包含在发出运行请求的那一轮。独立的 `run` 行只包含执行该 ELF 产生源码的成本。
 3. `Build → Binary` 原来逐个规则头重扫余下规则，`BuildTree` 还遍历完整且重复的头列表。现在 `GroupRows` 按首次出现记录顺序，每组逆序累积后恢复原顺序，查询同一索引区分调用与构造。`LinkImage` 的 `Measure` 检查标签唯一性，`ResolveCode` 按完整标签取址。局部名首字节仅选择候选桶，不能决定名称相等。专用的空标签、254、255 前缀及带实例名的标签都保留完整身份。
-4. 固定 core 输入，先按头分组并对链接标签分桶，指令数降至 2,904,645,687，堆为 1,024,153,728 字节。再让两个阶段都使用 [Index](../source/Compiler/source/Index/Names.vt)，分别为 2,506,699,409 和 968,365,392。合并读取和匹配改动后得到上表结果。
+4. 固定 core 输入，先按头分组并对链接标签分桶，指令数降至 2,904,645,687，堆为 1,024,153,728 字节。再让两个阶段都使用 [Index](../source/Language/Compiler/source/Index/Names.vt)，分别为 2,506,699,409 和 968,365,392。合并读取和匹配改动后得到上表结果。
 
 ### 固定 ELF 检查运行器
 

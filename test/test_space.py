@@ -3,10 +3,10 @@ import sys
 from compare_core import inspect
 from support import target, execute, ROOT
 
-sys.path.insert(0, str(ROOT/'source/Layout/test'))
+sys.path.insert(0, str(ROOT/'source/Language/Layout/test'))
 from check_cpu import run_case
 
-predicates = (ROOT/'source/Layout/source/ProjectFields.vt').read_text().split('SameSite\n',1)[1]
+predicates = (ROOT/'source/Language/Layout/source/Library/ProjectFields.vt').read_text().split('SameSite\n',1)[1]
 predicates = 'SameSite\n' + predicates
 rules = predicates + """
 Byte * => 1

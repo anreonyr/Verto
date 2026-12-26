@@ -1,32 +1,32 @@
 # 哪些目录需要自己的工程
 
-以 `39df200` 的 21 份声明为起点，逐项检查[目标](../source/Build.vt)、导入、片段来源和生成步骤。保留 17 个工程。减少的四份声明都在 [Compiler](../source/Compiler/Project.vt) 内。
+以 `39df200` 的 21 份声明为起点，逐项检查[目标](../source/Build.vt)、导入、片段来源和生成步骤。保留 17 个工程。减少的四份声明都在 [Compiler](../source/Language/Compiler/Project.vt) 内。
 
 判断一个目录是否需要 `Project.vt`，先看它需要独自完成什么。能单独执行的入口、要让其他工程导入的规则、不能与外层同名规则一起匹配的分支，都有保留独立名称环境的理由。文件多、目录深和实现分阶段本身都不足以推出一份声明。
 
 ## 从一条编译路径看边界
 
-[Main.vt](../source/Compiler/source/Main.vt) 把输入交给 `Binary`、`Native` 和 `LinkImage`。沿着这些名字找下去，原来要在五份声明之间来回确认哪些名称可以相见。
+[Main.vt](../source/Language/Compiler/source/Main.vt) 把输入交给 `Binary`、`Native` 和 `LinkImage`。沿着这些名字找下去，原来要在五份声明之间来回确认哪些名称可以相见。
 
 | 原工程 | 原来的直接导入者 | 现在从哪里读 |
 |---|---|---|
-| Compiler/Tree | Compiler | [Select.vt](../source/Compiler/source/Tree/Select.vt) 将规则编成候选链 |
-| Compiler/Machine | Compiler、Compiler/Image | [Lower.vt](../source/Compiler/source/Machine/Lower.vt) 生成机器操作 |
-| Compiler/Image | Compiler | [LinkImage.vt](../source/Compiler/source/Image/LinkImage.vt) 计算位置并组织输出 |
-| Compiler/Index | Compiler/Tree、Compiler/Image | [Names.vt](../source/Compiler/source/Index/Names.vt) 提供两处都用的索引 |
+| Compiler/Tree | Compiler | [Select.vt](../source/Language/Compiler/source/Tree/Select.vt) 将规则编成候选链 |
+| Compiler/Machine | Compiler、Compiler/Image | [Lower.vt](../source/Language/Compiler/source/Machine/Lower.vt) 生成机器操作 |
+| Compiler/Image | Compiler | [LinkImage.vt](../source/Language/Compiler/source/Image/LinkImage.vt) 计算位置并组织输出 |
+| Compiler/Index | Compiler/Tree、Compiler/Image | [Names.vt](../source/Language/Compiler/source/Index/Names.vt) 提供两处都用的索引 |
 
-四组规则都没有独立目标。表中所有调用者都在 Compiler 里。迁入的 11 个文件逐字节不变。加上 Main.vt 共 69 个不同规则名，再计入从 Evaluator 读取的 [Contexts](../source/Evaluator/source/Context.vt)，共 70 个。各原工程之间没有重名规则，也没有与现有导入或共享符号冲突的规则。四组实现中没有需要跨工程保留的局部 `!` 声明。原 Tree 声明中的 `Yes`、`No` 没有被这些规则使用。
+四组规则都没有独立目标。表中所有调用者都在 Compiler 里。迁入的 11 个文件逐字节不变。加上 Main.vt 共 69 个不同规则名，再计入从 Evaluator 读取的 [Contexts](../source/Language/Evaluator/source/Context.vt)，共 70 个。各原工程之间没有重名规则，也没有与现有导入或共享符号冲突的规则。四组实现中没有需要跨工程保留的局部 `!` 声明。原 Tree 声明中的 `Yes`、`No` 没有被这些规则使用。
 
 现在由 Compiler 一次选取片段，仍然只导出 `Main`。例如下面两项使用[已有的片段表达式](project.md)。
 
 ~~~verto
 ((),"./Index","Names.vt")
-((),"/Evaluator","Context.vt")
+((),"Evaluator","Context.vt")
 ~~~
 
-第一项向下取文件，第二项从源码根取文件。两者都把规则放进本次编译的 Compiler 实例。规则按声明给出的顺序参与匹配。以后在 Tree 和 Machine 新增同名规则时，它们会共同匹配，这是合并后要留意的变化。
+第一项向下取文件，第二项在同层的 Evaluator 目录取文件。两者都把规则放进本次编译的 Compiler 实例。规则按声明给出的顺序参与匹配。以后在 Tree 和 Machine 新增同名规则时，它们会共同匹配，这是合并后要留意的变化。
 
-[Choice](../source/Choice/Project.vt) 也读取 Machine 的 Fields.vt 和 ISA.vt。它取的是原始字节，在自己的作用域中把 `RV64I` 的 ADD 和 SUB 分支放在一起。两个文件的请求键保持不变。[测试](../source/Choice/test/test_audit.py)核对了 Choice 实际取到的两份文件。
+[Choice](../source/RV64I/Choice/Project.vt) 也读取 Machine 的 Fields.vt 和 ISA.vt。它取的是原始字节，在自己的作用域中把 `RV64I` 的 ADD 和 SUB 分支放在一起。两个文件的请求键保持不变。[测试](../source/RV64I/Choice/test/test_audit.py)核对了 Choice 实际取到的两份文件。
 
 **兼容范围**　`Compiler/Index`、`Compiler/Tree`、`Compiler/Machine` 和 `Compiler/Image` 已经不能用作实例导入。旧的外部调用者若依赖它们的导出，需要迁移。在独立工程中导入 `Compiler/Index` 的 `Lookup`，旧版能构建，新版明确拒绝。片段不会自动带入原工程的依赖。若确有独立的规则调用者，应重新评估相应的导出边界。
 
@@ -45,6 +45,8 @@
 直接导入者按声明去重，不把读取片段和运行生成器计作导入。保留这 17 个工程是基于当前调用关系的决定。将来出现其他调用者、同名分支或新的代码裁剪能力时，可以重做同样的比较。
 
 ## 同一颗种子下的对照
+
+本节和下一节记录 `39df200` 到 `1327d8f` 的历史测量。后来的分组迁移和定位成本见[局部定位对照](placement.md)。
 
 在独立目录中从同一基线构造各方案，共用旧种子和支持片段目录的同一份供给程序。执行 `build/supply build/base.elf source core build/core.src`，标准输出为 ELF。统计每个方案从首次请求到产出 ELF 的五次运行器 `steps` 之和，排除宿主文件操作。输入大小取最后一轮完整请求包。下面各行都是从基线出发的独立方案。
 
@@ -71,12 +73,12 @@
 ~~~sh
 make -j2 replay BUILD_JOBS=3 policy=refresh
 python3 -B test/run.py --built test/test_folders.py
-python3 -B test/run.py --built Assembly
-python3 -B test/run.py --built Compiler
-python3 -B test/run.py --built source/Choice/test/test_audit.py
+python3 -B test/run.py --built Language/Assembly
+python3 -B test/run.py --built Language/Compiler
+python3 -B test/run.py --built source/RV64I/Choice/test/test_audit.py
 for m in test/proof/*.sha256; do sha256sum --quiet -c "$m" || exit 1; done
 ~~~
 
-这次自举更新了种子摘要。旧编译器用新请求能生成新种子，新编译器用旧请求也能逐字节还原旧种子。两种输入产生不同的编译器字节，但在同一输入上两代编译器给出相同的结果。12 个常规目标及 `onlyAdd`、`onlySub` 的请求包与 ELF 都与原划分逐字节一致。
+在 `1327d8f` 那一轮，自举更新了种子摘要。旧编译器用新请求能生成新种子，新编译器用旧请求也能逐字节还原旧种子。两种输入产生不同的编译器字节，但在同一输入上两代编译器给出相同的结果。12 个常规目标及 `onlyAdd`、`onlySub` 的请求包与 ELF 都与原划分逐字节一致。
 
 编译器的四份历史测试也迁移到了已有的单串语法。特别是 `F(xs : xs)` 与 `F (xs : xs)` 在基线已经等价，原先预期拒绝前者的断言改为比较生成字节、验证取尾结果，并要求拒绝 `F(xs : xs : xs)`。迁移后的四个测试脚本分别在新旧编译器上通过。这些检查覆盖了本次调整的路径，不能推出所有外部工程都等价。

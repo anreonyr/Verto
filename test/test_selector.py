@@ -55,7 +55,7 @@ PairTree () => P (Fixed(Two (),SpanTree(Two ())),Fixed(One (),P(Fixed(One (),Cel
 '''
 with TemporaryDirectory() as tmp:
     image = Path(tmp) / 'selector.elf'
-    selector = (ROOT / 'source/Layout/source/Selector.vt').read_text()
+    selector = (ROOT / 'source/Language/Layout/source/Matching/Selector.vt').read_text()
     src = '\n'.join([source, selector, evaluator_source()])
     image.write_bytes(execute(target('core'), src.encode()))
     actual = execute(image)

@@ -3,7 +3,7 @@ import sys
 from support import ROOT, execute, target
 from core_helpers import compile_source, check
 
-sys.path.append(str(ROOT / 'source/Layout/test'))
+sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import code, run_case
 
 # The very same binding has a visible effect only at an explicit call.

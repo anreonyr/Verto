@@ -5,11 +5,11 @@ import sys
 from support import ROOT, target
 from compare_core import inspect
 
-sys.path.append(str(ROOT / 'source/Layout/test'))
+sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import run_case
 
 rules = (ROOT / 'test/examples/Context.vt').read_text()
-adapter = (ROOT / 'source/Layout/source/ProjectFields.vt').read_text() + '\nSite _ => ()\n'
+adapter = (ROOT / 'source/Language/Layout/source/Library/ProjectFields.vt').read_text() + '\nSite _ => ()\n'
 cases = []
 
 

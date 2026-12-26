@@ -18,11 +18,24 @@ printf abcd | build/run build/reverse.elf
 | 文件 | 它决定什么 |
 |---|---|
 | [Build.vt](source/Build.vt) | 目标 `reverse` 使用实例 `Reverse`，从 `Examples/Reverse` 装入，入口为 `Run` |
-| [Project.vt](source/Examples/Reverse/Project.vt) | 从 `Sequence` 导入 `Rev`，在本地称为 `Reverse` |
+| [Project.vt](source/Examples/Reverse/Project.vt) | 用 `("Library","Sequence")` 指明直接依赖，从 `Sequence` 导入 `Rev`，在本地称为 `Reverse` |
 | [Main.vt](source/Examples/Reverse/source/Main.vt) | `Run xs => Reverse xs` |
-| [Operations.vt](source/Sequence/source/Operations.vt) | `Rev` 通过 `Turn` 把输入逐项移到结果串首 |
+| [Operations.vt](source/Library/Sequence/source/Operations.vt) | `Rev` 通过 `Turn` 把输入逐项移到结果串首 |
 
-`Examples` 只是物理目录，里面的 [Position](source/Examples/Position) 和 [Reverse](source/Examples/Reverse) 各有自己的声明。移动工程时修改目标的物理绑定。私有声明仍属于原实例。[工程地址、绑定与作用域](document/project.md)说明了子工程和同名工程怎样解析。[工程划分](document/scopes.md)记录了为什么编译器的四组源码可以共用一个工程，而生成器仍需单独构建。
+[Build.vt](source/Build.vt) 选定 `("Examples","Reverse")`。至于 `Sequence` 在哪里，由直接使用它的 [Reverse 声明](source/Examples/Reverse/Project.vt) 指明。源码位置是 `Library/Sequence`，实例仍叫 `Sequence`。
+
+## 源码如何分组
+
+[source](source) 下的四个目录只组织文件。进入带有 `Project.vt` 的工程，才有独立的名称环境。[局部定位](document/placement.md)解释了从根实例到直接依赖的路径、冲突处理和构建成本。
+
+| 目录 | 内容 |
+|---|---|
+| [Library](source/Library) | 串操作、树比较、查找表、字节转换和结构描述 |
+| [Language](source/Language) | 语言读取、求值、工程装配，以及解释、原生编译和空间布局入口 |
+| [RV64I](source/RV64I) | 单条指令编码与指令选择实验 |
+| [Examples](source/Examples) | [Position](source/Examples/Position) 展示局部替换，[Reverse](source/Examples/Reverse) 展示导入与改名 |
+
+[工程地址、绑定与作用域](document/project.md)说明了子工程和同名工程怎样解析。[工程划分](document/scopes.md)记录了为什么编译器的四组源码可以共用一个工程，而生成器仍需单独构建。
 
 ## 从一条规则看两条执行路径
 
@@ -46,12 +59,12 @@ build/run build/a.elf
 
 | 操作 | 解释执行 | 编译为原生代码 |
 |---|---|---|
-| 读取 | [Reader](source/Reader/Project.vt) 负责词法、分组、身份和模式 | 复用同一个 Reader |
-| 确定上下文 | [Context.vt](source/Evaluator/source/Context.vt) | 装入相同的上下文规则 |
-| 选择子句 | [Select](source/Evaluator/source/Select.vt) 依次试配 | [Select](source/Compiler/source/Tree/Select.vt) 为每个串首生成候选链 |
-| 匹配 | [Match](source/Evaluator/source/Match.vt) 绑定出现并比较 | [Match](source/Compiler/source/Tree/Match.vt) 生成对路径的观察与判断 |
-| 代入 | [Apply](source/Evaluator/source/Apply.vt) 用绑定重建结果 | [Apply](source/Compiler/source/Tree/Apply.vt) 构造结果表达式 |
-| 输出 | [Interpreter](source/Interpreter/source/Main.vt) 序列化结果 | [Machine](source/Compiler/source/Machine/Lower.vt) 生成指令，[Image](source/Compiler/source/Image/LinkImage.vt) 链接 ELF |
+| 读取 | [Reader](source/Language/Reader/Project.vt) 负责词法、分组、身份和模式 | 复用同一个 Reader |
+| 确定上下文 | [Context.vt](source/Language/Evaluator/source/Context.vt) | 装入相同的上下文规则 |
+| 选择子句 | [Select](source/Language/Evaluator/source/Select.vt) 依次试配 | [Select](source/Language/Compiler/source/Tree/Select.vt) 为每个串首生成候选链 |
+| 匹配 | [Match](source/Language/Evaluator/source/Match.vt) 绑定出现并比较 | [Match](source/Language/Compiler/source/Tree/Match.vt) 生成对路径的观察与判断 |
+| 代入 | [Apply](source/Language/Evaluator/source/Apply.vt) 用绑定重建结果 | [Apply](source/Language/Compiler/source/Tree/Apply.vt) 构造结果表达式 |
+| 输出 | [Interpreter](source/Language/Interpreter/source/Main.vt) 序列化结果 | [Machine](source/Language/Compiler/source/Machine/Lower.vt) 生成指令，[Image](source/Language/Compiler/source/Image/LinkImage.vt) 链接 ELF |
 
 表中顺序帮助定位代码。实际求值时，消费者的模式决定何时展开每一处结果。
 
@@ -59,10 +72,10 @@ build/run build/a.elf
 
 | 想看什么 | 从哪里读 |
 |---|---|
-| 工程装配 | [Assembly](source/Assembly/Project.vt) 访问声明、供给片段、解析导出与绑定。[宿主](tool/supply.c) 按请求读取文件 |
-| 位、位置与写回 | [Layout](source/Layout/Project.vt) 的有序片段组，[划分和写回](source/Layout/document/projection.md) |
-| 指令与表征选择 | [Addi](source/Addi)、[Choice](source/Choice/README.md) |
-| 串与公共操作 | [Sequence](source/Sequence)、[Exact](source/Exact)、[Table](source/Table)、[Octets](source/Octets)、[Structure](source/Structure) |
+| 工程装配 | [Assembly](source/Language/Assembly/Project.vt) 访问声明、供给片段、解析导出与绑定。[宿主](tool/supply.c) 按请求读取文件 |
+| 位、位置与写回 | [Layout](source/Language/Layout/Project.vt) 的有序片段组，[划分和写回](source/Language/Layout/document/projection.md) |
+| 指令与表征选择 | [Addi](source/RV64I/Addi)、[Choice](source/RV64I/Choice/README.md) |
+| 串与公共操作 | [Sequence](source/Library/Sequence)、[Exact](source/Library/Exact)、[Table](source/Library/Table)、[Octets](source/Library/Octets)、[Structure](source/Library/Structure) |
 | 语言推导 | [各次实验及其基线](document/experiment/README.md)、[推导停止条件](document/stopping.md)、[后续工作](document/TODO.md) |
 | 语法与例题 | [三个字节的交换](document/reading.md)、[语法](document/syntax.md)、[布局与投影](document/examples.md)。部分例题仍保留早期写法 |
 

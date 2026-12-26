@@ -4,7 +4,7 @@ import sys
 from support import ROOT, execute, target
 from compare_core import inspect
 
-sys.path.append(str(ROOT / 'source/Layout/test'))
+sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import code, run_case
 
 
@@ -38,7 +38,7 @@ for bad in [short.replace('s{a => b, b => a}', '(b, a)'),
     code(bad, deny=True)
 
 # The same total length check, this time expressed on ordinary byte trees.
-lib = ROOT / 'source/Structure/source'
+lib = ROOT / 'source/Library/Structure/source'
 rules = ''.join((lib / name).read_text() for name in
                 ['Tree.vt', 'Description.vt', 'Extent.vt'])
 rules += pair + """

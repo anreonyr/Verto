@@ -90,19 +90,19 @@ def select(scope):
     if key == 'smoke':
         return [p for p in discover(ROOT) if p.stem == 'test_smoke']
     if key == 'rules':
-        return select('Evaluator') + [
+        return select('Language/Evaluator') + [
             ROOT / 'test/test_grammar.py', ROOT / 'test/test_neighbours.py',
             ROOT / 'test/test_demand.py',
         ]
     if key == 'core':
-        return select('Compiler') + select('Exact') + [
+        return select('Language/Compiler') + select('Library/Exact') + [
             ROOT / 'test/test_form.py', ROOT / 'test/test_space.py',
             ROOT / 'test/test_context.py', ROOT / 'test/test_selector.py',
         ]
     if key == 'native':
         return [ROOT / 'test/test_native.py', ROOT / 'test/test_notation.py', ROOT / 'test/test_runner.py']
     if key == 'project':
-        return select('Assembly') + select('Examples') + [
+        return select('Language/Assembly') + select('Examples') + [
             ROOT / 'test/test_discovery.py', ROOT / 'test/test_folders.py',
         ]
     name, _, check = key.partition('-')

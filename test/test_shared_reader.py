@@ -3,7 +3,7 @@ import sys
 from support import ROOT, target
 from compare_core import execute, inspect
 
-sys.path.append(str(ROOT / 'source/Layout/test'))
+sys.path.append(str(ROOT / 'source/Language/Layout/test'))
 from check_cpu import code, run_case
 
 

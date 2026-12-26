@@ -43,11 +43,11 @@ SwapFirst (a, b : rest) => (b, a : rest)
 
 `Right (* : .)` 得到 `.`，`Right (*, .)` 得到 `(.)`。两个输入的 Form 都是 `(*.)`。两个返回值取 Form 都得到 `.`。对三项串，`Swap` 交换第一项与整个尾部，`SwapFirst` 仅交换前两项。
 
-`((x) xs)` 仍可表示首尾分解，可写为 `(x : xs)`。保留旧片段的连接规则，特别是 `((x) .)` 以单项串收尾，而 `(x : .)` 以 Bit 收尾。调用参数要传一棵树时写 `F((a : b))`，单冒号不能替代参数分隔符或 `::`。内部配对可以有任意右子树，输出字节串仍须以空串结束。普通规则见 [Structure](../source/Structure/README.md)，物理字段、非空尾与连续位置见[空间区间](../source/Layout/document/intervals.md)。
+`((x) xs)` 仍可表示首尾分解，可写为 `(x : xs)`。保留旧片段的连接规则，特别是 `((x) .)` 以单项串收尾，而 `(x : .)` 以 Bit 收尾。调用参数要传一棵树时写 `F((a : b))`，单冒号不能替代参数分隔符或 `::`。内部配对可以有任意右子树，输出字节串仍须以空串结束。普通规则见 [Structure](../source/Library/Structure/README.md)，物理字段、非空尾与连续位置见[空间区间](../source/Language/Layout/document/intervals.md)。
 
 ## 2. 名称、捕获与引用
 
-先看同一个字节在什么位置出现。ASCII 的 57 在 `9` 里是十进制数字，在 `X9` 里接在名称后，在 `"9"` 里贡献低位在前的八个位 `*..***..`。在 `// 9` 里它不产生记号。[两个入口共用的读取规则](../source/Reader/source/Lex.vt)在分组、声明和宽度计算之前就保留这些区别。
+先看同一个字节在什么位置出现。ASCII 的 57 在 `9` 里是十进制数字，在 `X9` 里接在名称后，在 `"9"` 里贡献低位在前的八个位 `*..***..`。在 `// 9` 里它不产生记号。[两个入口共用的读取规则](../source/Language/Reader/source/Lex.vt)在分组、声明和宽度计算之前就保留这些区别。
 
 | 源码 | 读到的记号 | 能做什么 |
 |---|---|---|
@@ -86,7 +86,7 @@ Reset _ => Free
 
 规则模式的首个名称引入定义。同名规则按顺序组成一组。参数中裸名默认捕获，大小写不决定角色。普通捕获名在一条展开后的规则内有效，不能重复绑定。漏写 `?` 可能把固定匹配变成任意捕获。
 
-模块是最外层的词法范围。独立输入自成一个范围。[工程声明](../document/project.md)可以将多个有序片段归入同一模块。按布局确定的嵌套串可以建立局部身份，允许前向引用和内层遮蔽。分叉本身不建立新的符号范围。同一处声明经分叉复制仍指向同一身份。未解析的符号引用、同一范围内重复建立同名身份均报错。
+模块是最外层的词法范围。独立输入自成一个范围。[工程声明](project.md)可以将多个有序片段归入同一模块。按布局确定的嵌套串可以建立局部身份，允许前向引用和内层遮蔽。分叉本身不建立新的符号范围。同一处声明经分叉复制仍指向同一身份。未解析的符号引用、同一范围内重复建立同名身份均报错。
 
 `x :: ?Free` 先保留命中的整个实参，同时要求身份与 Free 一致。`!X` 可以在模式或结果中建立身份。结果侧引用沿用裸名，`?X` 只用于模式。导入与遮蔽见[绑定](bindings.md)。
 
@@ -201,7 +201,7 @@ Form #v => v
 Observe #v middle :: #v #v => (v,middle)
 ~~~
 
-`Form (())` 得到 `()`，`Form (*)` 得到 `*`，`Form ((*.),(..))` 得到 `(*...)`。普通模式 `(*)` 仍只匹配包含一个 `*` 的串。若需要比较两棵树的分组，逐层写出匹配边界，如 [SameTree](../source/Exact/source/Compare.vt)。若要保留系数等字段的界线，在每个字段内单独约束 Form。
+`Form (())` 得到 `()`，`Form (*)` 得到 `*`，`Form ((*.),(..))` 得到 `(*...)`。普通模式 `(*)` 仍只匹配包含一个 `*` 的串。若需要比较两棵树的分组，逐层写出匹配边界，如 [SameTree](../source/Library/Exact/source/Compare.vt)。若要保留系数等字段的界线，在每个字段内单独约束 Form。
 
 ### 匹配投影结果
 
@@ -227,11 +227,11 @@ Swap #(lo, hi) => (hi, lo)
 
 **从 PR #6 迁移**　两个入口的左侧模式都用 `$c` 取代 `Layout(c)`。右侧仍可调用名为 `Layout` 的普通规则。原来取跨度的 `$n` 要改成 `$(n, _, _)`。尤其要检查旧的 `$n $n`，这条模式仍能编译，现在会比较完整的 Cell。若只要求等宽，请写 `$(n, _, _) $(n, _, _)`。
 
-解释器和布局入口共用[匹配规则](../source/Evaluator/source/Match.vt)与[代入规则](../source/Evaluator/source/Apply.vt)。同一规则右侧各项都读取匹配时留下的绑定，嵌套调用先代入实参，再按源码顺序选取规则。若比较依赖尚未读入的机器位，布局编译器保留这个条件，分别处理成立和不成立的分支。
+解释器和布局入口共用[匹配规则](../source/Language/Evaluator/source/Match.vt)与[代入规则](../source/Language/Evaluator/source/Apply.vt)。同一规则右侧各项都读取匹配时留下的绑定，嵌套调用先代入实参，再按源码顺序选取规则。若比较依赖尚未读入的机器位，布局编译器保留这个条件，分别处理成立和不成立的分支。
 
 ### 布局入口的返回值
 
-仅最终产生的显式更新执行写回，子表达式内的更新提供重建的值。有限结果至多返回 64 个有效位，按位数零扩展，空 Form 返回 0。连续开放尾部的结果为指针和位内偏移。见[投影规则](../source/Layout/document/projection.md)与[读写示例](../source/Layout/document/content.md)。
+仅最终产生的显式更新执行写回，子表达式内的更新提供重建的值。有限结果至多返回 64 个有效位，按位数零扩展，空 Form 返回 0。连续开放尾部的结果为指针和位内偏移。见[投影规则](../source/Language/Layout/document/projection.md)与[读写示例](../source/Language/Layout/document/content.md)。
 
 ### 独立 Core 程序
 
@@ -239,11 +239,11 @@ Swap #(lo, hi) => (hi, lo)
 
 ```sh
 make build/core.elf
-(printf '\n'; cat source/Compiler/test/examples/Splice.vt) | build/run build/core.elf > /tmp/verto-splice.elf
+(printf '\n'; cat source/Language/Compiler/test/examples/Splice.vt) | build/run build/core.elf > /tmp/verto-splice.elf
 printf abcd | build/run /tmp/verto-splice.elf
 ```
 
-输出为 `cdab`。[Splice.vt](../source/Compiler/test/examples/Splice.vt) 中前两项各有一层封装，匹配所得尾串放到最前面。
+输出为 `cdab`。[Splice.vt](../source/Language/Compiler/test/examples/Splice.vt) 中前两项各有一层封装，匹配所得尾串放到最前面。
 
 ## Core 中显式提供空间
 
