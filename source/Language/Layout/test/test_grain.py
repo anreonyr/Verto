@@ -6,7 +6,7 @@ from unicorn.riscv_const import UC_RISCV_REG_PC as PC, UC_RISCV_REG_A0 as A0, UC
 
 rng=random.Random(0x3954)
 def spelling(v,w):
-    return ''.join('*' if v>>k&1 else '.' for k in range(w))
+    return '('+''.join('*' if v>>k&1 else '.' for k in range(w))+')'
 def put(old,p,w,new):
     assert 0 <= new < 1<<w
     return (old & ~(((1<<w)-1)<<p)) | new<<p
@@ -63,7 +63,7 @@ for a in (8,16):
     blob=check(lhs+'x',range(65536),get=lambda x:pick(x,3,9),align=a,trace=rd,bounds=2)
     if a==16:llvm(blob,'lhu a0,0(a0)','slli a0,a0,52','srli a0,a0,55')
     else:llvm(blob,'lbu t0,0(a0)','srli t0,t0,3','lbu t5,1(a0)','andi t5,t5,15','slli t5,t5,5','or t0,t0,t5','or a0,t0,x0')
-    check(lhs+'s{x => *..**.*.*}',range(65536),set_to=lambda x:put(x,3,9,0x159),align=a,trace=wr,bounds=2)
+    check(lhs+'s{x => (*..**.*.*)}',range(65536),set_to=lambda x:put(x,3,9,0x159),align=a,trace=wr,bounds=2)
     check(lhs+'Compare x\nCompare\n    (*..**.*.*) => *\n    _ => .',range(65536),
           get=lambda x:int(pick(x,3,9)==0x159),align=a,bounds=2)
     print('PASS every 16-bit input: read, replace, compare, base alignment',a)
@@ -75,11 +75,11 @@ for name,p,w in [('a',0,3),('x',3,9),('b',12,4),('c',3,5),('d',8,4)]:
     val=0x159&((1<<w)-1)
     check(sub+'s{'+name+' => '+spelling(val,w)+'}',items,set_to=lambda x:put(x,p,w,val),bounds=2)
 check(sub+'Hit x\nHit\n    (*..**.*.*) => *\n    _ => .',[v<<3 for v in range(512)],get=lambda x:int(x==0x159<<3))
-check(sub+'s{c => *****\nd => ....}',items,set_to=lambda x:put(x,3,9,31))
+check(sub+'s{c => (*****)\nd => (....)}',items,set_to=lambda x:put(x,3,9,31))
 check('F s[16] :: [a, b] => s{a => b\nb => a}',items,set_to=lambda x:put(x,0,16,((x&255)<<8)|pick(x,8,8)))
 src='F s[32] :: [a, x[9]@3 :: [c[5], d[4]], b, y[9]@16] => '
 pairs=[(v<<3)|(v<<16) for v in range(512)]+[(v<<3)|((511-v)<<16) for v in range(512)]+items
-check(src+'Equal x y\nEqual\n    #k #k => *\n    _ _ => .',pairs,get=lambda x:int(pick(x,3,9)==pick(x,16,9)))
+check(src+'Equal (x,y)\nEqual\n    (#k,#k) => *\n    (_,_) => .',pairs,get=lambda x:int(pick(x,3,9)==pick(x,16,9)))
 check(src+'s{x => y\ny => x}',pairs,set_to=lambda x:put(put(x,3,9,pick(x,16,9)),16,9,pick(x,3,9)))
 print('PASS recursive split, group edits, comparisons and old-state swaps')
 
@@ -90,7 +90,7 @@ check(both+'s{a => b\nb => a}',items,set_to=lambda x:put(x,0,16,((x&255)<<8)|pic
 for a,total,off,b in [(8,32,8,24),(16,48,16,32)]:
     x='x[9]' if a==8 else 'x[9 16]'
     lhs='F s :: [a[3], '+x+', b[4]] => '
-    check(lhs+'s{a => *..\nx => *..**.*.*\nb => .**.}',cases(300,total),align=a,
+    check(lhs+'s{a => (*..)\nx => (*..**.*.*)\nb => (.**.)}',cases(300,total),align=a,
           set_to=lambda v:put(put(put(v,0,3,1),off,9,0x159),b,4,6),bounds=total//8)
     check(lhs+'x',cases(80,total),align=a,get=lambda v:pick(v,off,9),bounds=total//8)
 print('PASS internal and tail padding, including stronger alignment')
@@ -102,7 +102,7 @@ for width,op,store in [(8,'lbu','sb'),(16,'lhu','sh'),(32,'lwu','sw'),(64,'ld','
     data=cases(100,width)
     r=check(lhs+'x',data,get=lambda v:v,align=width,bounds=n,trace=access(n))
     llvm(r,f'{op} a0,0(a0)')
-    z=check(lhs+'s{x => '+'.'*width+'}',data,set_to=lambda v:0,align=width,bounds=n,trace=[('W',0,n)])
+    z=check(lhs+'s{x => ('+'.'*width+')}',data,set_to=lambda v:0,align=width,bounds=n,trace=[('W',0,n)])
     llvm(z,f'{store} x0,0(a0)')
     for a in sorted({8,width}):
         inner=width-5
@@ -141,7 +141,7 @@ for name,a in [('SetNine',8),('SetSplit',8),('SetAligned',16)]:
 check(example('CheckOverlay'),data16,get=lambda v:int(pick(v,3,9)==0x159),bounds=2)
 check(example('SwapNine'),items,set_to=lambda v:put(put(v,3,9,pick(v,16,9)),16,9,pick(v,3,9)))
 check(example('UpdatePadded'),items,align=16,set_to=lambda v:put(put(put(v,0,3,1),16,9,0x159),32,4,6),bounds=6)
-check('F w[16] => Set w\nSet s :: [a, x[9]@3, b] => s{x => *..**.*.*}',data16,
+check('F w[16] => Set w\nSet s :: [a, x[9]@3, b] => s{x => (*..**.*.*)}',data16,
       set_to=lambda v:put(v,3,9,0x159),bounds=2)
 check('F s[32] :: [p, w[16]@5, q] => Get w\nGet [a, x[9]@3, b] => x',items,
       get=lambda v:pick(v,8,9),bounds=4)
@@ -165,7 +165,7 @@ for width in range(1,65):
         check(head+'s{x => '+val+'}',words,set_to=lambda v:put(v,p,width,desired),bounds=n,align=a)
         other=desired^(1<<(width-1))
         # Repeated variables trigger packed comparison for the entire field.
-        check(head+f'Same x ({val})\nSame\n    #k #k => *\n    _ _ => .',
+        check(head+f'Same (x,{val})\nSame\n    (#k,#k) => *\n    (_,_) => .',
               [desired<<p,other<<p,put(words[1],p,width,desired)],
               get=lambda v:int(pick(v,p,width)==desired),bounds=n,align=a)
 print('PASS widths 1..64 at every bit offset, reads, writes and equality',dict(stats))

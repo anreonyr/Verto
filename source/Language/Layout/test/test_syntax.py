@@ -12,8 +12,9 @@ for k,term in enumerate(shapes,11):
     execute(code(store('Classify '+term)+rules), [(0,8,k)])
 assert code(store('Classify ((.) ())')+rules) == code(store('Classify (.)')+rules)
 assert code(store('Classify ""')+rules) == code(store('Classify ()')+rules)
-assert code(store('(*..**.*.)')+'// [] * .\n') == code(store('*..**.*.'))
-assert code(store('Join (*..*) (*.*.)')+'Join\n    () y => y\n    ((h) t) y => ((h) Join(t, y))\n') == code(store('(*..**.*.)'))
+assert code(store('(*..**.*.)')+'// [] * .\n') == code(store('(*..**.*.)'))
+code(store('*..**.*.'), True)
+assert code(store('Join ((*..*), (*.*.))')+'Join\n    ((), y) => y\n    ((h : t), y) => (h : Join(t, y))\n') == code(store('(*..**.*.)'))
 for text in ('[10]', '*..*', '//.*'):
     execute(code(store('"'+text+'"','Word')), [(0,32,int.from_bytes(text.encode(),'little'))])
 for invalid in ('[10]', '[0]', '[1]', '[*]', '[]', '(........]', '[........)', '()', '(*..)', '(*........)'):
@@ -45,7 +46,9 @@ for pattern in ('(*..**.*.)', '(* . . * * . * .)'):
     assert blob == expected
     execute(blob, [(8,1,lambda x: int((x & 255)==0x59))])
     assert code(store('Select '+pattern)+'Select\n    (*..**.*.) => 89\n    _ => 99\n') == code(store('89'))
-assert code(store('Select .*')+'Select . * => 89\n') == code(store('89'))
+assert code(store('Select (.*)')+'Select (., *) => 89\n') == code(store('89'))
+code(store('Select ((.*))')+'Select (.*) => 89\n', True)
+code(store('Select (.*)')+'Select ((.*)) => 89\n', True)
 code(store('Select .*')+'Select (.*) => 89\n', True)
 code(store('Select (.*)')+'Select . * => 89\n', True)
 print('PASS compact patterns, arity and physical fields',dict(stats))

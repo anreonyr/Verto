@@ -34,13 +34,13 @@ run(pair + 'Swap p\nSwap s :: (a : b) => s{a => b, b => a}', inputs,
 for entry, value in ((pair, 'p'), (fields, '(x : y)'), (fields, '(* : .)')):
     constant(entry + 'Last ' + value +
              '\nLast $(2, _, ((0, (1, _, ())), (1, (1, _, ())))) => *', 1)
-    constant(entry + 'SameCell ' + value + ' (*, .)\n' + helpers, 1)
+    constant(entry + 'SameCell (' + value + ', (*, .))\n' + helpers, 1)
     constant(entry + 'Size ' + value + '\n' + helpers, 2)
 
 for arg, expected in [('(x : y)', 1), ('(x, y : z)', 1), ('(x : z)', 0),
                       ('(y : x)', 0), ('(x : x)', 0), ('(x : .)', 0)]:
     constant(fields + 'Located ' + arg + '\nLocated @_ => *\nLocated _ => .', expected)
-constant(fields + 'SameForm (* : .) (*, .)\n' + helpers, 1)
+constant(fields + 'SameForm ((* : .), (*, .))\n' + helpers, 1)
 run(fields + 'Again (x : y)\nAgain [lo[1], hi[1]] => hi', inputs,
     result=lambda x: x >> 1 & 1)
 run(fields + 'Last (x, y : z)\nLast (_, _ : tail) => tail', inputs,
@@ -56,21 +56,21 @@ print('PASS layout pairs: tail structure, both descriptors, Site, Form, recut an
 # plain sequence with no Site. Two elements of scan consume one of xs.
 halves = """
 Form #v => v
-Swap xs => Halve xs xs ()
+Swap xs => Halve (xs,xs,())
 Halve
-    () right rev => Join right Reverse(rev,())
-    (_, _ : scan) (x : xs) rev => Halve scan xs (x : rev)
+    ((),right,rev) => Join (right,Reverse(rev,()))
+    ((_, _ : scan),(x : xs),rev) => Halve (scan,xs,(x : rev))
 Reverse
-    () acc => acc
-    (x : xs) acc => Reverse xs (x : acc)
+    ((),acc) => acc
+    ((x : xs),acc) => Reverse (xs,(x : acc))
 Join
-    () ys => ys
-    (x : xs) ys => (x : Join(xs,ys))
+    ((),ys) => ys
+    ((x : xs),ys) => (x : Join(xs,ys))
 """
 
 
 def pure(n):
-    return f'F s[{n}] :: [q[{n}]] => Swap Form(q)\n' + halves
+    return f'F s[{n}] :: [q[{n}]] => Swap Form q\n' + halves
 
 
 for width in (4, 6, 8, 12):
@@ -84,7 +84,7 @@ for width in (4, 6, 8, 12):
 
 # A constant and a chain of unknown equalities use the same propagation.
 # Reordering assignments changes neither the cut nor the result.
-for changes in ('a => b, b => c, c => ****', 'c => ****, b => c, a => b'):
+for changes in ('a => b, b => c, c => (****)', 'c => (****), b => c, a => b'):
     update = ' => s{' + changes + '}'
     inferred = 'F s[16] :: [a, b, c, d]' + update
     explicit = 'F s[16] :: [a[4], b[4], c[4], d[4]]' + update

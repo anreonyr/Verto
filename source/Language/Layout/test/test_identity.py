@@ -4,7 +4,7 @@ from check_cpu import code, stats, execute, ex, llvm, Path
 from unicorn import Uc, UC_ARCH_RISCV, UC_MODE_RISCV64
 from unicorn.riscv_const import UC_RISCV_REG_PC as PC, UC_RISCV_REG_A0 as A0, UC_RISCV_REG_RA as RA
 
-rule = '\nSame\n    #v #v #v => *\n    _  _  _  => .\n'
+rule = '\nSame\n    (#v,#v,#v) => *\n    (_,_,_) => .\n'
 tiny = 'F s[8] :: [x[1]@0] => '
 padded = ('F s[16] :: [x[8]@0 :: [a[2]@0, b[2]@6], '
           'y[4]@8 :: [m[1], n[3]], z[4]@12] => ')
@@ -35,7 +35,7 @@ def evaluate(src, inputs, expected):
     return yes
 
 def every(head, terms, inputs, expected):
-    counts = [evaluate(head+'Same '+' '.join(order)+rule, inputs, expected)
+    counts = [evaluate(head+'Same ('+','.join(order)+')'+rule, inputs, expected)
               for order in permutations(terms)]
     assert len(counts)==6 and len(set(counts))==1, counts
     return counts[0]
@@ -52,7 +52,7 @@ for head in [prefix+'Test s :: (x :: Flat, hit :: Bit)',
              'Test s[8] :: [x[4], hit[1]@4]',
              'Test s[8] :: [x[4] :: [lo[2], hi[2]], hit[1]@4]']:
     for args in permutations(('(*...)','((*.), (..))','x')):
-        assert code(head+' => s{hit => Same '+' '.join(args)+'}'+rule)==sample
+        assert code(head+' => s{hit => Same ('+','.join(args)+')}'+rule)==sample
 print('PASS 24 variants match LLVM byte for byte,',len(sample),'bytes')
 
 # Low two bits, four padding bits, high two bits. Compare with independent
@@ -75,8 +75,8 @@ for terms, same in [
         (('*', '(*)', '((*), ())'), True),
         (('()', '(.)', '(())'), False),
         (('(*...)', '((*), (..))', '((*.), (..))'), False),
-        (('"A"', 'i8(65)', bits(65,8)), True),
-        (('i8(-1)', 'i16(-1)', bits(255,8)), False),
+        (('"A"', 'i8 65', bits(65,8)), True),
+        (('i8 -1', 'i16 -1', bits(255,8)), False),
         (('1', '01', '001'), False),
         (('0', '.', '(.)'), False),
         (('0', '()', '(())'), False)]:
@@ -86,7 +86,7 @@ assert every(tiny, ('x','1','*'), [0,1], lambda _:0)==0
 assert every(tiny, ('x','(*.)','*'), [0,1], lambda _:0)==0
 print('PASS empty, singleton, exact width, opaque atoms, ASCII and signed fields')
 
-for w, literal, v in [(8,'"A"',65), (32,'f32("4.4444")',0x408e3886)]:
+for w, literal, v in [(8,'"A"',65), (32,'f32 "4.4444"',0x408e3886)]:
     assert every(f'F s[{w}] :: [x[{w}]] => ',('x',literal,bits(v,w)),
                  [v]+[v^(1<<k) for k in range(w)],lambda i:i==v)==1
 v = (1<<127) | (1<<64) | (1<<63) | 1
@@ -117,8 +117,8 @@ for args, pattern in [('(*.)','* .'), ('* .','(*.)'), ('(*...)','(#v, #v)'),
                       ('((*.), (..))', '(a, b, c, d)'), ('x x','(#v, #v)')]:
     code(tiny+f'Pick {args}\nPick {pattern} => *\n', True)
 # An unlabelled tie always presents flat content, regardless of either tree.
-for args, n in [('(*...) ((*.), (..))',0), ('((*.), (..)) (*...)',0)]:
-    src = tiny+'Use '+args+'\nUse #v #v => Shape v\nShape\n    (a, b) => *\n    (a, b, c, d) => .\n'
+for args, n in [('((*...), ((*.), (..)))',0), ('(((*.), (..)), (*...))',0)]:
+    src = tiny+'Use '+args+'\nUse (#v,#v) => Shape v\nShape\n    (a, b) => *\n    (a, b, c, d) => .\n'
     evaluate(src,[0],lambda _:n)
 execute(sample, [(4,1,lambda i:int((i & 15)==1))])
 print('PASS arity, nested patterns, flat common content, aggregate', dict(stats))

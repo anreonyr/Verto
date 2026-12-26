@@ -49,28 +49,28 @@ Read
 """
 valid = '((**......), (*...*...), (.*...*..))'
 invalid = valid.replace('**......', '.*......')
-inspect([(f'Read(Record(Encode({valid})))', 1),
-         (f'Read(Record(Encode({invalid})))', 0),
-         ('Read(Record((**)))', 0),
-         ('Read(Record(Encode(((*.......)))))', 0)], rules, target('interpret'))
+inspect([(f'Read Record Encode({valid})', 1),
+         (f'Read Record Encode({invalid})', 0),
+         ('Read Record (**)', 0),
+         ('Read Record Encode(((*.......)))', 0)], rules, target('interpret'))
 
 # The concise and the expanded definitions compile to the identical program.
-main = '\nMain xs => Join xs (65)\n'
+main = '\nMain xs => Join (xs,(65))\n'
 assert execute(target('core'), (main + join).encode()) == execute(
     target('core'), (main + prepend).encode())
-inspect([('Accept(Initial(()))', 1), ('Accept(())', 0),
-         ('Accept(Reset(()))', 1)], keys, target('interpret'))
+inspect([('Accept Initial ()', 1), ('Accept ()', 0),
+         ('Accept Reset ()', 1)], keys, target('interpret'))
 
 # The vertical prefix expands exactly one level. In particular the second
 # token remains a Form constraint on the ticket, not a reference to a Key.
 guide = (ROOT / 'document/syntax.md').read_text().split('## 4. 递归分叉', 1)[1].split('## 5.', 1)[0]
 vertical, expanded = [block for block in re.findall(r'^~~~verto\n(.*?)^~~~$', guide, re.M | re.S)
                       if block.startswith("Tags")]
-cases = [('Flag(Tags(Present))', 1), ('Flag(Tags(Fail))', 0)]
+cases = [('Flag Tags Present', 1), ('Flag Tags Fail', 0)]
 for tag in ('Present','Fail'):
     for x in '.*':
         for y in '.*':
-            cases.append((f'Flag(Outcome({x},({tag},{y})))', int(x == y)))
+            cases.append((f'Flag Outcome ({tag},{x},{y})', int(x == y)))
 for form in (vertical, expanded):
     inspect(cases, form, target('interpret'))
 for expr, expected in cases:

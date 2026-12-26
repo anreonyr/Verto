@@ -238,7 +238,11 @@ Propagate
 CheckWidth
     (more,(?V,k),_,n,env) => Propagate (more,Remember(k,n,env))
     (more,_,(?V,k),n,env) => Propagate (more,Remember(k,n,env))
-    (more,_,_,_,env) => Propagate (more,env)
+    // With no variable to bind, still observe Agree before dropping the edge.
+    // Open is unknown, () is a known empty payload.
+    (more,_,_,?Open,env) => Propagate (more,env)
+    (more,_,_,(),env) => Propagate (more,env)
+    (more,_,_,(_ : _),env) => Propagate (more,env)
 ShareWidth (more,k,j,n,env) => Propagate (more,Remember(k,n,Remember(j,n,env)))
 // Propagation only extends the table. A stable length means no binding was added.
 PlanWidths (tree,rules,edges,env) => RepeatWidths (Propagate(edges,env),env,tree,rules,edges)
