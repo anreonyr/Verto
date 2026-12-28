@@ -16,8 +16,10 @@ Blocks
         => (mark : EndTerm(term,Blocks(more,aliases)))
 
 Symbols
+    (3 : src) => WithSites Prepare src
     (2 : src) => Request (src,(~))
     src => Request (src,~)
+WithSites (program,sites) => Cat (NamesOf(program,(~)),(0 : sites))
 Request
     ((1 : request),view) => ReadySymbols (Demand(request),view)
     (src,view) => NamesOf (Input(src),view)

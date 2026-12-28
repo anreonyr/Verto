@@ -1,5 +1,5 @@
 // Read the same grammar with positions on spelling occurrences.
-Main ~ => (Sources ~,Tokens ~,Dependencies ~,"Sites Heads Quotes Fields")
+Main ~ => (Sources ~,Tokens ~,Dependencies ~,"Sites Heads Quotes Fields LinesOf Ordinary FieldSites ReadProgram Positioned Plain")
 Sources ~ => (
     "Fields.vt"
     "Bytes.vt"

@@ -1,6 +1,7 @@
 // Layout keeps its bracketed dimensions and its unexpanded field lists.
 // Direct orients each rule and each write independently.
-Fields text => Report (FieldRows Paths(Roots StampRows(FieldGroups Located text,~)),(~),~)
+Fields text => FieldSites LinesOf text
+FieldSites lines => Report (FieldRows Paths(Roots StampRows(FieldGroups Marked lines,~)),(~),~)
 FieldRows
     ~ => ~
     (path : rest) => FieldRow (Has(Fwd,Concat path),Has(Back,Concat path),path,FieldRows rest)

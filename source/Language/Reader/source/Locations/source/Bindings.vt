@@ -33,9 +33,19 @@ Heads
 HeadNames
     ~ => ~
     ((((?Id,name,_) : _),_) : rest) => (name : HeadNames rest)
-Sites
-    (~,tail) => tail
-    (text,tail) => Report (OrientPaths Paths(Roots StampRows(Gather(Located text,~,~),~)),~,tail)
+// ReadProgram owns the header. Both consumers see the same expanded rows.
+// Erase only occurrence offsets. The declaration path still names a binding.
+Compile (input,public) => (public,Positioned(input,~))
+Positioned
+    (~,_) => ~
+    (text,path) => OrientPaths Paths(Roots StampRows(Gather(Located text,~,~),path))
+Plain
+    (?Id,(name,_),path) => Id (name,path)
+    (?Num,(name,_)) => Num (name)
+    bit :: (?Bit,_) => bit
+    (x : xs) => (Plain x : Plain xs)
+    x => x
+Sites (rows,tail) => Report (rows,~,tail)
 Report (rows,bindings,tail) => Observations (rows,Collect(rows,~),bindings,tail)
 Observations
     (~,_,_,tail) => tail

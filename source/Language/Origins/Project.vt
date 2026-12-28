@@ -1,5 +1,5 @@
-// Inspect the same descriptors as the compiler. Stop before binding the units.
-Main ~ => (Sources ~,"K P Letter Digit No Hit Head Outside Ready Read Invoke Targets Yes Absent",Imports ~,"Main")
+// Inspect the same descriptors as the compiler. Bind the units only for a program query.
+Main ~ => (Sources ~,"K P Letter Digit No Hit Head Outside Ready Read Invoke Targets Yes Absent",Imports ~,"Main Prepare")
 Sources ~ => (
     "Origins.vt"
     (~,"Assembly","Packet.vt")
@@ -13,7 +13,7 @@ Imports ~ => (
     (("Library","Sequence"),"Cat Rev Has")
     (("Library","Table"),"Find Put BoundValue")
     (("Language","Reader"),"Kind Public Collect CompileAll ReadRows")
-    (("Language","Reader/Locations"),"Sites Fields Heads Quotes")
+    (("Language","Reader/Locations"),"Sites Fields Heads Quotes ReadProgram Positioned Plain")
     (("Language","Evaluator"),"ReadRun")
     (("Library","Octets"),"ToByte Alphabet Bytes")
 )

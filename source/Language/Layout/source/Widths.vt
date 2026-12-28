@@ -1,3 +1,11 @@
+// Widths and field locations share the lexer. A literal may contribute
+// bits to a width but cannot name a field, so grouping stays local.
+Main (4 : text) => WithFields LinesOf text
+WithFields lines => WithEvidence (Partition(Paths(Roots StampRows(Gather(Ordinary lines,~,~),~)),~,~),lines)
+WithEvidence
+    (~,_) => (0)
+    (facts,lines) => Cat (facts,(0 : FieldSites lines))
+
 // This entry is selected only to explain a failed layout. Use the same
 // reads, equations, propagation, pinned runs and budget as map and mixed.
 // No width report is available for a non-layout entry or a bare declaration.

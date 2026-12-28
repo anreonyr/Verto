@@ -1,5 +1,6 @@
 """Report failed Verto observations on stderr. Build with make diagnostics."""
 import argparse
+from functools import cached_property
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -24,6 +25,16 @@ def inspect(goal, data):
     except TimeoutExpired:
         return b''
     return result.stdout if result.returncode == 0 else b''
+
+
+def with_sites(goal, data, view, fallback=b''):
+    # Labels can contain NUL. The text records to their right cannot.
+    result, separator, sites = inspect(goal, view + data).rpartition(b'\0')
+    if separator:
+        return result, sites
+    # The guest validates the entire list before emitting the first byte.
+    # An unprintable file key must not hide an otherwise valid label.
+    return inspect(goal, fallback + data), None
 
 
 def key(raw):
@@ -103,20 +114,25 @@ def qualified(owner, name):
 
 
 class Report:
-    def __init__(self, sources):
-        self.src = sources
+    def __init__(self, path, sources):
+        self.path = path
+        self.sources = sources
         self.lines = []
+
+    @cached_property
+    def src(self):
+        return self.sources()
 
     def add(self, code, message, sites, *, candidates=False):
         # A spelling can have several occurrences. Keep all candidates rather
         # than assigning an arbitrary occurrence to an expanded clause.
         sites = list(dict.fromkeys(sites))
         if not sites:
-            self.lines.append(f'{self.src.path}: {code}: {message}')
+            self.lines.append(f'{self.path}: {code}: {message}')
         elif candidates or (len(sites) > 1 and code in (
                 'unresolved-name', 'unresolved-value', 'missing-site', 'demand-failed',
                 'no-rule', 'use', 'call', 'import', 'overlapping-targets', 'unused-target')):
-            self.lines.append(f'{self.src.path}: {code}: {message}')
+            self.lines.append(f'{self.path}: {code}: {message}')
             for s in sites:
                 self.lines.append(f'{s.location()}: candidate: {s.rule}: {s.word}')
         else:
@@ -185,7 +201,7 @@ class Report:
                 self.add('write', f'width({a}) = width({b})', refs or self.src.update_sites())
         return True
 
-    def explain(self, goal, source, label, observer, arg, demanded, root):
+    def explain(self, goal, label, observer, arg, demanded, root):
         owner, rule, _ = label
         caller = observer[1]
         if goal == 'run':
@@ -198,9 +214,6 @@ class Report:
             nested = not (root and caller == 'Serialize' and observer[2] == 1)
             self.rejected(unit, name, nested, caller)
             return
-        if goal in ('mixed', 'map') and (rule, caller) in (('Modulo', 'AdvanceTo'), ('Drop', 'Divide')):
-            if self.widths(inspect('widths', source)):
-                return
         if rule in ('Found', 'Repeated', 'Unique', 'PublicBinding', 'Export', 'Atom', 'DecimalStart') and arg:
             name = arg.decode('ascii')
             if rule in ('PublicBinding', 'Export'):
@@ -225,8 +238,7 @@ class Report:
                 self.add('missing-width' if name.lstrip('-').isdigit() else 'unresolved-value',
                          f'{name} cannot supply bits for this result', self.src.find(name, roles='RV'))
             return
-        updates = self.src.update_sites()
-        if rule in ('WriteLocated', 'SeparateWrites', 'Rebuilt') and updates:
+        if rule in ('WriteLocated', 'SeparateWrites', 'Rebuilt') and (updates := self.src.update_sites()):
             if rule == 'WriteLocated':
                 self.add('missing-site', 'writeback requires an original storage interval', updates)
             elif rule == 'SeparateWrites':
@@ -256,8 +268,10 @@ def failure(goal, path, data, request, stderr):
         return f'{path}: {goal} rejected the result'
     # The executed tool's own final request gives its labels. For an emitted
     # program the source packet passed to the compiler is already available.
+    sites = None
     if goal == 'run':
-        symbols = list(labels(inspect('symbols', b'\2' + request), diagnostic=True))
+        raw, sites = with_sites('symbols', request, b'\3', b'\2')
+        symbols = list(labels(raw, diagnostic=True))
     else:
         symbols = tool_labels(goal)
     pc = int(fields[b'pc'])
@@ -275,13 +289,23 @@ def failure(goal, path, data, request, stderr):
         return f'{path}: {goal} rejected input at PC {pc}'
     arg = fields[b'arg2']
     arg = bytes.fromhex(arg.decode()) if arg != b'-' and goal != 'run' else b''
-    project = data.startswith((b'\0', b'\1')) and goal in ('core', 'interpret', 'run')
-    view = b'\4' if goal in ('map', 'mixed') else b'\3'
-    if project:
-        view = b'\2'
-    report = Report(Sources(path, data, inspect('origins', view + data)))
-    demanded = consumer is not None or caller_pc != 0
-    report.explain(goal, data, site, observer, arg, demanded, fields[b'root'] == b'1')
+    layout = goal in ('map', 'mixed')
+    evidence = b''
+    if layout and (site[1], observer[1]) in (('Modulo', 'AdvanceTo'), ('Drop', 'Divide')):
+        evidence, sites = with_sites('widths', data, b'\4')
+
+    def sources():
+        if sites is not None:
+            return Sources(path, data, sites)
+        view = b'\4' if layout else b'\3'
+        if not layout and data.startswith((b'\0', b'\1')):
+            view = b'\2'
+        return Sources(path, data, inspect('origins', view + data))
+
+    report = Report(path, sources)
+    if not evidence or not report.widths(evidence):
+        demanded = consumer is not None or caller_pc != 0
+        report.explain(goal, site, observer, arg, demanded, fields[b'root'] == b'1')
     return '\n'.join(report.lines)
 
 

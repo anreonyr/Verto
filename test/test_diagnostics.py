@@ -1,11 +1,12 @@
 """Exercise the real guests and the optional stderr channel, including lazy failures."""
 from subprocess import run
 import sys
+from unittest.mock import patch
 
 from support import ROOT, execute, target
 
 sys.path.insert(0, str(ROOT / 'tool'))
-from diagnose import diagnose, labels
+from diagnose import diagnose, inspect, labels
 
 for goal in ('core', 'interpret', 'map', 'mixed', 'symbols', 'widths', 'origins'):
     target(goal)
@@ -303,6 +304,45 @@ while files:
 check('core', request, 'Lib/Impl.vt:3:10: unresolved-name', 'Via/Project.vt:1:33: import',
       'App/Project.vt:1:40: import', 'App/Run.vt:1:11: use')
 check('run', request.replace(b'Missing ~', b'65       '), expected=b'A')
+
+
+# The combined observations must agree byte for byte with the independent
+# ones. The names header does not contribute to source offsets. An owned
+# label contains NUL and is followed by two escaped fields.
+def compare_views(goal, combined, first, second):
+    original = execute(target(goal), first)
+    sites = execute(target('origins'), second)
+    assert execute(target(goal), combined) == original + b'\0' + sites
+
+
+plain = b'// skip\r\n\tMain x => Read Produce x\r\n\tRead (v : _) => (v)\n\tProduce ~ => (65)\n\tTag ~ => Flag'
+compare_views('symbols', b'\3Flag\n' + plain, b'\2Flag\n' + plain, b'\3' + plain)
+project = packet((b'Value 0 => 65 // no final newline', b'Value 1 => 66'))
+for compiled in (project, request.replace(b'Missing ~', b'65       ')):
+    compare_views('symbols', b'\3' + compiled, b'\2' + compiled, b'\2' + compiled)
+missing = swap.replace('s{a => b, b => a}', '(b, a)').encode()
+for source in (swap.replace('24', '23').encode(), missing):
+    compare_views('widths', b'\4' + source, source, b'\4' + source)
+
+# A successful call and an output rejection do not need source queries.
+# A normal failure asks for both observations in one guest.
+with patch('diagnose.inspect', wraps=inspect) as queries:
+    check('run', joined, expected=b'A')
+    check('run', 'Main ~ => (65,007)', 'invalid-output')
+    queries.assert_not_called()
+    check('run', project, 'First.vt:1:1:', 'Lib.Value')
+    queries.assert_called_once_with('symbols', b'\3' + project)
+    queries.reset_mock()
+    check('interpret', 'Main ~ => (', 'rejected:')
+    assert not any(q.args[0] == 'origins' for q in queries.call_args_list)
+    queries.reset_mock()
+    check('map', missing, 'width-missing')
+    assert [q.args[0] for q in queries.call_args_list if q.args[0] != 'symbols'] == ['widths']
+
+# A key can be valid for assembly but unrepresentable in the text index.
+# Failure of the last observation must not mask the executed rule.
+check('run', packet(b'Value 0 => 65').replace(b'Lib.vt', b'Li\t.vt'), 'no matching clause for Lib.Value')
+print('PASS shared rows, labels, field evidence and independent fallback')
 
 # The process interface must not mix diagnostics or host statistics with bytes.
 for body, status in [(b'Main ~ => (65)', 0), (b'Main 0 => (65)', 1)]:

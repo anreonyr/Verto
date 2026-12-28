@@ -2,7 +2,7 @@
 // occurrences in the same units, a plain program, or a layout.
 Main
     (2 : packet) => Render (Inspect packet,(~))
-    (3 : text) => Sites (text,~)
+    (3 : text) => Sites (Positioned(text,~),~)
     (4 : text) => Fields text
     packet => Render (Inspect packet,~)
 Inspect
@@ -15,7 +15,7 @@ FlatProject (((owner,entry),units),script,files,a) => (Address(Text(owner,a)),Sy
 FlatUnits
     (~,_,_,_) => ~
     (((owner,paths,shared,imports,out) : rest),script,files,a)
-        => ((Address(Text(owner,a)),~,KeysOf(paths,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)),files,script) : FlatUnits(rest,script,files,a))
+        => (Unit(Address(Text(owner,a)),~,KeysOf(paths,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)),files,script) : FlatUnits(rest,script,files,a))
 KeysOf
     (~,_) => ~
     ((path : rest),a) => (Text(path,a) : KeysOf(rest,a))
@@ -27,21 +27,36 @@ Projects
     (~,_,_,_,(~,~,_)) => ~
     (((owner,folder,paths,atoms,links,out) : rest),goal,files,a,state) => ProjectRow (owner,Path(folder,Text("Project.vt",a)),atoms,links,out,rest,goal,files,a,Parts(paths,(folder,owner,goal,files,a),state))
 ProjectRow (owner,project,atoms,links,out,rest,goal,files,a,(keys,state))
-    => ((owner,project,keys,atoms,links,out,files,BoundValue(Find(project,files))) : Projects(rest,goal,files,a,state))
+    => (Unit(owner,project,keys,atoms,links,out,files,BoundValue(Find(project,files))) : Projects(rest,goal,files,a,state))
+
+// Keep the five fields consumed by Arrange. Its source field now supplies
+// both the unit's ordinary rows and the pending observations of those rows.
+Unit (owner,project,keys,atoms,links,out,files,script)
+    => (owner,(project,keys,Reading(FragmentsOf(keys,files),owner),script),atoms,links,out)
+Reading (src,owner) => (Heads src,Positioned(src,(252 : owner)))
+UnitRows ((_,_,(_,rows),_),_) => Plain rows
+
+Prepare
+    packet :: (0 : _) => Together Inspect packet
+    packet :: (1 : _) => Together Inspect packet
+    text => Standalone ReadProgram text
+Standalone (public,rows) => Program (Plain rows,public,Sites(rows,~))
+Program (rows,public,sites) => (((77,97,105,110),CompileAll(rows,Collect(rows,public))),sites)
+Together project => (Arrange(project),Render(project,(~)))
 
 // E entry, U unit, F fragment, A atom, I import, X export, D clause.
 // Reader owns both projections. No knowledge of token or row shapes here.
 Render ((owner,entry,units),view) => Cat (Line((69),owner,entry),Units(units,view))
 Units
     (~,_) => ~
-    (((owner,project,keys,atoms,links,out,files,script) : rest),view)
-        => Cat (Header(owner,project,keys,atoms,links,out),View(view,owner,FragmentsOf(keys,files),links,script,Units(rest,view)))
+    (((owner,(project,keys,reading,script),atoms,links,out) : rest),view)
+        => Cat (Header(owner,project,keys,atoms,links,out),View(view,owner,reading,links,script,Units(rest,view)))
 Header (owner,project,keys,atoms,links,out)
     => Cat (Line((85),owner,project),Cat(Named((70),owner,keys),Cat(Named((65),owner,atoms),Cat(Aliases(owner,links),Named((88),owner,out)))))
 View
-    (~,owner,src,_,_,tail) => Cat (Named((68),owner,Heads src),tail)
-    (_,_,src,~,_,tail) => Sites (src,tail)
-    (_,_,src,_,script,tail) => Quotes (script,Sites(src,tail))
+    (~,owner,(heads,_),_,_,tail) => Cat (Named((68),owner,heads),tail)
+    (_,_,(_,rows),~,_,tail) => Sites (rows,tail)
+    (_,_,(_,rows),_,script,tail) => Quotes (script,Sites(rows,tail))
 Named
     (_,_,~) => ~
     (tag,owner,(key : rest)) => Cat (Line(tag,owner,key),Named(tag,owner,rest))

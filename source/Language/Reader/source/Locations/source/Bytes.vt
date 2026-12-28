@@ -5,7 +5,14 @@ Next
     ~ => (49)
     (48 : more) => (49 : more)
     (49 : more) => (48 : Next more)
-Located text => Physical (text,~,~,~)
+Located text => Marked LinesOf text
+LinesOf text => Physical (text,~,~,~)
+Ordinary
+    ~ => ~
+    ((row,_,_) : more) => (row : Ordinary more)
+Marked
+    ~ => ~
+    (((pad,ts),line,start) : more) => ((pad,Positions(ts,line,start)) : Marked more)
 Physical
     (~,~,_,_) => ~
     (~,line,start,_) => LocatedRow (Rev line,start,~)
@@ -14,7 +21,7 @@ Physical
 LocatedRow (line,start,more) => Align (TokenRows line,line,start,more)
 Align
     (~,_,_,more) => more
-    (((pad,ts)),line,start,more) => ((pad,Positions(ts,line,start)) : more)
+    ((row),line,start,more) => ((row,line,start) : more)
 Positions
     (~,_,_) => ~
     (ts,(32 : rest),at) => Positions (ts,rest,Next at)
