@@ -1,4 +1,4 @@
-"""Bootstrap the standalone RING compiler and check its seven observation sites."""
+"""Check the standalone RING compiler, its pending positions and its fixed observations."""
 import os
 from pathlib import Path
 from subprocess import run
@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RUN = ROOT / 'build' / ('run.exe' if os.name == 'nt' else 'run')
-SOURCE = (HERE / 'Verto-RING-6.vt').read_bytes()
+SOURCE = (HERE / 'Verto-RING-7.vt').read_bytes()
 
 # Replace only the program entry. A forced Fault exposes its second argument
 # through the runner, so a different first failure cannot pass as rejection.
@@ -56,18 +56,18 @@ Main (29) => Check (Meet((~) : 7),~)
 Main (30) => Check (Connect((Hole),(7)),~)
 Main (31) => Check (Meet((Hole) : (7)),((7)))
 
-// A successful route reaches the caller's suffix. It can project or construct.
-Main (32) => Check (Connect((Route((Hole),~)),Offer((Fault(~,(65))),9)),(9))
-Main (33) => Check (Connect((Route((Hole), (~))),Offer((7),(7))),(7))
+// The final two fields belong to Connect. A single mask can guard both arms.
+Main (32) => Check (Reach((Hole),(Fault(~,(65))),(~),9),(9))
+Main (33) => Check (Reach((Hole),(7),((~)),(7)),(7))
 Main (34) => Check (SwapAfter((Hole : Hole),(7 : 8)),((8 : 7)))
 Main (35) => Check (SwapAfter((~ : Hole),(7 : Fault(~,(65)))),~)
-SwapAfter (mask,x)
-    => Connect (((Route(mask,((~)))) : (Route(mask,(~)))),Offer(x,x))
+// The two singleton templates select right, then left.
+SwapAfter (mask,x) => Reach (mask,x,((((~))) : ((~))),x)
 
-// A missing edge must block the next mask, the next value and the suffix.
+// A miss must block the next mask, the next value and the final request.
 Main (36) => Check (Meet((Fault(~,(65)) : Fault(~,(66))) : ~),~)
 Main (37) => Check (Meet((~ : Fault(~,(65))) : ((Fault(~,(66))) : ~)),~)
-Main (38) => Check (Connect((Route(~,Fault(~,(65)))),Offer((7),Fault(~,(66)))),~)
+Main (38) => Check (Reach(~,(7),(Fault(~,(65))),Fault(~,(66))),~)
 Main (39) => Check (Connect(((~ : Fault(~,(65)))),~),~)
 Main (40) => Check (Connect(((7 : Fault(~,(65)))),Fault(~,(66))),~)
 Main (41) => Check (Connect((((~)) : ((~))),(7 : Fault(~,(65)))),((7 : 7)))
@@ -83,12 +83,34 @@ Main (48) => RunTry (Fault(~,(65)),Fault(~,(66)) : Fault(~,(67)))
 Main (49) => PlanMatchRest (Fault(~,(65)),~ : Fault(~,(67)))
 Main (50) => PlanSelected (Fault(~,(65)),~ : Fault(~,(67)))
 Main (51) => RunSelected (Fault(~,(65)),~ : Fault(~,(67)))
+
+// A mask precedes its input. Exhaust the entire left subtree before the right.
+Main (52) => Meet (Fault(~,(65)) : Fault(~,(66)))
+Main (53) => Meet ((Hole : Fault(~,(65))) : (Fault(~,(66)) : Fault(~,(67))))
+Main (54) => Meet (((Hole : ~) : Fault(~,(65))) : ((Fault(~,(66)) : Fault(~,(67))) : Fault(~,(68))))
+Main (55) => Check (Meet(((Hole : ~) : Fault(~,(65))) : ((Fault(~,(66)) : 7) : Fault(~,(68)))),~)
+
+// The suffix is still a Core path, including when the path is invalid.
+Main (56) => Reach (Hole,Fault(~,(65)),(Fault(~,(66))),Fault(~,(67)))
+Main (57) => Reach (~,Fault(~,(65)),(Fault(~,(66))),Fault(~,(67)))
+Main (58) => Check (Reach((~ : Hole),(7 : Fault(~,(65))),(Fault(~,(66))),Fault(~,(67))),~)
+Main (59) => Check (Reach((Hole : ~),(Fault(~,(65)) : ~),((7 : Fault(~,(66)))),Fault(~,(67))),~)
+Main (60) => Reach ((Hole : ~),(Fault(~,(65)) : ~),((~ : Fault(~,(66)))),Fault(~,(67)))
+Main (61) => Reach (~,~,((~ : Fault(~,(66)))),(Fault(~,(65)) : Fault(~,(67))))
+Main (62) => Check (Top(Reach(~,~,(~),Fault(~,(67)))),1)
+Main (63) => Check (Reach((~),7),(7))
+
+// A miss at either pending position blocks the shared final request.
+Main (64) => Check (Reach(~,~,Hole,Fault(~,(65)),((~)),(8 : 9)),(8))
+Main (65) => Check (Reach(~,1,Fault(~,(65)),Fault(~,(66)),(Fault(~,(67))),~),~)
+Main (66) => Reach (Hole,Fault(~,(65)),~,Fault(~,(66)),(Fault(~,(67))),~)
+Main (67) => Check (Reach(~,~,~,7,(Fault(~,(65))),Fault(~,(66))),~)
 """
 
 
 # Build equally deep left and right spines. All unobserved siblings fail if forced.
 SPINES = b"""
-Main (52 : bits) => Deep (bits,~,~)
+Main (255 : bits) => Deep (bits,~,~)
 Deep
     (~,mask,x) => Reached Meet (mask : x)
     (((0) more),mask,x) => Deep (more,(mask : Hole),(x : Fault(~,(65))))
@@ -122,9 +144,11 @@ def check(work):
         11: 'B', 12: 'B', 13: 'B', 25: 'A', 26: 'A', 27: 'C',
         43: 'A', 44: 'B', 45: 'B', 46: 'A', 47: 'C',
         48: 'C', 49: 'C', 50: 'C', 51: 'C',
+        52: 'A', 53: 'A', 54: 'C', 56: 'B', 57: 'A', 60: 'C', 61: 'B', 66: 'B',
     }
     rejects = {9, 10, 24} | set(first)
     count = PROBES.count(b'\nMain (')
+    assert count <= 255
     for i in range(count):
         result = run([RUN, probe], input=bytes([i]), capture_output=True,
                      env={**os.environ, 'VERTO_TRACE': '1'})
@@ -134,11 +158,15 @@ def check(work):
             marker = b'arg2=%02x' % ord(first[i])
             assert marker in result.stderr.split(), (i, result.stderr)
     for side in (0, 1):
+        stacks = []
         for depth in (32, 8192):
-            packet = bytes([52]) + bytes([side]) * depth
+            packet = bytes([255]) + bytes([side]) * depth
             result = run([RUN, probe], input=packet, capture_output=True, check=True)
             assert result.stdout == b'Y'
-            print(('left', 'right')[side], depth, result.stderr.decode().strip())
+            stats = result.stderr.decode().strip()
+            stacks.append(int(stats.split('stack=')[1].split()[0]))
+            print(('left', 'right')[side], depth, stats)
+        assert stacks[0] == stacks[1], (side, stacks)
     print('PASS three generations and', count, 'observation probes')
 
 

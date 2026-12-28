@@ -1,6 +1,6 @@
 Abort Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Environment Fork FromHead FromTail Front Fwd G GetArg GetByte GetNil GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Link Literal MakePair MakeTwo Mark MatchKey Memory Neg NewKey Nil No Num Open Outside P PC PairTest Plus Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Site Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenPair Word Yes
 
-// VERTO / RING    06    e3e5586    LOCAL PATHS
+// VERTO / RING    07    d5665ef    ADJACENT POSITIONS
 // Read outward by number. Letters compare different uses of the same information.
 // Keep the first line when compiling. Sections 2b and 2c specialize the shapes in 0a.
 
@@ -34,22 +34,19 @@ Next
     (~,pair) => pair
     ((next),_) => Settle next
 
-// 0a   Which positions can the mask reach?
-// The mask supplies one path. The value supplies a lazy tree of destinations.
-// L skips this position. RLL requires empty. RRL enters both children.
-// The last L must succeed before either child of the mask can be read.
-Meet (shape : x) => Connect ((Route(shape,~)),Offer(x,x))
+// 0a   What remains when two positions meet?
+// Each pending mask is adjacent to its input. The last two fields are
+// already a Connect request. Check the spine without opening either field.
+// A pair exposes its children in order. A miss drops the entire tail.
+Meet (shape : x) => Reach (shape,x,(~),x)
 
-Route
-    (?Hole,rest) => (~ : rest)
-    (~,rest) => ((~),~,~ : rest)
-    ((a : b),rest) => ((~),(~),~ : Route(a,Route(b,rest)))
-
-Offer (x,rest) => (rest : OpenAt(x,rest))
-OpenAt
-    (~,rest) => ((rest) : ~)
-    ((x : xs),rest) => (~ : (Offer(x,Offer(xs,rest))))
-    (_,_) => ~
+Reach
+    row :: (_,_) => Connect row
+    ((a : b),(x : y) : rest) => Reach (a,x,b,y : rest)
+    (~,~ : rest) => Reach rest
+    (?Hole,_ : rest) => Reach rest
+    (~ : _) => ~
+    ((_ : _) : _) => ~
 
 // 1    Which position survives?
 // 1a   Choice
@@ -1881,7 +1878,7 @@ Rules
 // Ordinary code needs only the rows. Symbols also reads the original calls.
 Specialize (key,(rows : _),defs,shape) => EmitAlternatives (rows,(defs,key,shape,~))
 
-// Keep the raw argument tail. Reach uses it for facts and EmitRows needs only the name.
+// Keep the raw argument tail. EmitReach uses it for facts and EmitRows needs only the name.
 Uses
     (~,rest) => rest
     (((_,body) : rows),rest) => Calls (body,Uses(rows,rest))
