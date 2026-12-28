@@ -1,6 +1,7 @@
 # RING 10 · 当前这一对消去以后，还剩什么
 
 [单文件编译器](Verto-RING-10.vt) 从 [RING 09](https://github.com/anreonyr/Verto/blob/13b277282b453954f9b02165997114f87a249652/document/experiment/ring/Verto-RING-9.vt) 推出。只固定 00 节的 [21 行 Core](../../../source/Language/Core/source/Rewrite.vt)。[上一轮的两端编码](https://github.com/anreonyr/Verto/blob/13b277282b453954f9b02165997114f87a249652/document/experiment/ring/README.md) 和本轮的 [可执行对照](run.py) 可以分别复查形状特化与观察顺序。
+后端实验见 [Delta 的局部回收](delta/README.md)。固定 Share 的编译输入与输出，动态指令减少 6.13%，堆峰值增加 25.88%。实验单独保留原始源码、对照和复测入口。
 
 ## 00 → 2b　从两端到一行
 
