@@ -145,7 +145,7 @@ class Report:
         detail = f'no matching clause for {qualified(owner, name)}'
         if observer:
             detail += f', required by {observer}'
-        uses = [s for s in self.src.references(owner, name) if s.prior != '?']
+        uses = self.src.references(owner, name)
         declarations = self.src.declarations(owner, name)
         # The entry can be invoked implicitly and aliases can call across
         # modules. In either case even a single local use is ambiguous.
@@ -172,17 +172,16 @@ class Report:
             message += ', another independent width constraint is required'
         else:
             message += f', cannot divide into {len(fields)} equal positive integer widths'
-        sites = [s for field in fields for s in self.src.find(field, rule=rule)
-                 if not s.in_result]
+        sites = [s for field in fields for s in self.src.find(field, rule=rule, roles='PS')]
         self.add('width-' + kind, message, sites[:1] or self.src.find(rule)[:1])
         for site in sites[1:]:
             self.add('field', f'{site.word} shares this budget', [site])
         for tag, a, b in facts:
             if tag == 'width':
-                refs = self.src.find(a, rule=rule)
-                self.add('width', f'{a} = {b} bits', [s for s in refs if s.following == '['] or refs)
+                refs = self.src.find(a, rule=rule, roles='S') or self.src.find(a, rule=rule, roles='P')
+                self.add('width', f'{a} = {b} bits', refs)
             elif tag == 'equal':
-                refs = [s for s in self.src.find(a, rule=rule) if s.write_target()]
+                refs = self.src.find(a, rule=rule, roles='W')
                 self.add('write', f'width({a}) = width({b})', refs or self.src.update_sites())
         return True
 
@@ -224,7 +223,7 @@ class Report:
                     self.add('duplicate-binding', f'duplicate binding {name}', self.src.find(name))
             else:
                 self.add('missing-width' if name.lstrip('-').isdigit() else 'unresolved-value',
-                         f'{name} cannot supply bits for this result', self.src.find(name))
+                         f'{name} cannot supply bits for this result', self.src.find(name, roles='RV'))
             return
         updates = self.src.update_sites()
         if rule in ('WriteLocated', 'SeparateWrites', 'Rebuilt') and updates:
@@ -235,7 +234,7 @@ class Report:
             else:
                 self.add('unused-target', 'target outside this binding or covered by a parent', updates)
             for head in dict.fromkeys(s.rule for s in updates):
-                calls = [s for s in self.src.find(head) if s.rule != head]
+                calls = [s for s in self.src.find(head, roles='R') if s.rule != head]
                 if calls:
                     self.add('call', f'argument to {head}', calls)
             return
@@ -277,8 +276,10 @@ def failure(goal, path, data, request, stderr):
     arg = fields[b'arg2']
     arg = bytes.fromhex(arg.decode()) if arg != b'-' and goal != 'run' else b''
     project = data.startswith((b'\0', b'\1')) and goal in ('core', 'interpret', 'run')
-    origins = inspect('origins', data) if project else b''
-    report = Report(Sources(path, b'' if project and not origins else data, origins))
+    view = b'\4' if goal in ('map', 'mixed') else b'\3'
+    if project:
+        view = b'\2'
+    report = Report(Sources(path, data, inspect('origins', view + data)))
     demanded = consumer is not None or caller_pc != 0
     report.explain(goal, data, site, observer, arg, demanded, fields[b'root'] == b'1')
     return '\n'.join(report.lines)

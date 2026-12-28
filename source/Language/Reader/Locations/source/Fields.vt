@@ -1,0 +1,16 @@
+// Layout keeps its bracketed dimensions and its unexpanded field lists.
+// Direct orients each rule and each write independently.
+Fields text => Report (FieldRows Paths(Roots StampRows(FieldGroups Located text,~)),(~),~)
+FieldRows
+    ~ => ~
+    (path : rest) => FieldRow (Has(Fwd,Concat path),Has(Back,Concat path),path,FieldRows rest)
+FieldRow
+    (?No,?No,_,rest) => rest
+    (_,_,path,rest) => (Direct(path,~) : rest)
+Place
+    ((?Bracket,ts),head,side,tail) => Places (ts,head,side,tail)
+    ((?Tight,_),_,_,tail) => tail
+Places
+    (((?W,(name,at)),(?Tight,_) : rest),head,side,tail) => Point ((83),name,at,~,head,Places(rest,head,side,tail))
+StampOne
+    ((?U,rows),path) => U (StampRows(EditLines rows,path))

@@ -35,7 +35,7 @@ printf '%s\n' 'Swap s[23] :: [n[8], a, b] => s{a => b, b => a}' | python3 -B too
 1. [运行器](../tool/run.c) 只在启用 `VERTO_TRACE=1` 且客体以 1 退出时读取现场。某一条子句的失败地址如果还指向下一条，执行仍然继续。末守卫与直接拒绝都把返回位置留在 `x31`。运行器在退出时读取它以及仍在栈上的观察者。读取第二项已有的字节最多 256 个，遇到尚未展开的节点立即放弃，不调用 `Open`。这条低层跟踪可含参数字节，仅供调试。
 2. [Symbols](../source/Language/Compiler/source/Symbols.vt) 使用同一输入和 `Binary`、`Native`、`Measure`，恢复地址对应的规则和剩余候选序号。标签不写进普通 ELF。解释执行时还需检查 `Fallback` 正在匹配的名字和 `Serialize` 的观察位置。入口或尾调用穷尽规则报 `no-rule`，为外层匹配或结果项所要求的子调用失败报 `demand-failed`。这时外层不能改选兜底子句。
 3. [Widths](../source/Language/Layout/source/Widths.vt) 只在布局入口实际停在相应的预算检查后运行。它沿用求解器的固定位置、剩余位数和传播过程。已知冲突优先报告。还有新依据可传播时，先传播再判断是否缺少条件。`map` 可以在取得位置后成功，`mixed` 还要检查结果和实际写回，工具不会替 `map` 补跑 `mixed`。
-4. [Origins](../source/Language/Origins/source/Origins.vt) 从已有的工程包恢复实例、片段和导入边。它会读取工程声明，不运行用户入口或重跑生成器。[位置索引](../tool/locations.py) 在分叉展开前的字节行中查找拼写，沿别名回溯到使用处。工程中的文件键只用作显示名。若同名调用无法唯一定位，`candidate` 只列出可能的位置。
+4. [Origins](../source/Language/Origins/source/Origins.vt) 从已有的工程包恢复实例、片段和导入边。它会读取工程声明，不运行用户入口或重跑生成器。Reader 在分叉展开前给每个拼写附上位置，在展开后按各分支的绑定解释它。[位置索引](../tool/locations.py) 把字节偏移换回文件、行和列，沿别名回溯到使用处。工程中的文件键只用作显示名。若同名调用无法唯一定位，`candidate` 只列出可能的位置。
 
 `Main ~ => Fail 0` 和 `Main ~ => (65 : Fail 0)` 都可以在 `Serialize` 的第一条子句观察到 `Fail 0`。若只有 `Fail 1 => 0`，前者的根调用没有可用子句，报 `no-rule`。后者为了输出已构造的串而读取尾部，报 `demand-failed`，已验证的 65 也不会写出。运行器从 `Enter` 和 `OpenCall` 两帧下面的返回地址识别根观察。它直接返回 `Output`，尾部观察则先返回 `Share`。
 
@@ -78,9 +78,30 @@ printf '%s\n' 'Swap s[23] :: [n[8], a, b] => s{a => b, b => a}' | python3 -B too
 
 `trace_failure` 只在 `OpenCall` 留下的帧中取要求方返回位置。有效返回位置非零，零表示没有这个栈上要求方。局部融合的要求方优先于栈上的要求方。二者只要存在一个，就能确定子调用被要求。比较和投影的返回位置可以非零而没有源码名。只有运行时的两个输出返回点能证明要求方是输出。根观察仍须另查上一层返回位置。
 
+### 一处拼写，两个观察
+
+~~~vt
+Branch
+    Missing <=
+        Missing
+        *
+~~~
+
+第 2 行的结果被复制给两个分支。第一条规则捕获了 `Missing`，第二条规则只接受 `*`，所以同一个结果位置仍可能缺少绑定。把最后一行改为 `Missing`，两个分支就都有绑定。只在展开前扫描一遍名字，会把第 3 行的捕获也当作缺名。若在展开时按位置去重，又可能只看到第一条规则。
+
+| 所在阶段 | 还需保留什么 | 可以消去什么 |
+|---|---|---|
+| [字节与词](../source/Language/Reader/Locations/source/Bytes.vt) | 原始字节偏移和原词。沿用 `Rows` 的分词结果，缩进由 Reader 度量，列按字节计 | 原始行中的空白、注释和字面量内部的拼写 |
+| [分组与分支](../source/Language/Reader/source/Paths.vt) | 同一前缀的位置随每条路径复制，`Direct` 分别确定规则和写回的左右侧 | 分支展开后不必凭缩进或第一个箭头猜规则头 |
+| [名字与绑定](../source/Language/Reader/Locations/source/Bindings.vt) | `Collect` 和 `Scoped` 提供声明，`Template`、`Numbered` 和 `Index` 提供本分支捕获。查找时只比较名字 | 确定本次出现的角色后可丢掉环境。重复声明保留组内对应，允许诊断列出冲突双方 |
+| [布局](../source/Language/Reader/Locations/source/Fields.vt) | 沿用 [Layout 的分组](../source/Language/Layout/Locations/source/Fields.vt)，保留尺寸所在的名字、写回主体和目标 | 只查字段或写回位置时，跳过普通规则的捕获索引和求值 |
+| [诊断输出](../source/Language/Reader/Locations/source/Report.vt) | 同一物理位置在不同规则及不同角色中的出现仍然分开 | 同一规则、位置、角色、组的重复记录可合并。输出完成后释放本次索引 |
+
+普通编译沿用原来的 Reader，位置视图只在失败后按需重建。它不随用户程序执行，也不进入普通 ELF。没有构建输入时仍只能使用能恢复的规则名或地址。位置记录说明源码中哪些出现可以参与这次观察。若同一规则有几个可能的调用点，仅凭这些记录无法确定运行时实际走了哪一个。
+
 ### 从工程绑定回到源码
 
-[工程组装](../source/Language/Assembly/source/Compose.vt) 按实例和名字查找绑定。[位置索引](../tool/locations.py) 使用同一对键读取已有的 [Origins 记录](../source/Language/Origins/source/Origins.vt)。`D` 是展开的规则头，`A` 是原子，`I` 的本地端是别名，直接声明的根 `!` 也提供绑定。组内的 `!` 仅遮蔽本组及后代。导入边按远端索引，反查时沿本地别名继续，每个键至多访问一次。
+[工程组装](../source/Language/Assembly/source/Compose.vt) 按实例和名字查找绑定。[位置索引](../tool/locations.py) 使用同一对键读取 [Origins 记录](../source/Language/Origins/source/Origins.vt)。普通工程查询仍用 `D` 列出每条展开的规则头。详细查询从 Reader 取得规则头和根声明，再结合原子 `A` 和导入 `I` 的本地端确定实例绑定。导入边按远端索引，反查时沿本地别名继续，每个键至多访问一次。
 
 | 失败处 | 应查找的差集 | 反例 |
 |---|---|---|
@@ -88,7 +109,11 @@ printf '%s\n' 'Swap s[23] :: [n[8], a, b] => s{a => b, b => a}' | python3 -B too
 | `Export` | 公开承诺 `X` 中没有本地绑定的键 | `Lib` 承诺了 `Value` 却没有定义，仍要沿 `Via.Get` 和 `App.Flip` 回溯 |
 | `PublicBinding` | 入口与导入远端中没有公开承诺的键 | `Lib` 有私有定义也不等于该名字已公开 |
 
-位置索引只排除能由这些记录和物理分组确定的无关位置。若同一规则仍有多次使用，或多个实例都缺少同名绑定，就保留候选。验证入口为 `make test SCOPE=test/test_diagnostics.py`。
+同一实例的多个片段按 `FragmentsOf` 的次序接合，片段之间插入一个换行。规则头可以在第一个文件，分支在第二个文件。先读完整实例，再按原始片段长度分配位置，才能同时保留规则归属和实际行列。
+
+内部诊断查询在工程包前加字节 2，在单文件或布局源码前分别加字节 3 或 4。位置记录的五个字段为角色、零起算的二进制字节偏移、组位置、规则名和拼写。空偏移表示零。角色包括规则头 `H`、根声明 `D`、组内声明 `L`、模式 `P`、尺寸 `S`、结果引用 `R`、模式引用 `T`、值 `V`、写回主体 `B` 和目标 `W`。工程声明中的字面量 `Q` 单独携带原位置、内容起止位置和相邻键的位置。这样字面量里的制表符也不会改变字段边界。
+
+位置索引只排除能由这些记录确定的无关位置。若同一规则仍有多次使用，或多个实例都缺少同名绑定，就保留候选。验证入口为 `make test SCOPE=test/test_diagnostics.py`。
 
 ## 从 V1.2 复核种子
 

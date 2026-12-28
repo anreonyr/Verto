@@ -1,0 +1,33 @@
+// Rows still decides indentation, comments, CRLF and token boundaries.
+// Pair each token with its byte position before Gather can copy a prefix.
+// Count from zero, least significant binary digit first.
+Next
+    ~ => (49)
+    (48 : more) => (49 : more)
+    (49 : more) => (48 : Next more)
+Located text => Physical (text,~,~,~)
+Physical
+    (~,~,_,_) => ~
+    (~,line,start,_) => LocatedRow (Rev line,start,~)
+    ((10 : more),line,start,at) => LocatedRow (Rev (10 : line),start,Physical(more,~,Next at,Next at))
+    ((c : more),line,start,at) => Physical (more,(c : line),start,Next at)
+LocatedRow (line,start,more) => Align (TokenRows line,line,start,more)
+Align
+    (~,_,_,more) => more
+    (((pad,ts)),line,start,more) => ((pad,Positions(ts,line,start)) : more)
+Positions
+    (~,_,_) => ~
+    (ts,(32 : rest),at) => Positions (ts,rest,Next at)
+    (ts,(9 : rest),at) => Positions (ts,rest,Next at)
+    (((?W,name) : more),line,at) => (W((name,at)) : Skip(name,more,line,at))
+    (((?Num,name) : more),line,at) => (Num((name,at)) : Skip(name,more,line,at))
+    (((?Literal,bytes) : more),(_ : rest),at) => (Literal((bytes,at)) : Skip((~ : bytes),more,rest,Next at))
+    ((token : more),(_ : rest),at) => (token : Skip(ExtraByte token,more,rest,Next at))
+ExtraByte
+    ?Fwd => (~)
+    ?Back => (~)
+    ?BindAs => (~)
+    _ => ~
+Skip
+    (~,tokens,text,at) => Positions (tokens,text,at)
+    ((_ : more),tokens,(_ : text),at) => Skip (more,tokens,text,Next at)

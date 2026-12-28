@@ -13,6 +13,7 @@ Imports ~ => (
     (("Library","Sequence"),"Cat Rev Has")
     (("Library","Table"),"Find Put BoundValue")
     (("Language","Reader"),"Kind Public Collect CompileAll ReadRows")
+    (("Language","Reader/Locations"),"Sites Fields Heads Quotes")
     (("Language","Evaluator"),"ReadRun")
     (("Library","Octets"),"ToByte Alphabet Bytes")
 )

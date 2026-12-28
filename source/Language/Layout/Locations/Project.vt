@@ -1,0 +1,7 @@
+// Reuse Layout's bracket stack. The input rows already carry byte positions.
+Main ~ => (("Fields.vt",(~,"/Language/Layout/Reading","Group.vt")),"G U Block Arm Vertical Bracket Tight Literal Yes",Imports ~,"FieldGroups")
+Imports ~ => (
+    (("Library","/Sequence"),"Rev Cat")
+    (("Library","/Exact"),"SameLength")
+    (("Language","/Reader"),"Rows")
+)

@@ -1,0 +1,25 @@
+// Read the same grammar with positions on spelling occurrences.
+Main ~ => (Sources ~,Tokens ~,Dependencies ~,"Sites Heads Quotes Fields")
+Sources ~ => (
+    "Fields.vt"
+    "Bytes.vt"
+    "Bindings.vt"
+    "Report.vt"
+    (~,"/Language/Reader","Syntax.vt")
+    (~,"/Language/Reader","Lex.vt")
+    (~,"/Language/Reader","Group.vt")
+    (~,"/Language/Reader","Paths.vt")
+    (~,"/Language/Reader","Identity.vt")
+    (~,"/Language/Reader","Pattern.vt")
+    (~,"/Language/Reader","Expression.vt")
+    (~,"/Language/Reader","Scope.vt")
+    (~,"/Library/Table","Rows.vt")
+)
+Dependencies ~ => (
+    (("Library","/Sequence"),"Cat Rev Compare")
+    (("Library","/Exact"),"SameTree")
+    (("Language","/Layout/Locations"),"FieldGroups")
+    (("Language","/Reader"),"Rows","TokenRows")
+    (("Language","/Reader"),"ReadRows","OrdinaryRows")
+)
+Tokens ~ => "K V P C W Letter Digit Num Bit Literal Bracket Tight G U Fwd Back BindAs Hole Comma Front Hash AtSign Cell MatchKey NewKey Yes No Same Deeper Less Word Mark Space Block Vertical Label Anon Hit Absent Shared Bound Id Root InnerMode Head Outside Left Right"

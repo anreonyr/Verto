@@ -1,0 +1,51 @@
+// The name identifies a binding. The point identifies one occurrence.
+// Retain conflicting origins for the reporter instead of rejecting again.
+// The H record already accounts for a head. Only declarations can
+// introduce a shadow or conflict with another occurrence.
+Declare
+    (_,?Head,_,env) => env
+    ((name,at),_,mode,env) => ((name,mode,(at : Prior Lookup(name,env))) : env)
+Prior
+    (?Hit,_,sites) => sites
+    ?Absent => ~
+Find
+    (_,~) => Absent
+    ((#key,_),(((#key,_),value) : _)) => Hit (value)
+    (key,(_ : rest)) => Find (key,rest)
+Unique (_,key,value,env) => ((key,value) : env)
+
+// Collect and Scoped provide the exact environment for this occurrence.
+Identity ((name,at),names) => Origin (Lookup(name,names),name,at)
+Origin
+    (?Absent,name,at) => ((82),name,at,~)
+    ((?Hit,?Root,sites),name,at) => Global (Has(at,sites),name,at)
+    ((?Hit,?InnerMode,sites :: (first : _)),name,at) => Local (Has(at,sites),name,at,first)
+Global
+    (?Yes,name,at) => ((68),name,at,~)
+    (?No,name,at) => ((82),name,at,~)
+Local
+    (?Yes,name,at,first) => ((76),name,at,first)
+    (?No,name,at,_) => ((86),name,at,~)
+
+Heads
+    ~ => ~
+    text => HeadNames OrdinaryRows(text,~)
+HeadNames
+    ~ => ~
+    ((((?Id,name,_) : _),_) : rest) => (name : HeadNames rest)
+Sites
+    (~,tail) => tail
+    (text,tail) => Report (OrientPaths Paths(Roots StampRows(Gather(Located text,~,~),~)),~,tail)
+Report (rows,bindings,tail) => Observations (rows,Collect(rows,~),bindings,tail)
+Observations
+    (~,_,_,tail) => tail
+    (((((?Id,(head,at),_) : args),body) : more),names,bindings,tail)
+        => Point ((72),head,at,~,head,Clause(Resolve(args,Left,~,names),body,names,head,bindings,Observations(more,names,bindings,tail)))
+Clause (args,body,names,head,bindings,tail)
+    => Places (args,head,(80),Places(Resolve(body,Right,Captures(bindings,args),names),head,(86),tail))
+// Width and write diagnostics only ask for the side and the target.
+// Name resolution also needs the actual captures of this particular arm.
+Captures
+    ((known),_) => known
+    (~,args) => Index (Numbered(Single Template args,~),~)
+CoreToken (?Literal,(bytes,_)) => G (ByteGroups bytes)

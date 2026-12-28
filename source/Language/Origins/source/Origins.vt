@@ -1,42 +1,53 @@
-// Accept only complete packets. Evaluate Build and Project descriptors,
-// never the selected program or a generator. Keep the names before Resolve.
+// A normal packet requests the unit index. Diagnostics can ask for
+// occurrences in the same units, a plain program, or a layout.
 Main
+    (2 : packet) => Render (Inspect packet,(~))
+    (3 : text) => Sites (text,~)
+    (4 : text) => Fields text
+    packet => Render (Inspect packet,~)
+Inspect
     (0 : bytes) => Flat (PacketFiles(bytes),Alphabet(Bytes ~))
     (1 : bytes) => Complete (Demand(bytes))
 Complete ((?Ready,report)) => report
 
-Flat ((script,files),a) => FlatProject (Unpack ReadRun(script,~,(77,97,105,110),~),files,a)
-FlatProject (((owner,entry),units),files,a) => Cat (Line((69),Address(Text(owner,a)),Symbol(Text(entry,a))),FlatUnits(units,files,a))
+Flat ((script,files),a) => FlatProject (Unpack ReadRun(script,~,(77,97,105,110),~),script,files,a)
+FlatProject (((owner,entry),units),script,files,a) => (Address(Text(owner,a)),Symbol(Text(entry,a)),FlatUnits(units,script,files,a))
 FlatUnits
-    (~,_,_) => ~
-    (((owner,paths,shared,imports,out) : rest),files,a) => Cat (UnitReport(Address(Text(owner,a)),~,KeysOf(paths,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)),files),FlatUnits(rest,files,a))
+    (~,_,_,_) => ~
+    (((owner,paths,shared,imports,out) : rest),script,files,a)
+        => ((Address(Text(owner,a)),~,KeysOf(paths,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)),files,script) : FlatUnits(rest,script,files,a))
 KeysOf
     (~,_) => ~
     ((path : rest),a) => (Text(path,a) : KeysOf(rest,a))
 
-// This arm precedes the normal Gathered. Retain the physical folder
-// before CollectParts projects it away, and check that no work is pending.
-Gathered ((goal,(_,files,a),_,owner,entry,bindings),(seen,units,~)) => Ready (Cat(Line((69),owner,entry),Projects(CheckOwners(bindings,seen,units),goal,files,a,(~,~,~))))
+// Retain the physical folder before CollectParts projects it away.
+// Only a complete transcript can supply every fragment.
+Gathered ((goal,(_,files,a),_,owner,entry,bindings),(seen,units,~)) => Ready ((owner,entry,Projects(CheckOwners(bindings,seen,units),goal,files,a,(~,~,~))))
 Projects
     (~,_,_,_,(~,~,_)) => ~
-    (((owner,folder,paths,atoms,links,out) : rest),goal,files,a,state) => ProjectRow (owner,folder,atoms,links,out,rest,goal,files,a,Parts(paths,(folder,owner,goal,files,a),state))
-ProjectRow (owner,folder,atoms,links,out,rest,goal,files,a,(keys,state)) => Cat (UnitReport(owner,Path(folder,Text("Project.vt",a)),keys,atoms,links,out,files),Projects(rest,goal,files,a,state))
+    (((owner,folder,paths,atoms,links,out) : rest),goal,files,a,state) => ProjectRow (owner,Path(folder,Text("Project.vt",a)),atoms,links,out,rest,goal,files,a,Parts(paths,(folder,owner,goal,files,a),state))
+ProjectRow (owner,project,atoms,links,out,rest,goal,files,a,(keys,state))
+    => ((owner,project,keys,atoms,links,out,files,BoundValue(Find(project,files))) : Projects(rest,goal,files,a,state))
 
-// TAB fields, LF records. E entry, U unit, F ordered fragment, A atom,
-// I local alias and its provider, X export, D expanded clause head.
-UnitReport (owner,project,keys,atoms,links,out,files) => Cat (Line((85),owner,project),Cat(Named((70),owner,keys),Cat(Named((65),owner,atoms),Cat(Aliases(owner,links),Cat(Named((88),owner,out),Heads(owner,FragmentsOf(keys,files)))))))
+// E entry, U unit, F fragment, A atom, I import, X export, D clause.
+// Reader owns both projections. No knowledge of token or row shapes here.
+Render ((owner,entry,units),view) => Cat (Line((69),owner,entry),Units(units,view))
+Units
+    (~,_) => ~
+    (((owner,project,keys,atoms,links,out,files,script) : rest),view)
+        => Cat (Header(owner,project,keys,atoms,links,out),View(view,owner,FragmentsOf(keys,files),links,script,Units(rest,view)))
+Header (owner,project,keys,atoms,links,out)
+    => Cat (Line((85),owner,project),Cat(Named((70),owner,keys),Cat(Named((65),owner,atoms),Cat(Aliases(owner,links),Named((88),owner,out)))))
+View
+    (~,owner,src,_,_,tail) => Cat (Named((68),owner,Heads src),tail)
+    (_,_,src,~,_,tail) => Sites (src,tail)
+    (_,_,src,_,script,tail) => Quotes (script,Sites(src,tail))
 Named
     (_,_,~) => ~
     (tag,owner,(key : rest)) => Cat (Line(tag,owner,key),Named(tag,owner,rest))
 Aliases
     (_,~) => ~
     (owner,((provider,key,alias) : rest)) => Cat (Line((73),owner,alias,provider,key),Aliases(owner,rest))
-Heads
-    (_,~) => ~
-    (owner,src) => Definitions (owner,ReadRows(src,(252 : owner)))
-Definitions
-    (_,~) => ~
-    (owner,(((((_,name,_)) _),_) : rest)) => Cat (Line((68),owner,name),Definitions(owner,rest))
 Line
     (last) => Cat (CheckedField last,(10))
     (item : rest) => Cat (CheckedField item,(9 : Line rest))

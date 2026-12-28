@@ -1,0 +1,5 @@
+FieldGroups rows => Gather (rows,~,~)
+// Literal payloads cannot supply a field name.
+ByteList _ => ~
+Demand (?Yes,value) => value
+Invalid (x : _) => x

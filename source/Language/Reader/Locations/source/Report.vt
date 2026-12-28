@@ -1,0 +1,52 @@
+// H head, P pattern, S dimension, R result reference, T pattern reference.
+// V value, D/L root/local declaration, Q descriptor literal.
+// B update, W write target. Each write belongs to its original update.
+// Append to a pending suffix. A position never copies the rest of the report.
+Places
+    (~,_,_,tail) => tail
+    ((item,(?U,rows) : more),head,side,tail)
+        => UpdateAt (SpellingOf item,rows,head,Places(more,head,side,tail))
+    ((item : more),head,side,tail) => Place (item,head,side,Places(more,head,side,tail))
+Place
+    ((?K,((82),name,at,_)),head,(80),tail) => Point ((84),name,at,~,head,tail)
+    ((?K,(role,name,at,group)),head,_,tail) => Point (role,name,at,group,head,tail)
+    ((?W,(name,at)),head,side,tail) => Point (side,name,at,~,head,tail)
+    ((?Num,(name,at)),head,side,tail) => Point (side,name,at,~,head,tail)
+    ((?G,items),head,side,tail) => Places (items,head,side,tail)
+    ((?Front,items,rest),head,side,tail) => Places (items,head,side,Places(rest,head,side,tail))
+    (items :: ((_ : _) : _),head,side,tail) => Places (items,head,side,tail)
+    (_,_,_,tail) => tail
+
+SpellingOf
+    (?W,pair) => pair
+    (?K,(_,name,at,_)) => (name,at)
+UpdateAt ((name,at),rows,head,tail) => Point ((66),name,at,~,head,Writes(rows,head,at,tail))
+Writes
+    (~,_,_,tail) => tail
+    (((_,ts) : more),head,at,tail) => Write (Direct((ts),~),head,at,Writes(more,head,at,tail))
+Write (((item),rhs),head,group,tail) => Written (SpellingOf item,rhs,head,group,tail)
+Written ((name,at),rhs,head,group,tail) => Point ((87),name,at,group,head,Places(rhs,head,(86),tail))
+
+Point (role,name,at,group,head,tail) => Record ((role,Rev at,Rev group,head,name),tail)
+Record
+    ((last),tail) => Cat (last,(10 : tail))
+    ((first : more),tail) => Cat (first,(9 : Record(more,tail)))
+
+// Descriptor names can contain arbitrary literal bytes. Transmit extents,
+// not raw strings. Keep a neighbouring key only across a real comma.
+Quotes (text,tail) => Quoted (Words Located text,tail)
+Words
+    ~ => ~
+    ((_,ts) : rows) => Cat (ts,Words rows)
+Quoted
+    (~,tail) => tail
+    (((?Literal,(bytes,at)) : more),tail) => Quote (bytes,at,~,more,tail)
+    ((_ : more),tail) => Quoted (more,tail)
+Quote (bytes,at,prior,more,tail)
+    => Record (((81),Rev at,Rev Next at,Rev End(bytes,Next at),prior),Neighbour(more,at,tail))
+Neighbour
+    ((?Comma,(?Literal,(bytes,at)) : more),prior,tail) => Quote (bytes,at,Rev prior,more,tail)
+    (more,_,tail) => Quoted (more,tail)
+End
+    (~,at) => at
+    ((_ : more),at) => End (more,Next at)

@@ -53,4 +53,20 @@ assert report(request) == [
     'X\tVia\tGet', 'U\tApp\tApp/Project.vt', 'F\tApp\tApp/Run.vt',
     'I\tApp\tFlip\tVia\tGet', 'X\tApp\tRun', 'D\tApp\tRun',
 ]
+# One physical result is reached twice. Do not discard its second
+# observation just because the first arm captured the same spelling.
+shared = b'Branch\r\n\tMissing <=\r\n\t\tMissing\r\n\t\t*'
+roles = [(role, int(offset or '0', 2)) for role, offset, group, head, name
+         in (row.split('\t') for row in report(b'\3' + shared)) if name == 'Missing']
+assert roles == [('P', shared.rindex(b'Missing')), ('V', shared.index(b'Missing')),
+                 ('R', shared.index(b'Missing'))], roles
+
+# Project records retain positions in the joined fragment stream. Even
+# a trailing comment leaves exactly one intervening LF before B.vt.
+index = report(b'\2' + request)
+missing = [row.split('\t') for row in index if row.endswith('\tValue\tMissing')]
+assert len(missing) == 1 and missing[0][0] == 'R', missing
+joined = b'First _ => 0 // no final newline\nValue\n    ~ => 65\n    0 => Missing ~'
+assert int(missing[0][1], 2) == joined.index(b'Missing')
+assert not any(row.startswith('Q\t') for row in report(b'\3Main ~ => ("not a name")'))
 print('PASS flat and demand origins, computed aliases, fragments and expanded heads')

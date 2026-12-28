@@ -39,6 +39,14 @@ for goal in ('map', 'mixed'):
           ':1:33: write: Swap: width(a) = width(b)', ':1:41: write:')
     check(goal, '// Swap 24\r\nMove row[23] :: [tag[2], left, right] => row{left => right, right => left}',
           ':2:6: width: Move', 'left + right = 21 bits', 'width(left) = width(right)')
+    # The first reverse arrow is inside the update. Only the outer
+    # arrow locates the head. A physical tab still counts as one byte.
+    check(goal, '\ts{b <= a, a <= b} <= Swap s[23] :: [n[8], a, b]',
+          ':1:44: width-conflict: Swap', ':1:47: field: Swap', ':1:28: width: Swap',
+          ':1:38: width: Swap', ':1:9: write: Swap', ':1:17: write: Swap')
+    msg = check(goal, 'Read s[8] => *\nTag ~ => (!Blue,(!Blue),!Blue)\nOther ~ => (!Blue)',
+                ':2:12: duplicate-declaration', ':2:26: duplicate-declaration')
+    assert msg.count('duplicate-declaration') == 2
     # One unresolved run cannot hide a contradiction in a different run.
     msg = check(goal, 'Read data[17] :: [x,y,z[_]@8,w] => data{z => w,w => z}',
                 'width-conflict', 'z + w = 9 bits')
@@ -87,6 +95,27 @@ for goal in ('run', 'interpret'):
     check(goal, 'Main ~ => (Fail 0 : ~)\nFail 1 => 0', ':1:12: demand-failed', 'Fail')
     check(goal, 'Main ~ => (65 : Fail 0)\nFail 1 => 0', ':1:17: demand-failed', 'Fail')
     check(goal, 'Main ~ => (65,66 : Fail 0)\nFail 1 => 0', ':1:20: demand-failed', 'Fail')
+    # Resolve occurrences after path expansion. A captured spelling is
+    # neither a missing name nor a possible call to the failed head.
+    msg = check(goal, 'Main ~ => Missing ~\nTag Missing => Missing',
+                ':1:11: unresolved-name: Main')
+    assert 'candidate:' not in msg
+    msg = check(goal, 'Main ~ => Fail 0\nFail 1 => 0\nTag Fail => Fail\nOther ?Fail => 0',
+                ':1:11: no-rule: Main')
+    assert 'candidate:' not in msg
+    # The first arm binds the shared result. The second still needs it.
+    shared = 'Main ~ => (65)\nBranch\n    Missing <=\n        Missing\n        '
+    check(goal, shared + '*', ':3:5: unresolved-name: Branch')
+    check(goal, shared + 'Missing', expected=b'A' if goal == 'run' else b'65\n')
+    check(goal, 'Main ~ => (65)\nBranch\n    !\n        Left => 1\n        Left => 0',
+          ':4:9: duplicate-declaration: Branch', ':5:9: duplicate-declaration: Branch')
+    # AsItem makes the multi-token declaration a group of its own.
+    check(goal, 'Main ~ => (65)\nTag ~ => (\n   !Missing\n   Missing\n)',
+          ':4:4: unresolved-name: Tag')
+    check(goal, 'Main ~ => (65)\nTag ~ => (Missing,!Missing)',
+          expected=b'A' if goal == 'run' else b'65\n')
+    check(goal, '// Missing\r\n\tMain ~ => ("Missing //",Missing ~)',
+          ':2:26: unresolved-name: Main')
     # No syntactic use proves which occurrence was taken, especially
     # for the implicit entry and for calls inside their own rule.
     msg = check(goal, 'Main 0 => (65)\nUnused ~ => Main 0',
@@ -183,11 +212,23 @@ def packet(provider, imported='Value', app=b'Run ~ => (Flip ~)', atoms=b''):
     descriptor = (b'Main ~ => (("App","Run"),(("App",("App.vt"),"' + atoms + b'",(("Via","Get","Flip")),"Run"),'
                   b'("Via",~,"",(("Lib","' + imported.encode() + b'","Get")),"Get"),'
                   b'("Lib",("Lib.vt"),"",~,"Value")))')
-    return b'\0' + b''.join(map(record, (descriptor, b'App.vt', app,
-                                         b'Lib.vt', provider)))
+    if isinstance(provider, tuple):
+        descriptor = descriptor.replace(b'("Lib.vt")', b'("First.vt","Second.vt")')
+        files = (b'First.vt', provider[0], b'Second.vt', provider[1])
+    else:
+        files = (b'Lib.vt', provider)
+    return b'\0' + b''.join(map(record, (descriptor, b'App.vt', app, *files)))
 
 
 for goal in ('run', 'interpret'):
+    # A physical fragment may start in the middle of a rule.
+    for first, second, column in [
+        (b'Value\n    ~ =>', b'        Missing ~', 9),
+        (b'Value', b'    Missing ~ <= ~', 5),
+    ]:
+        source = packet((first, second))
+        check(goal, source, f'Second.vt:1:{column}: unresolved-name: Value',
+              'Via.Get -> Lib.Value', 'App.Flip -> Via.Get')
     check(goal, packet(b'Value 0 => 65'), 'Lib.vt:1:1:', 'App.Flip -> Via.Get', 'Via.Get -> Lib.Value')
     check(goal, packet(b'Value\n    ~ => 65\n    0 => Missing ~'),
           'Lib.vt:3:10: unresolved-name', 'App.vt:1:11: use:', 'Via.Get -> Lib.Value')
