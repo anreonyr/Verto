@@ -27,7 +27,7 @@ def inspect(goal, data):
 
 
 def key(raw):
-    # Chain prefixes each remaining alternative with 255. OwnedKey retains
+    # Each remaining alternative has a 255 prefix. OwnedKey retains
     # the instance address separately from the local head spelling.
     name = raw.lstrip(b'\xff')
     owner = b''
@@ -51,7 +51,7 @@ def labels(data):
 
 def tool_labels(goal):
     """Cache only tool addresses. User programs never enter the cache."""
-    request = (BUILD / (goal + '.src')).read_bytes()
+    request = b'\2' + (BUILD / (goal + '.src')).read_bytes()
     digest = sha256(request)
     for image in ('symbols', goal):
         digest.update(sha256((BUILD / (image + '.elf')).read_bytes()).digest())
@@ -75,10 +75,27 @@ def tool_labels(goal):
 
 
 def nearest(symbols, pc):
-    for address, name in reversed(symbols):
-        if address <= pc:
-            return key(name)
-    return '', '', 0
+    """Return the executing head and any demand preserved by a joined row."""
+    for index in range(len(symbols) - 1, -1, -1):
+        address, raw = symbols[index]
+        if address > pc:
+            continue
+        # Shared results have no local observation. Never infer an owner
+        # from the order of aliases if a trace points into such a block.
+        if index and symbols[index - 1][0] == address:
+            break
+        # Internal projection code has no source head. In a joined row
+        # the inner rule owns the tests and the outer one asks for it.
+        name = raw.removeprefix(b'\xfa').lstrip(b'\xff')
+        if name.startswith(b'\xfb'):
+            _, inner, outer, _ = name.split(b'\xfb')
+            if raw.startswith(b'\xfa'):
+                return key(outer), None
+            return key(inner), key(outer)
+        if name.startswith(b'\xfe'):
+            break
+        return key(raw), None
+    return ('', '', 0), None
 
 
 def qualified(owner, name):
@@ -123,11 +140,9 @@ class Report:
             if uses:
                 self.add('use', relation, uses)
 
-    def rejected(self, owner, name, demanded, observer, clause=None):
+    def rejected(self, owner, name, demanded, observer):
         code = 'demand-failed' if demanded else 'no-rule'
         detail = f'no matching clause for {qualified(owner, name)}'
-        if clause:
-            detail += f' (exhausted {clause})'
         if observer:
             detail += f', required by {observer}'
         uses = [s for s in self.src.find(name, owner) if not s.head and s.prior not in ('!', '?')]
@@ -172,10 +187,10 @@ class Report:
         return True
 
     def explain(self, goal, source, label, observer, arg, demanded, root):
-        owner, rule, clause = label
+        owner, rule, _ = label
         caller = observer[1]
         if goal == 'run':
-            self.rejected(owner, rule, demanded, caller or ('output' if demanded else ''), clause)
+            self.rejected(owner, rule, demanded, qualified(*observer[:2]))
             return
         if rule == 'Fallback' and arg:
             unit, name, _ = key(arg)
@@ -241,10 +256,17 @@ def failure(goal, path, data, request, stderr):
         return f'{path}: {goal} rejected the result'
     # The executed tool's own final request gives its labels. For an emitted
     # program the source packet passed to the compiler is already available.
-    symbols = list(labels(inspect('symbols', request))) if goal == 'run' else tool_labels(goal)
+    symbols = list(labels(inspect('symbols', b'\2' + request))) if goal == 'run' else tool_labels(goal)
     pc = int(fields[b'pc'])
-    site = nearest(symbols, pc)
-    observer = nearest(symbols, int(fields[b'observer']))
+    site, consumer = nearest(symbols, pc)
+    # A local demand inside a joined row precedes the enclosing stack
+    # observer. An unnamed comparison or projection is not an output site.
+    if consumer:
+        observer = consumer
+    elif fields.get(b'output') == b'1':
+        observer = ('', 'output', 0)
+    else:
+        observer, _ = nearest(symbols, int(fields[b'observer']))
     if not site[1]:
         return f'{path}: {goal} rejected input at PC {pc}'
     arg = fields[b'arg2']
@@ -252,7 +274,8 @@ def failure(goal, path, data, request, stderr):
     project = data.startswith((b'\0', b'\1')) and goal in ('core', 'interpret', 'run')
     origins = inspect('origins', data) if project else b''
     report = Report(Sources(path, b'' if project and not origins else data, origins))
-    report.explain(goal, data, site, observer, arg, fields[b'demanded'] == b'1', fields[b'root'] == b'1')
+    demanded = consumer is not None or fields[b'demanded'] == b'1'
+    report.explain(goal, data, site, observer, arg, demanded, fields[b'root'] == b'1')
     return '\n'.join(report.lines)
 
 

@@ -33,7 +33,7 @@ static inline U read64(U p) {
   memcpy(&v, mem + p, 8);
   return v;
 }
-/* The Verto backend leaves the failing guard's address in x31 and the
+/* On failure the backend leaves a return position in x31 and the
    continuation on its observation stack. Inspect only already materialized
    cells on a guest failure. An unknown or incomplete value is not a fault. */
 static U peek(U p) {
@@ -71,20 +71,26 @@ static int second_argument(char *out, size_t limit) {
   out[i] = 0;
   return i != 0;
 }
+/* List and element validation each retain their own continuation. */
+static int output_return(U link) {
+  return link == base + 1804 || link == base + 1880;
+}
 static void trace_failure(void) {
   const char *trace = getenv("VERTO_TRACE");
   if (!trace || strcmp(trace, "1"))
     return;
   const char *reason = "unknown", *arg = "-";
   char bytes[513];
-  U guard = x[31], site = 0, observer = 0;
+  U link = x[31], site = 0, observer = 0;
   int demanded = 0, root = 0;
-  /* A retry carries the next clause's PC. Only the last guard points
-     at Die. OpenCall saves the observer just below Enter's frame. */
-  if (guard >= base + 1928 && guard <= end - 8 && !(guard & 7) &&
-      read64(guard) == base + 824) {
+  /* Die is reached only after retries have ended. The link follows
+     the first instruction of Abort or the second of a guard. Both
+     identify the packet containing the instruction that set the link. */
+  if (output_return(link)) {
+    reason = "output";
+  } else if (link > base + 1920 && link <= end && !(link & 3)) {
     reason = "no-rule";
-    site = guard - 8;
+    site = (link - 4) & ~(U)7;
     demanded = peek(x[18] - 8) == base + 1608;
     if (demanded) {
       observer = peek(x[18] - 24);
@@ -95,11 +101,10 @@ static void trace_failure(void) {
     }
     if (second_argument(bytes, sizeof bytes))
       arg = bytes;
-  } else if (guard == base + 1804 || guard == base + 1880) {
-    reason = "output";
   }
   fprintf(stderr, "verto reason=%s pc=%" PRIu64 " demanded=%d observer=%" PRIu64
-          " root=%d arg2=%s\n", reason, site, demanded, observer, root, arg);
+          " root=%d output=%d arg2=%s\n", reason, site, demanded, observer,
+          root, output_return(observer), arg);
 }
 int main(int argc, char **argv) {
   if (argc != 2)

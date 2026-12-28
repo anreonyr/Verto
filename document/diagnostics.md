@@ -32,8 +32,8 @@ printf '%s\n' 'Swap s[23] :: [n[8], a, b] => s{a => b, b => a}' | python3 -B too
 
 ## 先执行，再解释失败
 
-1. [运行器](../tool/run.c) 只在启用 `VERTO_TRACE=1` 且客体以 1 退出时读取现场。某一条子句的失败地址如果还指向下一条，执行仍然继续。只有最后一个守卫指向 `Die` 时，才记录该守卫及观察者。读取第二项已有的字节最多 256 个，遇到尚未展开的节点立即放弃，不调用 `Open`。这条低层跟踪可含参数字节，仅供调试。
-2. [Symbols](../source/Language/Compiler/source/Symbols.vt) 使用同一输入和 `Binary`、`Native`、`Measure`，恢复地址对应的规则和候选序号。标签不写进普通 ELF。解释执行时还需检查 `Fallback` 正在匹配的名字和 `Serialize` 的观察位置。入口或尾调用穷尽规则报 `no-rule`，为外层匹配或结果项所要求的子调用失败报 `demand-failed`。这时外层不能改选兜底子句。
+1. [运行器](../tool/run.c) 只在启用 `VERTO_TRACE=1` 且客体以 1 退出时读取现场。某一条子句的失败地址如果还指向下一条，执行仍然继续。末守卫与直接拒绝都把返回位置留在 `x31`。运行器在退出时读取它以及仍在栈上的观察者。读取第二项已有的字节最多 256 个，遇到尚未展开的节点立即放弃，不调用 `Open`。这条低层跟踪可含参数字节，仅供调试。
+2. [Symbols](../source/Language/Compiler/source/Symbols.vt) 使用同一输入和 `Binary`、`Native`、`Measure`，恢复地址对应的规则和剩余候选序号。标签不写进普通 ELF。解释执行时还需检查 `Fallback` 正在匹配的名字和 `Serialize` 的观察位置。入口或尾调用穷尽规则报 `no-rule`，为外层匹配或结果项所要求的子调用失败报 `demand-failed`。这时外层不能改选兜底子句。
 3. [Widths](../source/Language/Layout/source/Widths.vt) 只在布局入口实际停在相应的预算检查后运行。它沿用求解器的固定位置、剩余位数和传播过程。已知冲突优先报告。还有新依据可传播时，先传播再判断是否缺少条件。`map` 可以在取得位置后成功，`mixed` 还要检查结果和实际写回，工具不会替 `map` 补跑 `mixed`。
 4. [Origins](../source/Language/Origins/source/Origins.vt) 从已有的工程包恢复实例、片段和导入边。它会读取工程声明，不运行用户入口或重跑生成器。[位置索引](../tool/locations.py) 在分叉展开前的字节行中查找拼写，沿别名回溯到使用处。工程中的文件键只用作显示名。若同名调用无法唯一定位，`candidate` 只列出可能的位置。
 
@@ -45,18 +45,51 @@ printf '%s\n' 'Swap s[23] :: [n[8], a, b] => s{a => b, b => a}' | python3 -B too
 
 [诊断入口](../tool/diagnose.py) 缓存工具自身的地址表，校验构建记录、两个 ELF 和表内容。用户程序的符号表仅在本次失败时生成。辅助程序单次限时 120 秒，原程序仍按自身语义执行。未覆盖的失败、缺少构建记录或无法还原来源时，保留规则、地址或通用失败信息。运行器读到的寄存器和偏移取决于当前 [Runtime](../source/Language/Compiler/source/Machine/Runtime.vt)，修改调用约定时要同步复核。
 
+## 位置需要保留到哪一步
+
+以 `Main ~ => Pick Fail 0`、`Pick 1 => (65)`、`Pick _ => (66)` 和 `Fail 1 => 0` 为例。特化时已经能判定 `Fail 0` 没有可用行。是否会触发这次失败仍取决于 `Pick`。让 `Pick _ => (66)` 直接接收实参，程序就能正常输出 B。
+
+| 最后一次观察 | 必须保留的对应 | 可以消去的部分 | 删错后的反例 |
+|---|---|---|---|
+| [候选选择](../source/Language/Compiler/source/Tree/Specialize.vt) | 原实参与按顺序到达的检查 | 已由形状确定的检查 | 失配可换行，检查实参时失败却不能再试下一行 |
+| [失败出口](../source/Language/Compiler/source/Machine/Lower.vt) | 实际拒绝的规则与当前指令包 | 已知必败时的条件分支 | `Abort` 若沿用旧链接，输出尾部的调用失败会被当成字节错误 |
+| [延迟调用](../source/Language/Compiler/source/Machine/Runtime.vt) | `OpenCall` 保存的要求方、`Enter` 的返回位置，以及根观察的返回位置 | 已转交的尾调用帧 | 首项和尾部都可能进入 `Serialize` 的第一行，仅凭行号不能区分 |
+| [代码共享](../source/Language/Compiler/source/Tree/Share.vt) | 可能拒绝或强制打开实参的局部位置 | 同一构造结果与同一尾调用的重复代码 | 两条同形规则 F、G 可能分别失配，也可能分别要求同一个失败的实参 |
+| [融合](../source/Language/Compiler/source/Index/Clauses.vt) | 完成融合的原行中，谁生产、谁索取 | 两次调用之间的中间值和帧 | `Main x => Read Produce x` 中生产者失配，应报 `Produce` 被 `Read` 要求 |
+| [源码定位](../tool/locations.py) | 实例、原名、导入边及所有可能的出现位置 | 无法证明的唯一行号 | 同一规则的递归使用和外部使用可能有相同名字 |
+
+`Reject` 在末守卫中保留指向 `Die` 的地址，单独出现时降为 `Abort`。两条路径都执行原有的跳转。`Abort` 的第一条指令和守卫的第二条指令各自把下一条指令的位置写入 `x31`。在规则区内，返回位置减四再按八字节向下对齐，恰好落在本次跳转所属的指令包。运行时的列表和元素检查有各自的返回位置。只有这两处能证明输出方要求了值。比较和投影也可能要求子项。
+
+`FirstKey` 的空结果表示必须保留本处，单项结果提供共享候选的索引。索引可以为空。实际共享仍须比较完整的项。直接返回引用要打开它，放在有序对里的相同引用则可以保持延迟。构造和尾转交都没有本地失配出口，调用目标仍拥有自己的失败位置。
+
+### 融合后的符号
+
+`Fill` 只在每个生产结果都能接入消费行时，才把原行留在新行之后。普通编译只取新行。[符号生成](../source/Language/Compiler/source/Symbols.vt) 还可取出原行中的两个名称。符号地址仍由同一个 `Measure` 计算。
+
+- 普通请求保持原标签与地址。诊断请求在原输入前添加字节 2。标签中的 251 分隔生产者、消费者和原入口，前置 255 仍表示剩余候选次序。这个次序不能充当源码行号。
+- 生产者的模式要求实参时，由生产者承担这次观察。若生产者耗尽候选，要求它的消费者仍能从原行恢复，即使外层还有别的观察者。
+- 选中后直接返回引用时，`Inspect` 的返回位置指向 `GiveBack`。诊断视图在这里增加带 250 前缀的零宽标签，标明此时由消费者要求结果。没有插入机器指令。
+- 普通 ELF 无需保存符号表。诊断端只在失败后恢复符号。若位置落在同址别名中，不能仅凭排列次序认定来源。
+
+验证入口为 `make test SCOPE=test/test_diagnostics.py`。测试同时检查返回状态、完整输出、观察者名称、同形规则的区分、仍可共享的结果以及跨实例导入。
+
 ## 从 V1.2 复核种子
 
-先确认本地历史包含 [V1.2 的提交](https://github.com/anreonyr/Verto/commit/79306cb52cc588b15b604bf4771b9647d6b960a7)。在本版仓库根目录运行以下命令。V1.2 自身的来源见[输出规则](output.md#从-v11-复核种子)。
+先确认本地历史包含 [V1.2 的提交](https://github.com/anreonyr/Verto/commit/79306cb52cc588b15b604bf4771b9647d6b960a7)。在本版仓库根目录运行以下命令，先用固定的 V1.3 源码复现当时的种子，再用当前源码编译两遍。V1.2 自身的来源见[输出规则](output.md#从-v11-复核种子)。
 
 ~~~sh
 set -eu
 make build/run build/supply
 git show 79306cb52cc588b15b604bf4771b9647d6b960a7:tool/seed.elf > build/v12.elf
-build/supply build/v12.elf source core build/v13.src > build/v13.elf
-cmp build/v13.elf tool/seed.elf
+mkdir -p build/v13-src
+git archive 33aa355affce96b382f798d197d9c592a0ef7ada:source | tar -x -C build/v13-src
+build/supply build/v12.elf build/v13-src core build/v13.src > build/v13.elf
+git show 33aa355affce96b382f798d197d9c592a0ef7ada:tool/seed.elf | cmp - build/v13.elf
+build/supply build/v13.elf source core build/bridge.src > build/bridge.elf
+build/supply build/bridge.elf source core build/current.src > build/current.elf
+cmp build/current.elf tool/seed.elf
 make verify
-cmp build/v13.src build/core.src
+cmp build/current.src build/core.src
 for goal in symbols origins widths; do
     sh tool/build.sh build/g3.elf "$goal" "build/replay-$goal" fresh
     cmp "build/$goal.src" "build/replay-$goal.src"
@@ -66,7 +99,9 @@ done
 
 | 产物 | 字节 | SHA-256 |
 |---|---:|---|
-| V1.3 种子及三代编译器 | 1,270,560 | `d5e006c5b77519aa59d111321bd701027df21e29272db7321c8c5d71ecec91ef` |
-| Core 输入 | 90,939 | `fcb6c34d0e24bbc3bb389d3b037bd071b90f5d6408f4098a6d97dc27ef83e143` |
+| V1.3 种子 | 1,270,560 | `d5e006c5b77519aa59d111321bd701027df21e29272db7321c8c5d71ecec91ef` |
+| V1.3 输入 | 90,939 | `fcb6c34d0e24bbc3bb389d3b037bd071b90f5d6408f4098a6d97dc27ef83e143` |
+| 当前种子及三代编译器 | 745,280 | `7e24ef19c18b782c8cafe2c452d02b33200dfb95553cf24937ac304b36289fcc` |
+| 当前输入 | 101,544 | `cf3673d57717707ae4b3a262a0f6e2755af877c13a99fd1b7f3424db5e525f4f` |
 
 [入口回归](../test/test_diagnostics.py) 同时检查退出状态、定位和原始载荷。[工程回归](../source/Language/Origins/test/test_origins.py) 覆盖按需补齐的工程记录、计算得到的声明、跨文件分叉和两次改名。三个辅助目标按需构建，常规 `all` 仍包含原有的 12 个目标。

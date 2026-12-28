@@ -1,25 +1,26 @@
-// A jump to the next private clause makes a guard unique.
-// Compare the remaining closed terms, including their paths and targets.
-// The first target or literal only narrows the search.
+// A local test, failure or forced return still owns its observation site.
+// A constructor returns without opening its children. A tail call passes
+// the existing continuation to its target. Both can share a closed body.
 Share
     (~,_,kept,aliases) => Blocks (Rev kept,aliases)
-    (((name,term :: (?Decide,_,_,(?Jump,_,?Arg))) : more),seen,kept,aliases)
-        => Share (more,seen,((name,term) : kept),aliases)
-    (((name,term :: (?Decide,_,(?Jump,_,?Arg),_)) : more),seen,kept,aliases)
-        => Share (more,seen,((name,term) : kept),aliases)
-    (((name,term) : more),seen,kept,aliases)
-        => InternTerm (Items(Lookup(FirstKey(term),seen)),name,term,(more,seen,kept,aliases))
+    ((row :: (_,term) : more),seen,kept,aliases)
+        => InternTerm (FirstKey(term,~),row,(more,seen,kept,aliases))
+
+// No key keeps a separate site. A key only narrows the search. Inside a
+// returned pair even a bare reference is data, with the empty bucket key.
 FirstKey
-    ((?Delay,key,_)) => key
-    ((?Constant,key)) => key
-    ((?Fork,?Nil,(?Fork,x,_))) => FirstKey (x)
-    ((?Decide,_,a,?Reject)) => FirstKey (a)
-    ((?Decide,_,?Reject,b)) => FirstKey (b)
-    (_) => ~
-// Each candidate owes one term. A match leaves just its key.
-// Carry the original insertion on the tail until the bucket is exhausted.
-InternTerm (group,name,term,state :: (more,seen,kept,aliases))
-    => Reuse (group,name,term,state : Share(more,Extend(FirstKey(term),((name,term) : group),seen),((name,term) : kept),aliases))
+    ((?Delay,key,_),_) => (key)
+    ((?Constant,key),_) => (key)
+    (?Nil,_) => (~)
+    ((?Fork,?Nil,(?Fork,x,_)),_) => FirstKey (x,(~))
+    (_,other) => other
+InternTerm
+    (~,row,(more,seen,kept,aliases)) => Share (more,seen,(row : kept),aliases)
+    ((key),row,state :: (_,seen,_,_))
+        => InternTerm (Items(Lookup(key,seen)),key,row,state)
+    (group,key,row :: (name,term),state :: (more,seen,kept,aliases))
+        => Reuse (group,name,term,state : Share(more,Extend(key,(row : group),seen),(row : kept),aliases))
+
 Reuse
     (~,_,_,_ : fresh) => fresh
     (((key) : _),name,_,(more,seen,kept,aliases) : _)

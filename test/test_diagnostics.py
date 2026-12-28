@@ -5,7 +5,7 @@ import sys
 from support import ROOT, execute, target
 
 sys.path.insert(0, str(ROOT / 'tool'))
-from diagnose import diagnose
+from diagnose import diagnose, labels
 
 for goal in ('core', 'interpret', 'map', 'mixed', 'symbols', 'widths', 'origins'):
     target(goal)
@@ -105,6 +105,51 @@ check('core', 'Main ~ => Foo<Bar ~// Foo<Bar', ':1:11: unresolved-name', 'Foo<Ba
 check('core', 'Main ~ => foo// comment', ':1:11: unresolved-name', 'foo')
 
 
+# Identical blocks can have different last observers. Both folded and
+# dynamic failures must retain the actual head, even on the output path.
+direct = 'Main ~ => F 0\nMain _ => G 0\nF 1 => (65)\nG 1 => (65)'
+guard = 'Main (0 : x) => F x\nMain x => G x\nF ~ => (65)\nG ~ => (65)'
+for data, name, line in [(b'', 'F', 1), (b'x', 'G', 2)]:
+    check('run', direct, f':{line}:11: no-rule:', f'no matching clause for {name}', data=data)
+    check('run', guard, f':{line}:', f'no matching clause for {name}', data=data or b'\0x')
+    check('run', 'Main ~ => F Fail 0\nMain _ => G Fail 0\nF x => x\nG x => x\nFail 1 => 0',
+          'demand-failed', f'Fail, required by {name}', data=data)
+    check('run', 'Main (0 : x) => F Fail x\nMain x => G Fail x\n'
+          'F ~ => (65)\nG ~ => (65)\nFail ~ => 3',
+          'demand-failed', f'Fail, required by {name}', data=data or b'\0x')
+
+# A projection may demand a nested item without the output validator.
+msg = check('run', 'Main ~ => Test (7,8,Fail 0)\nTest #x => First x\n'
+            'First (a : _) => (a)\nFail 1 => 11', ':1:21: demand-failed', 'Fail')
+assert 'required by output' not in msg
+check('run', 'Main ~ => (65 : Fail 0)\nFail 1 => 0', 'Fail, required by output')
+check('run', 'Main ~ => Pick Fail 0\nPick _ => (66)\nFail 1 => 0', expected=b'B')
+
+
+def addresses(source):
+    return {name: pc for pc, name in labels(execute(target('symbols'), b'\n' + source.encode()))}
+
+
+# Without a local observation both constructors and tail calls still share.
+for body in ['(65)', 'Emit ~']:
+    same = addresses(f'Main ~ => F 0\nMain _ => G 0\nF _ => {body}\nG _ => {body}\nEmit _ => (65)')
+    assert same[b'F'] == same[b'G'], same
+
+# Joining the two calls may erase both call frames. The producer still
+# owns rejection and pattern demand. The consumer owns a forced return.
+joined = 'Main x => Read Produce x\nRead (v : _) => (v)\nProduce ~ => (65)'
+assert set(addresses(joined)) == {b'Main'}
+check('run', joined, expected=b'A')
+check('run', joined, ':1:16: demand-failed', 'Produce, required by Read', data=b'x')
+check('run', 'Main ~ => Take Wrap 0\nTake (x : _) => (x)\n' + joined.replace('Main', 'Wrap'),
+      ':3:16: demand-failed', 'Produce, required by Read')
+through = ('Main ~ => Wrap {}\nWrap x => Read Produce x\nRead (v : _) => v\n'
+           'Produce (~ : x) => (x)\nFail 1 => (65)')
+check('run', through.format('Fail 0'), 'Fail, required by Produce')
+check('run', through.format('(~ : Fail 0)'), 'Fail, required by Read')
+print('PASS folded guards, distinct observers, shared results and joined calls', flush=True)
+
+
 def record(data):
     return b'%d:' % len(data) + data + b','
 
@@ -137,6 +182,13 @@ for goal in ('run', 'interpret'):
     msg = check(goal, packet(b'Value ~ => 65', app=b'Run 0 => (65)\nUnused ~ => Run 0'),
                 'App.vt:1:1: no-rule: Run', 'App.vt:2:13: candidate: Unused')
     assert 'App.vt:2:13: no-rule:' not in msg
+
+# The provider and the consumer can be in different instances. Joining
+# their calls must preserve both import edges and the provider's owner.
+cross = packet(b'Value ~ => (65)', app=b'Run x => Read Flip x\nRead (v : _) => (v)')
+check('run', cross, expected=b'A')
+check('run', cross, 'Lib.vt:1:1: demand-failed:', 'Lib.Value, required by App.Read',
+      'App.Flip -> Via.Get', 'Via.Get -> Lib.Value', data=b'x')
 
 # A completed demand transcript carries physical project paths. Diagnose
 # the second arm in its original fragment, following both import aliases.

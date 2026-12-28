@@ -1,15 +1,46 @@
+// Only the symbol pass needs to distinguish a joined producer from the
+// clause which demanded it. A source name has no byte 251. Neither the
+// spelling nor the extra separators enter the ordinary program image.
+Specialize (name,(rows,(_,((?K,outer),(?K,inner) : _))),defs,shape)
+    => Specialize ((251 : Cat(inner,(251 : Cat(outer,(251 : name))))),rows,defs,shape,~)
+
 // Resolve only the labels of the same program that Build would link.
 // File and generator requests must already be satisfied in a transcript.
 Symbols
-    ((1) request) => ReadySymbols (Demand(request))
-    src => NamesOf (Input(src))
-ReadySymbols ((?Ready,program)) => NamesOf (program)
-NamesOf ((entry,rules)) => MeasureNames (Native(Binary(entry,rules)))
-MeasureNames (ops) => WithLabels (ops,Measure(ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),ByteNames(Bytes ~,(48)),Bytes ~))
-WithLabels (ops,(_,labels,_)) => Records (ops,labels)
-// Each record is a little-endian virtual address followed by the escaped
-// label. A zero byte is 00 01, and 00 00 ends the label.
-Records
+    (2 : src) => Request (src,(~))
+    src => Request (src,~)
+Request
+    ((1 : request),view) => ReadySymbols (Demand(request),view)
+    (src,view) => NamesOf (Input(src),view)
+ReadySymbols ((?Ready,program),view) => NamesOf (program,view)
+NamesOf ((entry,rules),view) => MeasureNames (Positions(Native(Binary(entry,rules)),view),view)
+
+// A joined guard inspects the producer's argument. An Inspect returning
+// into GiveBack instead belongs to the consumer. Mark that continuation
+// with a zero-width label, before Measure places the packets.
+Positions
+    (ops,~) => ops
     (~,_) => ~
-    ((((?Label,key)) rest),labels) => Splice (BoundValue(Lookup(key,labels)),Escape(key,Records(rest,labels)))
-    (((_) rest),labels) => Records (rest,labels)
+    (((?Label,key) : rest),_) => ((Label(key)) Positions(rest,Owner(key,key)))
+    ((?Inspect,?GiveBack : rest),((key))) => ((Inspect) (Label((250 : key))) (GiveBack) Positions(rest,(~)))
+    ((op : rest),owner) => (op : Positions(rest,owner))
+Owner
+    ((255 : rest),key) => Owner (rest,key)
+    ((251 : _),key) => ((key))
+    (_,_) => (~)
+
+MeasureNames (ops,view) => WithLabels (ops,Measure(ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),ByteNames(Bytes ~,(48)),Bytes ~),view)
+WithLabels (ops,(_,labels,_),view) => Records (ops,labels,view)
+// The optional diagnostic request (2) retains the two names. Normal symbol
+// records keep the original label and its residual clause prefixes.
+Records
+    (~,_,_) => ~
+    ((((?Label,key)) rest),labels,view) => Splice (BoundValue(Lookup(key,labels)),Escape(Spelling(key,view),Records(rest,labels,view)))
+    (((_) rest),labels,view) => Records (rest,labels,view)
+Spelling
+    ((255 : name),~) => (255 : Spelling(name,~))
+    ((251 : names),~) => AfterName AfterName names
+    (name,_) => name
+AfterName
+    (251 : rest) => rest
+    (_ : rest) => AfterName rest

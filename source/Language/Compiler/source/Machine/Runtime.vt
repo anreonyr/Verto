@@ -483,7 +483,8 @@ Requests ~ => (
     Invoke (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),892)))
     Recur (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),908)))
     GiveBack (PC(Link(0),Plus(Cell(8),920)),Site(0,Plus(Cell(0),Cell(0))))
-    Abort (PC(Link(0),Plus(Cell(8),824)),Site(0,Plus(Cell(0),Cell(0))))
+    // Keep the return position of a folded rejection just as a guard does.
+    Abort (PC(Link(31),Plus(Cell(8),824)),Site(0,Plus(Cell(0),Cell(0))))
     WhenNil (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),0)))
     WhenPair (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),4)))
 )

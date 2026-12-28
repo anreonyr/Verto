@@ -28,18 +28,22 @@ EmitRows
     (((name : _) : more),defs,inputs,done) => Needed (Lookup(name,done),Lookup(name,inputs),name,more,defs,inputs,done)
 Needed
     (?Absent,(?Hit,shape),name,more,defs,inputs,done)
-        => Emitted (Specialize(name,Rules(BoundValue(Lookup(name,defs)),defs),defs,shape,~),more,defs,inputs,Extend(name,~,done))
+        => Emitted (Specialize(name,Rules(BoundValue(Lookup(name,defs)),defs),defs,shape),more,defs,inputs,Extend(name,~,done))
     (_,_,_,more,defs,inputs,done) => EmitRows (more,defs,inputs,done)
 Emitted
     (~,more,defs,inputs,done) => EmitRows (more,defs,inputs,done)
     (((key,term,body) : rows),more,defs,inputs,done) => ((key,term) : Emitted(rows,Calls(body,more),defs,inputs,done))
+
+// Only a successful join has a source row after the new rows.
+// Ordinary code needs only the rows. Symbols also reads the original calls.
+Specialize (key,(rows : _),defs,shape) => Specialize (key,rows,defs,shape,~)
 
 // Only an unchanged argument can cross both calls. Work once on the
 // original definitions. Producers are stored backwards, consumers try in order.
 Rules
     (rows :: (((?V,#x),((?K,outer),(?K,inner),?V,#x))),defs)
         => JoinRows (Items(Lookup(inner,defs)),Rev Items(Lookup(outer,defs)),rows,~)
-    (rows,_) => Rev rows
+    (rows,_) => (Rev rows)
 
 // The first consumer must demand the root. Calls block the pending
 // selection before it can read Facts. All rows use the same cases.
@@ -53,7 +57,7 @@ Supply
 // Keep the original rows until every right side has been filled.
 // Prepending in reverse order restores the original priority.
 Fill
-    (~,_,_,done :: (_ : _)) => done
+    (~,_,rows,done :: (_ : _)) => (done : rows)
     ((~,pat,more,(~,_,body) : _),cases,rows,done)
         => JoinRows (more,cases,rows,((pat,body) : done))
-    (_,_,rows,_) => rows
+    (_,_,rows,_) => (rows)
