@@ -30,23 +30,30 @@ def key(raw):
     # Each remaining alternative has a 255 prefix. OwnedKey retains
     # the instance address separately from the local head spelling.
     name = raw.lstrip(b'\xff')
+    clause = len(raw) - len(name) + 1
     owner = b''
     if name.startswith(b'\xfd'):
         owner, name = name[1:].split(b'\0', 1)
-    return owner.decode('ascii'), name.decode('ascii'), len(raw) - len(raw.lstrip(b'\xff')) + 1
+    return owner.decode('ascii'), name.decode('ascii'), clause
 
 
-def labels(data):
+def labels(data, *, diagnostic=False):
+    """A diagnostic record has a second, independently escaped head."""
     pos = 0
-    while pos < len(data):
-        address = int.from_bytes(data[pos:pos+8], 'little')
-        pos += 8
+
+    def field():
+        nonlocal pos
         name = bytearray()
         while data[pos:pos+2] != b'\0\0':
             name.append(data[pos])
             pos += 2 if data[pos] == 0 else 1
         pos += 2
-        yield address, bytes(name)
+        return bytes(name)
+
+    while pos < len(data):
+        address = int.from_bytes(data[pos:pos+8], 'little')
+        pos += 8
+        yield (address, field(), field()) if diagnostic else (address, field())
 
 
 def tool_labels(goal):
@@ -59,7 +66,7 @@ def tool_labels(goal):
     try:
         record = path.read_bytes()
         if len(record) > 32 and record[:32] == sha256(digest.digest() + record[32:]).digest():
-            return list(labels(record[32:]))
+            return list(labels(record[32:], diagnostic=True))
     except OSError:
         pass
     data = inspect('symbols', request)
@@ -71,30 +78,23 @@ def tool_labels(goal):
                 cache.replace(path)
         except OSError:
             pass  # Read-only builds can still report the failure.
-    return list(labels(data))
+    return list(labels(data, diagnostic=True))
 
 
 def nearest(symbols, pc):
     """Return the executing head and any demand preserved by a joined row."""
     for index in range(len(symbols) - 1, -1, -1):
-        address, raw = symbols[index]
+        address, raw, caller = symbols[index]
         if address > pc:
             continue
         # Shared results have no local observation. Never infer an owner
         # from the order of aliases if a trace points into such a block.
         if index and symbols[index - 1][0] == address:
             break
-        # Internal projection code has no source head. In a joined row
-        # the inner rule owns the tests and the outer one asks for it.
-        name = raw.removeprefix(b'\xfa').lstrip(b'\xff')
-        if name.startswith(b'\xfb'):
-            _, inner, outer, _ = name.split(b'\xfb')
-            if raw.startswith(b'\xfa'):
-                return key(outer), None
-            return key(inner), key(outer)
-        if name.startswith(b'\xfe'):
+        # Internal projection code has no source head.
+        if raw.lstrip(b'\xff').startswith(b'\xfe'):
             break
-        return key(raw), None
+        return key(raw), key(caller) if caller else None
     return ('', '', 0), None
 
 
@@ -145,12 +145,12 @@ class Report:
         detail = f'no matching clause for {qualified(owner, name)}'
         if observer:
             detail += f', required by {observer}'
-        uses = [s for s in self.src.find(name, owner) if not s.head and s.prior not in ('!', '?')]
+        uses = [s for s in self.src.references(owner, name) if s.prior != '?']
         declarations = self.src.declarations(owner, name)
         # The entry can be invoked implicitly and aliases can call across
         # modules. In either case even a single local use is ambiguous.
         target = (owner, name)
-        external = target == self.src.entry or any(dest == target for _, dest in self.src.imports)
+        external = target == self.src.entry or target in self.src.imports
         if declarations and (len(uses) > 1 or external):
             self.add(code, detail, declarations)
             if uses:
@@ -204,26 +204,27 @@ class Report:
                 return
         if rule in ('Found', 'Repeated', 'Unique', 'PublicBinding', 'Export', 'Atom', 'DecimalStart') and arg:
             name = arg.decode('ascii')
-            refs = self.src.find(name)
             if rule in ('PublicBinding', 'Export'):
-                targets = [remote for _, remote in self.src.imports if remote[1] == name
-                           and remote not in self.src.exports]
-                self.add('missing-export', f'no public binding for {name}', refs)
+                targets = self.src.missing(name, rule)
+                detail = ', '.join(qualified(*target) for target in targets) or name
+                declarations = [s for target in targets for s in self.src.declarations(*target)]
+                self.add('missing-export', f'no public binding for {detail}', declarations,
+                         candidates=len(targets) > 1)
                 self.imports(targets)
+            elif rule == 'Found':
+                refs = self.src.unresolved(name)
+                self.add('unresolved-name', f'no binding for {name}', (s for _, s in refs))
+                self.imports((unit, s.rule) for unit, s in refs)
             elif rule == 'Repeated':
                 self.conflict(name)
             elif rule == 'Unique':
                 if caller == 'Changes':
                     self.conflict(name, writes=True)
                 else:
-                    self.add('duplicate-binding', f'duplicate binding {name}', refs)
-            elif rule in ('Atom', 'DecimalStart'):
-                self.add('missing-width' if name.lstrip('-').isdigit() else 'unresolved-value',
-                         f'{name} cannot supply bits for this result', refs)
+                    self.add('duplicate-binding', f'duplicate binding {name}', self.src.find(name))
             else:
-                self.add('unresolved-name', f'no binding for {name}', refs)
-                self.imports([(unit, s.rule) for unit, sites in self.src.fragments.items()
-                              for s in refs if s in sites])
+                self.add('missing-width' if name.lstrip('-').isdigit() else 'unresolved-value',
+                         f'{name} cannot supply bits for this result', self.src.find(name))
             return
         updates = self.src.update_sites()
         if rule in ('WriteLocated', 'SeparateWrites', 'Rebuilt') and updates:
@@ -256,9 +257,13 @@ def failure(goal, path, data, request, stderr):
         return f'{path}: {goal} rejected the result'
     # The executed tool's own final request gives its labels. For an emitted
     # program the source packet passed to the compiler is already available.
-    symbols = list(labels(inspect('symbols', b'\2' + request))) if goal == 'run' else tool_labels(goal)
+    if goal == 'run':
+        symbols = list(labels(inspect('symbols', b'\2' + request), diagnostic=True))
+    else:
+        symbols = tool_labels(goal)
     pc = int(fields[b'pc'])
     site, consumer = nearest(symbols, pc)
+    caller_pc = int(fields[b'observer'])
     # A local demand inside a joined row precedes the enclosing stack
     # observer. An unnamed comparison or projection is not an output site.
     if consumer:
@@ -266,7 +271,7 @@ def failure(goal, path, data, request, stderr):
     elif fields.get(b'output') == b'1':
         observer = ('', 'output', 0)
     else:
-        observer, _ = nearest(symbols, int(fields[b'observer']))
+        observer, _ = nearest(symbols, caller_pc)
     if not site[1]:
         return f'{path}: {goal} rejected input at PC {pc}'
     arg = fields[b'arg2']
@@ -274,7 +279,7 @@ def failure(goal, path, data, request, stderr):
     project = data.startswith((b'\0', b'\1')) and goal in ('core', 'interpret', 'run')
     origins = inspect('origins', data) if project else b''
     report = Report(Sources(path, b'' if project and not origins else data, origins))
-    demanded = consumer is not None or fields[b'demanded'] == b'1'
+    demanded = consumer is not None or caller_pc != 0
     report.explain(goal, data, site, observer, arg, demanded, fields[b'root'] == b'1')
     return '\n'.join(report.lines)
 

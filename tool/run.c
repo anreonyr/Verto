@@ -82,7 +82,7 @@ static void trace_failure(void) {
   const char *reason = "unknown", *arg = "-";
   char bytes[513];
   U link = x[31], site = 0, observer = 0;
-  int demanded = 0, root = 0;
+  int root = 0;
   /* Die is reached only after retries have ended. The link follows
      the first instruction of Abort or the second of a guard. Both
      identify the packet containing the instruction that set the link. */
@@ -91,8 +91,7 @@ static void trace_failure(void) {
   } else if (link > base + 1920 && link <= end && !(link & 3)) {
     reason = "no-rule";
     site = (link - 4) & ~(U)7;
-    demanded = peek(x[18] - 8) == base + 1608;
-    if (demanded) {
+    if (peek(x[18] - 8) == base + 1608) {
       observer = peek(x[18] - 24);
       /* Enter and OpenCall saved two words each. The observer's own
          return goes to Output only on the initial result, never when
@@ -102,8 +101,8 @@ static void trace_failure(void) {
     if (second_argument(bytes, sizeof bytes))
       arg = bytes;
   }
-  fprintf(stderr, "verto reason=%s pc=%" PRIu64 " demanded=%d observer=%" PRIu64
-          " root=%d output=%d arg2=%s\n", reason, site, demanded, observer,
+  fprintf(stderr, "verto reason=%s pc=%" PRIu64 " observer=%" PRIu64
+          " root=%d output=%d arg2=%s\n", reason, site, observer,
           root, output_return(observer), arg);
 }
 int main(int argc, char **argv) {

@@ -135,10 +135,35 @@ for body in ['(65)', 'Emit ~']:
     same = addresses(f'Main ~ => F 0\nMain _ => G 0\nF _ => {body}\nG _ => {body}\nEmit _ => (65)')
     assert same[b'F'] == same[b'G'], same
 
+# A bare reference forces the result. The same reference under a
+# constructor remains suspended, even one or two children down.
+for arg, pattern, result in [
+    ('Fail 0', 'x', 'x'),
+    ('(Fail 0,1)', '(x,y)', 'x'),
+    ('(1 : Fail 0)', '(y : x)', 'x'),
+    ('(7,8)', '(x,y)', '(x,y)'),
+]:
+    prefix = f'Main ~ => A {arg}\nMain _ => B {arg}\nFail 1 => 0\n'
+    for body, shared in [(result, False), (f'({result})', True)]:
+        source = prefix + f'A {pattern} => {body}\nB {pattern} => {body}'
+        pcs = addresses(source)
+        assert (pcs[b'A'] == pcs[b'B']) == shared, pcs
+
 # Joining the two calls may erase both call frames. The producer still
 # owns rejection and pattern demand. The consumer owns a forced return.
 joined = 'Main x => Read Produce x\nRead (v : _) => (v)\nProduce ~ => (65)'
 assert set(addresses(joined)) == {b'Main'}
+# When the last alternative returns a constant, it has no remaining
+# local observer. Keep the ordinary residual key, including its prefix.
+total = joined + '\nProduce _ => (66)'
+pcs = addresses(total)
+assert set(pcs) == {b'Main', b'\xffMain'}
+view = execute(target('symbols'), b'\2\n' + total.encode())
+assert list(labels(view, diagnostic=True)) == [
+    (pcs[b'Main'], b'Produce', b'Read'), (pcs[b'\xffMain'], b'\xffMain', b''),
+]
+check('run', total, expected=b'A')
+check('run', total, expected=b'B', data=b'x')
 check('run', joined, expected=b'A')
 check('run', joined, ':1:16: demand-failed', 'Produce, required by Read', data=b'x')
 check('run', 'Main ~ => Take Wrap 0\nTake (x : _) => (x)\n' + joined.replace('Main', 'Wrap'),
@@ -154,8 +179,8 @@ def record(data):
     return b'%d:' % len(data) + data + b','
 
 
-def packet(provider, imported='Value', app=b'Run ~ => (Flip ~)'):
-    descriptor = (b'Main ~ => (("App","Run"),(("App",("App.vt"),"",(("Via","Get","Flip")),"Run"),'
+def packet(provider, imported='Value', app=b'Run ~ => (Flip ~)', atoms=b''):
+    descriptor = (b'Main ~ => (("App","Run"),(("App",("App.vt"),"' + atoms + b'",(("Via","Get","Flip")),"Run"),'
                   b'("Via",~,"",(("Lib","' + imported.encode() + b'","Get")),"Get"),'
                   b'("Lib",("Lib.vt"),"",~,"Value")))')
     return b'\0' + b''.join(map(record, (descriptor, b'App.vt', app,
@@ -170,7 +195,36 @@ for goal in ('run', 'interpret'):
                 'Lib.vt:1:1: demand-failed: Value', 'Lib.vt:2:13: candidate: Unused',
                 'App.vt:1:11: use:', 'Via.Get -> Lib.Value')
     assert 'Lib.vt:2:13: demand-failed' not in msg
+    msg = check(goal, packet(b'Value 0 => 65', app=b'Run ~ => (Flip ~)\nTag ~ => (!Flip,Flip)'),
+                'App.vt:1:11: use:', 'App.Flip -> Via.Get')
+    assert 'App.vt:2:' not in msg
+
+    # The local clause, atom and import alias all bind names in App only.
+    app = b'Run ~ => (Flip ~)\nMissing ~ => 0'
+    for name in (b'Missing', b'Flip', b'Flag'):
+        source = packet(b'Value ~ => ' + name + b' ~', app=app + b'\nTag ~ => Flag', atoms=b'Flag')
+        msg = check(goal, source, 'Lib.vt:1:12: unresolved-name', 'App.Flip -> Via.Get')
+        assert 'App.vt:2:' not in msg and 'App.vt:3:' not in msg
+    msg = check(goal, packet(b'Value ~ => ((!Missing,(Missing)),Missing)'),
+                'Lib.vt:1:34: unresolved-name')
+    assert 'candidate:' not in msg
+
+    # A requested export may be absent, or promised but not locally bound.
     check(goal, packet(b'Value ~ => 65', 'Unknown'), 'missing-export', 'Via.Get -> Lib.Unknown')
+    for source, name in [
+        (packet(b'Value ~ => 65', 'Unknown', app + b'\nUnknown ~ => 0'), 'Unknown'),
+        (packet(b'Other ~ => 65', app=app + b'\nValue ~ => 0'), 'Value'),
+    ]:
+        msg = check(goal, source, f'missing-export: no public binding for Lib.{name}',
+                    f'Via.Get -> Lib.{name}', 'App.Flip -> Via.Get')
+        assert 'App.vt:3:' not in msg
+
+    # A root declaration can provide an export. A group declaration cannot.
+    check(goal, packet(b'Tag ~ => !Value', app=b'Run ~ => (65)'),
+          expected=b'A' if goal == 'run' else b'65\n')
+    msg = check(goal, packet(b'Tag ~ => (!Value)', app=b'Run ~ => !Value'),
+                'missing-export', 'Lib.Value', 'Via.Get -> Lib.Value')
+    assert 'App.vt:' not in msg
     check(goal, packet(b'Value ~ => 65'), expected=b'A' if goal == 'run' else b'65\n')
 
     app = b'Run ~ => (Flip ~)\nA ~ => !Blue'

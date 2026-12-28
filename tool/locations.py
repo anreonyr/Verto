@@ -21,7 +21,7 @@ class Site:
     scope: tuple
 
     def write_target(self):
-        return self.scope[:1] == ('{',) and (self.following == '=>' or self.prior == '<=')
+        return bool(self.scope) and self.scope[-1][0] == '{' and (self.following == '=>' or self.prior == '<=')
 
     def location(self):
         return f'{self.file}:{self.line}:{self.column}'
@@ -52,10 +52,9 @@ def scan(filename, data):
         for i, (col, word) in enumerate(words):
             if word in ('=>', '<='):
                 in_result = word == '=>'
-            scope = groups[-1] if groups else ()
             yield Site(filename, number, col, rule, word,
                        words[i-1][1] if i else '', words[i+1][1] if i+1 < len(words) else '',
-                       in_result or any(g[0] == '{' for g in groups), i == head, scope)
+                       in_result or any(g[0] == '{' for g in groups), i == head, tuple(groups))
             if word in ('(', '{', '['):
                 groups.append((word, filename, number, col))
             elif word in (')', '}', ']') and groups:
@@ -78,7 +77,8 @@ class Sources:
         self.path = path
         self.fragments = {}
         self.projects = {}
-        self.imports = []
+        self.imports = {}
+        self.bound = set()
         self.exports = set()
         self.entry = ('', 'Main')
         if not origins:
@@ -105,13 +105,41 @@ class Sources:
                 self.fragments[owner].extend(scan(key, files[key]))
             if tag == 'I':
                 provider, name = rest
-                self.imports.append(((owner, key), (provider, name)))
+                self.imports.setdefault((provider, name), []).append((owner, key))
+            if tag in ('D', 'A', 'I'):
+                self.bound.add((owner, key))
             if tag == 'X':
                 self.exports.add((owner, key))
 
+        # Collect also admits root declarations. A declaration inside a
+        # group cannot satisfy a public binding or bind a sibling group.
+        for owner, sites in self.fragments.items():
+            self.bound.update((owner, s.word) for s in sites if s.prior == '!' and not s.scope)
+
+    def missing(self, name, rule):
+        # Export checks a promise against the local bindings. PublicBinding
+        # checks the entry and the remote ends of imports against promises.
+        if rule == 'Export':
+            missing = self.exports - self.bound
+        else:
+            missing = (self.imports.keys() | {self.entry}) - self.exports
+        return sorted(target for target in missing if target[1] == name)
+
     def find(self, word, owner=None, rule=None):
-        return [s for unit, sites in self.fragments.items() if owner is None or unit == owner
-                for s in sites if s.word == word and (rule is None or s.rule == rule)]
+        groups = self.fragments.values() if owner is None else (self.fragments.get(owner, ()),)
+        return [s for sites in groups for s in sites
+                if s.word == word and (rule is None or s.rule == rule)]
+
+    def references(self, owner, name):
+        # A group's declarations cover its descendants in either order.
+        # Each opener is identified by its physical file, line and column.
+        sites = self.find(name, owner)
+        local = {s.scope[-1] for s in sites if s.scope and s.prior == '!'}
+        return [s for s in sites if not s.head and s.prior != '!' and local.isdisjoint(s.scope)]
+
+    def unresolved(self, name):
+        return [(owner, s) for owner in self.fragments if (owner, name) not in self.bound
+                for s in self.references(owner, name)]
 
     def declarations(self, owner, name):
         return [s for s in self.find(name, owner) if s.head]
@@ -137,17 +165,17 @@ class Sources:
 
     def aliases(self, targets):
         """Walk the recorded binding edges backwards, including re-exports."""
-        seen = set(targets)
         pending = list(targets)
+        seen = set(pending)
         while pending:
-            dest = pending.pop()
-            for local, remote in self.imports:
-                if remote != dest or local in seen:
+            remote = pending.pop()
+            for local in self.imports.get(remote, ()):
+                if local in seen:
                     continue
                 seen.add(local)
                 pending.append(local)
                 owner, alias = local
-                use = self.find(alias, owner)
+                use = self.references(owner, alias)
                 # Match the key/alias pair. The same spelling can also
                 # occur as an export or as an import of another instance.
                 project = self.projects[owner]

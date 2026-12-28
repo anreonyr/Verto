@@ -1,11 +1,20 @@
-// Only the symbol pass needs to distinguish a joined producer from the
-// clause which demanded it. A source name has no byte 251. Neither the
-// spelling nor the extra separators enter the ordinary program image.
-Specialize (name,(rows,(_,((?K,outer),(?K,inner) : _))),defs,shape)
-    => Specialize ((251 : Cat(inner,(251 : Cat(outer,(251 : name))))),rows,defs,shape,~)
+// A joined row can still reject or force a reference. Keep the two heads
+// at those positions only. Shared bodies keep their ordinary, flat keys.
+Specialize (key,(rows,(_,((?K,outer),(?K,inner) : _))),defs,shape)
+    => Joined (Specialize(key,rows,defs,shape,~),inner,outer)
+Joined
+    (~,_,_) => ~
+    (((key,term,body) : more),inner,outer)
+        => ((Label(key,inner,outer),term,body) : Joined(more,inner,outer))
 
-// Resolve only the labels of the same program that Build would link.
-// File and generator requests must already be satisfied in a transcript.
+// A bucket from FirstKey is already proof that no local site remains.
+// Remove the join before interning, including on the first occurrence.
+InternTerm ((bucket),((?Label,key,_,_),term),state)
+    => InternTerm ((bucket),(key,term),state)
+Blocks
+    (((mark :: (?Label,_,_,_),term) : more),aliases)
+        => (mark : EndTerm(term,Blocks(more,aliases)))
+
 Symbols
     (2 : src) => Request (src,(~))
     src => Request (src,~)
@@ -13,34 +22,17 @@ Request
     ((1 : request),view) => ReadySymbols (Demand(request),view)
     (src,view) => NamesOf (Input(src),view)
 ReadySymbols ((?Ready,program),view) => NamesOf (program,view)
-NamesOf ((entry,rules),view) => MeasureNames (Positions(Native(Binary(entry,rules)),view),view)
+NamesOf ((entry,rules),view) => Measure (Native(Binary(entry,rules)),StartPC ~,view,~,~)
 
-// A joined guard inspects the producer's argument. An Inspect returning
-// into GiveBack instead belongs to the consumer. Mark that continuation
-// with a zero-width label, before Measure places the packets.
-Positions
-    (ops,~) => ops
-    (~,_) => ~
-    (((?Label,key) : rest),_) => ((Label(key)) Positions(rest,Owner(key,key)))
-    ((?Inspect,?GiveBack : rest),((key))) => ((Inspect) (Label((250 : key))) (GiveBack) Positions(rest,(~)))
-    ((op : rest),owner) => (op : Positions(rest,owner))
-Owner
-    ((255 : rest),key) => Owner (rest,key)
-    ((251 : _),key) => ((key))
-    (_,_) => (~)
-
-MeasureNames (ops,view) => WithLabels (ops,Measure(ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),ByteNames(Bytes ~,(48)),Bytes ~),view)
-WithLabels (ops,(_,labels,_),view) => Records (ops,labels,view)
-// The optional diagnostic request (2) retains the two names. Normal symbol
-// records keep the original label and its residual clause prefixes.
-Records
-    (~,_,_) => ~
-    ((((?Label,key)) rest),labels,view) => Splice (BoundValue(Lookup(key,labels)),Escape(Spelling(key,view),Records(rest,labels,view)))
-    (((_) rest),labels,view) => Records (rest,labels,view)
-Spelling
-    ((255 : name),~) => (255 : Spelling(name,~))
-    ((251 : names),~) => AfterName AfterName names
-    (name,_) => name
-AfterName
-    (251 : rest) => rest
-    (_ : rest) => AfterName rest
+// Emit the current address directly. The linker advances past packets
+// and literals as usual, without building a symbol or literal table.
+Measure
+    (~,_,_,_,_) => ~
+    (((?Label,key : _) : rest),pc,~,_,_) => Splice (Virtual(pc),Escape(key,Measure(rest,pc,~,~,~)))
+    (((?Label,_,inner,outer) : rest),pc,_,_,_) => Record (pc,inner,outer,rest)
+    (((?Label,key) : rest),pc,_,_,_) => Record (pc,key,~,rest)
+    ((?Inspect,?GiveBack : rest),pc,(outer :: (_ : _)),_,_)
+        => Record (NextPC(pc),outer,~,(GiveBack : rest))
+Intern (_,_,rest,pc,view,_,_) => Measure (rest,pc,view,~,~)
+Record (pc,head,outer,rest)
+    => Splice (Virtual(pc),Escape(head,Escape(outer,Measure(rest,pc,(outer),~,~))))
