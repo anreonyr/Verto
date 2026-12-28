@@ -63,6 +63,18 @@ observe('Head Keep (9,65 : Fail 0)', head, b'B')
 observe('Head Keep (9,Fail 0 : 0)', head, None)
 observe('Head Keep (9,(65 : Fail 0) : ~)', head.replace('65 : xs', '#(65,66) : xs'), None)
 
+# An empty replacement still consumes its target. The right edit
+# reads the old left binding, regardless of the order of the two edits.
+for changes in ('a => ~, c => a', 'c => a, a => ~'):
+    patch = 'Patch s :: (p :: (a,b),c) => Out s{' + changes + '}'
+    observe('Patch ((65,66),67)', patch + '\nOut ((~,b),c) => (b,c)', b'BA')
+
+# Discovering a change must not demand the new value. Even a hit
+# that replaces the entire left branch may leave its payload suspended.
+patch = 'Patch s :: (p :: (a,b),c) => Out s{p => Fail 0, c => b}'
+observe('Patch ((65,66),67)', patch + '\nOut (_,c) => (c)', b'B')
+observe('Patch ((65,66),67)', patch + '\nOut (p,c) => (p,c)', None)
+
 # The first consumer demands a pair even through a retained label.
 via = 'Via x => Take Give x\nGive x => (x,66)\nTake s :: (a,66) => s\nTake _ => (88)'
 observe('Via 65', via, b'AB')

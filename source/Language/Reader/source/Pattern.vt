@@ -136,33 +136,45 @@ Changes
     ((((pad,tokens)) rows),env,acc) => AddChange (Direct((tokens),~),rows,env,acc)
 AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Item(rhs,env),acc))
 
-// Each changed site must occur exactly once. Consuming a parent excludes
-// its descendants. Unused edits at the end signal overlap or a foreign target.
-Update ((?Hit,(?P,left,right)),((x) xs)) => Rebuilt (Edit(P(left,right),((x) xs)))
-Rebuilt ((value,~)) => value
+// A miss (~) consumes nothing. A hit returns (value : rest).
+// Only a singleton has consumed every target, even when its value is ~.
+Update ((?Hit,root :: (?P,_,_)),edits :: (_ : _)) => Rebuilt Edit (root,edits)
+Rebuilt (value) => value
 Edit
-    ((?P,a,b),edits) => EditedHead (Edit(a,edits),b)
-    ((?Label,_,item :: (?V,_)),~) => (item,~)
-    ((?Label,key,_),~) => (V(key),~)
-    ((?Label,key,(?C,_,_)),edits) => (V(key),edits)
-    ((?Label,name,old),edits) => ChooseEdit (Find(name,edits),name,old,edits)
-    (item :: (?V,name),edits) => ChooseEdit (Find(name,edits),name,item,edits)
-    (item,edits) => (item,edits)
-EditedHead ((left,edits),b) => EditedTail (left,Edit(b,edits))
-EditedTail (left,(right,edits)) => (P(left,right),edits)
-ChooseEdit
-    ((?Hit,new),name,old,edits) => (new,Remove(name,edits))
-    (?Absent,_,item :: (?V,_),edits) => (item,edits)
-    (?Absent,name,old,edits) => Retain (Edit(old,edits),edits,name)
-// No edit can add a pending target. Equal lengths mean that this branch
-// consumed none. Keep its position without demanding the rebuilt value.
-Retain ((value,rest),edits,name) => (Original(Compare(rest,edits),name,value),rest)
+    (_,~) => ~
+    ((?P,a,b),edits) => EditedHead (Edit(a,edits),a,b,edits)
+    // Private paths cannot be targets.
+    ((?Label,((0) _),part),edits) => Edit (part,edits)
+    ((?Label,name,old),edits) => Descend (Take(name,edits),old,edits)
+    ((?V,name),edits) => Take (name,edits)
+    _ => ~
+Descend
+    // A variable alias exposes one target, the label.
+    (~,(?V,_),_) => ~
+    (~,old,edits) => Edit (old,edits)
+    (hit,_,_) => hit
+
+// Put skipped entries back only when the target was found.
+Take
+    (_,~) => ~
+    (#key,((#key,value) : rest)) => (value : rest)
+    (key,(entry : rest)) => Skipped (Take(key,rest),entry)
+Skipped
+    (~,_) => ~
+    ((value : rest),entry) => (value,entry : rest)
+
+// Pass the remaining targets to the right. Its fallback is the left
+// result with the original right child, or a miss if neither changed.
+EditedHead
+    (~,a,b,edits) => EditedTail (Edit(b,edits),Original a,~)
+    ((left : rest),_,b,_) => EditedTail (Edit(b,rest),left,(P(left,Original b) : rest))
+EditedTail
+    (~,_,miss) => miss
+    ((right : rest),left,_) => (P(left,right) : rest)
 Original
-    (?Same,name,_) => V (name)
-    (_,_,value) => value
-Remove
-    (#key,(((#key,value)) more)) => more
-    (key,((pair) more)) => ((pair) Remove(key,more))
+    (?Label,_,item :: (?V,_)) => item
+    (?Label,key,_) => V (key)
+    item => item
 
 LocalRule (name,tree,body,env) => CheckRule (name,tree,Item(body,env),env)
 CheckRule (name,pat,rhs,env) => Checked (CheckTies(env,env,rhs),name,Boundary(pat,rhs),rhs)

@@ -104,3 +104,7 @@ allocation('s :: (a,b,65,c : xs)', b'WVAZX', [
 # A retained ancestor cannot hide a duplicate, overlapping or foreign target.
 for edits in ('x => 65, x => 66', 't => (65), y => 66', 'y => 65, t => (66)', 'z => 65'):
     compile_source('Main s :: (x : t :: (y)) => s{' + edits + '}', reject=True)
+
+# Both spellings read the same variable. Only the outer site is writable.
+check('Main s :: (alias :: x,y) => s{alias => y}', b'AB', b'BB')
+compile_source('Main s :: (alias :: x,y) => s{x => y}', reject=True)
