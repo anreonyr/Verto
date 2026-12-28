@@ -1,0 +1,47 @@
+// Cover and Guard consume the same sequence in observation order.
+// Check the parent before opening either child.
+Guard
+    (~,yes,_) => yes
+    (((?PairTest,path) : rest),yes,fail) => Decide (Open(path),fail,Decide(RefA(path),Guard(rest,yes,fail),fail))
+    ((test : rest),yes,fail) => Decide (test,Guard(rest,yes,fail),fail)
+EqualTest
+    ((?Jump,(254,1),left),(?Jump,(254,1),right)) => Jump ((254),Fork(Leaves(left),Leaves(right)))
+    (left,right) => Jump (~,Fork(Open(left),Open(right)))
+
+// Empty is Nil, an atom is Constant and a pair is Fork(Nil,Fork(l,r)).
+// Preserve references. A captured projection materializes only on demand.
+Encode
+    (~,_) => Nil
+    ((?K,name),_) => Constant (name)
+    ((?P,a,b),defs) => Combine (Encode(a,defs),Encode(b,defs))
+    (((?K,name) : args),defs) => Dispatch (Lookup(name,defs),name,Bare Encode(args,defs))
+    ((?Jump,(254,1),path),_) => Delay ((254,1),path)
+    (path,_) => path
+Dispatch
+    ((?Hit,_),name,args) => Delay (name,args)
+    (?Absent,name,args) => Pair (Constant(name),args)
+
+// The plain machine address is shared by all uses of a position.
+Bare
+    (?RefA,_,_,path) => path
+    (?RefB,_,_,path) => path
+    term => term
+
+// Preserve the parent for outer reconstructions. Only the selected row
+// can justify a missing sibling. Never inspect the actual input here.
+Combine
+    (l :: (?RefA,p,_,_),r :: (?RefB,q,_,_)) => SamePath (p,q,p,Pair(l,r))
+    (l :: (?RefA,p,b,_),?Nil) => Sibling (b,p,Pair(l,Nil))
+    (?Nil,r :: (?RefB,p,a,_)) => Sibling (a,p,Pair(Nil,r))
+    (l,r) => Pair (l,r)
+Pair (l,r) => Fork (Nil,Fork(Bare l,Bare r))
+// Labels preserve the position. A projection has no Arg root.
+Sibling
+    (~,p,other) => SamePath (p,p,p,other)
+    ((?Label,_,pat),p,other) => Sibling (pat,p,other)
+    (_,_,other) => other
+SamePath
+    (?Arg,?Arg,p,_) => p
+    ((?RefA,a,_,_),(?RefA,b,_,_),p,other) => SamePath (a,b,p,other)
+    ((?RefB,a,_,_),(?RefB,b,_,_),p,other) => SamePath (a,b,p,other)
+    (_,_,_,other) => other

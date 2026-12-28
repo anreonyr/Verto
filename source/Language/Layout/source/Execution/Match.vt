@@ -1,31 +1,3 @@
-// When a replacement targets a whole group, match the replacement
-// against exactly the group's payload bits. Cut the result back at the
-// destination leaves, leaving gaps outside the write schedule.
-ReplaceGroup
-    (_,(?Ask,test)) => Ask (test)
-    (old,new) => SpreadValue (old,new,Payload old)
-Payload
-    ~ => ~
-    (?Cell,_,width,_) => width
-    (?P,a,b) => Total (Payload a,Payload b)
-    _ => Open
-// A named occurrence can itself be a record. Preserve its cuts on
-// assignment. Ordinary constructed terms have no destination layout.
-AssignGroup
-    (_,value,?Open) => value
-    (old,value,width) => SpreadValue (old,value,width)
-SpreadValue (old,new,w) => SpreadDone (Spread(old,Image(new,Fixed(w,~),~)))
-SpreadDone ((result,~)) => result
-Spread
-    (~,values) => (~,values)
-    ((?Cell,_,w,_),values) => (CommonValue TakeCount(w,values),Drop(w,values))
-    ((?P,a,b),values) => SpreadNext (Spread(a,values),b)
-SpreadNext ((a,values),b) => SpreadTail (a,Spread(b,values))
-SpreadTail (a,(b,rest)) => (P(a,b),rest)
-TakeCount
-    (~,_) => ~
-    (((_) w),((x) xs)) => ((x) TakeCount(w,xs))
-
 // A literal can constrain a symbolic read. Expose one pair at a time,
 // retaining a binding for an unconsumed tail. For a flat literal across
 // nested cuts compare the complete, already delimited digit stream.
@@ -37,7 +9,6 @@ MatchSpecial
     ((?Bit,bit),v :: (?V,_),env) => CheckValue (Bit(bit),v,env)
     ((?Bit,bit),v :: (?V,_,_),env) => CheckValue (Bit(bit),v,env)
     ((?Bit,bit),(?Bit,other),env) => CheckValue (Bit(bit),Bit(other),env)
-    (_,_,_) => No
 Across
     (?No,_) => No
     (?Yes,~) => No
@@ -60,7 +31,6 @@ Member
 // open pattern, or a neighbouring argument as part of that run.
 MatchItem
     ((?P,a,b),(?P,x,xs),env) => MatchRow (FlatDigits P(a,b),P(a,b),P(x,xs),env)
-    (pat,arg,env) => Match (pat,arg,env)
 FlatDigits
     ~ => Yes
     (?P,(?Bit,_),rest) => FlatDigits rest
@@ -78,6 +48,18 @@ Fields
 MatchFields
     (?Yes,pat,arg,env) => CheckValue (pat,arg,env)
     (?No,pat,arg,env) => Match (pat,arg,env)
+
+CompareBound
+    ((?Label,?Hash,(?P,a,b)),name,(?Label,?Hash,(?P,x,y)),env) => Unified (Image(P(a,b),Same,~),Image(P(x,y),Same,~),name,env,P)
+    ((?Label,?Hash,(?Bit,a)),name,(?Label,?Hash,(?Bit,b)),env) => Unified ((a),(b),name,env,Bit)
+Unified (left,right,name,env,shape) => AfterTest (CompareLists(left,right,env),name,left,right,shape)
+AfterTest
+    ((?Matched,env),name,left,right,shape) => BindName (name,Joined(shape,JoinBits(left,right)),env)
+    (other,_,_,_,_) => other
+// A tail of a projected sequence stays a sequence, even at length one.
+Joined
+    (?P,bits) => ContentRow bits
+    (?Bit,bits) => CommonValue bits
 
 // Only compare operands AFTER Match has delimited each of them.
 // Both projections use the same order as writes. Keep an unsized atom

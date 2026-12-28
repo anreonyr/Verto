@@ -1,0 +1,19 @@
+// Reading validates the whole, nonempty rule stream before a rule may
+// discard part of its argument. This observes source, never a rule result.
+Execute (program :: #(_ : _),name,args) => Start (program,name,args,~)
+
+// The input to this entry is the original file, with no host-side tokenization.
+ReadRun (input,externs,name,args) => Execute (Compile(input,Public(externs)),name,args)
+
+// Flatten only the selected occurrence, keeping atom spellings opaque.
+Observe (?Hash,item,_) => Hit (Normal Leaves(item,~))
+Leaves
+    (~,tail) => tail
+    ((?K,k),tail) => P (K(k),tail)
+    ((?P,a,b),tail) => Leaves (a,Leaves(b,tail))
+Normal
+    (?P,x,~) => x
+    // Observing a Form needs the entire leaf sequence, even when the
+    // caller subsequently discards the tail of that projection.
+    xs :: #(_ : _) => xs
+    ~ => ~

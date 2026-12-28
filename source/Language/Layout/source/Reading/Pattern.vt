@@ -129,8 +129,6 @@ Find
 FoundRow
     (?Yes,_,fields,_) => ((Hit) fields)
     (?No,key,_,rest) => Find (key,rest)
-Put (key,value,env) => Unique (Find(key,env),key,value,env)
-Unique (?Absent,key,value,env) => (((key,value)) env)
 Index
     ((?P,a,b),env) => Index (b,Index(a,env))
     ((?Label,key,item),env) => Index (item,Put(key,item,env))

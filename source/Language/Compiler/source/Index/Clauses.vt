@@ -1,0 +1,59 @@
+// Validate the complete program before ignoring any definition or alternative.
+// The original dictionary always decides whether a call has a definition.
+Binary (entry,program :: #(_ : _)) => GroupRows (program,entry,~)
+GroupRows
+    // The external entry starts unknown. A real call with empty input is known empty.
+    (~,entry,defs) => Enter (Lookup(entry,defs),entry,~,~,defs,~,entry)
+    ((((?P,(?K,name),p),q) : rows),entry,defs) => AddRow (Lookup(name,defs),name,(p,q),rows,entry,defs)
+AddRow
+    (?Absent,name,row,rows,entry,defs) => GroupRows (rows,entry,Extend(name,(row),defs))
+    ((?Hit,same),name,row,rows,entry,defs) => GroupRows (rows,entry,Extend(name,(row : same),defs))
+
+// One visit discovers all syntactic calls in a group, including nested delays.
+// Further visits align the prior fact with the same position.
+Reach
+    (~,defs,seen,entry) => EmitRows (((entry)),defs,seen,~)
+    (((name : args) : rest),defs,seen,entry) => Visit (Lookup(name,seen),name,args,rest,defs,seen,entry)
+Visit
+    (?Absent,name,args,rest,defs,seen,entry) => Enter (Lookup(name,defs),name,Facts(args),rest,defs,seen,entry)
+    ((?Hit,old),name,args,rest,defs,seen,entry) => Reach (rest,defs,Extend(name,Facts(args,old),seen),entry)
+Enter
+    (?Absent,_,_,rest,defs,seen,entry) => Reach (rest,defs,seen,entry)
+    ((?Hit,rows),name,facts,rest,defs,seen,entry) => Reach (Uses(rows,rest),defs,Extend(name,facts,seen),entry)
+
+// Calls retained by a surviving body give the next work list.
+// Record a head before its body to close cycles. A missing name is data.
+EmitRows
+    (~,_,_,_) => ~
+    (((name : _) : more),defs,inputs,done) => Needed (Lookup(name,done),Lookup(name,inputs),name,more,defs,inputs,done)
+Needed
+    (?Absent,(?Hit,shape),name,more,defs,inputs,done)
+        => Emitted (Specialize(name,Rules(BoundValue(Lookup(name,defs)),defs),defs,shape,~),more,defs,inputs,Extend(name,~,done))
+    (_,_,_,more,defs,inputs,done) => EmitRows (more,defs,inputs,done)
+Emitted
+    (~,more,defs,inputs,done) => EmitRows (more,defs,inputs,done)
+    (((key,term,body) : rows),more,defs,inputs,done) => ((key,term) : Emitted(rows,Calls(body,more),defs,inputs,done))
+
+// Only an unchanged argument can cross both calls. Work once on the
+// original definitions. Producers are stored backwards, consumers try in order.
+Rules
+    (rows :: (((?V,#x),((?K,outer),(?K,inner),?V,#x))),defs)
+        => JoinRows (Items(Lookup(inner,defs)),Rev Items(Lookup(outer,defs)),rows,~)
+    (rows,_) => Rev rows
+
+// The first consumer must demand the root. Calls block the pending
+// selection before it can read Facts. All rows use the same cases.
+JoinRows (producers,cases,rows,done)
+    => Fill (Supply(producers,cases),cases,rows,done)
+Supply
+    (((pat,value) : more),cases :: (((?P,_,_),_) : _))
+        => (Calls(value,~),pat,more : Select(cases,(value : Facts(value))))
+    _ => ~
+
+// Keep the original rows until every right side has been filled.
+// Prepending in reverse order restores the original priority.
+Fill
+    (~,_,_,done :: (_ : _)) => done
+    ((~,pat,more,(~,_,body) : _),cases,rows,done)
+        => JoinRows (more,cases,rows,((pat,body) : done))
+    (_,_,rows,_) => rows

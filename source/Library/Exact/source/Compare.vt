@@ -1,16 +1,10 @@
-// A field boundary is part of the descriptor. Only compare Form at atoms.
-SameTree
-    (~,~) => Yes
-    ((a : b),(c : d)) => SameRest (SameTree(a,c),b,d)
-    (~,_) => No
-    (_,~) => No
-    ((_ : _),_) => No
-    (_,(_ : _)) => No
-    (#x,#x) => Yes
-    (_,_) => No
-SameRest
-    (?No,_,_) => No
-    (?Yes,a,b) => SameTree (a,b)
+// The first field holds both values. Repeating a name inside @ constrains
+// the whole trees. Only the selected branch is demanded.
+IfSame
+    row :: @(x,x) => EqualBranch row
+    ((_,_),_,different) => different
+EqualBranch (_,equal,_) => equal
+SameTree pair => IfSame (pair,Yes,No)
 
 // Unary lengths consume one slot, including a slot containing ~.
 SameLength

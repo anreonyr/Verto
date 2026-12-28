@@ -1,10 +1,12 @@
 Main ~ => (Sources ~,Vocabulary ~,Imports ~,"Main")
 
 Sources ~ => (
-    (~,"./Index","Names.vt")
-    (~,"Evaluator","Context.vt")
-    (~,From("./Tree",("Select.vt","Match.vt","Apply.vt")))
-    (~,From("./Machine",("Elf.vt","Fields.vt","ISA.vt","Image.vt","Lower.vt","Runtime.vt")))
+    (~,From("./Index",("Names.vt","Clauses.vt","Inputs.vt")))
+    "Align.vt"
+    // Each unknown argument has a path. Local cases precede the common rules.
+    (~,From("./Tree",("Specialize.vt","Encode.vt","Share.vt")))
+    (~,"Evaluator","Rules.vt")
+    (~,From("./Machine",("Elf.vt","Fields.vt","ISA.vt","Image.vt","Projection.vt","Lower.vt","Runtime.vt")))
     (~,"./Image","LinkImage.vt")
     "Main.vt"
 )
@@ -15,11 +17,12 @@ From
 Imports ~ => (
     (("Library","Sequence"),"Cat Rev")
     (("Language","Reader"),"ReadProgram")
+    (("Library","Exact"),"SameTree IfSame")
     (("Library","Table"),"Find Put BoundValue")
     (("Library","Octets"),"Alphabet Bytes ToBytes Little")
     (("Language","Assembly"),"Project Demand")
 )
 
-Vocabulary ~ => "Ready Read Invoke Targets K V P C Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves Suspend Inspect Complete Site Cell Plus Memory PC Link Environment Neg GetArg GetNil LeftRef RightRef Save MakePair GetByte GetSymbol Recur GiveBack Abort WhenNil WhenPair Address Literal"
+Vocabulary ~ => "Yes No Matched PairTest Ready Read Invoke Targets K V P C Label Anon Hash Hit Absent Arg Nil RefA RefB Fork Constant Decide Jump Reject Delay Open Leaves Suspend Inspect Complete Site Cell Plus Memory PC Link Environment Neg FromHead FromTail HeadRef TailRef MakeTwo GetArg GetNil LeftRef RightRef Save MakePair GetByte GetSymbol Recur GiveBack Abort WhenNil WhenPair Address Literal"
 
 Symbols ~ => ((("Symbols.vt") Sources ~),Vocabulary ~,Imports ~,"Symbols")

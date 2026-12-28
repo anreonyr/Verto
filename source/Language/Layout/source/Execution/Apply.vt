@@ -1,16 +1,13 @@
-Execute (program,name,args) => Start (Contexts program,name,args,~)
+Execute (program,name,args) => Start (program,name,args,~)
 // A replacement in tail position keeps its original target across helper
 // calls. Inside another expression only its reconstructed value is used.
-Substitute (ctx,rhs,table) => Plain Evaluate(ctx,rhs,table)
-Plain
-    (?Rewrite,_,value,_) => value
-    value => value
+Plain (?Rewrite,_,value,_) => value
 Rebuild
-    (ctx,(?Rewrite,name,body),table) => Updated (BoundValue(Find(name,table)),Substitute(ctx,body,table),body,table)
+    (ctx,(?Rewrite,name,body),table) => Updated (BoundValue(Find(name,table)),Plain Evaluate(ctx,body,table),body,table)
     (_,(?Literal,value),_) => value
     (_,(?Bit,bit),_) => Bit (bit)
-    (ctx,(?Whole,old,new),table) => ReplaceGroup (Bare(Substitute(ctx,old,table)),Substitute(ctx,new,table))
-    (ctx,(?Label,key,new),table) => Assign (Bare(BoundValue(Find(key,table))),Substitute(ctx,new,table))
+    (ctx,(?Whole,old,new),table) => ReplaceGroup (Bare(Plain Evaluate(ctx,old,table)),Plain Evaluate(ctx,new,table))
+    (ctx,(?Label,key,new),table) => Assign (Bare(BoundValue(Find(key,table))),Plain Evaluate(ctx,new,table))
 Updated
     (_,(?Ask,test),_,_) => Ask (test)
     (target,value,body,table) => Rewrite (target,value,Targets(body,table))
@@ -36,10 +33,37 @@ Assign
     (_,value) => value
 CheckedSize (?Yes,value) => value
 
+// When a replacement targets a whole group, match the replacement
+// against exactly the group's payload bits. Cut the result back at the
+// destination leaves, leaving gaps outside the write schedule.
+ReplaceGroup
+    (_,(?Ask,test)) => Ask (test)
+    (old,new) => SpreadValue (old,new,Payload old)
+Payload
+    ~ => ~
+    (?Cell,_,width,_) => width
+    (?P,a,b) => Total (Payload a,Payload b)
+    _ => Open
+// A named occurrence can itself be a record. Preserve its cuts on
+// assignment. Ordinary constructed terms have no destination layout.
+AssignGroup
+    (_,value,?Open) => value
+    (old,value,width) => SpreadValue (old,value,width)
+SpreadValue (old,new,w) => SpreadDone (Spread(old,Image(new,Fixed(w,~),~)))
+SpreadDone ((result,~)) => result
+Spread
+    (~,values) => (~,values)
+    ((?Cell,_,w,_),values) => (CommonValue TakeCount(w,values),Drop(w,values))
+    ((?P,a,b),values) => SpreadNext (Spread(a,values),b)
+SpreadNext ((a,values),b) => SpreadTail (a,Spread(b,values))
+SpreadTail (a,(b,rest)) => (P(a,b),rest)
+TakeCount
+    (~,_) => ~
+    (((_) w),((x) xs)) => ((x) TakeCount(w,xs))
+
 // Stop as soon as a condition needs a machine branch. These clauses
-// precede the shared rules in Evaluator/Select.vt and Evaluator/Apply.vt.
+// precede the shared rules in Evaluator/Rules.vt.
 Selected ((?Ask,test),_,_,_,_) => Ask (test)
 SubLeft ((?Ask,test),_,_,_) => Ask (test)
 SubRight ((?Ask,test),_) => Ask (test)
 Replace ((?Ask,test),_,_) => Ask (test)
-BoundValue ((?Hit,x)) => x

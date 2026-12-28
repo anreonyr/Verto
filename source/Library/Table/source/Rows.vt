@@ -1,0 +1,4 @@
+// Lookup decides key equality. Insert only a fresh key and unwrap one value.
+Put (key,value,env) => Unique (Find(key,env),key,value,env)
+Unique (?Absent,key,value,env) => ((key,value) : env)
+BoundValue ((?Hit,x)) => x

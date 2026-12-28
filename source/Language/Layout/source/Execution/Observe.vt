@@ -1,5 +1,5 @@
 // Pattern calls produce ordinary strings. Match, including a partial
-// descriptor pattern or an alternative, stays in Evaluator/Match.vt.
+// descriptor pattern or an alternative, stays in Evaluator/Rules.vt.
 Observe
     (?Site,value,_) => SiteTerm (Interval(value))
     (?Cell,value,_) => CellTerm (Outline(value))
@@ -16,17 +16,6 @@ BothYes
 WithLeaves
     (?No,_) => Absent
     (?Yes,value) => Hit (CommonValue Image(value,Same,~))
-CompareBound
-    ((?Label,?Hash,(?P,a,b)),name,(?Label,?Hash,(?P,x,y)),env) => Unified (Image(P(a,b),Same,~),Image(P(x,y),Same,~),name,env,P)
-    ((?Label,?Hash,(?Bit,a)),name,(?Label,?Hash,(?Bit,b)),env) => Unified ((a),(b),name,env,Bit)
-Unified (left,right,name,env,shape) => AfterTest (CompareLists(left,right,env),name,left,right,shape)
-AfterTest
-    ((?Matched,env),name,left,right,shape) => BindName (name,Joined(shape,JoinBits(left,right)),env)
-    (other,_,_,_,_) => other
-// A tail of a projected sequence stays a sequence, even at length one.
-Joined
-    (?P,bits) => ContentRow bits
-    (?Bit,bits) => CommonValue bits
 
 SiteTerm
     ((?Hit,p,_)) => Hit (PairOf(K((97,48)),Numeral(p)))

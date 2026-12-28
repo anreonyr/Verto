@@ -1,0 +1,11 @@
+// Equality and Form comparison already live at EqualityPC and FormPC.
+// Only construction of a demanded Form needs these private labels.
+Projection ~ => (
+    ((254,1),Jump((254,4),Jump((254,2),Fork(Leaves(Arg),Nil))))
+    ((254,2),Decide(RefA(Arg),RefB(Arg),Jump((254,3),Arg)))
+    ((254,3),Decide(RefA(RefA(Arg)),Jump((254,7),Arg),Fork(Nil,Fork(RefA(Arg),RefB(Arg)))))
+    ((254,4),Decide(Arg,Nil,Jump((254,5),Arg)))
+    ((254,5),Decide(RefB(RefB(Arg)),RefA(RefB(Arg)),Jump((254,6),Arg)))
+    ((254,6),Arg)
+    ((254,7),Jump((254,2),Fork(RefA(RefB(RefA(Arg))),Jump((254,2),Fork(RefB(RefB(RefA(Arg))),RefB(Arg))))))
+)

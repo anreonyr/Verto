@@ -14,12 +14,12 @@ BoundBudget
 
 // Another group may still supply a missing width. Propagate only real
 // bindings, and report the first unresolved run only at a fixed point.
-InferPlan (tree,rules,edges,_,env,facts) => Separate (facts,~,~,tree,rules,edges,env)
-Separate
+InferPlan (tree,rules,edges,_,env,facts) => PartitionFacts (facts,~,~,tree,rules,edges,env)
+PartitionFacts
     // A known contradiction cannot be repaired by a pending run.
     (((?Open,?Yes,left,keys) : _),_,_,tree,rules,edges,_) => Evidence (Yes,left,keys,tree,rules,edges)
-    (((?Open,?No,left,keys) : rest),known,_,tree,rules,edges,env) => Separate (rest,known,(left,keys),tree,rules,edges,env)
-    ((fact : rest),known,reason,tree,rules,edges,env) => Separate (rest,(fact : known),reason,tree,rules,edges,env)
+    (((?Open,?No,left,keys) : rest),known,_,tree,rules,edges,env) => PartitionFacts (rest,known,(left,keys),tree,rules,edges,env)
+    ((fact : rest),known,reason,tree,rules,edges,env) => PartitionFacts (rest,(fact : known),reason,tree,rules,edges,env)
     (~,known :: (_ : _),_,tree,rules,edges,env) => PlanWidths (tree,rules,edges,Cat(Rev known,env))
     (~,~,~,_,_,_,_) => ~
     (~,~,(left,keys),tree,rules,edges,_) => Evidence (No,left,keys,tree,rules,edges)

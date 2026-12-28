@@ -1,0 +1,17 @@
+// Keep the raw argument tail. Reach uses it for facts and EmitRows needs only the name.
+Uses
+    (~,rest) => rest
+    (((_,body) : rows),rest) => Calls (body,Uses(rows,rest))
+Calls
+    (((?K,name) : tail),rest) => ((name : tail) : Calls(tail,rest))
+    ((?P,a,b),rest) => Calls (a,Calls(b,rest))
+    (_,rest) => rest
+
+// The tail is empty on the first visit, a singleton on later visits.
+// A known loss of information stops before any test on the new input.
+Slots
+    (_,~) => ~
+    ((?P : children :: (_,_)) : past) => (children : past)
+    (~ : past) => ((~) : past)
+    ((?K : name :: (_)) : past) => ((name) : past)
+    _ => ~

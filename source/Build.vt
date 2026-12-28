@@ -19,3 +19,4 @@ all ~ => (~,"interpret reverse position link lift addi search final pairs audit 
 symbols ~ => ("Compiler","Symbols",(("Compiler","Language/Compiler","Symbols",~)))
 widths ~ => ("Layout","Main",(("Layout","Language/Layout","Widths",~)))
 origins ~ => (("Language","Origins"),"Main",~)
+contact ~ => (("Examples","Contact"),"Main",~)

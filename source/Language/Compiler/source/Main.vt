@@ -19,4 +19,4 @@ Escape
 Input
     (((0) bytes)) => Project (bytes)
     (src) => ((77,97,105,110),ReadProgram src)
-Build ((entry,rules)) => LinkImage (entry,Native(Binary(rules)),Alphabet(Bytes ~))
+Build ((entry,rules)) => LinkImage (entry,Native(Binary(entry,rules)),Alphabet(Bytes ~))

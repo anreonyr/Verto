@@ -1,0 +1,28 @@
+// Compile-time path specialization. Only an undecidable value comparison
+// forks. The original input stays symbolic on both paths, so the matcher,
+// update expander and Diff can all reuse the original bindings.
+Specialize (rows,name,before,end,facts) => Explore (rows,name,before,end,facts)
+Explore (program,name,before,end,facts) => Residual (Start(program,name,before,facts),program,name,before,end,facts)
+Residual
+    ((?Ask,key),program,name,before,end,facts) => Branch (end,key,Explore(program,name,before,end,(((key,Yes)) facts)),Explore(program,name,before,end,(((key,No)) facts)))
+    ((?Rewrite,target,value,places),_,_,_,end,_) => WriteRecord (end,target,Bare(value),places)
+    (value,_,_,_,end,_) => ResultAt (Interval(value),end,Bare(value))
+
+// Content comparison has already selected corresponding bit ranges.
+Test
+    ((pos,(~),(?K,(*))),env) => DecideFact (TestBit(pos),Yes,env)
+    ((pos,(~),(?K,(.))),env) => DecideFact (TestBit(pos),No,env)
+    ((pos,w,(?K,bits)),env) => DecideFact (CompareBits(pos,w,K(bits)),Yes,env)
+    ((a,w,(?Cell,b)),env) => TestSites (SameLength(a,b),a,b,w,env)
+TestSites
+    (?Yes,_,_,_,env) => Matched (env)
+    (?No,a,b,w,(facts,table)) => Compared (Find(CompareBits(b,w,Cell(a)),facts),a,b,w,(facts,table))
+Compared
+    (?Absent,a,b,w,env) => DecideFact (CompareBits(a,w,Cell(b)),Yes,env)
+    ((?Hit,?Yes),_,_,_,env) => Matched (env)
+    ((?Hit,?No),_,_,_,_) => No
+DecideFact (key,want,(facts,table)) => Answer (Find(key,facts),key,want,(facts,table))
+Answer
+    (?Absent,key,_,_) => Ask (key)
+    ((?Hit,#want),_,#want,env) => Matched (env)
+    (_,_,_,_) => No

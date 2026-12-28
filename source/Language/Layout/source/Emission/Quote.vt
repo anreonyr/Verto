@@ -20,7 +20,6 @@ Library
     ((105,49,54),text) => Integer (Twice(Eight ~),text)
     ((105,51,50),text) => Integer (Twice(Twice(Eight ~)),text)
     ((105,54,52),text) => Integer (Slots ~,text)
-    (name,args) => P (K(name),args)
 TextBytes
     ((?K,bytes)) => bytes
     ((?P,head,rest)) => AsBytes (P(head,rest),Alphabet(Bytes ~))

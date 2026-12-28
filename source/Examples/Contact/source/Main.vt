@@ -1,0 +1,12 @@
+// Input is a postfix tree followed by 2 (one step) or 3 (until stuck).
+// Output uses prefix order. In both encodings 0 is empty and 1 is a pair.
+Main bytes => Read (bytes,~)
+Read
+    (~,~) => ~
+    ((0 : tail),stack) => Read (tail,(~ : stack))
+    ((1 : tail),(b : (a : stack))) => Read (tail,((a : b) : stack))
+    ((2 : tail),(w)) => Write (Step w,Read(tail,~))
+    ((3 : tail),(w)) => Write (Settle w,Read(tail,~))
+Write
+    (~,tail) => (0 : tail)
+    ((a : b),tail) => (1 : Write(a,Write(b,tail)))

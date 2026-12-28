@@ -1,0 +1,94 @@
+// A pending position can block source substitution without requiring a test.
+// A miss keeps only the checks reached before the conflict.
+Select (rows,input) => Try ((~,~),rows,input)
+Try (_,~,_) => ~
+Selected
+    ((?Matched,(links,table)),_,rest,_,rhs) => ((links,rhs,Evaluate(~,rhs,table)) : rest)
+    ((tests),_,rest,_,_) => ((tests) : rest)
+
+Specialize (key,rows,defs,shape,failed)
+    => ChooseClause (Select(rows,(Arg : shape)),(defs,key,shape,failed))
+ChooseClause
+    (~,(_,key,_,_)) => ((key,Reject,~))
+    (((tests) : rest),ctx) => Clause (rest,ctx,tests,~)
+    (((links,rhs,body) : rest),ctx :: (defs,_,_,_))
+        => ChooseClause (rest,ctx,Tests(links,~),rhs,Bare Encode(body,defs))
+
+// Every row in failed owes at least one test. None covers the empty row.
+// In order: bypass the clause, keep its tests, or keep tests and body.
+ChooseClause
+    (_,(_,key,_,_),~,rhs,body) => ((key,body,rhs))
+    (rest,ctx :: (defs,key,shape,failed),tests,rhs,body)
+        => Cover (
+            failed
+            tests
+            Specialize (key,rest,defs,shape,failed)
+            Clause (rest,ctx,tests,~)
+            Clause (rest,(defs,key,shape,(tests : failed)),tests,(rhs,body))
+        )
+
+// An empty payload omits the body. An empty RHS still has a body.
+Clause
+    (~,(_,key,_,_),tests,payload) => (Guarded(key,tests,payload,Reject))
+    (rest,(defs,key,shape,failed),tests,payload)
+        => (Guarded(key,tests,payload,Jump(((255) key),Arg)) : Specialize(((255) key),rest,defs,shape,failed))
+Guarded
+    (key,tests,~,next) => (key,Guard(tests,next,next),~)
+    (key,tests,(rhs,body),next) => (key,Guard(tests,body,next),rhs)
+
+// The tail of the path holds facts. A bare path is still dynamic.
+Match
+    (~,input,env) => EmptyInput (input,env)
+    ((?K,name),input,env) => AtomInput (name,input,env)
+    ((?P,a,b),input,env) => PairInput (a,b,input,env)
+EmptyInput
+    ((_,_,_),env) => Miss env
+    ((path,~),env) => Remember ((path),env)
+    ((path),env) => Remember ((path,Open(Bare path)),env)
+    (_,env) => Miss env
+AtomInput
+    (_,(_,_,_),env) => Miss env
+    (#name,(_,(#name)),env) => Matched (env)
+    (k,(p),env) => Remember ((~,EqualTest(Bare p,Constant(k))),env)
+    (_,_,env) => Miss env
+PairInput
+    (a,b,(p,x,y),env) => Children (a,b,p,x,y,env)
+    (a,b,(p),env) => Children (a,b,p,~,~,Keep((PairTest(Bare p)),env))
+    (_,_,_,env) => Miss env
+
+// A literal empty leaves nothing. The position belongs to the capture.
+// Only its unfulfilled tail participates in selection and fallback.
+Remember
+    ((~),env) => Matched (env)
+    ((_ : pending),env) => Matched (Keep(pending,env))
+Keep (link,(links,table)) => ((link : links),table)
+
+// Restore observation order. A missing check blocks source substitution
+// but does not force a value on the way to the next row.
+Tests
+    (~,done) => done
+    (((test) : more),done) => Tests (more,(test : done))
+    ((~ : more),done) => Tests (more,done)
+Miss
+    (links,_) => Miss (Tests(links,~))
+    (~) => No
+    (tests) => (tests)
+
+// Source positions already contain both children. A machine position keeps
+// its parent, the opposite pattern and the shared address expression.
+Children (a,b,(?P,l,r),x,y,env) => MatchRest (MatchItem(a,(l : x),env),b,(r : y))
+Children (a,b,p,x,y,env)
+    => MatchRest (
+        MatchItem(a,(RefA(p,b,RefA(RefB(Bare p))) : x),env)
+        b
+        (RefB(p,a,RefB(RefB(Bare p))) : y)
+    )
+MatchProjection ((?Hit,item),pat :: (?V,_),env)
+    => MatchRest (Remember((Path item),env),pat,item)
+Observe (?Hash,(path : _),_) => Hit ((Jump((254,1),Bare path)))
+CompareBound (prior,_,item,env) => Remember ((~,EqualTest(Bare Path prior,Bare Path item)),env)
+Path (path : _) => path
+
+// Substitute each captured position once. Keep calls intact until encoding.
+Rebuild (_,(?V,name),table) => Path BoundValue(Find(name,table))
+Replace (args,_,head) => (head : args)

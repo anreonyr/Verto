@@ -1,20 +1,42 @@
-// Lower the exact tree language produced by Tree. A list of machine
+// Lower the trees emitted by the compiler. A list of machine
 // packets is built in front of a suffix. Each packet occupies eight bytes.
 // Literal expands to a load and its address once the spelling is known.
 // The two predicates have runtime implementations. Projection remains
 // ordinary binary code, shared by all references in the program.
-Native ((((~,_)) (((254),_)) rows)) => Blocks rows
+Native (rows) => IncludeProjection (Share(rows,~,~,~))
+// Only materializing a projected value refers to its private entry.
+IncludeProjection (ops) => Required (References ops,ops)
+References
+    ~ => No
+    (((?Address,(254,1))) _) => Yes
+    ((_) rest) => References rest
+Required
+    (?Yes,ops) => Cat (Blocks(Projection ~,~),ops)
+    (?No,ops) => ops
+
+// Labels do not advance the PC. Emit all names at the shared block.
 Blocks
-    ~ => ~
-    (((name,term)) more) => ((Label(name)) EndTerm(term,Blocks more))
+    (~,_) => ~
+    (((name,term) : more),aliases)
+        => Labels (Items(Find(name,aliases)),((Label(name)) EndTerm(term,Blocks(more,aliases))))
+Labels
+    (~,rest) => rest
+    ((name : more),rest) => ((Label(name)) Labels(more,rest))
 
 // x9 is the input tree. x10 is the current value.
 Value
     (?Arg,rest) => ((GetArg) rest)
     (?Nil,rest) => ((GetNil) rest)
     ((?Constant,name),rest) => ((Literal(name)) rest)
+    // A source child is two dependent loads. Both fit one eight-byte packet.
+    ((?RefA,(?RefB,?Arg)),rest) => ((FromHead) rest)
+    ((?RefB,(?RefB,?Arg)),rest) => ((FromTail) rest)
+    ((?RefA,(?RefB,x)),rest) => Value (x,((HeadRef) rest))
+    ((?RefB,(?RefB,x)),rest) => Value (x,((TailRef) rest))
     ((?RefA,x),rest) => Value (x,((LeftRef) rest))
     ((?RefB,x),rest) => Value (x,((RightRef) rest))
+    // Build both nodes by returning into a second call to the same constructor.
+    ((?Fork,x,(?Fork,y,z)),rest) => Value (x,((Save) Value(y,((Save) Value(z,((MakeTwo) rest))))))
     ((?Fork,x,y),rest) => Value (x,((Save) Value(y,((MakePair) rest))))
     ((?Delay,name,x),rest) => Value (x,((Suspend) (Address(name)) rest))
     ((?Open,x),rest) => Value (x,((Inspect) rest))

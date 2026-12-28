@@ -1,0 +1,31 @@
+// A jump to the next private clause makes a guard unique.
+// Compare the remaining closed terms, including their paths and targets.
+// The first target or literal only narrows the search.
+Share
+    (~,_,kept,aliases) => Blocks (Rev kept,aliases)
+    (((name,term :: (?Decide,_,_,(?Jump,_,?Arg))) : more),seen,kept,aliases)
+        => Share (more,seen,((name,term) : kept),aliases)
+    (((name,term :: (?Decide,_,(?Jump,_,?Arg),_)) : more),seen,kept,aliases)
+        => Share (more,seen,((name,term) : kept),aliases)
+    (((name,term) : more),seen,kept,aliases)
+        => InternTerm (Items(Lookup(FirstKey(term),seen)),name,term,(more,seen,kept,aliases))
+FirstKey
+    ((?Delay,key,_)) => key
+    ((?Constant,key)) => key
+    ((?Fork,?Nil,(?Fork,x,_))) => FirstKey (x)
+    ((?Decide,_,a,?Reject)) => FirstKey (a)
+    ((?Decide,_,?Reject,b)) => FirstKey (b)
+    (_) => ~
+// Each candidate owes one term. A match leaves just its key.
+// Carry the original insertion on the tail until the bucket is exhausted.
+InternTerm (group,name,term,state :: (more,seen,kept,aliases))
+    => Reuse (group,name,term,state : Share(more,Extend(FirstKey(term),((name,term) : group),seen),((name,term) : kept),aliases))
+Reuse
+    (~,_,_,_ : fresh) => fresh
+    (((key) : _),name,_,(more,seen,kept,aliases) : _)
+        => Share (more,seen,kept,((key,(name : Items(Find(key,aliases)))) : aliases))
+    (((key,prior) : rest),name,term : state)
+        => Reuse (IfSame((prior,term),((key)),rest),name,term : state)
+Items
+    (?Absent) => ~
+    ((?Hit,items)) => items

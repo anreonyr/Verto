@@ -4,7 +4,7 @@ Symbols
     ((1) request) => ReadySymbols (Demand(request))
     src => NamesOf (Input(src))
 ReadySymbols ((?Ready,program)) => NamesOf (program)
-NamesOf ((_,rules)) => MeasureNames (Native(Binary(rules)))
+NamesOf ((entry,rules)) => MeasureNames (Native(Binary(entry,rules)))
 MeasureNames (ops) => WithLabels (ops,Measure(ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),ByteNames(Bytes ~,(48)),Bytes ~))
 WithLabels (ops,(_,labels,_)) => Records (ops,labels)
 // Each record is a little-endian virtual address followed by the escaped

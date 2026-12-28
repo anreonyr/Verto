@@ -1,4 +1,4 @@
-"""Rebuild the V1.3 seed from the pinned flat seed, never feeding a later seed back.
+"""Rebuild the checkout seed from the pinned flat seed, never feeding a later seed back.
 
 Run from the repository root after make build/run build/supply. With --save DIR
 the new directory retains every compiler and its complete input for inspection.
@@ -184,6 +184,14 @@ def reproduce(root):
     v12 = build('v12', runtime, tree)
     v13 = build('v13', v12, sources(V13, root / 'v13'))
 
+    # The first pass still emits V1.3 code. Compile once more using
+    # the new instruction selection before comparing with the checkout.
+    tree = Path('source')
+    bridge = root / 'bridge.elf'
+    current = root / 'current.elf'
+    compile_core(v13, tree, bridge)
+    compile_core(bridge, tree, current)
+
     # Read all later seeds only after the final compiler has been built.
     if expected:
         raise ValueError(f'unused digests: {list(expected)}')
@@ -191,8 +199,8 @@ def reproduce(root):
                             (local, LOCAL), (grouped, BEFORE), (v11, V11), (v12, V12), (v13, V13)]:
         if image.read_bytes() != seed(revision):
             raise ValueError(f'{image.name} differs from {revision}')
-    if v13.read_bytes() != Path('tool/seed.elf').read_bytes():
-        raise ValueError('V1.3 differs from the checkout seed')
+    if current.read_bytes() != Path('tool/seed.elf').read_bytes():
+        raise ValueError('rebuilt compiler differs from the checkout seed')
     print('PASS flat seed through V1.3, all 8 checkpoints and the checkout seed')
 
 

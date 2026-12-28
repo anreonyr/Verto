@@ -8,8 +8,9 @@ from support import ROOT, execute, target
 def evaluator_source():
     source = ROOT / 'source'
     units = [source / 'Language/Evaluator/source' / (name + '.vt')
-             for name in ('Context', 'Match', 'Core', 'Select', 'Apply')]
-    units += [source / 'Library/Table/source/Lookup.vt', source / 'Library/Exact/source/Compare.vt']
+             for name in ('Ordinary', 'Rules')]
+    units += [source / 'Library/Table/source/Lookup.vt', source / 'Library/Table/source/Rows.vt',
+              source / 'Library/Exact/source/Compare.vt']
     return '\n'.join(unit.read_text() for unit in units)
 
 
