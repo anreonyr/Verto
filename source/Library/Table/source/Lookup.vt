@@ -1,6 +1,16 @@
 // Each table uses a single flat key domain. Paths and linker labels
 // have reserved prefixes outside ASCII. Structured keys use field patterns.
-Find
-    (key,~) => Absent
-    (#key,((#key,item) : rest)) => Hit (item)
-    (key,(entry : rest)) => Find (key,rest)
+// A key alone reads the first match. Pending fields belong to that
+// position, so a write keeps the skipped prefix and delays its tail.
+Find (key,rows) => Seek ((key) : rows)
+Seek
+    (query) => Vacant query
+    (query :: (#id : _),(#id,item) : rest) => Occupied (query,item,rest)
+    (query :: (_),_ : rest) => Seek (query : rest)
+    (query,row : rest) => (row : Seek(query : rest))
+Vacant
+    (_) => Absent
+    query => Occupied (query,~,~)
+Occupied
+    ((_),item,_) => Hit (item)
+    ((key : pending),items,rest) => ((key,PrependRow(items : pending)) : rest)

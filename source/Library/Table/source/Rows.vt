@@ -1,4 +1,8 @@
-// Lookup decides key equality. Insert only a fresh key and unwrap one value.
+// A whole row can shadow. Separate fields first need proof of absence.
+// Layout and source locations supply their own observations here.
 Put (key,value,env) => Unique (Find(key,env),key,value,env)
-Unique (?Absent,key,value,env) => ((key,value) : env)
+Unique (?Absent,key,value,env) => PrependRow (env,(key,value))
+PrependRow
+    (env,row) => (row : env)
+    (env,key,value) => Put (key,value,env)
 BoundValue ((?Hit,x)) => x

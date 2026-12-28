@@ -159,7 +159,7 @@ done
 |---|---:|---|
 | V1.3 种子 | 1,270,560 | `d5e006c5b77519aa59d111321bd701027df21e29272db7321c8c5d71ecec91ef` |
 | V1.3 输入 | 90,939 | `fcb6c34d0e24bbc3bb389d3b037bd071b90f5d6408f4098a6d97dc27ef83e143` |
-| 当前种子及三代编译器 | 741,136 | `8e9f5729c3bb42afa15a81fab9723400285a515cf73a29ba12ca27dfe8274ea1` |
-| 当前输入 | 102,028 | `a4bf2db7eef4397b7efecefd290b6f2f11ae26c0cc747e546ba0e298297a1750` |
+| 当前种子及三代编译器 | 740,736 | `53655b537b0ab4c61e72e8ebd2a5cfd38ef85e05f8e6c851ebe929336a657175` |
+| 当前输入 | 102,443 | `6e7703faecf48425bffe56df1453b308cd37f46fd558e61fac4ff1970af20f9b` |
 
 [入口回归](../test/test_diagnostics.py) 同时检查退出状态、定位和原始载荷。[工程回归](../source/Language/Origins/test/test_origins.py) 覆盖按需补齐的工程记录、计算得到的声明、跨文件分叉和两次改名。三个辅助目标按需构建，常规 `all` 仍包含原有的 12 个目标。

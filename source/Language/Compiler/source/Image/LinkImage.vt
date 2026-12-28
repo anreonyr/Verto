@@ -45,14 +45,19 @@ Digit
     (d,(_ : ds),(_ : xs)) => Digit (d,ds,xs)
     _ => ~
 
-// A byte already has a position. Only other keys need a binding.
+// The head is the last binding, shared with the index. Before the
+// first claim the row has only its unbound suffix.
 Located
-    (~,key,scope :: (_,names,_)) => Symbol (Lookup(key,names),key,scope)
+    (~,key,scope :: (_,_ : names)) => Symbol (Lookup(key,names),key,scope)
     (n,_,scope) => (GetByte,0,n,scope)
 Symbol
-    ((?Hit,n),_,scope) => (GetSymbol,1,n,scope)
-    (?Absent,key,(levels,names,(n : free)))
-        => (GetSymbol,1,n,(levels,Extend(key,n,names),free))
+    ((?Hit,(n : _)),_,scope) => (GetSymbol,1,n,scope)
+    (?Absent,key,(levels,last : names)) => Claim ((key,Available last),levels,names)
+Available
+    (bytes) => bytes
+    (_,(_ : free)) => free
+Claim (row :: (_,(n : _)),levels,names)
+    => (GetSymbol,1,n,(levels,row : Extend(row,names)))
 
 // Accumulate packets in reverse order as we advance the PC. Labels
 // disappear here. A literal carries its position, never its spelling.
@@ -64,7 +69,7 @@ Measure
         => Place (rest,NextPC(NextPC(pc)),labels,scope,rev,key)
     ((op : rest),pc :: (_ : _),labels,scope,rev)
         => Measure (rest,NextPC(pc),labels,scope,(op : rev))
-Place (rest,pc,labels,scope :: (levels,_,_),rev,key)
+Place (rest,pc,labels,scope :: (levels : _),rev,key)
     => Placed (rest,pc,labels,rev,Located(Byte(key,levels),key,scope))
 Placed (rest,pc,labels,rev,(load,page,n,scope))
     => Measure (rest,pc,labels,scope,(Literal((0,n,page,3,0,0,0,0)),load : rev))
@@ -87,6 +92,6 @@ LinkImage (entry,ops,table)
         Assemble (Kernel ~,table)
         Measure (ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),Positions Bytes ~,~)
     )
-Positions bytes => (Levels bytes,~,bytes)
+Positions bytes => (Levels bytes,(bytes))
 Image (entry,kit,runtime,(pc,labels,rev))
     => Cat (Prefix(FileSize(pc),BoundValue(Lookup(entry,labels)),runtime),ResolveCode(rev,labels,kit,~))
