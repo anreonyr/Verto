@@ -49,6 +49,28 @@ Run n => Pick (n,Fail 0,7)
 Pick (0,x,_) => (x)
 Pick (1,_,y) => (y)""", bytes([7]), [(b'\x00', None), (b'\x01', bytes([7]))])
 
+# Retaining the original child still tests its pattern. A mismatch
+# skips the child, a demanded failure cannot fall through, and reading
+# the adjacent edit must leave the unobserved field suspended.
+edited = 'Pick s :: ((65,x),z) => First s{z => 67}\nPick _ => (68)\nFirst ((a,_),b) => (a,b)'
+observe('Pick ((65,Fail 0),~)', edited, b'AC')
+observe('Pick ((66,Fail 0),~)', edited, b'D')
+observe('Pick ((Fail 0,66),~)', edited, None)
+observe('Pick (((65)),66)', 'Pick (#a,b) => (a,b)', b'AB')
+
+head = 'Head (n : _) => (n)\nKeep s :: (x,65 : xs) => s{x => 66}'
+observe('Head Keep (9,65 : Fail 0)', head, b'B')
+observe('Head Keep (9,Fail 0 : 0)', head, None)
+observe('Head Keep (9,(65 : Fail 0) : ~)', head.replace('65 : xs', '#(65,66) : xs'), None)
+
+# The first consumer demands a pair even through a retained label.
+via = 'Via x => Take Give x\nGive x => (x,66)\nTake s :: (a,66) => s\nTake _ => (88)'
+observe('Via 65', via, b'AB')
+observe('Via 65', via.replace('(a,66)', '(a,67)'), b'X')
+right = 'Keep (x : 66) => (x : 66)\nEmit (x : y) => (x,y)'
+observe('Emit Keep (65 : 66)', right, b'AB')
+observe('Emit Keep (65 : 66)', right.replace('=> (x : 66)', '=> (x : 67)'), b'AC')
+
 # A projected Form is built only if observed. Observing it requires its leaves.
 observe('Test (7,8,Fail 0)', 'Test #_ => (7)', bytes([7]))
 observe('Test (7,8,Fail 0)', 'Test #x => Drop x\nDrop _ => (7)', bytes([7]))

@@ -50,7 +50,10 @@ Rules
 JoinRows (producers,cases,rows,done)
     => Fill (Supply(producers,cases),cases,rows,done)
 Supply
-    (((pat,value) : more),cases :: (((?P,_,_),_) : _))
+    (rows :: ((_,_) : _),cases :: ((first,_) : _)) => Supply (rows,cases,first)
+    // Look through the label for demand, but match the original cases.
+    (rows,cases,(?Label,_,pat)) => Supply (rows,cases,pat)
+    (((pat,value) : more),cases,(?P,_,_))
         => (Calls(value,~),pat,more : Select(cases,(value : Facts(value))))
     _ => ~
 

@@ -30,14 +30,24 @@ Prepend
 // Each wildcard receives its own key in an unspellable namespace.
 Numbered
     ((?P,a,b),path) => P (Numbered(a,((0) path)),Numbered(b,((1) path)))
-    ((?Label,name,item),path) => Label (name,Numbered(item,path))
+    ((?Label,name,item),path) => Label (name,Inside(item,path))
     ((?C,kind,pat),path) => Label (((0) path),C(kind,pat))
     (?Anon,path) => V (((0) path))
     (other,path) => other
 
+// An edit may leave an unnamed branch intact. Give each such product
+// its pattern path, stopping at the next label or projection.
+Inside
+    ((?P,a,b),path) => P (Part(a,((0) path)),Part(b,((1) path)))
+    (item,path) => Numbered (item,path)
+Part
+    (item :: (?P,_,_),path) => Label (((0) path),Inside(item,path))
+    (item,path) => Numbered (item,path)
+
 Index
     ((?P,a,b),env) => Index (b,Index(a,env))
     ((?Label,((0) path),(?C,kind,pat)),env) => IndexArguments (kind,pat,env)
+    ((?Label,((0) _),item),env) => Index (item,env)
     ((?Label,key,item),env) => Index (item,Put(key,item,env))
     ((?V,((0) path)),env) => env
     ((?V,name),env) => Put (name,V(name),env)
@@ -71,14 +81,16 @@ Also
     (?Yes,_) => Yes
     (?No,b) => b
 
-// Expand spatial notation into ordinary patterns on the supplied triple.
-// A private label preserves the entire original for enclosing rewrites.
-// Only a Form needs to enumerate leaves before matching its argument.
+// Capture only positions the result uses. The pattern under the label
+// still owns every test. A projection keeps its original site as before.
 Boundary
-    ((?P,a,b)) => P (Boundary(a),Boundary(b))
-    ((?Label,((0) path),(?C,kind,pat))) => Label (((0) path),Expand(kind,pat))
-    ((?Label,_,x)) => Boundary (x)
-    (x) => x
+    ((?P,a,b),rhs) => P (Boundary(a,rhs),Boundary(b,rhs))
+    ((?Label,((0) path),(?C,kind,pat)),_) => Label (((0) path),Expand(kind,pat))
+    ((?Label,key,item),rhs) => Capture (References(key,rhs),key,Boundary(item,rhs))
+    (x,_) => x
+Capture
+    (?Yes,key,item) => Label (key,item)
+    (?No,_,item) => item
 Expand
     (?AtSign,pat) => Triple (SitePart(pat),Anon,Anon)
     (?Cell,pat) => Triple (Anon,CellPart(pat),Anon)
@@ -93,17 +105,12 @@ CellPart
     (?Anon) => Triple (Anon,Anon,Anon)
     ((?V,key)) => Label (key,Triple(Anon,Anon,Anon))
 
-Clean
-    ((?P,a,b)) => P (Clean(a),Clean(b))
-    ((?Label,((0) path),_)) => V (((0) path))
-    ((?Label,name,x)) => Clean (x)
-    (x) => x
 ReadRef (name,env) => ReadFound (Find(name,env),name)
 ReadFound
     (?Absent,name) => K (name)
-    ((?Hit,(?Shared,_)),name) => V (name)
-    ((?Hit,(?Bound,_)),name) => V (name)
-    ((?Hit,value),name) => Clean (value)
+    // A second spelling for a variable already has a position.
+    ((?Hit,item :: (?V,_)),_) => item
+    ((?Hit,_),name) => V (name)
 
 // A vertical list contributes one element for each path, in leaf order.
 LinesAsItems
@@ -135,20 +142,28 @@ Update ((?Hit,(?P,left,right)),((x) xs)) => Rebuilt (Edit(P(left,right),((x) xs)
 Rebuilt ((value,~)) => value
 Edit
     ((?P,a,b),edits) => EditedHead (Edit(a,edits),b)
-    ((?Label,((0) path),_),edits) => (V(((0) path)),edits)
+    ((?Label,_,item :: (?V,_)),~) => (item,~)
+    ((?Label,key,_),~) => (V(key),~)
+    ((?Label,key,(?C,_,_)),edits) => (V(key),edits)
     ((?Label,name,old),edits) => ChooseEdit (Find(name,edits),name,old,edits)
-    ((?V,name),edits) => ChooseEdit (Find(name,edits),name,V(name),edits)
-    (item,edits) => (Clean(item),edits)
+    (item :: (?V,name),edits) => ChooseEdit (Find(name,edits),name,item,edits)
+    (item,edits) => (item,edits)
 EditedHead ((left,edits),b) => EditedTail (left,Edit(b,edits))
 EditedTail (left,(right,edits)) => (P(left,right),edits)
 ChooseEdit
     ((?Hit,new),name,old,edits) => (new,Remove(name,edits))
-    (?Absent,name,(?V,key),edits) => (V(key),edits)
-    (?Absent,name,old,edits) => Edit (old,edits)
+    (?Absent,_,item :: (?V,_),edits) => (item,edits)
+    (?Absent,name,old,edits) => Retain (Edit(old,edits),edits,name)
+// No edit can add a pending target. Equal lengths mean that this branch
+// consumed none. Keep its position without demanding the rebuilt value.
+Retain ((value,rest),edits,name) => (Original(Compare(rest,edits),name,value),rest)
+Original
+    (?Same,name,_) => V (name)
+    (_,_,value) => value
 Remove
     (#key,(((#key,value)) more)) => more
     (key,((pair) more)) => ((pair) Remove(key,more))
 
-LocalRule (name,tree,body,env) => CheckRule (name,Boundary(tree),Item(body,env),env)
-CheckRule (name,pat,rhs,env) => Checked (CheckTies(env,env,rhs),name,pat,rhs)
+LocalRule (name,tree,body,env) => CheckRule (name,tree,Item(body,env),env)
+CheckRule (name,pat,rhs,env) => Checked (CheckTies(env,env,rhs),name,Boundary(pat,rhs),rhs)
 Checked (?Yes,name,pat,rhs) => (P(K(name),pat),rhs)

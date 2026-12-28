@@ -1,6 +1,6 @@
 # 从平铺工程重建第一版种子
 
-[问题 #31](https://github.com/anreonyr/Verto/issues/31) 包含两项独立检查。`make origin` 从旧编译器复现本版种子。`make verify` 从仓库种子重新编译三代，并独立生成公开目标。两条路径的终点应为同一份 745,488 字节的 ELF。
+[问题 #31](https://github.com/anreonyr/Verto/issues/31) 包含两项独立检查。`make origin` 从旧编译器复现本版种子。`make verify` 从仓库种子重新编译三代，并独立生成公开目标。两条路径的终点应为同一份 755,224 字节的 ELF。
 
 ## 信任起点和复核范围
 
@@ -50,8 +50,8 @@ git cat-file -e 33aa355affce96b382f798d197d9c592a0ef7ada^{commit}
 | runtime | 用 V1.1 构建 `79306cb` 的新输出规则 | 90,456 | 1,269,216 |
 | v12 | 用上一步编译器再编译 [79306cb](https://github.com/anreonyr/Verto/tree/79306cb52cc588b15b604bf4771b9647d6b960a7) | 90,456 | 1,269,344 |
 | v13 | [33aa355](https://github.com/anreonyr/Verto/tree/33aa355affce96b382f798d197d9c592a0ef7ada) 的诊断版，V1.4 沿用这份种子 | 90,939 | 1,270,560 |
-| bridge | 用 V1.3 编译当前源码 | 103,339 | 1,443,128 |
-| current | 用过渡编译器再编译当前源码 | 103,339 | 745,488 |
+| bridge | 用 V1.3 编译当前源码 | 104,418 | 1,457,576 |
+| current | 用过渡编译器再编译当前源码 | 104,418 | 755,224 |
 
 ### 平铺输入和前缀
 

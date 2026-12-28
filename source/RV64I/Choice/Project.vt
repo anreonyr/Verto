@@ -19,10 +19,9 @@ Rules (entry,selectors) => (
     "Search.vt"
     entry
 )
-Vocabulary ~ => "K V P Yes No Less Hit Absent Outside Site Cell Memory PC Link Environment Plus Neg Add Sub Const ReadOnly Multiple"
+Vocabulary ~ => "K V P Label Yes No Less Hit Absent Outside Site Cell Memory PC Link Environment Plus Neg Add Sub Const ReadOnly Multiple"
 Imports ~ => (
     (("Library","Sequence"),"Cat Rev Turn Compare")
     (("Library","Octets"),"Alphabet Bytes Little ToBytes FlattenBits")
-    (("Library","Table"),"Put")
     (("Language","Reader"),"Compile")
 )

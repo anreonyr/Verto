@@ -31,15 +31,17 @@ Bare
 // can justify a missing sibling. Never inspect the actual input here.
 Combine
     (l :: (?RefA,p,_,_),r :: (?RefB,q,_,_)) => SamePath (p,q,p,Pair(l,r))
-    (l :: (?RefA,p,b,_),?Nil) => Sibling (b,p,Pair(l,Nil))
-    (?Nil,r :: (?RefB,p,a,_)) => Sibling (a,p,Pair(Nil,r))
+    (l :: (?RefA,p,b,_),r) => Sibling (b,r,p,Pair(l,r))
+    (l,r :: (?RefB,p,a,_)) => Sibling (a,l,p,Pair(l,r))
     (l,r) => Pair (l,r)
 Pair (l,r) => Fork (Nil,Fork(Bare l,Bare r))
-// Labels preserve the position. A projection has no Arg root.
+// A selected literal proves its own spelling. A label preserves the
+// position beneath it, but a projection has no Arg root.
 Sibling
-    (~,p,other) => SamePath (p,p,p,other)
-    ((?Label,_,pat),p,other) => Sibling (pat,p,other)
-    (_,_,other) => other
+    (~,?Nil,p,other) => SamePath (p,p,p,other)
+    ((?K,#name),(?Constant,#name),p,other) => SamePath (p,p,p,other)
+    ((?Label,_,pat),item,p,other) => Sibling (pat,item,p,other)
+    (_,_,_,other) => other
 SamePath
     (?Arg,?Arg,p,_) => p
     ((?RefA,a,_,_),(?RefA,b,_,_),p,other) => SamePath (a,b,p,other)

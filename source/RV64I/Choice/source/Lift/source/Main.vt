@@ -10,6 +10,7 @@ Shapes
     ~ => ~
     ((((?P,(?K,name),tree),_)) rows) => Inspect (name,FormTree tree,Shapes rows)
 FormTree
+    (?Label,_,pat) => FormTree pat
     ~ => ~
     (?K,x) => x
     (?V,key) => V (key)

@@ -19,16 +19,15 @@ DirectSwap ~ => (
 BytesOut ((?Hit,code)) => ToBytes (FlattenBits Rev code,Alphabet(Bytes ~))
 Translations
     (~,flip,rows) => (Rev rows,flip)
-    (((row) rest),flip,rows) => Step (Translation(row),rest,flip,rows)
+    (((row) rest),flip,rows) => Step (InputShape RegisterRow row,rest,flip,rows)
 Step
     (~,rest,?No,rows) => Translations (rest,Yes,rows)
     (~,rest,?Yes,rows) => Translations (rest,No,rows)
     ((k,l),rest,?No,rows) => Translations (rest,No,(((k,l)) rows))
     ((k,l),rest,?Yes,rows) => Translations (rest,Yes,(((l,k)) rows))
-Translation (row) => InputShape (row,OneRule((row)))
 InputShape
-    (((?P,_,(?P,(?V,(120,53)),(?P,(?V,(120,54)),~))),(?P,(?V,(120,54)),(?P,(?V,(120,53)),~))),_) => ~
-    (((?P,_,(?P,(?V,(120,53)),(?P,(?V,(120,54)),~))),_),diff) => BoundDeltas (StageChanges(diff,Zeros ~,Zeros ~))
+    (((120,53),(120,54)),(?P,(?V,(120,54)),(?P,(?V,(120,53)),~)),_) => ~
+    (((120,53),(120,54)),_,diff) => BoundDeltas (StageChanges(diff,Zeros ~,Zeros ~))
 StageChanges
     (~,k,l) => (k,l)
     (((((?Site,(..*.*)),(?Add,(?Cell,(..*.*)),(?Const,k)))) rest),_,l) => StageChanges (rest,k,l)

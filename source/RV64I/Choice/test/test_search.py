@@ -168,6 +168,8 @@ def main():
     for fuse,exe in [(False,'search.elf'),(True,'final.elf')]:
         if len(sys.argv)>1 and sys.argv[1]!=exe:
             continue
+        assert compile_input(exe, 'F r :: (x5,x6) => r') == b''
+        assert compile_input(exe, 'F r :: (x5,x6) => r{x5 => Add(x5,8)}') == compile_input(exe, source([(8,0)]))
         for bad in ['F (x5,x6) => (x6,x6)', 'F (x5,x6) => (Add(x5,x6),x6)',
                     'F (x0,x6) => (Add(x0,8),x6)', 'F (x5,x6) => (Add(x5,2048),x6)',
                     'F (x5,x6) => (x5,Sub(x6,2049))','Addi x5 x6 8']:
