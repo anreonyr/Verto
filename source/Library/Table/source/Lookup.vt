@@ -4,13 +4,11 @@
 // position, so a write keeps the skipped prefix and delays its tail.
 Find (key,rows) => Seek ((key) : rows)
 Seek
-    (query) => Vacant query
+    (query :: (_ : pending)) => Choose (pending,Occupied(query,~,~),Absent)
     (query :: (#id : _),(#id,item) : rest) => Occupied (query,item,rest)
+    // Specialize Choose on the query tail before building either future.
     (query :: (_),_ : rest) => Seek (query : rest)
     (query,row : rest) => (row : Seek(query : rest))
-Vacant
-    (_) => Absent
-    query => Occupied (query,~,~)
 Occupied
     ((_),item,_) => Hit (item)
     ((key : pending),items,rest) => ((key,PrependRow(items : pending)) : rest)

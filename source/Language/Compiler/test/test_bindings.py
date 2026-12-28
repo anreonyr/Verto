@@ -8,11 +8,12 @@ from support import ROOT, execute, target
 table = ROOT / 'source/Library/Table/source'
 compiler = ROOT / 'source/Language/Compiler/source'
 rules = '\n'.join(p.read_text() for p in [
+    ROOT / 'source/Library/Exact/source/Compare.vt',
     table / 'Lookup.vt', table / 'Rows.vt',
     compiler / 'Index/Names.vt', compiler / 'Image/LinkImage.vt',
 ])
 # Unused packet and image dependencies are data in this private scope.
-external = ('Hit Absent Address Aligned Assemble Bytes Cat EqualityPC FailurePC FormPC '
+external = ('Yes No Hit Absent Address Aligned Assemble Bytes Cat EqualityPC FailurePC FormPC '
             'GetByte GetSymbol Kernel Label Literal Packets Prefix Reject Requests')
 helpers = """
 Bomb 0 => ~

@@ -1,0 +1,20 @@
+// Expand the three tail decisions with the same Choose as Common.
+// The production patterns avoid allocating the unobserved alternatives.
+Seek
+    (query :: (_ : pending)) => Choose (pending,Occupied(query,~,~),Absent)
+    (query :: (#id : _),(#id,item) : rest) => Occupied (query,item,rest)
+    (query :: (_ : pending),row : rest)
+        => Skipped (pending,row,Seek(query : rest))
+Skipped (pending,row,next) => Choose (pending,(row : next),next)
+
+Scan ((answer : owed) : more) => Choose (owed,Advance(answer,owed : more),answer)
+Advance
+    (_,_,~,_ : next) => next
+    (answer,owed :: (x : xs),(y : ys),gap : next)
+        => IfSame ((x,y),Scan((answer : xs),ys,gap : next),Scan((gap : owed),ys,gap : next))
+
+// The consumer's local clauses still own exhaustion, questions and tests.
+Try (ctx :: (_,facts),((pat,rhs) : rest),subject)
+    => Attempt (Match(pat,subject,(facts,~)),rhs,ctx,rest,subject)
+Attempt (result,rhs,ctx,rest,subject)
+    => Choose (result,Selected(result,rhs,ctx,rest,subject),Try(ctx,rest,subject))

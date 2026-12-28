@@ -1,23 +1,19 @@
-// Consume one view. A pair leaves two suspended requests.
+// Slots has already checked the current arity. A previous position
+// requires agreement. Otherwise this view supplies the initial facts.
 Facts request => Align Slots request
 Align
-    ((x,y) : past) => Descend (past,x,y)
-    ((one) : past) => Retain (past : one)
-    _ => ~
+    ~ => ~
+    row :: (view : past) => Choose (past,Common row,Initial view)
+Initial
+    (x,y) => (Facts(x),Facts(y))
+    leaf => leaf
 
-// Each child inherits only its own old position, if one exists.
-Descend
-    (~,x,y) => (Facts(x),Facts(y))
-    (((a,b)),x,y) => (Facts(x,a),Facts(y,b))
+// Both views must have the same arity. A child observes only its own
+// partner. Keep the old spelling first when comparing two leaves.
+Common
+    ((x,y),(a,b)) => (Facts(x,a),Facts(y,b))
+    ((right),(left)) => Agree (left : right)
     _ => ~
-
-// Do not compare payloads until both positions have exactly one slot.
-Retain
-    (~ : one) => (one)
-    (((left)) : right) => Agree (left : right)
-    _ => ~
-
-// Read the old spelling first. Only equal names retain it.
 Agree
     (~) => (~)
     (name :: (#k),#k) => (name)
@@ -30,9 +26,10 @@ Cover
     ((prior : rows),items,prefix,gap,keep)
         => Scan ((prefix : prior),items,gap : Cover(rows,items,prefix,gap,keep))
 
-// A skip changes what completion does. Exhaustion still tries the next row.
+// Complete before inspecting the next item. A gap changes the answer
+// but leaves the entire unmatched suffix in place.
 Scan
     ((answer) : _) => answer
     (_,~,_ : next) => next
-    (row :: (answer,x : xs),(y : ys),gap : next)
-        => Scan (IfSame((x,y),(answer : xs),row{answer => gap}),ys,gap : next)
+    ((answer : owed :: (x : xs)),(y : ys),gap : next)
+        => Scan (IfSame((x,y),(answer : xs),(gap : owed)),ys,gap : next)

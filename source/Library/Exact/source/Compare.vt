@@ -11,3 +11,9 @@ SameLength
     (~,~) => Yes
     ((_ : xs),(_ : ys)) => SameLength (xs,ys)
     (_,_) => No
+
+// A pending position is a pair, even when its head is empty.
+// Select by the outer cell alone. Neither branch has run yet.
+Choose
+    ((_ : _),keep,_) => keep
+    (~,_,next) => next

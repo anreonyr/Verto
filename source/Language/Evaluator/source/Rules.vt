@@ -3,10 +3,13 @@
 Start (program,name,args,facts) => Try ((program,facts),program,P(K(name),args))
 Try
     ((program,_),~,(?P,(?K,name),args)) => Fallback (FirstHead(name,program),name,args)
-    (ctx :: (_,facts),((pat,rhs) : rest),subject) => Selected (Match(pat,subject,(facts,~)),ctx,rest,subject,rhs)
+    (ctx :: (_,facts),((pat,rhs) : rest),subject)
+        => Selected (Match(pat,subject,(facts,~)),rhs,ctx,rest,subject)
+// Specialize Choose before tail calls. Removing the empty result
+// and the unselected body exposes the next attempt unchanged.
 Selected
-    (~,ctx,rest,subject,_) => Try (ctx,rest,subject)
-    (((_,table)),ctx,_,_,rhs) => Evaluate (ctx,rhs,table)
+    (~,_ : retry) => Try retry
+    (((_,table)),rhs,ctx,_,_) => Evaluate (ctx,rhs,table)
 
 // Used only after complete failure, or for Layout's first-clause width proof.
 // A defined head that rejected this input must not become a constructor.

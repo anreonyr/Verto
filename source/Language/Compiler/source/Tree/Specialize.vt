@@ -3,8 +3,8 @@
 Select (rows,input) => Try ((~,~),rows,input)
 Try (_,~,_) => ~
 Selected
-    (((links,table)),_,rest,_,rhs) => ((links,rhs,Evaluate(~,rhs,table)) : rest)
-    ((~ : tests),_,rest,_,_) => ((tests) : rest)
+    (((links,table)),rhs,_,rest,_) => ((links,rhs,Evaluate(~,rhs,table)) : rest)
+    ((~ : tests),_,_,rest,_) => ((tests) : rest)
 
 Specialize (key,rows,defs,shape,failed)
     => ChooseClause (Select(rows,(Arg : shape)),(defs,key,shape,failed))
