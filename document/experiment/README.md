@@ -16,3 +16,4 @@
 | 8 | [工程身份](https://github.com/anreonyr/Verto/blob/904927f9a31f4f30df4148b45f0d3f4185863377/document/experiment/provision/README.md) | 提供者如何自行声明身份，并让使用者只依赖逻辑名称 |
 | 9 | [工程请求](requests/README.md) | 哪些边界必须一直保留到片段和身份分别匹配完毕 |
 | 10 | [原位续算](resume/README.md) | 如何在缺失文件的出现处继续求值，并保留已完成的部分 |
+| 11 | [RING 单文件编译器](ring/README.md) | 一份尚未完成的观察怎样保留或消去一个位置 |

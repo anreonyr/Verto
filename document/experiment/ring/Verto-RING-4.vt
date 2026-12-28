@@ -1,0 +1,2905 @@
+Abort Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Environment Fork FromHead FromTail Front Fwd G GetArg GetByte GetNil GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Link Literal MakePair MakeTwo Mark MatchKey Memory Neg NewKey Nil No Num Open Outside P PC PairTest Plus Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Site Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenPair Word Yes
+
+// VERTO / RING    04    dd1df41    ONE PENDING OBSERVATION
+// Read outward by number. Letters compare different uses of the same information.
+// Main reaches the fixed Core through Admit. Keep the first line when compiling.
+
+// 0    Reference
+// 00   Substitution
+// A miss has no result. Only one result supplies the next pair.
+
+// Cross the keys, then apply both templates to the same old endpoints.
+Step
+    pair :: (((p) : x) : ((q) : y))
+        => Apply (Connect((q),x),Connect((p),y),pair)
+    _ => ~
+Apply
+    ((l),(r),(a : b)) => Join (Connect(l,(a : b)),Connect(r,(b : a)))
+    _ => ~
+
+// A singleton must be a valid path. A fork owns both result positions.
+Connect
+    ((~),x) => (x)
+    (((~ : p)),(x : _)) => Connect ((p),x)
+    ((((~) : p)),(_ : y)) => Connect ((p),y)
+    ((_),_) => ~
+    ((l : r),w) => Join (Connect(l,w),Connect(r,w))
+    _ => ~
+Join
+    ((x),(y)) => ((x : y))
+    _ => ~
+
+Settle pair => Next (Step pair,pair)
+Next
+    (~,pair) => pair
+    ((next),_) => Settle next
+
+// 0a   What remains of one observation?
+// A path key alone is ready. Every outstanding (shape,input) precedes it.
+// A disagreement leaves the work in place. An unknown shape has no rule.
+Trace
+    key :: (_) => key
+    ((?Hole,_) : more) => Trace more
+    ((~,~) : more) => Trace more
+    work :: ((~,_) : _) => work
+    (((a : b),(x : xs)) : more) => Trace ((a,x),(b,xs) : more)
+    work :: (((_ : _),_) : _) => work
+
+// One row is the mask followed by its input. A residual blocks Step.
+// With only (L) left, the two templates select LR and LLR respectively.
+// This removes one prefix on the left and closes the right with empty.
+// LRR reads the original row on a miss and its original tail on a hit.
+Admit row :: (shape : input)
+    => View Settle (((~) : (((~,(~))) : row)) : (Trace((shape,input),(~)) : ((~,~,(~)))))
+View ((_ : (_ : rest)) : _) => rest
+
+// 1    Which position survives?
+// 1a   Choice
+// A pair is not empty even when its head is empty. Compare before opening the remaining row.
+
+// Public projection of two adjacent values. A pair keeps the first
+// position even when its head is empty. No branch is evaluated here.
+Choose
+    ((_ : _),value,_) => value
+    (~,_,value) => value
+
+After (_,after,_) => after
+
+Before (_,_,request) => request
+
+// Both fields describe the same position. Demand only the selected one.
+IfSame
+    row :: @(x,x) => After row
+    ((_,_),_,before) => before
+
+SameTree pair => IfSame (pair,Yes,No)
+
+Two rest :: (_,_) => rest
+
+Three row :: (_,_,_) => row
+
+// Compare before checking the remaining spine. Keep the fields suspended.
+Discharge row :: (pair : rest) => IfSame (pair,Two rest,Three row)
+
+PlaceItem
+    (~,rest,item) => (item : rest)
+    ((_ : more),(_ : rest),item) => PlaceItem (more,rest,item)
+
+FitItem (pair,item,request) => PlaceItem (Choose(request,pair,request),request,item)
+
+// The public request omits the shared suffix. On a hit, align occupied
+// positions with the comparison. An empty request has no positions to align.
+Contract row :: (pair : _) => IfSame (pair,FitItem row,Before row)
+
+// 1b   Spines
+// Compare needs both directions. SameLength forgets which row ran out. A list item lives at L, the next at R.
+
+// Compare two lengths by consuming their slots together.
+Compare (~,~) => Same
+Compare (~,(x : xs)) => Deeper
+Compare ((x : xs),~) => Less
+Compare ((x : xs),(y : ys)) => Compare (xs,ys)
+
+// Unary lengths consume one slot, including a slot containing ~.
+SameLength
+    (~,~) => Yes
+    ((_ : xs),(_ : ys)) => SameLength (xs,ys)
+    (_,_) => No
+
+// Common sequence rules and length comparison.
+Turn (~,acc) => acc
+Turn ((x : xs),acc) => Turn (xs,(x : acc))
+
+Rev xs => Turn (xs,~)
+
+Cat (a,b) => Turn (Rev a,b)
+
+// Only callers with flat names, numeric bytes or register bits use Has.
+// The token stream can contain nested rows and therefore uses delimiters.
+ByteHas (key,~) => No
+ByteHas (#key,(#key : more)) => Yes
+ByteHas (key,(x : more)) => ByteHas (key,more)
+
+PairUp
+    ~ => ~
+    ((a) (b) rest) => (((a,b)) PairUp rest)
+
+// Convert byte bits into the host's opaque byte atoms using the ordered alphabet.
+Alphabet
+    ((only)) => only
+    (xs) => Alphabet (PairUp xs)
+
+ToByte
+    (~,item) => item
+    (((.) rest),(left,_)) => ToByte (rest,left)
+    (((*) rest),(_,right)) => ToByte (rest,right)
+
+ToBytes
+    (~,_) => ~
+    (((bits) rest),tree) => ((ToByte(bits,tree)) ToBytes(rest,tree))
+
+// 1c   Remainders
+// Read, insert and take share a search. On a miss only a writer or a successful take owes the skipped prefix.
+
+Seek
+    (query) => Finish (query)
+    (query :: (#id : _),(#id,item) : rest) => Finish (query,item,rest)
+    // An empty query tail drops this row. Otherwise keep it in place.
+    (query :: (_),_ : rest) => Seek (query : rest)
+    (query,row : rest) => (row : Seek(query : rest))
+
+// Each table uses a single flat key domain. Paths and linker labels
+// have reserved prefixes outside ASCII. Structured keys use field patterns.
+// A key alone reads the first match. Pending fields belong to that
+// position, so a write keeps the skipped prefix and delays its tail.
+Find (key,rows) => Seek ((key) : rows)
+
+// A missing row supplies no fields. Hit(~) still has a value field.
+Finish
+    ((_),item,_) => Hit (item)
+    ((_)) => Absent
+    (query) => Finish (query,~,~)
+    ((key : pending),items,rest) => ((key,PrependRow(items : pending)) : rest)
+
+// A whole row can shadow. Separate fields first need proof of absence.
+// Layout and source locations supply their own observations here.
+Put (key,value,env) => Unique (Find(key,env),key,value,env)
+
+Unique (?Absent,key,value,env) => PrependRow (env,(key,value))
+
+PrependRow
+    (env,row) => (row : env)
+    (env,key,value) => Put (key,value,env)
+
+BoundValue ((?Hit,x)) => x
+
+Skipped
+    (~,_) => ~
+    ((value : rest),entry) => (value,entry : rest)
+
+// Put skipped entries back only when the target was found.
+Take
+    (_,~) => ~
+    (#key,((#key,value) : rest)) => (value : rest)
+    (key,(entry : rest)) => Skipped (Take(key,rest),entry)
+
+ReadLookup
+    (name,~) => Absent
+    (#name,(((#name,origin,identity)) more)) => Hit (origin,identity)
+    (name,((x) xs)) => ReadLookup (name,xs)
+
+LocalByte
+    ((0) (b) _) => b
+    ((_) rest) => LocalByte rest
+    ~ => ~
+
+// Bucket by the first byte of the local spelling. Alternate clauses
+// share a bucket. Only the complete flat label establishes identity.
+Bucket
+    ((255) rest) => Bucket rest
+    ((253) rest) => LocalByte rest
+    ((b) _) => b
+    ~ => ~
+
+EmitItems
+    (?Absent) => ~
+    ((?Hit,items)) => items
+
+EmitLookup (key,buckets) => Find (key,EmitItems(Find(Bucket key,buckets)))
+
+EmitExtend (row :: (key,_),buckets) => Seek ((Bucket key,row) : buckets)
+
+// Pass separate fields for a fresh label, a whole row for shadowing.
+Insert (key,value,buckets) => Seek ((Bucket key,key,value) : buckets)
+
+// 2    What must be observed before the next position?
+// 2a   Evidence
+// Run can inspect leaves. Plan keeps a path and facts. Distinguish no fact from a known empty.
+
+RunLeaves
+    (~,tail) => tail
+    ((?K,k),tail) => P (K(k),tail)
+    ((?P,a,b),tail) => RunLeaves (a,RunLeaves(b,tail))
+
+Normal
+    (?P,x,~) => x
+    // Observing a Form needs the entire leaf sequence, even when the
+    // caller subsequently discards the tail of that projection.
+    xs :: #(_ : _) => xs
+    ~ => ~
+
+// Flatten only the selected occurrence, keeping atom spellings opaque.
+RunObserve (?Hash,item,_) => Hit (Normal RunLeaves(item,~))
+
+// The plain machine address is shared by all uses of a position.
+Bare
+    (?RefA,_,_,path) => path
+    (?RefB,_,_,path) => path
+    term => term
+
+PlanObserve (?Hash,(path : _),_) => Hit ((Jump((254,1),Bare path)))
+
+// The tail is empty on the first visit, a singleton on later visits.
+// A known loss of information stops before any test on the new input.
+Slots
+    (_,~) => ~
+    ((?P : children :: (_,_)) : past) => (children : past)
+    (~ : past) => ((~) : past)
+    ((?K : name :: (_)) : past) => ((name) : past)
+    _ => ~
+
+Agree
+    (~) => (~)
+    (name :: (#k),#k) => (name)
+    _ => ~
+
+// A single view has no history. Two views must agree at this position.
+// Each child inherits only its own partner.
+Facts request => Align Slots request
+
+Align
+    ((x,y)) => (Facts(x),Facts(y))
+    (leaf) => leaf
+    ((x,y),(a,b)) => (Facts(x,a),Facts(y,b))
+    ((right),(left)) => Agree (left : right)
+    _ => ~
+
+// Restore observation order. A missing check blocks source substitution
+// but does not force a value on the way to the next row.
+Tests
+    (~,done) => done
+    (((test) : more),done) => Tests (more,(test : done))
+    ((~ : more),done) => Tests (more,done)
+
+// A miss with work left is ~ followed by the nonempty checks.
+Miss
+    (links,_) => Miss (Tests(links,~))
+    (~) => ~
+    (tests) => (~ : tests)
+
+Keep (link,(links,table)) => ((link : links),table)
+
+// A literal empty leaves nothing. The position belongs to the capture.
+// Only its unfulfilled tail participates in selection and fallback.
+Remember
+    ((~),env) => (env)
+    ((_ : pending),env) => (Keep(pending,env))
+
+EqualTest
+    ((?Jump,(254,1),left),(?Jump,(254,1),right)) => Jump ((254),Fork(Leaves(left),Leaves(right)))
+    (left,right) => Jump (~,Fork(Open(left),Open(right)))
+
+EmitPath (path : _) => path
+
+// 2b   Matching
+// An environment opens the next position. An unpaid test must return to its owner. Compare the two Match groups.
+
+RunBindName (name,value,env :: (_,table)) => (env{table => ((name,value) : table)})
+
+PlanBindName (name,value,env :: (_,table)) => (env{table => ((name,value) : table)})
+
+// Compare closed values by structure. Layout puts the two cases
+// for operands with pending bit tests ahead of this clause.
+RunCompareBound (left,_,right,env) => IfSame ((left,right),(env),~)
+
+PlanCompareBound (prior,_,item,env) => Remember ((~,EqualTest(Bare EmitPath prior,Bare EmitPath item)),env)
+
+RunUnify
+    (?Absent,name,value,env) => RunBindName (name,value,env)
+    ((?Hit,old),name,value,env) => RunCompareBound (old,name,value,env)
+
+PlanUnify
+    (?Absent,name,value,env) => PlanBindName (name,value,env)
+    ((?Hit,old),name,value,env) => PlanCompareBound (old,name,value,env)
+
+RunMatchSpecial (_,_,_) => ~
+
+PlanMatchSpecial (_,_,_) => ~
+
+// As in Core.Connect, ~ is a miss and (env) is one result.
+// Only that singleton can open the next position. A pending test or
+// question belongs to the caller and crosses MatchRest unchanged.
+// The caller supplies its own comparison of pending
+// values and its way to open a single argument. Both retain the occurrence
+// before evaluating a call on the pattern side.
+RunMatch
+    ((?Label,name,pat),arg,env) => RunMatchRest (RunMatch(V(name),arg,env),pat,arg)
+    ((?C,kind,pat),arg,env) => RunMatchProjection (RunObserve(kind,arg,env),pat,env)
+    ((?V,name),item,env :: (_,table)) => RunUnify (Find(name,table),name,item,env)
+    (?Anon,_,env) => (env)
+    (~,~,env) => (env)
+    ((?K,name),(?K,other),env) => IfSame ((name,other),(env),~)
+    ((?P,a,b),(?P,x,xs),env) => RunMatchRest (RunMatchItem(a,x,env),b,xs)
+    (pat,arg,env) => RunMatchSpecial (pat,arg,env)
+
+RunMatchProjection
+    (?Absent,_,_) => ~
+    ((?Hit,value),pat,env) => RunMatch (pat,value,env)
+
+// The shorter row supplies the environment. The longer still owns its result.
+RunMatchRest row :: (_,_,_) => RunMore Admit (((Hole) : Hole) : row)
+RunMore
+    ((env : _),pattern,item) => RunMatch (pattern,item,env)
+    (_,result,_,_) => result
+
+// An ordinary item enters Match unchanged. An unknown pattern fails.
+RunMatchItem (pat,arg,env) => RunMatch (pat,arg,env)
+
+EmptyInput
+    ((_,_,_),env) => Miss env
+    ((path,~),env) => Remember ((path),env)
+    ((path),env) => Remember ((path,Open(Bare path)),env)
+    (_,env) => Miss env
+
+AtomInput
+    (_,(_,_,_),env) => Miss env
+    (#name,(_,(#name)),env) => (env)
+    (k,(p),env) => Remember ((~,EqualTest(Bare p,Constant(k))),env)
+    (_,_,env) => Miss env
+
+// The tail of the path holds facts. A bare path is still dynamic.
+PlanMatch
+    (~,input,env) => EmptyInput (input,env)
+    ((?K,name),input,env) => AtomInput (name,input,env)
+    ((?P,a,b),input,env) => PairInput (a,b,input,env)
+// As in Core.Connect, ~ is a miss and (env) is one result.
+// Only that singleton can open the next position. A pending test or
+// question belongs to the caller and crosses MatchRest unchanged.
+// The caller supplies its own comparison of pending
+// values and its way to open a single argument. Both retain the occurrence
+// before evaluating a call on the pattern side.
+PlanMatch
+    ((?Label,name,pat),arg,env) => PlanMatchRest (PlanMatch(V(name),arg,env),pat,arg)
+    ((?C,kind,pat),arg,env) => PlanMatchProjection (PlanObserve(kind,arg,env),pat,env)
+    ((?V,name),item,env :: (_,table)) => PlanUnify (Find(name,table),name,item,env)
+    (?Anon,_,env) => (env)
+    (pat,arg,env) => PlanMatchSpecial (pat,arg,env)
+
+PlanMatchProjection ((?Hit,item),pat :: (?V,_),env)
+    => PlanMatchRest (Remember((EmitPath item),env),pat,item)
+PlanMatchProjection
+    (?Absent,_,_) => ~
+    ((?Hit,value),pat,env) => PlanMatch (pat,value,env)
+
+PlanMatchRest row :: (_,_,_) => PlanMore Admit (((Hole) : Hole) : row)
+PlanMore
+    ((env : _),pattern,item) => PlanMatch (pattern,item,env)
+    (_,result,_,_) => result
+
+// An ordinary item enters Match unchanged. An unknown pattern fails.
+PlanMatchItem (pat,arg,env) => PlanMatch (pat,arg,env)
+
+PairInput
+    (a,b,(p,x,y),env) => Children (a,b,p,x,y,env)
+    (a,b,(p),env) => Children (a,b,p,~,~,Keep((PairTest(Bare p)),env))
+    (_,_,_,env) => Miss env
+
+// Source positions already contain both children. A machine position keeps
+// its parent, the opposite pattern and the shared address expression.
+Children (a,b,(?P,l,r),x,y,env) => PlanMatchRest (PlanMatchItem(a,(l : x),env),b,(r : y))
+Children (a,b,p,x,y,env)
+    => PlanMatchRest (
+        PlanMatchItem(a,(RefA(p,b,RefA(RefB(Bare p))) : x),env)
+        b
+        (RefB(p,a,RefB(RefB(Bare p))) : y)
+    )
+
+// 2c   Selection
+// A miss retains the next candidate. Only the chosen body owns its later failure. Compare the two Try groups.
+
+// A missing head constructs a value. A defined head with no match fails.
+RunLibrary (name,args) => P (K(name),args)
+
+// A missing head constructs a value. A defined head with no match fails.
+PlanLibrary (name,args) => P (K(name),args)
+
+RunFallback (?Absent,name,args) => RunLibrary (name,args)
+
+PlanFallback (?Absent,name,args) => PlanLibrary (name,args)
+
+RunFirstHead (name,(((?P,(?P,key,_),pat),rhs) : more))
+    => RunFirstHead (name,((P(key,pat),rhs) : more))
+// Used only after complete failure, or for Layout's first-clause width proof.
+// One field pair ends the search. Otherwise the name stays with the tail.
+// A defined head that rejected this input must not become a constructor.
+RunFirstHead
+    (fields) => Hit fields
+    (_,~) => Absent
+    query :: (name,rows :: (((?P,(?K,key),pat),rhs) : more))
+        => RunFirstHead IfSame ((name,key),((pat,rhs)),query{rows => more})
+
+// Used only after complete failure, or for Layout's first-clause width proof.
+// One field pair ends the search. Otherwise the name stays with the tail.
+// A defined head that rejected this input must not become a constructor.
+PlanFirstHead
+    (fields) => Hit fields
+    (_,~) => Absent
+    query :: (name,rows :: (((?P,(?K,key),pat),rhs) : more))
+        => PlanFirstHead IfSame ((name,key),((pat,rhs)),query{rows => more})
+
+// A nested call needs the value. Only a local result form can change it.
+RunPlain value => value
+
+// A nested call needs the value. Only a local result form can change it.
+PlanPlain value => value
+
+RunSubRight (b,a) => P (a,b)
+
+PlanSubRight (b,a) => P (a,b)
+
+Neighbours
+    ((key :: (?K,_) : more),outer) => NextWord (P(key,outer),more)
+    (focus,_) => focus
+
+NextWord (left,more) => (left : Neighbours(more,left))
+
+// Private tables can constrain the pending calls of this item. In a headed
+// table every key has the form P(K(name),outer). A source table uses K(name).
+RunEvaluate (ctx :: ((((?P,(?P,_,_),_),_) : _),_),raw :: ((?K,_) : _),table)
+    => RunEvaluate (ctx,Neighbours(raw,~),table)
+// A pending call only matches its own head and argument.
+// The surrounding call remains in Replace until the argument is demanded.
+RunEvaluate
+    (ctx,(left :: (_ : _) : tail),table) => RunReplace (RunEvaluate(ctx,tail,table),ctx,left)
+    (ctx,focus,table) => RunRebuild (ctx,focus,table)
+
+// Only an exhausted call needs to look up the bare name.
+RunEnd (ctx,(?P,(?P,key,_),args)) => RunEnd (ctx,P(key,args))
+RunEnd ((program,_),(?P,(?K,name),args)) => RunFallback (RunFirstHead(name,program),name,args)
+
+// Skip the context. Only an empty candidate list removes the mask.
+RunTry row :: (_,_,_) => RunAttempt Admit ((Hole,~ : Hole) : row)
+RunAttempt
+    (ctx,_,subject) => RunEnd (ctx,subject)
+    (_,ctx :: (_,facts),((pat,rhs) : rest),subject)
+        => RunSelected (RunMatch(pat,subject,(facts,~)),rhs,ctx,rest,subject)
+
+// The table is demanded only after success. A failed body has no retry.
+RunSelected row :: (_,_,_,_,_) => RunBody Admit ((~ : Hole) : row)
+RunBody
+    (_,_,ctx,rest,subject) => RunTry (ctx,rest,subject)
+    (_,((_,table)),rhs,ctx,_,_) => RunEvaluate (ctx,rhs,table)
+
+RunReplace (value,ctx :: (program,_),left) => RunTry (ctx,program,P(left,RunPlain value))
+
+// A product starts fresh items. Neither bindings nor returned data
+// are traversed again as source.
+RunRebuild
+    (_,~,_) => ~
+    (_,(?V,name),table) => BoundValue (Find(name,table))
+    (_,atom :: (?K,_),_) => atom
+    (ctx,(?P,a,b),table) => RunSubLeft (RunPlain RunEvaluate(ctx,a,table),ctx,b,table)
+
+RunSubLeft (a,ctx,b,table) => RunSubRight (RunPlain RunEvaluate(ctx,b,table),a)
+
+// A pending call only matches its own head and argument.
+// The surrounding call remains in Replace until the argument is demanded.
+PlanEvaluate
+    (ctx,(left :: (_ : _) : tail),table) => PlanReplace (PlanEvaluate(ctx,tail,table),ctx,left)
+    (ctx,focus,table) => PlanRebuild (ctx,focus,table)
+
+PlanTry row :: (_,_,_) => PlanAttempt Admit ((Hole,~ : Hole) : row)
+PlanAttempt
+    (_,_,_) => ~
+    (_,ctx :: (_,facts),((pat,rhs) : rest),subject)
+        => PlanSelected (PlanMatch(pat,subject,(facts,~)),rhs,ctx,rest,subject)
+
+// A nonempty answer may still be a miss that owes tests. Its tail stays closed.
+// Reuse the same five fields. First ask about result, then its first part.
+PlanSelected row :: (_,_,_,_,_) => PlanBody Admit ((~ : Hole) : row)
+PlanBody
+    (_,_,ctx,rest,subject) => PlanTry (ctx,rest,subject)
+    (_ : row) => PlanRow Admit (((~ : Hole) : Hole) : row)
+PlanRow
+    ((_ : tests),_,_,rest,_) => ((tests) : rest)
+    (_,((links,table)),rhs,_,rest,_) => ((links,rhs,PlanEvaluate(~,rhs,table)) : rest)
+
+PlanReplace (args,_,head) => (head : args)
+
+// Substitute each captured position once. Keep calls intact until encoding.
+PlanRebuild (_,(?V,name),table) => EmitPath BoundValue(Find(name,table))
+// A product starts fresh items. Neither bindings nor returned data
+// are traversed again as source.
+PlanRebuild
+    (_,~,_) => ~
+    (_,atom :: (?K,_),_) => atom
+    (ctx,(?P,a,b),table) => PlanSubLeft (PlanPlain PlanEvaluate(ctx,a,table),ctx,b,table)
+
+PlanSubLeft (a,ctx,b,table) => PlanSubRight (PlanPlain PlanEvaluate(ctx,b,table),a)
+
+// Each consumer binds these clauses in its own scope, after its local cases.
+// Only a miss tries the next clause. A selected body owns its failures.
+RunStart (program,name,args,facts) => RunTry ((program,facts),program,P(K(name),args))
+
+// Each consumer binds these clauses in its own scope, after its local cases.
+// Only a miss tries the next clause. A selected body owns its failures.
+PlanStart (program,name,args,facts) => PlanTry ((program,facts),program,P(K(name),args))
+
+// Reading validates the whole, nonempty rule stream before a rule may
+// discard part of its argument. This observes source, never a rule result.
+Execute (program :: #(_ : _),name,args) => RunStart (program,name,args,~)
+
+// A pending position can block source substitution without requiring a test.
+// A miss keeps only the checks reached before the conflict.
+Select (rows,input) => PlanTry ((~,~),rows,input)
+
+// 3    When do bytes denote an occurrence?
+// 3a   Delimiters
+// Inside quotes a slash is data. Only outside can it begin a comment.
+
+// This alphabet is shared, including tokens only consumed by Layout.
+Kind (93) => Mark (93)
+Kind (35) => Mark (Hash)
+Kind (64) => Mark (AtSign)
+Kind (36) => Mark (Cell)
+Kind (126) => Mark (G(~))
+Kind (46) => Mark (Bit(.))
+Kind (42) => Mark (Bit(*))
+Kind (32) => Space
+Kind (9) => Space
+Kind (40) => Mark (40)
+Kind (41) => Mark (41)
+Kind (123) => Mark (123)
+Kind (125) => Mark (125)
+Kind (63) => Mark (MatchKey)
+Kind (33) => Mark (NewKey)
+Kind (58) => Mark (58)
+Kind (44) => Mark (Comma)
+
+// Printable ASCII left after the delimiters and reserved punctuation.
+// A byte outside the alphabet has no matching clause.
+Kind
+    Digit <=
+        (48)
+        (49)
+        (50)
+        (51)
+        (52)
+        (53)
+        (54)
+        (55)
+        (56)
+        (57)
+    Letter <=
+        (97)
+        (98)
+        (99)
+        (100)
+        (101)
+        (102)
+        (103)
+        (104)
+        (105)
+        (106)
+        (107)
+        (108)
+        (109)
+        (110)
+        (111)
+        (112)
+        (113)
+        (114)
+        (115)
+        (116)
+        (117)
+        (118)
+        (119)
+        (120)
+        (121)
+        (122)
+        (65)
+        (66)
+        (67)
+        (68)
+        (69)
+        (70)
+        (71)
+        (72)
+        (73)
+        (74)
+        (75)
+        (76)
+        (77)
+        (78)
+        (79)
+        (80)
+        (81)
+        (82)
+        (83)
+        (84)
+        (85)
+        (86)
+        (87)
+        (88)
+        (89)
+        (90)
+    Word <=
+        (95)
+        (43)
+        (45)
+        (47)
+        (37)
+        (38)
+        (60)
+        (62)
+        (94)
+        (124)
+        (59)
+        (92)
+
+DecimalToken
+    (~,text) => Num (text)
+    ((c : cs),text) => MoreDigits (Kind(c),cs,text)
+
+MoreDigits (?Digit,cs,text) => DecimalToken (cs,text)
+
+Spell
+    (?Letter,text,_) => W (text)
+    (?Word,text,_) => W (text)
+    (?Digit,text,rest) => DecimalToken (rest,text)
+
+Spelling
+    (95) => Hole
+    text :: (45,first : rest) => Spell (Kind(first),text,rest)
+    text :: (first : rest) => Spell (Kind(first),text,rest)
+
+Flush (~,acc) => acc
+Flush (((x) xs),acc) => ((Spelling Rev ((x) xs)) acc)
+
+Codes ~ => (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127)
+
+NextByte
+    (((.) more)) => ((*) more)
+    (((*) more)) => ((.) NextByte(more))
+
+LiteralByte
+    (#c,((#c) _),bits) => bits
+    (c,((_) rest),bits) => LiteralByte (c,rest,NextByte(bits))
+
+// Match bytes with their left and right context before the byte fallback.
+Lex (((61) (62) rest),word,acc) => Lex (rest,~,((Fwd) Flush(word,acc)))
+Lex (((60) (61) rest),word,acc) => Lex (rest,~,((Back) Flush(word,acc)))
+Lex (((58) (58) rest),word,acc) => Lex (rest,~,((BindAs) Flush(word,acc)))
+
+// Parentheses always group a tree. Only field dimensions retain adjacency.
+Lex (((91) rest),~,acc) => Lex (rest,~,((Bracket) acc))
+Lex (((91) rest),word,acc) => Lex (rest,~,((Tight) Flush(word,acc)))
+Lex (((34) rest),word,acc) => StringTokens (rest,~,Flush(word,acc),Codes ~)
+// The lexer uses byte codes only. The resulting tokens are ordinary Verto values.
+Lex (~,word,acc) => Rev Flush(word,acc)
+
+// These classes are disjoint. Digits can continue a name. After an
+// initial digit, only a decimal spelling can reach Num.
+Lex (((ch) rest),word,acc) => Tokenize (Kind(ch),ch,rest,word,acc)
+
+Tokenize (?Space,_,rest,word,acc) => Lex (rest,~,Flush(word,acc))
+Tokenize ((?Mark,token),_,rest,word,acc) => Lex (rest,~,((token) Flush(word,acc)))
+Tokenize (?Letter,ch,rest,word,acc) => Lex (rest,((ch) word),acc)
+Tokenize (?Word,ch,rest,word,acc) => Lex (rest,((ch) word),acc)
+Tokenize (?Digit,ch,rest,word,acc) => Lex (rest,((ch) word),acc)
+
+// A quoted byte is a group of eight literal Bits, in ascending Site order.
+StringTokens
+    (((34) rest),chars,acc,_) => Lex (rest,~,((Literal(Rev chars)) acc))
+    (((c) rest),chars,acc,codes) => StringTokens (rest,((LiteralByte(c,codes,(........))) chars),acc,codes)
+
+Push (pad,~,rows) => rows
+Push (pad,text,rows) => (((pad,Lex(Rev text,~,~))) rows)
+
+InvalidToken ((x) _) => x
+
+ReadScan (~,pad,text,rows) => Rev Push(pad,text,rows)
+ReadScan (((10) rest),pad,text,rows) => ReadScan (rest,~,~,Push(pad,text,rows))
+ReadScan (((13) (10) rest),pad,text,rows) => ReadScan (((10) rest),pad,text,rows)
+ReadScan (((13) rest),pad,text,rows) => InvalidToken ~
+ReadScan (((34) rest),pad,text,rows) => QuotedLine (rest,pad,((34) text),rows)
+ReadScan (((47) (47) rest),pad,text,rows) => Comment (rest,Push(pad,text,rows))
+ReadScan (((32) rest),pad,~,rows) => ReadScan (rest,((0) pad),~,rows)
+ReadScan (((9) rest),pad,~,rows) => ReadScan (rest,((0) (0) (0) (0) pad),~,rows)
+ReadScan (((ch) rest),pad,text,rows) => ReadScan (rest,pad,((ch) text),rows)
+
+QuotedLine (((34) rest),pad,text,rows) => ReadScan (rest,pad,((34) text),rows)
+QuotedLine (((13) rest),pad,text,rows) => InvalidToken ~
+QuotedLine (((10) rest),pad,text,rows) => InvalidToken ~
+QuotedLine (((ch) rest),pad,text,rows) => QuotedLine (rest,pad,((ch) text),rows)
+
+Comment (~,rows) => Rev rows
+Comment (((10) rest),rows) => ReadScan (rest,~,~,rows)
+Comment (((ch) rest),rows) => Comment (rest,rows)
+
+// Raw byte lines. Ignore comments and empty lines, keep the indentation as a list.
+Rows input => ReadScan (input,~,~,~)
+
+// Tokens may contain nested rows. Compare their full structure.
+ReadHas (key,~) => No
+ReadHas (key,((x) more)) => HasEntry (SameTree(key,x),key,more)
+
+HasEntry (?Yes,_,_) => Yes
+HasEntry (?No,key,more) => ReadHas (key,more)
+
+// 3b   Grouping
+// Delimiters cut only at their own depth. Preserve nested tokens for the inner reader.
+
+CheckedItem ?Comma => InvalidToken ~
+CheckedItem x => x
+
+BitRun
+    ~ => ~
+    (((?Bit,b)) bs) => ((Bit(b)) BitRun bs)
+
+OneItem
+    (x) => (x)
+    item :: ((?C,_),_) => item
+    (?MatchKey,name) => MatchKey (name)
+    (?NewKey,name) => NewKey (name)
+    ((?W,key),(?U,edits)) => (W(key),U(edits))
+    ((name) (?BindAs) rest) => ((name) (BindAs) OneItem rest)
+    (((?Bit,b)) bs) => (G(BitRun ((Bit(b)) bs)))
+    ts :: (((?W,_)) (_) _) => (ts)
+
+ReadItems
+    ((x) (?Comma) more) => ((CheckedItem x) ReadItems more)
+    (x) => (CheckedItem x)
+    ts => CollectItem (ts,~)
+
+CollectItem
+    (((?Comma) more),rev) => Cat (OneItem Rev rev,ReadItems more)
+    (~,rev) => OneItem Rev rev
+    (((x) more),rev) => CollectItem (more,((x) rev))
+
+// Only the last fragment may be open. A fixed prefix constructs pairs.
+// Call a rule explicitly when the left side must be traversed.
+Fragments
+    (x) => x
+    (((?G,fixed)) more) => Front (fixed,TailTokens more)
+    (((?Bit,b)) more) => LeadingBits (more,(Bit(b)))
+
+LeadingBits
+    (~,rev) => G (Rev rev)
+    ((((?Bit,b)) more),rev) => LeadingBits (more,((Bit(b)) rev))
+    (ts,rev) => Front (Rev rev,TailTokens ts)
+
+TailTokens
+    ts :: (((?C,_)) _) => OneItem ts
+    ((?MatchKey) xs) => OneItem ((MatchKey) xs)
+    ((?NewKey) xs) => OneItem ((NewKey) xs)
+    ((x) (?BindAs) xs) => OneItem ((x) (BindAs) xs)
+    ((?Bit,b)) => (G((Bit(b))))
+    ts :: (((?W,_)) (_) _) => OneItem ts
+    ts => (Fragments ts)
+
+Packed
+    (?Yes,ts) => G (ReadItems ts)
+    (?No,ts :: (((?C,_)) _)) => G (OneItem ts)
+    (?No,((?MatchKey) xs)) => G (OneItem ((MatchKey) xs))
+    (?No,((?NewKey) xs)) => G (OneItem ((NewKey) xs))
+    (?No,((x) (?BindAs) xs)) => G (OneItem ((x) (BindAs) xs))
+    (?No,(x,(?U,rows))) => G (OneItem (x,U(rows)))
+    (?No,ts :: (((?W,_)) (_) _)) => G (OneItem ts)
+    (?No,ts) => Fragments ts
+
+// Keep both sides under the same G until declarations have been resolved.
+// A bare Front separates the tail from the items. It cannot occur in source.
+PairTokens ((prefix,tail)) => G (Cat(ReadItems prefix,((Front) OneItem tail)))
+
+Cut (((x) xs),k,rev) => CutAt (SameTree(k,x),x,xs,k,rev)
+
+CutAt
+    (?Yes,_,xs,_,rev) => (Rev rev,xs)
+    (?No,x,xs,k,rev) => Cut (xs,k,((x) rev))
+
+// The colon ends the fixed prefix. The right child is one raw item,
+// including a bare Bit, never the singleton manufactured by TailTokens.
+WithTail
+    (~,ts) => Packed (ReadHas(Comma,ts),ts)
+    (((58) _),ts) => PairTokens (Cut(ts,58,~))
+    (((_) more),ts) => WithTail (more,ts)
+
+// A comma closes one item. A group without commas can join fragments.
+// Strip separators before stamping names so local scope is shared by all items.
+GroupTokens (x) => G ((x))
+GroupTokens ts => WithTail (ts,ts)
+
+ReadHeader ((((pad,header)) children)) => Block (header,children)
+
+HeaderAt (?Same,rows) => ReadHeader (rows)
+
+Extra (pad,~,rows) => rows
+Extra (pad,rev,rows) => (((pad,Rev rev)) rows)
+
+Round (?G,_,_,~,~) => InvalidToken ~
+Round (?G,outer,pad,((last) rev),~) => GroupTokens Rev ((last) rev)
+Round (?G,a,b,~,rows) => HeaderAt (Compare(a,b),Rev rows)
+Round (?Vertical,outer,pad,rev,rows) => Vertical (Rev Extra(pad,rev,rows))
+
+EditLine
+    (~,((x) rev),more) => (((~,Rev ((x) rev))) more)
+    (((?Comma) ts),((x) rev),more) => (((~,Rev ((x) rev))) EditLine(ts,~,more))
+    (((?Comma) ts),~,more) => InvalidToken ~
+    (((x) ts),rev,more) => EditLine (ts,((x) rev),more)
+
+EditLines
+    ~ => ~
+    (((pad,ts)) rows) => EditLine (ts,~,EditLines rows)
+
+ByteTokens
+    ~ => ~
+    ((.) bs) => ((Bit((46))) ByteTokens bs)
+    ((*) bs) => ((Bit((42))) ByteTokens bs)
+
+ByteGroups
+    ~ => ~
+    ((bits) more) => ((G(ByteTokens bits)) ByteGroups more)
+
+// Only the representation used by the Core matcher changes here.
+CoreToken
+    ?Hash => C (Hash)
+    ?AtSign => C (AtSign)
+    ?Cell => C (Cell)
+    (?Bit,.) => Bit ((46))
+    (?Bit,*) => Bit ((42))
+    (?Literal,bytes) => G (ByteGroups bytes)
+    token => token
+
+Gather (~,done,~) => Rev done
+Gather ((((pad,row)) rest),done,stack) => Walk (pad,row,rest,~,done,stack)
+
+Walk (pad,~,rest,rev,rows,stack) => Gather (rest,(((pad,Rev rev)) rows),stack)
+Walk (pad,(40),rest,rev,rows,stack) => Gather (rest,~,((Vertical(pad,rev,rows)) stack))
+Walk (pad,((40) ts),rest,rev,rows,stack) => Walk (pad,ts,rest,~,~,((G(pad,rev,rows)) stack))
+Walk (pad,(123),rest,rev,rows,stack) => Gather (rest,~,((U(pad,rev,rows)) stack))
+Walk (pad,((123) ts),rest,rev,rows,stack) => Walk (pad,ts,rest,~,~,((U(pad,rev,rows)) stack))
+Walk (pad,((41) ts),rest,rev,rows,(((kind,outer,saved,done)) stack)) => Walk (outer,ts,rest,((Round(kind,outer,pad,rev,rows)) saved),done,stack)
+Walk (pad,((125) ts),rest,rev,rows,(((?U,outer,saved,done)) stack)) => Walk (outer,ts,rest,((U(EditLines Rev Extra(pad,rev,rows))) saved),done,stack)
+Walk (pad,((x) ts),rest,rev,rows,stack) => Walk (pad,ts,rest,((CoreToken x) rev),rows,stack)
+
+// Single pass over token rows with a stack of unfinished parentheses.
+Grouped text => Gather (Rows text,~,~)
+
+// 3c   Occurrences
+// Mark an occurrence before a shared prefix splits. Copies of the same position keep one source identity.
+
+// Stamp source occurrences before expansion. Paths are strings of 0 and 1.
+// A shared prefix keeps the original identity in every copy.
+StampRows
+    (~,path) => ~
+    ((((pad,ts)) more),path) => (((pad,Stamp(ts,((0) path)))) StampRows(more,((1) path)))
+
+Stamp
+    (~,path) => ~
+    (((x) xs),path) => ((StampOne(x,((0) path))) Stamp(xs,((1) path)))
+
+StampOne
+    ((?W,name),path) => Id (name,path)
+    ((?G,ts),path) => G (Stamp(ts,path))
+    ((?Block,header,rows),path) => Block (Stamp(header,((0) path)),StampRows(rows,((1) path)))
+    ((?Vertical,rows),path) => Vertical (StampRows(rows,path))
+    ((?U,rows),path) => U (StampRows(rows,path))
+StampOne
+    (ts :: (((_ : _)) (_) _),path) => Stamp (ts,path)
+    ((?Front,ts,tail),path) => Front (Stamp(ts,((0) path)),Stamp(tail,((1) path)))
+    (token,path) => token
+
+Finished ((roots,~)) => roots
+
+Forest (level,~,acc) => (Rev acc,~)
+Forest (level,(((pad,row)) more),acc) => ReadLevel (Compare(level,pad),level,pad,row,more,acc)
+
+ReadLevel (?Less,level,pad,row,more,acc) => (Rev acc,(((pad,row)) more))
+ReadLevel (?Same,level,pad,row,more,acc) => Forest (level,more,(((row,~)) acc))
+ReadLevel (?Deeper,level,pad,row,more,(((parent,~)) acc)) => ReturnKids (level,parent,acc,Forest(pad,(((pad,row)) more),~))
+
+ReturnKids (level,parent,acc,(kids,rows)) => Forest (level,rows,(((parent,kids)) acc))
+
+Roots (((pad,row)) rest) => Finished (Forest(pad,(((pad,row)) rest),~))
+
+// The branch has already been stamped. Normalize its delimiters
+// with the same rules used for a horizontal group.
+ImplicitArm (ts) => G (ts)
+
+ExplicitArm (ts) => GroupTokens ts
+
+ArmParts
+    (?No,?No,ts) => ImplicitArm (ts)
+    (_,_,ts) => ExplicitArm (ts)
+
+// Only this level decides where the arm is cut. Children inside
+// parentheses are already single tokens, including any separators.
+ArmGroup (ts) => ArmParts (ReadHas(58,ts),ReadHas(Comma,ts),ts)
+
+Merge (~,kids) => kids
+Merge (inside,~) => inside
+
+WrapArms (prefix,header,~,kids) => ~
+WrapArms (prefix,header,(((body,inside)) more),kids) => (((Cat(prefix,(ArmGroup(Cat(header,body)))),Merge(inside,kids))) WrapArms(prefix,header,more,kids))
+
+// A parenthesized branch contributes one group per direct arm.
+// The next level belongs to the enclosing string, regardless of arrow position.
+ReadAlternatives ~ => ~
+ReadAlternatives (((tokens,kids)) siblings) => Cat (ReadComplete(tokens,kids,~),ReadAlternatives siblings)
+
+ReadComplete (~,kids,rev) => ((Rev rev,kids))
+ReadComplete (((?Block,header,arms)),kids,rev) => WrapArms (Rev rev,header,ReadAlternatives Roots arms,kids)
+ReadComplete (((x) xs),kids,rev) => ReadComplete (xs,kids,((x) rev))
+
+ReadExtend (row,~) => ~
+ReadExtend (row,((path) rest)) => ((((row) path)) ReadExtend(row,rest))
+
+Paths (nodes) => Flatten ReadAlternatives nodes
+
+Flatten ~ => ~
+Flatten (((row,~)) rest) => (((row)) Flatten rest)
+Flatten (((row,kids)) rest) => Cat (ReadExtend(row,Paths(kids)),Flatten rest)
+
+Reversed ((out,pattern),prefix,more) => (Cat(prefix,Cat(pattern,more)),out)
+
+Concat ~ => ~
+Concat ((row) more) => Cat (row,Concat more)
+
+// Reverse only the part from the row with the reverse arrow.
+Direct (~,prefix) => Cut (prefix,Fwd,~)
+Direct (((row) rest),prefix) => Orient (ReadHas(Back,row),row,rest,prefix)
+
+Orient (?No,row,rest,prefix) => Direct (rest,Cat(prefix,row))
+Orient (?Yes,row,rest,prefix) => Reversed (Cut(row,Back,~),prefix,Concat rest)
+
+OrientPaths ~ => ~
+OrientPaths ((path) more) => ((Direct(path,~)) OrientPaths more)
+
+ReadRows (input,path) => OrientPaths Paths(Roots StampRows(Grouped input,path))
+
+Repeated (?Yes,_,env) => env
+
+DeclareAs
+    // Head is a shared marker, never a unique declaration path.
+    ((?Hit,?Outside,_),name,?Head,?Root,env) => (((name,Head,name)) env)
+    ((?Hit,?Outside,prior),name,site,?Root,env) => (((name,site,((0) site))) env)
+    (?Absent,name,origin,?Root,env) => (((name,origin,name)) env)
+    (?Absent,name,site,?InnerMode,env) => (((name,site,((0) site))) env)
+    ((?Hit,prior,_),name,site,_,env) => Repeated (SameTree(prior,site),name,env)
+
+Declare (name,origin,mode,env) => DeclareAs (ReadLookup(name,env),name,origin,mode,env)
+
+Decl
+    (~,mode,names) => names
+    (((?NewKey) ((?Id,name,site)) ts),mode,names) => Decl (ts,mode,Declare(name,site,mode,names))
+    (((x) xs),mode,names) => Decl (xs,mode,names)
+
+// Forward references and repeated rule heads share a file scope.
+Collect
+    (~,env) => env
+    (((((((?Id,head,pos)) args),body)) rest),env) => Collect (rest,Decl(body,Root,Decl(args,Root,Declare(head,Head,Root,env))))
+
+// 3d   Bindings
+// The left side binds a position. A repeated name tests it. Keep a projection check even if its label dies.
+
+Found ((?Hit,origin,value),_) => value
+
+// Keep the spelling next to the lookup that can reject it. Passing the
+// original argument does not request an additional projection.
+Identity (name,names) => Found (ReadLookup(name,names),name)
+
+Use
+    (?Absent,name,names) => K (Identity(name,names))
+    ((?Hit,value),name,names) => W (name)
+
+AsItem
+    ((token),tail) => ((token) tail)
+    (((?C,kind),t),tail) => ((C(kind)) (t) tail)
+    (((name) (?BindAs) rest),tail) => ((name) (BindAs) AsItem(rest,tail))
+    (tokens,tail) => ((tokens) tail)
+
+// A vertical list contributes one element for each path, in leaf order.
+LinesAsItems
+    ~ => ~
+    ((path) more) => AsItem (Concat path,LinesAsItems more)
+
+// Within a group, local declarations precede outer names.
+Scoped (ts,side,locals,names) => ReadResolve (ts,side,locals,Cat(Decl(ts,InnerMode,~),names))
+
+ReadResolve
+    (~,side,locals,names) => ~
+    (((?MatchKey) ((?Id,name,pos)) rest),?Left,locals,names) => ((K(Identity(name,names))) ReadResolve(rest,Left,locals,names))
+    (((?NewKey) ((?Id,name,pos)) rest),side,locals,names) => ((K(Identity(name,names))) ReadResolve(rest,side,locals,names))
+    (((x) xs),side,locals,names) => ((ResolveToken(x,side,locals,names)) ReadResolve(xs,side,locals,names))
+
+UpdatedRows
+    (~,side,locals,names) => ~
+    ((((pad,tokens)) rest),side,locals,names) => (((pad,ReadResolve(tokens,side,locals,names))) UpdatedRows(rest,side,locals,names))
+
+ResolveToken
+    ((?Id,name,pos),?Left,locals,names) => W (name)
+    ((?Id,name,pos),?Right,locals,names) => Use (Find(name,locals),name,names)
+    ((?G,ts),side,locals,names) => G (Scoped(ts,side,locals,names))
+    ((?U,rows),side,locals,names) => U (UpdatedRows(rows,side,locals,names))
+ResolveToken
+    ((?Front,ts,tail),side,locals,names) => Front (Scoped(ts,side,locals,names),Scoped(tail,side,locals,names))
+    (ts :: (((_ : _)) (_) _),?Right,locals,names) => Scoped (ts,Right,locals,names)
+    (ts :: ((?NewKey) _),?Right,locals,names) => Scoped (ts,Right,locals,names)
+    ((?Vertical,rows),side,locals,names) => G (Scoped(LinesAsItems Paths(Roots rows),side,locals,names))
+    (value,side,locals,names) => value
+
+Single (?P,x,~) => x
+
+ReadAttach (label,(?P,item,more)) => P (Label(label,item),more)
+
+Prepend
+    (~,tail) => tail
+    ((?P,x,xs),tail) => P (x,Prepend(xs,tail))
+
+Template
+    ~ => ~
+    ((?Front) tail) => Single Template tail
+    (((?W,label)) (?BindAs) more) => ReadAttach (label,Template more)
+    (((?C,kind)) (t) rest) => P (C(kind,Argument(t)),Template rest)
+    ((?MatchKey) ((?W,name)) rest) => P (K(name),Template rest)
+    ((?NewKey) ((?W,name)) rest) => P (K(name),Template rest)
+    ((token) rest) => P (Field token,Template rest)
+
+// Field patterns. A naked name marks one site. A shared name marks content.
+// Keep labels until all simultaneous replacements have been expanded.
+Field
+    ?Hole => Anon
+    (?Num,bytes) => K (bytes)
+    (?Bit,b) => K (b)
+    (?W,name) => V (name)
+    (?K,name) => K (name)
+    (?G,ts) => Template ts
+    (?Front,ts,tail) => Prepend (Template ts,Single Template tail)
+
+Argument
+    ((?W,key)) => V (key)
+    (?Hole) => Anon
+    (g :: (?G,_)) => Field g
+    (g :: (?Front,_,_)) => Field g
+
+// Each wildcard receives its own key in an unspellable namespace.
+Numbered
+    ((?P,a,b),path) => P (Numbered(a,((0) path)),Numbered(b,((1) path)))
+    ((?Label,name,item),path) => Label (name,Inside(item,path))
+    ((?C,kind,pat),path) => Label (((0) path),C(kind,pat))
+    (?Anon,path) => V (((0) path))
+    (other,path) => other
+
+// An edit may leave an unnamed branch intact. Give each such product
+// its pattern path, stopping at the next label or projection.
+Inside
+    ((?P,a,b),path) => P (ReadPart(a,((0) path)),ReadPart(b,((1) path)))
+    (item,path) => Numbered (item,path)
+
+ReadPart
+    (item :: (?P,_,_),path) => Label (((0) path),Inside(item,path))
+    (item,path) => Numbered (item,path)
+
+MarkShared
+    (?Absent,key,kind,env) => (((key,Shared(kind))) env)
+    ((?Hit,(?Shared,#kind)),key,#kind,env) => (((key,Bound(kind))) env)
+    ((?Hit,(?Bound,#kind)),key,#kind,env) => env
+
+IndexArguments
+    (_,~,env) => env
+    (_,?Anon,env) => env
+    (_,(?K,_),env) => env
+    (kind,(?P,a,b),env) => IndexArguments (kind,b,IndexArguments(kind,a,env))
+    (kind,(?V,key),env) => MarkShared (Find(key,env),key,kind,env)
+
+Index
+    ((?P,a,b),env) => Index (b,Index(a,env))
+    ((?Label,((0) path),(?C,kind,pat)),env) => IndexArguments (kind,pat,env)
+    ((?Label,((0) _),item),env) => Index (item,env)
+    ((?Label,key,item),env) => Index (item,Put(key,item,env))
+    ((?V,((0) path)),env) => env
+    ((?V,name),env) => Put (name,V(name),env)
+    (other,env) => env
+
+Used (?Yes,more) => more
+
+Also
+    (?Yes,_) => Yes
+    (?No,b) => b
+
+ReadReferences
+    (#key,(?V,#key)) => Yes
+    (key,((?K,_) : args)) => ReadReferences (key,args)
+    (key,(?P,a,b)) => Also (ReadReferences(key,a),ReadReferences(key,b))
+    (_,_) => No
+
+// Each projected name must be repeated or used on the right.
+CheckTies
+    (~,_,_) => Yes
+    ((((key,(?Shared,_))) rest),env,rhs) => CheckBound (Find(key,env),key,rest,env,rhs)
+    (((_) rest),env,rhs) => CheckTies (rest,env,rhs)
+
+CheckBound
+    ((?Hit,(?Bound,_)),_,rest,env,rhs) => CheckTies (rest,env,rhs)
+    ((?Hit,(?Shared,_)),key,rest,env,rhs) => Used (ReadReferences(key,rhs),CheckTies(rest,env,rhs))
+
+Triple (a,b,c) => P (a,P(b,P(c,~)))
+
+SitePart
+    ((?P,a,(?P,b,~))) => P (a,P(b,~))
+    (?Anon) => P (Anon,P(Anon,~))
+    ((?V,key)) => Label (key,P(Anon,P(Anon,~)))
+
+CellPart
+    ((?P,a,(?P,b,(?P,c,~)))) => Triple (a,b,c)
+    (?Anon) => Triple (Anon,Anon,Anon)
+    ((?V,key)) => Label (key,Triple(Anon,Anon,Anon))
+
+Expand
+    (?AtSign,pat) => Triple (SitePart(pat),Anon,Anon)
+    (?Cell,pat) => Triple (Anon,CellPart(pat),Anon)
+    (?Hash,pat) => C (Hash,pat)
+
+Capture
+    (?Yes,key,item) => Label (key,item)
+    (?No,_,item) => item
+
+// Capture only positions the result uses. The pattern under the label
+// still owns every test. A projection keeps its original site as before.
+Boundary
+    ((?P,a,b),rhs) => P (Boundary(a,rhs),Boundary(b,rhs))
+    ((?Label,((0) path),(?C,kind,pat)),_) => Label (((0) path),Expand(kind,pat))
+    ((?Label,key,item),rhs) => Capture (ReadReferences(key,rhs),key,Boundary(item,rhs))
+    (x,_) => x
+
+// 3e   Edits
+// Every replacement reads the old bindings. A miss returns control without rebuilding an unchanged sibling.
+
+EditedTail
+    (~,_,miss) => miss
+    ((right : rest),left,_) => (P(left,right) : rest)
+
+Original
+    (?Label,_,item :: (?V,_)) => item
+    (?Label,key,_) => V (key)
+    item => item
+
+Edit
+    (_,~) => ~
+    ((?P,a,b),edits) => EditedHead (Edit(a,edits),a,b,edits)
+    // Private paths cannot be targets.
+    ((?Label,((0) _),part),edits) => Edit (part,edits)
+    ((?Label,name,old),edits) => Descend (Take(name,edits),old,edits)
+    ((?V,name),edits) => Take (name,edits)
+    _ => ~
+
+Descend
+    // A variable alias exposes one target, the label.
+    (~,(?V,_),_) => ~
+    (~,old,edits) => Edit (old,edits)
+    (hit,_,_) => hit
+
+// Pass the remaining targets to the right. Its fallback is the left
+// result with the original right child, or a miss if neither changed.
+EditedHead
+    (~,a,b,edits) => EditedTail (Edit(b,edits),Original a,~)
+    ((left : rest),_,b,_) => EditedTail (Edit(b,rest),left,(P(left,Original b) : rest))
+
+Checked (?Yes,name,pat,rhs) => (P(K(name),pat),rhs)
+
+CheckRule (name,pat,rhs,env) => Checked (CheckTies(env,env,rhs),name,Boundary(pat,rhs),rhs)
+
+ReadSymbol token :: (?K,_) => token
+
+ReadFound
+    (?Absent,name) => K (name)
+    // A second spelling for a variable already has a position.
+    ((?Hit,item :: (?V,_)),_) => item
+    ((?Hit,_),name) => V (name)
+
+ReadRef (name,env) => ReadFound (Find(name,env),name)
+
+Rebuilt (value) => value
+
+// A miss (~) consumes nothing. A hit returns (value : rest).
+// Only a singleton has consumed every target, even when its value is ~.
+Update ((?Hit,root :: (?P,_,_)),edits :: (_ : _)) => Rebuilt Edit (root,edits)
+
+// One position. A singleton ends the row. Otherwise the left token
+// must have a spelling that denotes a symbol before it is read as a value.
+Item
+    (((?W,key),(?U,rows)),env) => Edited (key,rows,env)
+    ((x),env) => ReadValue (x,env)
+    ((x : xs),env) => (ReadSymbol x : Item(xs,env))
+
+// Compile replacements against the original bindings before rebuilding.
+Values (((?Front) tail),env) => Item (tail,env)
+Values
+    (~,_) => ~
+    ((((?W,key)) ((?U,rows)) more),env) => P (Edited(key,rows,env),Values(more,env))
+    (((x) xs),env) => P (ReadValue(x,env),Values(xs,env))
+
+ReadValue
+    ((?W,name),env) => ReadRef (name,env)
+    ((?G,ts),env) => Values (ts,env)
+    ((?Front,ts,tail),env) => Prepend (Values(ts,env),Item(tail,env))
+    ((?Bit,b),_) => K (b)
+// A grouped item in a product can itself be a row. Only source rows
+// re-enter Item. Values produced by replacement never pass through here.
+ReadValue
+    ((?Num,text),_) => K (text)
+    (ts :: (((_ : _)) _),env) => Item (ts,env)
+    (token,_) => ReadSymbol token
+
+Edited (key,rows,env) => Update (Find(key,env),Changes(rows,env,~))
+
+Changes
+    (~,env,acc) => acc
+    ((((pad,tokens)) rows),env,acc) => AddChange (Direct((tokens),~),rows,env,acc)
+
+AddChange ((((?W,name)),rhs),rows,env,acc) => Changes (rows,env,Put(name,Item(rhs,env),acc))
+
+LocalRule (name,tree,body,env) => CheckRule (name,tree,Item(body,env),env)
+
+EmitBody (name,tree,body,names,locals) => LocalRule (name,tree,ReadResolve(body,Right,locals,names),locals)
+
+ScopedRule (name,tree,body,names) => EmitBody (name,tree,body,names,Index(tree,~))
+
+Define (((((?Id,name,site)) args),body),names) => ScopedRule (Identity(name,names),Numbered(Single Template ReadResolve(args,Left,~,names),~),body,names)
+
+CompileAll
+    (~,names) => ~
+    (((row) rest),names) => ((Define(row,names)) CompileAll(rest,names))
+
+SourcePaths (rows,public) => CompileAll (rows,Collect(rows,public))
+
+// Source-to-rules. The result is a sequence of (pattern, replacement) pairs.
+Compile (input,public) => SourcePaths (ReadRows(input,~),public)
+
+Exports
+    ~ => ~
+    (((?W,name)) more) => (((name,Outside,name)) Exports more)
+
+ReadImports
+    ~ => ~
+    (((pad,ts)) rows) => Cat (Exports ts,ReadImports rows)
+
+// Imports travel as data. Read the vocabulary as bytes, not host strings.
+Public (text) => ReadImports Rows text
+
+HeaderLine
+    (((10) body),rev) => Compile (body,Public(Rev ((10) rev)))
+    (((ch) rest),rev) => HeaderLine (rest,((ch) rev))
+
+// Standalone programs include an external-name row. Pass its line
+// terminator through Rows intact, even when the row is otherwise empty.
+ReadProgram input => HeaderLine (input,~)
+
+// The input to this entry is the original file, with no host-side tokenization.
+ReadRun (input,externs,name,args) => Execute (Compile(input,Public(externs)),name,args)
+
+// 4    Which owner can complete this request?
+// 4a   Fragments
+// Source fragments need a newline. Generator inputs keep the exact bytes. Record lengths delimit both.
+
+Bytes ~ => (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255)
+
+Text
+    (~,_) => ~
+    ((((a,b,c,d,e,f,g,.)) more),alphabet) => ((ToByte((.,g,f,e,d,c,b,a),alphabet)) Text(more,alphabet))
+
+Framed
+    (project,~) => (project,~)
+    (project,files :: (_ : _)) => (project,files)
+
+EndRecord ((((44) rest),rev)) => (Rev rev,rest)
+
+DigitsForSize ~ => (48,49,50,51,52,53,54,55,56,57)
+
+TakeBlocks
+    (~,_,pair) => pair
+    (((_) remaining),depth,pair) => TakeBlocks (remaining,depth,TakeBlock(depth,pair))
+
+TakeBlock
+    (~,(((x) xs),rev)) => (xs,((x) rev))
+    ((~),(((a) (b) (c) (d) (e) (f) (g) (h) (i) (j) xs),rev)) => (xs,((j) (i) (h) (g) (f) (e) (d) (c) (b) (a) rev))
+    (((_) depth),pair) => TakeBlocks (DigitsForSize ~,depth,pair)
+
+TakeDigits
+    (~,_,pair) => pair
+    (((n) rest),depth,pair) => TakeDigits (rest,(~ : depth),TakeBlocks(n,depth,pair))
+
+DigitSlots
+    (#b,((#b) _)) => ~
+    (b,((_) more)) => (~ : DigitSlots(b,more))
+
+SizeDigits
+    (((58) src),digits) => EndRecord (TakeDigits(digits,~,(src,~)))
+    (((b) more),digits) => SizeDigits (more,((DigitSlots(b,DigitsForSize ~)) digits))
+
+PositiveSize (first :: ((_) _),rest) => SizeDigits (rest,(first))
+
+Record
+    (((48) (58) (44) rest)) => (~,rest)
+    (((first) more)) => PositiveSize (DigitSlots(first,DigitsForSize ~),more)
+
+FilePairs
+    (~,files) => files
+    (src,files) => FileName (Record(src),files)
+
+FileName ((path :: ((_) _),rest),files) => FileBody (path,Record(rest),files)
+
+FileBody (path,(body,rest),files) => FilePairs (rest,Put(path,body,files))
+
+// Even a descriptor which reads no files consumes the entire packet.
+Sources ((project,rest),files) => Framed (project,FilePairs(rest,files))
+
+// A netstring counts bytes, including NUL, comments and final newlines.
+// Consume powers of ten directly from the input. A wrong length fails
+// before allocating a list of that length.
+PacketFiles (bytes) => Sources (Record(bytes),~)
+
+// An ordered group of source fragments shares one lexical scope.
+// A missing final newline must never let a comment consume the next file.
+SourcesOf
+    (~,_,_) => ~
+    ((path),files,a) => BoundValue (Find(Text(path,a),files))
+    (((path) rest),files,a) => Cat (BoundValue(Find(Text(path,a),files)),((10) SourcesOf(rest,files,a)))
+
+FragmentsOf
+    (~,_) => ~
+    ((key),files) => BoundValue (Find(key,files))
+    (((key) rest),files) => Cat (BoundValue(Find(key,files)),((10) FragmentsOf(rest,files)))
+
+ArgumentsOf
+    (~,_) => ~
+    (((key) rest),files) => Cat (BoundValue(Find(key,files)),ArgumentsOf(rest,files))
+
+// 4b   Owners
+// Resolve the same spelling relative to the requesting instance. Its folder may be different.
+
+OneWord (((#key,_,_)),name :: #key,?No) => name
+
+// The equality against the original lexeme also rejects extra tokens,
+// comments and whitespace. NUL is reserved for the identity separator.
+UnitSymbol (bytes) => OneWord (Public(bytes),bytes,ByteHas(0,bytes))
+
+WordsIn
+    (~,~) => ~
+    (~,rev) => (UnitSymbol(Rev rev))
+    (((32) more),~) => WordsIn (more,~)
+    (((32) more),rev) => ((UnitSymbol(Rev rev)) WordsIn(more,~))
+    (((x) more),rev) => WordsIn (more,((x) rev))
+
+Names (bytes) => WordsIn (bytes,~)
+
+InvalidPart ((c) _) => c
+
+Initial
+    (c,?Letter) => c
+    (45,_) => 45
+    (95,_) => 95
+
+Following
+    (c,?Digit) => c
+    (c,kind) => Initial (c,kind)
+
+Continuation
+    ~ => ~
+    ((c) rest) => ((Following(c,Kind(c))) Continuation rest)
+
+// A path component has a smaller alphabet than a source word.
+// A dash here belongs to the path. Only a source number can have a sign.
+Component
+    ((95)) => InvalidPart ~
+    (((first) rest)) => ((Initial(first,Kind(first))) Continuation rest)
+
+UnitPath (folder,name) => Cat (folder,((47) name))
+
+Components
+    (~,rev) => Component (Rev rev)
+    (((47) tail),rev) => UnitPath (Component(Rev rev),Components(tail,~))
+    (((c) tail),rev) => Components (tail,((c) rev))
+
+// A project key is a nonempty list of names, separated by slash bytes.
+// Preserve separators in the key: Form alone forgets tuple boundaries.
+UnitAddress (text) => Components (text,~)
+
+UnitSibling
+    ((~,_),path) => path
+    ((scope,_),path) => UnitPath (scope,path)
+
+Under
+    (~,leaf) => leaf
+    (group,leaf) => UnitPath (group,leaf)
+
+CleanSegment (name :: ((_) _),?No,?No) => name
+
+Segment (name) => CleanSegment (name,ByteHas(47,name),ByteHas(0,name))
+
+Instance (name,a) => Segment (UnitSymbol(Text(name,a)))
+
+PortName
+    (((46) (47) rest)) => ((46) (47) UnitAddress(rest))
+    (((47) rest)) => ((47) UnitAddress(rest))
+    (name) => UnitAddress (name)
+
+Ports
+    (~,table,_) => table
+    ((((port,owner)) rest),table,a) => Ports (rest,Put(PortName(Text(port,a)),UnitAddress(Text(owner,a)),table),a)
+
+// Instance identity, physical folder and local provider port are independent.
+Bindings
+    (~,table,_) => table
+    ((((owner,folder,selector,ports)) rest),table,a) => Bindings (rest,Put(UnitAddress(Text(owner,a)),(UnitAddress(Text(folder,a)),Instance(selector,a),Ports(ports,~,a)),table),a)
+
+NestedGroup
+    (?No,_) => ~
+    (?Yes,group) => group
+
+// A local child or a nested sibling stays under the same logical root.
+// An absolute reference or a peer at the top level starts a new root.
+GroupOf
+    (prefix :: (_ : _),_,_) => prefix
+    (~,((47) _),_) => ~
+    (~,((46) (47) _),(group,_)) => group
+    (~,_,(group,owner)) => NestedGroup (ByteHas(47,owner),group)
+
+LastPart
+    (~,leaf) => (~,leaf)
+    (((47) prefix),leaf) => (Rev prefix,leaf)
+    (((c) rest),leaf) => LastPart (rest,((c) leaf))
+
+Parent (name) => LastPart (Rev name,~)
+
+// A bare reference selects a sibling, ./ a child, / a root project.
+// The caller chooses whether this is an instance or a physical address.
+Relative
+    (((46) (47) path),base) => UnitPath (base,UnitAddress(path))
+    (((47) path),_) => UnitAddress (path)
+    (path,base) => UnitSibling (Parent(base),UnitAddress(path))
+
+Target
+    ((?Hit,key),_,_,_) => (~,key)
+    (?Absent,port,prefix,ref :: (_,owner)) => (GroupOf(prefix,port,ref),Relative(port,owner))
+
+SameNames
+    (owner,((key) rest),tail) => MoreNames (owner,rest,(((owner,key,key)) tail))
+
+MoreNames
+    (_,~,tail) => tail
+    (owner,names,tail) => SameNames (owner,names,tail)
+
+Imported
+    (owner,(words),a,tail) => SameNames (owner,Names(Text(words,a)),tail)
+    (owner,(key,alias),a,tail) => ((owner,UnitSymbol(Text(key,a)),UnitSymbol(Text(alias,a))) : tail)
+
+Links
+    (~,_) => ~
+    (((provider : names) : rest),a) => Imported (PortName(Text(provider,a)),names,a,Links(rest,a))
+
+Descriptions
+    (~,_,_) => ~
+    ((((owner,paths,shared,imports,out)) rest),files,a) => (((UnitAddress(Text(owner,a)),SourcesOf(paths,files,a),Names(Text(shared,a)),Links(imports,a),Names(Text(out,a)))) Descriptions(rest,files,a))
+
+Description (((owner,entry),units),files,alphabet) => (UnitAddress(Text(owner,alphabet)),UnitSymbol(Text(entry,alphabet)),Descriptions(units,files,alphabet))
+
+Unpack
+    ~ => ~
+    (?K,(46)) => .
+    (?K,(42)) => *
+    (?P,x,xs) => ((Unpack x) Unpack xs)
+
+EvaluateProject ((text,files)) => Description (Unpack ReadRun(text,~,(77,97,105,110),~),files,Alphabet(Bytes ~))
+
+// Evaluate the project as ordinary Core. Its result contains only
+// tuples, empty strings and ASCII literals. No project lexer.
+DescribeProject (bytes) => EvaluateProject (PacketFiles(bytes))
+
+// 4c   Publication
+// Publish every head before following imports. Re-export cycles without a declaration cannot close.
+
+// Project the local bindings onto the public names. Looking up each
+// requested name here also checks unused exports, including re-exports.
+Expose
+    (~,names,out,rows) => (rows,names,out)
+    ((name : more),names,out,rows) => Export (Find(name,names),name,more,names,out,rows)
+
+Export ((?Hit,binding),name,more,names,out,rows) => Published (Put(name,binding,out),more,names,rows)
+
+Published (out :: (_ : _),more,names,rows) => Expose (more,names,out,rows)
+
+Interface (rows,names,out) => Expose (out,names,~,rows)
+
+OwnedKey (owner,name) => (253 : Cat(owner,(0 : name)))
+
+LocalNames
+    (~,_,names) => names
+    (((name,_,_) : rest),owner,names) => LocalNames (rest,owner,Put(name,Head(OwnedKey(owner,name)),names))
+
+AtomNames
+    (~,names) => names
+    ((name : more),names) => AtomNames (more,Put(name,Head(name),names))
+
+UnitImports
+    (~,names) => names
+    (((provider,name,alias) : more),names) => UnitImports (more,Put(alias,Outside(provider,name),names))
+
+DeclareUnit (owner,rows,atoms,imports,out) => Interface (rows,LocalNames(Collect(rows,~),owner,AtomNames(atoms,UnitImports(imports,~))),out)
+
+// Re-exporting an interface requires no placeholder definition.
+UnitRows
+    (~,_) => ~
+    (src,owner) => ReadRows (src,(252 : owner))
+
+IndexUnits
+    (~,table) => Rev table
+    (((owner,src,atoms,imports,out) : more),table) => IndexUnits (more,Put(owner,DeclareUnit(owner,UnitRows(src,owner),atoms,imports,out),table))
+
+LocateEntry
+    (key :: #id,(((?P,(?K,#id),_),_) : _),rows) => (key,rows)
+    (key,(_ : rest),rows) => LocateEntry (key,rest,rows)
+
+// An exported Key is a valid value. Only a defined head can be run.
+// Compare the selected flat key with each head before either backend.
+SelectEntry (entry,rows) => LocateEntry (entry,rows,rows)
+
+PublicBinding ((?Hit,binding),_) => binding
+
+// A public binding is either a declaration or another public binding.
+// Only the latter needs a further lookup. A repeated edge in this path
+// has no declaration. Ordinary mutual calls stop at their two heads.
+UnitResolve
+    ((?Head,key),_,_) => key
+    ((?Outside,owner,name),table,seen) => FromUnit (BoundValue(Find(owner,table)),name,table,Put(OwnedKey(owner,name),~,seen))
+
+FromUnit ((_,_,out),name,table,seen :: (_ : _)) => UnitResolve (PublicBinding(Find(name,out),name),table,seen)
+
+// Resolve every binding in the unit, even if no rule uses the name.
+BindingsOf
+    (~,_,rows,names) => CompileAll (rows,Rev names)
+    (((name,binding) : more),table,rows,names) => Resolved (UnitResolve(binding,table,~),name,more,table,rows,names)
+
+Resolved (key :: (_ : _),name :: (_ : _),more,table,rows,names) => BindingsOf (more,table,rows,((name,Outside,key) : names))
+
+ResolveUnits
+    (~,_) => ~
+    (((_,(rows,bindings,_)) : rest),table) => Cat (BindingsOf(bindings,table,rows,~),ResolveUnits(rest,table))
+
+// The entry starts at the same public interface as every import.
+CloseProject (owner,name,table) => SelectEntry (UnitResolve(Outside(owner,name),table,~),ResolveUnits(table,table))
+
+Arrange ((owner,entry,units)) => CloseProject (owner,entry,IndexUnits(units,~))
+
+// First publish every declaration. No provider needs to precede its
+// consumer, and mutually recursive heads keep their original identity.
+Project (src) => Arrange (DescribeProject(src))
+
+// 4d   Revisits
+// Mark an entering instance before visiting its providers. A known instance closes a reference.
+
+AddOnce
+    (?Yes,_,keys) => keys
+    (?No,key,keys) => ((key) keys)
+
+CheckOwners
+    (~,_,units) => Rev units
+    ((((key,_)) rest),seen,units) => UsedOwner (Find(key,seen),rest,seen,units)
+
+UsedOwner ((?Hit,_),rest,seen,units) => CheckOwners (rest,seen,units)
+
+Default (folder) => (folder,(77,97,105,110),~)
+
+Below
+    ((group,_),(?Hit,route),_) => (group,route)
+    ((group,(folder,_,_)),?Absent,leaf) => (group,Default(UnitPath(folder,leaf)))
+
+// Resolve from the root, even if the parent was never visited. Only a
+// binding on that root replaces its group for the whole logical tree.
+Location (owner,group,bindings) => AtLevel (Parent(owner),Find(owner,bindings),group,bindings)
+
+AtLevel
+    ((~,_),(?Hit,route),_,_) => (~,route)
+    ((~,leaf),?Absent,group,_) => (group,Default(Under(group,leaf)))
+    ((base,leaf),binding,group,bindings) => Below (Location(base,group,bindings),binding,leaf)
+
+// A source expression names a local file, another supplied fragment,
+// an ordered group, or the result of applying a program to byte inputs.
+// Return ordered keys, plus pending reads, pending jobs and claimed slots.
+Include (key,keys) => AddOnce (ByteHas(key,keys),key,keys)
+
+FinishedUnit ((owner,folder,paths,atoms,out),(imports,(seen,units,missing))) => (seen,((owner,folder,paths,atoms,imports,out) : units),missing)
+
+PortUsed
+    (#key,(((#key,_,_)) _),imports) => imports
+    (key,((_) rest),imports) => PortUsed (key,rest,imports)
+
+CheckPorts
+    (~,imports) => imports
+    ((((key,_)) rest),imports) => CheckPorts (rest,PortUsed(key,imports,imports))
+
+Edge ((prefix,port),names,rest) => ((PortName(port),prefix,names) : rest)
+
+CheckedPrefix (name :: #valid,#valid,port) => (name,port)
+
+// Require the whole canonical prefix even when a binding replaces it.
+Qualified (prefix,port) => CheckedPrefix (UnitAddress(prefix),prefix,port)
+
+// A qualified reference starts with a string of bytes. In an ordinary
+// two-letter name the first element is a byte and its head is a bit.
+Reference
+    ((prefix :: ((_ : _) : _),port),a) => Qualified (Text(prefix,a),Text(port,a))
+    (port,a) => (~,Text(port,a))
+
+// Decode a direct dependency once, before expanding its imported names.
+Edges
+    (~,_) => ~
+    (((ref : names) : rest),a) => Edge (Reference(ref,a),names,Edges(rest,a))
+
+UnitAttach (provider,names,a,(tail,state)) => (Imported(provider,names,a,tail),state)
+
+// For a fixed binding table the instance and effective group determine
+// every path, including paths used by its own imports. Check both at joins.
+UnitVisit ((prefix,owner),env :: (_,_,bindings),state :: (seen,_,_)) => Known (Find(owner,seen),owner,env,state,Location(owner,prefix,bindings))
+
+Known
+    ((?Hit,#group),_,_,state,(#group,_)) => state
+    (?Absent,owner,env :: (_,a,_),(seen,units,missing),(group,route :: (folder,_,_))) => OpenFile ((group,owner),env,(((owner,group) : seen),units,missing),route,UnitPath(folder,Text("Project.vt",a)))
+
+OpenFile (ref,env :: (files,_,_),state,route,key) => OpenUnit (Find(key,files),ref,env,state,route,key)
+
+OpenUnit
+    (?Absent,_,_,(seen,units,missing),_,key) => (seen,units,Include(key,missing))
+    ((?Hit,text),ref,env :: (_,a,_),state,(folder,selector,ports),_) => Unit (ref,env,state,folder,ports,Unpack ReadRun(text,~,selector,~),a)
+
+Unit (ref :: (_,owner),env,state,folder,ports,(paths,shared,imports,out),a) => FinishedUnit ((owner,folder,paths,Names(Text(shared,a)),Names(Text(out,a))),UnitReach(CheckPorts(ports,Edges(imports,a)),ref,ports,env,state))
+
+UnitReach
+    (~,_,_,_,state) => (~,state)
+    (((port,prefix,names) : rest),ref,ports,env,state) => UnitFollow (Target(Find(port,ports),port,prefix,ref),names,rest,ref,ports,env,state)
+
+UnitFollow (next :: (_,provider),names,rest,ref,ports,env :: (_,a,_),state) => UnitAttach (provider,names,a,UnitReach(rest,ref,ports,env,UnitVisit(next,env,state)))
+
+// 4e   Requests
+// A pending producer still owes an output. Read missing files first. Reject an active generator cycle.
+
+Claimed (claimed :: (_ : _),key,missing,jobs) => ((key),(missing,jobs,claimed))
+
+Pending
+    ((?Hit,_),_,_,_,jobs) => jobs
+    (?Absent,key,tool,inputs,jobs) => (((key,tool,inputs)) jobs)
+
+Producer (key,tool,files,(inputs,(missing,jobs,claimed))) => Claimed (Put(key,~,claimed),key,missing,Pending(Find(key,files),key,tool,inputs,jobs))
+
+Supplied
+    ((?Hit,_),key,state) => ((key),state)
+    (?Absent,key,(missing,jobs,claimed)) => ((key),(Include(key,missing),jobs,claimed))
+
+SourceKey (key,files,state) => Supplied (Find(key,files),key,state)
+
+MergeKeys (front,(keys,state)) => (Cat(front,keys),state)
+
+Parts
+    (~,_,state) => (~,state)
+    (((part) rest),env,state) => ContinueParts (rest,env,UnitPart(part,env,state))
+
+UnitPart
+    ((~,group),env,state) => Parts (group,env,state)
+    ((~,from,file),(folder,_,_,files,a),state) => SourceKey (UnitPath(Relative(Text(from,a),folder),Segment(Text(file,a))),files,state)
+    ((~,tool,slot,args),env :: (_,owner,goal,files,a),state) => Producer (((64) (47) UnitPath(goal,UnitPath(owner,Segment(Text(slot,a))))),Instance(tool,a),files,Parts(args,env,state))
+    (name,(folder,_,_,files,a),state) => SourceKey (UnitPath(folder,Segment(Text(name,a))),files,state)
+
+ContinueParts (rest,env,(keys,state)) => MergeKeys (keys,Parts(rest,env,state))
+
+PrependUnit ((owner,atoms,imports,out),keys,(rest,state)) => ((((owner,keys,atoms,imports,out)) rest),state)
+
+CollectParts
+    (~,_,state) => (~,state)
+    ((((owner,folder,paths,atoms,imports,out)) rest),env :: (goal,files,a),state) => UnitKeys ((owner,atoms,imports,out),rest,env,Parts(paths,(folder,owner,goal,files,a),state))
+
+UnitKeys (head,rest,env,(keys,state)) => PrependUnit (head,keys,CollectParts(rest,env,state))
+
+Materialize
+    (~,_) => ~
+    ((((owner,keys,atoms,imports,out)) rest),files) => (((owner,FragmentsOf(keys,files),atoms,imports,out)) Materialize(rest,files))
+
+Canonical ((prefix,root)) => (prefix,UnitAddress(root))
+
+Resume
+    (key,inputs,files,(?Ready,rules)) => Invoke (key,ArgumentsOf(inputs,files),rules)
+    (_,_,_,pending) => pending
+
+Goal (goal,env :: (script,_,a),active) => UnitRoot (goal,env,Put(goal,~,active),Unpack ReadRun(script,~,goal,~),a)
+
+UnitRoot (_,_,(_ : _),(~,names),a) => Targets (Text(names,a))
+UnitRoot (goal,env :: (_,files,a),active :: (_ : _),(root,entry,settings),_) => Discover (goal,env,active,Canonical(Reference(root,a)),UnitSymbol(Text(entry,a)),Bindings(settings,~,a))
+
+Discover (goal,env :: (_,files,a),active,ref :: (_,owner),entry,bindings) => Gathered ((goal,env,active,owner,entry,bindings),UnitVisit(ref,(files,a,bindings),(~,~,~)))
+
+Gathered
+    (ctx :: (goal,(_,files,a),_,_,_,bindings),(seen,units,~)) => NextStep (ctx,CollectParts(CheckOwners(bindings,seen,units),(goal,files,a),(~,~,~)))
+    (_,(_,_,missing)) => Read (Rev missing)
+
+// The first unfulfilled job is innermost. Resolve its own project by the
+// same rules. Active targets reject producer cycles independently of imports.
+NextStep
+    ((_,(_,files,_),_,owner,entry,_),(units,(~,~,_))) => Ready (Arrange((owner,entry,Materialize(units,files))))
+    (ctx,(_,(~,jobs,_))) => Generate (ctx,Rev jobs)
+    (_,(_,(missing,_,_))) => Read (Rev missing)
+
+Generate ((_,env :: (_,files,_),active,_,_,_),(((key,tool,inputs)) _)) => Resume (key,inputs,files,Goal(tool,env,active))
+
+BeginBuild (goal,(script,files)) => Goal (goal,(script,files,Alphabet(Bytes ~)),~)
+
+StartBuild ((goal,rest)) => BeginBuild (UnitSymbol(goal),PacketFiles(rest))
+
+// Demand consumes the target, Build.vt and the answers accumulated so far.
+// Every descriptor runs in an independent Core environment.
+Demand (request) => StartBuild (Record(request))
+
+// 5    What survives when an argument is unknown?
+// 5a   Reuse
+// Two siblings can return their parent only while both addresses still carry the same origin.
+
+SamePath
+    (?Arg,?Arg,p,_) => p
+    ((?RefA,a,_,_),(?RefA,b,_,_),p,other) => SamePath (a,b,p,other)
+    ((?RefB,a,_,_),(?RefB,b,_,_),p,other) => SamePath (a,b,p,other)
+    (_,_,_,other) => other
+
+// A selected literal proves its own spelling. A label preserves the
+// position beneath it, but a projection has no Arg root.
+EmitSibling
+    (~,?Nil,p,other) => SamePath (p,p,p,other)
+    ((?K,#name),(?Constant,#name),p,other) => SamePath (p,p,p,other)
+    ((?Label,_,pat),item,p,other) => EmitSibling (pat,item,p,other)
+    (_,_,_,other) => other
+
+Pair (l,r) => Fork (Nil,Fork(Bare l,Bare r))
+
+// Preserve the parent for outer reconstructions. Only the selected row
+// can justify a missing sibling. Never inspect the actual input here.
+Combine
+    (l :: (?RefA,p,_,_),r :: (?RefB,q,_,_)) => SamePath (p,q,p,Pair(l,r))
+    (l :: (?RefA,p,b,_),r) => EmitSibling (b,r,p,Pair(l,r))
+    (l,r :: (?RefB,p,a,_)) => EmitSibling (a,l,p,Pair(l,r))
+    (l,r) => Pair (l,r)
+
+Dispatch
+    ((?Hit,_),name,args) => Delay (name,args)
+    (?Absent,name,args) => Pair (Constant(name),args)
+
+// Empty is Nil, an atom is Constant and a pair is Fork(Nil,Fork(l,r)).
+// Preserve references. A captured projection materializes only on demand.
+Encode
+    (~,_) => Nil
+    ((?K,name),_) => Constant (name)
+    ((?P,a,b),defs) => Combine (Encode(a,defs),Encode(b,defs))
+    (((?K,name) : args),defs) => Dispatch (EmitLookup(name,defs),name,Bare Encode(args,defs))
+    ((?Jump,(254,1),path),_) => Delay ((254,1),path)
+    (path,_) => path
+
+// 5b   Guards
+// A failed prefix can cover a later row. Keep checks encountered before the failure even with identical exits.
+
+// A candidate is (payload,tests). Coverage can only shorten it.
+// A gap saves its singleton tail. A retry uses the full candidate.
+Cover
+    (~ : row) => row
+    ((prior : rows) : row :: (_,tests)) => EmitScan ((~ : prior),tests,rows : row)
+
+EmitScan
+    ((saved) : _) => saved
+    (_,~ : retry) => Cover retry
+    // Both consume y. A hit advances the left side. A gap saves the tests.
+    (left :: (saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
+        => EmitScan (IfSame((x,y),left{owed => xs},left{saved => tests}),ys : retry)
+
+// Cover and Guard consume the same sequence in observation order.
+// Check the parent before opening either child.
+Guard
+    (~,yes,_) => yes
+    (((?PairTest,path) : rest),yes,fail) => Decide (Open(path),fail,Decide(RefA(path),Guard(rest,yes,fail),fail))
+    ((test : rest),yes,fail) => Decide (test,Guard(rest,yes,fail),fail)
+
+Guarded
+    (key,tests,~,next) => (key,Guard(tests,next,next),~)
+    (key,tests,(rhs,body),next) => (key,Guard(tests,body,next),rhs)
+
+EmitAlternatives (rows,ctx :: (_,_,shape,_)) => ChooseClause (Select(rows,(Arg : shape)),ctx)
+
+ChooseClause
+    (~,(_,key,_,_)) => ((key,Reject,~))
+    ((checks :: (_) : rest),ctx) => Clause (checks,rest,ctx)
+    (((links,rhs,body) : rest),ctx :: (defs,_,_,_))
+        => Candidate (rest,ctx,(rhs,Bare Encode(body,defs)),Tests(links,~))
+
+// No failed row can cover an empty test sequence.
+Candidate
+    (_,(_,key,_,_),(rhs,body),~) => ((key,body,rhs))
+    (rest,ctx :: (_,_,_,failed) : row) => Clause (Cover(failed : row),rest,ctx)
+
+// Only the surviving suffix determines which work remains.
+Clause
+    (~ : retry) => EmitAlternatives retry
+    ((tests),rest,ctx) => Emit (rest,ctx,tests,~)
+    ((payload,tests),rest,(defs,key,shape,failed))
+        => Emit (rest,(defs,key,shape,(tests : failed)),tests,payload)
+
+// An empty payload omits the body. An empty RHS still has a body.
+Emit
+    (~,(_,key,_,_),tests,payload) => (Guarded(key,tests,payload,Reject))
+    (rest,(defs,key,shape,failed),tests,payload)
+        => (Guarded(key,tests,payload,Jump(((255) key),Arg)) : EmitAlternatives(rest,(defs,((255) key),shape,failed)))
+
+// 5c   Reachability
+// Substitute a composition only after every producer closes. Revisit a head when previously known facts disappear.
+
+Calls
+    (((?K,name) : tail),rest) => ((name : tail) : Calls(tail,rest))
+    ((?P,a,b),rest) => Calls (a,Calls(b,rest))
+    (_,rest) => rest
+
+Supply
+    (rows :: ((_,_) : _),cases :: ((first,_) : _)) => Supply (rows,cases,first)
+    // Look through the label for demand, but match the original cases.
+    (rows,cases,(?Label,_,pat)) => Supply (rows,cases,pat)
+    (((pat,value) : more),cases,(?P,_,_))
+        => (Calls(value,~),pat,more : Select(cases,(value : Facts(value))))
+    _ => ~
+
+// The first consumer must demand the root. Calls block the pending
+// selection before it can read Facts. All rows use the same cases.
+JoinRows (producers,cases,rows,done)
+    => Fill (Supply(producers,cases),cases,rows,done)
+
+// Keep the original rows until every right side has been filled.
+// Prepending in reverse order restores the original priority.
+Fill
+    (~,_,rows,done :: (_ : _)) => (done : rows)
+    ((~,pat,more,(~,_,body) : _),cases,rows,done)
+        => JoinRows (more,cases,rows,((pat,body) : done))
+    (_,_,rows,_) => (rows)
+
+// Only an unchanged argument can cross both calls. Work once on the
+// original definitions. Producers are stored backwards, consumers try in order.
+Rules
+    (rows :: (((?V,#x),((?K,outer),(?K,inner),?V,#x))),defs)
+        => JoinRows (EmitItems(EmitLookup(inner,defs)),Rev EmitItems(EmitLookup(outer,defs)),rows,~)
+    (rows,_) => (Rev rows)
+
+// Only a successful join has a source row after the new rows.
+// Ordinary code needs only the rows. Symbols also reads the original calls.
+Specialize (key,(rows : _),defs,shape) => EmitAlternatives (rows,(defs,key,shape,~))
+
+// Keep the raw argument tail. Reach uses it for facts and EmitRows needs only the name.
+Uses
+    (~,rest) => rest
+    (((_,body) : rows),rest) => Calls (body,Uses(rows,rest))
+
+// Calls retained by a surviving body give the next work list.
+// Record a head before its body to close cycles. A missing name is data.
+EmitRows
+    (~,_,_,_) => ~
+    (((name : _) : more),defs,inputs,done) => Needed (EmitLookup(name,done),EmitLookup(name,inputs),name,more,defs,inputs,done)
+
+Needed
+    (?Absent,(?Hit,shape),name,more,defs,inputs,done)
+        => Emitted (Specialize(name,Rules(BoundValue(EmitLookup(name,defs)),defs),defs,shape),more,defs,inputs,EmitExtend((name,~),done))
+    (_,_,_,more,defs,inputs,done) => EmitRows (more,defs,inputs,done)
+
+Emitted
+    (~,more,defs,inputs,done) => EmitRows (more,defs,inputs,done)
+    (((key,term,body) : rows),more,defs,inputs,done) => ((key,term) : Emitted(rows,Calls(body,more),defs,inputs,done))
+
+Enter
+    (?Absent,_,_,rest,defs,seen,entry) => EmitReach (rest,defs,seen,entry)
+    ((?Hit,rows),name,facts,rest,defs,seen,entry) => EmitReach (Uses(rows,rest),defs,EmitExtend((name,facts),seen),entry)
+
+EmitVisit
+    (?Absent,name,args,rest,defs,seen,entry) => Enter (EmitLookup(name,defs),name,Facts(args),rest,defs,seen,entry)
+    ((?Hit,old),name,args,rest,defs,seen,entry) => EmitReach (rest,defs,EmitExtend((name,Facts(args,old)),seen),entry)
+
+// One visit discovers all syntactic calls in a group, including nested delays.
+// Further visits align the prior fact with the same position.
+EmitReach
+    (~,defs,seen,entry) => EmitRows (((entry)),defs,seen,~)
+    (((name : args) : rest),defs,seen,entry) => EmitVisit (EmitLookup(name,seen),name,args,rest,defs,seen,entry)
+
+GroupRows
+    // The external entry starts unknown. A real call with empty input is known empty.
+    (~,entry,defs) => Enter (EmitLookup(entry,defs),entry,~,~,defs,~,entry)
+    ((((?P,(?K,name),p),q) : rows),entry,defs) => AddRow (EmitLookup(name,defs),name,(p,q),rows,entry,defs)
+
+AddRow
+    (?Absent,name,row,rows,entry,defs) => GroupRows (rows,entry,EmitExtend((name,(row)),defs))
+    ((?Hit,same),name,row,rows,entry,defs) => GroupRows (rows,entry,EmitExtend((name,(row : same)),defs))
+
+// Validate the complete program before ignoring any definition or alternative.
+// The original dictionary always decides whether a call has a definition.
+Binary (entry,program :: #(_ : _)) => GroupRows (program,entry,~)
+
+// 5d   Return
+// A result reuses a return position. A nested call may have to suspend. Share code after fixing the failure site.
+
+// x9 is the input tree. x10 is the current value.
+EmitValue
+    (?Arg,rest) => ((GetArg) rest)
+    (?Nil,rest) => ((GetNil) rest)
+    ((?Constant,name),rest) => ((Literal(name)) rest)
+    // A source child is two dependent loads. Both fit one eight-byte packet.
+    ((?RefA,(?RefB,?Arg)),rest) => ((FromHead) rest)
+    ((?RefB,(?RefB,?Arg)),rest) => ((FromTail) rest)
+    ((?RefA,(?RefB,x)),rest) => EmitValue (x,((HeadRef) rest))
+    ((?RefB,(?RefB,x)),rest) => EmitValue (x,((TailRef) rest))
+    ((?RefA,x),rest) => EmitValue (x,((LeftRef) rest))
+    ((?RefB,x),rest) => EmitValue (x,((RightRef) rest))
+    // Build both nodes by returning into a second call to the same constructor.
+    ((?Fork,x,(?Fork,y,z)),rest) => EmitValue (x,((Save) EmitValue(y,((Save) EmitValue(z,((MakeTwo) rest))))))
+    ((?Fork,x,y),rest) => EmitValue (x,((Save) EmitValue(y,((MakePair) rest))))
+    ((?Delay,name,x),rest) => EmitValue (x,((Suspend) (Address(name)) rest))
+    ((?Open,x),rest) => EmitValue (x,((Inspect) rest))
+    ((?Leaves,x),rest) => EmitValue (x,((Complete) rest))
+    ((?Jump,name,x),rest) => EmitValue (x,((Invoke) (Address(name)) rest))
+
+// A guard has at least one short failure exit. WhenNil and WhenPair test
+// opposite outcomes. Both keep the original parameter for the next clause.
+EndTerm
+    // Reaching a rule in result position already demands its outer cell.
+    ((?Delay,name,x),rest) => EmitValue (x,((Recur) (Address(name)) rest))
+    (?Reject,rest) => ((Abort) rest)
+    ((?Jump,name,x),rest) => EmitValue (x,((Recur) (Address(name)) rest))
+    ((?Decide,test,yes,?Reject),rest) => EmitValue (test,((WhenNil) (Reject) EndTerm(yes,rest)))
+    ((?Decide,test,yes,(?Jump,name,?Arg)),rest) => EmitValue (test,((WhenNil) (Address(name)) EndTerm(yes,rest)))
+    ((?Decide,test,?Reject,no),rest) => EmitValue (test,((WhenPair) (Reject) EndTerm(no,rest)))
+    ((?Decide,test,(?Jump,name,?Arg),no),rest) => EmitValue (test,((WhenPair) (Address(name)) EndTerm(no,rest)))
+    ((?RefA,x),rest) => EmitValue (RefA(x),((Inspect) (GiveBack) rest))
+    ((?RefB,x),rest) => EmitValue (RefB(x),((Inspect) (GiveBack) rest))
+    (?Arg,rest) => ((GetArg) (Inspect) (GiveBack) rest)
+    (x,rest) => EmitValue (x,((GiveBack) rest))
+
+Labels
+    (~,rest) => rest
+    ((name : more),rest) => ((Label(name)) Labels(more,rest))
+
+// Labels do not advance the PC. Emit all names at the shared block.
+Blocks
+    (~,_) => ~
+    (((name,term) : more),aliases)
+        => Labels (EmitItems(Find(name,aliases)),((Label(name)) EndTerm(term,Blocks(more,aliases))))
+
+// No key keeps a separate site. A key only narrows the search. Inside a
+// returned pair even a bare reference is data, with the empty bucket key.
+FirstKey
+    ((?Delay,key,_),_) => (key)
+    ((?Constant,key),_) => (key)
+    (?Nil,_) => (~)
+    ((?Fork,?Nil,(?Fork,x,_)),_) => FirstKey (x,(~))
+    (_,other) => other
+
+// A local test, failure or forced return still owns its observation site.
+// A constructor returns without opening its children. A tail call passes
+// the existing continuation to its target. Both can share a closed body.
+Share
+    (~,_,kept,aliases) => Blocks (Rev kept,aliases)
+    state :: (rows :: (row :: (_,term) : more),_,_,_)
+        => InternTerm (FirstKey(term,~),row,state{rows => more})
+
+InternTerm
+    (~,row,state :: (_,_,kept,_)) => Share state{kept => (row : kept)}
+    ((key),row,state :: (_,seen,_,_))
+        => InternTerm (EmitItems(EmitLookup(key,seen)),key,row,state)
+    // The original bucket survives until a hit or exhaustion.
+    (group,key,row,state) => Reuse (group,(key,group),state,row)
+
+Reuse
+    (key,state :: (_,_,_,aliases),(name,_))
+        => Share state{aliases => ((key,(name : EmitItems(Find(key,aliases)))) : aliases)}
+    entry :: (rows :: ((key,prior) : rest) : fresh :: (bucket,_,(_,term)))
+        => Reuse IfSame ((prior,term),fresh{bucket => key},entry{rows => rest})
+    (~,(key,group),state :: (_,seen,kept,_),row)
+        => Share state{
+            seen => EmitExtend ((key,(row : group)),seen)
+            kept => (row : kept)
+        }
+
+// Equality and Form comparison already live at EqualityPC and FormPC.
+// Only construction of a demanded Form needs these private labels.
+Projection ~ => (
+    ((254,1),Jump((254,4),Jump((254,2),Fork(Leaves(Arg),Nil))))
+    ((254,2),Decide(RefA(Arg),RefB(Arg),Jump((254,3),Arg)))
+    ((254,3),Decide(RefA(RefA(Arg)),Jump((254,7),Arg),Fork(Nil,Fork(RefA(Arg),RefB(Arg)))))
+    ((254,4),Decide(Arg,Nil,Jump((254,5),Arg)))
+    ((254,5),Decide(RefB(RefB(Arg)),RefA(RefB(Arg)),Jump((254,6),Arg)))
+    ((254,6),Arg)
+    ((254,7),Jump((254,2),Fork(RefA(RefB(RefA(Arg))),Jump((254,2),Fork(RefB(RefB(RefA(Arg))),RefB(Arg))))))
+)
+
+Required
+    (?Yes,ops) => Cat (Blocks(Projection ~,~),ops)
+    (?No,ops) => ops
+
+EmitReferences
+    ~ => No
+    (((?Address,(254,1))) _) => Yes
+    ((_) rest) => EmitReferences rest
+
+// Only materializing a projected value refers to its private entry.
+IncludeProjection (ops) => Required (EmitReferences ops,ops)
+
+// Lower the trees emitted by the compiler. A list of machine
+// packets is built in front of a suffix. Each packet occupies eight bytes.
+// Literal expands to a load and its address once the spelling is known.
+// The two predicates have runtime implementations. Projection remains
+// ordinary binary code, shared by all references in the program.
+Native (rows) => IncludeProjection (Share(rows,~,~,~))
+
+// 6    Where can the next observer find its input?
+// 6a   Bits
+// Registers and immediates occupy distinct fields. Only the final byte assembly reverses octets.
+
+Octets
+    (~,result) => result
+    (((a) (b) (c) (d) (e) (f) (g) (h) more),result) => Octets (more,(((a,b,c,d,e,f,g,h)) result))
+
+FlattenBits
+    ~ => ~
+    ((head) rest) => Cat (head,FlattenBits rest)
+
+// Fields are written MSB first. Output bytes are little endian.
+Little (fields) => Octets (FlattenBits fields,~)
+
+// Numbers in the fixed runtime layout, MSB first.
+RegBits
+    (0) => (.....)
+    (1) => (....*)
+    (2) => (...*.)
+    (3) => (...**)
+    (4) => (..*..)
+    (5) => (..*.*)
+    (6) => (..**.)
+    (7) => (..***)
+    (8) => (.*...)
+    (9) => (.*..*)
+    (10) => (.*.*.)
+    (11) => (.*.**)
+    (12) => (.**..)
+    (13) => (.**.*)
+    (14) => (.***.)
+    (15) => (.****)
+    (16) => (*....)
+    (17) => (*...*)
+    (18) => (*..*.)
+    (19) => (*..**)
+    (20) => (*.*..)
+    (21) => (*.*.*)
+    (22) => (*.**.)
+    (23) => (*.***)
+    (24) => (**...)
+    (25) => (**..*)
+    (26) => (**.*.)
+    (27) => (**.**)
+    (28) => (***..)
+    (29) => (***.*)
+    (30) => (****.)
+    (31) => (*****)
+
+ImmBits
+    ((?Neg,24)) => (*******.*...)
+    ((?Neg,1)) => (************)
+    (0) => (............)
+    (4) => (.........*..)
+    (8) => (........*...)
+    (12) => (........**..)
+    (16) => (.......*....)
+    (20) => (.......*.*..)
+    (24) => (.......**...)
+    (176) => (....*.**....)
+    (184) => (....*.***...)
+    (192) => (....**......)
+    (200) => (....**..*...)
+    (208) => (....**.*....)
+    (216) => (....**.**...)
+    (224) => (....***.....)
+    (232) => (....***.*...)
+    (240) => (....****....)
+    (248) => (....*****...)
+    (256) => (...*........)
+    (264) => (...*....*...)
+    (272) => (...*...*....)
+    (280) => (...*...**...)
+    (288) => (...*..*.....)
+    (296) => (...*..*.*...)
+    (304) => (...*..**....)
+    (312) => (...*..***...)
+    (320) => (...*.*......)
+    (328) => (...*.*..*...)
+    (336) => (...*.*.*....)
+    (344) => (...*.*.**...)
+    (352) => (...*.**.....)
+    (360) => (...*.**.*...)
+    (368) => (...*.***....)
+    (376) => (...*.****...)
+    (384) => (...**.......)
+    (392) => (...**...*...)
+    (400) => (...**..*....)
+    (560) => (..*...**....)
+    (756) => (..*.****.*..)
+    (824) => (..**..***...)
+    (832) => (..**.*......)
+    (836) => (..**.*...*..)
+    (844) => (..**.*..**..)
+    (876) => (..**.**.**..)
+    (892) => (..**.*****..)
+    (908) => (..***...**..)
+    (912) => (..***..*....)
+    (920) => (..***..**...)
+    (1044) => (.*.....*.*..)
+    (1052) => (.*.....***..)
+    (1060) => (.*....*..*..)
+    (1068) => (.*....*.**..)
+    (1076) => (.*....**.*..)
+    (1084) => (.*....****..)
+    (1100) => (.*...*..**..)
+    (1108) => (.*...*.*.*..)
+    (1188) => (.*..*.*..*..)
+    (420) => (...**.*..*..)
+    (496) => (...*****....)
+    (500) => (...*****.*..)
+    (1176) => (.*..*..**...)
+    (1244) => (.*..**.***..)
+    (1256) => (.*..***.*...)
+    (1264) => (.*..****....)
+    (1280) => (.*.*........)
+    (1324) => (.*.*..*.**..)
+    (1340) => (.*.*..****..)
+    (1352) => (.*.*.*..*...)
+    (1372) => (.*.*.*.***..)
+    (1416) => (.*.**...*...)
+    (1472) => (.*.***......)
+    (408) => (...**..**...)
+    (564) => (..*...**.*..)
+    (568) => (..*...***...)
+    (740) => (..*.***..*..)
+    (772) => (..**.....*..)
+    (1508) => (.*.****..*..)
+    (1536) => (.**.........)
+    (1564) => (.**....***..)
+    (1648) => (.**..***....)
+    (1668) => (.**.*....*..)
+    (1700) => (.**.*.*..*..)
+    (1744) => (.**.**.*....)
+    (1756) => (.**.**.***..)
+    (1768) => (.**.***.*...)
+    (1776) => (.**.****....)
+    (704) => (..*.**......)
+    (1440) => (.*.**.*.....)
+    ((?Neg,8)) => (*********...)
+    (848) => (..**.*.*....)
+    (852) => (..**.*.*.*..)
+    (880) => (..**.***....)
+    (1792) => (.***........)
+    (1796) => (.***.....*..)
+    (1820) => (.***...***..)
+    (1860) => (.***.*...*..)
+    (1872) => (.***.*.*....)
+
+Upper ((a,b,c,d,e,f,g,_,_,_,_,_)) => (a,b,c,d,e,f,g)
+
+Lower ((_,_,_,_,_,_,_,a,b,c,d,e)) => (a,b,c,d,e)
+
+// RV64I. Addresses, registers and offsets here are a closed set for the Core.
+// Keep state pattern and instruction fields in the same replacement.
+RV64I
+    ((?Site,d,(?Plus,(?Cell,a),(?Cell,b)))) => Little (((.......),RegBits(b),RegBits(a),(...),RegBits(d),(.**..**)))
+    ((?Site,d,(?Memory,a,k))) => Little ((ImmBits(k),RegBits(a),(.**),RegBits(d),(.....**)))
+    ((?Memory,a,k,(?Cell,b))) => Little ((Upper(ImmBits(k)),RegBits(b),RegBits(a),(.**),Lower(ImmBits(k)),(.*...**)))
+    ((?PC,(?Link,d),(?Plus,(?Cell,a),k))) => Little ((ImmBits(k),RegBits(a),(...),RegBits(d),(**..***)))
+    ((?Environment,0)) => Little (((............),(.....),(...),(.....),(***..**)))
+
+Assemble
+    (~,_) => ~
+    (((instr) rest),table) => Cat (ToBytes(RV64I(instr),table),Assemble(rest,table))
+
+Packets
+    (~,_) => ~
+    (((((key) instructions)) rest),table) => (((key,Assemble(instructions,table))) Packets(rest,table))
+
+// 6b   Addresses
+// A label occupies no packet. A literal takes two. Resolve a forward address only after measuring the stream.
+
+EmitDigit
+    (~,~,xs) => xs
+    (#d,(#d : _),(x : _)) => x
+    (d,(_ : ds),(_ : xs)) => EmitDigit (d,ds,xs)
+    _ => ~
+
+// A digit takes the corresponding position. The end of the digit row
+// takes the suffix that starts the next group.
+Pick (d,xs) => EmitDigit (d,(48,49,50,51,52,53,54,55,56,57),xs)
+
+Tens
+    ~ => ~
+    xs => (xs : Tens Pick(~,xs))
+
+// Keep a view of the same positions at each decimal scale. A single
+// remaining group has no nonzero leading digit, so it adds no level.
+Levels
+    xs :: (_,_ : _) => (xs : Levels Tens xs)
+    _ => ~
+
+Positions bytes => (Levels bytes,(bytes))
+
+EmitFollow
+    (~,n) => n
+    ((d : ds),xs) => EmitFollow (ds,Pick(d,xs))
+
+EmitLevel
+    ((_),key,(xs : _)) => EmitFollow (key,xs)
+    ((_ : ds),key,(_ : more)) => EmitLevel (ds,key,more)
+    _ => ~
+
+// The length selects the starting level. Reject leading zeroes before
+// descent. The last step returns the byte itself, including byte zero.
+Byte
+    ((48,_ : _),_) => ~
+    (key,levels) => EmitLevel (key,key,levels)
+
+Aligned ~ => (0,8,16,24,32,40,48,56,64,72,80,88,96,104,112,120,128,136,144,152,160,168,176,184,192,200,208,216,224,232,240,248)
+
+NextPC
+    ((((_) (next) xs),y,z)) => (((next) xs),y,z)
+    (((_),((_) (next) ys),z)) => (Aligned ~,((next) ys),z)
+    (((_),(_),((_) (next) zs))) => (Aligned ~,Bytes ~,((next) zs))
+
+Claim (row :: (_,(n : _)),levels,names)
+    => (GetSymbol,1,n,(levels,row : EmitExtend(row,names)))
+
+Available
+    (bytes) => bytes
+    (_,(_ : free)) => free
+
+EmitSymbol
+    ((?Hit,(n : _)),_,scope) => (GetSymbol,1,n,scope)
+    (?Absent,key,(levels,last : names)) => Claim ((key,Available last),levels,names)
+
+// The head is the last binding, shared with the index. Before the
+// first claim the row has only its unbound suffix.
+Located
+    (~,key,scope :: (_,_ : names)) => EmitSymbol (EmitLookup(key,names),key,scope)
+    (n,_,scope) => (GetByte,0,n,scope)
+
+Virtual ((((a) _),((b) _),(((_,c)) _))) => (a,b,c,0,0,0,0,0)
+
+// Accumulate packets in reverse order as we advance the PC. Labels
+// disappear here. A literal carries its position, never its spelling.
+Measure
+    (~,pc,labels,_,rev) => (pc,labels,rev)
+    (((?Label,key) : rest),pc,labels,scope,rev)
+        => Measure (rest,pc,Insert(key,Virtual(pc),labels),scope,rev)
+    (((?Literal,key) : rest),pc,labels,scope,rev)
+        => Place (rest,NextPC(NextPC(pc)),labels,scope,rev,key)
+    ((op : rest),pc :: (_ : _),labels,scope,rev)
+        => Measure (rest,NextPC(pc),labels,scope,(op : rev))
+
+Place (rest,pc,labels,scope :: (levels : _),rev,key)
+    => Placed (rest,pc,labels,rev,Located(Byte(key,levels),key,scope))
+
+Placed (rest,pc,labels,rev,(load,page,n,scope))
+    => Measure (rest,pc,labels,scope,(Literal((0,n,page,3,0,0,0,0)),load : rev))
+
+Splice ((a,b,c,d,e,f,g,h),rest) => ((a) (b) (c) (d) (e) (f) (g) (h) rest)
+
+FailurePC ~ => (56,3,1,0,0,0,0,0)
+
+Packet
+    ((?Literal,address),_,_) => address
+    ((?Address,key),labels,_) => BoundValue (EmitLookup(key,labels))
+    (?Reject,_,_) => FailurePC ~
+    (key,_,kit) => BoundValue (Find(key,kit))
+
+// Only code addresses can refer forward. Splice each packet at most once.
+ResolveCode
+    (~,_,_,acc) => acc
+    ((op : more),labels,kit,acc) => ResolveCode (more,labels,kit,Splice(Packet(op,labels,kit),acc))
+
+// 6c   Execution
+// Each request has two instructions. Kernel is ordered data. A tag plus an observation column selects a continuation.
+
+Requests ~ => (
+    Suspend (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1668)))
+    Inspect (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),564)))
+    Complete (PC(Link(31),Plus(Cell(8),1508)),Site(0,Plus(Cell(0),Cell(0))))
+    GetArg (Site(10,Plus(Cell(9),Cell(0))),Site(0,Plus(Cell(0),Cell(0))))
+    GetNil (Site(10,Plus(Cell(23),Cell(0))),Site(0,Plus(Cell(0),Cell(0))))
+    FromHead (Site(10,Memory(9,16)),Site(10,Memory(10,8)))
+    FromTail (Site(10,Memory(9,16)),Site(10,Memory(10,16)))
+    HeadRef (Site(10,Memory(10,16)),Site(10,Memory(10,8)))
+    TailRef (Site(10,Memory(10,16)),Site(10,Memory(10,16)))
+    MakeTwo (PC(Link(31),Plus(Cell(8),844)),PC(Link(31),Plus(Cell(8),844)))
+    LeftRef (Site(10,Memory(10,8)),Site(0,Plus(Cell(0),Cell(0))))
+    RightRef (Site(10,Memory(10,16)),Site(0,Plus(Cell(0),Cell(0))))
+    Save (Memory(18,0,Cell(10)),Site(18,Plus(Cell(18),Cell(21))))
+    MakePair (PC(Link(31),Plus(Cell(8),844)),Site(0,Plus(Cell(0),Cell(0))))
+    GetSymbol (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1416)))
+    GetByte (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),876)))
+    Invoke (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),892)))
+    Recur (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),908)))
+    GiveBack (PC(Link(0),Plus(Cell(8),920)),Site(0,Plus(Cell(0),Cell(0))))
+    // Keep the return position of a folded rejection just as a guard does.
+    Abort (PC(Link(31),Plus(Cell(8),824)),Site(0,Plus(Cell(0),Cell(0))))
+    WhenNil (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),0)))
+    WhenPair (Site(5,Memory(10,0)),PC(Link(31),Plus(Cell(5),4)))
+)
+
+// Five-instruction runtime. The label comments describe offsets from 0x10000.
+// Services are ordinary site replacement patterns. No BEQ or ADDI.
+Kernel ~ => (
+    // 6c.01   Entry   [416, 560)
+    // +416 Start   Linux process entry, no arguments after the program name. argc = 1.
+    Site (12,Memory(2,0))
+    Site (8,Plus(Cell(12),Cell(12)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (8,Plus(Cell(8),Cell(8)))
+    Site (18,Memory(8,176))
+    Site (19,Memory(8,184))
+    Site (21,Memory(8,200))
+    Site (26,Memory(8,208))
+    Site (27,Memory(8,216))
+    Site (28,Memory(8,224))
+    Site (29,Memory(8,232))
+    Site (22,Memory(8,240))
+    Site (30,Memory(8,248))
+    Site (23,Memory(8,256))
+    Site (6,Memory(8,264))
+    Memory (23,0,Cell(6))
+    Site (24,Memory(8,272))
+    Site (25,Memory(8,280))
+    Site (11,Memory(8,288))
+    Site (17,Memory(8,296))
+    Site (16,Memory(8,304))
+    Site (20,Memory(8,312))
+    Memory (20,0,Cell(23))
+    // 6c.02   Read bytes   [560, 672)
+    // +560 Read   Reading one byte at scratch+1 gives atom base + 256 * byte.
+    Memory (11,Neg(1),Cell(16))
+    Site (10,Plus(Cell(0),Cell(0)))
+    Environment (0)
+    Site (5,Plus(Cell(10),Cell(10)))
+    Site (5,Plus(Cell(5),Cell(5)))
+    Site (5,Plus(Cell(5),Cell(5)))
+    Site (5,Plus(Cell(5),Cell(22)))
+    Memory (5,0,Cell(30))
+    Site (6,Memory(8,320))
+    Memory (22,0,Cell(6))
+    Site (6,Memory(8,328))
+    Memory (22,8,Cell(6))
+    Site (6,Memory(5,0))
+    PC (Link(0),Plus(Cell(6),0))
+    // +616 Byte   Initialize the shared atom header and append one list element.
+    Site (5,Memory(11,Neg(1)))
+    Memory (5,0,Cell(24))
+    Memory (5,8,Cell(5))
+    Memory (20,0,Cell(19))
+    Memory (19,0,Cell(25))
+    Memory (19,8,Cell(23))
+    Site (6,Plus(Cell(19),Cell(29)))
+    Memory (19,16,Cell(6))
+    Memory (6,0,Cell(25))
+    Memory (6,8,Cell(5))
+    Site (20,Plus(Cell(6),Cell(28)))
+    Memory (20,0,Cell(23))
+    Site (19,Plus(Cell(6),Cell(29)))
+    PC (Link(0),Plus(Cell(8),560))
+    // 6c.03   Enter the compiled rule   [672, 704)
+    // +672 Begin   The input tree itself is Arg.
+    Site (9,Memory(23,16))
+    Site (10,Plus(Cell(9),Cell(0)))
+    Memory (18,0,Cell(23))
+    Site (5,Memory(8,336))
+    Memory (18,8,Cell(5))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (5,Memory(8,192))
+    PC (Link(0),Plus(Cell(5),0))
+    // 6c.04   Save both compared positions   [704, 740)
+    // +704 CompareChildren   An earlier difference leaves later children untouched.
+    // Preserve both occurrences and the comparison base across nested matches.
+    Memory (18,0,Cell(6))
+    Memory (18,8,Cell(5))
+    Memory (18,16,Cell(20))
+    Site (18,Plus(Cell(18),Cell(29)))
+    Site (10,Plus(Cell(5),Cell(0)))
+    Site (7,Memory(10,0))
+    PC (Link(31),Plus(Cell(7),564))
+    Site (10,Memory(18,Neg(24)))
+    PC (Link(0),Plus(Cell(8),1440))
+    // 6c.05   Write validated bytes   [740, 824)
+    // +740 Print   Only validated byte positions reach this pass.
+    Site (20,Plus(Cell(10),Cell(0)))
+    Site (17,Memory(8,344))
+    // +748 Output
+    Site (5,Memory(20,0))
+    PC (Link(0),Plus(Cell(5),24))
+    // +756 Write
+    Site (6,Memory(20,16))
+    Site (20,Memory(6,16))
+    Site (5,Memory(6,8))
+    PC (Link(0),Plus(Cell(8),1744))
+    Site (10,Plus(Cell(12),Cell(0)))
+    Environment (0)
+    Site (5,Plus(Cell(10),Cell(10)))
+    Site (5,Plus(Cell(5),Cell(5)))
+    Site (5,Plus(Cell(5),Cell(5)))
+    Site (5,Plus(Cell(5),Cell(22)))
+    Memory (5,0,Cell(30))
+    Site (6,Memory(8,248))
+    Memory (22,0,Cell(6))
+    Site (6,Memory(8,352))
+    Memory (22,8,Cell(6))
+    Site (6,Memory(5,0))
+    PC (Link(0),Plus(Cell(6),0))
+    // 6c.06   Exit with the original return site   [824, 844)
+    // +824 Die
+    Site (10,Plus(Cell(12),Cell(0)))
+    PC (Link(0),Plus(Cell(8),836))
+    // +832 Done
+    Site (10,Plus(Cell(0),Cell(0)))
+    // +836 Exit
+    Site (17,Memory(8,360))
+    Environment (0)
+    // 6c.07   Make one pair   [844, 892)
+    // +844 Pair   3 cells per node. The first word is the dispatch entry.
+    Site (18,Plus(Cell(18),Cell(26)))
+    Site (5,Memory(18,0))
+    Memory (19,0,Cell(25))
+    Memory (19,8,Cell(5))
+    Memory (19,16,Cell(10))
+    Site (10,Plus(Cell(19),Cell(0)))
+    Site (19,Plus(Cell(19),Cell(29)))
+    PC (Link(0),Plus(Cell(31),0))
+    // +876 Atom   A payload is the address of one interned atom.
+    Site (10,Memory(31,0))
+    Memory (10,0,Cell(24))
+    Memory (10,8,Cell(10))
+    PC (Link(0),Plus(Cell(31),8))
+    // 6c.08   Save or reuse a frame   [892, 936)
+    // +892 Call
+    Memory (18,0,Cell(9))
+    Site (5,Plus(Cell(31),Cell(21)))
+    Memory (18,8,Cell(5))
+    Site (18,Plus(Cell(18),Cell(28)))
+    // +908 Tail
+    Site (9,Plus(Cell(10),Cell(0)))
+    // +912 Retry
+    Site (5,Memory(31,0))
+    PC (Link(0),Plus(Cell(5),0))
+    // +920 Return
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (9,Memory(18,0))
+    Site (5,Memory(18,8))
+    PC (Link(0),Plus(Cell(5),0))
+    // 6c.09   Tag rows   [936, 1020)
+    // +936 NilTag   Offsets 0,4 guards / 8 compare left / 12,16,20 compare right / 24 output
+    PC (Link(0),Plus(Cell(31),8))
+    PC (Link(0),Plus(Cell(8),912))
+    PC (Link(0),Plus(Cell(8),1052))
+    PC (Link(0),Plus(Cell(8),1100))
+    PC (Link(0),Plus(Cell(8),1188))
+    PC (Link(0),Plus(Cell(8),1188))
+    PC (Link(0),Plus(Cell(8),832))
+    // +964 PairTag   Offsets 0,4 guards / 8 compare left / 12,16,20 compare right / 24 output
+    PC (Link(0),Plus(Cell(8),912))
+    PC (Link(0),Plus(Cell(31),8))
+    PC (Link(0),Plus(Cell(8),1060))
+    PC (Link(0),Plus(Cell(8),1188))
+    PC (Link(0),Plus(Cell(8),1108))
+    PC (Link(0),Plus(Cell(8),1188))
+    PC (Link(0),Plus(Cell(8),756))
+    // +992 AtomTag   Offsets 0,4 guards / 8 compare left / 12,16,20 compare right / 24 output
+    PC (Link(0),Plus(Cell(8),912))
+    PC (Link(0),Plus(Cell(31),8))
+    PC (Link(0),Plus(Cell(8),1068))
+    PC (Link(0),Plus(Cell(8),1188))
+    PC (Link(0),Plus(Cell(8),1188))
+    PC (Link(0),Plus(Cell(8),1756))
+    PC (Link(0),Plus(Cell(8),824))
+    // 6c.10   Compare structure   [1020, 1076)
+    // +1020 Compare   Iterative structural equality. Stack top always has a continuation.
+    Site (20,Plus(Cell(18),Cell(0)))
+    Site (7,Memory(8,368))
+    Memory (18,0,Cell(7))
+    Site (18,Plus(Cell(18),Cell(29)))
+    Site (5,Memory(10,8))
+    Site (6,Memory(10,16))
+    // +1044 NextPair
+    Site (7,Memory(5,0))
+    PC (Link(0),Plus(Cell(7),8))
+    // +1052 NilLeft
+    Site (7,Memory(6,0))
+    PC (Link(0),Plus(Cell(7),12))
+    // +1060 PairLeft
+    Site (7,Memory(6,0))
+    PC (Link(0),Plus(Cell(7),16))
+    // +1068 AtomLeft
+    Site (7,Memory(6,0))
+    PC (Link(0),Plus(Cell(7),20))
+    // 6c.11   Choose by interned identity   [1076, 1100)
+    // +1076 Tree comparison resumes with the next deferred pair.
+    Site (17,Memory(8,376))
+    Site (16,Memory(8,384))
+    // +1084 Both observers supply different (x17) and same (x16).
+    // Write both futures at their positions. Read the first position back.
+    // The second write wins precisely when the two complete paths coincide.
+    Memory (5,16,Cell(17))
+    Memory (6,16,Cell(16))
+    Site (7,Memory(5,16))
+    PC (Link(0),Plus(Cell(7),0))
+    // 6c.10   Compare structure (continued)   [1100, 1200)
+    // +1100 Same
+    Site (7,Memory(18,Neg(24)))
+    PC (Link(0),Plus(Cell(7),0))
+    // +1108 Recurse   Defer comparison of tails. Descend into heads.
+    Site (5,Memory(5,16))
+    Site (6,Memory(6,16))
+    Site (7,Memory(8,392))
+    Memory (18,0,Cell(7))
+    Site (7,Memory(5,16))
+    Memory (18,8,Cell(7))
+    Site (7,Memory(6,16))
+    Memory (18,16,Cell(7))
+    Site (18,Plus(Cell(18),Cell(29)))
+    Site (5,Memory(5,8))
+    Site (6,Memory(6,8))
+    PC (Link(0),Plus(Cell(8),704))
+    // +1156 Pop
+    Site (7,Memory(8,400))
+    Site (18,Plus(Cell(18),Cell(7)))
+    Site (5,Memory(18,8))
+    Site (6,Memory(18,16))
+    PC (Link(0),Plus(Cell(8),704))
+    // +1176 Agree
+    Site (18,Plus(Cell(20),Cell(0)))
+    Site (10,Plus(Cell(23),Cell(0)))
+    PC (Link(0),Plus(Cell(8),920))
+    // +1188 Different
+    Site (18,Plus(Cell(20),Cell(0)))
+    Site (10,Plus(Cell(9),Cell(0)))
+    PC (Link(0),Plus(Cell(8),920))
+    // 6c.12   Compare leaf order   [1200, 1416)
+    // Each pending tail is (visit address, tail). The bottom continuation
+    // enters the next phase. Tag entries are 28 bytes apart like NilTag,
+    // PairTag and AtomTag. Empty subtrees consume no atoms.
+    // +1200 CompareForm   x20 saves the caller stack. x13 borrows unused heap until return.
+    Site (20,Plus(Cell(18),Cell(0)))
+    Site (13,Plus(Cell(19),Cell(0)))
+    Site (5,Memory(10,8))
+    PC (Link(14),Plus(Cell(8),1244))
+    // +1216 FinishLeft   Terminate the array of interned atoms, then consume it from the start.
+    Memory (13,0,Cell(23))
+    Site (13,Plus(Cell(19),Cell(0)))
+    Site (5,Memory(10,16))
+    PC (Link(14),Plus(Cell(8),1352))
+    // +1232 FinishRight   Only the terminator can dispatch to Agree.
+    Site (6,Memory(13,0))
+    Site (7,Memory(6,0))
+    PC (Link(0),Plus(Cell(7),496))
+    // +1244 StartLeft
+    Memory (18,0,Cell(14))
+    Site (18,Plus(Cell(18),Cell(28)))
+    PC (Link(15),Plus(Cell(8),1256))
+    // +1256 VisitLeft
+    Site (7,Memory(5,0))
+    PC (Link(0),Plus(Cell(7),328))
+    // +1264 PopLeft
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (5,Memory(18,8))
+    Site (7,Memory(18,0))
+    PC (Link(0),Plus(Cell(7),0))
+    // +1280 AtomLeftForm
+    Memory (13,0,Cell(5))
+    Site (13,Plus(Cell(13),Cell(21)))
+    PC (Link(0),Plus(Cell(8),1264))
+    // +1292 PairLeftForm
+    Site (5,Memory(5,16))
+    Site (6,Memory(5,16))
+    Memory (18,8,Cell(6))
+    Memory (18,0,Cell(15))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (5,Memory(5,8))
+    PC (Link(0),Plus(Cell(8),1256))
+    // +1320 AtomDispatchLeft
+    PC (Link(0),Plus(Cell(8),1768))
+    // +1324 StartRight
+    Site (17,Memory(8,376))
+    Memory (18,0,Cell(14))
+    Site (18,Plus(Cell(18),Cell(28)))
+    PC (Link(15),Plus(Cell(8),1340))
+    // +1340 VisitRight
+    Site (7,Memory(5,0))
+    PC (Link(0),Plus(Cell(7),420))
+    // +1348 Unused dispatch slot
+    PC (Link(0),Plus(Cell(8),1188))
+    // +1352 RightSetup
+    PC (Link(16),Plus(Cell(8),1324))
+    // +1356 PopRight
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (5,Memory(18,8))
+    Site (7,Memory(18,0))
+    PC (Link(0),Plus(Cell(7),0))
+    // +1372 RightAtom
+    Site (6,Memory(13,0))
+    Site (7,Memory(6,0))
+    PC (Link(0),Plus(Cell(7),500))
+    // +1384 PairRightForm
+    Site (5,Memory(5,16))
+    Site (6,Memory(5,16))
+    Memory (18,8,Cell(6))
+    Memory (18,0,Cell(15))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (5,Memory(5,8))
+    PC (Link(0),Plus(Cell(8),1340))
+    // +1412 AtomDispatchRight
+    PC (Link(0),Plus(Cell(8),1776))
+    // 6c.07   Make one pair (continued)   [1416, 1432)
+    // +1416 Only the linker creates non-byte atoms. Preserve their ordinary identity.
+    Site (10,Memory(31,0))
+    Memory (10,24,Cell(21))
+    PC (Link(0),Plus(Cell(8),880))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // 6c.12   Compare leaf order (continued)   [1432, 1440)
+    // +1432 EndNilTag
+    PC (Link(0),Plus(Cell(8),1176))
+    // +1436 Exhausted
+    PC (Link(0),Plus(Cell(8),1188))
+    // 6c.04   Save both compared positions (continued)   [1440, 1472)
+    // +1440 CompareRight   The Form cursor only uses Nil and Atom slots.
+    // A forced child now contains its result, so restore the original pointers.
+    Site (7,Memory(10,0))
+    PC (Link(31),Plus(Cell(7),564))
+    Site (7,Memory(8,400))
+    Site (18,Plus(Cell(18),Cell(7)))
+    Site (6,Memory(18,0))
+    Site (5,Memory(18,8))
+    Site (20,Memory(18,16))
+    PC (Link(0),Plus(Cell(8),1044))
+    // 6c.13   Validate before writing   [1472, 1488)
+    // +1472 Print the already observed root.
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (10,Memory(18,0))
+    PC (Link(0),Plus(Cell(8),740))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // 6c.12   Compare leaf order (continued)   [1488, 1500)
+    // +1488 EndAtomTag
+    PC (Link(0),Plus(Cell(8),1188))
+    // +1492 Form resumes with the next leaf. Both inputs are complete.
+    Site (13,Plus(Cell(13),Cell(21)))
+    PC (Link(0),Plus(Cell(8),1084))
+    // 6c.14   Observe a cell   [1500, 1584)
+    // +1500 OpenNil   Tag +564 returns a single layer. Tag +568 visits all leaves.
+    PC (Link(0),Plus(Cell(31),0))
+    PC (Link(0),Plus(Cell(8),1536))
+    // +1508 Complete   Keep the original occurrence. Visit the head before the tail.
+    Memory (18,0,Cell(10))
+    Memory (18,8,Cell(31))
+    Site (18,Plus(Cell(18),Cell(28)))
+    PC (Link(0),Plus(Cell(8),1564))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // +1528 OpenPair
+    PC (Link(0),Plus(Cell(31),0))
+    PC (Link(0),Plus(Cell(8),1700))
+    // +1536 Finish
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (10,Memory(18,0))
+    Site (31,Memory(18,8))
+    PC (Link(0),Plus(Cell(31),0))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // +1556 OpenAtom
+    PC (Link(0),Plus(Cell(31),0))
+    PC (Link(0),Plus(Cell(8),1536))
+    // +1564 Visit
+    Site (5,Memory(10,0))
+    PC (Link(31),Plus(Cell(5),564))
+    Site (5,Memory(10,0))
+    PC (Link(0),Plus(Cell(5),568))
+    Site (0,Plus(Cell(0),Cell(0)))
+    // 6c.15   Suspend, force and write back   [1584, 1700)
+    // +1584 OpenCall   The extra frame retains the cell and its observer during the call.
+    Memory (18,0,Cell(10))
+    Memory (18,8,Cell(31))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (6,Memory(10,16))
+    Site (10,Memory(10,8))
+    PC (Link(7),Plus(Cell(8),1648))
+    // +1608 Share   Copy the returned layer once. Atom payloads retain their interned address.
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (6,Memory(18,0))
+    Site (31,Memory(18,8))
+    Site (5,Memory(10,0))
+    Memory (6,0,Cell(5))
+    Site (5,Memory(10,8))
+    Memory (6,8,Cell(5))
+    Site (5,Memory(10,16))
+    Memory (6,16,Cell(5))
+    PC (Link(0),Plus(Cell(31),0))
+    // +1648 Enter
+    Memory (18,0,Cell(9))
+    Memory (18,8,Cell(7))
+    Site (18,Plus(Cell(18),Cell(28)))
+    Site (9,Plus(Cell(10),Cell(0)))
+    PC (Link(0),Plus(Cell(6),0))
+    // +1668 Suspend   Three words hold the observation tag, original argument and rule address.
+    Site (5,Memory(8,408))
+    Memory (19,0,Cell(5))
+    Memory (19,8,Cell(10))
+    Site (5,Memory(31,0))
+    Memory (19,16,Cell(5))
+    Site (10,Plus(Cell(19),Cell(0)))
+    Site (19,Plus(Cell(19),Cell(29)))
+    PC (Link(0),Plus(Cell(31),8))
+    // 6c.14   Observe a cell (continued)   [1700, 1736)
+    // +1700 Children   A source pair contains one internal pair of head and tail.
+    Site (6,Memory(10,16))
+    Site (10,Memory(6,8))
+    Site (6,Memory(6,16))
+    Memory (18,0,Cell(6))
+    Site (18,Plus(Cell(18),Cell(21)))
+    PC (Link(31),Plus(Cell(8),1508))
+    Site (18,Plus(Cell(18),Cell(26)))
+    Site (10,Memory(18,0))
+    PC (Link(0),Plus(Cell(8),1564))
+    // 6c.13   Validate before writing (continued)   [1736, 1744)
+    // +1736 Output   Keep the root. Validate the byte list before the first write.
+    Memory (18,0,Cell(10))
+    PC (Link(0),Plus(Cell(8),1792))
+    // 6c.05   Write validated bytes (continued)   [1744, 1756)
+    // +1744 Payload   Read through a shared atom before printing its byte.
+    Site (5,Memory(5,8))
+    Memory (11,Neg(1),Cell(5))
+    PC (Link(0),Plus(Cell(8),772))
+    // 6c.11   Choose by interned identity (continued)   [1756, 1768)
+    // +1756 Recover both positions, even through distinct shared cells.
+    Site (5,Memory(5,8))
+    Site (6,Memory(6,8))
+    PC (Link(0),Plus(Cell(8),1076))
+    // 6c.12   Compare leaf order (continued)   [1768, 1784)
+    // +1768 FormLeft
+    Site (5,Memory(5,8))
+    PC (Link(0),Plus(Cell(8),1280))
+    // +1776 FormRight
+    Site (5,Memory(5,8))
+    PC (Link(0),Plus(Cell(8),1372))
+    // 6c.13   Validate before writing (continued)   [1784, 1888)
+    // Tag +848 observes a list, tag +852 observes one element.
+    // +1784 Nil is the only terminator. It cannot be a byte.
+    PC (Link(0),Plus(Cell(8),1472))
+    PC (Link(0),Plus(Cell(8),824))
+    // +1792 Reserve space for the root and the pending tail.
+    Site (18,Plus(Cell(18),Cell(28)))
+    // +1796 List   Open only the current layer. A failure still produces no output.
+    Site (5,Memory(10,0))
+    PC (Link(31),Plus(Cell(5),564))
+    Site (5,Memory(10,0))
+    PC (Link(0),Plus(Cell(5),848))
+    // +1812 Pair is valid along the spine but never in a byte slot.
+    PC (Link(0),Plus(Cell(8),1820))
+    PC (Link(0),Plus(Cell(8),824))
+    // +1820 Check the head before inspecting the tail. A call may borrow x20.
+    Site (6,Memory(10,16))
+    Site (10,Memory(6,8))
+    Site (6,Memory(6,16))
+    Memory (18,Neg(8),Cell(6))
+    PC (Link(0),Plus(Cell(8),1872))
+    // +1840 Atom is never a list. Check the shared payload, including after OpenCall.
+    PC (Link(0),Plus(Cell(8),824))
+    Site (5,Memory(10,8))
+    Site (5,Memory(5,24))
+    Site (5,Plus(Cell(5),Cell(8)))
+    PC (Link(0),Plus(Cell(5),1860))
+    // +1860 Byte slots start at zero. Non-byte slots carry the offset to Die.
+    Site (10,Memory(18,Neg(8)))
+    PC (Link(0),Plus(Cell(8),1796))
+    PC (Link(0),Plus(Cell(8),824))
+    // +1872 Element
+    Site (5,Memory(10,0))
+    PC (Link(31),Plus(Cell(5),564))
+    Site (5,Memory(10,0))
+    PC (Link(0),Plus(Cell(5),852))
+)
+
+// 6d   Image
+// The header fixes the entry. Kernel ends at the first generated packet. Only now can file length close.
+
+EmitHeader ~ => (127,69,76,70,2,1,1,0,0,0,0,0,0,0,0,0,2,0,243,0,1,0,0,0,160,1,1,0,0,0,0,0,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64,0,56,0,2,0,0,0,0,0,0,0,1,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0)
+
+Pool ~ => (8,0,0,0,0,0,0,0,248,255,255,255,255,255,255,255,240,255,255,255,255,255,255,255,16,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,56,3,1,0,0,0,0,0,64,0,0,2,0,0,0,0,168,3,1,0,0,0,0,0,224,3,1,0,0,0,0,0,196,3,1,0,0,0,0,0,1,0,0,2,0,0,0,0,63,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,80,0,0,2,0,0,0,0,160,2,1,0,0,0,0,0,104,2,1,0,0,0,0,0,200,6,1,0,0,0,0,0,64,0,0,0,0,0,0,0,236,2,1,0,0,0,0,0,93,0,0,0,0,0,0,0,152,4,1,0,0,0,0,0,164,4,1,0,0,0,0,0,76,4,1,0,0,0,0,0,132,4,1,0,0,0,0,0,232,255,255,255,255,255,255,255,252,3,1,0,0,0,0,0)
+
+Segments ~ => (0,16,0,0,0,0,0,0,1,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254,1,0,0,0,0,16,0,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,16,0,0,0,0)
+
+AfterTwelve (((_) (_) (_) (_) (_) (_) (_) (_) (_) (_) (_) (_) rest)) => rest
+
+AfterSeven (((_) (_) (_) (_) (_) (_) (_) rest)) => rest
+
+// A three-byte offset, counted by advancing suffixes of finite lists.
+// The load base is 65536. The high byte has both file and memory values.
+PagePairs
+    ((x)) => ~
+    (((x) (y) more)) => (((x,y)) PagePairs(((y) more)))
+
+// Twelve aligned positions into page seven. The runtime ends on this boundary.
+StartPC ~ => (AfterTwelve(Aligned ~),AfterSeven(Bytes ~),PagePairs(Bytes ~))
+
+// Entry point +416. Constants are ordinary data, before executable instructions.
+Prefix (size,entry,runtime) => Cat (EmitHeader ~,Cat(size,Cat(size,Cat(Segments ~,Cat(entry,Cat(Pool ~,runtime))))))
+
+FileSize ((((a) _),((b) _),(((c,_)) _))) => (a,b,c,0,0,0,0,0)
+
+Image (entry,kit,runtime,(pc,labels,rev))
+    => Cat (Prefix(FileSize(pc),BoundValue(EmitLookup(entry,labels)),runtime),ResolveCode(rev,labels,kit,~))
+
+EqualityPC ~ => (252,3,1,0,0,0,0,0)
+
+FormPC ~ => (176,4,1,0,0,0,0,0)
+
+LinkImage (entry,ops,table)
+    => Image (
+        entry
+        Packets (Requests ~,table)
+        Assemble (Kernel ~,table)
+        Measure (ops,StartPC ~,Insert(~,EqualityPC ~,Insert((254),FormPC ~,~)),Positions Bytes ~,~)
+    )
+
+// 7    What is still missing at the outer boundary?
+// 7a   Closure
+// Both ready input forms reach Build. An unfinished project exposes its next request before assembly.
+
+Input
+    (((0) bytes)) => Project (bytes)
+    (src) => ((77,97,105,110),ReadProgram src)
+
+Build ((entry,rules)) => LinkImage (entry,Native(Binary(entry,rules)),Alphabet(Bytes ~))
+
+Keys
+    ~ => ~
+    ((k) rest) => Cat (k,((0) Keys rest))
+
+Escape
+    (~,tail) => ((0) (0) tail)
+    (((0) rest),tail) => ((0) (1) Escape(rest,tail))
+    (((x) rest),tail) => ((x) Escape(rest,tail))
+
+// Final bytes, a batch of file keys, or one generator and its byte input.
+Reply
+    ((?Targets,names)) => ((3) names)
+    ((?Ready,result)) => ((0) Build(result))
+    ((?Read,keys)) => ((1) Keys keys)
+    ((?Invoke,key,data,result)) => ((2) Cat(key,((0) Escape(data,Build(result)))))
+
+// A leading NUL selects a project packet. Plain Core still takes its
+// external names on the first line. Both produce (entry, rules).
+Main
+    ((1) request) => Reply (Demand(request))
+    src => Build (Input(src))
