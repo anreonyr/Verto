@@ -137,8 +137,10 @@ Empty ~ => (65)
 Visible
     ((x,y),_,_) => (x,y)
     (x,y) => (x,y)
+Bindings ((facts,((key,item) : _))) => (facts,key,item)
 Rev rows => rows
 Blocks
+    (((name,_) : _),((key,names) : _)) => (name,key : names)
     (~,((key,_) : _)) => (key)
     (((name,_) : _),~) => (name)
 TryGroup (term,group) => Reuse (group,(1,group),(~,~,~,~),(65,term))
@@ -191,6 +193,13 @@ EnterGroup (term,group) => InternTerm (group,1,(65,term),(~,~,~,~))
     ('Kept CompareBound((1,~),Bomb ~,(1,~),Bomb ~)', b'A'),
     ('Empty CompareBound((1 : Bomb ~),Bomb ~,(2 : Bomb ~),Bomb ~)', b'A'),
     ('Kept CompareBound((1 : Bomb ~),Bomb ~,(1 : ~),Bomb ~)', None),
+    # A local edit keeps values in the untouched positions. The alias
+    # list is read from the old state before the new entry shadows it.
+    ('Bindings BindName(66,67,(65,Bomb ~))', b'ABC'),
+    ('InternTerm(~,(65,Bomb ~),(~,Bomb ~,~,((66,(67)))))', b'ABC'),
+    ('Reuse(~,(Bomb ~,Bomb ~),(~,Bomb ~,~,((66,(67)))),(65,Bomb ~))', b'ABC'),
+    ('Reuse(((66,1) : Bomb ~),(Bomb ~,Bomb ~),'
+     '(~,Bomb ~,((65,Bomb ~)),((66,(68)))),(67,1))', b'ABCD'),
     # Exhaustion may keep a row without demanding the bucket key or group.
     ('Reuse (~,(Bomb ~,Bomb ~),(~,~,~,~),(65,Bomb ~))', b'A'),
     # InternTerm checks for a singleton before entering the group. Reuse

@@ -16,8 +16,8 @@ Selected
 FirstHead
     (fields) => Hit fields
     (_,~) => Absent
-    (name,(((?P,(?K,key),pat),rhs) : more))
-        => FirstHead IfSame ((name,key),((pat,rhs)),(name,more))
+    query :: (name,rows :: (((?P,(?K,key),pat),rhs) : more))
+        => FirstHead IfSame ((name,key),((pat,rhs)),query{rows => more})
 Fallback (?Absent,name,args) => Library (name,args)
 
 // A missing head constructs a value. A defined head with no match fails.
@@ -44,7 +44,7 @@ MatchProjection
 Unify
     (?Absent,name,value,env) => BindName (name,value,env)
     ((?Hit,old),name,value,env) => CompareBound (old,name,value,env)
-BindName (name,value,(facts,table)) => ((facts,((name,value) : table)))
+BindName (name,value,env :: (_,table)) => (env{table => ((name,value) : table)})
 MatchRest
     ((env),pattern,item) => Match (pattern,item,env)
     (other,_,_) => other

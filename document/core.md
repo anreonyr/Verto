@@ -1,6 +1,6 @@
 # 从 Core 到共同执行规则
 
-[Core 的 21 行](../source/Language/Core/source/Rewrite.vt)保持不变，行数不含空行和注释。[原有 41 条规则](https://github.com/anreonyr/Verto/blob/96d3f70bdd6aa6728f171b5bb8e40416c105e887/source/Language/Evaluator/source/Rules.vt)按出现顺序编号，每个替换箭头算一条。[当前实现](../source/Language/Evaluator/source/Rules.vt)有 38 条。名字查询多出一条接收结果的规则，四条专门解释比较结果的规则已消去。下表沿用原序号。
+[Core 的 21 行](../source/Language/Core/source/Rewrite.vt)保持不变，行数不含空行和注释。[原有 41 条规则](https://github.com/anreonyr/Verto/blob/96d3f70bdd6aa6728f171b5bb8e40416c105e887/source/Language/Evaluator/source/Rules.vt)按出现顺序编号，每个选中的规则右侧算一条。花括号内的箭头只指定改写的位置。[当前实现](../source/Language/Evaluator/source/Rules.vt)有 38 条。名字查询多出一条接收结果的规则，四条专门解释比较结果的规则已消去。下表沿用原序号。
 
 这里分开验证三件事。已知采用哪条规则后，怎样构造右侧？必须先知道什么才能采用它？哪个观察者有权要求下一项？一个能重组右侧的模板本身不能回答后两个问题。
 
@@ -55,7 +55,7 @@ Residual
 
 ## 右侧如何从旧位置构成
 
-[逐条检查](../source/Language/Evaluator/test/test_step.py)让真实 Reader 读取共同规则。[替换模板](../source/Language/Evaluator/test/Probe.vt)按左侧位置给捕获赋予不同标记，`LRR` 指向原右侧，`RRR` 指向绑定表。可按右侧的结构归纳。
+[逐条检查](../source/Language/Evaluator/test/test_step.py)让真实 Reader 读取 38 条共同规则、14 条覆盖与事实规则、13 条共享规则。[替换模板](../source/Language/Evaluator/test/Probe.vt)按左侧位置给捕获赋予不同标记，投影的私有标签也有自己的位置，`LRR` 指向原右侧，`RRR` 指向绑定表。可按右侧的结构归纳。
 
 - 变量从绑定表取第一个同名位置。重复使用同一条路径就是复制，未被选择的绑定没有去处。
 - 常量、空和静态调用头从原位置取回。每个输出对由两份子模板在同一个旧结构上重组。
@@ -243,14 +243,39 @@ CompareRow row :: ((x,y),_,_)
 | [FirstHead](../source/Language/Evaluator/source/Rules.vt) | `(name,more)` | `((pat,rhs))` | 接收单项便停止。模式和右侧都可延后读取 |
 | `Match K` 和 `CompareBound` | `~` | `(env)` | 环境为空也占一项。未命中没有环境位置 |
 
-代入 `owed` 与 `fresh` 即得旧版的两个前缀。后两行分别有完整的两个位置和零个位置。五处都已经绑定所需后缀，因而可以直接写出同一位置的两种对应。以 `Scan` 为例，继续执行只出现一次。
+代入 `owed` 与 `fresh` 即得旧版的两个前缀。后两行分别有完整的两个位置和零个位置。上表是展开后的结构。五处都已知道所需尾部。以 `Scan` 为例，继续执行只出现一次。
 
 ~~~verto
-((saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
-    => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
+(left :: (saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
+    => Scan (IfSame((x,y),left{owed => xs},left{saved => tests}),ys : retry)
 ~~~
 
 这里 `xs` 来自已匹配的复合，绑定它无需读取它。左边为 `(1 : Bomb ~)` 时，右边只有 `0` 会重试原候选，只有 `1` 才会读到失败的左尾。左边先完成就不读右尾。`Reuse` 首行命中也不读余组。外层 `InternTerm` 仍需先确认是否只有一行。
+
+### 哪些位置可以省写
+
+对 `left = (saved : owed)`，两种结果都能从同一份 `left` 取得。命中时只改 `owed`，自动保留 `saved`。失配时只改 `saved`，自动保留 `owed`。两者共用一次比较。若将比较分别放进两个字段，读取其中一个字段才会比较，读取两个又会重复比较。
+
+[共享规则](../source/Language/Compiler/source/Tree/Share.vt)还给出另一种情形。替换以后少了一个位置，仍能从旧结构的子位置开始。
+
+~~~verto
+entry :: (rows :: ((key,prior) : rest) : fresh :: (bucket,_,(_,term)))
+    => Reuse IfSame ((prior,term),fresh{bucket => key},entry{rows => rest})
+~~~
+
+这里 `entry = (rows : fresh)`，`fresh = (bucket,state,row)`。命中从 `fresh` 开始，只将 `bucket` 换成 `key`。失配从 `entry` 开始，只将 `rows` 换成 `rest`。两种结果都沿用 `state` 和 `row`，重试时不递归复制一份继续执行的规则。
+
+| 观察者 | 沿用的位置 | 必须写出的变化 |
+| --- | --- | --- |
+| `Share` 取行 | 原有四项状态 | `rows` 越过当前行 |
+| `InternTerm` 无键 | 同一状态 | `kept` 加入原行 |
+| `Reuse` 命中或耗尽 | 同一状态 | 命中只更新 `aliases`。耗尽同时更新 `seen` 和 `kept` |
+| [FirstHead](../source/Language/Evaluator/source/Rules.vt) 失配 | `query` | `rows` 换成余行，名字不动 |
+| `BindName` | `env` | `table` 前接新绑定，事实不动，结果仍包一层 |
+
+`FirstHead` 命中时，`((pat,rhs))` 占据一个新位置。`Match K` 和 `CompareBound` 产生的 `(env)` 与 `~` 没有共同字段。把整个位置换掉时直接写出结果即可。后两处仍分开，编译器和布局对尚未完成的绑定比较各有优先规则。
+
+[Reader](../source/Language/Reader/source/Pattern.vt)先用同一份旧环境解析每条改写的右侧，再按位置重建。改写命中的位置消耗对应项，其子位置不再参与。没有指定变化时，叶子沿用原绑定，复合按原次序保留孩子。只有所有改写都已消耗才能得到结果。因此多个改写同时生效，父子重叠或目标在结构之外都会留下未消耗的项。普通标签在匹配前展开。这里保证的是位置对应相同，运行时是否复用物理地址还取决于后端。
 
 ### 从位置对应得到局部替换
 

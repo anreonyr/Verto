@@ -1,4 +1,4 @@
-"""Reconstruct every shared right-hand side with one Core.Step, leaving calls pending."""
+"""Reconstruct evaluator, coverage and sharing right-hand sides with one Core.Step, leaving calls pending."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -34,7 +34,14 @@ assert reply[:1] == b'\0', reply[:120]
 with TemporaryDirectory() as tmp:
     image = Path(tmp) / 'probe.elf'
     image.write_bytes(reply[1:])
-    names = tokens + b' Find BoundValue IfSame\n'
-    result = execute(image, names + files['Language/Evaluator/Rules.vt'])
-    assert result == b'Y' * 38, result
-    print('PASS shared RHS construction by Core.Step', len(result))
+    # These are the actual units from the self-compilation transcript.
+    # The Reader resolves edits before Step receives the templates.
+    for unit, names, count in [
+        ('Evaluator/Rules', tokens + b' Find BoundValue IfSame', 38),
+        ('Compiler/Align', b'Slots IfSame', 14),
+        ('Compiler/Tree/Share', b'Delay Constant Nil Fork Blocks Rev Items Lookup Find Extend IfSame', 13),
+    ]:
+        source = files[f'Language/{unit}.vt']
+        result = execute(image, names + b'\n' + source)
+        assert result == b'Y' * count, (unit, result)
+        print('PASS Core.Step', unit, len(result))

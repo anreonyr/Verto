@@ -16,6 +16,9 @@ Result ((value : _)) => value
 
 // Give each capture a distinct opaque marker, its reversed pattern path.
 Slots
+    // A projection has its own position. The label can be used by
+    // the result even when no ordinary variable occurs at this site.
+    ((?Label,key,pat),path,tail) => ((key,(path)) : Slots(pat,(~ : path),tail))
     ((?V,key),path,tail) => ((key,(path)) : tail)
     ((?K,_),_,tail) => tail
     ((a : b),path,tail) => Slots (a,(~ : path),Slots(b,((~) : path),tail))

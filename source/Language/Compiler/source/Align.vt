@@ -20,6 +20,6 @@ Cover
 Scan
     ((saved) : _) => saved
     (_,~ : retry) => Cover retry
-    // Both outcomes consume y. Only a match moves from owed to xs.
-    ((saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
-        => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
+    // Both consume y. A hit advances the left side. A gap saves the tests.
+    (left :: (saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
+        => Scan (IfSame((x,y),left{owed => xs},left{saved => tests}),ys : retry)
