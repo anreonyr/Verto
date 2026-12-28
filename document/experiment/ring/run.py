@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RUN = ROOT / 'build' / ('run.exe' if os.name == 'nt' else 'run')
-SOURCE = (HERE / 'Verto-RING-7.vt').read_bytes()
+SOURCE = (HERE / 'Verto-RING-8.vt').read_bytes()
 
 # Replace only the program entry. A forced Fault exposes its second argument
 # through the runner, so a different first failure cannot pass as rejection.
@@ -56,18 +56,18 @@ Main (29) => Check (Meet((~) : 7),~)
 Main (30) => Check (Connect((Hole),(7)),~)
 Main (31) => Check (Meet((Hole) : (7)),((7)))
 
-// The final two fields belong to Connect. A single mask can guard both arms.
-Main (32) => Check (Reach((Hole),(Fault(~,(65))),(~),9),(9))
-Main (33) => Check (Reach((Hole),(7),((~)),(7)),(7))
+// A single mask can guard both arms of a suspended Connect.
+Main (32) => Check (Adjacent((Hole),(Fault(~,(65))) : Connect((~),9)),(9))
+Main (33) => Check (Adjacent((Hole),(7) : Connect(((~)),(7))),(7))
 Main (34) => Check (SwapAfter((Hole : Hole),(7 : 8)),((8 : 7)))
 Main (35) => Check (SwapAfter((~ : Hole),(7 : Fault(~,(65)))),~)
 // The two singleton templates select right, then left.
-SwapAfter (mask,x) => Reach (mask,x,((((~))) : ((~))),x)
+SwapAfter (mask,x) => MatchAt (mask,x : Connect(((((~))) : ((~))),x))
 
 // A miss must block the next mask, the next value and the final request.
 Main (36) => Check (Meet((Fault(~,(65)) : Fault(~,(66))) : ~),~)
 Main (37) => Check (Meet((~ : Fault(~,(65))) : ((Fault(~,(66))) : ~)),~)
-Main (38) => Check (Reach(~,(7),(Fault(~,(65))),Fault(~,(66))),~)
+Main (38) => Check (Adjacent(~,(7) : Connect((Fault(~,(65))),Fault(~,(66)))),~)
 Main (39) => Check (Connect(((~ : Fault(~,(65)))),~),~)
 Main (40) => Check (Connect(((7 : Fault(~,(65)))),Fault(~,(66))),~)
 Main (41) => Check (Connect((((~)) : ((~))),(7 : Fault(~,(65)))),((7 : 7)))
@@ -90,21 +90,45 @@ Main (53) => Meet ((Hole : Fault(~,(65))) : (Fault(~,(66)) : Fault(~,(67))))
 Main (54) => Meet (((Hole : ~) : Fault(~,(65))) : ((Fault(~,(66)) : Fault(~,(67))) : Fault(~,(68))))
 Main (55) => Check (Meet(((Hole : ~) : Fault(~,(65))) : ((Fault(~,(66)) : 7) : Fault(~,(68)))),~)
 
-// The suffix is still a Core path, including when the path is invalid.
-Main (56) => Reach (Hole,Fault(~,(65)),(Fault(~,(66))),Fault(~,(67)))
-Main (57) => Reach (~,Fault(~,(65)),(Fault(~,(66))),Fault(~,(67)))
-Main (58) => Check (Reach((~ : Hole),(7 : Fault(~,(65))),(Fault(~,(66))),Fault(~,(67))),~)
-Main (59) => Check (Reach((Hole : ~),(Fault(~,(65)) : ~),((7 : Fault(~,(66)))),Fault(~,(67))),~)
-Main (60) => Reach ((Hole : ~),(Fault(~,(65)) : ~),((~ : Fault(~,(66)))),Fault(~,(67)))
-Main (61) => Reach (~,~,((~ : Fault(~,(66)))),(Fault(~,(65)) : Fault(~,(67))))
-Main (62) => Check (Top(Reach(~,~,(~),Fault(~,(67)))),1)
-Main (63) => Check (Reach((~),7),(7))
+// Only positions that survive a match can demand the suspended Connect.
+Main (56) => Adjacent (Hole,Fault(~,(65)) : Connect((Fault(~,(66))),Fault(~,(67))))
+Main (57) => Adjacent (~,Fault(~,(65)) : Connect((Fault(~,(66))),Fault(~,(67))))
+Main (58) => Check (Adjacent((~ : Hole),(7 : Fault(~,(65))) : Connect((Fault(~,(66))),Fault(~,(67)))),~)
+Main (59) => Check (Adjacent((Hole : ~),(Fault(~,(65)) : ~) : Connect(((7 : Fault(~,(66)))),Fault(~,(67)))),~)
+Main (60) => Adjacent ((Hole : ~),(Fault(~,(65)) : ~) : Connect(((~ : Fault(~,(66)))),Fault(~,(67))))
+Main (61) => Adjacent (~,~ : Connect(((~ : Fault(~,(66)))),(Fault(~,(65)) : Fault(~,(67)))))
+Main (62) => Check (Top(Adjacent(~,~ : Connect((~),Fault(~,(67))))),1)
+Main (63) => Check (Adjacent Connect((~),7),(7))
 
 // A miss at either pending position blocks the shared final request.
-Main (64) => Check (Reach(~,~,Hole,Fault(~,(65)),((~)),(8 : 9)),(8))
-Main (65) => Check (Reach(~,1,Fault(~,(65)),Fault(~,(66)),(Fault(~,(67))),~),~)
-Main (66) => Reach (Hole,Fault(~,(65)),~,Fault(~,(66)),(Fault(~,(67))),~)
-Main (67) => Check (Reach(~,~,~,7,(Fault(~,(65))),Fault(~,(66))),~)
+Main (64) => Check (Adjacent(~,~,Hole,Fault(~,(65)) : Connect(((~)),(8 : 9))),(8))
+Main (65) => Check (Adjacent(~,1,Fault(~,(65)),Fault(~,(66)) : Connect((Fault(~,(67))),~)),~)
+Main (66) => Adjacent (Hole,Fault(~,(65)),~,Fault(~,(66)) : Connect((Fault(~,(67))),~))
+Main (67) => Check (Adjacent(~,~,~,7 : Connect((Fault(~,(65))),Fault(~,(66)))),~)
+
+// Identical fields can be a template and target, or a mask and input.
+Main (68) => Check (Top(Adjacent Connect((~),Fault(~,(65)))),1)
+Main (69) => Adjacent ((~),Fault(~,(65)) : Connect((~),8))
+Main (70) => Check (Adjacent Connect(~,Fault(~,(65))),~)
+Main (71) => Check (Adjacent(~,~ : Connect((~),8)),(8))
+
+// A discarded call must not even reveal the template's outer shape.
+Main (72) => Check (Adjacent(~,7 : Connect(Fault(~,(65)),Fault(~,(66)))),~)
+Main (73) => Adjacent (Hole,Fault(~,(65)) : Connect(Fault(~,(66)),Fault(~,(67))))
+Main (74) => Check (Adjacent(Hole,Fault(~,(65)) : Connect(7,Fault(~,(66)))),~)
+Main (75) => Adjacent (7,Fault(~,(65)) : Connect((~),8))
+
+// A result may itself contain a mask, a pair or a suspended failure.
+Main (76) => Check (Adjacent(Hole,~ : Connect((~),Hole)),(Hole))
+Main (77) => Check (Adjacent(~,~ : Connect((~),(~))),((~)))
+Main (78) => Check (Adjacent Connect((~),(7 : 8)),((7 : 8)))
+Main (79) => Check (Top(Adjacent(Hole,~ : Connect((~),Fault(~,(65))))),1)
+
+// Even exactly two adjacent positions interact. No third field is needed.
+Main (80) => Check (Adjacent((~),7),~)
+Main (81) => Adjacent ((~),Fault(~,(65)))
+Main (82) => Check (Adjacent(~,7 : Fault(~,(65))),~)
+Main (83) => Adjacent (Hole,Fault(~,(65)) : Fault(~,(66)))
 """
 
 
@@ -112,10 +136,10 @@ Main (67) => Check (Reach(~,~,~,7,(Fault(~,(65))),Fault(~,(66))),~)
 SPINES = b"""
 Main (255 : bits) => Deep (bits,~,~)
 Deep
-    (~,mask,x) => Reached Meet (mask : x)
+    (~,mask,x) => Matched Meet (mask : x)
     (((0) more),mask,x) => Deep (more,(mask : Hole),(x : Fault(~,(65))))
     (((1) more),mask,x) => Deep (more,(Hole : mask),(Fault(~,(66)) : x))
-Reached (_) => (89)
+Matched (_) => (89)
 """
 
 
@@ -145,8 +169,9 @@ def check(work):
         43: 'A', 44: 'B', 45: 'B', 46: 'A', 47: 'C',
         48: 'C', 49: 'C', 50: 'C', 51: 'C',
         52: 'A', 53: 'A', 54: 'C', 56: 'B', 57: 'A', 60: 'C', 61: 'B', 66: 'B',
+        69: 'A', 73: 'B', 81: 'A', 83: 'B',
     }
-    rejects = {9, 10, 24} | set(first)
+    rejects = {9, 10, 24, 75} | set(first)
     count = PROBES.count(b'\nMain (')
     assert count <= 255
     for i in range(count):
@@ -154,6 +179,8 @@ def check(work):
                      env={**os.environ, 'VERTO_TRACE': '1'})
         expected = (1, b'') if i in rejects else (0, b'Y')
         assert (result.returncode, result.stdout) == expected, (i, result.stderr)
+        if i == 75:
+            assert b'arg2=41' not in result.stderr.split(), result.stderr
         if i in first:
             marker = b'arg2=%02x' % ord(first[i])
             assert marker in result.stderr.split(), (i, result.stderr)

@@ -1,6 +1,6 @@
 Abort Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Environment Fork FromHead FromTail Front Fwd G GetArg GetByte GetNil GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Link Literal MakePair MakeTwo Mark MatchKey Memory Neg NewKey Nil No Num Open Outside P PC PairTest Plus Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Site Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenPair Word Yes
 
-// VERTO / RING    07    d5665ef    ADJACENT POSITIONS
+// VERTO / RING    08    2afa236    LOCAL CONTACT
 // Read outward by number. Letters compare different uses of the same information.
 // Keep the first line when compiling. Sections 2b and 2c specialize the shapes in 0a.
 
@@ -34,19 +34,23 @@ Next
     (~,pair) => pair
     ((next),_) => Settle next
 
-// 0a   What remains when two positions meet?
-// Each pending mask is adjacent to its input. The last two fields are
-// already a Connect request. Check the spine without opening either field.
-// A pair exposes its children in order. A miss drops the entire tail.
-Meet (shape : x) => Reach (shape,x,(~),x)
+// 0a   What can still meet?
+// The tail is the remaining substitution. Connect((~),x) reduces to (x).
+// Keep the input itself as the one result of a successful root match.
+Meet (shape : x) => MatchAt (shape,x,x)
 
-Reach
-    row :: (_,_) => Connect row
-    ((a : b),(x : y) : rest) => Reach (a,x,b,y : rest)
-    (~,~ : rest) => Reach rest
-    (?Hole,_ : rest) => Reach rest
-    (~ : _) => ~
+MatchAt
+    ((a : b),(x : y) : rest) => MatchAt (a,x,b,y : rest)
+    (~,~ : rest) => Adjacent rest
+    (?Hole,_ : rest) => Adjacent rest
     ((_ : _) : _) => ~
+    (~ : _) => ~
+
+// The second position is reachable by R then L. Neither field is opened.
+// A Core result has no such position, even if its payload is a pair.
+Adjacent
+    row :: (_,_ : _) => MatchAt row
+    result => result
 
 // 1    Which position survives?
 // 1a   Choice
