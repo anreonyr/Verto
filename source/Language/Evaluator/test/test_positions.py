@@ -81,6 +81,19 @@ Main (11) => Same (((~ : Bomb ~),((~) : ~)),(81),Bomb ~)
 Main (12) => All (Terms ~,Terms ~)
 Main (13) => Same (((~ : ((~) : Bomb ~)),(~ : (~ : Bomb ~))),Bomb ~,(82))
 Main (14) => Check Paths ~
+// Record the direction of the first difference without forcing either tail.
+Main (15) => Evidence Difference (((~ : Bomb ~),((~) : Bomb ~)))
+Main (16) => Evidence Difference ((((~) : Bomb ~),(~ : Bomb ~)))
+Main (17) => Evidence Difference (((~ : ~),(~ : ~)))
+Main (18) => Evidence Difference ((~,~),(~,(~)),(Bomb ~,Bomb ~))
+Main (19) => Evidence Difference ((~,~),(~,(~)),(Bomb ~,Bomb ~) : Bomb ~)
+// The untouched work still contains the exact next pair and its lazy tail.
+Main (20) => Sibling Difference ((~,(~)),(65,66) : Bomb ~)
+Sibling (_,(x,y) : _) => (x,y)
+Evidence
+    ((~,(~)),(_,_)) => (65)
+    (((~),~),(_,_)) => (66)
+    ~ => (67)
 Bomb 0 => ~
 All
     (~,_) => ~
@@ -112,6 +125,7 @@ probe += 'Paths ~ => (' + ','.join(map(path, slots)) + ')\n'
 expected = [
     b'A', b'B', None, b'E', b'F', None, None, None, None, b'N', None, None,
     bytes(x == y for x, y in product(terms, repeat=2)), b'R', (bytes([1]) + bytes(9)) * len(slots),
+    b'A', b'B', b'C', b'A', None, b'AB',
 ]
 core = (ROOT / 'source/Language/Core/source/Rewrite.vt').read_text()
 with TemporaryDirectory() as tmp:

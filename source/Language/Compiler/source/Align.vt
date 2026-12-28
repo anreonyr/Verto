@@ -20,5 +20,9 @@ Cover
 Scan
     ((saved) : _) => saved
     (_,~ : retry) => Cover retry
-    ((saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
-        => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
+    (left :: (_ : (x : _)),(y : ys) : retry)
+        => Advance Discharge ((x,y),left,(ys : retry))
+// Both outcomes have already consumed y. Only a mismatch still owes x.
+Advance
+    (_,(_ : owed),more :: (_,_,_ : tests)) => Scan ((tests : owed) : more)
+    ((saved : (_ : xs)),more) => Scan ((saved : xs) : more)

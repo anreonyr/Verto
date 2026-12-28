@@ -21,12 +21,12 @@ Aligned
     (((left)),(right)) => Agree (left : right)
     _ => ~
 
-Scan ((saved : owed) : more) => Advance Residual (owed,(owed : more),saved)
-Advance
+Scan ((saved : owed) : more) => Owed Residual (owed,(owed : more),saved)
+Owed
     (saved) => saved
     ((_,~ : retry),_) => Cover retry
-    ((owed :: (x : xs),(y : ys) : retry :: (_,_ : tests)),saved)
-        => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
+    ((owed :: (x : _),(y : ys) : retry),saved)
+        => Advance Discharge ((x,y),(saved : owed),(ys : retry))
 
 // A miss drops the result and the unselected body from the same request.
 Try (ctx :: (_,facts),((pat,rhs) : rest),subject)

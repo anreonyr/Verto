@@ -18,12 +18,15 @@ InternTerm
     (~,row,(more,seen,kept,aliases)) => Share (more,seen,(row : kept),aliases)
     ((key),row,state :: (_,seen,_,_))
         => InternTerm (Items(Lookup(key,seen)),key,row,state)
-    (group,key,row :: (name,term),state :: (more,seen,kept,aliases))
-        => Reuse (group,name,term,state : Share(more,Extend((key,(row : group)),seen),(row : kept),aliases))
+    // Walk the suffix of the group. Only exhaustion needs the original.
+    (group,key,row,state) => Reuse (group,row,state,key,group)
 
 Reuse
-    (~,_,_,_ : fresh) => fresh
-    (((key) : _),name,_,(more,seen,kept,aliases) : _)
+    (~,row,(more,seen,kept,aliases),key,group)
+        => Share (more,Extend((key,(row : group)),seen),(row : kept),aliases)
+    (((key,prior) : rest) : fresh :: ((_,term) : _))
+        => Reused Discharge ((prior,term),key,(rest : fresh))
+Reused
+    (_,_,retry) => Reuse retry
+    (key,(_,(name,_),(more,seen,kept,aliases) : _))
         => Share (more,seen,kept,((key,(name : Items(Find(key,aliases)))) : aliases))
-    (((key,prior) : rest),name,term : state)
-        => Reuse (IfSame((prior,term),((key)),rest),name,term : state)

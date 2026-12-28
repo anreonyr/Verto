@@ -1,0 +1,9 @@
+// Packed input still distinguishes atoms. Expose the layer on demand.
+// Pair uses the same empty head as the compiler's Fork(Nil,Fork(...)).
+// Only two atom layers can demand their paths from the input adapter.
+Discharge row :: ((x,y),_,_)
+    => Residual (Difference((Tree x,Tree y)) : row)
+Tree
+    ~ => ~
+    (x : y) => (~ : (Tree x : Tree y))
+    atom => ((~) : Position atom)

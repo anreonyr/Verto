@@ -10,9 +10,14 @@ Choose request => Head Residual request
 Head (x : _) => x
 Tail (_ : y) => y
 
-// Both values contain only empty and ordered pairs. The tail comparison
-// occupies the success position of the head comparison and stays suspended.
-Same ((x,y),hit,miss)
-    => Choose (x,Choose(y,Children(x,y,hit,miss),miss),Choose(y,miss,hit))
-Children (x,y,hit,miss)
-    => Same ((Head x,Head y),Same((Tail x,Tail y),hit,miss),miss)
+// Each empty side removes one position from the very same pair.
+// The first mismatch returns the original work, including unread siblings.
+Difference
+    ~ => ~
+    work :: (pair :: (x,y) : _) => Inspect (Residual(x : Residual(y : pair)),work)
+Inspect
+    (~,(_ : rest)) => Difference rest
+    ((x,y),(_ : rest)) => Difference ((Head x,Head y),(Tail x,Tail y) : rest)
+    (_,work) => work
+
+Same (pair,hit,miss) => Head Residual (Difference(pair),miss,hit)

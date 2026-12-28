@@ -1,6 +1,6 @@
 # 从 Core 到共同执行规则
 
-[Core 的 21 行](../source/Language/Core/source/Rewrite.vt)保持不变，行数不含空行和注释。[原有 41 条规则](https://github.com/anreonyr/Verto/blob/96d3f70bdd6aa6728f171b5bb8e40416c105e887/source/Language/Evaluator/source/Rules.vt)按出现顺序编号，每个替换箭头算一条。[当前实现](../source/Language/Evaluator/source/Rules.vt)有 37 条。
+[Core 的 21 行](../source/Language/Core/source/Rewrite.vt)保持不变，行数不含空行和注释。[原有 41 条规则](https://github.com/anreonyr/Verto/blob/96d3f70bdd6aa6728f171b5bb8e40416c105e887/source/Language/Evaluator/source/Rules.vt)按出现顺序编号，每个替换箭头算一条。[当前实现](../source/Language/Evaluator/source/Rules.vt)也有 41 条。相对上一版的 37 条，`FoundHead` 和 `Retained` 各增加两个模式，分别解释名字查询和环境保留收到的剩余结构。下表沿用原序号。
 
 这里分开验证三件事。已知采用哪条规则后，怎样构造右侧？必须先知道什么才能采用它？哪个观察者有权要求下一项？一个能重组右侧的模板本身不能回答后两个问题。
 
@@ -76,8 +76,8 @@ Residual
 | 5 | `Selected` 成功 | `(env)` 取出绑定表。余行不再参与，所选结果后续失败也不能重试。 |
 | 6 | `FirstHead` 耗尽 | 名字查询返回 `Absent`，仍由调用者解释其含义。 |
 | 7 | `FirstHead` 非空 | 比较当前名字，成功后不再查询后面的行。 |
-| 8 | `FirstRow` 相等 | `IfSame` 的第一后续直接返回 `Hit(pat,rhs)`，消去中转。 |
-| 9 | `FirstRow` 不等 | 第二后续携名字和余行重试，消去中转。 |
+| 8 | `FirstRow` 相等 | 比较位置已消去，`FoundHead` 从原行取出 `pat`、`rhs`，返回 `Hit(pat,rhs)`。 |
+| 9 | `FirstRow` 不等 | 比较位置仍在，`FoundHead` 只取最后的请求，用原名字和余行重试。 |
 | 10 | `Fallback` | 只有 `Absent` 可进入 `Library`。有定义却失配时保留失败及原名字。 |
 | 11 | `Library` | 无定义时将名字和实参重组成数据。布局可先识别本地实现。 |
 | 12 | `Match Label` | 先把整项绑定到名字，再在同一项上检查内部模式。 |
@@ -85,7 +85,7 @@ Residual
 | 14 | `Match V` | 按键查询当前表。查询需要同一性，保留原环境给 `Unify`。 |
 | 15 | `Match Anon` | 直接返回 `(env)`，无需进入实参。 |
 | 16 | `Match ~` | 两侧都是空才命中，结果仍包一层。 |
-| 17 | `Match K` | 两个键比较后直接选择 `(env)` 或 `~`。 |
+| 17 | `Match K` | 两个键与原环境、空尾组成一次请求。比较完才由 `Retained` 解释。 |
 | 18 | `Match P` | 先要求两侧有子项。左项成功才将更新后的环境交给右项。 |
 | 19 | `Match` 余项 | 本层无匹配时转给 `MatchSpecial`，保留原模式、主项与环境。 |
 | 20 | `MatchProjection` 缺失 | 不存在所需投影，返回 `~`。 |
@@ -93,8 +93,8 @@ Residual
 | 22 | `Unify` 首次 | 取回名字、值和环境，交给 `BindName`。 |
 | 23 | `Unify` 再次 | 两处绑定都交给比较。编译器可以保留待执行的比较。 |
 | 24 | `BindName` | 保留事实，在旧表前接入一项，返回新环境的单项外壳。 |
-| 25 | `Identical` 相等 | 直接用相等后续 `(env)`，消去中转。 |
-| 26 | `Identical` 不等 | 直接用不等后续 `~`，消去中转。 |
+| 25 | `Identical` 相等 | `Retained` 收到 `(env,~)`，将环境接在空尾之前。 |
+| 26 | `Identical` 不等 | `Retained` 收到三项，只取最后的空尾，不打开环境。 |
 | 27 | `MatchRest` 成功 | 仅从单项结果取出环境，启动下一次匹配。 |
 | 28 | `MatchRest` 其余 | 保留原结果，不观察后续项。包含失配和未完成的观察。 |
 | 29 | `CompareBound` | 已知值按结构比较。布局的符号位和编译器的未知位置先走各自规则。 |
@@ -186,7 +186,7 @@ Residual
 
 ## 比较只观察空和有序对
 
-[展开](../source/Language/Evaluator/test/Continuations.vt)按需提供以下三种结构。其中 `p` 是一条完整的位置路径。
+[展开](../source/Language/Evaluator/test/Packed.vt)按需提供以下三种结构。其中 `p` 是一条完整的位置路径。
 
 | 输入 | 展开一层 |
 |---|---|
@@ -196,16 +196,51 @@ Residual
 
 有序对沿用 [Encode](../source/Language/Compiler/source/Tree/Encode.vt) 的 `Fork(Nil,Fork(...))`。空与非空先分开，再由左孩子区分有序对和原子。两个原子相遇才需要位置。不能把路径直接当作用户可拆的子树，否则任意纯树在取 Form 时都没有有效叶子。
 
-[Pure.vt](../source/Language/Evaluator/test/Pure.vt) 的比较只有两条规则。
+### 第一处失配留下什么
+
+[纯树比较](../source/Language/Evaluator/test/Pure.vt)的输入是按观察顺序排列的对应。取第一对 `pair = (x,y)`，对同一对做两次 `Residual`。外层先看 `x`，内层再看 `y`。空的一侧要求去掉一项，有孩子的一侧保留原行。
 
 ~~~verto
-Same ((x,y),hit,miss)
-    => Choose (x,Choose(y,Children(x,y,hit,miss),miss),Choose(y,miss,hit))
-Children (x,y,hit,miss)
-    => Same ((Head x,Head y),Same((Tail x,Tail y),hit,miss),miss)
+Difference
+    ~ => ~
+    work :: (pair :: (x,y) : _) => Inspect (Residual(x : Residual(y : pair)),work)
+Inspect
+    (~,(_ : rest)) => Difference rest
+    ((x,y),(_ : rest)) => Difference ((Head x,Head y),(Tail x,Tail y) : rest)
+    (_,work) => work
 ~~~
 
-`Choose` 只问能否取左孩子，答案由 `Settle` 前后同一位置的内容给出。两个空取成功后续，只有一边为空取失败后续。两边都有孩子时，右边的比较只出现在左边的成功后续里。对两棵有限树的节点总数归纳，就得到完整的结构同一性。九步位置可以静态展开。一般的树仍依赖按需递归。一个成功的自环必须继续，前后相等不能用作 `Settle` 的停止条件。
+| 两侧 | 剩余项数 | 作用 |
+| --- | ---: | --- |
+| 都空 | 0 | 完成这一对，继续余下的对应 |
+| 都有孩子 | 2 | 以左、右两个对应替换当前对应，原余项排在它们之后 |
+| 只有一侧为空 | 1 | 交回原来的 `work`，首项仍是失配的两侧，未读的兄弟仍在后面 |
+
+若调用者还要找出差异，第三种情况必须交回原来的对应。只看剩余项数无法区分哪一侧为空，并且单项已经丢掉了 §x§。若将 `(~ : Bomb ~)` 与 `((~) : Bomb ~)` 对应，先得到左侧的 `(~,(~))` 和待比较的右侧。第一对失配即停止。交换两棵树，留下的首项随之交换，两次都不触碰右侧。若将左孩子改成相同，下一次观察右侧就会失败。观察失败不能当作形状不同处理。
+
+对有限树，取所有待比较树的节点总数。两个空被消去时总数减少，两个复合被展开时也少了两个父节点。其余情况立即停止。于是返回空恰好表示全部对应都已完成。递归在第一处差异停止，未到达的位置可以保持延迟。无限的相等输入没有这项终止保证。
+
+### 从剩余对应到生产规则
+
+将比较放在请求的开头，再用一次 `Residual`。以下是[可执行展开](../source/Language/Evaluator/test/Packed.vt)。
+
+~~~verto
+Discharge row :: ((x,y),_,_)
+    => Residual (Difference((Tree x,Tree y)) : row)
+~~~
+
+比较完成时 `Difference` 为空，去掉首项。遇到首个差异时，它仍有首项，保留整个请求。`Discharge` 的调用者只观察有没有未完成的对应。此时才可丢弃首差的具体路径。[生产规则](../source/Library/Exact/source/Compare.vt)用 `@(x,x)` 直接比较整棵树。三项来自 [Reader 的站点投影](../source/Language/Reader/source/Pattern.vt)，只有首项参与比较。用 `#` 代替会混淆 `((1),2)` 和 `(1,(2))`。两个尾部字段只占位置，比较本身不读它们的值。
+
+| 谁接手 | 比较消去后剩两项 | 比较仍在时剩三项 |
+| --- | --- | --- |
+| [Scan → Advance](../source/Language/Compiler/source/Align.vt) | 保留 `saved`，去掉已匹配的左项 | 保存原检查串，保留整个未匹配左侧 |
+| [Reuse → Reused](../source/Language/Compiler/source/Tree/Share.vt) | 沿用本组第一个相同项的键 | 取出原重试请求，继续查余项 |
+| [FirstHead → FoundHead](../source/Language/Evaluator/source/Rules.vt) | 从原行取出模式和右侧 | 按原名继续查余行 |
+| `Match K` 和 `CompareBound` → `Retained` | 将环境接到空尾，得到 `(env)` | 只取空尾，不读取环境 |
+
+`Advance` 的两条规则共用同一份 `more`，它已越过本次右项。只有失配才从中取回原检查串。`Reuse` 让查找逐步缩短后缀，保留整组供耗尽后插入，命中时不再构造中间的 `((key))`。即使名字相同，第一次命中后也不能再读下一行。这些差异由后续观察决定，比较过程无需构造两份下一步。
+
+公开接口 `IfSame` 仍允许调用方提供两个独立结果。`SameTree` 为已有读者提供 `Yes` 与 `No`。它们都只投影 `Discharge` 的结果。布局中决定是否提出 `Ask` 的位置以及对符号值的本地规则继续优先。`@` 的紧凑实现和原子的输入编码仍保留。
 
 [输入适配](../source/Language/Evaluator/test/positions.py)从实际 ELF 的字面量载荷取出位置。将外部字节或旧表示的原子放回它的路径是编码边界。单独编译的比较器只收到纯树，不引用 `IfSame`、`@`、`#` 或任何重复绑定。这里证明的是给定位置后的递归组合，没有假定一次 `Step` 就能完成任意深的比较。
 
@@ -215,7 +250,7 @@ Children (x,y,hit,miss)
 
 [Runtime](../source/Language/Compiler/source/Machine/Runtime.vt) 的两条入口共用 `+1084` 的四条指令。整树比较先按需打开当前层，两个原子相遇才进入，成功后恢复尚未检查的孩子。Form 在进入比较前已按原顺序完成两侧投影，成功后继续下一片叶子。两者失配都交给 `Different`。机器比较依赖这些位置互不冲突。在 `Library/Exact` 中，`@` 仍然是要求精确比较的写法。这保留了两种观察各自的时机。首次输出前仍先验证整个列表，两个输出诊断返回位置保持在 `+1804`、`+1880`。首个代码包从 `+1920` 前移到 `+1888`。
 
-[独立检查](../source/Language/Evaluator/test/test_positions.py)读取实际生成的两页共 512 个位置。对每个位置比较自身，再逐位翻转九次。另将深度至多三的 26 棵树两两比较，并把若被读取就失败的表达式放到不同位置。机器对照在两页相同偏移处比较两份独立求值的相同值和跨页的不同值。普通执行继续使用紧凑位置，动态展开仅供对照。
+[独立检查](../source/Language/Evaluator/test/test_positions.py)读取实际生成的两页共 512 个位置。对每个位置比较自身，再逐位翻转九次。另将深度至多三的 26 棵树两两比较，直接核对首差方向和剩余兄弟，并把若被读取就失败的表达式放到不同位置。机器对照在两页相同偏移处比较两份独立求值的相同值和跨页的不同值。普通执行继续使用紧凑位置，动态展开仅供对照。
 
 ## 三个使用者
 

@@ -1,10 +1,16 @@
-// The first field holds both values. Repeating a name inside @ constrains
-// the whole trees. Only the selected branch is demanded.
-IfSame
-    row :: @(x,x) => EqualBranch row
-    ((_,_),_,different) => different
-EqualBranch (_,equal,_) => equal
-SameTree pair => IfSame (pair,Yes,No)
+// A completed comparison consumes the leading pair. A mismatch
+// leaves that pair in place. Neither trailing field is evaluated.
+Discharge
+    row :: @(x,x) => Remainder row
+    row :: ((_,_),_,_) => row
+Remainder (_ : rest) => rest
+
+// Only the public projections need two independently supplied answers.
+IfSame row => Answer Discharge row
+SameTree pair => Answer Discharge (pair,Yes,No)
+Answer
+    (value,_) => value
+    (_,_,value) => value
 
 // Unary lengths consume one slot, including a slot containing ~.
 SameLength

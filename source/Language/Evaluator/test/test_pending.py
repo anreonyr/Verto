@@ -3,20 +3,20 @@ from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from positions import adapter, packed, pure
 from support import ROOT, execute, target
 
 
 language = ROOT / 'source/Language'
 compiler = language / 'Compiler/source'
 library = ROOT / 'source/Library'
-core = (Path(__file__).with_name('Pure.vt').read_text()
-        + (language / 'Core/source/Rewrite.vt').read_text())
+core = packed + adapter() + pure + (language / 'Core/source/Rewrite.vt').read_text()
 pending = Path(__file__).with_name('Pending.vt').read_text()
 rules = '\n'.join(p.read_text() for p in [
     language / 'Evaluator/source/Rules.vt', library / 'Table/source/Lookup.vt',
     library / 'Table/source/Rows.vt', library / 'Exact/source/Compare.vt',
 ])
-tokens = 'K P V Anon Label C Hash Hit Absent Yes No '
+tokens = 'K P V Anon Label C Hash Hit Absent Ask Yes No '
 helpers = """
 Bomb 0 => ~
 Empty ~ => (65)
@@ -86,6 +86,10 @@ cases = [
     ('Body Cover(((1,3)),(68),(1,9,2))', b'D'),
     ('Empty Cover(((1) : Bomb ~),Bomb ~,(1 : Bomb ~))', b'A'),
     ('Empty Cover(((1,2)),Bomb ~,(1 : Bomb ~))', None),
+    # A different head leaves both tails suspended. Equal heads demand them.
+    ('(Score Cover((((1 : Bomb ~))),Bomb ~,((2 : Bomb ~))))', b'C'),
+    ('(Score Cover((((1 : Bomb ~))),Bomb ~,((1 : ~))))', None),
+    ('(Score Cover((((1 : ~))),Bomb ~,((1 : Bomb ~))))', None),
     ('Empty Facts(Bomb ~,~)', b'A'),
     ('Empty Facts(K(Bomb ~),(Bomb ~,Bomb ~))', b'A'),
     ('Empty Facts(P(Bomb ~,Bomb ~),(Bomb ~))', b'A'),
@@ -111,14 +115,58 @@ check(helpers + (compiler / 'Tree/Specialize.vt').read_text(),
       'Arg Bare Constant Encode EqualTest Guard Jump Open PairTest RefA RefB Reject',
       cases)
 
+# Compile the ordinary Match and CompareBound without the compiler's
+# symbolic-argument overrides. Observe the first alias or the newly kept row.
+share = (compiler / 'Tree/Share.vt').read_text() + (compiler / 'Index/Names.vt').read_text()
+check("""
+Bomb 0 => ~
+Missing ?Absent => (65)
+HeadBody (?Hit,_,x) => (x)
+Kept (_) => (65)
+Empty ~ => (65)
+Visible
+    ((x,y),_,_) => (x,y)
+    (x,y) => (x,y)
+Rev rows => rows
+Blocks
+    (~,((key,_) : _)) => (key)
+    (((name,_) : _),~) => (name)
+TryGroup (term,group) => Reuse (group,(65,term),(~,~,~,~),1,group)
+""" + share, 'Delay Constant Nil Fork Observe', [
+    # On a mismatch the original comparison pair still occupies the first slot.
+    ('Visible Discharge((1,2),Bomb ~,Bomb ~)', bytes([1, 2])),
+    ('Visible Discharge((~,~),65,66)', b'AB'),
+    ('Visible Discharge((Bomb ~,1),65,66)', None),
+    ('Visible Discharge((1,Bomb ~),65,66)', None),
+    # A malformed public request must not accidentally expose a valid suffix.
+    ('IfSame((1,1),(65))', None),
+    ('IfSame((1,2),(65),(66),Bomb ~)', None),
+    ('IfSame((1,1,1),(65),(66))', None),
+    # Name lookup stops at the first hit. Its fields can stay suspended.
+    ('HeadBody FirstHead(1,((P(K(2),Bomb ~),Bomb ~),(P(K(1),Bomb ~),65) : Bomb ~))', b'A'),
+    ('Missing FirstHead(1,((P(K(2),Bomb ~),Bomb ~)))', b'A'),
+    ('Missing FirstHead(1,((P(K(2),Bomb ~),Bomb ~) : Bomb ~))', None),
+    ('Kept Match(K(1),K(1),Bomb ~)', b'A'),
+    ('Empty Match(K(1),K(2),Bomb ~)', b'A'),
+    ('Kept CompareBound((1,~),Bomb ~,(1,~),Bomb ~)', b'A'),
+    ('Empty CompareBound((1 : Bomb ~),Bomb ~,(2 : Bomb ~),Bomb ~)', b'A'),
+    ('Kept CompareBound((1 : Bomb ~),Bomb ~,(1 : ~),Bomb ~)', None),
+    ('TryGroup(1,((66,1) : Bomb ~))', b'B'),
+    ('TryGroup(1,((67,2),(66,1),(68,1)))', b'B'),
+    ('TryGroup(1,((67,2) : Bomb ~))', None),
+    ('TryGroup((1 : Bomb ~),((67,(2 : Bomb ~))))', b'A'),
+    ('TryGroup((1 : Bomb ~),((67,(1 : ~))))', None),
+    ('TryGroup(((1),2),((67,(1,(2)))))', b'A'),
+])
+
 # Give Layout an unresolved question, with a rejecting body and no usable tail.
 layout = (language / 'Layout/source/Execution/Apply.vt').read_text()
 check("""
 Bomb 0 => ~
 MatchSpecial ((?Ask,test),_,_) => Ask (test)
 Question (?Ask,test) => (test)
-""" + layout, 'Ask Bare Bit Cat Cell CommonValue Drop Fixed Image Literal Open Rewrite Suffix '
+""" + layout, 'Bare Bit Cat Cell CommonValue Drop Fixed Image Literal Open Rewrite Suffix '
              'Total Whole Observe Same', [
     ('Question Try((~,~),((Ask(65),Bomb ~) : Bomb ~),Bomb ~)', b'A'),
 ])
-print('PASS specialized and Core choices, 225 coverage pairs and ordered failures')
+print('PASS 225 coverage pairs, residual comparisons, reuse and ordered failures')

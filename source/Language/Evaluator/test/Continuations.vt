@@ -1,12 +1,3 @@
-// Packed input still distinguishes atoms. Expose the layer on demand.
-// Pair uses the same empty head as the compiler's Fork(Nil,Fork(...)).
-// Only two atom layers can demand their paths from the input adapter.
-IfSame ((x,y),hit,miss) => Same ((Tree x,Tree y),hit,miss)
-Tree
-    ~ => ~
-    (x : y) => (~ : (Tree x : Tree y))
-    atom => ((~) : Position atom)
-
 // A pair permits a left projection. Of the remaining two shapes only ~
 // is a valid empty path. The other endpoint supplies the identity (~).
 Shape (x,nil,pair,atom) => Choose (x,pair,NonPair(x,nil,atom))

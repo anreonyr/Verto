@@ -5,8 +5,7 @@ Try
     ((program,_),~,(?P,(?K,name),args)) => Fallback (FirstHead(name,program),name,args)
     (ctx :: (_,facts),((pat,rhs) : rest),subject)
         => Selected (Match(pat,subject,(facts,~)),rhs,ctx,rest,subject)
-// Specialize Choose before tail calls. Removing the empty result
-// and the unselected body exposes the next attempt unchanged.
+// Dropping the empty result and its body exposes the next attempt.
 Selected
     (~,_ : retry) => Try retry
     (((_,table)),rhs,ctx,_,_) => Evaluate (ctx,rhs,table)
@@ -15,8 +14,12 @@ Selected
 // A defined head that rejected this input must not become a constructor.
 FirstHead
     (_,~) => Absent
-    (name,(((?P,(?K,key),pat),rhs) : more))
-        => IfSame ((name,key),Hit(pat,rhs),FirstHead(name,more))
+    (name,(row :: ((?P,(?K,key),_),_) : more))
+        => FoundHead Discharge ((name,key),row,(name,more))
+// A remaining comparison exposes the retry. Only a hit opens the row.
+FoundHead
+    (_,_,retry) => FirstHead retry
+    (((_,_,pat),rhs),_) => Hit (pat,rhs)
 Fallback (?Absent,name,args) => Library (name,args)
 
 // A missing head constructs a value. A defined head with no match fails.
@@ -34,7 +37,7 @@ Match
     ((?V,name),item,env :: (_,table)) => Unify (Find(name,table),name,item,env)
     (?Anon,_,env) => (env)
     (~,~,env) => (env)
-    ((?K,name),(?K,other),env) => IfSame ((name,other),(env),~)
+    ((?K,name),(?K,other),env) => Retained Discharge ((name,other),env,~)
     ((?P,a,b),(?P,x,xs),env) => MatchRest (MatchItem(a,x,env),b,xs)
     (pat,arg,env) => MatchSpecial (pat,arg,env)
 MatchProjection
@@ -50,7 +53,11 @@ MatchRest
 
 // Compare closed values by structure. Layout puts the two cases
 // for operands with pending bit tests ahead of this clause.
-CompareBound (left,_,right,env) => IfSame ((left,right),(env),~)
+CompareBound (left,_,right,env) => Retained Discharge ((left,right),env,~)
+// Only a discharged pair lets its item join the result.
+Retained
+    (item,rest) => (item : rest)
+    (_,_,rest) => rest
 
 // An ordinary item enters Match unchanged. An unknown pattern fails.
 MatchItem (pat,arg,env) => Match (pat,arg,env)

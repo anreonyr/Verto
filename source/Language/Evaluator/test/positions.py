@@ -6,6 +6,7 @@ from support import execute, target
 
 
 pure = Path(__file__).with_name('Pure.vt').read_text()
+packed = Path(__file__).with_name('Packed.vt').read_text()
 
 
 def linked(vocabulary, items):
@@ -31,7 +32,7 @@ def path(slot):
 def adapter():
     # External input only. No comparison in Pure needs a packed atom.
     tags = 'K V P C Label Anon Hash Hit Absent Ask'
-    items = ['0', '1', '2', '9', *tags.split()]
+    items = ['0', '1', '2', '3', '9', '65', '66', *tags.split()]
     slots = linked(tags, items)
     assert len(items) == len(set(slots)) == len(slots)
     return ''.join(f'Position {"?" if key.isalpha() else ""}{key} => {path(slot)}\n'

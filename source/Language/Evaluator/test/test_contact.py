@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from evaluator import probe_context_cases
-from positions import adapter, pure
+from positions import adapter, packed, pure
 from support import ROOT
 
 
@@ -46,7 +46,7 @@ expected = [
 ]
 cases = [(bytes([i]), out) for i, out in enumerate(expected)]
 # Give the reference the actual positions of the input vocabulary.
-for implementation in ('', reference + adapter() + pure + core):
+for implementation in ('', reference + packed + adapter() + pure + core):
     probe_context_cases(probe + implementation, 'Ask', cases)
 print('PASS Core.Settle and specialized matching, selection and calls')
 
