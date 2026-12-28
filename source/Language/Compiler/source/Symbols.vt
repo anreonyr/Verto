@@ -35,6 +35,8 @@ Measure
     (((?Label,key) : rest),pc,_,_,_) => Record (pc,key,~,rest)
     ((?Inspect,?GiveBack : rest),pc,(outer :: (_ : _)),_,_)
         => Record (NextPC(pc),outer,~,(GiveBack : rest))
-Intern (_,_,rest,pc,view,_,_) => Measure (rest,pc,view,~,~)
+// The two packets have already advanced the PC. Neither their contents
+// nor the pending lookup of the literal is needed to observe a label.
+Place (rest,pc,view,_,_,_) => Measure (rest,pc,view,~,~)
 Record (pc,head,outer,rest)
     => Splice (Virtual(pc),Escape(head,Escape(outer,Measure(rest,pc,(outer),~,~))))

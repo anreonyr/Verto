@@ -39,14 +39,14 @@ Output
 
 ## 哪些匹配可以提前做
 
-[ByteNames](../source/Language/Compiler/source/Image/LinkImage.vt) 从 `Bytes ~` 和拼写 `(48)` 出发，每步用 `Count` 前进一格。`Rev digits` 恢复正常位序，恰好枚举 256 个规范十进制拼写。每个原生原子只有两个来源。
+[链接器](../source/Language/Compiler/source/Image/LinkImage.vt) 的 `Byte` 直接沿十进制拼写选择 `Bytes ~` 中的一个位置。它和前面用于对照的 256 条规则接受相同的拼写。详细推导见[哪个位置能够直接沿用](core.md#哪个位置能够直接沿用)。每个原生原子只有两个来源。
 
-1. 源码常量的拼写在链接时已知。`ByteNames` 绑定 `(GetByte,地址)`，`Intern` 只为查找未命中的拼写绑定 `(GetSymbol,地址)`。这些原子仍能匹配、比较和被舍弃。[Lower](../source/Language/Compiler/source/Machine/Lower.vt) 为一个常量只留下一个 `Literal`，`Measure` 计两个包，`PlaceAtom` 依次放入装载指令和地址，各八字节。
+1. 源码常量的拼写在链接时已知。[Lower](../source/Language/Compiler/source/Machine/Lower.vt) 留下 `Literal`。`Measure` 计两个包，`Place` 取得字节或符号的位置，`Placed` 留下装载指令和地址，各八字节。发射阶段不再查询拼写。
 2. 标准输入的每项已是一个字节。`Read` 直接选中同一组 256 个驻留位置。输入字节与同值常量具有相同的身份。
 
 字节 `v` 的地址仍是 `0x03000000 + 256 × v`，其他原子从 `0x03010000` 起按首次出现分配。前者的第二个小端字节就是 `v`。后者同一位置仅表示槽号。现在只有通过 `Byte` 关系的项才能使用这一取值方式。
 
-当前链接器另有一项容量限制。`Intern` 用 `Bytes ~` 分配其余常量的位置，每个映像最多容纳 256 个不同的非字节常量。第 257 个会让编译失败，即使它只出现在没有调用的规则中。规范字节使用独立的 256 个位置。
+每个映像最多容纳 256 个不同的非字节常量。第 257 个实际发射的新符号会让编译失败。未被调用的规则、被前面的候选覆盖而未发射的代码都不占符号位置。用尽后仍能复用已见符号和全部规范字节。[边界测试](../source/Language/Evaluator/test/test_positions.py)同时核对了只读取标签地址时的行为。
 
 ## 哪些匹配必须留到执行时
 

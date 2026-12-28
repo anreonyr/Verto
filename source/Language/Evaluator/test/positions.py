@@ -10,7 +10,11 @@ pure = Path(__file__).with_name('Pure.vt').read_text()
 
 def linked(vocabulary, items):
     source = f"{vocabulary}\nMain _ => ({','.join(items)})\n"
-    image = execute(target('core'), source.encode())
+    return emitted(source.encode())
+
+
+def emitted(request):
+    image = execute(target('core'), request)
     # Instructions have a nonzero opcode. Code addresses precede the RW
     # segment. Only aligned literal payloads point into these two pages.
     entry, headers = unpack_from('<QQ', image, 24)

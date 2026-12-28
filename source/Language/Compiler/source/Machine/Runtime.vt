@@ -88,7 +88,7 @@ Kernel ~ => (
     PC (Link(31),Plus(Cell(7),564))
     Site (10,Memory(18,Neg(24)))
     PC (Link(0),Plus(Cell(8),1440))
-    // +740 Print   Only validated ByteNames entries reach this pass.
+    // +740 Print   Only validated byte positions reach this pass.
     Site (20,Plus(Cell(10),Cell(0)))
     Site (17,Memory(8,344))
     // +748 Output

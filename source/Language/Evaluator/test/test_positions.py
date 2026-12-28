@@ -3,20 +3,38 @@ from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from positions import linked, path, pure
+from positions import emitted, linked, path, pure
 from support import ROOT, execute, target
 
 
 tags = [f'Tag{i}' for i in range(256)]
 slots = linked(' '.join(tags), [*map(str, range(256)), *tags])
 assert slots == list(range(512)), slots
-assert linked(' '.join(tags), tags + tags[:1]) == [*range(256, 512), 256]
-overflow = [*tags, 'Extra']
-source = ' '.join(overflow) + '\nMain _ => (' + ','.join(overflow) + ')\n'
-execute(target('core'), source.encode(), reject=True)
+# Declaration order does not allocate a slot. An unused head and a
+# shadowed clause can both mention the 257th symbol without using it.
+vocabulary = ' '.join(['Extra', *reversed(tags)]) + '\n'
+body = 'Main _ => (' + ','.join(tags) + ',Tag0)\n'
+unused = vocabulary + 'Dead ~ => Extra\n' + body + 'Main _ => Extra\n'
+assert emitted(unused.encode()) == [*range(256, 512), 256]
+
+# Only the image needs an available slot. A later label still has a PC.
+def program(last):
+    items = ','.join([*tags, last, 'End ~'])
+    return (vocabulary + f'Main _ => ({items})\nEnd ~ => (65)\n').encode()
+
+
+reuse, overflow = program('Tag0'), program('Extra')
+assert emitted(reuse) == [*range(256, 512), 256, 65]
+execute(target('core'), overflow, reject=True)
+labels = execute(target('symbols'), reuse)
+assert b'End' in labels and execute(target('symbols'), overflow) == labels
+print('PASS first use, reuse after exhaustion and independent label measurement')
+
 assert linked('', ['!Temp', 'Temp', '(!Temp,Temp)']) == [256, 256, 257, 257]
 assert linked('X1c Xq1', ['X1c', 'Xq1', 'X1c']) == [256, 257, 256]
 assert linked('', ['9', '09', '9', '256', '-0', '09']) == [9, 256, 9, 257, 258, 256]
+invalid = ['00', '001', '010', '256', '259', '260', '300', '999', '1000', '-1']
+assert linked('', invalid + invalid[::-1]) == [*range(256, 266), *range(265, 255, -1)]
 assert linked('K P', ['K', 'P', 'K(P)', 'P(K)', '.', '*', '46', '42']) == [
     256, 257, 256, 257, 257, 256, 258, 259, 46, 42]
 print('PASS linked bytes, declarations, spellings and rule tags')
