@@ -20,7 +20,7 @@ def probe_context(body, names, expected):
 
 def probe_context_cases(body, names, cases):
     """None expects a failed observation with no partial output."""
-    public = 'K V P C Label Anon Yes No Hash Hit Absent Matched Compile Public '
+    public = 'K V P C Label Anon Yes No Hash Hit Absent Compile Public '
     program = '\n'.join([public + names, body, evaluator_source()])
     with TemporaryDirectory() as tmp:
         image = Path(tmp) / 'context.elf'

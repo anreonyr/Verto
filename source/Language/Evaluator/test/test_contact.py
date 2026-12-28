@@ -1,0 +1,75 @@
+"""Compare the ordinary continuations with a direct execution of Core.Settle."""
+from pathlib import Path
+
+from evaluator import probe_context_cases
+from support import ROOT
+
+
+core = (ROOT / 'source/Language/Core/source/Rewrite.vt').read_text()
+reference = Path(__file__).with_name('Continuations.vt').read_text()
+
+# Bomb rejects when demanded. Keep it in the lost body, the remaining rows,
+# the right child, and finally the selected body, one at a time.
+probe = """
+Main (0) => Byte Try ((~,~),((K(1),Bomb ~),(Anon,K(65))),K(2))
+Main (1) => Byte Try ((~,~),((V(1),V(1)) : Bomb ~),K(66))
+Main (2) => Byte Pick 0
+Main (3) => Byte Pick 1
+Main (4) => Byte Try ((~,~),((Anon,Bomb ~),(Anon,K(67))),K(1))
+Main (5) => Byte Try ((~,~),((Anon,~),(Anon,K(67))),Bomb ~)
+Main (6) => Byte Try ((~,~),((P(V(1),V(1)),K(68)),(Anon,K(69))),P(K(1),K(1)))
+Main (7) => Byte Try ((~,~),((P(V(1),V(1)),K(68)),(Anon,K(69))),P(K(1),K(2)))
+Main (8) => IfSame ((~,(Bomb ~ : Bomb ~)),Bomb ~,(71))
+Main (9) => IfSame (((1 : Bomb ~),(2 : Bomb ~)),Bomb ~,(72))
+Main (10) => IfSame (((1 : Bomb ~),(1 : ~)),(73),(74))
+Main (11) => IfSame (((1,~,2),(1,~,2)),(75),Bomb ~)
+Main (12) => IfSame ((~,1),Bomb ~,(76))
+Main (13) => IfSame ((1,~),Bomb ~,(77))
+Main (14) => IfSame ((1,(Bomb ~ : ~)),Bomb ~,(78))
+Main (15) => Byte Evaluate((~,~),(K((9)) : K(79)),~)
+Main (16) => Byte Start(((P(K((9)),K(1)),K(81))),(9),K(0),~)
+Main (17) => Byte Start(((P(K((9)),K(1)),K(81))),(9),K(1),~)
+Main (18) => Keep MatchRest((~ : (1)),Bomb ~,Bomb ~)
+Main (19) => Keep MatchRest(Ask(2),Bomb ~,Bomb ~)
+Keep (~ : (1)) => (1)
+Keep (?Ask,2) => (2)
+Byte (?P,(?K,(9)),(?K,x)) => (x)
+Pick n => Try ((~,~),((P(K(1),K(2)),K(68)),(Anon,K(67))),P(K(n),Bomb ~))
+Bomb 0 => ~
+Byte (?K,x) => (x)
+Byte ~ => (70)
+"""
+expected = [
+    b'A', b'B', b'C', None, None, b'F', b'D', b'E', b'G', b'H',
+    None, b'K', b'L', b'M', b'N', b'O', None, b'Q', b'\1', b'\2',
+]
+cases = [(bytes([i]), out) for i, out in enumerate(expected)]
+for implementation in ('', reference + core):
+    probe_context_cases(probe + implementation, 'Ask', cases)
+print('PASS Core.Settle and specialized matching, selection and calls')
+
+# A projection is not free to discard a guard because the result is dead.
+# Selecting L alone succeeds. Constructing (L : RL) first has to reject RL.
+# A successful fixed point would take another step, so observe Step only.
+paths = """
+Main (0) => Show Connect((~),~)
+Main (1) => Show Connect(((~)),~)
+Main (2) => Show Connect(((~)),(~ : ~))
+Main (3) => Show Connect((((~)) : (((~),~))),(~ : ~))
+Main (4) => Show Connect((LL ~ : RR ~),(~ : Bomb ~))
+Main (5) => Show Connect((RR ~ : LL ~),(~ : Bomb ~))
+Main (6) => Fixed Step (Node ~ : Node ~)
+LL ~ => ((~,~))
+RR ~ => (((~),(~)))
+Node ~ => ((~) : ((~)))
+Fixed ((((~) : ((~))) : ((~) : ((~))))) => (89)
+Show ~ => (0)
+Show (~) => (1)
+Bomb 0 => ~
+"""
+probe_context_cases(paths + core, '', [
+    (b'\0', b'\1'), (b'\1', b'\0'), (b'\2', b'\1'), (b'\3', b'\0'),
+    (b'\4', b'\0'), (b'\5', None), (b'\6', b'Y'),
+])
+
+print('PASS empty success, retained checks and ordered failure')

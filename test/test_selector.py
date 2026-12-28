@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from evaluator import evaluator_source
 from support import ROOT, execute, target
 
-source = '''K V P C Label Anon Yes No Hash Hit Absent Matched Group Fixed Cell Pad Open Compile Public
+source = '''K V P C Label Anon Yes No Hash Hit Absent Group Fixed Cell Pad Open Compile Public
 Main ~ => (
     Check(Fields Pad,Digits ~,((0,1,2),(8,9,10,11,12,13,14,15)))
     Check(Fields Open,Digits ~,((0,1,2),(3,4,5,6,7),(8,9,10,11,12,13,14,15)))

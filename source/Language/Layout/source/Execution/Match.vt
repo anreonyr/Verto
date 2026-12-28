@@ -54,7 +54,7 @@ CompareBound
     ((?Label,?Hash,(?Bit,a)),name,(?Label,?Hash,(?Bit,b)),env) => Unified ((a),(b),name,env,Bit)
 Unified (left,right,name,env,shape) => AfterTest (CompareLists(left,right,env),name,left,right,shape)
 AfterTest
-    ((?Matched,env),name,left,right,shape) => BindName (name,Joined(shape,JoinBits(left,right)),env)
+    ((env),name,left,right,shape) => BindName (name,Joined(shape,JoinBits(left,right)),env)
     (other,_,_,_,_) => other
 // A tail of a projected sequence stays a sequence, even at length one.
 Joined
@@ -67,22 +67,22 @@ Joined
 CheckValue (a,b,env) => CompareLists (Image(a,Same,~),Image(b,Same,~),env)
 CompareLists (left,right,env) => EqualExtent (SameLength(left,right),left,right,env)
 EqualExtent
-    (?No,_,_,_) => No
-    (?Yes,left,right,env) => AllPairs (left,right,Matched(env))
+    (?No,_,_,_) => ~
+    (?Yes,left,right,env) => AllPairs (left,right,(env))
 
 // Walk the two streams together. Equal constants and identical input
 // sites need no test. Adjacent tests may share a register, up to XLEN.
 // A gap in either operand ends the run. It never adds a padding bit.
 AllPairs
     (~,~,result) => result
-    (((x) xs),((y) ys),(?Matched,env)) => SourcePair (SameTree(x,y),x,y,xs,ys,env)
+    (((x) xs),((y) ys),(env)) => SourcePair (SameTree(x,y),x,y,xs,ys,env)
     (_,_,result) => result
 SourcePair
-    (?Yes,_,_,xs,ys,env) => AllPairs (xs,ys,Matched(env))
+    (?Yes,_,_,xs,ys,env) => AllPairs (xs,ys,(env))
     (?No,(?Cell,p),(?Cell,q),xs,ys,env) => SitePairs (p,q,(~ : p),(~ : q),(~),xs,ys,Drop((~),Slots ~),env)
     (?No,(?Cell,p),bit,xs,ys,env) => DigitPairs (p,p,~,~,((Cell(p)) xs),((bit) ys),Slots ~,env)
     (?No,bit,(?Cell,p),xs,ys,env) => DigitPairs (p,p,~,~,((Cell(p)) ys),((bit) xs),Slots ~,env)
-    (?No,_,_,_,_,_) => No
+    (?No,_,_,_,_,_) => ~
 SitePairs
     (p,q,i,j,w,(((?Cell,a)) xs),(((?Cell,b)) ys),((_) slots),env) => ExtendSites (SameLength(i,a),SameLength(j,b),p,q,a,b,w,xs,ys,slots,env)
     (p,q,_,_,w,xs,ys,_,env) => AllPairs (xs,ys,Test((p,w,Cell(q)),env))
@@ -92,7 +92,7 @@ ExtendSites
 DigitPairs
     (p,i,w,bits,(((?Cell,a)) xs),((.) ys),((_) slots),env) => ExtendDigits (SameLength(i,a),p,a,w,bits,.,xs,ys,slots,env)
     (p,i,w,bits,(((?Cell,a)) xs),((*) ys),((_) slots),env) => ExtendDigits (SameLength(i,a),p,a,w,bits,*,xs,ys,slots,env)
-    (_,_,~,_,_,_,_,_) => No
+    (_,_,~,_,_,_,_,_) => ~
     (p,_,w,bits,xs,ys,_,env) => AllPairs (xs,ys,Test((p,w,K(bits)),env))
 ExtendDigits
     (?Yes,p,a,w,bits,bit,xs,ys,slots,env) => DigitPairs (p,(~ : a),(~ : w),((bit) bits),xs,ys,slots,env)

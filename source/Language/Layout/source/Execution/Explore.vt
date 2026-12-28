@@ -15,14 +15,14 @@ Test
     ((pos,w,(?K,bits)),env) => DecideFact (CompareBits(pos,w,K(bits)),Yes,env)
     ((a,w,(?Cell,b)),env) => TestSites (SameLength(a,b),a,b,w,env)
 TestSites
-    (?Yes,_,_,_,env) => Matched (env)
+    (?Yes,_,_,_,env) => (env)
     (?No,a,b,w,(facts,table)) => Compared (Find(CompareBits(b,w,Cell(a)),facts),a,b,w,(facts,table))
 Compared
     (?Absent,a,b,w,env) => DecideFact (CompareBits(a,w,Cell(b)),Yes,env)
-    ((?Hit,?Yes),_,_,_,env) => Matched (env)
-    ((?Hit,?No),_,_,_,_) => No
+    ((?Hit,?Yes),_,_,_,env) => (env)
+    ((?Hit,?No),_,_,_,_) => ~
 DecideFact (key,want,(facts,table)) => Answer (Find(key,facts),key,want,(facts,table))
 Answer
     (?Absent,key,_,_) => Ask (key)
-    ((?Hit,#want),_,#want,env) => Matched (env)
-    (_,_,_,_) => No
+    ((?Hit,#want),_,#want,env) => (env)
+    (_,_,_,_) => ~

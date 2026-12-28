@@ -1,0 +1,50 @@
+// LRR selects miss before the step. The left template selects RRRR,
+// an inert endpoint with hit at the same position. The other template
+// requires the left child of result. L is ~ and R is (~).
+// Neither endpoint has to evaluate the future it carries.
+Side (path,data) => (((~)) : ((path) : data))
+Choose (result,hit,miss)
+    => ReadBack Settle (Side(((~),(~),(~),(~)),miss) : Side((~,(~),(~),~,~),(result : (~ : (~ : hit)))))
+ReadBack ((_ : (_ : value)) : _) => value
+
+// A pair permits a left projection. Of the remaining two shapes only ~
+// is a valid empty path. The other endpoint supplies the identity (~).
+Shape (x,nil,pair,atom) => Choose (x,pair,NonPair(x,nil,atom))
+NonPair (x,hit,miss)
+    => Head ReadBack Settle (Gate(x,(miss : (~ : (~ : (hit))))) : (((~)) : (~)))
+Gate (key,data) => ((key) : (((~,(~),(~),(~))) : data))
+Head (x : _) => x
+Tail (_ : y) => y
+
+// Reduce the comparison to the only observation of opaque atoms.
+IfSame ((x,y),hit,miss)
+    => Shape (
+        x
+        Shape (y,hit,miss,miss)
+        Shape (y,miss,Both(x,y,hit,miss),miss)
+        Shape (y,miss,miss,Atom((x,y),hit,miss))
+    )
+Both (x,y,hit,miss)
+    => IfSame ((Head x,Head y),IfSame((Tail x,Tail y),hit,miss),miss)
+Atom
+    row :: @(x,x) => EqualBranch row
+    ((_,_),_,miss) => miss
+
+// A pending check or question has a nonempty tail. Preserve it unchanged.
+MatchRest (result,pat,item)
+    => Choose (result,Shape(Tail result,Match(pat,item,Head result),result,result),result)
+
+// Ordinary calls only. As in the shared rules, a selected body owns failure.
+Try (ctx,rows,subject)
+    => Choose (rows,Attempt(ctx,Head rows,Tail rows,subject),Exhaust(ctx,subject))
+Attempt (ctx :: (_,facts),(pat,rhs),rest,subject)
+    => Selected (Match(pat,subject,(facts,~)),ctx,rest,subject,rhs)
+Exhaust ((program,_),(?P,(?K,name),args))
+    => Fallback (FirstHead(name,program),name,args)
+Selected (result,ctx,rest,subject,rhs)
+    => Choose (result,Evaluate(ctx,rhs,Head Tail Head result),Try(ctx,rest,subject))
+
+Evaluate (ctx,focus,table)
+    => Choose (focus,Nonempty(ctx,Head focus,Tail focus,table,focus),Rebuild(ctx,focus,table))
+Nonempty (ctx,left,tail,table,focus)
+    => Choose (left,Replace(Evaluate(ctx,tail,table),ctx,left),Rebuild(ctx,focus,table))

@@ -2,7 +2,7 @@
 
 Verto 用模式描述一串输入，用替换规则构造结果。可以直接解释规则，也可以用 Verto 编写的编译器生成 RV64I Linux ELF。
 
-外层模式决定需要观察哪些子串，规则按书写顺序匹配。见[按需执行与已知差异](document/experiment/observed.md)。
+外层模式决定需要观察哪些子串，规则按书写顺序匹配。见[从 Core 到共同执行规则](document/core.md)和[按需执行与已知差异](document/experiment/observed.md)。
 
 [工程请求](document/experiment/requests/README.md)和[原位续算](document/experiment/resume/README.md)在独立目录中构建。下文介绍仓库根目录的常规编译器。
 

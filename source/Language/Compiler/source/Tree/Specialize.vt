@@ -3,8 +3,8 @@
 Select (rows,input) => Try ((~,~),rows,input)
 Try (_,~,_) => ~
 Selected
-    ((?Matched,(links,table)),_,rest,_,rhs) => ((links,rhs,Evaluate(~,rhs,table)) : rest)
-    ((tests),_,rest,_,_) => ((tests) : rest)
+    (((links,table)),_,rest,_,rhs) => ((links,rhs,Evaluate(~,rhs,table)) : rest)
+    ((~ : tests),_,rest,_,_) => ((tests) : rest)
 
 Specialize (key,rows,defs,shape,failed)
     => ChooseClause (Select(rows,(Arg : shape)),(defs,key,shape,failed))
@@ -48,7 +48,7 @@ EmptyInput
     (_,env) => Miss env
 AtomInput
     (_,(_,_,_),env) => Miss env
-    (#name,(_,(#name)),env) => Matched (env)
+    (#name,(_,(#name)),env) => (env)
     (k,(p),env) => Remember ((~,EqualTest(Bare p,Constant(k))),env)
     (_,_,env) => Miss env
 PairInput
@@ -59,8 +59,8 @@ PairInput
 // A literal empty leaves nothing. The position belongs to the capture.
 // Only its unfulfilled tail participates in selection and fallback.
 Remember
-    ((~),env) => Matched (env)
-    ((_ : pending),env) => Matched (Keep(pending,env))
+    ((~),env) => (env)
+    ((_ : pending),env) => (Keep(pending,env))
 Keep (link,(links,table)) => ((link : links),table)
 
 // Restore observation order. A missing check blocks source substitution
@@ -69,10 +69,11 @@ Tests
     (~,done) => done
     (((test) : more),done) => Tests (more,(test : done))
     ((~ : more),done) => Tests (more,done)
+// A miss with work left is ~ followed by the nonempty checks.
 Miss
     (links,_) => Miss (Tests(links,~))
-    (~) => No
-    (tests) => (tests)
+    (~) => ~
+    (tests) => (~ : tests)
 
 // Source positions already contain both children. A machine position keeps
 // its parent, the opposite pattern and the shared address expression.

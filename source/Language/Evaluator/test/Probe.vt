@@ -1,0 +1,33 @@
+// Use the same call-preserving specialization as Compiler/Tree.
+// Check substitution only. No called head is evaluated by the witness.
+Replace (args,_,head) => (head : args)
+Main text => Clauses ReadProgram text
+Clauses
+    ~ => ~
+    ((pat,rhs) : rest) => (Check(rhs,Slots(pat,~,~)) : Clauses rest)
+Check (rhs,table) => IfSame ((Evaluate(~,rhs,table),Wired(rhs,table)),89,78)
+
+// Both crossed keys choose L. In the old pair LRR reaches the RHS,
+// RRR reaches the captures. The second template keeps the reversed pair.
+Wired (rhs,table) => Result Step (Left(Route(rhs,(~,(~),(~)),table),rhs) : Right table)
+Left (template,rhs) => (((~)) : (template : rhs))
+Right table => (((~)) : ((~) : table))
+Result ((value : _)) => value
+
+// Give each capture a distinct opaque marker, its reversed pattern path.
+Slots
+    ((?V,key),path,tail) => ((key,(path)) : tail)
+    ((?K,_),_,tail) => tail
+    ((a : b),path,tail) => Slots (a,(~ : path),Slots(b,((~) : path),tail))
+    (_,_,tail) => tail
+
+// A variable selects the first matching slot. Keep constants opaque.
+// Other pairs become forks, so each output position has its own source.
+Route
+    ((?V,key),_,table) => (((~),(~),(~) : Position(key,table)))
+    ((?K,_),path,_) => (path)
+    ((a : b),path,table) => (Route(a,Cat(path,(~)),table) : Route(b,Cat(path,((~))),table))
+    (_,path,_) => (path)
+Position
+    (#key,((#key,_) : _)) => (~,(~),~)
+    (key,(_ : rest)) => ((~) : Position(key,rest))

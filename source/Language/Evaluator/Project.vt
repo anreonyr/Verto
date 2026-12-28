@@ -1,7 +1,7 @@
-Main ~ => (Sources ~,"K V P C Label Anon Yes No Hash Hit Absent Matched",Imports ~,"ReadRun Execute")
+Main ~ => (Sources ~,"K V P C Label Anon Hash Hit Absent",Imports ~,"ReadRun Execute")
 Sources ~ => ("Ordinary.vt","Rules.vt")
 Imports ~ => (
     (("Library","Table"),"Find BoundValue")
-    (("Library","Exact"),"SameTree")
+    (("Library","Exact"),"IfSame")
     (("Language","Reader"),"Compile Public")
 )

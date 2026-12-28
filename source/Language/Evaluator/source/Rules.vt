@@ -3,62 +3,60 @@
 Start (program,name,args,facts) => Try ((program,facts),program,P(K(name),args))
 Try
     ((program,_),~,(?P,(?K,name),args)) => Fallback (FirstHead(name,program),name,args)
-    ((program,facts),((pat,rhs) : rest),subject) => Selected (Match(pat,subject,(facts,~)),(program,facts),rest,subject,rhs)
+    (ctx :: (_,facts),((pat,rhs) : rest),subject) => Selected (Match(pat,subject,(facts,~)),ctx,rest,subject,rhs)
 Selected
-    (?No,ctx,rest,subject,_) => Try (ctx,rest,subject)
-    ((?Matched,(_,table)),ctx,_,_,rhs) => Evaluate (ctx,rhs,table)
+    (~,ctx,rest,subject,_) => Try (ctx,rest,subject)
+    (((_,table)),ctx,_,_,rhs) => Evaluate (ctx,rhs,table)
 
 // Used only after complete failure, or for Layout's first-clause width proof.
 // A defined head that rejected this input must not become a constructor.
 FirstHead
     (_,~) => Absent
-    (name,(((?P,(?K,key),pat),rhs) : more)) => FirstRow (SameTree(name,key),name,pat,rhs,more)
-FirstRow
-    (?Yes,_,pat,rhs,_) => Hit (pat,rhs)
-    (?No,name,_,_,more) => FirstHead (name,more)
+    (name,(((?P,(?K,key),pat),rhs) : more))
+        => IfSame ((name,key),Hit(pat,rhs),FirstHead(name,more))
 Fallback (?Absent,name,args) => Library (name,args)
 
 // A missing head constructs a value. A defined head with no match fails.
 Library (name,args) => P (K(name),args)
 
+// As in Core.Connect, ~ is a miss and (env) is one result.
+// Only that singleton can open the next position. A pending test or
+// question belongs to the caller and crosses MatchRest unchanged.
 // The caller supplies its own comparison of pending
 // values and its way to open a single argument. Both retain the occurrence
 // before evaluating a call on the pattern side.
 Match
     ((?Label,name,pat),arg,env) => MatchRest (Match(V(name),arg,env),pat,arg)
     ((?C,kind,pat),arg,env) => MatchProjection (Observe(kind,arg,env),pat,env)
-    ((?V,name),item,(facts,table)) => Unify (Find(name,table),name,item,(facts,table))
-    (?Anon,_,env) => Matched (env)
-    (~,~,env) => Matched (env)
-    ((?K,name),(?K,other),env) => Identical (SameTree(name,other),env)
+    ((?V,name),item,env :: (_,table)) => Unify (Find(name,table),name,item,env)
+    (?Anon,_,env) => (env)
+    (~,~,env) => (env)
+    ((?K,name),(?K,other),env) => IfSame ((name,other),(env),~)
     ((?P,a,b),(?P,x,xs),env) => MatchRest (MatchItem(a,x,env),b,xs)
     (pat,arg,env) => MatchSpecial (pat,arg,env)
 MatchProjection
-    (?Absent,_,_) => No
+    (?Absent,_,_) => ~
     ((?Hit,value),pat,env) => Match (pat,value,env)
 Unify
     (?Absent,name,value,env) => BindName (name,value,env)
     ((?Hit,old),name,value,env) => CompareBound (old,name,value,env)
-BindName (name,value,(facts,table)) => Matched ((facts,((name,value) : table)))
-Identical
-    (?Yes,env) => Matched (env)
-    (?No,_) => No
+BindName (name,value,(facts,table)) => ((facts,((name,value) : table)))
 MatchRest
-    ((?Matched,env),pattern,item) => Match (pattern,item,env)
+    ((env),pattern,item) => Match (pattern,item,env)
     (other,_,_) => other
 
 // Compare closed values by structure. Layout puts the two cases
 // for operands with pending bit tests ahead of this clause.
-CompareBound (left,_,right,env) => Identical (SameTree(left,right),env)
+CompareBound (left,_,right,env) => IfSame ((left,right),(env),~)
 
 // An ordinary item enters Match unchanged. An unknown pattern fails.
 MatchItem (pat,arg,env) => Match (pat,arg,env)
-MatchSpecial (_,_,_) => No
+MatchSpecial (_,_,_) => ~
 
 // A pending call only matches its own head and argument.
 // The surrounding call remains in Replace until the argument is demanded.
 Evaluate
-    (ctx,((a : b) : tail),table) => Replace (Evaluate(ctx,tail,table),ctx,(a : b))
+    (ctx,(left :: (_ : _) : tail),table) => Replace (Evaluate(ctx,tail,table),ctx,left)
     (ctx,focus,table) => Rebuild (ctx,focus,table)
 Replace (value,ctx :: (program,_),left) => Try (ctx,program,P(left,Plain value))
 
@@ -67,7 +65,7 @@ Replace (value,ctx :: (program,_),left) => Try (ctx,program,P(left,Plain value))
 Rebuild
     (_,~,_) => ~
     (_,(?V,name),table) => BoundValue (Find(name,table))
-    (_,(?K,name),_) => K (name)
+    (_,atom :: (?K,_),_) => atom
     (ctx,(?P,a,b),table) => SubLeft (Plain Evaluate(ctx,a,table),ctx,b,table)
 SubLeft (a,ctx,b,table) => SubRight (Plain Evaluate(ctx,b,table),a)
 SubRight (b,a) => P (a,b)
