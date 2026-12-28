@@ -1,8 +1,8 @@
 Abort Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Environment Fork FromHead FromTail Front Fwd G GetArg GetByte GetNil GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Link Literal MakePair MakeTwo Mark MatchKey Memory Neg NewKey Nil No Num Open Outside P PC PairTest Plus Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Site Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenPair Word Yes
 
-// VERTO / RING    04    dd1df41    ONE PENDING OBSERVATION
+// VERTO / RING    05    3052078    ORDERED CONTACT
 // Read outward by number. Letters compare different uses of the same information.
-// Main reaches the fixed Core through Admit. Keep the first line when compiling.
+// Main reaches the fixed Core through Meet and Join. Keep the first line when compiling.
 
 // 0    Reference
 // 00   Substitution
@@ -34,24 +34,16 @@ Next
     (~,pair) => pair
     ((next),_) => Settle next
 
-// 0a   What remains of one observation?
-// A path key alone is ready. Every outstanding (shape,input) precedes it.
-// A disagreement leaves the work in place. An unknown shape has no rule.
-Trace
-    key :: (_) => key
-    ((?Hole,_) : more) => Trace more
-    ((~,~) : more) => Trace more
-    work :: ((~,_) : _) => work
-    (((a : b),(x : xs)) : more) => Trace ((a,x),(b,xs) : more)
-    work :: (((_ : _),_) : _) => work
-
-// One row is the mask followed by its input. A residual blocks Step.
-// With only (L) left, the two templates select LR and LLR respectively.
-// This removes one prefix on the left and closes the right with empty.
-// LRR reads the original row on a miss and its original tail on a hit.
-Admit row :: (shape : input)
-    => View Settle (((~) : (((~,(~))) : row)) : (Trace((shape,input),(~)) : ((~,~,(~)))))
-View ((_ : (_ : rest)) : _) => rest
+// 0a   Which positions still have to meet?
+// As in Connect, a miss is empty. A hit carries one value, even for empty.
+// Hole is the empty path. Join asks for the left result before the right.
+// Only a known shape can miss. An unknown shape has no rule.
+Meet
+    (?Hole : x) => (x)
+    (~ : ~) => (~)
+    (~ : _) => ~
+    ((a : b) : (x : xs)) => Join (Meet(a : x),Meet(b : xs))
+    ((_ : _) : _) => ~
 
 // 1    Which position survives?
 // 1a   Choice
@@ -336,11 +328,12 @@ RunMatchProjection
     (?Absent,_,_) => ~
     ((?Hit,value),pat,env) => RunMatch (pat,value,env)
 
-// The shorter row supplies the environment. The longer still owns its result.
-RunMatchRest row :: (_,_,_) => RunMore Admit (((Hole) : Hole) : row)
+// Only the result is still unknown. Keep the argument row in place.
+// The returned pair supplies the environment. A miss returns the old result.
+RunMatchRest row :: (result,_,_) => RunMore (Meet((Hole) : result) : row)
 RunMore
-    ((env : _),pattern,item) => RunMatch (pattern,item,env)
-    (_,result,_,_) => result
+    (((env : _)),_,pattern,item) => RunMatch (pattern,item,env)
+    (~,result : _) => result
 
 // An ordinary item enters Match unchanged. An unknown pattern fails.
 RunMatchItem (pat,arg,env) => RunMatch (pat,arg,env)
@@ -381,10 +374,10 @@ PlanMatchProjection
     (?Absent,_,_) => ~
     ((?Hit,value),pat,env) => PlanMatch (pat,value,env)
 
-PlanMatchRest row :: (_,_,_) => PlanMore Admit (((Hole) : Hole) : row)
+PlanMatchRest row :: (result,_,_) => PlanMore (Meet((Hole) : result) : row)
 PlanMore
-    ((env : _),pattern,item) => PlanMatch (pattern,item,env)
-    (_,result,_,_) => result
+    (((env : _)),_,pattern,item) => PlanMatch (pattern,item,env)
+    (~,result : _) => result
 
 // An ordinary item enters Match unchanged. An unknown pattern fails.
 PlanMatchItem (pat,arg,env) => PlanMatch (pat,arg,env)
@@ -467,18 +460,19 @@ RunEvaluate
 RunEnd (ctx,(?P,(?P,key,_),args)) => RunEnd (ctx,P(key,args))
 RunEnd ((program,_),(?P,(?K,name),args)) => RunFallback (RunFirstHead(name,program),name,args)
 
-// Skip the context. Only an empty candidate list removes the mask.
-RunTry row :: (_,_,_) => RunAttempt Admit ((Hole,~ : Hole) : row)
+// Observe rows before ctx. On exhaustion RunEnd still needs the original ctx.
+RunTry row :: (_,rows,_) => RunAttempt (Meet(~ : rows) : row)
 RunAttempt
-    (ctx,_,subject) => RunEnd (ctx,subject)
-    (_,ctx :: (_,facts),((pat,rhs) : rest),subject)
+    ((_),ctx,_,subject) => RunEnd (ctx,subject)
+    (~,ctx :: (_,facts),((pat,rhs) : rest),subject)
         => RunSelected (RunMatch(pat,subject,(facts,~)),rhs,ctx,rest,subject)
 
-// The table is demanded only after success. A failed body has no retry.
-RunSelected row :: (_,_,_,_,_) => RunBody Admit ((~ : Hole) : row)
+// An empty match exposes the original (ctx,rest,subject) suffix.
+// Only the selected body needs the table. Its failure cannot retry.
+RunSelected row :: (result,_,_,_,_) => RunBody (Meet(~ : result) : row)
 RunBody
-    (_,_,ctx,rest,subject) => RunTry (ctx,rest,subject)
-    (_,((_,table)),rhs,ctx,_,_) => RunEvaluate (ctx,rhs,table)
+    ((_),_,_ : retry) => RunTry retry
+    (~,((_,table)),rhs,ctx : _) => RunEvaluate (ctx,rhs,table)
 
 RunReplace (value,ctx :: (program,_),left) => RunTry (ctx,program,P(left,RunPlain value))
 
@@ -498,21 +492,21 @@ PlanEvaluate
     (ctx,(left :: (_ : _) : tail),table) => PlanReplace (PlanEvaluate(ctx,tail,table),ctx,left)
     (ctx,focus,table) => PlanRebuild (ctx,focus,table)
 
-PlanTry row :: (_,_,_) => PlanAttempt Admit ((Hole,~ : Hole) : row)
+PlanTry row :: (_,rows,_) => PlanAttempt (Meet(~ : rows) : row)
 PlanAttempt
-    (_,_,_) => ~
-    (_,ctx :: (_,facts),((pat,rhs) : rest),subject)
+    ((_) : _) => ~
+    (~,ctx :: (_,facts),((pat,rhs) : rest),subject)
         => PlanSelected (PlanMatch(pat,subject,(facts,~)),rhs,ctx,rest,subject)
 
-// A nonempty answer may still be a miss that owes tests. Its tail stays closed.
-// Reuse the same five fields. First ask about result, then its first part.
-PlanSelected row :: (_,_,_,_,_) => PlanBody Admit ((~ : Hole) : row)
+// Use the same retry suffix. A nonempty answer may still owe tests.
+// The second contact only checks the head and carries the untouched tail.
+PlanSelected row :: (result,_,_,_,_) => PlanBody (Meet(~ : result) : row)
 PlanBody
-    (_,_,ctx,rest,subject) => PlanTry (ctx,rest,subject)
-    (_ : row) => PlanRow Admit (((~ : Hole) : Hole) : row)
+    ((_),_,_ : retry) => PlanTry retry
+    (~ : row :: (result : _)) => PlanRow (Meet((~ : Hole) : result) : row)
 PlanRow
-    ((_ : tests),_,_,rest,_) => ((tests) : rest)
-    (_,((links,table)),rhs,_,rest,_) => ((links,rhs,PlanEvaluate(~,rhs,table)) : rest)
+    (((_ : tests)),_,_,_,rest : _) => ((tests) : rest)
+    (~,((links,table)),rhs,_,rest : _) => ((links,rhs,PlanEvaluate(~,rhs,table)) : rest)
 
 PlanReplace (args,_,head) => (head : args)
 

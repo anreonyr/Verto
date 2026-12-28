@@ -7,12 +7,17 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RUN = ROOT / 'build' / ('run.exe' if os.name == 'nt' else 'run')
-SOURCE = (HERE / 'Verto-RING-4.vt').read_bytes()
+SOURCE = (HERE / 'Verto-RING-5.vt').read_bytes()
 
 # Replace only the program entry. A forced Fault exposes its second argument
 # through the runner, so a different first failure cannot pass as rejection.
 PROBES = b"""
+// Only the tests reconstruct the previous whole-row interface.
+Admit row :: (_ : input) => Choose (Meet row,input,row)
 Fault (0,_) => ~
+Endpoint ~ => ((~) : ((~,~,(~))))
+ContactData ~ => (Endpoint ~ : Endpoint ~)
+Top ((_ : _)) => 1
 Tail ((_ : tail)) => tail
 Check (x,y) => IfSame ((x,y),(89),(78))
 
@@ -29,7 +34,21 @@ Main (9) => RunSelected(((~,~)),V(1),(~,~),((Anon,K(5))),~)
 Main (10) => Admit (7 : ~)
 Main (11) => RunTry (Fault(~,(65)),Fault(~,(66)),Fault(~,(67)))
 Main (12) => PlanMatchRest ((Fault(~,(65)) : Fault(~,(66))),Fault(~,(67)),~)
-Main (13) => Admit ((~ : Fault(~,(65))) : (Fault(~,(66)) : Fault(~,(67))))
+Main (13) => Meet ((~ : Fault(~,(65))) : (Fault(~,(66)) : Fault(~,(67))))
+Main (14) => Check (Meet(~ : ~),(~))
+Main (15) => Check (Meet(~ : 1),~)
+Main (16) => Check (Meet((~ : Fault(~,(65))) : (1 : Fault(~,(66)))),~)
+Main (17) => Check (Meet((Fault(~,(65)) : Fault(~,(66))) : 7),~)
+Main (18) => Check (Meet((~ : (Hole : ~)) : (~,7)),((~,7)))
+Main (19) => Check (Top(Meet(Hole : Fault(~,(65)))),1)
+Main (20) => Check (Settle ContactData ~,(~))
+Main (21) => Check (Meet(Hole : ContactData ~),(ContactData ~))
+Main (22) => Check (Meet((Hole : Hole) : ContactData ~),(ContactData ~))
+Main (23) => Check (PlanSelected(~,Fault(~,(65)),Fault(~,(66)),~,Fault(~,(67))),~)
+Main (24) => Meet ((Hole : 7) : (Fault(~,(65)) : ~))
+Main (25) => Meet ((~ : Fault(~,(65))) : (~ : Fault(~,(66))))
+Main (26) => PlanSelected ((Fault(~,(65)) : Fault(~,(66))),Fault(~,(67)),~,~,~)
+Main (27) => RunSelected (~,Fault(~,(65)),Fault(~,(66)),Fault(~,(67)),~)
 """
 
 
@@ -54,14 +73,18 @@ def check(work):
     body, entry = SOURCE.rsplit(b'\nMain\n', 1)
     assert entry.strip()
     probe = compile_with(compiler, body + PROBES, work / 'probe.elf')
-    for i in range(14):
+    first = {11: 'B', 12: 'B', 13: 'B', 25: 'A', 26: 'A', 27: 'C'}
+    rejects = {9, 10, 24} | set(first)
+    count = PROBES.count(b'\nMain (')
+    for i in range(count):
         result = run([RUN, probe], input=bytes([i]), capture_output=True,
                      env={**os.environ, 'VERTO_TRACE': '1'})
-        expected = (0, b'Y') if i < 9 else (1, b'')
+        expected = (1, b'') if i in rejects else (0, b'Y')
         assert (result.returncode, result.stdout) == expected, (i, result.stderr)
-        if i >= 11:
-            assert b'arg2=42' in result.stderr.split(), (i, result.stderr)
-    print('PASS three generations and 14 observation probes')
+        if i in first:
+            marker = b'arg2=%02x' % ord(first[i])
+            assert marker in result.stderr.split(), (i, result.stderr)
+    print('PASS three generations and', count, 'observation probes')
 
 
 if __name__ == '__main__':
