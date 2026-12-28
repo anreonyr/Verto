@@ -2,6 +2,6 @@ Main ~ => (Sources ~,"K V P C Label Anon Hash Hit Absent",Imports ~,"ReadRun Exe
 Sources ~ => ("Ordinary.vt","Rules.vt")
 Imports ~ => (
     (("Library","Table"),"Find BoundValue")
-    (("Library","Exact"),"Discharge")
+    (("Library","Exact"),"Contract")
     (("Language","Reader"),"Compile Public")
 )

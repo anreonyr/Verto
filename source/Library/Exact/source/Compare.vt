@@ -1,9 +1,17 @@
-// A completed comparison consumes the leading pair. A mismatch
-// leaves that pair in place. Neither trailing field is evaluated.
-Discharge
-    row :: @(x,x) => Remainder row
-    row :: ((_,_),_,_) => row
-Remainder (_ : rest) => rest
+// Contract the first two positions of a request to one item.
+// A mismatch keeps the request intact, including its first position.
+Contract
+    row :: @(x,x) => ReplacePair row
+    ((_,_),_,request) => request
+ReplacePair
+    (_,item,~) => (item)
+    (_,item,(_,_ : rest)) => (item : rest)
+
+// Replacing the comparison and its neighbour by that same neighbour
+// removes only the comparison. Check the spine after comparing the pair.
+Discharge row :: (pair : fields) => Contract (pair,First fields,Triple row)
+First (item : _) => item
+Triple row :: (_,_,_) => row
 
 // Only the public projections need two independently supplied answers.
 IfSame row => Answer Discharge row

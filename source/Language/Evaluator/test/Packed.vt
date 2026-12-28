@@ -1,9 +1,21 @@
 // Packed input still distinguishes atoms. Expose the layer on demand.
 // Pair uses the same empty head as the compiler's Fork(Nil,Fork(...)).
 // Only two atom layers can demand their paths from the input adapter.
-Discharge row :: ((x,y),_,_)
+Discharge row => CompareRow row
+CompareRow row :: ((x,y),_,_)
     => Residual (Difference((Tree x,Tree y)) : row)
 Tree
     ~ => ~
     (x : y) => (~ : (Tree x : Tree y))
     atom => ((~) : Position atom)
+
+// A third position at RRL is the retry itself. Read it before opening
+// either earlier field. Otherwise join L to the tail following the pair.
+Contract row => ProjectRow Discharge row
+ProjectRow row => AtEnd (Connect((((~),(~),~)),row),row)
+AtEnd
+    ((request),_) => request
+    (~,row :: (_,request)) => Head Connect ((((~)) : (AfterPair request)),row)
+AfterPair
+    ~ => ((~),~)
+    _ => ((~),~,(~),(~))

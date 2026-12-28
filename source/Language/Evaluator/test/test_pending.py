@@ -20,7 +20,7 @@ tokens = 'K P V Anon Label C Hash Hit Absent Ask Yes No '
 helpers = """
 Bomb 0 => ~
 Empty ~ => (65)
-First ((key,_) : _) => (key)
+FirstKeyOf ((key,_) : _) => (key)
 Value (?Hit,x) => (x)
 Missing ?Absent => (65)
 EmptyValue (?Hit,~) => (66)
@@ -53,7 +53,10 @@ def check(local, names, cases):
             image = Path(tmp) / 'pending.elf'
             image.write_bytes(execute(target('core'), source.encode()))
             for i, (body, expected) in enumerate(cases):
-                out = execute(image, bytes([i]), reject=expected is None)
+                try:
+                    out = execute(image, bytes([i]), reject=expected is None)
+                except AssertionError as error:
+                    raise AssertionError((mode, body)) from error
                 assert out == (expected or b''), (body, mode, out[:48])
 
 
@@ -86,6 +89,10 @@ cases = [
     ('Body Cover(((1,3)),(68),(1,9,2))', b'D'),
     ('Empty Cover(((1) : Bomb ~),Bomb ~,(1 : Bomb ~))', b'A'),
     ('Empty Cover(((1,2)),Bomb ~,(1 : Bomb ~))', None),
+    # A gap still owes the current item. Do not inspect its tail on a miss.
+    ('(Score Cover(((1 : Bomb ~)),Bomb ~,(0)))', b'C'),
+    ('(Score Cover(((1 : Bomb ~)),Bomb ~,(1)))', None),
+    ('(Score Cover((~),Bomb ~,Bomb ~))', b'A'),
     # A different head leaves both tails suspended. Equal heads demand them.
     ('(Score Cover((((1 : Bomb ~))),Bomb ~,((2 : Bomb ~))))', b'C'),
     ('(Score Cover((((1 : Bomb ~))),Bomb ~,((1 : ~))))', None),
@@ -103,9 +110,9 @@ cases = [
     # Exhaustion supplies no value position. A present empty field is a hit.
     ('Missing Seek ((Bomb ~))', b'A'),
     ('EmptyValue Seek ((2),(1,Bomb ~),(2,~) : Bomb ~)', b'B'),
-    ('First Seek ((65,Bomb ~))', b'A'),
+    ('FirstKeyOf Seek ((65,Bomb ~))', b'A'),
     ('Value Seek ((2),(1,Bomb ~),(2,65) : Bomb ~)', b'A'),
-    ('First Seek ((2,(1,Bomb ~)),(65,Bomb ~) : Bomb ~)', b'A'),
+    ('FirstKeyOf Seek ((2,(1,Bomb ~)),(65,Bomb ~) : Bomb ~)', b'A'),
     ('Value Seek ((2),(1,Bomb ~) : Bomb ~)', None),
     ('Value Find(1,((2,~),(1,66)))', b'B'),
     ('Value Find(1,((2,~),(1,66) : Bomb ~))', b'B'),
@@ -123,6 +130,7 @@ Bomb 0 => ~
 Missing ?Absent => (65)
 HeadBody (?Hit,_,x) => (x)
 Kept (_) => (65)
+KeptPair (_,_) => (65)
 Empty ~ => (65)
 Visible
     ((x,y),_,_) => (x,y)
@@ -131,7 +139,8 @@ Rev rows => rows
 Blocks
     (~,((key,_) : _)) => (key)
     (((name,_) : _),~) => (name)
-TryGroup (term,group) => Reuse (group,(65,term),(~,~,~,~),1,group)
+TryGroup (term,group) => Reuse (group,(1,group),(~,~,~,~),(65,term))
+EnterGroup (term,group) => InternTerm (group,1,(65,term),(~,~,~,~))
 """ + share, 'Delay Constant Nil Fork Observe', [
     # On a mismatch the original comparison pair still occupies the first slot.
     ('Visible Discharge((1,2),Bomb ~,Bomb ~)', bytes([1, 2])),
@@ -142,7 +151,21 @@ TryGroup (term,group) => Reuse (group,(65,term),(~,~,~,~),1,group)
     ('IfSame((1,1),(65))', None),
     ('IfSame((1,2),(65),(66),Bomb ~)', None),
     ('IfSame((1,1,1),(65),(66))', None),
+    ('KeptPair Discharge((1,1),Bomb ~,Bomb ~)', b'A'),
+    ('Visible Discharge((1,2,3),65,66)', None),
+    # Keep the retry untouched or replace exactly its first two positions.
+    ('Contract((1,2),Bomb ~,(65,66,67))', b'ABC'),
+    ('Contract((1,1),65,(Bomb ~,Bomb ~,66,67))', b'ABC'),
+    ('Contract((~,~),65,~)', b'A'),
+    ('Empty Contract((1,2),Bomb ~,~)', b'A'),
+    ('Kept Contract((1,1),Bomb ~,~)', b'A'),
+    ('Contract((1,2),Bomb ~,(65))', b'A'),
+    ('Contract((1,1),65,(66))', None),
+    ('Contract((Bomb ~,1),65,~)', None),
+    ('Contract((1,Bomb ~),65,~)', None),
     # Name lookup stops at the first hit. Its fields can stay suspended.
+    ('Missing FirstHead(Bomb ~,~)', b'A'),
+    ('HeadBody FirstHead(1,((P(K(1),Bomb ~),65),(P(K(1),Bomb ~),66)))', b'A'),
     ('HeadBody FirstHead(1,((P(K(2),Bomb ~),Bomb ~),(P(K(1),Bomb ~),65) : Bomb ~))', b'A'),
     ('Missing FirstHead(1,((P(K(2),Bomb ~),Bomb ~)))', b'A'),
     ('Missing FirstHead(1,((P(K(2),Bomb ~),Bomb ~) : Bomb ~))', None),
@@ -151,6 +174,13 @@ TryGroup (term,group) => Reuse (group,(65,term),(~,~,~,~),1,group)
     ('Kept CompareBound((1,~),Bomb ~,(1,~),Bomb ~)', b'A'),
     ('Empty CompareBound((1 : Bomb ~),Bomb ~,(2 : Bomb ~),Bomb ~)', b'A'),
     ('Kept CompareBound((1 : Bomb ~),Bomb ~,(1 : ~),Bomb ~)', None),
+    # Exhaustion may keep a row without demanding the bucket key or group.
+    ('Reuse (~,(Bomb ~,Bomb ~),(~,~,~,~),(65,Bomb ~))', b'A'),
+    # InternTerm checks for a singleton before entering the group. Reuse
+    # can stop on its first hit without even opening the remaining spine.
+    ('EnterGroup(1,((66,1) : Bomb ~))', None),
+    ('EnterGroup(1,((66,1),Bomb ~))', b'B'),
+    ('EnterGroup(1,((66,2),(67,1)))', b'C'),
     ('TryGroup(1,((66,1) : Bomb ~))', b'B'),
     ('TryGroup(1,((67,2),(66,1),(68,1)))', b'B'),
     ('TryGroup(1,((67,2) : Bomb ~))', None),

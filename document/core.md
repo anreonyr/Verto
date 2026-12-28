@@ -1,6 +1,6 @@
 # 从 Core 到共同执行规则
 
-[Core 的 21 行](../source/Language/Core/source/Rewrite.vt)保持不变，行数不含空行和注释。[原有 41 条规则](https://github.com/anreonyr/Verto/blob/96d3f70bdd6aa6728f171b5bb8e40416c105e887/source/Language/Evaluator/source/Rules.vt)按出现顺序编号，每个替换箭头算一条。[当前实现](../source/Language/Evaluator/source/Rules.vt)也有 41 条。相对上一版的 37 条，`FoundHead` 和 `Retained` 各增加两个模式，分别解释名字查询和环境保留收到的剩余结构。下表沿用原序号。
+[Core 的 21 行](../source/Language/Core/source/Rewrite.vt)保持不变，行数不含空行和注释。[原有 41 条规则](https://github.com/anreonyr/Verto/blob/96d3f70bdd6aa6728f171b5bb8e40416c105e887/source/Language/Evaluator/source/Rules.vt)按出现顺序编号，每个替换箭头算一条。[当前实现](../source/Language/Evaluator/source/Rules.vt)有 38 条。名字查询多出一条接收结果的规则，四条专门解释比较结果的规则已消去。下表沿用原序号。
 
 这里分开验证三件事。已知采用哪条规则后，怎样构造右侧？必须先知道什么才能采用它？哪个观察者有权要求下一项？一个能重组右侧的模板本身不能回答后两个问题。
 
@@ -76,8 +76,8 @@ Residual
 | 5 | `Selected` 成功 | `(env)` 取出绑定表。余行不再参与，所选结果后续失败也不能重试。 |
 | 6 | `FirstHead` 耗尽 | 名字查询返回 `Absent`，仍由调用者解释其含义。 |
 | 7 | `FirstHead` 非空 | 比较当前名字，成功后不再查询后面的行。 |
-| 8 | `FirstRow` 相等 | 比较位置已消去，`FoundHead` 从原行取出 `pat`、`rhs`，返回 `Hit(pat,rhs)`。 |
-| 9 | `FirstRow` 不等 | 比较位置仍在，`FoundHead` 只取最后的请求，用原名字和余行重试。 |
+| 8 | `FirstRow` 相等 | `FirstHead` 收到单项 `((pat,rhs))`，返回 `Hit(pat,rhs)`。此时无需再读余行。 |
+| 9 | `FirstRow` 不等 | 剩下 `(name,more)`，正是下一次 `FirstHead` 的输入。 |
 | 10 | `Fallback` | 只有 `Absent` 可进入 `Library`。有定义却失配时保留失败及原名字。 |
 | 11 | `Library` | 无定义时将名字和实参重组成数据。布局可先识别本地实现。 |
 | 12 | `Match Label` | 先把整项绑定到名字，再在同一项上检查内部模式。 |
@@ -85,7 +85,7 @@ Residual
 | 14 | `Match V` | 按键查询当前表。查询需要同一性，保留原环境给 `Unify`。 |
 | 15 | `Match Anon` | 直接返回 `(env)`，无需进入实参。 |
 | 16 | `Match ~` | 两侧都是空才命中，结果仍包一层。 |
-| 17 | `Match K` | 两个键与原环境、空尾组成一次请求。比较完才由 `Retained` 解释。 |
+| 17 | `Match K` | 比较两个键。唯一待放入的项是原环境，重试输入为空。 |
 | 18 | `Match P` | 先要求两侧有子项。左项成功才将更新后的环境交给右项。 |
 | 19 | `Match` 余项 | 本层无匹配时转给 `MatchSpecial`，保留原模式、主项与环境。 |
 | 20 | `MatchProjection` 缺失 | 不存在所需投影，返回 `~`。 |
@@ -93,8 +93,8 @@ Residual
 | 22 | `Unify` 首次 | 取回名字、值和环境，交给 `BindName`。 |
 | 23 | `Unify` 再次 | 两处绑定都交给比较。编译器可以保留待执行的比较。 |
 | 24 | `BindName` | 保留事实，在旧表前接入一项，返回新环境的单项外壳。 |
-| 25 | `Identical` 相等 | `Retained` 收到 `(env,~)`，将环境接在空尾之前。 |
-| 26 | `Identical` 不等 | `Retained` 收到三项，只取最后的空尾，不打开环境。 |
+| 25 | `Identical` 相等 | 将环境放入空请求得到 `(env)`，即使环境为空也占一项。 |
+| 26 | `Identical` 不等 | 留下原来的 `~`，不读取环境。 |
 | 27 | `MatchRest` 成功 | 仅从单项结果取出环境，启动下一次匹配。 |
 | 28 | `MatchRest` 其余 | 保留原结果，不观察后续项。包含失配和未完成的观察。 |
 | 29 | `CompareBound` | 已知值按结构比较。布局的符号位和编译器的未知位置先走各自规则。 |
@@ -216,7 +216,7 @@ Inspect
 | 都有孩子 | 2 | 以左、右两个对应替换当前对应，原余项排在它们之后 |
 | 只有一侧为空 | 1 | 交回原来的 `work`，首项仍是失配的两侧，未读的兄弟仍在后面 |
 
-若调用者还要找出差异，第三种情况必须交回原来的对应。只看剩余项数无法区分哪一侧为空，并且单项已经丢掉了 §x§。若将 `(~ : Bomb ~)` 与 `((~) : Bomb ~)` 对应，先得到左侧的 `(~,(~))` 和待比较的右侧。第一对失配即停止。交换两棵树，留下的首项随之交换，两次都不触碰右侧。若将左孩子改成相同，下一次观察右侧就会失败。观察失败不能当作形状不同处理。
+若调用者还要找出差异，第三种情况必须交回原来的对应。只看剩余项数无法区分哪一侧为空，并且单项已经丢掉了 `x`。若将 `(~ : Bomb ~)` 与 `((~) : Bomb ~)` 对应，先得到左侧的 `(~,(~))` 和待比较的右侧。第一对失配即停止。交换两棵树，留下的首项随之交换，两次都不触碰右侧。若将左孩子改成相同，下一次观察右侧就会失败。观察失败不能当作形状不同处理。
 
 对有限树，取所有待比较树的节点总数。两个空被消去时总数减少，两个复合被展开时也少了两个父节点。其余情况立即停止。于是返回空恰好表示全部对应都已完成。递归在第一处差异停止，未到达的位置可以保持延迟。无限的相等输入没有这项终止保证。
 
@@ -225,20 +225,50 @@ Inspect
 将比较放在请求的开头，再用一次 `Residual`。以下是[可执行展开](../source/Language/Evaluator/test/Packed.vt)。
 
 ~~~verto
-Discharge row :: ((x,y),_,_)
+Discharge row => CompareRow row
+CompareRow row :: ((x,y),_,_)
     => Residual (Difference((Tree x,Tree y)) : row)
 ~~~
 
 比较完成时 `Difference` 为空，去掉首项。遇到首个差异时，它仍有首项，保留整个请求。`Discharge` 的调用者只观察有没有未完成的对应。此时才可丢弃首差的具体路径。[生产规则](../source/Library/Exact/source/Compare.vt)用 `@(x,x)` 直接比较整棵树。三项来自 [Reader 的站点投影](../source/Language/Reader/source/Pattern.vt)，只有首项参与比较。用 `#` 代替会混淆 `((1),2)` 和 `(1,(2))`。两个尾部字段只占位置，比较本身不读它们的值。
 
-| 谁接手 | 比较消去后剩两项 | 比较仍在时剩三项 |
-| --- | --- | --- |
-| [Scan → Advance](../source/Language/Compiler/source/Align.vt) | 保留 `saved`，去掉已匹配的左项 | 保存原检查串，保留整个未匹配左侧 |
-| [Reuse → Reused](../source/Language/Compiler/source/Tree/Share.vt) | 沿用本组第一个相同项的键 | 取出原重试请求，继续查余项 |
-| [FirstHead → FoundHead](../source/Language/Evaluator/source/Rules.vt) | 从原行取出模式和右侧 | 按原名继续查余行 |
-| `Match K` 和 `CompareBound` → `Retained` | 将环境接到空尾，得到 `(env)` | 只取空尾，不读取环境 |
+### 四处继续共用一次替换
 
-`Advance` 的两条规则共用同一份 `more`，它已越过本次右项。只有失配才从中取回原检查串。`Reuse` 让查找逐步缩短后缀，保留整组供耗尽后插入，命中时不再构造中间的 `((key))`。即使名字相同，第一次命中后也不能再读下一行。这些差异由后续观察决定，比较过程无需构造两份下一步。
+设输入为 `((x,y),item,request)`。`request` 就是失配时的下一次输入。把成功后要改变的两个位置排在它的最前面，其余位置直接留在后面。对 `Discharge` 的结果只需[以下三条规则](../source/Language/Evaluator/test/Pending.vt)。
+
+~~~verto
+Contract row => Collapse Discharge row
+Collapse
+    (_,_,request) => request
+    (item,~) => (item)
+    (item,(_,_ : rest)) => (item : rest)
+~~~
+
+失配留下三项。先识别第三项，才能原样交回 `request`，不触碰 `item`。相等留下两项。这时用 `item` 替换请求开头的两个位置，后缀保持原样。若请求为空，直接放入一项。含一项的请求在失配时可以原样交回，在相等时缺少第二个位置，不能偷偷按空请求处理。
+
+| 原来接手的规则 | 放入的 `item` | 失配留下的 `request` | 相等留下的输入 | 下一位观察者 |
+| --- | --- | --- | --- | --- |
+| `Advance` | `saved` | `(tests,x : xs)` | `(saved : xs)` | [Scan](../source/Language/Compiler/source/Align.vt) 的第一项 |
+| `Reused` | `key` | `(rest,bucket,state,row)` | `(key,state,row)` | [Reuse](../source/Language/Compiler/source/Tree/Share.vt) |
+| `FoundHead` | `(pat,rhs)` | `(name,more)` | `((pat,rhs))` | [FirstHead](../source/Language/Evaluator/source/Rules.vt) |
+| `Retained` | `env` | `~` | `(env)` | `Match K` 或 `CompareBound` 的调用者 |
+
+1. `Scan` 两边都越过当前右项 `y`。失配时仍欠 `x`，`tests` 指向原候选的单项尾部。相等时才可越过 `x`。左边为 `(1 : Bomb ~)` 时，右边只有 `0` 会重试原候选，只有 `1` 才会读到失败的左尾。左边先完成时不再读取右尾。
+2. `Reuse` 失配后查余组 `rest`，保留 `bucket = (key,group)` 供耗尽后插入。命中后沿用首个匹配的键。`state` 和 `row` 是两条路径都需要的后缀。直接进入 `Reuse` 能在首行命中时跳过失败的余组。外层 `InternTerm` 仍要先判断组是否只有一项。
+3. `FirstHead` 命中后单项就足以结束查找。`pat`、`rhs` 都可延后读取。失配只带原名和余行继续，不再回到第一行。
+4. `Match K` 和 `CompareBound` 只关心有没有一个可继续的环境。`(~)` 有一个位置，`~` 没有。即使环境本身求值会失败，也能先判断是否命中。
+
+[Core 对照](../source/Language/Evaluator/test/Packed.vt)先沿 `RRL` 取第三项。找到空请求也会得到 `(~)`。路径不存在才取 `L` 上的项，接到空请求 `RL` 或去掉前两项后的尾部 `RLRR`。[回归测试](../source/Language/Evaluator/test/test_pending.py)对同一批请求分别执行这次路径读取、上面的三条规则和生产实现。
+
+[生产实现](../source/Library/Exact/source/Compare.vt)将 `Discharge` 与 `Collapse` 合在一起。`@(x,x)` 命中才进入 `ReplacePair`，失配直接交回请求。反过来，用相邻的第二项替换前两项就只消去了第一项。
+
+~~~verto
+Discharge row :: (pair : fields) => Contract (pair,First fields,Triple row)
+First (item : _) => item
+Triple row :: (_,_,_) => row
+~~~
+
+取 `row = (pair,item,last)`。相等得到 `(item,last)`，失配保留 `row`。`Triple` 在比较之后检查三项结构，`First` 在取值之前保持待定。这样只保留一次结构比较。两个推导方向分别运行，避免循环调用。各处仍各自决定何时停止、哪些位置构成重试输入。这些信息无法从相等与否单独恢复。
 
 公开接口 `IfSame` 仍允许调用方提供两个独立结果。`SameTree` 为已有读者提供 `Yes` 与 `No`。它们都只投影 `Discharge` 的结果。布局中决定是否提出 `Ask` 的位置以及对符号值的本地规则继续优先。`@` 的紧凑实现和原子的输入编码仍保留。
 

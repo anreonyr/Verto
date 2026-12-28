@@ -20,9 +20,7 @@ Cover
 Scan
     ((saved) : _) => saved
     (_,~ : retry) => Cover retry
-    (left :: (_ : (x : _)),(y : ys) : retry)
-        => Advance Discharge ((x,y),left,(ys : retry))
-// Both outcomes have already consumed y. Only a mismatch still owes x.
-Advance
-    (_,(_ : owed),more :: (_,_,_ : tests)) => Scan ((tests : owed) : more)
-    ((saved : (_ : xs)),more) => Scan ((saved : xs) : more)
+    // Both paths consume y. A hit replaces the saved tests and x
+    // with the earlier answer. A miss still owes x.
+    ((saved : owed :: (x : _)),(y : ys) : retry :: (_,_ : tests))
+        => Scan (Contract((x,y),saved,(tests : owed)),ys : retry)

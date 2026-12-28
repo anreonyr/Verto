@@ -25,8 +25,8 @@ Scan ((saved : owed) : more) => Owed Residual (owed,(owed : more),saved)
 Owed
     (saved) => saved
     ((_,~ : retry),_) => Cover retry
-    ((owed :: (x : _),(y : ys) : retry),saved)
-        => Advance Discharge ((x,y),(saved : owed),(ys : retry))
+    ((owed :: (x : _),(y : ys) : retry :: (_,_ : tests)),saved)
+        => Scan (Contract((x,y),saved,(tests : owed)),ys : retry)
 
 // A miss drops the result and the unselected body from the same request.
 Try (ctx :: (_,facts),((pat,rhs) : rest),subject)
@@ -36,3 +36,17 @@ Attempt request :: (result : _)
 Resume
     retry :: (_,_,_) => Try retry
     selected => Selected selected
+
+// Keep the unfused equation independent of the production implementation.
+// Own malformed requests too. Falling through to the production
+// Discharge would invoke this reference Contract again.
+Discharge row => DropPair row
+DropPair
+    row :: @(x,x) => Fields row
+    row :: ((_,_),_,_) => row
+Fields (_ : rest) => rest
+Contract row => Collapse Discharge row
+Collapse
+    (_,_,request) => request
+    (item,~) => (item)
+    (item,(_,_ : rest)) => (item : rest)
