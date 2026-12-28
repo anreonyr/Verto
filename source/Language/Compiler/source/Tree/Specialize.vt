@@ -6,32 +6,30 @@ Selected
     (((links,table)),rhs,_,rest,_) => ((links,rhs,Evaluate(~,rhs,table)) : rest)
     ((~ : tests),_,_,rest,_) => ((tests) : rest)
 
-Specialize (key,rows,defs,shape,failed)
-    => ChooseClause (Select(rows,(Arg : shape)),(defs,key,shape,failed))
+Alternatives (rows,ctx :: (_,_,shape,_)) => ChooseClause (Select(rows,(Arg : shape)),ctx)
 ChooseClause
     (~,(_,key,_,_)) => ((key,Reject,~))
-    (((tests) : rest),ctx) => Clause (rest,ctx,tests,~)
+    ((checks :: (_) : rest),ctx) => Clause (checks,rest,ctx)
     (((links,rhs,body) : rest),ctx :: (defs,_,_,_))
-        => ChooseClause (rest,ctx,Tests(links,~),rhs,Bare Encode(body,defs))
+        => Candidate (rest,ctx,(rhs,Bare Encode(body,defs)),Tests(links,~))
 
-// Every row in failed owes at least one test. None covers the empty row.
-// In order: bypass the clause, keep its tests, or keep tests and body.
-ChooseClause
-    (_,(_,key,_,_),~,rhs,body) => ((key,body,rhs))
-    (rest,ctx :: (defs,key,shape,failed),tests,rhs,body)
-        => Cover (
-            failed
-            tests
-            Specialize (key,rest,defs,shape,failed)
-            Clause (rest,ctx,tests,~)
-            Clause (rest,(defs,key,shape,(tests : failed)),tests,(rhs,body))
-        )
+// No failed row can cover an empty test sequence.
+Candidate
+    (_,(_,key,_,_),(rhs,body),~) => ((key,body,rhs))
+    (rest,ctx :: (_,_,_,failed) : row) => Clause (Cover(failed : row),rest,ctx)
+
+// Only the surviving suffix determines which work remains.
+Clause
+    (~ : retry) => Alternatives retry
+    ((tests),rest,ctx) => Emit (rest,ctx,tests,~)
+    ((payload,tests),rest,(defs,key,shape,failed))
+        => Emit (rest,(defs,key,shape,(tests : failed)),tests,payload)
 
 // An empty payload omits the body. An empty RHS still has a body.
-Clause
+Emit
     (~,(_,key,_,_),tests,payload) => (Guarded(key,tests,payload,Reject))
     (rest,(defs,key,shape,failed),tests,payload)
-        => (Guarded(key,tests,payload,Jump(((255) key),Arg)) : Specialize(((255) key),rest,defs,shape,failed))
+        => (Guarded(key,tests,payload,Jump(((255) key),Arg)) : Alternatives(rest,(defs,((255) key),shape,failed)))
 Guarded
     (key,tests,~,next) => (key,Guard(tests,next,next),~)
     (key,tests,(rhs,body),next) => (key,Guard(tests,body,next),rhs)

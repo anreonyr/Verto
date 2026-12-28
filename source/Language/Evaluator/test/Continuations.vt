@@ -12,6 +12,7 @@ Tree
 Shape (x,nil,pair,atom) => Choose (x,pair,NonPair(x,nil,atom))
 NonPair (x,hit,miss)
     => Head ReadBack Settle (Gate(x,(miss : (~ : (~ : (hit))))) : (((~)) : (~)))
+ReadBack ((_ : (_ : value)) : _) => value
 Gate (key,data) => ((key) : (((~,(~),(~),(~))) : data))
 
 // A pending check or question has a nonempty tail. Preserve it unchanged.

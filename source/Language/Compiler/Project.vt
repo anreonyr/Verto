@@ -17,7 +17,7 @@ From
 Imports ~ => (
     (("Library","Sequence"),"Cat Rev")
     (("Language","Reader"),"ReadProgram")
-    (("Library","Exact"),"SameTree IfSame Choose")
+    (("Library","Exact"),"SameTree IfSame")
     (("Library","Table"),"Find Seek Put BoundValue")
     (("Library","Octets"),"Alphabet Bytes ToBytes Little")
     (("Language","Assembly"),"Project Demand")

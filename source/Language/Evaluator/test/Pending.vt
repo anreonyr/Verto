@@ -1,20 +1,38 @@
-// Expand the three tail decisions with the same Choose as Common.
-// The production patterns avoid allocating the unobserved alternatives.
+// The same row is kept or advanced by one position.
+// Pure.vt can precede these clauses to compute the projection via Core.
+Residual
+    ((_ : _) : row) => row
+    (~,_ : rest) => rest
+
 Seek
-    (query :: (_ : pending)) => Choose (pending,Occupied(query,~,~),Absent)
-    (query :: (#id : _),(#id,item) : rest) => Occupied (query,item,rest)
+    (query) => Finish (query)
+    (query :: (#id : _),(#id,item) : rest) => Finish (query,item,rest)
     (query :: (_ : pending),row : rest)
-        => Skipped (pending,row,Seek(query : rest))
-Skipped (pending,row,next) => Choose (pending,(row : next),next)
+        => Residual (pending,row : Seek(query : rest))
 
-Scan ((answer : owed) : more) => Choose (owed,Advance(answer,owed : more),answer)
+// No past drops its slot. A present past still wraps one old view.
+Align
+    ~ => ~
+    (view : past) => Aligned Residual (past,past,view)
+Aligned
+    ((x,y)) => (Facts(x),Facts(y))
+    (leaf) => leaf
+    (((a,b)),(x,y)) => (Facts(x,a),Facts(y,b))
+    (((left)),(right)) => Agree (left : right)
+    _ => ~
+
+Scan ((saved : owed) : more) => Advance Residual (owed,(owed : more),saved)
 Advance
-    (_,_,~,_ : next) => next
-    (answer,owed :: (x : xs),(y : ys),gap : next)
-        => IfSame ((x,y),Scan((answer : xs),ys,gap : next),Scan((gap : owed),ys,gap : next))
+    (saved) => saved
+    ((_,~ : retry),_) => Cover retry
+    ((owed :: (x : xs),(y : ys) : retry :: (_,_ : tests)),saved)
+        => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
 
-// The consumer's local clauses still own exhaustion, questions and tests.
+// A miss drops the result and the unselected body from the same request.
 Try (ctx :: (_,facts),((pat,rhs) : rest),subject)
     => Attempt (Match(pat,subject,(facts,~)),rhs,ctx,rest,subject)
-Attempt (result,rhs,ctx,rest,subject)
-    => Choose (result,Selected(result,rhs,ctx,rest,subject),Try(ctx,rest,subject))
+Attempt request :: (result : _)
+    => Resume Residual (result : Residual (result : request))
+Resume
+    retry :: (_,_,_) => Try retry
+    selected => Selected selected

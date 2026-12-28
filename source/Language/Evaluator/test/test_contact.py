@@ -75,3 +75,21 @@ probe_context_cases(paths + core, '', [
 ])
 
 print('PASS empty success, retained checks and ordered failure')
+
+# Keeping an empty row succeeds. Advancing it needs a position to drop.
+rows = """
+Main (0) => Empty Residual((~) : ~)
+Main (1) => Empty Residual(~ : ~)
+Main (2) => Empty Residual(~,Bomb ~)
+Main (3) => Take Residual((Bomb ~ : Bomb ~),65 : Bomb ~)
+Main (4) => Take Residual(~,Bomb ~,65 : Bomb ~)
+Main (5) => Residual(~,Bomb ~,70,71)
+Empty ~ => (65)
+Take (x : _) => (x)
+Bomb 0 => ~
+"""
+probe_context_cases(rows + pure + core, '', [
+    (b'\0', b'A'), (b'\1', None), (b'\2', b'A'),
+    (b'\3', b'A'), (b'\4', b'A'), (b'\5', b'FG'),
+])
+print('PASS Core keeps or advances one row without opening discarded fields')

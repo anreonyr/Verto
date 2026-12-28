@@ -36,7 +36,7 @@ Emitted
 
 // Only a successful join has a source row after the new rows.
 // Ordinary code needs only the rows. Symbols also reads the original calls.
-Specialize (key,(rows : _),defs,shape) => Specialize (key,rows,defs,shape,~)
+Specialize (key,(rows : _),defs,shape) => Alternatives (rows,(defs,key,shape,~))
 
 // Only an unchanged argument can cross both calls. Work once on the
 // original definitions. Producers are stored backwards, consumers try in order.

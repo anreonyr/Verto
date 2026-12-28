@@ -4,11 +4,14 @@
 // position, so a write keeps the skipped prefix and delays its tail.
 Find (key,rows) => Seek ((key) : rows)
 Seek
-    (query :: (_ : pending)) => Choose (pending,Occupied(query,~,~),Absent)
-    (query :: (#id : _),(#id,item) : rest) => Occupied (query,item,rest)
-    // Specialize Choose on the query tail before building either future.
+    (query) => Finish (query)
+    (query :: (#id : _),(#id,item) : rest) => Finish (query,item,rest)
+    // An empty query tail drops this row. Otherwise keep it in place.
     (query :: (_),_ : rest) => Seek (query : rest)
     (query,row : rest) => (row : Seek(query : rest))
-Occupied
+// A missing row supplies no fields. Hit(~) still has a value field.
+Finish
     ((_),item,_) => Hit (item)
+    ((_)) => Absent
+    (query) => Finish (query,~,~)
     ((key : pending),items,rest) => ((key,PrependRow(items : pending)) : rest)

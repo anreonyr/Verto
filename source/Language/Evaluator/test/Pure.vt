@@ -1,11 +1,11 @@
-// LRR selects miss before the step. The left template selects RRRR,
-// an inert endpoint with hit at the same position. The other template
-// requires the left child of result. L is ~ and R is (~).
-// Neither endpoint has to evaluate the future it carries.
-Side (path,data) => (((~)) : ((path) : data))
-Choose (result,hit,miss)
-    => ReadBack Settle (Side(((~),(~),(~),(~)),miss) : Side((~,(~),(~),~,~),(result : (~ : (~ : hit)))))
-ReadBack ((_ : (_ : value)) : _) => value
+// The old LRRR is the tail of row. The left template replaces A
+// with (~ : A), taking ~ at LLR and A at L. LRRR then holds row.
+// The other template requires only the left child of x.
+Side (template,data) => (((~)) : (template : data))
+Residual (x : row)
+    => Shift Settle (Side((((~,~,(~))) : ((~))),row) : Side(((~,(~),(~),~)),x))
+Shift ((_ : (_ : (_ : rest))) : _) => rest
+Choose request => Head Residual request
 
 Head (x : _) => x
 Tail (_ : y) => y

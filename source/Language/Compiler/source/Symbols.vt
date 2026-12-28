@@ -1,7 +1,7 @@
 // A joined row can still reject or force a reference. Keep the two heads
 // at those positions only. Shared bodies keep their ordinary, flat keys.
 Specialize (key,(rows,(_,((?K,outer),(?K,inner) : _))),defs,shape)
-    => Joined (Specialize(key,rows,defs,shape,~),inner,outer)
+    => Joined (Alternatives(rows,(defs,key,shape,~)),inner,outer)
 Joined
     (~,_,_) => ~
     (((key,term,body) : more),inner,outer)

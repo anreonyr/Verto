@@ -1,16 +1,9 @@
-// Slots has already checked the current arity. A previous position
-// requires agreement. Otherwise this view supplies the initial facts.
+// A single view has no history. Two views must agree at this position.
+// Each child inherits only its own partner.
 Facts request => Align Slots request
 Align
-    ~ => ~
-    row :: (view : past) => Choose (past,Common row,Initial view)
-Initial
-    (x,y) => (Facts(x),Facts(y))
-    leaf => leaf
-
-// Both views must have the same arity. A child observes only its own
-// partner. Keep the old spelling first when comparing two leaves.
-Common
+    ((x,y)) => (Facts(x),Facts(y))
+    (leaf) => leaf
     ((x,y),(a,b)) => (Facts(x,a),Facts(y,b))
     ((right),(left)) => Agree (left : right)
     _ => ~
@@ -19,17 +12,13 @@ Agree
     (name :: (#k),#k) => (name)
     _ => ~
 
-// With no earlier row left, keep the new clause. Only a completed
-// row can select either of the other two replacements.
+// A candidate is (payload,tests). Coverage can only shorten it.
+// A gap saves its singleton tail. A retry uses the full candidate.
 Cover
-    (~,_,_,_,keep) => keep
-    ((prior : rows),items,prefix,gap,keep)
-        => Scan ((prefix : prior),items,gap : Cover(rows,items,prefix,gap,keep))
-
-// Complete before inspecting the next item. A gap changes the answer
-// but leaves the entire unmatched suffix in place.
+    (~ : row) => row
+    ((prior : rows) : row :: (_,tests)) => Scan ((~ : prior),tests,rows : row)
 Scan
-    ((answer) : _) => answer
-    (_,~,_ : next) => next
-    ((answer : owed :: (x : xs)),(y : ys),gap : next)
-        => Scan (IfSame((x,y),(answer : xs),(gap : owed)),ys,gap : next)
+    ((saved) : _) => saved
+    (_,~ : retry) => Cover retry
+    ((saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
+        => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
