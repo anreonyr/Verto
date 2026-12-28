@@ -1,5 +1,5 @@
 """Probe the actual evaluator with patterns stricter than surface syntax."""
-from evaluator import probe_context
+from evaluator import probe_context, probe_context_cases
 
 
 # Supply a stricter pattern directly to the real evaluator. No new source
@@ -45,3 +45,59 @@ Rules (~) => (
 """
 probe_context(deep, 'A B G Relay', [3, 4, 2, 1, 1])
 print('PASS left context, non-consuming reads, order, exact cut, fresh rule and product scopes')
+
+
+# Plain heads need no left constraint. The same argument reaches Choose
+# under both outer calls, then the appropriate outer call still executes.
+ordinary = """Main ~ => (Call F,Call H)
+Call outer => Byte Execute(Rows(outer),Entry,~)
+Rows (outer) => (
+    (P(K(Entry),~),(K(outer),K(Choose) : K(1)))
+    (P(K(Choose),K(1)),K(3))
+    (P(K(F),K(3)),K(65))
+    (P(K(H),K(3)),K(66))
+)
+Byte (?K,n) => n
+"""
+probe_context(ordinary, 'Entry F H Choose', [65, 66])
+
+# Choose can reject H before reading Bad. Under F it must read Bad.
+# A missing name constructs data, while a known name with the wrong
+# caller fails. A captured caller can be compared with the argument.
+boundaries = """Main (0) => (Call (H,Choose,Bad))
+Main (1) => (Call (F,Choose,Bad))
+Main (2) => (Call (View,Unknown,Good))
+Main (3) => (Call (View,Only,Good))
+Main (4) => (Call (F,Only,Good))
+Main (5) => (Call (F,Owner,Good))
+Main (6) => (Call (H,Owner,Good))
+Main (7) => (Call (H,Committed,Good))
+Call (outer,inner,arg) => Byte Evaluate((Rules(~),~),(K(outer),K(inner),K(arg) : K(0)),~)
+Byte (?K,n) => n
+Rules (~) => (
+    (P(P(K(Choose),P(K(F),~)),K(9)),K(90))
+    (P(P(K(Choose),Anon),Anon),K(65))
+    (P(P(K(Only),P(K(F),~)),K(F)),K(66))
+    (P(P(K(Owner),P(V(1),~)),V(1)),K(67))
+    (P(P(K(Owner),Anon),Anon),K(68))
+    (P(P(K(Committed),P(K(H),~)),Anon),(K(Bad) : K(0)))
+    (P(P(K(Committed),Anon),Anon),K(90))
+    (P(P(K(Bad),Anon),K(1)),K(90))
+    (P(P(K(Good),Anon),K(0)),K(F))
+    (P(P(K(View),Anon),P(K(Unknown),K(F))),K(69))
+    (P(P(K(View),Anon),Anon),K(90))
+    (P(P(K(F),Anon),V(1)),V(1))
+    (P(P(K(H),Anon),V(1)),V(1))
+)
+"""
+probe_context_cases(boundaries, 'F H Choose Only Bad Good Unknown View Owner Committed', [
+    (b'\x00', b'A'),   # H skips the failed argument.
+    (b'\x01', None),   # F demands it, so no later clause can apply.
+    (b'\x02', b'E'),   # Unknown constructs ordinary data.
+    (b'\x03', None),   # Only exists but rejects View.
+    (b'\x04', b'B'),   # Only accepts F.
+    (b'\x05', b'C'),   # The caller matches the returned F.
+    (b'\x06', b'D'),   # H differs from F, so the next rule applies.
+    (b'\x07', None),   # A chosen body fails without retrying.
+])
+print('PASS ordinary calls, demand, missing names, captured neighbours and failed bodies')

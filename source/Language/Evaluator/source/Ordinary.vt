@@ -17,3 +17,18 @@ Normal
     // caller subsequently discards the tail of that projection.
     xs :: #(_ : _) => xs
     ~ => ~
+
+// Private tables can constrain the pending calls of this item. In a headed
+// table every key has the form P(K(name),outer). A source table uses K(name).
+Evaluate (ctx :: ((((?P,(?P,_,_),_),_) : _),_),raw :: ((?K,_) : _),table)
+    => Evaluate (ctx,Neighbours(raw,~),table)
+Neighbours
+    ((key :: (?K,_) : more),outer) => NextWord (P(key,outer),more)
+    (focus,_) => focus
+NextWord (left,more) => (left : Neighbours(more,left))
+
+// Only exhaustion needs the name alone. Let the ordinary rules decide
+// whether that name is missing or has rejected its argument.
+Try (ctx,~,(?P,(?P,key,_),args)) => Try (ctx,~,P(key,args))
+FirstHead (name,(((?P,(?P,key,_),pat),rhs) : more))
+    => FirstHead (name,((P(key,pat),rhs) : more))
