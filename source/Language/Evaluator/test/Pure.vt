@@ -1,0 +1,18 @@
+// LRR selects miss before the step. The left template selects RRRR,
+// an inert endpoint with hit at the same position. The other template
+// requires the left child of result. L is ~ and R is (~).
+// Neither endpoint has to evaluate the future it carries.
+Side (path,data) => (((~)) : ((path) : data))
+Choose (result,hit,miss)
+    => ReadBack Settle (Side(((~),(~),(~),(~)),miss) : Side((~,(~),(~),~,~),(result : (~ : (~ : hit)))))
+ReadBack ((_ : (_ : value)) : _) => value
+
+Head (x : _) => x
+Tail (_ : y) => y
+
+// Both values contain only empty and ordered pairs. The tail comparison
+// occupies the success position of the head comparison and stays suspended.
+Same ((x,y),hit,miss)
+    => Choose (x,Choose(y,Children(x,y,hit,miss),miss),Choose(y,miss,hit))
+Children (x,y,hit,miss)
+    => Same ((Head x,Head y),Same((Tail x,Tail y),hit,miss),miss)

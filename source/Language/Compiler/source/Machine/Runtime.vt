@@ -192,11 +192,14 @@ Kernel ~ => (
     // +1068 AtomLeft
     Site (7,Memory(6,0))
     PC (Link(0),Plus(Cell(7),20))
-    // +1076 AtomBoth   Same interned atom iff the two scratch slots alias. Payload stays unchanged.
-    Site (7,Memory(8,376))
-    Memory (5,16,Cell(7))
-    Site (7,Memory(8,384))
-    Memory (6,16,Cell(7))
+    // +1076 Tree comparison resumes with the next deferred pair.
+    Site (17,Memory(8,376))
+    Site (16,Memory(8,384))
+    // +1084 Both observers supply different (x17) and same (x16).
+    // Write both futures at their positions. Read the first position back.
+    // The second write wins precisely when the two complete paths coincide.
+    Memory (5,16,Cell(17))
+    Memory (6,16,Cell(16))
     Site (7,Memory(5,16))
     PC (Link(0),Plus(Cell(7),0))
     // +1100 Same
@@ -303,11 +306,11 @@ Kernel ~ => (
     PC (Link(0),Plus(Cell(8),1340))
     // +1412 AtomDispatchRight
     PC (Link(0),Plus(Cell(8),1776))
-    // +1416 TestAtom   Compare by interned atom identity. A shorter left side cannot match.
-    Memory (5,16,Cell(17))
-    Memory (6,16,Cell(16))
-    Site (7,Memory(5,16))
-    PC (Link(0),Plus(Cell(7),0))
+    // +1416 Only the linker creates non-byte atoms. Preserve their ordinary identity.
+    Site (10,Memory(31,0))
+    Memory (10,24,Cell(21))
+    PC (Link(0),Plus(Cell(8),880))
+    Site (0,Plus(Cell(0),Cell(0)))
     // +1432 EndNilTag
     PC (Link(0),Plus(Cell(8),1176))
     // +1436 Exhausted
@@ -322,15 +325,16 @@ Kernel ~ => (
     Site (5,Memory(18,8))
     Site (20,Memory(18,16))
     PC (Link(0),Plus(Cell(8),1044))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
-    Site (0,Plus(Cell(0),Cell(0)))
+    // +1472 Print the already observed root.
+    Site (18,Plus(Cell(18),Cell(27)))
+    Site (10,Memory(18,0))
+    PC (Link(0),Plus(Cell(8),740))
     Site (0,Plus(Cell(0),Cell(0)))
     // +1488 EndAtomTag
     PC (Link(0),Plus(Cell(8),1188))
-    // +1492 RightContinue
+    // +1492 Form resumes with the next leaf. Both inputs are complete.
     Site (13,Plus(Cell(13),Cell(21)))
-    PC (Link(0),Plus(Cell(8),1416))
+    PC (Link(0),Plus(Cell(8),1084))
     // +1500 OpenNil   Tag +564 returns a single layer. Tag +568 visits all leaves.
     PC (Link(0),Plus(Cell(31),0))
     PC (Link(0),Plus(Cell(8),1536))
@@ -408,7 +412,7 @@ Kernel ~ => (
     Site (5,Memory(5,8))
     Memory (11,Neg(1),Cell(5))
     PC (Link(0),Plus(Cell(8),772))
-    // +1756 EqualAtoms
+    // +1756 Recover both positions, even through distinct shared cells.
     Site (5,Memory(5,8))
     Site (6,Memory(6,8))
     PC (Link(0),Plus(Cell(8),1076))
@@ -420,7 +424,7 @@ Kernel ~ => (
     PC (Link(0),Plus(Cell(8),1372))
     // Tag +848 observes a list, tag +852 observes one element.
     // +1784 Nil is the only terminator. It cannot be a byte.
-    PC (Link(0),Plus(Cell(8),1900))
+    PC (Link(0),Plus(Cell(8),1472))
     PC (Link(0),Plus(Cell(8),824))
     // +1792 Reserve space for the root and the pending tail.
     Site (18,Plus(Cell(18),Cell(28)))
@@ -453,14 +457,6 @@ Kernel ~ => (
     PC (Link(31),Plus(Cell(5),564))
     Site (5,Memory(10,0))
     PC (Link(0),Plus(Cell(5),852))
-    // +1888 Only the linker creates non-byte atoms. Preserve their ordinary identity.
-    Site (10,Memory(31,0))
-    Memory (10,24,Cell(21))
-    PC (Link(0),Plus(Cell(8),880))
-    // +1900 Print the already observed root.
-    Site (18,Plus(Cell(18),Cell(27)))
-    Site (10,Memory(18,0))
-    PC (Link(0),Plus(Cell(8),740))
 )
 
 Requests ~ => (
@@ -478,7 +474,7 @@ Requests ~ => (
     RightRef (Site(10,Memory(10,16)),Site(0,Plus(Cell(0),Cell(0))))
     Save (Memory(18,0,Cell(10)),Site(18,Plus(Cell(18),Cell(21))))
     MakePair (PC(Link(31),Plus(Cell(8),844)),Site(0,Plus(Cell(0),Cell(0))))
-    GetSymbol (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1888)))
+    GetSymbol (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),1416)))
     GetByte (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),876)))
     Invoke (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),892)))
     Recur (Site(0,Plus(Cell(0),Cell(0))),PC(Link(31),Plus(Cell(8),908)))
@@ -493,4 +489,3 @@ FailurePC ~ => (56,3,1,0,0,0,0,0)
 EqualityPC ~ => (252,3,1,0,0,0,0,0)
 
 FormPC ~ => (176,4,1,0,0,0,0,0)
-Padding ~ => (0,0,0,0,0,0,0,0)

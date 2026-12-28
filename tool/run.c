@@ -88,7 +88,7 @@ static void trace_failure(void) {
      identify the packet containing the instruction that set the link. */
   if (output_return(link)) {
     reason = "output";
-  } else if (link > base + 1920 && link <= end && !(link & 3)) {
+  } else if (link > base + 1888 && link <= end && !(link & 3)) {
     reason = "no-rule";
     site = (link - 4) & ~(U)7;
     if (peek(x[18] - 8) == base + 1608) {

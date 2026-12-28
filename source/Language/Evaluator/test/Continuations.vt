@@ -1,11 +1,11 @@
-// LRR selects miss before the step. The left template selects RRRR,
-// an inert endpoint with hit at the same position. The other template
-// requires the left child of result. L is ~ and R is (~).
-// Neither endpoint has to evaluate the future it carries.
-Side (path,data) => (((~)) : ((path) : data))
-Choose (result,hit,miss)
-    => ReadBack Settle (Side(((~),(~),(~),(~)),miss) : Side((~,(~),(~),~,~),(result : (~ : (~ : hit)))))
-ReadBack ((_ : (_ : value)) : _) => value
+// Packed input still distinguishes atoms. Expose the layer on demand.
+// Pair uses the same empty head as the compiler's Fork(Nil,Fork(...)).
+// Only two atom layers can demand their paths from the input adapter.
+IfSame ((x,y),hit,miss) => Same ((Tree x,Tree y),hit,miss)
+Tree
+    ~ => ~
+    (x : y) => (~ : (Tree x : Tree y))
+    atom => ((~) : Position atom)
 
 // A pair permits a left projection. Of the remaining two shapes only ~
 // is a valid empty path. The other endpoint supplies the identity (~).
@@ -13,22 +13,6 @@ Shape (x,nil,pair,atom) => Choose (x,pair,NonPair(x,nil,atom))
 NonPair (x,hit,miss)
     => Head ReadBack Settle (Gate(x,(miss : (~ : (~ : (hit))))) : (((~)) : (~)))
 Gate (key,data) => ((key) : (((~,(~),(~),(~))) : data))
-Head (x : _) => x
-Tail (_ : y) => y
-
-// Reduce the comparison to the only observation of opaque atoms.
-IfSame ((x,y),hit,miss)
-    => Shape (
-        x
-        Shape (y,hit,miss,miss)
-        Shape (y,miss,Both(x,y,hit,miss),miss)
-        Shape (y,miss,miss,Atom((x,y),hit,miss))
-    )
-Both (x,y,hit,miss)
-    => IfSame ((Head x,Head y),IfSame((Tail x,Tail y),hit,miss),miss)
-Atom
-    row :: @(x,x) => EqualBranch row
-    ((_,_),_,miss) => miss
 
 // A pending check or question has a nonempty tail. Preserve it unchanged.
 MatchRest (result,pat,item)
