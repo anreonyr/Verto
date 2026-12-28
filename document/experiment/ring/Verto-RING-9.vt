@@ -1,8 +1,8 @@
 Abort Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Environment Fork FromHead FromTail Front Fwd G GetArg GetByte GetNil GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Link Literal MakePair MakeTwo Mark MatchKey Memory Neg NewKey Nil No Num Open Outside P PC PairTest Plus Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Site Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenPair Word Yes
 
-// VERTO / RING    08    2afa236    LOCAL CONTACT
+// VERTO / RING    09    c6904cd    TWO ENDPOINTS
 // Read outward by number. Letters compare different uses of the same information.
-// Keep the first line when compiling. Sections 2b and 2c specialize the shapes in 0a.
+// Keep the first line when compiling. Section 2b specializes Step and Settle for shapes.
 
 // 0    Reference
 // 00   Substitution
@@ -33,24 +33,6 @@ Settle pair => Next (Step pair,pair)
 Next
     (~,pair) => pair
     ((next),_) => Settle next
-
-// 0a   What can still meet?
-// The tail is the remaining substitution. Connect((~),x) reduces to (x).
-// Keep the input itself as the one result of a successful root match.
-Meet (shape : x) => MatchAt (shape,x,x)
-
-MatchAt
-    ((a : b),(x : y) : rest) => MatchAt (a,x,b,y : rest)
-    (~,~ : rest) => Adjacent rest
-    (?Hole,_ : rest) => Adjacent rest
-    ((_ : _) : _) => ~
-    (~ : _) => ~
-
-// The second position is reachable by R then L. Neither field is opened.
-// A Core result has no such position, even if its payload is a pair.
-Adjacent
-    row :: (_,_ : _) => MatchAt row
-    result => result
 
 // 1    Which position survives?
 // 1a   Choice
@@ -291,6 +273,19 @@ EqualTest
 EmitPath (path : _) => path
 
 // 2b   Matching
+// A mask and an input select each other's templates in Step.
+// Reduce those fixed paths here. Only the current pair can expose its children.
+// The stopped endpoints are (~ : result). Never settle the payload itself.
+Meet pair :: (_ : x) => SettlePairs (pair,~,x)
+
+SettlePairs
+    (((a : b) : (x : y)) : rest) => SettlePairs ((a : x),(b : y) : rest)
+    ((~ : ~) : rest) => SettlePairs rest
+    ((?Hole : _) : rest) => SettlePairs rest
+    (((_ : _) : _) : _) => ~
+    ((~ : _) : _) => ~
+    (~ : result) => result
+
 // An environment opens the next position. An unpaid test must return to its owner. Compare the two Match groups.
 
 RunBindName (name,value,env :: (_,table)) => (env{table => ((name,value) : table)})
