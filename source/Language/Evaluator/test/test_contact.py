@@ -93,3 +93,41 @@ probe_context_cases(rows + pure + core, '', [
     (b'\3', b'A'), (b'\4', b'A'), (b'\5', b'FG'),
 ])
 print('PASS Core keeps or advances one row without opening discarded fields')
+
+# In (item : old), L selects the new item, R reaches old. Preserve
+# every position before the edit and share the entire suffix after it.
+def route(steps):
+    return '((' + ','.join('(~)' if step == 'R' else '~' for step in steps) + '))'
+
+
+def template(start, stop, insert):
+    result = route('R' * (stop + 1))
+    if insert:
+        result = f"({route('L')} : {result})"
+    for i in reversed(range(start)):
+        result = f"({route('R' * (i + 1) + 'L')} : {result})"
+    return result
+
+
+edits = """
+Edit (pair,paths,old) => IfSame (pair,Read Connect(paths,(88 : old)),old)
+Read (value) => value
+"""
+examples = []
+for size in range(4):
+    data = b'ABC'[:size]
+    old = '(' + ','.join(map(str, data)) + ')' if data else '~'
+    for start in range(size + 1):
+        for stop in range(start, size + 2):
+            for insert in (False, True):
+                paths = template(start, stop, insert)
+                updated = data[:start] + (b'X' if insert else b'') + data[stop:]
+                # A missing endpoint rejects a hit. A miss never reads the path.
+                for key, out in [(1, updated if stop <= size else None), (2, data)]:
+                    i = len(examples)
+                    edits += f'Main ({i}) => Edit ((1,{key}),{paths},{old})\n'
+                    examples.append((bytes([i]), out))
+
+for implementation in ('', packed + adapter() + pure):
+    probe_context_cases(edits + implementation + core, 'Ask', examples)
+print('PASS endpoint edits, untouched suffixes and missing positions', len(examples))

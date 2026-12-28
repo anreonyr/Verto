@@ -37,14 +37,19 @@ Resume
     retry :: (_,_,_) => Try retry
     selected => Selected selected
 
-// Keep the unfused equation independent of the production implementation.
-// Own malformed requests too. Falling through to the production
-// Discharge would invoke this reference Contract again.
+// Compare the two remaining shapes independently of the fused rule.
+// Own malformed requests too, so they cannot fall through to IfSame.
 Discharge row => DropPair row
 DropPair
     row :: @(x,x) => Fields row
     row :: ((_,_),_,_) => row
 Fields (_ : rest) => rest
+IfSame row => Remaining Discharge row
+Remaining
+    (after,_) => after
+    (_,_,before) => before
+
+// Keep the original contract as a reference for the public adapter.
 Contract row => Collapse Discharge row
 Collapse
     (_,_,request) => request

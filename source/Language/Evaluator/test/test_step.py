@@ -23,7 +23,7 @@ Imports ~ => (
     (("Language","Reader"),"ReadProgram")
     (("Library","Sequence"),"Cat")
     (("Library","Table"),"Find BoundValue")
-    (("Library","Exact"),"IfSame Contract")
+    (("Library","Exact"),"IfSame")
 )''' % tokens
 files['Probe/Probe.vt'] = Path(__file__).with_name('Probe.vt').read_bytes()
 packet = b'\1' + record(b'probe') + record(b'probe ~ => ("Probe","Main",~)')
@@ -34,7 +34,7 @@ assert reply[:1] == b'\0', reply[:120]
 with TemporaryDirectory() as tmp:
     image = Path(tmp) / 'probe.elf'
     image.write_bytes(reply[1:])
-    names = tokens + b' Find BoundValue IfSame Contract\n'
+    names = tokens + b' Find BoundValue IfSame\n'
     result = execute(image, names + files['Language/Evaluator/Rules.vt'])
     assert result == b'Y' * 38, result
     print('PASS shared RHS construction by Core.Step', len(result))

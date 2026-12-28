@@ -131,6 +131,8 @@ Missing ?Absent => (65)
 HeadBody (?Hit,_,x) => (x)
 Kept (_) => (65)
 KeptPair (_,_) => (65)
+Front (x : _) => (x)
+Back (_ : xs) => xs
 Empty ~ => (65)
 Visible
     ((x,y),_,_) => (x,y)
@@ -153,6 +155,10 @@ EnterGroup (term,group) => InternTerm (group,1,(65,term),(~,~,~,~))
     ('IfSame((1,1,1),(65),(66))', None),
     ('KeptPair Discharge((1,1),Bomb ~,Bomb ~)', b'A'),
     ('Visible Discharge((1,2,3),65,66)', None),
+    ('Visible Discharge((1,1),65,66,67)', None),
+    ('Visible Discharge((1,2),65,66,67)', None),
+    ('Contract((1,1),65,~,~)', None),
+    ('Contract((1,2),65,~,~)', None),
     # Keep the retry untouched or replace exactly its first two positions.
     ('Contract((1,2),Bomb ~,(65,66,67))', b'ABC'),
     ('Contract((1,1),65,(Bomb ~,Bomb ~,66,67))', b'ABC'),
@@ -163,6 +169,17 @@ EnterGroup (term,group) => InternTerm (group,1,(65,term),(~,~,~,~))
     ('Contract((1,1),65,(66))', None),
     ('Contract((Bomb ~,1),65,~)', None),
     ('Contract((1,Bomb ~),65,~)', None),
+    # Check the required spine before returning even a partial result.
+    ('Front Contract((1,1),65,(66))', None),
+    ('Front Contract((1,1),65,(66 : Bomb ~))', None),
+    ('Front Contract((1,1),65,(Bomb ~,Bomb ~ : Bomb ~))', b'A'),
+    ('Front Contract((1,2),Bomb ~,(65 : Bomb ~))', b'A'),
+    ('Back Contract((1,1),Bomb ~,(Bomb ~,Bomb ~,66))', b'B'),
+    ('Kept Contract((1,1),~,~)', b'A'),
+    ('Empty IfSame((1,2),Bomb ~,~)', b'A'),
+    ('Empty IfSame((1,1),~,Bomb ~)', b'A'),
+    ('IfSame((1,1),Bomb ~,(65))', None),
+    ('IfSame((1,2),(65),Bomb ~)', None),
     # Name lookup stops at the first hit. Its fields can stay suspended.
     ('Missing FirstHead(Bomb ~,~)', b'A'),
     ('HeadBody FirstHead(1,((P(K(1),Bomb ~),65),(P(K(1),Bomb ~),66)))', b'A'),

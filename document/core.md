@@ -232,45 +232,39 @@ CompareRow row :: ((x,y),_,_)
 
 比较完成时 `Difference` 为空，去掉首项。遇到首个差异时，它仍有首项，保留整个请求。`Discharge` 的调用者只观察有没有未完成的对应。此时才可丢弃首差的具体路径。[生产规则](../source/Library/Exact/source/Compare.vt)用 `@(x,x)` 直接比较整棵树。三项来自 [Reader 的站点投影](../source/Language/Reader/source/Pattern.vt)，只有首项参与比较。用 `#` 代替会混淆 `((1),2)` 和 `(1,(2))`。两个尾部字段只占位置，比较本身不读它们的值。
 
-### 四处继续共用一次替换
+### 谁决定替换的位置
 
-设输入为 `((x,y),item,request)`。`request` 就是失配时的下一次输入。把成功后要改变的两个位置排在它的最前面，其余位置直接留在后面。对 `Discharge` 的结果只需[以下三条规则](../source/Language/Evaluator/test/Pending.vt)。
+给定 `((1,1),88,(65,66,67))`，比较成功。将前两项换成 88 得到 `(88,67)`，换后两项则得到 `(65,88)`。比较对、输入和新项完全相同。**只凭相等无法知道要改哪里。** 旧 `Contract` 约定从头开始，空请求插入一项，有项则替换前两项。看看实际调用者已经知道什么。
 
-~~~verto
-Contract row => Collapse Discharge row
-Collapse
-    (_,_,request) => request
-    (item,~) => (item)
-    (item,(_,_ : rest)) => (item : rest)
-~~~
+| 观察者 | 失配保留的输入 | 相等后同一位置的输入 | 未完成的观察 |
+| --- | --- | --- | --- |
+| [Scan](../source/Language/Compiler/source/Align.vt) | `(tests : owed)` | `(saved : xs)` | `owed = (x : xs)`。两边都已越过右项 `y`，失配仍欠 `x` |
+| [Reuse](../source/Language/Compiler/source/Tree/Share.vt) | `(rest : fresh)` | `(key : shared)` | `fresh = (bucket : shared)`。只有耗尽时才需要原组，`shared` 保留状态与原行 |
+| [FirstHead](../source/Language/Evaluator/source/Rules.vt) | `(name,more)` | `((pat,rhs))` | 接收单项便停止。模式和右侧都可延后读取 |
+| `Match K` 和 `CompareBound` | `~` | `(env)` | 环境为空也占一项。未命中没有环境位置 |
 
-失配留下三项。先识别第三项，才能原样交回 `request`，不触碰 `item`。相等留下两项。这时用 `item` 替换请求开头的两个位置，后缀保持原样。若请求为空，直接放入一项。含一项的请求在失配时可以原样交回，在相等时缺少第二个位置，不能偷偷按空请求处理。
-
-| 原来接手的规则 | 放入的 `item` | 失配留下的 `request` | 相等留下的输入 | 下一位观察者 |
-| --- | --- | --- | --- | --- |
-| `Advance` | `saved` | `(tests,x : xs)` | `(saved : xs)` | [Scan](../source/Language/Compiler/source/Align.vt) 的第一项 |
-| `Reused` | `key` | `(rest,bucket,state,row)` | `(key,state,row)` | [Reuse](../source/Language/Compiler/source/Tree/Share.vt) |
-| `FoundHead` | `(pat,rhs)` | `(name,more)` | `((pat,rhs))` | [FirstHead](../source/Language/Evaluator/source/Rules.vt) |
-| `Retained` | `env` | `~` | `(env)` | `Match K` 或 `CompareBound` 的调用者 |
-
-1. `Scan` 两边都越过当前右项 `y`。失配时仍欠 `x`，`tests` 指向原候选的单项尾部。相等时才可越过 `x`。左边为 `(1 : Bomb ~)` 时，右边只有 `0` 会重试原候选，只有 `1` 才会读到失败的左尾。左边先完成时不再读取右尾。
-2. `Reuse` 失配后查余组 `rest`，保留 `bucket = (key,group)` 供耗尽后插入。命中后沿用首个匹配的键。`state` 和 `row` 是两条路径都需要的后缀。直接进入 `Reuse` 能在首行命中时跳过失败的余组。外层 `InternTerm` 仍要先判断组是否只有一项。
-3. `FirstHead` 命中后单项就足以结束查找。`pat`、`rhs` 都可延后读取。失配只带原名和余行继续，不再回到第一行。
-4. `Match K` 和 `CompareBound` 只关心有没有一个可继续的环境。`(~)` 有一个位置，`~` 没有。即使环境本身求值会失败，也能先判断是否命中。
-
-[Core 对照](../source/Language/Evaluator/test/Packed.vt)先沿 `RRL` 取第三项。找到空请求也会得到 `(~)`。路径不存在才取 `L` 上的项，接到空请求 `RL` 或去掉前两项后的尾部 `RLRR`。[回归测试](../source/Language/Evaluator/test/test_pending.py)对同一批请求分别执行这次路径读取、上面的三条规则和生产实现。
-
-[生产实现](../source/Library/Exact/source/Compare.vt)将 `Discharge` 与 `Collapse` 合在一起。`@(x,x)` 命中才进入 `ReplacePair`，失配直接交回请求。反过来，用相邻的第二项替换前两项就只消去了第一项。
+代入 `owed` 与 `fresh` 即得旧版的两个前缀。后两行分别有完整的两个位置和零个位置。五处都已经绑定所需后缀，因而可以直接写出同一位置的两种对应。以 `Scan` 为例，继续执行只出现一次。
 
 ~~~verto
-Discharge row :: (pair : fields) => Contract (pair,First fields,Triple row)
-First (item : _) => item
-Triple row :: (_,_,_) => row
+((saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
+    => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)
 ~~~
 
-取 `row = (pair,item,last)`。相等得到 `(item,last)`，失配保留 `row`。`Triple` 在比较之后检查三项结构，`First` 在取值之前保持待定。这样只保留一次结构比较。两个推导方向分别运行，避免循环调用。各处仍各自决定何时停止、哪些位置构成重试输入。这些信息无法从相等与否单独恢复。
+这里 `xs` 来自已匹配的复合，绑定它无需读取它。左边为 `(1 : Bomb ~)` 时，右边只有 `0` 会重试原候选，只有 `1` 才会读到失败的左尾。左边先完成就不读右尾。`Reuse` 首行命中也不读余组。外层 `InternTerm` 仍需先确认是否只有一行。
 
-公开接口 `IfSame` 仍允许调用方提供两个独立结果。`SameTree` 为已有读者提供 `Yes` 与 `No`。它们都只投影 `Discharge` 的结果。布局中决定是否提出 `Ask` 的位置以及对符号值的本地规则继续优先。`@` 的紧凑实现和原子的输入编码仍保留。
+### 从位置对应得到局部替换
+
+给观察者一份 `((x,y),after,before)`。对它做 `Discharge`，相等剩 `(after,before)`，失配留下三项。[分步版本](../source/Language/Evaluator/test/Pending.vt)直接取对应位置。[Core 版本](../source/Language/Evaluator/test/Packed.vt)沿 `RRL` 找第三项，找到就取它，否则取 `L`。空值仍有位置，取回的是 `(~)`。路径缺失才得到 `~`。两条路径都不进入选中的值，也不取另一项的内容。
+
+[生产规则](../source/Library/Exact/source/Compare.vt)将上述两步合为一次 `IfSame`。失配沿用 `before`。相等时若 `after` 指向旧尾部，首项就消失了。若它把一项接在旧结构前，就插入一项。若它连接新前缀和旧后缀，就替换中间一段。把结果放回下一次调用的输入位置，就能继续。各处仍须决定何时停止。被选中的值求值失败，无权改选另一项。
+
+公开的 `Discharge` 把尾部和原行作为两个对应，比较以后才检查各自的项数。旧 `Contract` 缺少末端位置，仍需从原有约定恢复它。命中才使用 `Choose(request,pair,request)` 取对应串。空请求对应自身，非空请求对应比较对。`PlaceItem` 每步同时越过两边各一个位置，对应串耗尽时将新项接到剩余尾部。由此得到三种边界。
+
+- 对应串为空时立即插入。即使新项是 `~`，结果仍为 `(~)`。
+- 请求只有一项时第二个位置不存在。命中必须在交出结果头以前失败。失配原样交回，不读尾部。
+- 至少两项时只确认两个位置存在，既不读取它们的值，也不进入剩余尾部。
+
+[位置枚举](../source/Language/Evaluator/test/test_contact.py)对长度 0 至 3 的串逐一指定起点和终点，用 `Connect` 保留原前缀及后缀。120 个用例覆盖删除、保留、插入、非前缀替换及缺失终点。失配无需解析目标路径。[顺序对照](../source/Language/Evaluator/test/test_pending.py)另保留旧版 `Contract` 的直接定义，逐项检查空请求、部分结果、失败和首次命中。
 
 [输入适配](../source/Language/Evaluator/test/positions.py)从实际 ELF 的字面量载荷取出位置。将外部字节或旧表示的原子放回它的路径是编码边界。单独编译的比较器只收到纯树，不引用 `IfSame`、`@`、`#` 或任何重复绑定。这里证明的是给定位置后的递归组合，没有假定一次 `Step` 就能完成任意深的比较。
 

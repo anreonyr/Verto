@@ -11,13 +11,13 @@ Selected
     (((_,table)),rhs,ctx,_,_) => Evaluate (ctx,rhs,table)
 
 // Used only after complete failure, or for Layout's first-clause width proof.
-// A hit replaces the name and remaining rows by one field pair.
+// One field pair ends the search. Otherwise the name stays with the tail.
 // A defined head that rejected this input must not become a constructor.
 FirstHead
     (fields) => Hit fields
     (_,~) => Absent
     (name,(((?P,(?K,key),pat),rhs) : more))
-        => FirstHead Contract ((name,key),(pat,rhs),(name,more))
+        => FirstHead IfSame ((name,key),((pat,rhs)),(name,more))
 Fallback (?Absent,name,args) => Library (name,args)
 
 // A missing head constructs a value. A defined head with no match fails.
@@ -35,7 +35,7 @@ Match
     ((?V,name),item,env :: (_,table)) => Unify (Find(name,table),name,item,env)
     (?Anon,_,env) => (env)
     (~,~,env) => (env)
-    ((?K,name),(?K,other),env) => Contract ((name,other),env,~)
+    ((?K,name),(?K,other),env) => IfSame ((name,other),(env),~)
     ((?P,a,b),(?P,x,xs),env) => MatchRest (MatchItem(a,x,env),b,xs)
     (pat,arg,env) => MatchSpecial (pat,arg,env)
 MatchProjection
@@ -51,7 +51,7 @@ MatchRest
 
 // Compare closed values by structure. Layout puts the two cases
 // for operands with pending bit tests ahead of this clause.
-CompareBound (left,_,right,env) => Contract ((left,right),env,~)
+CompareBound (left,_,right,env) => IfSame ((left,right),(env),~)
 
 // An ordinary item enters Match unchanged. An unknown pattern fails.
 MatchItem (pat,arg,env) => Match (pat,arg,env)

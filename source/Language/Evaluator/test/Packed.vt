@@ -9,13 +9,8 @@ Tree
     (x : y) => (~ : (Tree x : Tree y))
     atom => ((~) : Position atom)
 
-// A third position at RRL is the retry itself. Read it before opening
-// either earlier field. Otherwise join L to the tail following the pair.
-Contract row => ProjectRow Discharge row
-ProjectRow row => AtEnd (Connect((((~),(~),~)),row),row)
-AtEnd
-    ((request),_) => request
-    (~,row :: (_,request)) => Head Connect ((((~)) : (AfterPair request)),row)
-AfterPair
-    ~ => ((~),~)
-    _ => ((~),~,(~),(~))
+// A third position at RRL still holds the old input, even when it is ~.
+// Only its absence selects the new input at L. Neither path enters it.
+IfSame row => ProjectRow Discharge row
+ProjectRow row => Endpoint (Connect((((~),(~),~)),row),row)
+Endpoint (end,row) => Head Choose (end,end,row)

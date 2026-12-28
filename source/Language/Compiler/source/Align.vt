@@ -20,7 +20,6 @@ Cover
 Scan
     ((saved) : _) => saved
     (_,~ : retry) => Cover retry
-    // Both paths consume y. A hit replaces the saved tests and x
-    // with the earlier answer. A miss still owes x.
-    ((saved : owed :: (x : _)),(y : ys) : retry :: (_,_ : tests))
-        => Scan (Contract((x,y),saved,(tests : owed)),ys : retry)
+    // Both outcomes consume y. Only a match moves from owed to xs.
+    ((saved : owed :: (x : xs)),(y : ys) : retry :: (_,_ : tests))
+        => Scan (IfSame((x,y),(saved : xs),(tests : owed)),ys : retry)

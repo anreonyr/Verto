@@ -1,24 +1,23 @@
-// Contract the first two positions of a request to one item.
-// A mismatch keeps the request intact, including its first position.
-Contract
-    row :: @(x,x) => ReplacePair row
-    ((_,_),_,request) => request
-ReplacePair
-    (_,item,~) => (item)
-    (_,item,(_,_ : rest)) => (item : rest)
+// Both fields describe the same position. Demand only the selected one.
+IfSame
+    row :: @(x,x) => After row
+    ((_,_),_,before) => before
+After (_,after,_) => after
+SameTree pair => IfSame (pair,Yes,No)
 
-// Replacing the comparison and its neighbour by that same neighbour
-// removes only the comparison. Check the spine after comparing the pair.
-Discharge row :: (pair : fields) => Contract (pair,First fields,Triple row)
-First (item : _) => item
-Triple row :: (_,_,_) => row
+// Compare before checking the remaining spine. Keep the fields suspended.
+Discharge row :: (pair : rest) => IfSame (pair,Two rest,Three row)
+Two rest :: (_,_) => rest
+Three row :: (_,_,_) => row
 
-// Only the public projections need two independently supplied answers.
-IfSame row => Answer Discharge row
-SameTree pair => Answer Discharge (pair,Yes,No)
-Answer
-    (value,_) => value
-    (_,_,value) => value
+// The public request omits the shared suffix. On a hit, align occupied
+// positions with the comparison. An empty request has no positions to align.
+Contract row :: (pair : _) => IfSame (pair,FitItem row,Before row)
+Before (_,_,request) => request
+FitItem (pair,item,request) => PlaceItem (Choose(request,pair,request),request,item)
+PlaceItem
+    (~,rest,item) => (item : rest)
+    ((_ : more),(_ : rest),item) => PlaceItem (more,rest,item)
 
 // Unary lengths consume one slot, including a slot containing ~.
 SameLength

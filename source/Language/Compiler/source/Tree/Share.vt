@@ -18,14 +18,13 @@ InternTerm
     (~,row,(more,seen,kept,aliases)) => Share (more,seen,(row : kept),aliases)
     ((key),row,state :: (_,seen,_,_))
         => InternTerm (Items(Lookup(key,seen)),key,row,state)
-    // A hit replaces the suffix and bucket by the shared key.
-    // The state and the original row keep their positions.
+    // The original bucket survives until a hit or exhaustion.
     (group,key,row,state) => Reuse (group,(key,group),state,row)
 
 Reuse
     (key,(more,seen,kept,aliases),(name,_))
         => Share (more,seen,kept,((key,(name : Items(Find(key,aliases)))) : aliases))
-    (((key,prior) : rest) : fresh :: (_,_,(_,term)))
-        => Reuse Contract ((prior,term),key,(rest : fresh))
+    (((key,prior) : rest) : fresh :: (_ : shared :: (_,(_,term))))
+        => Reuse IfSame ((prior,term),(key : shared),(rest : fresh))
     (~,(key,group),(more,seen,kept,aliases),row)
         => Share (more,Extend((key,(row : group)),seen),(row : kept),aliases)

@@ -4,7 +4,7 @@ Main ~ => Layout ("Compile.vt")
 Layout (finish) => (Sources(finish),Vocabulary ~,Dependencies ~,"Main")
 Dependencies ~ => (
     (("Library","Sequence"),"Cat Rev Compare")
-    (("Library","Exact"),"SameTree SameLength Contract")
+    (("Library","Exact"),"SameTree SameLength IfSame")
     (("Library","Octets"),"Little Octets ToByte ToBytes Alphabet Bytes")
 )
 
