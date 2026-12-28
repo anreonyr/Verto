@@ -91,11 +91,11 @@ Branch
 
 | 所在阶段 | 还需保留什么 | 可以消去什么 |
 |---|---|---|
-| [字节与词](../source/Language/Reader/Locations/source/Bytes.vt) | 原始字节偏移和原词。沿用 `Rows` 的分词结果，缩进由 Reader 度量，列按字节计 | 原始行中的空白、注释和字面量内部的拼写 |
+| [字节与词](../source/Language/Reader/source/Locations/source/Bytes.vt) | 原始字节偏移和原词。沿用 `Rows` 的分词结果，缩进由 Reader 度量，列按字节计 | 原始行中的空白、注释和字面量内部的拼写 |
 | [分组与分支](../source/Language/Reader/source/Paths.vt) | 同一前缀的位置随每条路径复制，`Direct` 分别确定规则和写回的左右侧 | 分支展开后不必凭缩进或第一个箭头猜规则头 |
-| [名字与绑定](../source/Language/Reader/Locations/source/Bindings.vt) | `Collect` 和 `Scoped` 提供声明，`Template`、`Numbered` 和 `Index` 提供本分支捕获。查找时只比较名字 | 确定本次出现的角色后可丢掉环境。重复声明保留组内对应，允许诊断列出冲突双方 |
-| [布局](../source/Language/Reader/Locations/source/Fields.vt) | 沿用 [Layout 的分组](../source/Language/Layout/Locations/source/Fields.vt)，保留尺寸所在的名字、写回主体和目标 | 只查字段或写回位置时，跳过普通规则的捕获索引和求值 |
-| [诊断输出](../source/Language/Reader/Locations/source/Report.vt) | 同一物理位置在不同规则及不同角色中的出现仍然分开 | 同一规则、位置、角色、组的重复记录可合并。输出完成后释放本次索引 |
+| [名字与绑定](../source/Language/Reader/source/Locations/source/Bindings.vt) | `Collect` 和 `Scoped` 提供声明，`Template`、`Numbered` 和 `Index` 提供本分支捕获。查找时只比较名字 | 确定本次出现的角色后可丢掉环境。重复声明保留组内对应，允许诊断列出冲突双方 |
+| [布局](../source/Language/Reader/source/Locations/source/Fields.vt) | 沿用 [Layout 的分组](../source/Language/Layout/source/Locations/source/Fields.vt)，保留尺寸所在的名字、写回主体和目标 | 只查字段或写回位置时，跳过普通规则的捕获索引和求值 |
+| [诊断输出](../source/Language/Reader/source/Locations/source/Report.vt) | 同一物理位置在不同规则及不同角色中的出现仍然分开 | 同一规则、位置、角色、组的重复记录可合并。输出完成后释放本次索引 |
 
 普通编译沿用原来的 Reader，位置视图只在失败后按需重建。它不随用户程序执行，也不进入普通 ELF。没有构建输入时仍只能使用能恢复的规则名或地址。位置记录说明源码中哪些出现可以参与这次观察。若同一规则有几个可能的调用点，仅凭这些记录无法确定运行时实际走了哪一个。
 
