@@ -1,8 +1,8 @@
 Abort Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Environment Fork FromHead FromTail Front Fwd G GetArg GetByte GetNil GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Link Literal MakePair MakeTwo Mark MatchKey Memory Neg NewKey Nil No Num Open Outside P PC PairTest Plus Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Site Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenPair Word Yes
 
-// VERTO / RING    09    c6904cd    TWO ENDPOINTS
+// VERTO / RING    10    13b2772    PENDING PAIRS
 // Read outward by number. Letters compare different uses of the same information.
-// Keep the first line when compiling. Section 2b specializes Step and Settle for shapes.
+// Keep the first line when compiling. Section 2b follows the remaining pairs under three observations.
 
 // 0    Reference
 // 00   Substitution
@@ -209,16 +209,11 @@ Normal
     xs :: #(_ : _) => xs
     ~ => ~
 
-// Flatten only the selected occurrence, keeping atom spellings opaque.
-RunObserve (?Hash,item,_) => Hit (Normal RunLeaves(item,~))
-
 // The plain machine address is shared by all uses of a position.
 Bare
     (?RefA,_,_,path) => path
     (?RefB,_,_,path) => path
     term => term
-
-PlanObserve (?Hash,(path : _),_) => Hit ((Jump((254,1),Bare path)))
 
 // The tail is empty on the first visit, a singleton on later visits.
 // A known loss of information stops before any test on the new input.
@@ -258,14 +253,6 @@ Miss
     (~) => ~
     (tests) => (~ : tests)
 
-Keep (link,(links,table)) => ((link : links),table)
-
-// A literal empty leaves nothing. The position belongs to the capture.
-// Only its unfulfilled tail participates in selection and fallback.
-Remember
-    ((~),env) => (env)
-    ((_ : pending),env) => (Keep(pending,env))
-
 EqualTest
     ((?Jump,(254,1),left),(?Jump,(254,1),right)) => Jump ((254),Fork(Leaves(left),Leaves(right)))
     (left,right) => Jump (~,Fork(Open(left),Open(right)))
@@ -286,118 +273,97 @@ SettlePairs
     ((~ : _) : _) => ~
     (~ : result) => result
 
-// An environment opens the next position. An unpaid test must return to its owner. Compare the two Match groups.
+// Matching with an environment
+// Each open pair precedes its environment. After it settles, the row is
+// (env,pattern,item,...). With no pair left the row is already the result.
+RunNext
+    done :: (_) => done
+    (env,pat,item : rest) => RunMatch (pat,item,env : rest)
 
-RunBindName (name,value,env :: (_,table)) => (env{table => ((name,value) : table)})
+PlanNext
+    done :: (_) => done
+    (env,pat,item : rest) => PlanMatch (pat,item,env : rest)
 
-PlanBindName (name,value,env :: (_,table)) => (env{table => ((name,value) : table)})
+// Extend the table without opening the item. The V row has already
+// exposed the table to Find. Keep the same row until its answer arrives.
+BindName ((_,name),item,(links,table) : rest)
+    => ((links,((name,item) : table)) : rest)
 
-// Compare closed values by structure. Layout puts the two cases
-// for operands with pending bit tests ahead of this clause.
-RunCompareBound (left,_,right,env) => IfSame ((left,right),(env),~)
+// A check and a capture grow opposite sides of the same environment.
+// Keep the environment suspended until a later observation demands it.
+Keep (link,(links,table)) => ((link : links),table)
 
-PlanCompareBound (prior,_,item,env) => Remember ((~,EqualTest(Bare EmitPath prior,Bare EmitPath item)),env)
+// A repeat compares closed values now or leaves a test on the two paths.
+RunBound
+    (?Absent : row) => RunNext BindName row
+    ((?Hit,old),_,item : state) => IfSame ((old,item),RunNext state,~)
 
-RunUnify
-    (?Absent,name,value,env) => RunBindName (name,value,env)
-    ((?Hit,old),name,value,env) => RunCompareBound (old,name,value,env)
+PlanBound
+    (?Absent : row) => PlanNext BindName row
+    ((?Hit,old),_,item,env : rest)
+        => PlanNext (Keep((EqualTest(Bare EmitPath old,Bare EmitPath item)),env) : rest)
 
-PlanUnify
-    (?Absent,name,value,env) => PlanBindName (name,value,env)
-    ((?Hit,old),name,value,env) => PlanCompareBound (old,name,value,env)
-
-RunMatchSpecial (_,_,_) => ~
-
-PlanMatchSpecial (_,_,_) => ~
-
-// As in Core.Connect, ~ is a miss and (env) is one result.
-// Only that singleton can open the next position. A pending test or
-// question belongs to the caller and crosses MatchRest unchanged.
-// The caller supplies its own comparison of pending
-// values and its way to open a single argument. Both retain the occurrence
-// before evaluating a call on the pattern side.
+// A label puts the capture before its pattern. A pair puts the left
+// occurrence before the right. Only the current pattern opens its input.
 RunMatch
-    ((?Label,name,pat),arg,env) => RunMatchRest (RunMatch(V(name),arg,env),pat,arg)
-    ((?C,kind,pat),arg,env) => RunMatchProjection (RunObserve(kind,arg,env),pat,env)
-    ((?V,name),item,env :: (_,table)) => RunUnify (Find(name,table),name,item,env)
-    (?Anon,_,env) => (env)
-    (~,~,env) => (env)
-    ((?K,name),(?K,other),env) => IfSame ((name,other),(env),~)
-    ((?P,a,b),(?P,x,xs),env) => RunMatchRest (RunMatchItem(a,x,env),b,xs)
-    (pat,arg,env) => RunMatchSpecial (pat,arg,env)
+    ((?P,a,b),(?P,x,y),env : rest) => RunMatch (a,x,env,b,y : rest)
+    (?Anon,_ : state) => RunNext state
+    ((?Label,name,pat),arg,env : rest) => RunMatch (V(name),arg,env,pat,arg : rest)
+    ((?C,kind,pat),arg : state) => RunProjected (kind,arg,pat : state)
+    row :: ((?V,name),_,(_,table) : _) => RunBound (Find(name,table) : row)
+    (~,~ : state) => RunNext state
+    ((?K,name),(?K,other) : state) => IfSame ((name,other),RunNext state,~)
+    _ => ~
 
-RunMatchProjection
-    (?Absent,_,_) => ~
-    ((?Hit,value),pat,env) => RunMatch (pat,value,env)
+PlanMatch
+    ((?P,a,b) : row) => PairInput (a,b : row)
+    (?Anon,_ : state) => PlanNext state
+    ((?Label,name,pat),arg,env : rest) => PlanMatch (V(name),arg,env,pat,arg : rest)
+    ((?C,kind,pat),arg : state) => PlanProjected (kind,arg,pat : state)
+    row :: ((?V,name),_,(_,table) : _) => PlanBound (Find(name,table) : row)
+    (~ : row) => EmptyInput row
+    ((?K,name) : row) => AtomInput (name : row)
+    _ => ~
 
-// Check the argument spine before opening any field, even on malformed input.
-// The shape (Hole) keeps the head closed and requires the tail to be empty.
-RunMatchRest row :: (_,_,_) => RunMore row
-RunMore
-    ((env),pattern,item) => RunMatch (pattern,item,env)
-    (result : _) => result
+// The run can leave the leaves suspended. The plan first needs an address.
+// A direct capture of that projection also blocks source substitution.
+RunProjected (?Hash,item,pat : state) => RunMatch (pat,Normal RunLeaves(item,~) : state)
+PlanProjected (?Hash,(path : _),pat : state)
+    => Projected (pat,(Jump((254,1),Bare path)) : state)
+Projected
+    (pat :: (?V,_),item,env : rest) => PlanMatch (pat,item,Keep(~,env) : rest)
+    row => PlanMatch row
 
-// An ordinary item enters Match unchanged. An unknown pattern fails.
-RunMatchItem (pat,arg,env) => RunMatch (pat,arg,env)
-
+// A path without a fact needs a test. A known failure returns only
+// the earlier checks, without opening the remaining pairs.
 EmptyInput
-    ((_,_,_),env) => Miss env
-    ((path,~),env) => Remember ((path),env)
-    ((path),env) => Remember ((path,Open(Bare path)),env)
-    (_,env) => Miss env
+    ((_,_,_),env : _) => Miss env
+    ((path,~) : state) => Remember ((path) : state)
+    ((path) : state) => Remember ((path,Open(Bare path)) : state)
+    (_,env : _) => Miss env
+
+// A literal empty leaves nothing. An address alone blocks substitution.
+Remember
+    ((~) : state) => PlanNext state
+    ((_ : pending),env : rest) => PlanNext (Keep(pending,env) : rest)
 
 AtomInput
-    (_,(_,_,_),env) => Miss env
-    (#name,(_,(#name)),env) => (env)
-    (k,(p),env) => Remember ((~,EqualTest(Bare p,Constant(k))),env)
-    (_,_,env) => Miss env
-
-// The tail of the path holds facts. A bare path is still dynamic.
-PlanMatch
-    (~,input,env) => EmptyInput (input,env)
-    ((?K,name),input,env) => AtomInput (name,input,env)
-    ((?P,a,b),input,env) => PairInput (a,b,input,env)
-// As in Core.Connect, ~ is a miss and (env) is one result.
-// Only that singleton can open the next position. A pending test or
-// question belongs to the caller and crosses MatchRest unchanged.
-// The caller supplies its own comparison of pending
-// values and its way to open a single argument. Both retain the occurrence
-// before evaluating a call on the pattern side.
-PlanMatch
-    ((?Label,name,pat),arg,env) => PlanMatchRest (PlanMatch(V(name),arg,env),pat,arg)
-    ((?C,kind,pat),arg,env) => PlanMatchProjection (PlanObserve(kind,arg,env),pat,env)
-    ((?V,name),item,env :: (_,table)) => PlanUnify (Find(name,table),name,item,env)
-    (?Anon,_,env) => (env)
-    (pat,arg,env) => PlanMatchSpecial (pat,arg,env)
-
-PlanMatchProjection ((?Hit,item),pat :: (?V,_),env)
-    => PlanMatchRest (Remember((EmitPath item),env),pat,item)
-PlanMatchProjection
-    (?Absent,_,_) => ~
-    ((?Hit,value),pat,env) => PlanMatch (pat,value,env)
-
-PlanMatchRest row :: (_,_,_) => PlanMore row
-PlanMore
-    ((env),pattern,item) => PlanMatch (pattern,item,env)
-    (result : _) => result
-
-// An ordinary item enters Match unchanged. An unknown pattern fails.
-PlanMatchItem (pat,arg,env) => PlanMatch (pat,arg,env)
+    (_,(_,_,_),env : _) => Miss env
+    (#name,(_,(#name)) : state) => PlanNext state
+    (k,(p),env : rest) => PlanNext (Keep((EqualTest(Bare p,Constant(k))),env) : rest)
+    (_,_,env : _) => Miss env
 
 PairInput
-    (a,b,(p,x,y),env) => Children (a,b,p,x,y,env)
-    (a,b,(p),env) => Children (a,b,p,~,~,Keep((PairTest(Bare p)),env))
-    (_,_,_,env) => Miss env
+    (a,b,(p,x,y) : state) => Children (a,b,p,x,y : state)
+    (a,b,(p),env : rest) => Children (a,b,p,~,~,Keep((PairTest(Bare p)),env) : rest)
+    (_,_,_,env : _) => Miss env
 
-// Source positions already contain both children. A machine position keeps
+// A source position contains both children. A machine position keeps
 // its parent, the opposite pattern and the shared address expression.
-Children (a,b,(?P,l,r),x,y,env) => PlanMatchRest (PlanMatchItem(a,(l : x),env),b,(r : y))
-Children (a,b,p,x,y,env)
-    => PlanMatchRest (
-        PlanMatchItem(a,(RefA(p,b,RefA(RefB(Bare p))) : x),env)
-        b
-        (RefB(p,a,RefB(RefB(Bare p))) : y)
-    )
+Children
+    (a,b,(?P,l,r),x,y,env : rest) => PlanMatch (a,(l : x),env,b,(r : y) : rest)
+    (a,b,p,x,y,env : rest)
+        => PlanMatch (a,(RefA(p,b,RefA(RefB(Bare p))) : x),env,b,(RefB(p,a,RefB(RefB(Bare p))) : y) : rest)
 
 // 2c   Selection
 // A miss retains the next candidate. Only the chosen body owns its later failure. Compare the two Try groups.

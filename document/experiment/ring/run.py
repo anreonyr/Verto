@@ -1,5 +1,6 @@
-"""Compare shape matching with execution by the unchanged Step and Settle."""
+"""Check shape, value and path observations, optionally against RING 09."""
 import os
+from argparse import ArgumentParser
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RUN = ROOT / 'build' / ('run.exe' if os.name == 'nt' else 'run')
-SOURCE = (HERE / 'Verto-RING-9.vt').read_bytes()
+SOURCE = (HERE / 'Verto-RING-10.vt').read_bytes()
 
 # Both programs use the compiler's own 21 Core lines. The first one runs
 # Step on endpoints encoded independently from the mask and the input.
@@ -55,6 +56,18 @@ ObserveRow row => SettlePairs PairFields row
 PairFields
     (m,x : rest) => ((m : x) : PairFields rest)
     result => (~ : result)
+"""
+
+REST = b"""
+// Only probes 3, 4, 12 and 49 still supply a completed submatch.
+RunMatchRest row :: (_,_,_) => RunMore row
+RunMore
+    ((env),pat,item) => RunMatch (pat,item,env)
+    (result : _) => result
+PlanMatchRest row :: (_,_,_) => PlanMore row
+PlanMore
+    ((env),pat,item) => PlanMatch (pat,item,env)
+    (result : _) => result
 """
 
 PROBES = b"""
@@ -193,6 +206,49 @@ Main (92) => ObserveRow ((Hole : ~),(Fault(~,(65)) : ~) : Fault(~,(66)))
 Main (93) => Check (Top(ObserveRow(Fault(~,(65)))),1)
 Main (94) => Check (ObserveRow(Hole,~ : ContactData ~),~)
 Main (95) => Check (ObserveRow(Hole,~ : (ContactData ~)),(ContactData ~))
+
+// Capture the occurrence before examining its contents. Only repeats compare.
+Paid ((links,_)) => Tests (links,~)
+Main (96) => Check (RunMatch(P(V(1),V(1)),P(K(7),K(7)),(~,~)),((~,((1,K(7))))))
+Main (97) => Check (RunMatch(P(V(1),V(1)),P(K(7),K(8)),(~,~)),~)
+Main (98) => Check (RunMatch(P(V(1),V(1)),P(~,~),(~,~)),((~,((1,~)))))
+Main (99) => Check (Top(RunMatch(V(1),Fault(~,(65)),(~,~))),1)
+Main (100) => Check (Top(PlanMatch(V(1),Fault(~,(65)),(~,~))),1)
+Main (101) => Check (Paid PlanMatch(V(1),(4),(~,((1,(3))))),(Jump(~,Fork(Open(3),Open(4)))))
+Main (102) => Check (Paid PlanMatch(C(Hash,V(1)),(4),(~,((1,(Jump((254,1),3)))))),(Jump((254),Fork(Leaves(3),Leaves(4)))))
+Main (103) => Check (RunMatch(Label(1,V(1)),K(7),(~,~)),((~,((1,K(7))))))
+Main (104) => Check (PlanMatch(Label(1,Anon),(4),(~,~)),((~,((1,(4))))))
+
+// Unknown, known empty at an address, and literal empty have different effects.
+Main (105) => Check (PlanMatch(~,(~,~),(~,~)),((~,~)))
+Main (106) => Check (PlanMatch(~,(Arg,~),(~,~)),(((~),~)))
+Main (107) => Check (PlanMatch(~,(Arg),(~,~)),((((Open(Arg))),~)))
+Main (108) => Check (PlanMatch(P(Anon,Anon),(Arg),(~,~)),((((PairTest(Arg))),~)))
+Main (109) => Check (PlanMatch(P(~,K(8)),(P(1,2),~,((9))),(~,~)),(~,Open(1)))
+Main (110) => Check (PlanMatch(P(~,K(8)),(P(1,2),(~),((9))),(~,~)),~)
+Main (111) => Check (PlanMatch(P(~,P(~,K(8))),(P(1,P(2,3)),~,(~,((9)))),(~,~)),(~,Open(1),Open(2)))
+Main (112) => Check (Paid PlanMatch(P(~,~),(Arg),(~,~)),(PairTest(Arg),Open(RefA(RefB(Arg))),Open(RefB(RefB(Arg)))))
+Main (113) => Check (PlanMatch(C(Hash,V(1)),(4),(~,~)),(((~),((1,(Jump((254,1),4)))))))
+
+// The pattern, input and environment fail with A, B and C respectively.
+Main (114) => RunMatch (C(Hash,Fault(~,(65))),Fault(~,(66)),Fault(~,(67)))
+Main (115) => PlanMatch (C(Hash,Fault(~,(65))),Fault(~,(66)),Fault(~,(67)))
+Main (116) => RunMatch (Label(1,Fault(~,(65))),Fault(~,(66)),Fault(~,(67)))
+Main (117) => PlanMatch (Label(1,Fault(~,(65))),Fault(~,(66)),Fault(~,(67)))
+Main (118) => Check (RunMatch(P(~,Fault(~,(65))),P(K(7),Fault(~,(66))),Fault(~,(67))),~)
+Main (119) => Check (PlanMatch(P(~,Fault(~,(65))),(P(1,2),((7)),Fault(~,(66))),(~,~)),~)
+Main (120) => PlanMatch (P(~,Fault(~,(65))),(P(1,2),~,Fault(~,(66))),(~,~))
+Main (121) => Check (Top(RunMatch(Anon,Fault(~,(66)),Fault(~,(67)))),1)
+Main (122) => Check (Top(PlanMatch(Anon,Fault(~,(66)),Fault(~,(67)))),1)
+Main (123) => RunMatch (C(7,Anon),7,(~,~))
+Main (124) => PlanMatch (C(7,Anon),(7),(~,~))
+Main (125) => PlanMatch (~,(Fault(~,(66))),Fault(~,(67)))
+Main (126) => RunMatch (V(1),Fault(~,(66)),(~,((1,Fault(~,(65))))))
+Main (127) => Check (Top(PlanMatch(V(1),Fault(~,(66)),(~,((1,Fault(~,(65))))))),1)
+Main (128) => Check (PlanMatch(K(Fault(~,(65))),(7,~,~),(~,~)),~)
+Main (129) => Check (RunMatch(C(Hash,Anon),Fault(~,(66)),(~,~)),((~,~)))
+Main (130) => Check (PlanMatch(C(Hash,Anon),(Fault(~,(66))),(~,~)),((~,~)))
+Main (131) => Check (PlanMatch(P(V(1),V(2)),(P(3,4),~,~),(~,~)),((~,((2,(4)),(1,(3))))))
 """
 
 
@@ -204,6 +260,17 @@ Deep
     (((0) more),mask,x) => Deep (more,(mask : Hole),(x : Fault(~,(65))))
     (((1) more),mask,x) => Deep (more,(Hole : mask),(Fault(~,(66)) : x))
 Matched (_) => (89)
+
+// Keep one fact and one pattern along the chosen spine.
+// Every sibling is ignored. A demanded sibling fails immediately.
+Main (254,kind : bits) => Branch (bits,kind,~,~,~,(~))
+Branch
+    (~,0,m,x,_,_) => Matched RunMatch (m,x,(~,~))
+    (~,1,m,_,p,f) => Matched PlanMatch (m,(p : f),(~,~))
+    (((0) more),kind,m,x,p,f)
+        => Branch (more,kind,P(m,Anon),P(x,Fault(~,(65))),P(p,Fault(~,(65))),(f,Fault(~,(65))))
+    (((1) more),kind,m,x,p,f)
+        => Branch (more,kind,P(Anon,m),P(Fault(~,(66)),x),P(Fault(~,(66)),p),(Fault(~,(66)),f))
 """
 
 
@@ -214,7 +281,7 @@ def compile_with(compiler, program, output):
     return output
 
 
-def check(work):
+def check(work, before):
     core = ROOT / 'source/Language/Core/source/Rewrite.vt'
     assert core.read_bytes().strip() in SOURCE
     compiler = ROOT / 'tool/seed.elf'
@@ -227,8 +294,13 @@ def check(work):
 
     body, entry = SOURCE.rsplit(b'\nMain\n', 1)
     assert entry.strip()
-    for name, rules in [('core', BY_KEYS), ('specialized', SPECIALIZED)]:
-        probe = compile_with(compiler, body + rules + PROBES + SPINES, work / f'{name}.elf')
+    variants = [('core', body + BY_KEYS + REST), ('specialized', body + SPECIALIZED + REST)]
+    if before:
+        old, _ = before.read_bytes().rsplit(b'\nMain\n', 1)
+        assert core.read_bytes().strip() in old and b'RunMatchRest row' in old
+        variants.insert(0, ('before', old + SPECIALIZED))
+    for name, rules in variants:
+        probe = compile_with(compiler, rules + PROBES + SPINES, work / f'{name}.elf')
         verify(name, probe)
 
 
@@ -239,10 +311,11 @@ def verify(name, probe):
         48: 'C', 49: 'C', 50: 'C', 51: 'C',
         52: 'A', 53: 'A', 54: 'C', 56: 'B', 57: 'A', 60: 'C', 61: 'B', 66: 'B',
         69: 'A', 73: 'B', 81: 'A', 83: 'B', 89: 'B', 90: 'C', 92: 'B',
+        114: 'A', 115: 'B', 116: 'C', 117: 'C', 120: 'A', 125: 'B', 126: 'A',
     }
-    rejects = {9, 10, 24, 75} | set(first)
+    rejects = {9, 10, 24, 75, 123, 124} | set(first)
     count = PROBES.count(b'\nMain (')
-    assert count <= 255
+    assert count <= 254
     for i in range(count):
         result = run([RUN, probe], input=bytes([i]), capture_output=True,
                      env={**os.environ, 'VERTO_TRACE': '1'}, timeout=15)
@@ -253,21 +326,25 @@ def verify(name, probe):
         if i in first:
             marker = b'arg2=%02x' % ord(first[i])
             assert marker in result.stderr.split(), (name, i, result.stderr)
-    for side in (0, 1):
-        stacks = []
-        for depth in (32, 8192):
-            packet = bytes([255]) + bytes([side]) * depth
-            result = run([RUN, probe], input=packet, capture_output=True, check=True, timeout=15)
-            assert result.stdout == b'Y'
-            stats = result.stderr.decode().strip()
-            stacks.append(int(stats.split('stack=')[1].split()[0]))
-            print(name, ('left', 'right')[side], depth, stats)
-        assert stacks[0] == stacks[1], (name, side, stacks)
+    for operation, prefix in [('shape', [255]), ('run', [254, 0]), ('plan', [254, 1])]:
+        for side in (0, 1):
+            stacks = []
+            for depth in (32, 8192):
+                packet = bytes(prefix) + bytes([side]) * depth
+                result = run([RUN, probe], input=packet, capture_output=True, check=True, timeout=15)
+                assert result.stdout == b'Y'
+                stats = result.stderr.decode().strip()
+                stacks.append(int(stats.split('stack=')[1].split()[0]))
+                print(name, operation, ('left', 'right')[side], depth, stats)
+            if name != 'before':
+                assert stacks[0] == stacks[1], (name, operation, side, stacks)
     print('PASS', name, count, 'observation probes', flush=True)
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Run without -O to enable comparisons')
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--before', type=Path, help='path to the original Verto-RING-9.vt')
     with TemporaryDirectory() as tmp:
-        check(Path(tmp))
+        check(Path(tmp), parser.parse_args().before)
