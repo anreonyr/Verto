@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 RUN = ROOT / 'build' / ('run.exe' if os.name == 'nt' else 'run')
-SOURCE = (HERE / 'Verto-RING-5.vt').read_bytes()
+SOURCE = (HERE / 'Verto-RING-6.vt').read_bytes()
 
 # Replace only the program entry. A forced Fault exposes its second argument
 # through the runner, so a different first failure cannot pass as rejection.
@@ -49,6 +49,51 @@ Main (24) => Meet ((Hole : 7) : (Fault(~,(65)) : ~))
 Main (25) => Meet ((~ : Fault(~,(65))) : (~ : Fault(~,(66))))
 Main (26) => PlanSelected ((Fault(~,(65)) : Fault(~,(66))),Fault(~,(67)),~,~,~)
 Main (27) => RunSelected (~,Fault(~,(65)),Fault(~,(66)),Fault(~,(67)),~)
+
+// The same raw value can be a template or a mask. Interpret it at the boundary.
+Main (28) => Check (Connect((~),7),(7))
+Main (29) => Check (Meet((~) : 7),~)
+Main (30) => Check (Connect((Hole),(7)),~)
+Main (31) => Check (Meet((Hole) : (7)),((7)))
+
+// A successful route reaches the caller's suffix. It can project or construct.
+Main (32) => Check (Connect((Route((Hole),~)),Offer((Fault(~,(65))),9)),(9))
+Main (33) => Check (Connect((Route((Hole), (~))),Offer((7),(7))),(7))
+Main (34) => Check (SwapAfter((Hole : Hole),(7 : 8)),((8 : 7)))
+Main (35) => Check (SwapAfter((~ : Hole),(7 : Fault(~,(65)))),~)
+SwapAfter (mask,x)
+    => Connect (((Route(mask,((~)))) : (Route(mask,(~)))),Offer(x,x))
+
+// A missing edge must block the next mask, the next value and the suffix.
+Main (36) => Check (Meet((Fault(~,(65)) : Fault(~,(66))) : ~),~)
+Main (37) => Check (Meet((~ : Fault(~,(65))) : ((Fault(~,(66))) : ~)),~)
+Main (38) => Check (Connect((Route(~,Fault(~,(65)))),Offer((7),Fault(~,(66)))),~)
+Main (39) => Check (Connect(((~ : Fault(~,(65)))),~),~)
+Main (40) => Check (Connect(((7 : Fault(~,(65)))),Fault(~,(66))),~)
+Main (41) => Check (Connect((((~)) : ((~))),(7 : Fault(~,(65)))),((7 : 7)))
+Main (42) => Check (Top(Connect((~),Fault(~,(65)))),1)
+Main (43) => Connect ((Fault(~,(65)) : Fault(~,(66))),Fault(~,(67)))
+Main (44) => Connect ((7 : Fault(~,(66))),Fault(~,(67)))
+Main (45) => Connect (((~ : Fault(~,(65)))),Fault(~,(66)))
+Main (46) => Connect (((~ : Fault(~,(65)))),(Fault(~,(66)) : Fault(~,(67))))
+Main (47) => Meet ((Fault(~,(65)) : Fault(~,(66))) : Fault(~,(67)))
+
+// The row's spine must be established before its first field is inspected.
+Main (48) => RunTry (Fault(~,(65)),Fault(~,(66)) : Fault(~,(67)))
+Main (49) => PlanMatchRest (Fault(~,(65)),~ : Fault(~,(67)))
+Main (50) => PlanSelected (Fault(~,(65)),~ : Fault(~,(67)))
+Main (51) => RunSelected (Fault(~,(65)),~ : Fault(~,(67)))
+"""
+
+
+# Build equally deep left and right spines. All unobserved siblings fail if forced.
+SPINES = b"""
+Main (52 : bits) => Deep (bits,~,~)
+Deep
+    (~,mask,x) => Reached Meet (mask : x)
+    (((0) more),mask,x) => Deep (more,(mask : Hole),(x : Fault(~,(65))))
+    (((1) more),mask,x) => Deep (more,(Hole : mask),(Fault(~,(66)) : x))
+Reached (_) => (89)
 """
 
 
@@ -72,8 +117,12 @@ def check(work):
 
     body, entry = SOURCE.rsplit(b'\nMain\n', 1)
     assert entry.strip()
-    probe = compile_with(compiler, body + PROBES, work / 'probe.elf')
-    first = {11: 'B', 12: 'B', 13: 'B', 25: 'A', 26: 'A', 27: 'C'}
+    probe = compile_with(compiler, body + PROBES + SPINES, work / 'probe.elf')
+    first = {
+        11: 'B', 12: 'B', 13: 'B', 25: 'A', 26: 'A', 27: 'C',
+        43: 'A', 44: 'B', 45: 'B', 46: 'A', 47: 'C',
+        48: 'C', 49: 'C', 50: 'C', 51: 'C',
+    }
     rejects = {9, 10, 24} | set(first)
     count = PROBES.count(b'\nMain (')
     for i in range(count):
@@ -84,6 +133,12 @@ def check(work):
         if i in first:
             marker = b'arg2=%02x' % ord(first[i])
             assert marker in result.stderr.split(), (i, result.stderr)
+    for side in (0, 1):
+        for depth in (32, 8192):
+            packet = bytes([52]) + bytes([side]) * depth
+            result = run([RUN, probe], input=packet, capture_output=True, check=True)
+            assert result.stdout == b'Y'
+            print(('left', 'right')[side], depth, result.stderr.decode().strip())
     print('PASS three generations and', count, 'observation probes')
 
 
