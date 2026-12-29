@@ -1,0 +1,76 @@
+# 验收和复现
+
+在工程根目录使用 `sh verify.sh`。全量驱动生成新的目录并返回非零失败状态。要重放本次附加种子，执行 `sh verify.sh --replay logs/final/summary.json`。两种入口都运行冻结历史链、重建 r6、实际编译执行、负对照、独立观察器和资源核对。清单已存在时还会在最前面执行 `sha256sum --quiet -c DELIVERY.sha256`。
+
+[总报告](../logs/final/summary.json) 中 `checks` 按组记录实际命令、目录、退出码、时间及日志摘要。`gates` 关联每项检查与证据文件哈希，`seeds` 保存本次随机数。`$ROOT` 指工程根目录，`$RUN` 指本次新建的验证目录。复跑时由驱动重建中间产物。以下路径相对于本包 `logs/final/` 或一次复验的 `$RUN`，测试和源码路径相对于工程根目录。
+
+## r6 的 21 项判据
+
+| 项目 | 从哪里核对 | 通过条件与有区分力的反例 | 主要证据 |
+|---|---|---|---|
+| `A1` | Syntax/Dialect、tools/execution.py | 正式与关闭旧分派两种配置分别自编。关闭后纯 v2 仍通过，4 份显式旧输入只在正式版成功。检查实际入口和旧路径访问次数 | `execution/cases/dialect.json`、`execution/v2/coverage.json` |
+| `A2` | Core/Rewrite、tools/core_diff.py | 比较新旧结果、失配、选中失败、延迟和停止前缀。六个唯一入口在流式、状态、自编均执行。破坏 Join 使三份普通输入全部失败 | `execution/diff/differential.json`、`execution/production/coverage.json`、`execution/mutation/negative.json` |
+| `A3` | release/rebuild.sh、tools/independent.py | 重建种子链与 r3，G2、G3、direct 及发行版同字节。三代各编九个独立程序，19 次执行。与独立执行器比对每代 | `logs/rebuild.log`、`independent/result.json`、`measure/report.json` |
+| `A4` | tools/Publish.vt、Main/Explanation | 模块直送和单文件各构建一次。把 OK 改为 Changed，两路图像和实际诊断同步改变，再撤销复原 | `modules/publication/publication.json` |
+| `A5` | [代码评审](Architecture.md)、tools/review.py | 术语、两条路线、末次读取、发布点及错误责任可追到定义。用模块与发行行号核对文档，错误行号触发失败 | `modules/locations.tsv`、`modules/dependencies.dot`、`logs/review.json` |
+| `A6` | tests/impact.json、tools/modules.py | 按预先列出的覆盖清单比较全部模块的 SHA-256 和引用闭包。跨通用辅助规则间接依赖 ABI 也必须被抓到 | `modules/impacts.json`、`variants/matrix.json` |
+| `R1` | Runtime/Heap、FreeList、Collection | 从首槽到回收和复用。固定 32 槽恰满成功，多一项有界失败。空链不能读后继，错误头不能越界。独立可达性与归还集合一致 | `runtime/heap/witness.json`、`runtime/controls/result.json` |
+| `R2` | Runtime/Delay、tests/runtime/Sharing.vt | 同槽同代跨回收，求值和发布均一次，两次读取同值。空输入真的选到故障 | `runtime/sharing/first/events.csv`、`runtime/sharing/witness.json` |
+| `R3` | Machine/Version、Snapshot、Versions、NoRead | 保存初值、更新、同址再观察分别得到旧值和新值。只取 Site 或只覆盖时读次数为零。F 与 S、D、W 区分强制和丢弃 | `runtime/sharing/witness.json`、`novel/result.json` |
+| `R4` | Runtime/Process、tests/inspection、Walk | 一份 ELF 回跳 0、1、32,769 次。收集器无需申请。插入嵌套申请必须拒绝 | `modules/graph/flow.json`、`runtime/heap/witness.json` |
+| `R5` | Runtime/Stream、tools/service.py | 12 组读写，逐项比请求地址、数量、完成值、退出与已写前缀。EINTR 不推进游标，零写失败，晚失败不写任何前缀 | `runtime/service/results.json` |
+| `R6` | tools/Observe.h、account.py、independent.py | G2 隔离后能编 S 及四个程序。自编及流程序实测构造、读取、求值、发布、回收和复用。被破坏的发布次序由观察器发现 | `measure/g3/run.json`、`runtime/heap/reclamation/run.json`、`independent/result.json` |
+| `T1` | variants/layout、tests/runtime/Fields.vt | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享 | `runtime/targets/{default,layout}/Fields/addresses.json` |
+| `T2` | variants/registers、variants/low | 换角色映射、临时池和复制指令，实际字与寄存器变化，输出及保护约定保持。临时资源不足触发 E05 | `runtime/targets/{default,registers}/Walk/reuse.json`、`runtime/targets/witness.json` |
+| `T3` | variants/buffer、tools/Buffer.h | 缓冲适配器无原读写系统调用。相同授予下两边逻辑事务相同，部分授权按已完成部分核算 | `runtime/service/binary/buffer/service.csv`、`runtime/service/results.json` |
+| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json` |
+| `L2` | Copy、Indirect、两个 Positions、trees | 两种传递各 8 例，两个位置程序各含 64 组形状与 64 组转移。每个种子 1,038 组四树，另有 530 个跨页非字节名 | `logs/relations.log`、`logs/positions-*.log`、`logs/trees*.log` |
+| `L3` | tests/machine.py、state_cases.py、mixed.py | 19 类 2,244 次、平台 6,470 次、组合 2,056 次。两种静态冲突与 90 拒绝另计。核对状态、探针、访问次序和独立解码 | `logs/{decoder,machine,platform,llvm}.json`、`logs/mixed.log` |
+| `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行 | `logs/maze-*.log`、`novel/result.json` |
+| `L5` | history/r5、tools/legacy.py | v15 原测试，起步版 174 项，旧源码 101 正、46 反，历史 12 个程序 129 次。分别核对约定诊断、退出及实际输出 | `history/logs/summary.json`、`compatibility/report.json`、`original-programs/report.json` |
+| `L6` | Main、Machine、Target、Runtime | 普通拒绝必须为 1 且零输出，诊断另请求。动态地址、重叠、权限、未映射、临时池和已选失败有成功对照。陷阱不算拒绝 | `logs/platform.json`、`logs/decoder.json`、`runtime/controls/result.json` |
+
+[逐代成本](Costs.md) 与 `measure/report.json` 共同核对资源。发布前还要在另一个目录重新解压，用 [首页步骤](../README.md) 从清单到示例、完整重建、完整验证，再核对清单。为避免改写已测试的 ZIP，外部复验记录单独绑定该 ZIP 的 SHA-256。
+
+## r5 的 28 个检查如何延续
+
+冻结副本一律按原条件重放，结果看 [原 28 项命令及日志](../logs/final/history/logs/summary.json)。表中“复用”指同一脚本或自测另用于 r6，传入本次重建的 G2。“仅历史”保留旧身份约束。“替换”表示 r6 有不同的观察条件，历史侧的判据仍然启用。以下历史相对路径的根为 `history/r5/`。
+
+| 原项目 | 处理 | 原约束、r6 判据和能使其失败的对照 |
+|---|---|---|
+| `delivery` | 仅历史 | 对照冻结包 DELIVERY.sha256。改动任何旧交付文件都失败。r6 另有独立的清单 |
+| `handoff` | 仅历史 | 校验 HANDOFF.sha256，原交接输入有一字节不同即失败 |
+| `baseline` | 仅历史 | baseline 种子及参照按原 SHA256SUMS 核对，不能换成后代 ELF |
+| `guest` | 替换 | 原构建 work/Guest.c。r6 另建普通、观察和服务执行器，以原 v15 执行器独立比对三代。输出或共同计数不同即失败 |
+| `rebuild` | 替换 | 原链要求历史三代相同。r6 增添 G1，按 G2 起比较固定点。错用 G1 会因字节不同失败 |
+| `measure` | 替换 | 原工具依赖固定 PC。旧内核验证其片段后才使用旧观察器，新内核取重定位目录并独立扫描根。提前写标签、地址重合会失败 |
+| `bootstrap-independent` | 替换 | 原 Pages 直接读历史源码。独立 v15 执行器改从重建的 r5 读 S，对照每份 ELF，再把 G2 单独拿出运行。缺少新目录或引用旧文件不能通过 |
+| `v15-original` | 仅历史 | 以原工具跑 baseline/check/Verify.py 的原测试。保留原种子、来源和结果约束 |
+| `history` | 替换 | 原测试比较历史镜像。r6 使用同组源码及输入，分别编译记录两镜像，再比 129 次行为。失败产生部分输出会失败 |
+| `core` | 替换 | 旧 670 字节和历史地址仅属旧链。新块冻结 696 字节，逐例差分并从实际 ELF 地址取访问数。破坏 Join 后编译必须失败 |
+| `compat` | 替换 | 旧版以镜像相同比对。r6 逐例记录旧新哈希，所有成功源码另取实际输入运行，检查错误、标记及输出。错序或错误诊断均失败 |
+| `legacy` | 复用 | accept/legacy_suite.py，174 项含局部失败和非法字面量 |
+| `tree-reference` | 复用 | accept/tree_reference.py 自测，检查模式和树的预期，单列为参照检查 |
+| `machine-reference` | 复用 | accept/machine_cases.py 自测，核实 19 类参照的初末状态，另有真实 ELF |
+| `rules` | 复用 | rules/test.sh 覆盖 9,216 个编码、14 份拒绝及 32 组新旧地址 |
+| `structures` | 复用 | 结构拒绝与可通过的近邻输入配对。正式版和关掉旧入口的配置都跑 |
+| `tree_shapes` | 复用 | 599 个静态结构输入。形状和叶序分开判定 |
+| `relations` | 复用 | 空位置、同叶不同形和间接内容传递分别核对 |
+| `positions-rules` | 复用 | rules/Positions.vt，分叉是否同址由位置映射决定，保留强制故障和拒绝 |
+| `positions-targets` | 复用 | targets/Positions.vt，第二种映射将两个分叉区分为 x5 与 x7 |
+| `frontend` | 复用 | 逐例执行正例并检查拒绝、对照、ASCII 字符与十进制等价 |
+| `trees` | 复用 | 四树重建、复制、迁移、判等及跨页身份。重放附包种子、42 及新种子 |
+| `maze-tree` | 复用 | tree/Maze.vt 按完整输出比对，非法或无路输入也按参照判定 |
+| `maze-targets` | 复用 | targets/Maze.vt 独立编译同一输入集，路径只比较前缀不能通过 |
+| `decoder` | 复用 | 固定字及 18 个反例，Raw.c 独立对照 1,024 次寄存器和 4 KiB 内存 |
+| `machine` | 复用 | 原状态向量，含种子 42、窄访问、交换、旧地址和冲突反序 |
+| `platform` | 复用 | 随机布局、别名、重叠、权限、活跃性、三阶段快照与错误类别，比较每次访问 |
+| `mixed` | 复用 | 151 份源码，先加再交换及五寄存器混合更新，保留 64 位回绕 |
+
+额外的 [静态树枚举](../tests/extra/all_shapes.py) 和 [LLVM 差分](../tests/extra/differential.py) 从 r5 的独立复验材料调整输入路径和报告接口。前者把结构交给实际编译器，后者对 335 份 ELF 独立解码，核对 10,770 次状态执行中的 174,495 步及 11,299 次内存访问。两者都在全量入口运行。历史自测次数没有并入这些执行次数。
+
+## 有一个需要单独说明的观察差异
+
+新内核生成的历史流式镜像会改变。每份都保留原、现 SHA-256 和执行记录。[工作版比较](../logs/final/compatibility/report.json) 含 101 份成功源码的 127 次执行，以及 46 份拒绝。[历史输入比较](../logs/final/original-programs/report.json) 中 FailingProjection 输入 127 个 Q 时，两边均退出 1、无输出。旧执行器为失败附带的未约定 marker 为 15，r6 为 0。
+
+[观察逻辑](../tools/legacy.py) 检查了该样例的实际读取链。两边对象均为 Nil。旧实现曾借用字段保存遍历链，最终读出堆地址 268439520，取其中一字节为 15。新实现使用独立栈，Nil 上没有该链。只有在未约定 marker、起点同为 Nil、旧链确实指向当次堆内、新链全零时才按内部差异记录。对外规定的诊断以及编译拒绝标记仍逐项比较。详情可在报告里查 `prior_marker_path` 和 `current_marker_path`。

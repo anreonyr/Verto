@@ -46,3 +46,25 @@ sh tools/publish.sh ./guest history/r5/release/Verto.elf build/c。清单 src/Mo
 ## E6–E7 · 依赖复核
 
 旧状态路径中还残留指令 Addi 和探针寄存器号。将物理指令、字宽、探针和状态退出分别移入 Target，模式、词法、生成跳转和版本改用独立身份。E6 对照 Copy、Access、Pointer、Swap 与 E5 产物完全一致。E7 同步注释并把栈边界交给镜像。见 logs/stages/e7.log。以 sh tools/bootstrap.sh build/chain-dev build/start/chain 从 A 已重建的种子重新走发布和四次编译，G2、G3、直接自编产物三者一致，见 release。python3 tools/account.py build/measure-dev build/chain-dev --seed build/start/chain/g3.elf --jobs 3 核对三代各 9 个程序、19 次独立执行。配置替换后运行 python3 tools/runtime.py build/runtime-dev2 build/config-dev，三类非法链头与两个观察器反例全部通过。下一阶段为 F 的干净构建、覆盖率与复验。
+
+## E8 · 名称复查与历史反例
+
+把 Back、Read、Block 等复用身份拆成按职责命名的词法、项目、访问、指令和跳转身份。发布后自编 G2 和 G3 一致。见 [逐代输出](logs/stages/e8-build.log)。全量执行 `sh verify.sh --out build/candidate` 时，[历史回归](logs/stages/e8-history.log) 在 Numeral 的空输入上发现两个执行器都退出 1 且无输出，但旧标记 0 在新程序成了 1。保留失败判据并缩小到 [Publish.vt](tests/runtime/Publish.vt) 的单字节输入 A。
+
+[修复前的轨迹](logs/stages/e8-stale.csv) 第 196 步已经发布 Nil，目的槽仍带有 268435456 和 68256。第 264 步的 Atom 也仍带着旧的延迟入口。直接读旧内容不会改变这个例子的正常输出，错误观察器却会沿 Nil 的废弃参数误读出内部身份。问题出在跳过无关读取时也跳过了清理旧槽。
+
+## E9 · 退役延迟参数
+
+[ShareValue](src/Runtime/Delay.vt) 在写标签前清除无用的目的字段，保留对未选中来源的零次读取。重用原步骤 `sh tools/publish.sh ./guest build/start/chain/g3.elf build/e9`，以重建的 r5、G1、G2 依次编译同一份 build/e9/Verto.vt，G2、G3 相同后更新两份 release 文件。`python3 tools/legacy.py history build/e9/history --compiler build/e9/G2.elf` 复测 129 次，Numeral 的所有输入恢复一致。
+
+复查命令如下，运行前先进入工程根目录。检查输出应为 A，[清理后的记录](logs/stages/e9-clear.csv) 中两个 published 事件的末两项分别为 0、0 和 50348288、0。全量入口还通过相反字段布局复查这次清理，故意跳过清理的副本由观察器拒绝。
+
+```sh
+set -eu
+make observers
+d=$(mktemp -d build/payload-XXXXXXXX)
+./guest release/Verto.elf < tests/runtime/Publish.vt > "$d/Publish.elf"
+printf A | VERTO_AUDIT="$d/events.csv" ./build/observer "$d/Publish.elf" > "$d/output"
+printf A | cmp - "$d/output"
+grep published "$d/events.csv"
+```
