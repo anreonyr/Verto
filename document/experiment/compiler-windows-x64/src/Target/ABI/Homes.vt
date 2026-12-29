@@ -1,0 +1,68 @@
+Zero Caller First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary LiveRegister SpillSlot FixedValue
+;; Shared lifetime analysis assigns each logical use a home. Here the
+;; hot homes occupy registers. The rest live above the dispatch table
+;; in the Win64 entry frame. RAX, RCX and RDX are expression temporaries.
+;; R14 anchors executable offsets. R15 anchors data offsets.
+
+NativeHome
+    ?Result => LiveRegister [R13]
+    ?Subject => LiveRegister [Rbx]
+    ?Cache => LiveRegister [Rsi]
+    ?Frame => LiveRegister [Rdi]
+    ?Stack => LiveRegister [R12]
+    ?First => LiveRegister [R8]
+    ?Return => LiveRegister [R9]
+    ?Second => LiveRegister [R10]
+    ?Scratch => LiveRegister [R11]
+
+    ?Caller => SpillSlot [8]
+    ?Buffer => SpillSlot [16]
+    ?Count => SpillSlot [24]
+    ?Auxiliary => SpillSlot [32]
+    ?System => SpillSlot [40]
+    ?Free => SpillSlot [48]
+    ?Heap => SpillSlot [56]
+    ?Limit => SpillSlot [64]
+    ?Capacity => SpillSlot [72]
+    ?Acquired => SpillSlot [80]
+    ?TraceLink => SpillSlot [88]
+
+    ?Empty => FixedValue [NilOffset ~]
+    ?ArenaStart => FixedValue [FirstSlotOffset ~]
+    ?Zero => FixedValue [[0, 0, 0, 0]]
+    ?NilTag => FixedValue [[NilKind ~, 0, 0, 0]]
+    ?PairTag => FixedValue [[PairKind ~, 0, 0, 0]]
+    ?AtomTag => FixedValue [[AtomKind ~, 0, 0, 0]]
+    ?DelayTag => FixedValue [[DelayKind ~, 0, 0, 0]]
+
+ReadRole [d, role] => ReadHome [d, NativeHome Home role]
+WriteRole [role, s] => WriteHome [NativeHome Home role, s]
+
+ReadHome
+    [d, [?LiveRegister, d]] => ~
+    [d, [?LiveRegister, s]] => [MoveQ [d, s]]
+    [d, [?SpillSlot, offset]] => [LoadQ [d, FrameAt [offset]]]
+    [d, [?FixedValue, bytes]] => [ImmediateD [d, bytes]]
+
+WriteHome
+    [[?LiveRegister, s], s] => ~
+    [[?LiveRegister, d], s] => [MoveQ [d, s]]
+    [[?SpillSlot, offset], s] => [StoreQ [s, FrameAt [offset]]]
+
+;; An absolute data pointer never occupies a Verto Cell. Offsets keep
+;; stack roots, statically interned atoms, code and heap slots disjoint.
+;; A text offset fits in the upper half of a named literal.
+StorageBias ~ => [0, 0, 0, 2]
+StagingOffset ~ => StorageBias ~
+ByteBufferOffset ~ => [0, 8, 0, 2]
+NilOffset ~ => [0, 16, 0, 2]
+FailedOffset ~ => [64, 16, 0, 2]
+StackOffset ~ => [0, 32, 0, 2]
+StackBound ~ => [0, 240, 255, 2]
+AtomOffset ~ => [0, 0, 0, 3]
+FirstSlotOffset ~ => [0, 0, 0, 4]
+
+NilKind ~ => 1
+PairKind ~ => 2
+AtomKind ~ => 3
+DelayKind ~ => 4

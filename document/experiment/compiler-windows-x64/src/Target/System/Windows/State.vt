@@ -1,0 +1,88 @@
+ReceiveState CheckState StateEof SendState ReturnState
+;; Wire format: 32 little-endian 64-bit words, then the 4096-byte RAM
+;; window. One extra byte of input space detects a malformed long packet.
+;; RBX holds its base. RSI and R12 survive each synchronous transfer.
+
+WindowStart ~ => [0, 0, 0, 2]
+WindowMiddle ~ => [0, 8, 0, 2]
+WindowLimit ~ => [0, 16, 0, 2]
+StateBytes ~ => [0, 17, 0, 0]
+
+ReadStatePacket ~ => Concat [
+    [ClearQ [Rcx], ImmediateD [Rdx, [0, 32, 0, 0]]],
+    AllocateWindows [0, 48, 0, 0],
+    [
+        JumpIf [IsEqual, [IoFailure]],
+        MoveQ [Rbx, Rax],
+        MoveQ [Rsi, Rax],
+        ImmediateD [R12, StateBytes ~],
+        AddByte [R12, 1],
+        Label [ReceiveState],
+        MoveQ [Rdx, Rsi],
+        MoveQ [R8, R12]
+    ],
+    TransferFile [ReadFile, 48],
+    [
+        JumpIf [IsDifferent, [CheckState]],
+        WindowsCall [GetLastError],
+        MoveD [Rax, Rax],
+        CompareByte [Rax, 109],
+        JumpIf [IsEqual, [StateEof]],
+        CompareByte [Rax, 38],
+        JumpIf [IsDifferent, [IoFailure]],
+        NearJump [[StateEof]],
+        Label [CheckState],
+        LoadD [Rax, PointerAt [Rsp, 40]],
+        CompareByte [Rax, 0],
+        JumpIf [IsEqual, [StateEof]],
+        CompareQ [Rax, R12],
+        JumpIf [IsAtLeast, [IoFailure]],
+        AddQ [Rsi, Rax],
+        SubtractQ [R12, Rax],
+        NearJump [[ReceiveState]],
+
+        Label [StateEof],
+        CompareByte [R12, 1],
+        JumpIf [IsDifferent, [IoFailure]],
+        ReadState [Rax, 0],
+        CompareByte [Rax, 0],
+        JumpIf [IsDifferent, [IoFailure]],
+        ReadState [Rax, WindowBase ~],
+        CompareDword [Rax, WindowMiddle ~],
+        JumpIf [IsDifferent, [IoFailure]],
+        Effective [R15, DirectAt [Rbx, [0, 1, 0, 0]]],
+        SubtractDword [R15, WindowStart ~]
+    ]
+]
+
+FinalStatus status => [ImmediateD [Rdi, [status, 0, 0, 0]], NearJump [[ReturnState]]]
+
+;; Preserve the packet convention for x10 and x17 across platforms.
+;; The Windows exit status itself is passed in ECX to ExitProcess.
+WriteStatePacket ~ => Concat [
+    [
+        Label [ReturnState],
+        WriteState [10, Rdi],
+        ImmediateD [Rax, [93, 0, 0, 0]],
+        WriteState [17, Rax],
+        MoveQ [Rsi, Rbx],
+        ImmediateD [R12, StateBytes ~],
+        Label [SendState],
+        MoveQ [Rdx, Rsi],
+        MoveQ [R8, R12]
+    ],
+    TransferFile [WriteFile, 56],
+    [
+        JumpIf [IsEqual, [IoFailure]],
+        LoadD [Rax, PointerAt [Rsp, 40]],
+        CompareByte [Rax, 0],
+        JumpIf [IsEqual, [IoFailure]],
+        CompareQ [Rax, R12],
+        JumpIf [IsAbove, [IoFailure]],
+        AddQ [Rsi, Rax],
+        SubtractQ [R12, Rax],
+        JumpIf [IsDifferent, [SendState]],
+        MoveQ [Rcx, Rdi],
+        WindowsCall [ExitProcess]
+    ]
+]

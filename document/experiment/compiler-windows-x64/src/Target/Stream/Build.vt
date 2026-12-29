@@ -1,0 +1,30 @@
+
+;; The program selection and reference graph come from the shared v2
+;; compiler. Only the two final code regions depend on this target.
+BuildStream [entry, ops] => [0 : LinkStream [entry, ops, Alphabet [CodeRange ~]]]
+
+LinkStream [entry, ops, t] => RuntimeLayout [
+    entry, ops, t, AssembleRows [t, StreamRuntime DispatchTable ~]
+]
+
+StreamRuntime slots => Concat [
+    WindowsStart ~,
+    ReserveStorage ~,
+    FlatMap [InstallEntry, slots],
+    RuntimeSteps RunStream ~,
+    RuntimeSteps DispatchSteps ~,
+    DispatchStubs slots,
+    WindowsFailure ~
+]
+
+RuntimeLayout [entry, ops, t, [size, labels, rows]] => PlacedStream [
+    entry, t, labels, rows, FillWith [144, FillCount [(...), size]],
+    Measure [ops, BeginAt LowDword [t, AlignSize [(...), size]], ~, Positions CodeRange ~, ~]
+]
+
+PlacedStream [entry, t, labels, rows, gap, [size, names, ops]] => WindowsImage [
+    t, size, EmitInstructions [
+        rows, t, labels, OffsetOf [entry, names],
+        Append [gap, EmitProgram [ops, names, StreamTables [t, labels], FilePadding size]]
+    ]
+]

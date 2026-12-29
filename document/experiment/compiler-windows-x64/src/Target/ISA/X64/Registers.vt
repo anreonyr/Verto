@@ -1,0 +1,46 @@
+Rax Rcx Rdx Rbx Rsp Rbp Rsi Rdi R8 R9 R10 R11 R12 R13 R14 R15
+;; Register encodings split into one extension bit and a three-bit index.
+;; Only instruction selection names physical registers. The assembler
+;; assigns REX.R, REX.X and REX.B according to each operand's position.
+
+RegisterBits
+    ?Rax => (....)
+    ?Rcx => (...*)
+    ?Rdx => (..*.)
+    ?Rbx => (..**)
+    ?Rsp => (.*..)
+    ?Rbp => (.*.*)
+    ?Rsi => (.**.)
+    ?Rdi => (.***)
+    ?R8 => (*...)
+    ?R9 => (*..*)
+    ?R10 => (*.*.)
+    ?R11 => (*.**)
+    ?R12 => (**..)
+    ?R13 => (**.*)
+    ?R14 => (***.)
+    ?R15 => (****)
+
+Extension [top : _] => top
+LowIndex [_ : bits] => bits
+
+Octet [alphabet, bits] => CodeAt [bits, alphabet]
+Rex [table, width, reg, index, base]
+    => Octet [table, [., *, ., ., width, Extension reg, Extension index, Extension base]]
+
+ModRM [table, mode, reg, base]
+    => Octet [table, Concat [mode, LowIndex reg, LowIndex base]]
+
+ScaleOne [table, index, base]
+    => ModRM [table, (..), index, base]
+
+;; Displacements and immediate words share one checked little-endian writer.
+Octets [table, bits] => ByteGroups [bits, table, ~]
+ByteGroups
+    [~, _, bytes] => bytes
+    [[a, b, c, d, e, f, g, h : tail], table, bytes]
+        => ByteGroups [tail, table, [Octet [table, [a, b, c, d, e, f, g, h]] : bytes]]
+
+Dword [table, magnitude] => Octets [table, u32 magnitude]
+LowDword [table, low] => Dword [table, Reverse low]
+SignedDword [table, n] => Octets [table, i32 n]

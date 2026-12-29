@@ -1,0 +1,74 @@
+DispatchHead ReturnSpine ReturnConstructor ContinueHead
+;; The short displacement is relative to RBP. An indirect call enters
+;; a link-capturing stub. A tail jump enters the body itself. Dispatch
+;; slots occupy the negative half of the frame and the word at zero.
+
+DispatchTable ~ => [
+    [MakePair, 248, [ConstructPair]],
+    [TailRef, 240, [PairWithTail]],
+    [Publish, 232, [GivePair]],
+    [Leaf, 224, [MakeLeaf]],
+    [TestWord, 216, [TestAtom]],
+    [Suspend, 208, [MakeSuspension]],
+    [Inspect, 200, [InspectValue]],
+    [Complete, 192, [WalkTree]],
+    [GetCode, 184, [ReadAtom]],
+    [GetSymbol, 176, [ReadNamedAtom]],
+    [ReadHead, 168, [ReadHead]],
+    [ReadNamedHead, 160, [ReadNamedHead]],
+    [CompareTree, 152, [CompareValues]],
+    [Invoke, 144, [InvokeWithArgument]],
+    [GiveBack, 136, [ReturnValue]],
+    [Abort, 128, [ServiceFailure]],
+    [DispatchHead, 0, [DispatchHead]]
+]
+
+DirectTransfer op => ContainsFlat [op, [Publish, GiveBack, Abort]]
+DispatchEntry [op, key] => Branch [DirectTransfer op, key, [CaptureLink, ReaderReturn : key]]
+InstallEntry [op, offset, key] => [
+    BodyOffset [Rax, DispatchEntry [op, key]],
+    AddQ [Rax, R14],
+    StoreQ [Rax, FrameAt [offset]]
+]
+CaptureEntry [op, _, key] => Branch [DirectTransfer op, ~, LinkStub [ReaderReturn : key]]
+
+DispatchStubs slots => Concat [
+    FlatMap [CaptureEntry, slots],
+    LinkStub [AfterClaim, ClaimSlot],
+    LinkStub [RootReturn, PushRoot],
+    [Label [Abort], NearJump [[ServiceFailure]]]
+]
+
+EntryOffset [offset, _] => offset
+TransferTo op => SlotTransfer [op, FrameAt [EntryOffset Find [op, DispatchTable ~]]]
+SlotTransfer [op, address] => Branch [DirectTransfer op, JumpMemory [address], CallMemory [address]]
+
+;; The existing indirect application rule passes [head : input]. Keep
+;; the dynamic head suspended until its form is required. A pair resumes
+;; the caller's regrouping code. A named atom can tail-enter its body.
+Indirect [body] => Choose [Needs [9, body], [Label [[254, 9]], DispatchHead : Regroup body], body]
+Regroup body
+    => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]
+
+DispatchSteps ~ => [
+    At [DispatchHead],
+    Cell { CurrentValue FieldValue [ActiveArgument, FirstChild] },
+    PushFrame [ReaderReturn],
+    Sequence ObserveValue ~,
+    PopFrame [ReaderReturn],
+    When [EqualTo [ObservedTag, PairTag], [ReturnSpine]],
+    When [NotEqual [ObservedTag, AtomTag], [ReturnConstructor]],
+    Cell { OwnerHead FieldValue [CurrentValue, AtomIdentity] },
+    Cell { OwnerHead FieldValue [OwnerHead, AtomInfo] },
+    Cell { OwnerHead RuleAddress OwnerHead },
+    When [EqualTo [OwnerHead, Nothing], [ReturnConstructor]],
+    Cell { ActiveArgument FieldValue [ActiveArgument, SecondChild] },
+    ContinueAt OwnerHead,
+
+    At [ReturnConstructor],
+    Cell { CurrentValue ActiveArgument },
+    Go [ReturnValue],
+    At [ReturnSpine],
+    At [ContinueHead],
+    BackTo ReaderReturn
+]

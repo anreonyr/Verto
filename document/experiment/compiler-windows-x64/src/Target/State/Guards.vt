@@ -1,0 +1,63 @@
+CheckLanes CheckPointer IncompatibleWrites InvalidAddress DistinctRegions
+
+;; Emit dynamic guards before any writes. Check only bytes common to both destinations.
+
+;; A guard always precedes the first write of this phase. The address
+;; operands and all source registers are still live. Compare only the
+;; bytes within the intersection. Pass the wider destination first.
+RuntimeChecks
+    ~ => ~
+    [row : more] => Append [CompareAll [row, more], RuntimeChecks more]
+
+CompareAll
+    [_, ~] => ~
+    [row, [other : more]] => Append [GuardPair [row, other], CompareAll [row, more]]
+
+GuardPair
+    [[[?RegisterLocation, d], a], [[?RegisterLocation, d], b]] => IfSame [[a, b], ~, [UnlessEqual [a, b, [IncompatibleWrites]]]]
+    [[[?RegisterLocation, _], _], _] => ~
+    [_, [[?RegisterLocation, _], _]] => ~
+    [[p :: [_, _, w], a], [q :: [_, _, n], b]]
+        => Branch [
+            Intersects [p, q],
+            [Branch [Wider [w, n], CheckLanes [p, w, a, q, n, b], CheckLanes [q, n, b, p, w, a]]],
+            ~
+        ]
+
+
+;; Address validation precedes dereference. A store remains deferred
+;; until every source and every possible conflict has been checked.
+IndirectLoad
+    [[0, a, [[r : free], cache, rev]], term, w]
+        => [0, r, [free, [[term, r] : cache], [
+            ReadWindow [r, PointerLocation [a, w], w], CheckPointer [a, w] : rev
+        ]]]
+    [[0, _, _], _, _] => [5]
+    [failure, _, _] => failure
+
+IndirectStore
+    [[0, a, [free, cache, rev]], w, r, rest, ready]
+        => PrepareRows [rest, [free, cache, [CheckPointer [a, w] : rev]], [[PointerLocation [a, w], r] : ready]]
+    [failure, _, _, _, _] => failure
+
+;; Constant addresses normalize to the same window sites as offsets.
+PointerSite
+    [[?WordLiteral, bits], w]
+        => AbsoluteSite [SplitLow [(............), Reverse bits, ~], SplitLow [(............), Reverse u64 Hex "2000000", ~], w]
+    [addr, w] => Branch [ContainsFlat [w, [1, 2, 4, 8]], IndirectLocation [addr, w], PlatformIssue [6]]
+
+AbsoluteSite
+    [[[s : rest], page], [_, page], w] => AlignedSite [[[Invert s : rest]], w]
+    _ => PlatformIssue [6]
+
+MaskByte
+    1 => 0
+    2 => 1
+    4 => 3
+    8 => 7
+
+KeepLow
+    1 => 56
+    2 => 48
+    4 => 32
+    8 => 0

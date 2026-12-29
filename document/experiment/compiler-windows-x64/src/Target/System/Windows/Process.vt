@@ -1,0 +1,40 @@
+IoFailure
+;; Win64 enters with the 8-byte return slot. Subtracting 392 leaves RSP
+;; 16-byte aligned for every imported call. No language frame uses RSP.
+;;   +0..31  shadow space     +32 fifth argument     +40 transfer count
+;;   +48     stdin handle     +56 stdout handle
+;;   +128..255 dispatch pointers     +256..383 private spill slots
+
+WindowsStart ~ => [
+    ;; mov r14,[rip + (0x1108 - 0x2007)] loads the relocated text base.
+    RawOctets [[76, 139, 53, 1, 241, 255, 255]],
+    SubtractDword [Rsp, [136, 1, 0, 0]],
+    Effective [Rbp, DirectAt [Rsp, [0, 1, 0, 0]]],
+    ImmediateD [Rcx, [246, 255, 255, 255]],
+    WindowsCall [GetStdHandle],
+    StoreQ [Rax, PointerAt [Rsp, 48]],
+    ImmediateD [Rcx, [245, 255, 255, 255]],
+    WindowsCall [GetStdHandle],
+    StoreQ [Rax, PointerAt [Rsp, 56]]
+]
+
+StopWindows status => [
+    ImmediateD [Rcx, [status, 0, 0, 0]],
+    WindowsCall [ExitProcess]
+]
+
+WindowsFailure ~ => [Label [IoFailure] : StopWindows 1]
+
+;; ReadFile and WriteFile are synchronous. Reset OVERLAPPED and the
+;; result count before every call, including a retry of a short write.
+;; The caller supplies RDX = pointer and R8D = capacity or requested count.
+TransferFile [service, handle] => [
+    LoadQ [Rcx, PointerAt [Rsp, handle]],
+    ClearQ [Rax],
+    StoreQ [Rax, PointerAt [Rsp, 32]],
+    StoreD [Rax, PointerAt [Rsp, 40]],
+    Effective [R9, PointerAt [Rsp, 40]],
+    WindowsCall [service],
+    MoveD [Rax, Rax],
+    CompareByte [Rax, 0]
+]

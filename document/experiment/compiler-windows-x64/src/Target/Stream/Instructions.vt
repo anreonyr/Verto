@@ -1,0 +1,58 @@
+
+;; Instructions end on the packet boundary. In particular a hardware
+;; call can be followed by an inline word. The return PC names its
+;; first byte, regardless of the length of the preceding instruction.
+PadInstruction [space, bytes] => PadBefore [space, bytes, bytes]
+PadBefore
+    [free, ~, bytes] => Append [Map [NopByte, free], bytes]
+    [[_ : free], [_ : more], bytes] => PadBefore [free, more, bytes]
+NopByte _ => 144
+HalfPacket [t, code] => PadInstruction [(........), InstructionBytes [t, code]]
+WholePacket [t, code] => PadInstruction [(................), InstructionBytes [t, code]]
+
+;; A checked tag must be available after a force. The common reader
+;; returns immediately when it sees an already published value.
+WithObservedTag op => [LoadD [R8, HeapAt [R13, KindOffset ~]], TransferTo op]
+
+;; JE/JNE short skip one 16-byte failure continuation. The compare
+;; and conditional jump are adjacent and the jump ends the packet.
+SkipOn [kind, opcode] => [CompareByte [R8, kind], RawOctets [[opcode, 16]]]
+SkipNil opcode => [LoadD [R8, HeapAt [R13, KindOffset ~]] : SkipOn [NilKind ~, opcode]]
+
+FixedOperations ~ => [
+    [MakePair, [TransferTo MakePair]],
+    [Leaf, [TransferTo Leaf]],
+    [Publish, [TransferTo Publish]],
+    [PopHead, [SubtractByte [R12, 8], LoadQ [R8, HeapAt [R12, 0]]]],
+    [TestWord, WithObservedTag TestWord],
+    [BeginSlots, [Effective [Rdi, PointerAt [R12, 248]], MoveQ [Rsi, R13]]],
+    [DropSlots, [Effective [R12, PointerAt [Rdi, 8]]]],
+    [PopValue, [SubtractByte [R12, 8], LoadQ [R13, HeapAt [R12, 0]]]],
+    [Suspend, [TransferTo Suspend]],
+    [Inspect, WithObservedTag Inspect],
+    [Complete, WithObservedTag Complete],
+    [HeadRef, [LoadQ [R13, HeapAt [R13, TailOffset ~]], LoadQ [R13, HeapAt [R13, HeadOffset ~]]]],
+    [TailRef, [LoadQ [R13, HeapAt [R13, TailOffset ~]], LoadQ [R13, HeapAt [R13, TailOffset ~]]]],
+    [LeftRef, [LoadQ [R13, HeapAt [R13, HeadOffset ~]]]],
+    [RightRef, [LoadQ [R13, HeapAt [R13, TailOffset ~]]]],
+    [Save, [StoreQ [R13, HeapAt [R12, 0]], AddByte [R12, 8]]],
+    [GetSymbol, [TransferTo GetSymbol]],
+    [GetCode, [TransferTo GetCode]],
+    [CompareTree, [LoadQ [R8, HeapAt [R12, 248]], TransferTo CompareTree]],
+    [KeepArg, [StoreQ [Rdi, HeapAt [R12, 0]], StoreQ [Rsi, HeapAt [R12, 8]]]],
+    [KeepSites, [StoreQ [Rbx, HeapAt [R12, 16]], AddByte [R12, 24]]],
+    [ResumeSites, [SubtractByte [R12, 24], LoadQ [Rbx, HeapAt [R12, 16]]]],
+    [RestoreArg, [LoadQ [Rsi, HeapAt [R12, 8]], LoadQ [Rdi, HeapAt [R12, 0]]]],
+    [Invoke, [TransferTo Invoke]],
+    [GiveBack, [TransferTo GiveBack]],
+    [Reject, [TransferTo Abort]],
+    [Abort, [TransferTo Abort]],
+    [CheckTag, WithObservedTag Inspect],
+    [WhenPair, SkipOn [PairKind ~, 116]],
+    [CheckNil, SkipOn [NilKind ~, 116]],
+    [WhenNil, SkipNil 116],
+    [WhenNonempty, SkipNil 117],
+    [DispatchHead, [TransferTo DispatchHead]]
+]
+
+FixedEncoding [t, [op, code]] => [op, WholePacket [t, code]]

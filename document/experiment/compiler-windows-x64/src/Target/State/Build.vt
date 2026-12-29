@@ -1,0 +1,14 @@
+
+;; State mode needs the PE writer and the binary transport. No rule
+;; reader, garbage collector or stream stack is linked into this image.
+StateImage code => LinkState [code, Alphabet [CodeRange ~]]
+LinkState [code, t] => DirectImage [t, AssembleRows [t, Concat [
+    WindowsStart ~,
+    ReadStatePacket ~,
+    StateRows [code, t, [.]],
+    FinalStatus 0,
+    [Label [IncompatibleWrites] : FinalStatus 2],
+    [Label [InvalidAddress] : FinalStatus 3],
+    WriteStatePacket ~,
+    WindowsFailure ~
+]]]

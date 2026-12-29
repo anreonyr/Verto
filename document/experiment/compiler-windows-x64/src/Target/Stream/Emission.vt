@@ -1,0 +1,54 @@
+
+;; All code pointers are unsigned offsets from the relocated text base.
+;; A failure follows a plain jump. A tail call transfers the argument
+;; first. Both forms have the same layout and reach the entire image.
+JumpTemplate [t, carry] => WholePacket [t, Append [carry, [
+    ImmediateD [Rax, [0, 0, 0, 0]], AddQ [Rax, R14], JumpThrough [Rax]
+]]]
+JumpWord [[a, b, c, d, e, f, _, _, _, _, g, h, i, j, k, l], [x, y, z, high], tail]
+    => [a, b, c, d, e, f, x, y, z, high, g, h, i, j, k, l : tail]
+
+StreamTables [t, labels] => [
+    Map [With [FixedEncoding, t], FixedOperations ~],
+    MoveTables [t, PacketIndex [CodeRange ~, (........)]],
+    Map [With [HalfEncoding, t], FollowSites ~],
+    PairTargets [t, labels],
+    JumpTemplate [t, ~], JumpTemplate [t, [MoveQ [Rbx, R13]]]
+]
+
+WriteWord [[a, b, c, d, e, f, g, h], tail] => [a, b, c, d, e, f, g, h : tail]
+WriteOperation [[a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p], tail]
+    => [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p : tail]
+WriteHalves [first, second, tail] => WriteWord [first, WriteWord [second, tail]]
+
+LinkedName
+    [~, [n, page], tail] => [0, n, page, 3, 0, 0, 0, 0 : tail]
+    [[[a, b, c, d]], [n, page], tail] => [0, n, page, 3, a, b, c, d : tail]
+InlineAddress [[a, b, c, d], tail] => [a, b, c, d, 0, 0, 0, 0 : tail]
+
+EmitOperation
+    [[?Literal, key, n], tail, labels, _] => LinkedName [Lookup [key, labels], n, tail]
+    [[?Literal, bytes], tail, _, _] => WriteWord [bytes, tail]
+    [[?Address, key], tail, labels, _] => InlineAddress [OffsetOf [key, labels], tail]
+    [[?Recur, key], tail, labels, [_, _, _, _, _, jump]]
+        => JumpWord [jump, OffsetOf [key, labels], tail]
+    [[?Reloc, key], tail, labels, [_, _, _, _, jump, _]]
+        => JumpWord [jump, OffsetOf [key, labels], tail]
+    [[?Fetch, i, next], tail, _, [_, [read, _, _], follow : _]]
+        => WriteHalves [MoveWord [i, read], WordFor [next, follow], tail]
+    [[?Store, i], tail, _, [_, [read, _, write] : _]]
+        => WriteHalves [MoveWord [i, write], MoveWord [InputRoot, read], tail]
+    [[?PairFrom, ?GetCode, to], tail, _, [_, _, follow, readers : _]]
+        => WriteHalves [WordFor [to, readers], WordFor [GetCode, follow], tail]
+    [[?PairFrom, ?GetSymbol, to], tail, _, [_, _, follow, readers : _]]
+        => WriteHalves [WordFor [to, readers], WordFor [GetSymbol, follow], tail]
+    [[?PairFrom, i, to], tail, _, [_, [_, head, _], follow : _]]
+        => WriteHalves [MoveWord [i, head], WordFor [to, follow], tail]
+    [[?Relay, src, dst], tail, _, [_, [read, _, write] : _]]
+        => WriteHalves [MoveWord [src, read], MoveWord [dst, write], tail]
+    [op, tail, _, [fixed : _]] => WriteOperation [WordFor [op, fixed], tail]
+
+EmitProgram
+    [~, _, _, padding] => padding
+    [[op : more], labels, tables, padding]
+        => EmitOperation [op, EmitProgram [more, labels, tables, padding], labels, tables]

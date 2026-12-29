@@ -1,0 +1,70 @@
+NearCall NearJump JumpIf IsEqual IsDifferent IsBelow IsAbove IsAtLeast IsAtMost BodyOffset ProgramOffset Rel32 InlineTarget ProgramField
+;; The byte cursor is a little-endian bit string. Labels precede the
+;; first byte of their row. Both rel32 jumps and calls use the address
+;; immediately following the displacement. No instruction needs a host linker.
+
+AdvanceBytes
+    [~, cursor] => cursor
+    [[_ : more], cursor] => AdvanceBytes [more, Successor cursor]
+
+ConditionOpcode
+    ?IsEqual => 132
+    ?IsDifferent => 133
+    ?IsBelow => 130
+    ?IsAtLeast => 131
+    ?IsAtMost => 134
+    ?IsAbove => 135
+
+AssembleRows [table, rows] => PlaceRows [rows, table, [.], ~, ~]
+
+PlaceRows
+    [~, _, pc, labels, rev] => [pc, labels, Reverse rev]
+    [[[?Label : name] : rest], t, pc, labels, rev]
+        => PlaceRows [rest, t, pc, Insert [name, pc, labels], rev]
+    [[[?NearCall, name] : rest], t, pc, labels, rev]
+        => PlaceRelative [[232], name, rest, t, pc, labels, rev]
+    [[[?NearJump, name] : rest], t, pc, labels, rev]
+        => PlaceRelative [[233], name, rest, t, pc, labels, rev]
+    [[[?JumpIf, condition, name] : rest], t, pc, labels, rev]
+        => PlaceRelative [[15, ConditionOpcode condition], name, rest, t, pc, labels, rev]
+    [[[?BodyOffset, d, name] : rest], t, pc, labels, rev]
+        => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], InlineTarget [name], rest, t, pc, labels, rev]
+    [[[?ProgramOffset, d] : rest], t, pc, labels, rev]
+        => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], ProgramField, rest, t, pc, labels, rev]
+    [[instruction : rest], t, pc, labels, rev]
+        => PlaceInstruction [EncodeInstruction [t, instruction], rest, t, pc, labels, rev]
+
+PlaceInstruction [bytes, rest, t, pc, labels, rev]
+    => PlaceRows [rest, t, AdvanceBytes [bytes, pc], labels, [RawOctets [bytes] : rev]]
+
+PlaceRelative [prefix, name, rest, t, pc, labels, rev]
+    => PlacedRelative [AdvanceBytes [[0, 0, 0, 0 : prefix], pc], prefix, name, rest, t, labels, rev]
+
+PlacedRelative [next, prefix, name, rest, t, labels, rev]
+    => PlaceRows [rest, t, next, labels, [Rel32 [prefix, name, next] : rev]]
+
+PlaceImmediate [prefix, link, rest, t, pc, labels, rev]
+    => PlaceRows [rest, t, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, [link, RawOctets [prefix] : rev]]
+
+OffsetOf [name, labels] => BoundValue [Lookup [name, labels]]
+
+;; Text is bounded below 16 MiB. A difference always fits rel32.
+;; Keep the low dword after adding the two's complement of the origin.
+RelativeBytes [t, destination, origin]
+    => Octets [t, DifferenceBits SplitLow [
+        (................................),
+        Sum [Reverse u32 Reverse destination, Negate Reverse u32 Reverse origin],
+        ~
+    ]]
+DifferenceBits [difference, _] => difference
+
+EmitInstructions
+    [~, _, _, _, tail] => tail
+    [[[?RawOctets, bytes] : rest], t, labels, entry, tail]
+        => Append [bytes, EmitInstructions [rest, t, labels, entry, tail]]
+    [[[?Rel32, prefix, name, origin] : rest], t, labels, entry, tail]
+        => Append [prefix, Append [RelativeBytes [t, OffsetOf [name, labels], origin], EmitInstructions [rest, t, labels, entry, tail]]]
+    [[[?InlineTarget, name] : rest], t, labels, entry, tail]
+        => Append [LowDword [t, OffsetOf [name, labels]], EmitInstructions [rest, t, labels, entry, tail]]
+    [[?ProgramField : rest], t, labels, entry, tail]
+        => Append [entry, EmitInstructions [rest, t, labels, entry, tail]]

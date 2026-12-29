@@ -1,0 +1,58 @@
+RuleAddress
+;; SelectChange receives a Cell after the shared dependency pass has
+;; settled both old-value dependencies. No target operation reorders it.
+;; Field reads may use their destination as the temporary base.
+
+SelectChange
+    [[base, field], value] => Concat [
+        ReadExpression [Rax, value],
+        ReadRole [Rdx, base],
+        StoreField field
+    ]
+    [site, value] => Append [ReadExpression [Rax, value], WriteRole [site, Rax]]
+
+StoreField
+    ?NodeProof => [
+        ShiftLeft [Rax, HighWord ~],
+        AddByte [Rax, PairKind ~],
+        StoreQ [Rax, HeapAt [Rdx, KindOffset ~]]
+    ]
+    field => [StoreQ [Rax, HeapAt [Rdx, FieldByte field]]]
+
+;; Only frame observations can have a negative displacement.
+FieldByte field => OffsetByte FieldOffset field
+OffsetByte
+    [?Neg, 8] => 248
+    [?Neg, 16] => 240
+    [?Neg, 24] => 232
+    n => n
+
+ReadExpression
+    [d, [?FieldValue, base, field]]
+        => Append [ReadRole [d, base], LoadField [d, field]]
+    [d, [?RuleAddress : from]]
+        => Append [ReadRole [d, from], [ShiftRight [d, HighWord ~]]]
+    [d, [?SlotAfter : from]] => Append [ReadRole [d, from], [AddByte [d, SlotSize ~]]]
+    [d, [?SlotRemainder : from]] => Append [ReadRole [d, from], [ShiftLeft [d, SlotAlignmentShift ~]]]
+    [d, [?FollowingWord : from]] => Append [ReadRole [d, from], [AddByte [d, WordSize ~]]]
+    [d, [?SingletonSlot : from]] => Append [ReadRole [d, from], [AddByte [d, SlotSize ~]]]
+    [d, [?OneLess : from]] => Append [ReadRole [d, from], [SubtractByte [d, 1]]]
+    [d, [?AdvanceOne : from]] => Append [ReadRole [d, from], [AddByte [d, 1]]]
+    [d, [?Quarter : from]] => Append [ReadRole [d, from], [ShiftRight [d, 2]]]
+    [d, [?ProofOverflow : from]] => Append [ReadRole [d, from], [ShiftRight [d, HighWord ~]]]
+    [d, ?FailedGuard] => [ImmediateD [d, FailedOffset ~]]
+    [d, ?Confirmed] => [ImmediateD [d, [1, 0, 0, 0]]]
+    [d, ?StackOrigin] => [ImmediateD [d, StackOffset ~]]
+    [d, ?BufferStart] => [ImmediateD [d, StagingOffset ~]]
+    [d, ?BatchSize] => [ImmediateD [d, [ServiceWidth ~, 0, 0, 0]]]
+    [d, role] => ReadRole [d, role]
+
+;; The literal words following calls are in .text. All other fields
+;; refer to writable data. A SlotTag read deliberately omits the proof.
+LoadField
+    [d, ?SlotTag] => [LoadD [d, HeapAt [d, KindOffset ~]]]
+    [d, ?NodeProof] => [LoadQ [d, HeapAt [d, KindOffset ~]], ShiftRight [d, HighWord ~]]
+    [d, ?LiteralToken] => [LoadD [d, TextAt [d, 0]]]
+    [d, ?NamedPayload] => [LoadQ [d, TextAt [d, 0]]]
+    [d, ?LinkTarget] => [LoadQ [d, TextAt [d, 0]]]
+    [d, field] => [LoadQ [d, HeapAt [d, FieldByte field]]]

@@ -1,0 +1,58 @@
+CaptureLink
+;; CallBlock captures the return PC at a tiny entry stub. Its first
+;; instruction removes the hardware return address. Language continuations
+;; are always explicit, including calls into the collector and the reader.
+
+SelectTransfer
+    [?At : key] => [[Label : key]]
+    [?Go : key] => [NearJump [key]]
+    [?CallBlock, link, key] => [NearCall [[CaptureLink, link : key]]]
+    [?BackTo : link] => EnterCode [link, 0]
+    [?ResumeAfter : link] => EnterCode [link, WordSize ~]
+    [?ContinueAt : target] => EnterCode [target, 0]
+    [?When, [op, a, b], key]
+        => Concat [
+            ReadExpression [Rax, a], ReadExpression [Rcx, b],
+            [CompareQ [Rax, Rcx], JumpIf [ConditionFor op, key]]
+        ]
+    [?PushFrame : fields] => SaveFrame fields
+    [?PopFrame : fields] => RestoreFrame fields
+    [?DropFrame : fields] => [SubtractByte [R12, FrameSpace fields]]
+    [?Request : service] => WindowsService service
+    ?StartProgram => [MoveQ [R13, Rbx], ProgramOffset [Rax], AddQ [Rax, R14], JumpThrough [Rax]]
+
+EnterCode [target, skip] => Append [
+    ReadExpression [Rax, target],
+    [Effective [Rax, TextAt [Rax, skip]], JumpThrough [Rax]]
+]
+
+ConditionFor
+    ?NotEqual => IsDifferent
+    ?EqualTo => IsEqual
+    ?Smaller => IsBelow
+
+LinkStub [link : key] => Concat [
+    [[Label, CaptureLink, link : key], PopRegister [Rax], SubtractQ [Rax, R14]],
+    WriteRole [link, Rax],
+    [NearJump [key]]
+]
+
+;; Check the explicit stack before spilling roots. The page up to the
+;; atom table fits the largest frame and the complete local slot window.
+StackCheck ~ => [CompareDword [R12, StackBound ~], JumpIf [IsAbove, [Abort]]]
+
+SaveFrame fields => Concat [
+    StackCheck ~, SaveFields [fields, FrameOffsets ~],
+    [AddByte [R12, FrameSpace fields]]
+]
+
+SaveFields
+    [~, _] => ~
+    [[role : rest], [offset : more]]
+        => Append [ReadRole [Rax, role], [StoreQ [Rax, HeapAt [R12, offset]] : SaveFields [rest, more]]]
+
+RestoreFrame fields => [SubtractByte [R12, FrameSpace fields] : RestoreFields [fields, FrameOffsets ~]]
+RestoreFields
+    [~, _] => ~
+    [[role : rest], [offset : more]]
+        => [LoadQ [Rax, HeapAt [R12, offset]] : Append [WriteRole [role, Rax], RestoreFields [rest, more]]]
