@@ -1,0 +1,81 @@
+{
+  "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
+  "replacement": "Cell { FirstFree ArenaBase },\n    Cell { Frontier ArenaBase }",
+  "compiler": {
+    "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+    "source": "e61602d666b067760e51415f39d500ccd3735b14c60b62ee5d9e703e39506bf4",
+    "elf": "cca820370cf5c3994a25b427eb23d7bc00bd6e97c7c4aeeee2bc9a686824931b",
+    "seconds": 9.451,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2402058453,
+      "heap": 33554432,
+      "stack": 451928,
+      "size": 699192
+    }
+  },
+  "program": {
+    "compiler": "cca820370cf5c3994a25b427eb23d7bc00bd6e97c7c4aeeee2bc9a686824931b",
+    "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+    "elf": "429761e0da9adc0ffe8c2898e10c84e661ed4f617d687a3b90a62e2523b5f03b",
+    "seconds": 0.085,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 22617387,
+      "heap": 2097152,
+      "stack": 24192,
+      "size": 2608
+    }
+  },
+  "input": "A",
+  "expected_status": 1,
+  "expected_output": "",
+  "guest": {
+    "status": 1,
+    "marker": 0,
+    "steps": 55,
+    "heap": 0,
+    "stack": 0,
+    "size": 0
+  },
+  "pc": {
+    "ClaimSlot": 1,
+    "FromFree": 0,
+    "FromFrontier": 0,
+    "SlotReady": 0,
+    "Scan": 0,
+    "TraceObject": 0,
+    "Sweep": 0,
+    "Release": 0,
+    "LivingSlot": 0,
+    "AllocationFailure": 0,
+    "GrowRegion": 0,
+    "ConstructPair": 0,
+    "PairWithTail": 0,
+    "NewSuspension": 0,
+    "OpenDelay": 0,
+    "PublishPair": 0,
+    "PublishValue": 0,
+    "RestoreDelay": 0,
+    "InspectValue": 0,
+    "CompareValues": 0,
+    "CompareNodes": 0,
+    "WalkTree": 0,
+    "ReturnValue": 0,
+    "InputNext": 1,
+    "ValidateOutput": 0,
+    "ReadBytes": 1,
+    "ReadReply": 1,
+    "WriteBytes": 0,
+    "WriteReply": 0,
+    "Done": 0,
+    "ServiceFailure": 1,
+    "RuntimeEntry": 1,
+    "AdvanceSweep": 0,
+    "PushRoot": 0,
+    "ReturnPair": 0,
+    "InputEnd": 0
+  }
+}

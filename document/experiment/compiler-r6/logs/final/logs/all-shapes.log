@@ -1,0 +1,14 @@
+Compiler 09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db batch size 64
+PASS batch 0 first 0 steps 39854956 elapsed 0.294
+PASS batch 50 first 3200 steps 49632364 elapsed 8.268
+PASS batch 100 first 6400 steps 53821495 elapsed 16.887
+PASS batch 150 first 9600 steps 55396695 elapsed 25.571
+PASS batch 200 first 12800 steps 59791408 elapsed 35.039
+PASS batch 250 first 16000 steps 58104406 elapsed 44.412
+PASS batch 300 first 19200 steps 46139582 elapsed 53.747
+PASS batch 350 first 22400 steps 56489069 elapsed 63.153
+PASS batch 400 first 25600 steps 54734408 elapsed 72.385
+PASS batch 450 first 28800 steps 58164103 elapsed 83.055
+PASS batch 500 first 32000 steps 58146424 elapsed 94.075
+PASS 34491 canonical static trees in 539 compiled and executed ELF batches
+PASS Site, Form, repeated equality, Cell pattern and all preorder bytes including Nil

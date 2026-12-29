@@ -1,0 +1,2815 @@
+{
+  "compiler_sha256": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+  "seeds": [
+    [
+      42,
+      4
+    ],
+    [
+      1297001788294608,
+      128
+    ]
+  ],
+  "cases": {
+    "rr": {
+      "source": "examples/machine/rr.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1177701,
+        "heap": 836192,
+        "stack": 3184,
+        "size": 208,
+        "source_sha256": "ae4eea76c007ee9d691fcb5c32f9d1ea20ecf60ecd05f262996b27be4118700a",
+        "elf_sha256": "a0814bea073c5135defcd51038bd072e1b61fbe0a4e274f343487b78fb8b4973"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x0123456789abcdef",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x0123456789abcdef",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 8,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x5deaaef8888c91bb",
+            "x2": "0x3ab2c12281bfc00d",
+            "x3": "0x41079685878114e4",
+            "x4": "0xcb7a89ef1c41aa3f",
+            "x5": "0x0123456789abcdef",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xd6c633659b7ff7d5",
+            "x10": "0x0000000000000000",
+            "x11": "0x1fc4e8101a045ad8",
+            "x12": "0x8f9617e326b11a6e",
+            "x13": "0xbc80ee4943a8f1c8",
+            "x14": "0xccbde44007be9cb9",
+            "x15": "0xd8eb29fa0a01a3fe",
+            "x16": "0x5e3e2b9065307dbe",
+            "x17": "0x000000000000005d",
+            "x18": "0x2ff20a47a3a3b407",
+            "x19": "0x8bfb9aad9677eeb9",
+            "x20": "0x21c37d78483a4c08",
+            "x21": "0xadc1668bb2d0b44b",
+            "x22": "0x27fa65ba1bdcd0db",
+            "x23": "0x2aac8ae6fef669cf",
+            "x24": "0xdc2ced345c6834c9",
+            "x25": "0x84729cca746de4df",
+            "x26": "0xa10ecdb155e2cfb2",
+            "x27": "0x5e19eeba46f898b6",
+            "x28": "0x0123456789abcdef",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00030293",
+              "asm": "addi x5,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "mr": {
+      "source": "examples/machine/mr.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1436584,
+        "heap": 946368,
+        "stack": 3728,
+        "size": 208,
+        "source_sha256": "9ae84b27d23bb7928104695bb6b9a676789f6cc5860b5ddd65cd9736474a33a1",
+        "elf_sha256": "24c98defd8e2442d1d2c872453c65a822e49f8f00157a7e536ba2e3251a8ac98"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x8be4bdad1abc2339",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x8be4bdad1abc2339",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 8,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0xba8476cd35fbc529",
+            "x2": "0xb3841bc002656947",
+            "x3": "0xb135cd70ea801424",
+            "x4": "0x79b43fb27653a3c1",
+            "x5": "0x8be4bdad1abc2339",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xa91939702083de55",
+            "x10": "0x0000000000000000",
+            "x11": "0x0b4ce1a4ecbcd08c",
+            "x12": "0x6bb13a63df597221",
+            "x13": "0x20e13b0b7502e5a2",
+            "x14": "0x11adcc62f97ee009",
+            "x15": "0x05eb7d395bef8a12",
+            "x16": "0xbcb8dbb70883aa54",
+            "x17": "0x000000000000005d",
+            "x18": "0x612bed0a7b34df23",
+            "x19": "0xf250deb25dbf0e61",
+            "x20": "0x3044736e75b1308b",
+            "x21": "0xdd1bc5978bc6d95d",
+            "x22": "0x433f11a306b7d2d0",
+            "x23": "0x2f58f4d8daf3c7aa",
+            "x24": "0xdd97a99149059980",
+            "x25": "0x29b21a0220961a39",
+            "x26": "0xb838626bb8e38c9f",
+            "x27": "0x1d28427b4e43511b",
+            "x28": "0x8be4bdad1abc2339",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00043283",
+              "asm": "ld x5,0(x8)",
+              "access": "read",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x8be4bdad1abc2339",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "rm": {
+      "source": "examples/machine/rm.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1995026,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 208,
+        "source_sha256": "ee2321f95b8fbf8a19b7e94a858011f68f2f61cb349e5f83a3f8636394d4e4ec",
+        "elf_sha256": "de03f130a9085d419a8ca55d2982c14877fa33321135be0230f54d89486c4ae0"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48bffffffffffffffff819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 8,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0xe5cc30e76ece2b51",
+            "x2": "0xab8f0acfd3a10e3e",
+            "x3": "0xd406a74b20a17176",
+            "x4": "0xb0bc40a21865ab9b",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x3dd1c3ef07d25493",
+            "x10": "0x0000000000000000",
+            "x11": "0xead02f5a59bf74bb",
+            "x12": "0xafa36a4be5902b6c",
+            "x13": "0xb24015b5a3a989a2",
+            "x14": "0x0c6017ec703a78c9",
+            "x15": "0x56e9028bc380fc04",
+            "x16": "0x248ada73f31f34de",
+            "x17": "0x000000000000005d",
+            "x18": "0x2199a00aeba763b9",
+            "x19": "0x234465704e78f0e2",
+            "x20": "0x0a50baa2abf21e9e",
+            "x21": "0x448cb0dbc9144bd4",
+            "x22": "0x58ef0cf7c8d4e07e",
+            "x23": "0xdebd17010e2e96aa",
+            "x24": "0xc5c9f1caaa9f87aa",
+            "x25": "0x691ab94cd7ccd42d",
+            "x26": "0xb161bc40ad21203b",
+            "x27": "0xb272048a8fdc1518",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48bffffffffffffffff819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00543423",
+              "asm": "sd x5,8(x8)",
+              "access": "write",
+              "address": 33556488,
+              "width": 8,
+              "value": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "mm": {
+      "source": "examples/machine/mm.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2493047,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216,
+        "source_sha256": "76ad9294861294f6ae8e4eaf9ce5125af9ca5ae1b02f1d522631c6db2ebf69f3",
+        "elf_sha256": "0127484da9e07793f1298f15c8e41e0ee5b9db43b478f79899018fac3425f640"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b3923bc1aadbde48b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 9,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x81a2d27da8c3b41c",
+            "x2": "0xd2503ae9e011ff8c",
+            "x3": "0x49f7266f14550bcb",
+            "x4": "0x2630989344bfd28a",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x76b63fb9f4944ebe",
+            "x10": "0x0000000000000000",
+            "x11": "0xb37a62c6596a25bd",
+            "x12": "0x04c5fe2d0ed8db16",
+            "x13": "0x961c1e5250dae416",
+            "x14": "0x8034c2377b9dc138",
+            "x15": "0x8be4bdad1abc2339",
+            "x16": "0xe196815f9378daf9",
+            "x17": "0x000000000000005d",
+            "x18": "0x0f7d2c10397c167d",
+            "x19": "0x896aa2fbddec5cc2",
+            "x20": "0xcb4d711c4b5fe2f7",
+            "x21": "0x7c590b57f56eeaaa",
+            "x22": "0x651fa86387c6fe13",
+            "x23": "0x36c47036a2d58570",
+            "x24": "0xe0caddcc4a76c9df",
+            "x25": "0x7472f6ad18512bbd",
+            "x26": "0xe39e955a0a184e1a",
+            "x27": "0x5376b28e0c00828a",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b3923bc1aadbde48b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00043783",
+              "asm": "ld x15,0(x8)",
+              "access": "read",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x8be4bdad1abc2339",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00f43423",
+              "asm": "sd x15,8(x8)",
+              "access": "write",
+              "address": 33556488,
+              "width": 8,
+              "value": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "imm_-2048": {
+      "source": "examples/machine/imm_-2048.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1193846,
+        "heap": 842848,
+        "stack": 3488,
+        "size": 208,
+        "source_sha256": "e644e3d26ec0d24edb49f1d826c0426b002b0834688048022425d13117191f21",
+        "elf_sha256": "9d81a800a5b5be07f3d946f5af07045975ffe338d233283ffcba042a331caa60"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xfffffffffffff800",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xfffffffffffff800",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 8,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0xa3f492dbce63c3e5",
+            "x2": "0x75e243508bc5a099",
+            "x3": "0xcbbed2c454ced71b",
+            "x4": "0x93c2d71733c337dd",
+            "x5": "0xfffffffffffff800",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xbc5c00216139a9ba",
+            "x10": "0x0000000000000000",
+            "x11": "0xbf2800ab8bc9d2dc",
+            "x12": "0x996ccc4b59d05ff0",
+            "x13": "0xc3c0c048af51c5df",
+            "x14": "0x82532e50735248d9",
+            "x15": "0xd90807cd69e51924",
+            "x16": "0x5e040c680911dbad",
+            "x17": "0x000000000000005d",
+            "x18": "0xf6ee766d65a91906",
+            "x19": "0xadc99427fc32a62c",
+            "x20": "0x10cd6ccb95caf216",
+            "x21": "0x539c76a3266074e4",
+            "x22": "0xba5e42625679f901",
+            "x23": "0x454dc134a3331f28",
+            "x24": "0x301cda0a2143d4bb",
+            "x25": "0xc4418d331f0be7ad",
+            "x26": "0xa32ca42942746003",
+            "x27": "0xb51f2a69d9415c60",
+            "x28": "0xfffffffffffff800",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "80000293",
+              "asm": "addi x5,x0,-2048",
+              "result": "0xfffffffffffff800"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xfffffffffffff800"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "imm_2047": {
+      "source": "examples/machine/imm_2047.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1171274,
+        "heap": 828704,
+        "stack": 3448,
+        "size": 208,
+        "source_sha256": "dcba5014e55e12e1ffdfab7092d94d74bc899cb4b9ebf08e12d2fecd7a1308de",
+        "elf_sha256": "8d6fc1356d80c90ba7072e598b624821e373e995296e3669701317d30abb639d"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x00000000000007ff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x00000000000007ff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 8,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x324a4fd377140596",
+            "x2": "0xbd4477a8a554aaa0",
+            "x3": "0x79db6cc6b4b8b5c5",
+            "x4": "0x45b1ad528f852a0a",
+            "x5": "0x00000000000007ff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xba475ff996516615",
+            "x10": "0x0000000000000000",
+            "x11": "0x6449a0375d296dc6",
+            "x12": "0x90471f2f1cfea5b9",
+            "x13": "0xc69716717848cc65",
+            "x14": "0x20a758948da7068c",
+            "x15": "0x0a0c26690ddb272d",
+            "x16": "0x75be4d6368b0ccf8",
+            "x17": "0x000000000000005d",
+            "x18": "0x2899c2f0d4a9c9a2",
+            "x19": "0xaab239ffef4fb678",
+            "x20": "0x9f3e8210b485cdff",
+            "x21": "0x0399a5a03246f343",
+            "x22": "0x0263be2a0cce3a2c",
+            "x23": "0x2d9f3d7ad9bde9b4",
+            "x24": "0x934463f9339d50c4",
+            "x25": "0xbdad7c286567322b",
+            "x26": "0xb12f5298a4599a72",
+            "x27": "0x0189ba44fa15fa6f",
+            "x28": "0x00000000000007ff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "7ff00293",
+              "asm": "addi x5,x0,2047",
+              "result": "0x00000000000007ff"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x00000000000007ff"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "imm_4096": {
+      "source": "examples/machine/imm_4096.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1238670,
+        "heap": 881184,
+        "stack": 3688,
+        "size": 216,
+        "source_sha256": "b35f946cb043ea6ffc3f6990294698756a37e9d39186a063ad72bd46631fd897",
+        "elf_sha256": "7821c2fbbf3a81e4dc226cc2923ce1231bf7c933130db6a525e77760a10ec0ce"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x0000000000001000",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x0000000000001000",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 9,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x06d425534be0e304",
+            "x2": "0x3f331aa898ddaac0",
+            "x3": "0x8ba540097fd363e9",
+            "x4": "0x4540da33efd4186b",
+            "x5": "0x0000000000001000",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x5216e1b5a9055575",
+            "x10": "0x0000000000000000",
+            "x11": "0x83c7be3ee490ad75",
+            "x12": "0x024fe181b6b1a78f",
+            "x13": "0xe9ecfc009c608ed1",
+            "x14": "0xca2fb1c3aea19b89",
+            "x15": "0xf6815573358619e3",
+            "x16": "0x2fd98ccd59dde155",
+            "x17": "0x000000000000005d",
+            "x18": "0x41c00fea51ecc0c6",
+            "x19": "0xc1fe9eb7f0007120",
+            "x20": "0x5dc0c8804fc626fc",
+            "x21": "0x8b524bcb5bf5189c",
+            "x22": "0xe3a8bb0dc56d9f24",
+            "x23": "0x85082c9611970b73",
+            "x24": "0x3a1be1d8381b2161",
+            "x25": "0x381fd3113f159415",
+            "x26": "0x5b80a842c1745fc7",
+            "x27": "0x3cbf11559668ef63",
+            "x28": "0x0000000000001000",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00200293",
+              "asm": "addi x5,x0,2",
+              "result": "0x0000000000000002"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00b29293",
+              "asm": "slli x5,x5,11",
+              "result": "0x0000000000001000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x0000000000001000"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "increment": {
+      "source": "examples/machine/increment.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1371660,
+        "heap": 930688,
+        "stack": 3192,
+        "size": 208,
+        "source_sha256": "60a48c8ddefe8bc811e81d052c7ad66cf3384a04cfa691186ae24ff576215a94",
+        "elf_sha256": "f6a7531b79d6490166ccea9c23e18b1376c67ec12b9a90fd24249e214e44b20d"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x0000000000000000",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x0000000000000000",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 8,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x8820f0f78f7bfb13",
+            "x2": "0x1df6c4cb561bf865",
+            "x3": "0xdbc25fecd014a5a9",
+            "x4": "0x7abcc41f92468d0a",
+            "x5": "0x0000000000000000",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xd574e85260e1e09b",
+            "x10": "0x0000000000000000",
+            "x11": "0xaa2100aec63e3c17",
+            "x12": "0x2b470ba2e51bb355",
+            "x13": "0xb2a9d043d7af7aeb",
+            "x14": "0x90ba037143f8cdba",
+            "x15": "0xf35c3f475f7f85c3",
+            "x16": "0xc58fc5f89340ccc6",
+            "x17": "0x000000000000005d",
+            "x18": "0xe51b4cac3cfe38e0",
+            "x19": "0xee02da9512f3261f",
+            "x20": "0x2c0382ca8f118401",
+            "x21": "0x81d1b71660e486a1",
+            "x22": "0xa4ba72997a2bb1c6",
+            "x23": "0x46163bc3841e5e57",
+            "x24": "0xfabbc13ea4807430",
+            "x25": "0x3d0ae977b234c80e",
+            "x26": "0x301876a2a5d06f6c",
+            "x27": "0xaa4607f9268793c6",
+            "x28": "0x0000000000000000",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00128293",
+              "asm": "addi x5,x5,1",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "alias": {
+      "source": "examples/machine/alias.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2719086,
+        "heap": 1048576,
+        "stack": 4912,
+        "size": 208,
+        "source_sha256": "55d7a713772ddac1b31801656bfaae3b7d5f3702cb2d806c520d0d4b28a99dd6",
+        "elf_sha256": "19b632e7dc1630740197726a2d35bc6bfc0e925822612b17bb41cd94a91b88ae"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 7,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0xef06da955a9e881d",
+            "x2": "0x61436c9d2610b0b2",
+            "x3": "0xb24bc3d473c15301",
+            "x4": "0xb1d169553657fdbd",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x14c3f638e44aa9c2",
+            "x10": "0x0000000000000000",
+            "x11": "0xcf3017cfb52903b4",
+            "x12": "0x83749077e8b316af",
+            "x13": "0xbe40fcb3b17de86b",
+            "x14": "0x535448b3cc9e2cd4",
+            "x15": "0x3507ba79900f3845",
+            "x16": "0x0e909fcbe3230af3",
+            "x17": "0x000000000000005d",
+            "x18": "0xee8ae914b1be4edc",
+            "x19": "0xe67b125c94779a98",
+            "x20": "0x11d395354bf2b9ff",
+            "x21": "0x881704a3765ea27d",
+            "x22": "0x2648635b546f91a1",
+            "x23": "0x8f8c9e8bd0acd139",
+            "x24": "0x95c016ec374f6738",
+            "x25": "0xdfa1fab999b25780",
+            "x26": "0xfa0227640874bb74",
+            "x27": "0x99c3ba46cbf71c19",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "snapshot": {
+      "source": "examples/machine/snapshot.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 5313596,
+        "heap": 1048576,
+        "stack": 4912,
+        "size": 224,
+        "source_sha256": "d33338dce994cbaa4d658d79281d75863b21179378d37d92af885bc2fce73793",
+        "elf_sha256": "46e96fccf5c6cc8207a259086b6fdbf4ff1fc3d571ac18d0be7f136dbc5af7ac"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x8be4bdad1abc2339",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "efcdab8967452301efcdab8967452301819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x8be4bdad1abc2339",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 12,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x41c04f77fab5432b",
+            "x2": "0x6a0c6a07096d6ff1",
+            "x3": "0xe534867ebbf9ef9c",
+            "x4": "0x530d6949989951f9",
+            "x5": "0x8be4bdad1abc2339",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x94eeb6c92c588855",
+            "x10": "0x0000000000000000",
+            "x11": "0x8be4bdad1abc2339",
+            "x12": "0x0123456789abcdef",
+            "x13": "0xae944aa2bcae031e",
+            "x14": "0x1498d849163b81f0",
+            "x15": "0x0d938b852da929e8",
+            "x16": "0xe2bc6c9a7baf668c",
+            "x17": "0x000000000000005d",
+            "x18": "0xd0ca9c3c64eccc4d",
+            "x19": "0x9b346f4cc1a9afa6",
+            "x20": "0xb704d8534e6dc90b",
+            "x21": "0x2ec07d72ecef282b",
+            "x22": "0xa738920b60b0c7bd",
+            "x23": "0xfb85fd322b1e10be",
+            "x24": "0xf2f16e22b7760aae",
+            "x25": "0xeb2119c2782133de",
+            "x26": "0xf57fca591a0dea47",
+            "x27": "0x6b306b473169987b",
+            "x28": "0x8be4bdad1abc2339",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "efcdab8967452301efcdab8967452301819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00043583",
+              "asm": "ld x11,0(x8)",
+              "access": "read",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x8be4bdad1abc2339",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00643023",
+              "asm": "sd x6,0(x8)",
+              "access": "write",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00043603",
+              "asm": "ld x12,0(x8)",
+              "access": "read",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x0123456789abcdef",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00c43423",
+              "asm": "sd x12,8(x8)",
+              "access": "write",
+              "address": 33556488,
+              "width": 8,
+              "value": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00058293",
+              "asm": "addi x5,x11,0",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100dc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "swap_form": {
+      "source": "targets/Swap.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1322450,
+        "heap": 923008,
+        "stack": 3144,
+        "size": 216,
+        "source_sha256": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
+        "elf_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x0123456789abcdef",
+            "x6": "0xffffffffffffffff",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x0123456789abcdef",
+            "0xffffffffffffffff"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 10,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0xc32c7c25accd5ef4",
+            "x2": "0x954e15b4ac7140d8",
+            "x3": "0x7ffae3ed02694f3c",
+            "x4": "0x55c054fb93323117",
+            "x5": "0x0123456789abcdef",
+            "x6": "0xffffffffffffffff",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x4b62e83ec7679053",
+            "x10": "0x0000000000000000",
+            "x11": "0xffffffffffffffff",
+            "x12": "0x1bc1059ca5280c67",
+            "x13": "0x3d45f766b905d394",
+            "x14": "0xc1b4c00d171a5b24",
+            "x15": "0xc3c24e347a3fbb53",
+            "x16": "0x4445454cce862ebc",
+            "x17": "0x000000000000005d",
+            "x18": "0x6cfbb7da50893861",
+            "x19": "0x49ea2c54184cc80e",
+            "x20": "0x66ae11ca7fd16eb8",
+            "x21": "0x47b1fa0b7e5ba490",
+            "x22": "0x16d3250dfde6f5ed",
+            "x23": "0x2bfc02d4b1104e6d",
+            "x24": "0x9e21d26bf367741e",
+            "x25": "0x41ed6fb2a28d0c4c",
+            "x26": "0xe8e570c1ff759158",
+            "x27": "0x13a9d55b014a7420",
+            "x28": "0x0123456789abcdef",
+            "x29": "0xffffffffffffffff",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00028593",
+              "asm": "addi x11,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00030293",
+              "asm": "addi x5,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00058313",
+              "asm": "addi x6,x11,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "swap_site": {
+      "source": "examples/machine/swap_site.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1306869,
+        "heap": 916128,
+        "stack": 3184,
+        "size": 216,
+        "source_sha256": "53d31dc1cacc8c41a9261db3e44b1e39c353a2ff7540a9c158e92fd6bec1e909",
+        "elf_sha256": "54f29e9027150b0065d5d53eefd50ccf15e8f314efb01a2d625064feaf25f6ff"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x0123456789abcdef",
+            "x6": "0xffffffffffffffff",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x6",
+            "b": "x5"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 10,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x56c041b059579540",
+            "x2": "0x319b91c521ee0f6d",
+            "x3": "0xef9bf9932704d081",
+            "x4": "0x730b1878e6ea8f48",
+            "x5": "0x0123456789abcdef",
+            "x6": "0xffffffffffffffff",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xa7d5f7e6b1f02e5e",
+            "x10": "0x0000000000000000",
+            "x11": "0x0123456789abcdef",
+            "x12": "0x84f03bf17d776451",
+            "x13": "0xd0d7077b647ec0ed",
+            "x14": "0x7973217c19d15185",
+            "x15": "0xe812a00efe8eaa9b",
+            "x16": "0xf5ddb9215fdc3e59",
+            "x17": "0x000000000000005d",
+            "x18": "0x0af326be02b76f64",
+            "x19": "0x854f4bd0dda0a309",
+            "x20": "0x2f2ef24bf078435e",
+            "x21": "0x9ff8a581e9c78425",
+            "x22": "0xba22d7a2eef91446",
+            "x23": "0xc2cd6a79b87bebd0",
+            "x24": "0xf076c267668571e2",
+            "x25": "0x2c1692d27acd5270",
+            "x26": "0x10dad365cb182f8e",
+            "x27": "0xf106466132d9bd80",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000006",
+            "x31": "0x0000000000000005"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00030593",
+              "asm": "addi x11,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00028313",
+              "asm": "addi x6,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00058293",
+              "asm": "addi x5,x11,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00030e13",
+              "asm": "addi x28,x6,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00600f13",
+              "asm": "addi x30,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00028e93",
+              "asm": "addi x29,x5,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00500f93",
+              "asm": "addi x31,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "swap_cell": {
+      "source": "examples/machine/swap_cell.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1129514,
+        "heap": 814848,
+        "stack": 3144,
+        "size": 208,
+        "source_sha256": "3122a2a767d5240205400a6996354325d9a91b22de99f39fe6949be409aebc5a",
+        "elf_sha256": "245a4dc0093a879401d24c08d78b34148074213ce300f9bea690fdbd877bb9be"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x6",
+            "b": "x5"
+          },
+          "probes": [
+            "0x0123456789abcdef",
+            "0xffffffffffffffff"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 7,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x30b5c61cb87758cb",
+            "x2": "0x15d426e9645a38f3",
+            "x3": "0x708f224c0aa63fc3",
+            "x4": "0x7f12410a4ae9e718",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xf44b7ad6b951ee1c",
+            "x10": "0x0000000000000000",
+            "x11": "0xf9910291b97d029f",
+            "x12": "0xa8561d1d5569ef35",
+            "x13": "0x1b27cfc18d3d6626",
+            "x14": "0xbe1c14dd1273b6f0",
+            "x15": "0xc3f1aecfe57ffccd",
+            "x16": "0xc1ade0b1a41c70e9",
+            "x17": "0x000000000000005d",
+            "x18": "0xcefc1cd491d3e999",
+            "x19": "0x2794c9eed69455c5",
+            "x20": "0x015b5899f41c62fc",
+            "x21": "0x51f80a43190017a3",
+            "x22": "0xaa593ac81bc0084b",
+            "x23": "0x7795e97cdc2ea6b4",
+            "x24": "0xc95fc9d9e1e56f85",
+            "x25": "0xedf08349538b39ba",
+            "x26": "0x51659a6f5241d2fc",
+            "x27": "0xd8001a3578ef060c",
+            "x28": "0x0123456789abcdef",
+            "x29": "0xffffffffffffffff",
+            "x30": "0x0000000000000006",
+            "x31": "0x0000000000000005"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00030e13",
+              "asm": "addi x28,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00600f13",
+              "asm": "addi x30,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00028e93",
+              "asm": "addi x29,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00500f93",
+              "asm": "addi x31,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "broadcast": {
+      "source": "examples/machine/broadcast.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2733175,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216,
+        "source_sha256": "7f7359fa168e71fc43b0a03b61ff09ef3d84f7765b542b7a7db7cd9f9257ef24",
+        "elf_sha256": "b4d500984a463796765e634b0f82ea7a239e6fca9b900e7fc4f8179c99949436"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0x8be4bdad1abc2339",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b3923bc1aadbde48b",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0x8be4bdad1abc2339",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 10,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x3d1fbb5920b7b45b",
+            "x2": "0x5219cfa10acc3c49",
+            "x3": "0x511bc48937f28f62",
+            "x4": "0xafaadbd4c6316b74",
+            "x5": "0x8be4bdad1abc2339",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0xd3616fc963a74815",
+            "x10": "0x0000000000000000",
+            "x11": "0x8be4bdad1abc2339",
+            "x12": "0xc49c929a3bd720b4",
+            "x13": "0x5074e6a40a541f4f",
+            "x14": "0xb9c0ca46edb95a5f",
+            "x15": "0xda2ef0c5ce382dc9",
+            "x16": "0xfb57b54878c53ad6",
+            "x17": "0x000000000000005d",
+            "x18": "0x5215da1674631171",
+            "x19": "0x03fca48b9085c765",
+            "x20": "0x77e75903fd62659c",
+            "x21": "0x1038443a498bbb89",
+            "x22": "0xf12adad8f64bdfc0",
+            "x23": "0xae198e740f01ecbf",
+            "x24": "0x76844ce09573e627",
+            "x25": "0xa7d64303d1009fbe",
+            "x26": "0x0a51b6d71fd48fb7",
+            "x27": "0x492559c513c114f9",
+            "x28": "0x8be4bdad1abc2339",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b3923bc1aadbde48b",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00043583",
+              "asm": "ld x11,0(x8)",
+              "access": "read",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x8be4bdad1abc2339",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00b43823",
+              "asm": "sd x11,16(x8)",
+              "access": "write",
+              "address": 33556496,
+              "width": 8,
+              "value": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00058293",
+              "asm": "addi x5,x11,0",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x8be4bdad1abc2339"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "adjacent": {
+      "source": "examples/machine/adjacent.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2457465,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216,
+        "source_sha256": "c8ce4a86cd855368b11a7b9879e99603f6a1ff2e903e3ed1ab522c2d3d76ed06",
+        "elf_sha256": "f02fa83d74f034a62ce373abbd2c6e79b8347d7409b6ca3dad8d557fd4b842bf"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "ffffffffffffffffefcdab8967452301819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 9,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x899a811a2426ad5f",
+            "x2": "0x466c147ab28dcfe3",
+            "x3": "0x5bc3037b03f79606",
+            "x4": "0x725b0363292fbeaa",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x1602bf5b0511311c",
+            "x10": "0x0000000000000000",
+            "x11": "0xb488f8529f2f43b5",
+            "x12": "0x0f440c9924ac3ccd",
+            "x13": "0xeb421d2ac2f69628",
+            "x14": "0x86aeeedf52d769b5",
+            "x15": "0x330b3e23b7ce52bd",
+            "x16": "0x2a65f94fef88c059",
+            "x17": "0x000000000000005d",
+            "x18": "0x1b77bd091b9f9980",
+            "x19": "0xe9f29c57142e3b54",
+            "x20": "0x69b41fffad9411c4",
+            "x21": "0x8c22be8f71ab809b",
+            "x22": "0xb6b8ede9cd64d1c5",
+            "x23": "0x8e8ddc10b5c3fa2f",
+            "x24": "0xb7996c3c41252e0f",
+            "x25": "0xb942cbb3d862eb1c",
+            "x26": "0x9e55bad69ea907a6",
+            "x27": "0xe3df677e77b90390",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "ffffffffffffffffefcdab8967452301819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00543023",
+              "asm": "sd x5,0(x8)",
+              "access": "write",
+              "address": 33556480,
+              "width": 8,
+              "value": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00643423",
+              "asm": "sd x6,8(x8)",
+              "access": "write",
+              "address": 33556488,
+              "width": 8,
+              "value": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "compatible": {
+      "source": "examples/machine/compatible.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 4135389,
+        "heap": 1048576,
+        "stack": 7048,
+        "size": 344,
+        "source_sha256": "fbd4b38389a1acbb68e3caa44baf7ef227c3a39113575c3a66a5b095691c0094",
+        "elf_sha256": "e345d3ef9ac9b885a0b9281884c5feac71dddd83265aa253d143a2112d7055cc"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "887766554433221116976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 35,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x2a17d58c6f06159a",
+            "x2": "0x7b392d6c81c5738e",
+            "x3": "0xbb03a2f11fb70e47",
+            "x4": "0x5872c74aae585468",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x5905e54784917dda",
+            "x10": "0x0000000000000000",
+            "x11": "0x1122334455667788",
+            "x12": "0x0000000011223344",
+            "x13": "0x6b394b71ad712f7f",
+            "x14": "0xe1086aca93f2c1a9",
+            "x15": "0x6477165f6bb7394b",
+            "x16": "0xa00c9d453286cdf0",
+            "x17": "0x000000000000005d",
+            "x18": "0x6367ba931543ff6c",
+            "x19": "0x559692a8ed70fa46",
+            "x20": "0x4ef4b58fbbcf11f2",
+            "x21": "0xbcaeb7bd3856178f",
+            "x22": "0x06f9d5e970ddac18",
+            "x23": "0x7a9965421acb746d",
+            "x24": "0xc1990a0025f19a86",
+            "x25": "0x2882808c5fe86868",
+            "x26": "0x72ea575b845cb6fb",
+            "x27": "0x9be5946f9f20e4ab",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "887766554433221116976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "02200593",
+              "asm": "addi x11,x0,34",
+              "result": "0x0000000000000022"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x0000000000011000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "22358593",
+              "asm": "addi x11,x11,547",
+              "result": "0x0000000000011223"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x0000000008911800"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "1a258593",
+              "asm": "addi x11,x11,418",
+              "result": "0x00000000089119a2"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x0000004488cd1000"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "15558593",
+              "asm": "addi x11,x11,341",
+              "result": "0x0000004488cd1155"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x00022446688aa800"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "4ce58593",
+              "asm": "addi x11,x11,1230",
+              "result": "0x00022446688aacce"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x1122334455667000"
+            },
+            {
+              "pc": "0x100d8",
+              "word": "78858593",
+              "asm": "addi x11,x11,1928",
+              "result": "0x1122334455667788"
+            },
+            {
+              "pc": "0x100dc",
+              "word": "04400613",
+              "asm": "addi x12,x0,68",
+              "result": "0x0000000000000044"
+            },
+            {
+              "pc": "0x100e0",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x0000000000022000"
+            },
+            {
+              "pc": "0x100e4",
+              "word": "44660613",
+              "asm": "addi x12,x12,1094",
+              "result": "0x0000000000022446"
+            },
+            {
+              "pc": "0x100e8",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x0000000011223000"
+            },
+            {
+              "pc": "0x100ec",
+              "word": "34460613",
+              "asm": "addi x12,x12,836",
+              "result": "0x0000000011223344"
+            },
+            {
+              "pc": "0x100f0",
+              "word": "00040513",
+              "asm": "addi x10,x8,0",
+              "result": "0x0000000002000800"
+            },
+            {
+              "pc": "0x100f4",
+              "word": "00440893",
+              "asm": "addi x17,x8,4",
+              "result": "0x0000000002000804"
+            },
+            {
+              "pc": "0x100f8",
+              "word": "ff88fe13",
+              "asm": "andi x28,x17,-8",
+              "result": "0x0000000002000800"
+            },
+            {
+              "pc": "0x100fc",
+              "word": "03c51063",
+              "asm": "bne x10,x28,32",
+              "taken": false
+            },
+            {
+              "pc": "0x10100",
+              "word": "0078fe13",
+              "asm": "andi x28,x17,7",
+              "result": "0x0000000000000004"
+            },
+            {
+              "pc": "0x10104",
+              "word": "003e1e13",
+              "asm": "slli x28,x28,3",
+              "result": "0x0000000000000020"
+            },
+            {
+              "pc": "0x10108",
+              "word": "01c5de33",
+              "asm": "srl x28,x11,x28",
+              "result": "0x0000000011223344"
+            },
+            {
+              "pc": "0x1010c",
+              "word": "020e1e13",
+              "asm": "slli x28,x28,32",
+              "result": "0x1122334400000000"
+            },
+            {
+              "pc": "0x10110",
+              "word": "02061e93",
+              "asm": "slli x29,x12,32",
+              "result": "0x1122334400000000"
+            },
+            {
+              "pc": "0x10114",
+              "word": "01de0463",
+              "asm": "beq x28,x29,8",
+              "taken": true
+            },
+            {
+              "pc": "0x1011c",
+              "word": "00b43023",
+              "asm": "sd x11,0(x8)",
+              "access": "write",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x1122334455667788"
+            },
+            {
+              "pc": "0x10120",
+              "word": "00c42223",
+              "asm": "sw x12,4(x8)",
+              "access": "write",
+              "address": 33556484,
+              "width": 4,
+              "value": "0x11223344"
+            },
+            {
+              "pc": "0x10124",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x10128",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x1012c",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x10130",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x10134",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x10138",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x1013c",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "conflict": {
+      "source": "examples/machine/conflict.vt",
+      "compile": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2567366,
+        "heap": 1048576,
+        "stack": 7048,
+        "size": 0,
+        "error": "E04 overlapping writes conflict",
+        "source_sha256": "469aa398a48f19d17b53f4595ed14c715f1658496defd9bb87c3b163d3070857"
+      }
+    },
+    "compatible_reverse": {
+      "source": "examples/machine/compatible_reverse.vt",
+      "compile": {
+        "status": 0,
+        "marker": -1,
+        "steps": 4123514,
+        "heap": 1048576,
+        "stack": 7088,
+        "size": 344,
+        "source_sha256": "3caf3b6338cc5415694a99d70ef608c2e1ffa6bf33c2de5e9f4de823d5e07519",
+        "elf_sha256": "41b54389c78f1fa1424780387841b5d04db9f43c08039c0b218ebeff5e20aac8"
+      },
+      "first": {
+        "initial": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "expected": {
+          "registers": {
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257"
+          },
+          "memory": "887766554433221116976c080717373b819a068f32b7a6b3",
+          "bindings": {
+            "a": "x5",
+            "b": "x6"
+          },
+          "probes": [
+            "0xffffffffffffffff",
+            "0x0123456789abcdef"
+          ]
+        },
+        "observed": {
+          "status": 0,
+          "steps": 35,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x9abb3791e278401c",
+            "x2": "0x595380cd37de0c66",
+            "x3": "0xf1753ea22bc828e6",
+            "x4": "0x69a079d7e90e5442",
+            "x5": "0xffffffffffffffff",
+            "x6": "0x0123456789abcdef",
+            "x7": "0x3eb13b9046685257",
+            "x8": "0x0000000002000800",
+            "x9": "0x3c8887c2ecba2483",
+            "x10": "0x0000000000000000",
+            "x11": "0x0000000011223344",
+            "x12": "0x1122334455667788",
+            "x13": "0xf4103793aec81e01",
+            "x14": "0xe2daab1fda9fcd2d",
+            "x15": "0x00499c3947837126",
+            "x16": "0x0f995b96c87e5d06",
+            "x17": "0x000000000000005d",
+            "x18": "0x90894a8210134234",
+            "x19": "0xe1b2bbc5df46dc89",
+            "x20": "0x98bb60d800d385d3",
+            "x21": "0x07f32cfdeb9eeb9c",
+            "x22": "0xb8a70bdb926fa678",
+            "x23": "0x9c2e878d981b9673",
+            "x24": "0xbc15b27b81a4f919",
+            "x25": "0x74cc05e8f73dd6cc",
+            "x26": "0xb58efb0a7207f5f7",
+            "x27": "0xc7b376eaa1936683",
+            "x28": "0xffffffffffffffff",
+            "x29": "0x0123456789abcdef",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "887766554433221116976c080717373b819a068f32b7a6b3",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "04400593",
+              "asm": "addi x11,x0,68",
+              "result": "0x0000000000000044"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x0000000000022000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "44658593",
+              "asm": "addi x11,x11,1094",
+              "result": "0x0000000000022446"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00b59593",
+              "asm": "slli x11,x11,11",
+              "result": "0x0000000011223000"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "34458593",
+              "asm": "addi x11,x11,836",
+              "result": "0x0000000011223344"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "02200613",
+              "asm": "addi x12,x0,34",
+              "result": "0x0000000000000022"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x0000000000011000"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "22360613",
+              "asm": "addi x12,x12,547",
+              "result": "0x0000000000011223"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x0000000008911800"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "1a260613",
+              "asm": "addi x12,x12,418",
+              "result": "0x00000000089119a2"
+            },
+            {
+              "pc": "0x100d8",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x0000004488cd1000"
+            },
+            {
+              "pc": "0x100dc",
+              "word": "15560613",
+              "asm": "addi x12,x12,341",
+              "result": "0x0000004488cd1155"
+            },
+            {
+              "pc": "0x100e0",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x00022446688aa800"
+            },
+            {
+              "pc": "0x100e4",
+              "word": "4ce60613",
+              "asm": "addi x12,x12,1230",
+              "result": "0x00022446688aacce"
+            },
+            {
+              "pc": "0x100e8",
+              "word": "00b61613",
+              "asm": "slli x12,x12,11",
+              "result": "0x1122334455667000"
+            },
+            {
+              "pc": "0x100ec",
+              "word": "78860613",
+              "asm": "addi x12,x12,1928",
+              "result": "0x1122334455667788"
+            },
+            {
+              "pc": "0x100f0",
+              "word": "00040513",
+              "asm": "addi x10,x8,0",
+              "result": "0x0000000002000800"
+            },
+            {
+              "pc": "0x100f4",
+              "word": "00440893",
+              "asm": "addi x17,x8,4",
+              "result": "0x0000000002000804"
+            },
+            {
+              "pc": "0x100f8",
+              "word": "ff88fe13",
+              "asm": "andi x28,x17,-8",
+              "result": "0x0000000002000800"
+            },
+            {
+              "pc": "0x100fc",
+              "word": "03c51063",
+              "asm": "bne x10,x28,32",
+              "taken": false
+            },
+            {
+              "pc": "0x10100",
+              "word": "0078fe13",
+              "asm": "andi x28,x17,7",
+              "result": "0x0000000000000004"
+            },
+            {
+              "pc": "0x10104",
+              "word": "003e1e13",
+              "asm": "slli x28,x28,3",
+              "result": "0x0000000000000020"
+            },
+            {
+              "pc": "0x10108",
+              "word": "01c65e33",
+              "asm": "srl x28,x12,x28",
+              "result": "0x0000000011223344"
+            },
+            {
+              "pc": "0x1010c",
+              "word": "020e1e13",
+              "asm": "slli x28,x28,32",
+              "result": "0x1122334400000000"
+            },
+            {
+              "pc": "0x10110",
+              "word": "02059e93",
+              "asm": "slli x29,x11,32",
+              "result": "0x1122334400000000"
+            },
+            {
+              "pc": "0x10114",
+              "word": "01de0463",
+              "asm": "beq x28,x29,8",
+              "taken": true
+            },
+            {
+              "pc": "0x1011c",
+              "word": "00b42223",
+              "asm": "sw x11,4(x8)",
+              "access": "write",
+              "address": 33556484,
+              "width": 4,
+              "value": "0x11223344"
+            },
+            {
+              "pc": "0x10120",
+              "word": "00c43023",
+              "asm": "sd x12,0(x8)",
+              "access": "write",
+              "address": 33556480,
+              "width": 8,
+              "value": "0x1122334455667788"
+            },
+            {
+              "pc": "0x10124",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x10128",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x1012c",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0123456789abcdef"
+            },
+            {
+              "pc": "0x10130",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x10134",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x10138",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x1013c",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      "runs": 132
+    },
+    "conflict_reverse": {
+      "source": "examples/machine/conflict_reverse.vt",
+      "compile": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2554991,
+        "heap": 1048576,
+        "stack": 7088,
+        "size": 0,
+        "error": "E04 overlapping writes conflict",
+        "source_sha256": "e2bddb2f57984934cf3c985804c73f9cd7ce6d6922093a5b1b1ca691004f2ff9"
+      }
+    }
+  },
+  "failures": 0,
+  "executions": 2244
+}

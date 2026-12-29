@@ -1,0 +1,22 @@
+{
+  "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+  "counts": {
+    "runs": 10770,
+    "steps": 174495,
+    "accesses": 11299
+  },
+  "statuses": {
+    "0": 10165,
+    "3": 174,
+    "2": 428,
+    "18": 1,
+    "12": 2
+  },
+  "interpreter": "independent LLVM 19 RV64I",
+  "images": 335,
+  "negative": [
+    "wrong x5",
+    "incorrect initial PC"
+  ],
+  "passed": true
+}

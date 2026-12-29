@@ -1,0 +1,155 @@
+{
+  "passed": true,
+  "production": {
+    "collector": {
+      "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+      "source": "7342dcc0f454ddb040d6db21a91a3ea6426f2f83b836a8436ebc53e2ac8bebea",
+      "elf": "113b158badda72c238247b4af6cb22cc52769d79e8ca5d9e8014c8152f98cdca",
+      "seconds": 9.192,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2406207881,
+        "heap": 33554432,
+        "stack": 452648,
+        "size": 700056
+      }
+    },
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2502621999,
+      "heap": 101108864,
+      "stack": 451928,
+      "size": 753626
+    },
+    "prefix_bytes": 699192,
+    "prefix_sha256": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+    "suffix_sha256": "09d8f3d5d9977b72df05e3edfe0efd186c187433a937374b8374835847bdd8e7",
+    "names": 2574,
+    "addresses": 2526
+  },
+  "closed": {
+    "collector": {
+      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "source": "5caa3a0b3fa7329ee4f7a6e12cdf0e4a83af38f7f2b6f43d40b6fb5c4e3bc708",
+      "elf": "f8cd6c3ad331aa9df52900b4513abe2a9187e2e8a7e5a229354a4ef15e74de29",
+      "seconds": 11.876,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2395550323,
+        "heap": 33554432,
+        "stack": 452248,
+        "size": 693504
+      }
+    },
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2492369955,
+      "heap": 99131296,
+      "stack": 451528,
+      "size": 746536
+    },
+    "prefix_bytes": 692640,
+    "prefix_sha256": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+    "suffix_sha256": "ec0d13894ba007cf21823516e49f993bb1a58a2fa00ae62b2c26faa0f2556d6f",
+    "names": 2542,
+    "addresses": 2494
+  },
+  "disabled_compare": {
+    "positive": 51,
+    "negative": 44,
+    "parity": 51,
+    "opt_in": 4
+  },
+  "control": {
+    "compiler": {
+      "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+      "source": "2d382a47c193b14ddf3ffab2dc0b401bb5171bfe06c61f0a011072c49a126b5a",
+      "elf": "d07b345646f99e0c82b905b3904fdb56ca2fcf4045edb2bd11b97d17995a5702",
+      "seconds": 9.544,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2401975094,
+        "heap": 33554432,
+        "stack": 451928,
+        "size": 699128
+      }
+    },
+    "rule": "Join",
+    "before": "[[x], [y]] => [[x : y]]",
+    "after": "[[x], [y]] => ~",
+    "tests": {
+      "targets/Copy.vt": {
+        "source": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
+        "normal": {
+          "status": 0,
+          "marker": -1,
+          "steps": 27170972,
+          "heap": 2097152,
+          "stack": 24192,
+          "size": 3992
+        },
+        "broken": {
+          "status": 1,
+          "marker": 31,
+          "steps": 2372646,
+          "heap": 1048576,
+          "stack": 24192,
+          "size": 0
+        }
+      },
+      "targets/Swap.vt": {
+        "source": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
+        "normal": {
+          "status": 0,
+          "marker": -1,
+          "steps": 1322450,
+          "heap": 923008,
+          "stack": 3144,
+          "size": 216
+        },
+        "broken": {
+          "status": 1,
+          "marker": 25,
+          "steps": 1932253,
+          "heap": 1048576,
+          "stack": 24192,
+          "size": 0
+        }
+      },
+      "examples/Echo.vt": {
+        "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+        "normal": {
+          "status": 0,
+          "marker": -1,
+          "steps": 22614291,
+          "heap": 2097152,
+          "stack": 24192,
+          "size": 2608
+        },
+        "broken": {
+          "status": 1,
+          "marker": 10,
+          "steps": 1276003,
+          "heap": 1033664,
+          "stack": 24192,
+          "size": 0
+        }
+      }
+    }
+  },
+  "counts": {
+    "C": 108,
+    "J": 76,
+    "A": 87,
+    "S": 34,
+    "T": 30,
+    "N": 24,
+    "L": 1,
+    "F": 1
+  }
+}

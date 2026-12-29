@@ -1,0 +1,391 @@
+{
+  "passed": true,
+  "documents": {
+    "Architecture": "a674be16f497afdd33f2b6c69f0f4a49fb73908c4987b1b8e83994795585f734",
+    "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
+    "Bootstrap": "e7da65719ffb4aa17e54e49b5eee4c3f7c0b3bd9dc8d96cd80413d70d48ab1c7",
+    "Verification": "a2383265663619322226f9ffa3cfb2a027a15af474bca5c43c5bec343f558fe9",
+    "Costs": "806469c96d3fe96890d262981672b6b24734a91dacb9cf11bf9777b79e04ef7f"
+  },
+  "linked_names": {
+    "SaveAcross": [
+      "Architecture"
+    ],
+    "RunStream": [
+      "Architecture",
+      "Architecture",
+      "Bootstrap"
+    ],
+    "Main": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "Input": [
+      "Architecture"
+    ],
+    "ReadProgram": [
+      "Architecture"
+    ],
+    "ReadRows": [
+      "Architecture",
+      "Bootstrap",
+      "Bootstrap"
+    ],
+    "CompilePacket": [
+      "Architecture",
+      "Bootstrap",
+      "Bootstrap"
+    ],
+    "Settle": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "ProgramImage": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "StreamImage": [
+      "Architecture"
+    ],
+    "LowerRules": [
+      "Architecture"
+    ],
+    "Native": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "Share": [
+      "Architecture"
+    ],
+    "EndTerm": [
+      "Architecture"
+    ],
+    "BuildStream": [
+      "Architecture"
+    ],
+    "StreamTarget": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "EntryTable": [
+      "Architecture"
+    ],
+    "RuntimeSteps": [
+      "Architecture"
+    ],
+    "Constructors": [
+      "Architecture"
+    ],
+    "ObserveValue": [
+      "Architecture"
+    ],
+    "ForceDelay": [
+      "Architecture"
+    ],
+    "SuspendReader": [
+      "Architecture",
+      "Costs"
+    ],
+    "ProcedureCalls": [
+      "Architecture"
+    ],
+    "ReturnPairValue": [
+      "Architecture"
+    ],
+    "AttachPair": [
+      "Architecture"
+    ],
+    "ShareValue": [
+      "Architecture"
+    ],
+    "PlatformChoice": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "DefaultPlatform": [
+      "Architecture"
+    ],
+    "IncomingCells": [
+      "Architecture"
+    ],
+    "StateDecision": [
+      "Architecture"
+    ],
+    "ResultCell": [
+      "Architecture"
+    ],
+    "Realize": [
+      "Architecture",
+      "Bootstrap"
+    ],
+    "CheckedPlan": [
+      "Architecture"
+    ],
+    "AcrossPhases": [
+      "Architecture"
+    ],
+    "OnePhase": [
+      "Architecture"
+    ],
+    "PlanPhase": [
+      "Architecture"
+    ],
+    "ScheduleCopies": [
+      "Architecture",
+      "Runtime",
+      "Bootstrap"
+    ],
+    "RetireCopy": [
+      "Architecture"
+    ],
+    "Redirect": [
+      "Architecture"
+    ],
+    "CopyRegister": [
+      "Architecture"
+    ],
+    "RV64I": [
+      "Architecture"
+    ],
+    "StateImage": [
+      "Architecture"
+    ],
+    "Explanation": [
+      "Architecture"
+    ],
+    "Agreement": [
+      "Architecture"
+    ],
+    "FreeRegisters": [
+      "Architecture"
+    ],
+    "CheckAddress": [
+      "Architecture"
+    ],
+    "CheckOverlap": [
+      "Architecture"
+    ],
+    "ValidateBytes": [
+      "Architecture",
+      "Runtime"
+    ],
+    "Home": [
+      "Architecture",
+      "Runtime"
+    ],
+    "FinishRow": [
+      "Architecture"
+    ],
+    "FinishPlatform": [
+      "Architecture"
+    ],
+    "TakeFirst": [
+      "Architecture",
+      "Runtime",
+      "Bootstrap"
+    ],
+    "AllocateSlot": [
+      "Architecture",
+      "Runtime",
+      "Bootstrap"
+    ],
+    "LowerStep": [
+      "Runtime",
+      "Bootstrap"
+    ],
+    "SelectChange": [
+      "Runtime"
+    ],
+    "SelectTransfer": [
+      "Runtime"
+    ],
+    "StillNeeded": [
+      "Runtime"
+    ],
+    "OrderChanges": [
+      "Runtime"
+    ],
+    "ReturnSlot": [
+      "Runtime",
+      "Bootstrap"
+    ],
+    "FieldOffset": [
+      "Runtime"
+    ],
+    "Pinned": [
+      "Runtime"
+    ],
+    "ProcessStart": [
+      "Runtime"
+    ],
+    "ColdStart": [
+      "Runtime"
+    ],
+    "RegionService": [
+      "Runtime",
+      "Costs"
+    ],
+    "CollectRoots": [
+      "Runtime",
+      "Bootstrap"
+    ],
+    "GuardFrame": [
+      "Runtime",
+      "Costs"
+    ],
+    "EnqueueRoot": [
+      "Runtime"
+    ],
+    "TraceEdges": [
+      "Runtime",
+      "Bootstrap"
+    ],
+    "SweepArena": [
+      "Runtime",
+      "Bootstrap"
+    ],
+    "AfterSweep": [
+      "Runtime",
+      "Costs"
+    ],
+    "ReceiveInput": [
+      "Runtime"
+    ],
+    "SendOutput": [
+      "Runtime"
+    ],
+    "SystemService": [
+      "Runtime"
+    ],
+    "ByteService": [
+      "Runtime"
+    ],
+    "Step": [
+      "Bootstrap"
+    ],
+    "Apply": [
+      "Bootstrap"
+    ],
+    "Connect": [
+      "Bootstrap"
+    ],
+    "Join": [
+      "Bootstrap"
+    ],
+    "Next": [
+      "Bootstrap"
+    ],
+    "Endpoint": [
+      "Bootstrap"
+    ],
+    "TreeText": [
+      "Bootstrap",
+      "Bootstrap"
+    ],
+    "SeedRows": [
+      "Bootstrap",
+      "Bootstrap"
+    ],
+    "GateCode": [
+      "Bootstrap"
+    ],
+    "NewPair": [
+      "Bootstrap"
+    ],
+    "Image": [
+      "Bootstrap"
+    ],
+    "Locate": [
+      "Bootstrap"
+    ],
+    "ObservationDirectory": [
+      "Costs"
+    ]
+  },
+  "terms": [
+    "Name",
+    "Tree",
+    "Site",
+    "Form",
+    "Cell",
+    "物理位置",
+    "绑定",
+    "版本",
+    "观察",
+    "Work",
+    "Here",
+    "More",
+    "Ready",
+    "Finish"
+  ],
+  "frozen": [
+    "baseline",
+    "bootstrap-independent",
+    "compat",
+    "core",
+    "decoder",
+    "delivery",
+    "frontend",
+    "guest",
+    "handoff",
+    "history",
+    "legacy",
+    "machine",
+    "machine-reference",
+    "maze-targets",
+    "maze-tree",
+    "measure",
+    "mixed",
+    "platform",
+    "positions-rules",
+    "positions-targets",
+    "rebuild",
+    "relations",
+    "rules",
+    "structures",
+    "tree-reference",
+    "tree_shapes",
+    "trees",
+    "v15-original"
+  ],
+  "gates": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "T1",
+    "T2",
+    "T3",
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "measured": {
+    "hashes": [
+      "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
+      "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+      "a479959490175724694585affb4dca5fe88e27e182ea7b6538fc042ec86fb732",
+      "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574"
+    ],
+    "generations": [
+      "direct",
+      "g1",
+      "g2",
+      "g3"
+    ],
+    "instructions": 8,
+    "shared_generation": 33
+  },
+  "scope": "Source locations, release hashes, resource rows, traces, vocabulary and mappings."
+}

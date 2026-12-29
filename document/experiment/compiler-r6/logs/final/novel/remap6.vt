@@ -1,0 +1,13 @@
+
+Platform ~ => [[[['s', 't'], 'a'], ['s', ['t', 'a']], 'v'], [7, 11, 12, 13, 14], [7]]
+Location [['s', 't'], 'a'] => ['M', 192, 8]
+Location 'w' => ['M', 192, 8]
+Location ['s', ['t', 'a']] => ['R', 15]
+Location 'v' => ['R', 1]
+
+Main [target, saved, source] => Relocate116350561897 [target, saved, source]
+Relocate116350561897 [cell, keep, incoming] =>
+    before <- #cell
+    edited <- cell { # => #incoming }
+    live <- ['?', 'w']
+    [';', [edited], [keep { # => before }, incoming { # => live }]]

@@ -1,0 +1,11 @@
+--- src/Syntax/Dialect.vt
++++ variants/v2/Syntax/Dialect.vt
+@@ -1,7 +1,4 @@
+ 
+-;; Only the exact opt-in line selects legacy input. Every other body enters TreeText.
+-
++;; No opt-in dispatch, even for a legacy source.
+ ReadRows
+-    [[47, 47, 37, 118, 49, 10 : text], path] => SeedRows [text, path]
+-    [[47, 47, 37, 118, 49, 13, 10 : text], path] => SeedRows [text, path]
+     [text, path] => TreeModule Roots StampRows [TreeRows [Rows TreeText text, ~, ~, ~, ~], path]

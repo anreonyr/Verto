@@ -1,0 +1,78 @@
+{
+  "compiler": {
+    "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+    "source": "2d382a47c193b14ddf3ffab2dc0b401bb5171bfe06c61f0a011072c49a126b5a",
+    "elf": "d07b345646f99e0c82b905b3904fdb56ca2fcf4045edb2bd11b97d17995a5702",
+    "seconds": 9.544,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2401975094,
+      "heap": 33554432,
+      "stack": 451928,
+      "size": 699128
+    }
+  },
+  "rule": "Join",
+  "before": "[[x], [y]] => [[x : y]]",
+  "after": "[[x], [y]] => ~",
+  "tests": {
+    "targets/Copy.vt": {
+      "source": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
+      "normal": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27170972,
+        "heap": 2097152,
+        "stack": 24192,
+        "size": 3992
+      },
+      "broken": {
+        "status": 1,
+        "marker": 31,
+        "steps": 2372646,
+        "heap": 1048576,
+        "stack": 24192,
+        "size": 0
+      }
+    },
+    "targets/Swap.vt": {
+      "source": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
+      "normal": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1322450,
+        "heap": 923008,
+        "stack": 3144,
+        "size": 216
+      },
+      "broken": {
+        "status": 1,
+        "marker": 25,
+        "steps": 1932253,
+        "heap": 1048576,
+        "stack": 24192,
+        "size": 0
+      }
+    },
+    "examples/Echo.vt": {
+      "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+      "normal": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22614291,
+        "heap": 2097152,
+        "stack": 24192,
+        "size": 2608
+      },
+      "broken": {
+        "status": 1,
+        "marker": 10,
+        "steps": 1276003,
+        "heap": 1033664,
+        "stack": 24192,
+        "size": 0
+      }
+    }
+  }
+}

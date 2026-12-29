@@ -1,0 +1,16 @@
+{"status":0,"marker":-1,"steps":90808606,"heap":3244032,"stack":184,"size":14720}
+{"status":0,"marker":-1,"steps":164971328,"heap":9060992,"stack":32,"size":270810}
+{"status":0,"marker":-1,"steps":3120047333,"heap":28588864,"stack":200,"size":766440}
+{"status":0,"marker":-1,"steps":5143021349,"heap":28588864,"stack":200,"size":766440}
+{"status":0,"marker":-1,"steps":5120024084,"heap":28059968,"stack":200,"size":760008}
+{"status":0,"marker":-1,"steps":5120024048,"heap":28059968,"stack":200,"size":760008}
+{"status":1,"marker":0,"steps":11260,"heap":6112,"stack":48,"size":0}
+{"status":0,"marker":-1,"steps":72603647,"heap":3148640,"stack":160,"size":6720}
+{"status":0,"marker":-1,"steps":437,"heap":224,"stack":8,"size":1}
+PASS Core 361 cases x 2 {'C': 108, 'J': 76, 'A': 87, 'S': 34, 'T': 30, 'N': 24, 'L': 1, 'F': 1}
+6d054ad0379bd33088d9cd50a1df5f3d9475f0ca37deda536951cbdb91301d9f  build/checkpoint-b-e9/a.elf
+6d054ad0379bd33088d9cd50a1df5f3d9475f0ca37deda536951cbdb91301d9f  build/checkpoint-b-e9/b.elf
+eda76d298ba3c88f3e88dd0fe2407bf99df57072ce66b413347f9a47e555caf6  build/checkpoint-b-e9/c.elf
+eda76d298ba3c88f3e88dd0fe2407bf99df57072ce66b413347f9a47e555caf6  build/checkpoint-b-e9/d.elf
+9599190e9de95863f144f0d0b3a8027eccc4500df7350588528acb70a0348551  build/checkpoint-b-e9/edit.elf
+52e7f47888a6b7bfcac3b87bcfff5b5610fc9c15c6d0dc4c1ace4010d9e7d784  build/checkpoint-b-e9/legacy.elf

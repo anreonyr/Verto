@@ -4,6 +4,8 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 
 从 [src/Main.vt](src/Main.vt) 开始读。日常修改只进入 [src](src/) 和 [模块清单](src/Modules)。[发行单文件](release/Verto.vt) 和 [RV64I 编译器](release/Verto.elf) 由这些模块再生。原版 r5 的所有文件在 [history/r5](history/r5/)。
 
+**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 699,192 字节。用同一执行器分别自编三次，[墙钟中位数](logs/final/measure/timing.json) 从 r5 的 11.633 秒变为 r6 的 7.131 秒。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 451,928 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
+
 | 想做的事 | 从这里开始 |
 |---|---|
 | 在本机编译、执行、换配置 | 本页下方的命令 |

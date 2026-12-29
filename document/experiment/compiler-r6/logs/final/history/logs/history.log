@@ -1,0 +1,13 @@
+PASS Forward identical ELF, status, bytes and marker over 7 inputs
+PASS Rotate identical ELF, status, bytes and marker over 7 inputs
+PASS Project identical ELF, status, bytes and marker over 7 inputs
+PASS Reject identical ELF, status, bytes and marker over 7 inputs
+PASS Ignore identical ELF, status, bytes and marker over 7 inputs
+PASS History identical ELF, status, bytes and marker over 7 inputs
+PASS Weave identical ELF, status, bytes and marker over 7 inputs
+PASS FailingProjection identical ELF, status, bytes and marker over 7 inputs
+PASS Spine identical ELF, status, bytes and marker over 7 inputs
+PASS Retry identical ELF, status, bytes and marker over 6 inputs
+PASS Numeral identical ELF, status, bytes and marker over 9 inputs
+PASS Extra identical ELF, status, bytes and marker over 51 inputs
+PASS 12 v15 images and 129 differential executions

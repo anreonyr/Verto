@@ -1,0 +1,8 @@
+--- src/Target/ABI/Registers.vt
++++ variants/low/Target/ABI/Registers.vt
+@@ -16,4 +16,4 @@
+ 
+ ;; A guarded operand uses an independent scratch home. The second
+ ;; expression cannot overwrite the first source while materializing.
+-OperandPool ~ => [VolatileRight, OperandRight]
++OperandPool ~ => [OperandRight]

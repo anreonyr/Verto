@@ -1,0 +1,1158 @@
+{
+  "map": {
+    "collector": {
+      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "source": "5caa3a0b3fa7329ee4f7a6e12cdf0e4a83af38f7f2b6f43d40b6fb5c4e3bc708",
+      "elf": "f8cd6c3ad331aa9df52900b4513abe2a9187e2e8a7e5a229354a4ef15e74de29",
+      "seconds": 11.876,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2395550323,
+        "heap": 33554432,
+        "stack": 452248,
+        "size": 693504
+      }
+    },
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2492369955,
+      "heap": 99131296,
+      "stack": 451528,
+      "size": 746536
+    },
+    "prefix_bytes": 692640,
+    "prefix_sha256": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+    "suffix_sha256": "ec0d13894ba007cf21823516e49f993bb1a58a2fa00ae62b2c26faa0f2556d6f",
+    "names": 2542,
+    "addresses": 2494
+  },
+  "traces": {
+    "targets/Copy.vt": {
+      "source": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
+      "output": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27169239,
+        "heap": 2097152,
+        "stack": 24192,
+        "size": 3992
+      },
+      "total": 27169239,
+      "entries": {
+        "Step": {
+          "pc": 524496,
+          "visits": 2,
+          "aliases": [
+            "Step"
+          ]
+        },
+        "Apply": {
+          "pc": 524936,
+          "visits": 1,
+          "aliases": [
+            "Apply"
+          ]
+        },
+        "Connect": {
+          "pc": 525560,
+          "visits": 4,
+          "aliases": [
+            "Connect"
+          ]
+        },
+        "Join": {
+          "pc": 525344,
+          "visits": 1,
+          "aliases": [
+            "Join"
+          ]
+        },
+        "Settle": {
+          "pc": 524288,
+          "visits": 2,
+          "aliases": [
+            "Settle"
+          ]
+        },
+        "Next": {
+          "pc": 524360,
+          "visits": 2,
+          "aliases": [
+            "Next"
+          ]
+        },
+        "SitePart": {
+          "pc": 535784,
+          "visits": 0,
+          "aliases": [
+            "SitePart"
+          ]
+        },
+        "CellPart": {
+          "pc": 534424,
+          "visits": 0,
+          "aliases": [
+            "CellPart"
+          ]
+        },
+        "Triple": {
+          "pc": 534264,
+          "visits": 0,
+          "aliases": [
+            "Triple"
+          ]
+        },
+        "RunStream": {
+          "pc": 231136,
+          "visits": 1,
+          "aliases": [
+            "RunStream"
+          ]
+        },
+        "RuntimeSteps": {
+          "pc": 210984,
+          "visits": 19,
+          "aliases": [
+            "RuntimeSteps"
+          ]
+        },
+        "LowerStep": {
+          "pc": 211024,
+          "visits": 437,
+          "aliases": [
+            "LowerStep"
+          ]
+        },
+        "OrderChanges": {
+          "pc": 229632,
+          "visits": 4,
+          "aliases": [
+            "OrderChanges"
+          ]
+        },
+        "SelectChange": {
+          "pc": 228312,
+          "visits": 153,
+          "aliases": [
+            "SelectChange"
+          ]
+        },
+        "SelectTransfer": {
+          "pc": 211496,
+          "visits": 266,
+          "aliases": [
+            "SelectTransfer"
+          ]
+        },
+        "AllocateSlot": {
+          "pc": 245936,
+          "visits": 1,
+          "aliases": [
+            "AllocateSlot"
+          ]
+        },
+        "ForceDelay": {
+          "pc": 241264,
+          "visits": 1,
+          "aliases": [
+            "ForceDelay"
+          ]
+        },
+        "SweepArena": {
+          "pc": 252600,
+          "visits": 1,
+          "aliases": [
+            "SweepArena"
+          ]
+        },
+        "AttachPair": {
+          "pc": 235040,
+          "visits": 5,
+          "aliases": [
+            "AttachPair"
+          ]
+        },
+        "ColdStart": {
+          "pc": 231608,
+          "visits": 1,
+          "aliases": [
+            "ColdStart"
+          ]
+        },
+        "EntryTable": {
+          "pc": 207536,
+          "visits": 1,
+          "aliases": [
+            "EntryTable"
+          ]
+        },
+        "CompilePacket": {
+          "pc": 69496,
+          "visits": 1,
+          "aliases": [
+            "CompilePacket"
+          ]
+        },
+        "Endpoint": {
+          "pc": 526536,
+          "visits": 2,
+          "aliases": [
+            "Endpoint"
+          ]
+        },
+        "ProgramImage": {
+          "pc": 69768,
+          "visits": 1,
+          "aliases": [
+            "ProgramImage"
+          ]
+        },
+        "HeaderLine": {
+          "pc": 526928,
+          "visits": 1,
+          "aliases": [
+            "HeaderLine"
+          ]
+        },
+        "ReadRows": {
+          "pc": 589328,
+          "visits": 1,
+          "aliases": [
+            "ReadRows"
+          ]
+        },
+        "TreeText": {
+          "pc": 650520,
+          "visits": 172,
+          "aliases": [
+            "TreeText"
+          ]
+        },
+        "TreeRows": {
+          "pc": 627864,
+          "visits": 8,
+          "aliases": [
+            "TreeRows"
+          ]
+        },
+        "TreeTerm": {
+          "pc": 595696,
+          "visits": 39,
+          "aliases": [
+            "TreeTerm"
+          ]
+        },
+        "UpdateFields": {
+          "pc": 611584,
+          "visits": 0,
+          "aliases": [
+            "UpdateFields"
+          ]
+        },
+        "TreeCell": {
+          "pc": 611848,
+          "visits": 3,
+          "aliases": [
+            "TreeCell"
+          ]
+        },
+        "BuildStream": {
+          "pc": 71016,
+          "visits": 1,
+          "aliases": [
+            "BuildStream"
+          ]
+        },
+        "StreamImage": {
+          "pc": 70944,
+          "visits": 1,
+          "aliases": [
+            "StreamImage"
+          ]
+        },
+        "StateImage": {
+          "pc": 416048,
+          "visits": 0,
+          "aliases": [
+            "StateImage"
+          ]
+        },
+        "RV64I": {
+          "pc": 81320,
+          "visits": 551,
+          "aliases": [
+            "RV64I"
+          ]
+        },
+        "Locate": {
+          "pc": 181632,
+          "visits": 1,
+          "aliases": [
+            "Locate"
+          ]
+        },
+        "Physical": {
+          "pc": 73400,
+          "visits": 1032,
+          "aliases": [
+            "Physical"
+          ]
+        },
+        "CodeRange": {
+          "pc": 105680,
+          "visits": 15,
+          "aliases": [
+            "CodeRange"
+          ]
+        },
+        "Alphabet": {
+          "pc": 271112,
+          "visits": 1,
+          "aliases": [
+            "Alphabet"
+          ]
+        },
+        "Words": {
+          "pc": 152632,
+          "visits": 1,
+          "aliases": [
+            "Words"
+          ]
+        },
+        "Mapped": {
+          "pc": 498000,
+          "visits": 0,
+          "aliases": [
+            "Mapped"
+          ]
+        },
+        "ContentSource": {
+          "pc": 489696,
+          "visits": 0,
+          "aliases": [
+            "ContentSource"
+          ]
+        },
+        "Realize": {
+          "pc": 415600,
+          "visits": 0,
+          "aliases": [
+            "Realize"
+          ]
+        },
+        "GuardWrites": {
+          "pc": 460032,
+          "visits": 0,
+          "aliases": [
+            "GuardWrites"
+          ]
+        },
+        "ScheduleCopies": {
+          "pc": 468696,
+          "visits": 0,
+          "aliases": [
+            "ScheduleCopies"
+          ]
+        },
+        "RetireCopy": {
+          "pc": 468816,
+          "visits": 0,
+          "aliases": [
+            "RetireCopy"
+          ]
+        },
+        "Redirect": {
+          "pc": 469720,
+          "visits": 0,
+          "aliases": [
+            "Redirect"
+          ]
+        },
+        "LowerRules": {
+          "pc": 327456,
+          "visits": 1,
+          "aliases": [
+            "LowerRules"
+          ]
+        },
+        "Assemble": {
+          "pc": 79392,
+          "visits": 587,
+          "aliases": [
+            "Assemble"
+          ]
+        },
+        "AlignCode": {
+          "pc": 417320,
+          "visits": 0,
+          "aliases": [
+            "AlignCode"
+          ]
+        },
+        "AlignStream": {
+          "pc": 197872,
+          "visits": 1,
+          "aliases": [
+            "AlignStream"
+          ]
+        }
+      },
+      "pc_sha256": "8cf980a6a3b0d0a8861c70269dd75ca35cda6af2fd96eef3beff9be487522688",
+      "dialect": "v2",
+      "target": "stream"
+    },
+    "targets/Swap.vt": {
+      "source": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
+      "output": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1322150,
+        "heap": 922752,
+        "stack": 3144,
+        "size": 216
+      },
+      "total": 1322150,
+      "entries": {
+        "Step": {
+          "pc": 524496,
+          "visits": 2,
+          "aliases": [
+            "Step"
+          ]
+        },
+        "Apply": {
+          "pc": 524936,
+          "visits": 1,
+          "aliases": [
+            "Apply"
+          ]
+        },
+        "Connect": {
+          "pc": 525560,
+          "visits": 4,
+          "aliases": [
+            "Connect"
+          ]
+        },
+        "Join": {
+          "pc": 525344,
+          "visits": 1,
+          "aliases": [
+            "Join"
+          ]
+        },
+        "Settle": {
+          "pc": 524288,
+          "visits": 2,
+          "aliases": [
+            "Settle"
+          ]
+        },
+        "Next": {
+          "pc": 524360,
+          "visits": 2,
+          "aliases": [
+            "Next"
+          ]
+        },
+        "SitePart": {
+          "pc": 535784,
+          "visits": 0,
+          "aliases": [
+            "SitePart"
+          ]
+        },
+        "CellPart": {
+          "pc": 534424,
+          "visits": 0,
+          "aliases": [
+            "CellPart"
+          ]
+        },
+        "Triple": {
+          "pc": 534264,
+          "visits": 0,
+          "aliases": [
+            "Triple"
+          ]
+        },
+        "RunStream": {
+          "pc": 231136,
+          "visits": 0,
+          "aliases": [
+            "RunStream"
+          ]
+        },
+        "RuntimeSteps": {
+          "pc": 210984,
+          "visits": 0,
+          "aliases": [
+            "RuntimeSteps"
+          ]
+        },
+        "LowerStep": {
+          "pc": 211024,
+          "visits": 0,
+          "aliases": [
+            "LowerStep"
+          ]
+        },
+        "OrderChanges": {
+          "pc": 229632,
+          "visits": 0,
+          "aliases": [
+            "OrderChanges"
+          ]
+        },
+        "SelectChange": {
+          "pc": 228312,
+          "visits": 0,
+          "aliases": [
+            "SelectChange"
+          ]
+        },
+        "SelectTransfer": {
+          "pc": 211496,
+          "visits": 0,
+          "aliases": [
+            "SelectTransfer"
+          ]
+        },
+        "AllocateSlot": {
+          "pc": 245936,
+          "visits": 0,
+          "aliases": [
+            "AllocateSlot"
+          ]
+        },
+        "ForceDelay": {
+          "pc": 241264,
+          "visits": 0,
+          "aliases": [
+            "ForceDelay"
+          ]
+        },
+        "SweepArena": {
+          "pc": 252600,
+          "visits": 0,
+          "aliases": [
+            "SweepArena"
+          ]
+        },
+        "AttachPair": {
+          "pc": 235040,
+          "visits": 0,
+          "aliases": [
+            "AttachPair"
+          ]
+        },
+        "ColdStart": {
+          "pc": 231608,
+          "visits": 0,
+          "aliases": [
+            "ColdStart"
+          ]
+        },
+        "EntryTable": {
+          "pc": 207536,
+          "visits": 0,
+          "aliases": [
+            "EntryTable"
+          ]
+        },
+        "CompilePacket": {
+          "pc": 69496,
+          "visits": 1,
+          "aliases": [
+            "CompilePacket"
+          ]
+        },
+        "Endpoint": {
+          "pc": 526536,
+          "visits": 2,
+          "aliases": [
+            "Endpoint"
+          ]
+        },
+        "ProgramImage": {
+          "pc": 69768,
+          "visits": 1,
+          "aliases": [
+            "ProgramImage"
+          ]
+        },
+        "HeaderLine": {
+          "pc": 526928,
+          "visits": 1,
+          "aliases": [
+            "HeaderLine"
+          ]
+        },
+        "ReadRows": {
+          "pc": 589328,
+          "visits": 1,
+          "aliases": [
+            "ReadRows"
+          ]
+        },
+        "TreeText": {
+          "pc": 650520,
+          "visits": 108,
+          "aliases": [
+            "TreeText"
+          ]
+        },
+        "TreeRows": {
+          "pc": 627864,
+          "visits": 7,
+          "aliases": [
+            "TreeRows"
+          ]
+        },
+        "TreeTerm": {
+          "pc": 595696,
+          "visits": 7,
+          "aliases": [
+            "TreeTerm"
+          ]
+        },
+        "UpdateFields": {
+          "pc": 611584,
+          "visits": 1,
+          "aliases": [
+            "UpdateFields"
+          ]
+        },
+        "TreeCell": {
+          "pc": 611848,
+          "visits": 0,
+          "aliases": [
+            "TreeCell"
+          ]
+        },
+        "BuildStream": {
+          "pc": 71016,
+          "visits": 0,
+          "aliases": [
+            "BuildStream"
+          ]
+        },
+        "StreamImage": {
+          "pc": 70944,
+          "visits": 0,
+          "aliases": [
+            "StreamImage"
+          ]
+        },
+        "StateImage": {
+          "pc": 416048,
+          "visits": 1,
+          "aliases": [
+            "StateImage"
+          ]
+        },
+        "RV64I": {
+          "pc": 81320,
+          "visits": 10,
+          "aliases": [
+            "RV64I"
+          ]
+        },
+        "Locate": {
+          "pc": 181632,
+          "visits": 1,
+          "aliases": [
+            "Locate"
+          ]
+        },
+        "Physical": {
+          "pc": 73400,
+          "visits": 18,
+          "aliases": [
+            "Physical"
+          ]
+        },
+        "CodeRange": {
+          "pc": 105680,
+          "visits": 10,
+          "aliases": [
+            "CodeRange"
+          ]
+        },
+        "Alphabet": {
+          "pc": 271112,
+          "visits": 5,
+          "aliases": [
+            "Alphabet"
+          ]
+        },
+        "Words": {
+          "pc": 152632,
+          "visits": 0,
+          "aliases": [
+            "Words"
+          ]
+        },
+        "Mapped": {
+          "pc": 498000,
+          "visits": 4,
+          "aliases": [
+            "Mapped"
+          ]
+        },
+        "ContentSource": {
+          "pc": 489696,
+          "visits": 2,
+          "aliases": [
+            "ContentSource"
+          ]
+        },
+        "Realize": {
+          "pc": 415600,
+          "visits": 1,
+          "aliases": [
+            "Realize"
+          ]
+        },
+        "GuardWrites": {
+          "pc": 460032,
+          "visits": 1,
+          "aliases": [
+            "GuardWrites"
+          ]
+        },
+        "ScheduleCopies": {
+          "pc": 468696,
+          "visits": 4,
+          "aliases": [
+            "ScheduleCopies"
+          ]
+        },
+        "RetireCopy": {
+          "pc": 468816,
+          "visits": 3,
+          "aliases": [
+            "RetireCopy"
+          ]
+        },
+        "Redirect": {
+          "pc": 469720,
+          "visits": 3,
+          "aliases": [
+            "Redirect"
+          ]
+        },
+        "LowerRules": {
+          "pc": 327456,
+          "visits": 0,
+          "aliases": [
+            "LowerRules"
+          ]
+        },
+        "Assemble": {
+          "pc": 79392,
+          "visits": 11,
+          "aliases": [
+            "Assemble"
+          ]
+        },
+        "AlignCode": {
+          "pc": 417320,
+          "visits": 1,
+          "aliases": [
+            "AlignCode"
+          ]
+        },
+        "AlignStream": {
+          "pc": 197872,
+          "visits": 0,
+          "aliases": [
+            "AlignStream"
+          ]
+        }
+      },
+      "pc_sha256": "5d6a5c203a95bab3a836065a557be827da654c7d420ef58c798fd5b5c2783321",
+      "dialect": "v2",
+      "target": "state"
+    },
+    "release/Verto.vt": {
+      "source": "95d5a0136f9d6e33c1efb514c43555db5c1c6b24bf60d1faec9051bf09426510",
+      "output": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2391822390,
+        "heap": 33554432,
+        "stack": 451528,
+        "size": 692640
+      },
+      "total": 2391822390,
+      "entries": {
+        "Step": {
+          "pc": 524496,
+          "visits": 2,
+          "aliases": [
+            "Step"
+          ]
+        },
+        "Apply": {
+          "pc": 524936,
+          "visits": 1,
+          "aliases": [
+            "Apply"
+          ]
+        },
+        "Connect": {
+          "pc": 525560,
+          "visits": 4,
+          "aliases": [
+            "Connect"
+          ]
+        },
+        "Join": {
+          "pc": 525344,
+          "visits": 1,
+          "aliases": [
+            "Join"
+          ]
+        },
+        "Settle": {
+          "pc": 524288,
+          "visits": 2,
+          "aliases": [
+            "Settle"
+          ]
+        },
+        "Next": {
+          "pc": 524360,
+          "visits": 2,
+          "aliases": [
+            "Next"
+          ]
+        },
+        "SitePart": {
+          "pc": 535784,
+          "visits": 0,
+          "aliases": [
+            "SitePart"
+          ]
+        },
+        "CellPart": {
+          "pc": 534424,
+          "visits": 0,
+          "aliases": [
+            "CellPart"
+          ]
+        },
+        "Triple": {
+          "pc": 534264,
+          "visits": 0,
+          "aliases": [
+            "Triple"
+          ]
+        },
+        "RunStream": {
+          "pc": 231136,
+          "visits": 1,
+          "aliases": [
+            "RunStream"
+          ]
+        },
+        "RuntimeSteps": {
+          "pc": 210984,
+          "visits": 19,
+          "aliases": [
+            "RuntimeSteps"
+          ]
+        },
+        "LowerStep": {
+          "pc": 211024,
+          "visits": 437,
+          "aliases": [
+            "LowerStep"
+          ]
+        },
+        "OrderChanges": {
+          "pc": 229632,
+          "visits": 4,
+          "aliases": [
+            "OrderChanges"
+          ]
+        },
+        "SelectChange": {
+          "pc": 228312,
+          "visits": 153,
+          "aliases": [
+            "SelectChange"
+          ]
+        },
+        "SelectTransfer": {
+          "pc": 211496,
+          "visits": 266,
+          "aliases": [
+            "SelectTransfer"
+          ]
+        },
+        "AllocateSlot": {
+          "pc": 245936,
+          "visits": 1,
+          "aliases": [
+            "AllocateSlot"
+          ]
+        },
+        "ForceDelay": {
+          "pc": 241264,
+          "visits": 1,
+          "aliases": [
+            "ForceDelay"
+          ]
+        },
+        "SweepArena": {
+          "pc": 252600,
+          "visits": 1,
+          "aliases": [
+            "SweepArena"
+          ]
+        },
+        "AttachPair": {
+          "pc": 235040,
+          "visits": 5,
+          "aliases": [
+            "AttachPair"
+          ]
+        },
+        "ColdStart": {
+          "pc": 231608,
+          "visits": 1,
+          "aliases": [
+            "ColdStart"
+          ]
+        },
+        "EntryTable": {
+          "pc": 207536,
+          "visits": 1,
+          "aliases": [
+            "EntryTable"
+          ]
+        },
+        "CompilePacket": {
+          "pc": 69496,
+          "visits": 1,
+          "aliases": [
+            "CompilePacket"
+          ]
+        },
+        "Endpoint": {
+          "pc": 526536,
+          "visits": 2,
+          "aliases": [
+            "Endpoint"
+          ]
+        },
+        "ProgramImage": {
+          "pc": 69768,
+          "visits": 1,
+          "aliases": [
+            "ProgramImage"
+          ]
+        },
+        "HeaderLine": {
+          "pc": 526928,
+          "visits": 1,
+          "aliases": [
+            "HeaderLine"
+          ]
+        },
+        "ReadRows": {
+          "pc": 589328,
+          "visits": 1,
+          "aliases": [
+            "ReadRows"
+          ]
+        },
+        "TreeText": {
+          "pc": 650520,
+          "visits": 192031,
+          "aliases": [
+            "TreeText"
+          ]
+        },
+        "TreeRows": {
+          "pc": 627864,
+          "visits": 4216,
+          "aliases": [
+            "TreeRows"
+          ]
+        },
+        "TreeTerm": {
+          "pc": 595696,
+          "visits": 31955,
+          "aliases": [
+            "TreeTerm"
+          ]
+        },
+        "UpdateFields": {
+          "pc": 611584,
+          "visits": 0,
+          "aliases": [
+            "UpdateFields"
+          ]
+        },
+        "TreeCell": {
+          "pc": 611848,
+          "visits": 130,
+          "aliases": [
+            "TreeCell"
+          ]
+        },
+        "BuildStream": {
+          "pc": 71016,
+          "visits": 1,
+          "aliases": [
+            "BuildStream"
+          ]
+        },
+        "StreamImage": {
+          "pc": 70944,
+          "visits": 1,
+          "aliases": [
+            "StreamImage"
+          ]
+        },
+        "StateImage": {
+          "pc": 416048,
+          "visits": 0,
+          "aliases": [
+            "StateImage"
+          ]
+        },
+        "RV64I": {
+          "pc": 81320,
+          "visits": 615,
+          "aliases": [
+            "RV64I"
+          ]
+        },
+        "Locate": {
+          "pc": 181632,
+          "visits": 2,
+          "aliases": [
+            "Locate"
+          ]
+        },
+        "Physical": {
+          "pc": 73400,
+          "visits": 1160,
+          "aliases": [
+            "Physical"
+          ]
+        },
+        "CodeRange": {
+          "pc": 105680,
+          "visits": 120,
+          "aliases": [
+            "CodeRange"
+          ]
+        },
+        "Alphabet": {
+          "pc": 271112,
+          "visits": 1,
+          "aliases": [
+            "Alphabet"
+          ]
+        },
+        "Words": {
+          "pc": 152632,
+          "visits": 1,
+          "aliases": [
+            "Words"
+          ]
+        },
+        "Mapped": {
+          "pc": 498000,
+          "visits": 0,
+          "aliases": [
+            "Mapped"
+          ]
+        },
+        "ContentSource": {
+          "pc": 489696,
+          "visits": 0,
+          "aliases": [
+            "ContentSource"
+          ]
+        },
+        "Realize": {
+          "pc": 415600,
+          "visits": 0,
+          "aliases": [
+            "Realize"
+          ]
+        },
+        "GuardWrites": {
+          "pc": 460032,
+          "visits": 0,
+          "aliases": [
+            "GuardWrites"
+          ]
+        },
+        "ScheduleCopies": {
+          "pc": 468696,
+          "visits": 0,
+          "aliases": [
+            "ScheduleCopies"
+          ]
+        },
+        "RetireCopy": {
+          "pc": 468816,
+          "visits": 0,
+          "aliases": [
+            "RetireCopy"
+          ]
+        },
+        "Redirect": {
+          "pc": 469720,
+          "visits": 0,
+          "aliases": [
+            "Redirect"
+          ]
+        },
+        "LowerRules": {
+          "pc": 327456,
+          "visits": 1,
+          "aliases": [
+            "LowerRules"
+          ]
+        },
+        "Assemble": {
+          "pc": 79392,
+          "visits": 693,
+          "aliases": [
+            "Assemble"
+          ]
+        },
+        "AlignCode": {
+          "pc": 417320,
+          "visits": 0,
+          "aliases": [
+            "AlignCode"
+          ]
+        },
+        "AlignStream": {
+          "pc": 197872,
+          "visits": 1,
+          "aliases": [
+            "AlignStream"
+          ]
+        }
+      },
+      "pc_sha256": "4f835ccc5feb08decf01f933ce3f4b9a812026221dde0417997da2184f9d446b",
+      "dialect": "v2",
+      "target": "stream"
+    }
+  }
+}

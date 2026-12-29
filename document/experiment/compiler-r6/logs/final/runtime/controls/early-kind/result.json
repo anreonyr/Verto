@@ -1,0 +1,44 @@
+{
+  "original": "Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail },\n    Cell { [slot, SlotTag] PairTag }",
+  "replacement": "Cell { [slot, SlotTag] PairTag },\n    Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail }",
+  "compiler": {
+    "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+    "source": "cbcc9569c38274503624e5dd9eeedd32c8b5b5acbfe19418e406494d03bac759",
+    "elf": "15898c501d842940cecc255bb0ea6aae2ace82293048e91aa98e8a2fe19cfab4",
+    "seconds": 9.846,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2402037806,
+      "heap": 33554432,
+      "stack": 451928,
+      "size": 699192
+    }
+  },
+  "program": {
+    "compiler": "15898c501d842940cecc255bb0ea6aae2ace82293048e91aa98e8a2fe19cfab4",
+    "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+    "elf": "9c6f9a645f495d9518256e29f99f417abc1f456ac27941dc0b6f41fe6081df3b",
+    "seconds": 0.162,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 22614291,
+      "heap": 2097152,
+      "stack": 24192,
+      "size": 2608
+    }
+  },
+  "input": "AB",
+  "guest": {
+    "status": 0,
+    "marker": -1,
+    "steps": 244,
+    "heap": 64,
+    "stack": 0,
+    "size": 2
+  },
+  "expected_output": "AB",
+  "monitor_exit": 125,
+  "monitor_error": "guest: tag visible before payload"
+}

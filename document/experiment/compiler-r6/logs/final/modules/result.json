@@ -1,0 +1,440 @@
+{
+  "audit": {
+    "modules": 95,
+    "names": 1424,
+    "runtime": {
+      "reachable": [
+        "Abort",
+        "ActiveArgument",
+        "AdvanceOne",
+        "AdvanceSweep",
+        "AfterClaim",
+        "AfterSweep",
+        "AllocateSlot",
+        "AllocationFailure",
+        "AllocationRetry",
+        "Append",
+        "ArenaBase",
+        "ArenaSize",
+        "At",
+        "AtomIdentity",
+        "AtomInfo",
+        "AtomTag",
+        "AttachPair",
+        "BackTo",
+        "BadReference",
+        "BatchSize",
+        "BufferStart",
+        "CallBlock",
+        "CandidateSlot",
+        "CheckAtom",
+        "CheckFree",
+        "CheckOutput",
+        "ClaimSlot",
+        "ClaimedSlot",
+        "ClearDeferredEntry",
+        "ClearDelayArgument",
+        "ColdStart",
+        "CollectRoots",
+        "Collector",
+        "Commit",
+        "CommitByte",
+        "CompareChildren",
+        "CompareFlat",
+        "CompareHeads",
+        "CompareNested",
+        "CompareNodes",
+        "ComparePrefix",
+        "CompareValues",
+        "ComparisonResult",
+        "CompleteTree",
+        "Concat",
+        "ConfirmPair",
+        "Confirmed",
+        "Constants",
+        "ConstructPair",
+        "Constructors",
+        "ContinueAt",
+        "ContinueWalk",
+        "CurrentLimit",
+        "CurrentValue",
+        "DeferredEntry",
+        "DeferredRule",
+        "DelayArgument",
+        "DelayTag",
+        "Delivered",
+        "DestinationNode",
+        "DifferentSubtree",
+        "DifferentValues",
+        "Done",
+        "DropFrame",
+        "EnqueueRoot",
+        "EqualSubtree",
+        "EqualTo",
+        "EqualValues",
+        "Equality",
+        "FailedGuard",
+        "FieldValue",
+        "FillOutput",
+        "FinishWalk",
+        "FirstChild",
+        "FirstFree",
+        "FirstInput",
+        "FoldRight",
+        "FollowCapture",
+        "FollowPair",
+        "FollowingWord",
+        "ForceDelay",
+        "FreeChain",
+        "FreeSlots",
+        "FromFree",
+        "FromFrontier",
+        "Frontier",
+        "GivePair",
+        "Go",
+        "GrowRegion",
+        "InputChunk",
+        "InputEnd",
+        "InputLinked",
+        "InputNext",
+        "InputReceived",
+        "InputToken",
+        "InspectChildren",
+        "InspectValue",
+        "InvokeWithArgument",
+        "IsHead",
+        "LastSaved",
+        "LeaveComparison",
+        "LeftChild",
+        "LeftKind",
+        "LeftTree",
+        "LinkTarget",
+        "LiteralToken",
+        "LivingSlot",
+        "LocalBase",
+        "LocalValue",
+        "MakeLeaf",
+        "MakeSuspension",
+        "MarkLink",
+        "MatchAtom",
+        "NamedPayload",
+        "NewPair",
+        "NewSuspension",
+        "NextFree",
+        "NextProof",
+        "NextSlot",
+        "NilTag",
+        "NilValue",
+        "No",
+        "NodeProof",
+        "NotEqual",
+        "Nothing",
+        "ObserveValue",
+        "ObservedTag",
+        "Offered",
+        "OneLess",
+        "OpenDelay",
+        "OpenLeft",
+        "OpenRegion",
+        "OpenRight",
+        "OutputChunk",
+        "OutputToken",
+        "OwnerHead",
+        "PairTag",
+        "PairWithTail",
+        "PendingChain",
+        "PendingRoot",
+        "PopFrame",
+        "ProcedureCalls",
+        "ProofCounter",
+        "ProofOverflow",
+        "PublishKind",
+        "PublishPair",
+        "PublishValue",
+        "PushFrame",
+        "PushRoot",
+        "Quarter",
+        "ReadAtom",
+        "ReadConstants",
+        "ReadHead",
+        "ReadLiteral",
+        "ReadNamedAtom",
+        "ReadNamedHead",
+        "ReaderReturn",
+        "ReceiveInput",
+        "Refill",
+        "Release",
+        "ReleasedSpace",
+        "RemainingChunk",
+        "Request",
+        "ResolveTail",
+        "RestoreDelay",
+        "RestoreReader",
+        "ResumeAfter",
+        "ResumeCaller",
+        "ReturnPair",
+        "ReturnPairValue",
+        "ReturnSlot",
+        "ReturnValue",
+        "Reverse",
+        "RightChild",
+        "RightKind",
+        "RootAdded",
+        "RootReturn",
+        "RunStream",
+        "RuntimeEntry",
+        "SameNode",
+        "SavedReader",
+        "SavedValue",
+        "Scan",
+        "SecondChild",
+        "SecondSaved",
+        "SendOutput",
+        "SendRemainder",
+        "Sequence",
+        "ServiceFailure",
+        "ShareValue",
+        "Sharing",
+        "SingletonSlot",
+        "SlotAfter",
+        "SlotReady",
+        "SlotRemainder",
+        "SlotTag",
+        "Smaller",
+        "StackCursor",
+        "StackOrigin",
+        "StackTop",
+        "StartOutput",
+        "StartProgram",
+        "StaticLeaf",
+        "StopProcess",
+        "Stream",
+        "StreamCursor",
+        "SuspendReader",
+        "Sweep",
+        "SweepArena",
+        "TailInvoke",
+        "TailReader",
+        "TakeFirst",
+        "TestAtom",
+        "TestIdentity",
+        "TestLiteral",
+        "TestMismatch",
+        "ThirdSaved",
+        "TraceEdges",
+        "TraceObject",
+        "TraceRoot",
+        "TraceStack",
+        "TracedEnough",
+        "TracedNode",
+        "Turn",
+        "ValidateBytes",
+        "ValidateOutput",
+        "WalkComplete",
+        "WalkHead",
+        "WalkReturn",
+        "WalkTail",
+        "WalkTree",
+        "When",
+        "WriteChunk",
+        "Written",
+        "Yes"
+      ],
+      "outside_files": [
+        "Compilation/Dependency.vt",
+        "Structure/Choice.vt",
+        "Structure/Tree.vt"
+      ]
+    },
+    "impacts": {
+      "layout": {
+        "planned": [
+          "Target/Layout/Payload.vt"
+        ],
+        "changed": [
+          "Target/Layout/Payload.vt"
+        ],
+        "affected_dependencies": {},
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "registers": {
+        "planned": [
+          "Target/ABI/Registers.vt",
+          "Target/ISA/RV64I/Copy.vt"
+        ],
+        "changed": [
+          "Target/ABI/Registers.vt",
+          "Target/ISA/RV64I/Copy.vt"
+        ],
+        "affected_dependencies": {
+          "Target/ISA/RV64I/Copy.vt": {
+            "before": [
+              "Target/ISA/RV64I/Fields.vt"
+            ],
+            "after": [
+              "Target/ABI/Registers.vt",
+              "Target/ISA/RV64I/Fields.vt"
+            ]
+          }
+        },
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "buffer": {
+        "planned": [
+          "Target/System/ByteService.vt"
+        ],
+        "changed": [
+          "Target/System/ByteService.vt"
+        ],
+        "affected_dependencies": {
+          "Target/System/ByteService.vt": {
+            "before": [
+              "Evaluation/Sharing.vt",
+              "Runtime/Stream.vt",
+              "Structure/Bits.vt",
+              "Target/ABI/Registers.vt",
+              "Target/ISA/RV64I/Copy.vt",
+              "Target/ISA/RV64I/Fields.vt",
+              "Target/ISA/RV64I/Runtime.vt",
+              "Target/System/Process.vt"
+            ],
+            "after": [
+              "Evaluation/Sharing.vt",
+              "Runtime/Stream.vt",
+              "Structure/Bits.vt",
+              "Structure/Tree.vt",
+              "Target/ABI/Registers.vt",
+              "Target/ISA/RV64I/Copy.vt",
+              "Target/ISA/RV64I/Fields.vt",
+              "Target/Layout/Word.vt"
+            ]
+          }
+        },
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "v2": {
+        "planned": [
+          "Syntax/Dialect.vt"
+        ],
+        "changed": [
+          "Syntax/Dialect.vt"
+        ],
+        "affected_dependencies": {
+          "Syntax/Dialect.vt": {
+            "before": [
+              "Syntax/Declaration.vt",
+              "Syntax/Delimiter.vt",
+              "Syntax/LegacyRows.vt",
+              "Syntax/Quotes.vt",
+              "Syntax/Scope.vt",
+              "Syntax/Token.vt"
+            ],
+            "after": [
+              "Syntax/Declaration.vt",
+              "Syntax/Delimiter.vt",
+              "Syntax/Quotes.vt",
+              "Syntax/Scope.vt",
+              "Syntax/Token.vt"
+            ]
+          }
+        },
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "low": {
+        "planned": [
+          "Target/ABI/Registers.vt"
+        ],
+        "changed": [
+          "Target/ABI/Registers.vt"
+        ],
+        "affected_dependencies": {},
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "small": {
+        "planned": [
+          "Target/System/Quota.vt"
+        ],
+        "changed": [
+          "Target/System/Quota.vt"
+        ],
+        "affected_dependencies": {},
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "tight": {
+        "planned": [
+          "Target/System/Quota.vt"
+        ],
+        "changed": [
+          "Target/System/Quota.vt"
+        ],
+        "affected_dependencies": {},
+        "runtime_unchanged": true,
+        "unresolved": 0
+      },
+      "zero": {
+        "planned": [
+          "Target/System/Quota.vt"
+        ],
+        "changed": [
+          "Target/System/Quota.vt"
+        ],
+        "affected_dependencies": {},
+        "runtime_unchanged": true,
+        "unresolved": 0
+      }
+    }
+  },
+  "graph": {
+    "labels": 92,
+    "claimants": [
+      "ConstructPair",
+      "InputNext",
+      "MakeSuspension",
+      "PairWithTail"
+    ],
+    "collector": [
+      "Abort",
+      "AdvanceSweep",
+      "AdvanceSweep/NextSlot",
+      "AllocationFailure",
+      "AllocationRetry",
+      "BadReference",
+      "CheckFree",
+      "FollowCapture",
+      "FollowPair",
+      "FromFree",
+      "FromFrontier",
+      "GrowRegion",
+      "LivingSlot",
+      "PushRoot",
+      "Release",
+      "RootAdded",
+      "Scan",
+      "ServiceFailure",
+      "SlotReady",
+      "Sweep",
+      "TraceObject",
+      "TraceStack",
+      "TracedEnough"
+    ],
+    "entry": [
+      "OpenDelay"
+    ],
+    "detection": "recursive allocation or unbounded retry"
+  },
+  "publication": {
+    "initial": "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
+    "edited": "901d564ea7d337a21b5889e1ba4e8fb80c9b8f38326a82df0012191198e9309e",
+    "restored": "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
+    "initial_image": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+    "edited_image": "1757d19c3767270cb30da40377824c2a0189ffe6f6306afb75fa7be1e26c9315",
+    "restored_image": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db"
+  },
+  "passed": true
+}

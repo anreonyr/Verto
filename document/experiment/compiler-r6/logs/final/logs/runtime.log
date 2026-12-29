@@ -1,0 +1,5 @@
+PASS R5/T3 12 cases, 21 stream executions per observer
+PASS R1/R4 129 multi-slot reuses, live backwards JAL [{'pc': 68444, 'target': 68136, 'word': 'ecdff06f', 'visits': [0, 1, 32769], 'entries': [1, 2, 32770]}]
+PASS R2/R3 33 published in place, retained through GC, failed body entered only on F, six state executions
+PASS A6/T1/T2/T3 executable layouts, register trajectories, copies, services and E05
+PASS guard and observer controls: three invalid heads, stale payload, early tag, duplicate PC

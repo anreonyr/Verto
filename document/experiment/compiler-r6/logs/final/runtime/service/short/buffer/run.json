@@ -1,0 +1,210 @@
+{
+  "trace_start": 1,
+  "steps": 2145,
+  "size": 23,
+  "status": 0,
+  "stack": 0,
+  "stack_at_pc": 66128,
+  "stack_at_step": 3,
+  "allocated": 736,
+  "peak": 736,
+  "heap": 736,
+  "peak_step": 861,
+  "claims": 23,
+  "fresh": 23,
+  "reused": 0,
+  "released": 0,
+  "live": 23,
+  "input_nodes": 23,
+  "collections": 0,
+  "survivors": 0,
+  "reachable_independent": 0,
+  "pair_nodes": 23,
+  "delays": 0,
+  "published": 0,
+  "pair_results": 0,
+  "reads_after_publish": 0,
+  "generations_read_after_gc": 0,
+  "heap_loads": 139,
+  "heap_stores": 114,
+  "payload_stores": 68,
+  "read_calls": 0,
+  "write_calls": 0,
+  "exit_calls": 1,
+  "events": {
+    "ClaimSlot": {
+      "pc": 67152,
+      "visits": 23
+    },
+    "FromFree": {
+      "pc": 67184,
+      "visits": 0
+    },
+    "FromFrontier": {
+      "pc": 67204,
+      "visits": 23
+    },
+    "SlotReady": {
+      "pc": 67196,
+      "visits": 23
+    },
+    "Scan": {
+      "pc": 67232,
+      "visits": 0
+    },
+    "TraceObject": {
+      "pc": 67324,
+      "visits": 0
+    },
+    "Sweep": {
+      "pc": 67388,
+      "visits": 0
+    },
+    "Release": {
+      "pc": 67408,
+      "visits": 0
+    },
+    "LivingSlot": {
+      "pc": 67424,
+      "visits": 0
+    },
+    "AllocationFailure": {
+      "pc": 67224,
+      "visits": 0
+    },
+    "GrowRegion": {
+      "pc": 67448,
+      "visits": 0
+    },
+    "ConstructPair": {
+      "pc": 67072,
+      "visits": 0
+    },
+    "PairWithTail": {
+      "pc": 67096,
+      "visits": 0
+    },
+    "NewSuspension": {
+      "pc": 67128,
+      "visits": 0
+    },
+    "OpenDelay": {
+      "pc": 66916,
+      "visits": 0
+    },
+    "PublishPair": {
+      "pc": 66972,
+      "visits": 0
+    },
+    "PublishValue": {
+      "pc": 66996,
+      "visits": 0
+    },
+    "RestoreDelay": {
+      "pc": 67040,
+      "visits": 0
+    },
+    "InspectValue": {
+      "pc": 66908,
+      "visits": 48
+    },
+    "CompareValues": {
+      "pc": 67804,
+      "visits": 0
+    },
+    "CompareNodes": {
+      "pc": 67948,
+      "visits": 0
+    },
+    "WalkTree": {
+      "pc": 67636,
+      "visits": 0
+    },
+    "ReturnValue": {
+      "pc": 66884,
+      "visits": 1
+    },
+    "InputNext": {
+      "pc": 66472,
+      "visits": 23
+    },
+    "ValidateOutput": {
+      "pc": 66556,
+      "visits": 1
+    },
+    "ReadBytes": {
+      "pc": 66332,
+      "visits": 7
+    },
+    "ReadReply": {
+      "pc": 66444,
+      "visits": 7
+    },
+    "WriteBytes": {
+      "pc": 66672,
+      "visits": 11
+    },
+    "WriteReply": {
+      "pc": 66784,
+      "visits": 11
+    },
+    "Done": {
+      "pc": 66832,
+      "visits": 1
+    },
+    "ServiceFailure": {
+      "pc": 66844,
+      "visits": 0
+    },
+    "RuntimeEntry": {
+      "pc": 66268,
+      "visits": 1
+    },
+    "AdvanceSweep": {
+      "pc": 67396,
+      "visits": 0
+    },
+    "PushRoot": {
+      "pc": 67292,
+      "visits": 0
+    },
+    "ReturnPair": {
+      "pc": 66988,
+      "visits": 0
+    },
+    "InputEnd": {
+      "pc": 66536,
+      "visits": 1
+    }
+  },
+  "cursors": {
+    "read": 23,
+    "written": 23,
+    "read_script": 6,
+    "write_script": 8
+  },
+  "elf_sha256": "347e736b223e57ae8ca58e1d773ce21c52f20e38b1bb9c96acacdda56e75841d",
+  "input_sha256": "f6a954a68555187d88cd9a026940d15ab2a7e24c7517d21ceeb028e93c96f318",
+  "output_sha256": "f6a954a68555187d88cd9a026940d15ab2a7e24c7517d21ceeb028e93c96f318",
+  "input_bytes": 23,
+  "image_bytes": 2776,
+  "guest": {
+    "status": 0,
+    "marker": -1,
+    "steps": 2145,
+    "heap": 736,
+    "stack": 0,
+    "size": 23
+  },
+  "observed_guest": {
+    "status": 0,
+    "marker": -1,
+    "steps": 2145,
+    "heap": 736,
+    "stack": 0,
+    "size": 23
+  },
+  "normal_seconds": 0.0049,
+  "observer_seconds": 0.0045,
+  "trace_sha256": "6fe0a02e6e08f23449abc4dab25c572be13acedd587e499ee432c5da8879b41d"
+}

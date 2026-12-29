@@ -1,0 +1,7 @@
+step,event,cursor,offered,result
+28,ReadBytes,33554432,8,0
+56,ReadReply,33554432,8,1
+86,ReadBytes,33554432,8,1
+114,ReadReply,33554432,8,1
+145,ReadBytes,33554432,8,1
+157,ReadReply,33554432,8,-1

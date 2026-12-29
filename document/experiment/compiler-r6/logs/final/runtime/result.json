@@ -1,0 +1,4234 @@
+{
+  "service": 12,
+  "heap": {
+    "singleton": {
+      "step": 671,
+      "event": "take",
+      "slot": 268435520,
+      "generation": 3,
+      "collection": 2,
+      "kind": 0,
+      "head": 268435488,
+      "tail": 33554496
+    },
+    "wrong_owner": {
+      "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+      "source": "85abcbe664d4618ea67070a0207b23e77577ee7ffbf76ac3544b772506d632bb",
+      "elf": "918a105847d56198e34bfa1514ec8a3a52c2e426e0515ad6a2238cbccbf316bb",
+      "seconds": 0.223,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 29170288,
+        "heap": 2097152,
+        "stack": 24192,
+        "size": 5224
+      }
+    },
+    "first": {
+      "step": 52,
+      "event": "claim",
+      "slot": 268435456,
+      "generation": 1,
+      "collection": 0,
+      "kind": 0,
+      "head": 0,
+      "tail": 0
+    },
+    "reclaimed": {
+      "Delay": {
+        "old_head": 268437408,
+        "new_head": 268437376,
+        "claimed": 268437408,
+        "step": 5160,
+        "instruction": "addi",
+        "copy_word": "000b8d13",
+        "free": 23,
+        "slot": 26,
+        "trace": [
+          {
+            "step": 5160,
+            "pc": 67016,
+            "word": "000b8d13",
+            "first_free": 268437408,
+            "claimed_slot": 268437472,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5161,
+            "pc": 67020,
+            "word": "000bbb83",
+            "first_free": 268437408,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5162,
+            "pc": 67024,
+            "word": "03ab8263",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5163,
+            "pc": 67028,
+            "word": "000d3c23",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5164,
+            "pc": 67032,
+            "word": "00018067",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5165,
+            "pc": 66960,
+            "word": "00ad3423",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5166,
+            "pc": 66964,
+            "word": "0000bf03",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5167,
+            "pc": 66968,
+            "word": "01ed3823",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5168,
+            "pc": 66972,
+            "word": "016d3023",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66960,
+            "stack_pointer": 8589930496
+          }
+        ],
+        "memory": [
+          {
+            "step": 5161,
+            "pc": 67020,
+            "word": "000bbb83",
+            "access": "load",
+            "width": 8,
+            "base_register": 23,
+            "base": 268437408,
+            "offset": 0,
+            "address": 268437408,
+            "data_register": 23,
+            "value": 268437376
+          },
+          {
+            "step": 5163,
+            "pc": 67028,
+            "word": "000d3c23",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 24,
+            "address": 268437432,
+            "data_register": 0,
+            "value": 0
+          },
+          {
+            "step": 5165,
+            "pc": 66960,
+            "word": "00ad3423",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 8,
+            "address": 268437416,
+            "data_register": 10,
+            "value": 268437472
+          },
+          {
+            "step": 5166,
+            "pc": 66964,
+            "word": "0000bf03",
+            "access": "load",
+            "width": 8,
+            "base_register": 1,
+            "base": 68272,
+            "offset": 0,
+            "address": 68272,
+            "data_register": 30,
+            "value": 68448
+          },
+          {
+            "step": 5167,
+            "pc": 66968,
+            "word": "01ed3823",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 16,
+            "address": 268437424,
+            "data_register": 30,
+            "value": 68448
+          },
+          {
+            "step": 5168,
+            "pc": 66972,
+            "word": "016d3023",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 0,
+            "address": 268437408,
+            "data_register": 22,
+            "value": 65800
+          }
+        ],
+        "fields": [
+          {
+            "step": 5163,
+            "pc": 67028,
+            "word": "000d3c23",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 24,
+            "address": 268437432,
+            "data_register": 0,
+            "value": 0
+          },
+          {
+            "step": 5165,
+            "pc": 66960,
+            "word": "00ad3423",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 8,
+            "address": 268437416,
+            "data_register": 10,
+            "value": 268437472
+          },
+          {
+            "step": 5167,
+            "pc": 66968,
+            "word": "01ed3823",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 16,
+            "address": 268437424,
+            "data_register": 30,
+            "value": 68448
+          },
+          {
+            "step": 5168,
+            "pc": 66972,
+            "word": "016d3023",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437408,
+            "offset": 0,
+            "address": 268437408,
+            "data_register": 22,
+            "value": 65800
+          }
+        ]
+      },
+      "Pair": {
+        "old_head": 268437376,
+        "new_head": 268437344,
+        "claimed": 268437376,
+        "step": 5185,
+        "instruction": "addi",
+        "copy_word": "000b8d13",
+        "free": 23,
+        "slot": 26,
+        "trace": [
+          {
+            "step": 5185,
+            "pc": 67016,
+            "word": "000b8d13",
+            "first_free": 268437376,
+            "claimed_slot": 268437408,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5186,
+            "pc": 67020,
+            "word": "000bbb83",
+            "first_free": 268437376,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5187,
+            "pc": 67024,
+            "word": "03ab8263",
+            "first_free": 268437344,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5188,
+            "pc": 67028,
+            "word": "000d3c23",
+            "first_free": 268437344,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5189,
+            "pc": 67032,
+            "word": "00018067",
+            "first_free": 268437344,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5190,
+            "pc": 66908,
+            "word": "005d3423",
+            "first_free": 268437344,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5191,
+            "pc": 66912,
+            "word": "00ad3823",
+            "first_free": 268437344,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          },
+          {
+            "step": 5192,
+            "pc": 66916,
+            "word": "014d3023",
+            "first_free": 268437344,
+            "claimed_slot": 268437376,
+            "after_claim": 66908,
+            "stack_pointer": 8589930496
+          }
+        ],
+        "memory": [
+          {
+            "step": 5186,
+            "pc": 67020,
+            "word": "000bbb83",
+            "access": "load",
+            "width": 8,
+            "base_register": 23,
+            "base": 268437376,
+            "offset": 0,
+            "address": 268437376,
+            "data_register": 23,
+            "value": 268437344
+          },
+          {
+            "step": 5188,
+            "pc": 67028,
+            "word": "000d3c23",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 24,
+            "address": 268437400,
+            "data_register": 0,
+            "value": 0
+          },
+          {
+            "step": 5190,
+            "pc": 66908,
+            "word": "005d3423",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 8,
+            "address": 268437384,
+            "data_register": 5,
+            "value": 268435680
+          },
+          {
+            "step": 5191,
+            "pc": 66912,
+            "word": "00ad3823",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 16,
+            "address": 268437392,
+            "data_register": 10,
+            "value": 33554496
+          },
+          {
+            "step": 5192,
+            "pc": 66916,
+            "word": "014d3023",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 0,
+            "address": 268437376,
+            "data_register": 20,
+            "value": 65784
+          }
+        ],
+        "fields": [
+          {
+            "step": 5188,
+            "pc": 67028,
+            "word": "000d3c23",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 24,
+            "address": 268437400,
+            "data_register": 0,
+            "value": 0
+          },
+          {
+            "step": 5190,
+            "pc": 66908,
+            "word": "005d3423",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 8,
+            "address": 268437384,
+            "data_register": 5,
+            "value": 268435680
+          },
+          {
+            "step": 5191,
+            "pc": 66912,
+            "word": "00ad3823",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 16,
+            "address": 268437392,
+            "data_register": 10,
+            "value": 33554496
+          },
+          {
+            "step": 5192,
+            "pc": 66916,
+            "word": "014d3023",
+            "access": "store",
+            "width": 8,
+            "base_register": 26,
+            "base": 268437376,
+            "offset": 0,
+            "address": 268437376,
+            "data_register": 20,
+            "value": 65784
+          }
+        ]
+      }
+    },
+    "reused_lifetime": [
+      {
+        "step": 5123,
+        "event": "release",
+        "slot": 268437376,
+        "generation": 61,
+        "collection": 5,
+        "kind": 65784,
+        "head": 268435648,
+        "tail": 33554496
+      },
+      {
+        "step": 5185,
+        "event": "take",
+        "slot": 268437376,
+        "generation": 61,
+        "collection": 5,
+        "kind": 268437344,
+        "head": 268435648,
+        "tail": 33554496
+      },
+      {
+        "step": 5188,
+        "event": "claim",
+        "slot": 268437376,
+        "generation": 66,
+        "collection": 5,
+        "kind": 268437344,
+        "head": 268435648,
+        "tail": 33554496
+      },
+      {
+        "step": 5192,
+        "event": "construct",
+        "slot": 268437376,
+        "generation": 66,
+        "collection": 5,
+        "kind": 65784,
+        "head": 268435680,
+        "tail": 33554496
+      }
+    ],
+    "loop": [
+      {
+        "pc": 68444,
+        "target": 68136,
+        "word": "ecdff06f",
+        "visits": [
+          0,
+          1,
+          32769
+        ],
+        "entries": [
+          1,
+          2,
+          32770
+        ]
+      }
+    ]
+  },
+  "observation": {
+    "one_delay": [
+      {
+        "step": 3021,
+        "event": "claim",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 4,
+        "kind": 0,
+        "head": 0,
+        "tail": 0
+      },
+      {
+        "step": 3026,
+        "event": "construct",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 4,
+        "kind": 65800,
+        "head": 268435456,
+        "tail": 69096
+      },
+      {
+        "step": 3096,
+        "event": "force",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 4,
+        "kind": 65800,
+        "head": 268435456,
+        "tail": 69096
+      },
+      {
+        "step": 3140,
+        "event": "install",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 4,
+        "kind": 65800,
+        "head": 268435456,
+        "tail": 69096
+      },
+      {
+        "step": 3142,
+        "event": "published",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 4,
+        "kind": 65784,
+        "head": 50351104,
+        "tail": 50352672
+      },
+      {
+        "step": 3144,
+        "event": "restore",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 4,
+        "kind": 65784,
+        "head": 50351104,
+        "tail": 50352672
+      },
+      {
+        "step": 6357,
+        "event": "reobserve",
+        "slot": 268436480,
+        "generation": 33,
+        "collection": 5,
+        "kind": 65784,
+        "head": 50351104,
+        "tail": 50352672
+      }
+    ],
+    "fault": {
+      "F": {
+        "entry": 69512,
+        "events": [
+          {
+            "step": 111,
+            "event": "construct",
+            "slot": 268435488,
+            "generation": 2,
+            "collection": 0,
+            "kind": 65800,
+            "head": 33554496,
+            "tail": 69512
+          },
+          {
+            "step": 362,
+            "event": "force",
+            "slot": 268435488,
+            "generation": 2,
+            "collection": 0,
+            "kind": 65800,
+            "head": 33554496,
+            "tail": 69512
+          }
+        ],
+        "visits": 1
+      },
+      "S": {
+        "entry": 69512,
+        "events": [
+          {
+            "step": 111,
+            "event": "construct",
+            "slot": 268435488,
+            "generation": 2,
+            "collection": 0,
+            "kind": 65800,
+            "head": 33554496,
+            "tail": 69512
+          }
+        ],
+        "visits": 0
+      },
+      "D": {
+        "entry": 69512,
+        "events": [
+          {
+            "step": 111,
+            "event": "construct",
+            "slot": 268435488,
+            "generation": 2,
+            "collection": 0,
+            "kind": 65800,
+            "head": 33554496,
+            "tail": 69512
+          }
+        ],
+        "visits": 0
+      },
+      "W": {
+        "entry": 69512,
+        "events": [
+          {
+            "step": 111,
+            "event": "construct",
+            "slot": 268435488,
+            "generation": 2,
+            "collection": 0,
+            "kind": 65800,
+            "head": 33554496,
+            "tail": 69512
+          }
+        ],
+        "visits": 0
+      }
+    },
+    "cleared": {
+      "default": [
+        {
+          "step": 198,
+          "event": "published",
+          "slot": 268435488,
+          "generation": 2,
+          "collection": 0,
+          "kind": 65776,
+          "head": 0,
+          "tail": 0
+        },
+        {
+          "step": 267,
+          "event": "published",
+          "slot": 268435520,
+          "generation": 3,
+          "collection": 0,
+          "kind": 65792,
+          "head": 50348288,
+          "tail": 0
+        }
+      ],
+      "layout": [
+        {
+          "step": 198,
+          "event": "published",
+          "slot": 268435488,
+          "generation": 2,
+          "collection": 0,
+          "kind": 65776,
+          "head": 0,
+          "tail": 0
+        },
+        {
+          "step": 267,
+          "event": "published",
+          "slot": 268435520,
+          "generation": 3,
+          "collection": 0,
+          "kind": 65792,
+          "head": 50348288,
+          "tail": 0
+        }
+      ]
+    },
+    "Versions": [
+      {
+        "registers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          33556480,
+          0,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "ram_sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "expected": [
+          [
+            "read",
+            33556504,
+            8,
+            2242261671028070680
+          ],
+          [
+            "write",
+            33556504,
+            8,
+            0
+          ],
+          [
+            "read",
+            33556504,
+            8,
+            0
+          ]
+        ],
+        "actual": {
+          "status": 0,
+          "steps": 12,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x0000000000000001",
+            "x2": "0x0000000000000002",
+            "x3": "0x0000000000000003",
+            "x4": "0x0000000000000004",
+            "x5": "0x1f1e1d1c1b1a1918",
+            "x6": "0x0000000000000000",
+            "x7": "0x0000000000000007",
+            "x8": "0x0000000002000800",
+            "x9": "0x0000000000000000",
+            "x10": "0x0000000000000000",
+            "x11": "0x1f1e1d1c1b1a1918",
+            "x12": "0x0000000000000000",
+            "x13": "0x000000000000000d",
+            "x14": "0x000000000000000e",
+            "x15": "0x000000000000000f",
+            "x16": "0x0000000000000010",
+            "x17": "0x000000000000005d",
+            "x18": "0x0000000000000012",
+            "x19": "0x0000000000000013",
+            "x20": "0x0000000000000014",
+            "x21": "0x0000000000000015",
+            "x22": "0x0000000000000016",
+            "x23": "0x0000000000000017",
+            "x24": "0x0000000000000018",
+            "x25": "0x0000000000000019",
+            "x26": "0x000000000000001a",
+            "x27": "0x000000000000001b",
+            "x28": "0x1f1e1d1c1b1a1918",
+            "x29": "0x0000000000000000",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "000102030405060708090a0b0c0d0e0f101112131415161700000000000000002021222324252627",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "01843583",
+              "asm": "ld x11,24(x8)",
+              "access": "read",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x1f1e1d1c1b1a1918",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00943c23",
+              "asm": "sd x9,24(x8)",
+              "access": "write",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "01843603",
+              "asm": "ld x12,24(x8)",
+              "access": "read",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x0000000000000000",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00058293",
+              "asm": "addi x5,x11,0",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00060313",
+              "asm": "addi x6,x12,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100dc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      {
+        "registers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          33556480,
+          11382181531892188033,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "ram_sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "expected": [
+          [
+            "read",
+            33556504,
+            8,
+            2242261671028070680
+          ],
+          [
+            "write",
+            33556504,
+            8,
+            11382181531892188033
+          ],
+          [
+            "read",
+            33556504,
+            8,
+            11382181531892188033
+          ]
+        ],
+        "actual": {
+          "status": 0,
+          "steps": 12,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x0000000000000001",
+            "x2": "0x0000000000000002",
+            "x3": "0x0000000000000003",
+            "x4": "0x0000000000000004",
+            "x5": "0x1f1e1d1c1b1a1918",
+            "x6": "0x9df5a1cc41720381",
+            "x7": "0x0000000000000007",
+            "x8": "0x0000000002000800",
+            "x9": "0x9df5a1cc41720381",
+            "x10": "0x0000000000000000",
+            "x11": "0x1f1e1d1c1b1a1918",
+            "x12": "0x9df5a1cc41720381",
+            "x13": "0x000000000000000d",
+            "x14": "0x000000000000000e",
+            "x15": "0x000000000000000f",
+            "x16": "0x0000000000000010",
+            "x17": "0x000000000000005d",
+            "x18": "0x0000000000000012",
+            "x19": "0x0000000000000013",
+            "x20": "0x0000000000000014",
+            "x21": "0x0000000000000015",
+            "x22": "0x0000000000000016",
+            "x23": "0x0000000000000017",
+            "x24": "0x0000000000000018",
+            "x25": "0x0000000000000019",
+            "x26": "0x000000000000001a",
+            "x27": "0x000000000000001b",
+            "x28": "0x1f1e1d1c1b1a1918",
+            "x29": "0x9df5a1cc41720381",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "000102030405060708090a0b0c0d0e0f101112131415161781037241cca1f59d2021222324252627",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "01843583",
+              "asm": "ld x11,24(x8)",
+              "access": "read",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x1f1e1d1c1b1a1918",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00943c23",
+              "asm": "sd x9,24(x8)",
+              "access": "write",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x9df5a1cc41720381"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "01843603",
+              "asm": "ld x12,24(x8)",
+              "access": "read",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x9df5a1cc41720381",
+              "result": "0x9df5a1cc41720381"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00058293",
+              "asm": "addi x5,x11,0",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00060313",
+              "asm": "addi x6,x12,0",
+              "result": "0x9df5a1cc41720381"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0x9df5a1cc41720381"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100dc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      {
+        "registers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          33556480,
+          18446744073709551615,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "ram_sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "expected": [
+          [
+            "read",
+            33556504,
+            8,
+            2242261671028070680
+          ],
+          [
+            "write",
+            33556504,
+            8,
+            18446744073709551615
+          ],
+          [
+            "read",
+            33556504,
+            8,
+            18446744073709551615
+          ]
+        ],
+        "actual": {
+          "status": 0,
+          "steps": 12,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x0000000000000001",
+            "x2": "0x0000000000000002",
+            "x3": "0x0000000000000003",
+            "x4": "0x0000000000000004",
+            "x5": "0x1f1e1d1c1b1a1918",
+            "x6": "0xffffffffffffffff",
+            "x7": "0x0000000000000007",
+            "x8": "0x0000000002000800",
+            "x9": "0xffffffffffffffff",
+            "x10": "0x0000000000000000",
+            "x11": "0x1f1e1d1c1b1a1918",
+            "x12": "0xffffffffffffffff",
+            "x13": "0x000000000000000d",
+            "x14": "0x000000000000000e",
+            "x15": "0x000000000000000f",
+            "x16": "0x0000000000000010",
+            "x17": "0x000000000000005d",
+            "x18": "0x0000000000000012",
+            "x19": "0x0000000000000013",
+            "x20": "0x0000000000000014",
+            "x21": "0x0000000000000015",
+            "x22": "0x0000000000000016",
+            "x23": "0x0000000000000017",
+            "x24": "0x0000000000000018",
+            "x25": "0x0000000000000019",
+            "x26": "0x000000000000001a",
+            "x27": "0x000000000000001b",
+            "x28": "0x1f1e1d1c1b1a1918",
+            "x29": "0xffffffffffffffff",
+            "x30": "0x0000000000000005",
+            "x31": "0x0000000000000006"
+          },
+          "memory": "000102030405060708090a0b0c0d0e0f1011121314151617ffffffffffffffff2021222324252627",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "01843583",
+              "asm": "ld x11,24(x8)",
+              "access": "read",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x1f1e1d1c1b1a1918",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00943c23",
+              "asm": "sd x9,24(x8)",
+              "access": "write",
+              "address": 33556504,
+              "width": 8,
+              "value": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "01843603",
+              "asm": "ld x12,24(x8)",
+              "access": "read",
+              "address": 33556504,
+              "width": 8,
+              "value": "0xffffffffffffffff",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00058293",
+              "asm": "addi x5,x11,0",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100c0",
+              "word": "00060313",
+              "asm": "addi x6,x12,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100c4",
+              "word": "00028e13",
+              "asm": "addi x28,x5,0",
+              "result": "0x1f1e1d1c1b1a1918"
+            },
+            {
+              "pc": "0x100c8",
+              "word": "00500f13",
+              "asm": "addi x30,x0,5",
+              "result": "0x0000000000000005"
+            },
+            {
+              "pc": "0x100cc",
+              "word": "00030e93",
+              "asm": "addi x29,x6,0",
+              "result": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100d0",
+              "word": "00600f93",
+              "asm": "addi x31,x0,6",
+              "result": "0x0000000000000006"
+            },
+            {
+              "pc": "0x100d4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100d8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100dc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      }
+    ],
+    "NoRead": [
+      {
+        "registers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          0,
+          7,
+          33556480,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "ram_sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "expected": [
+          [
+            "write",
+            33556504,
+            8,
+            0
+          ]
+        ],
+        "actual": {
+          "status": 0,
+          "steps": 4,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x0000000000000001",
+            "x2": "0x0000000000000002",
+            "x3": "0x0000000000000003",
+            "x4": "0x0000000000000004",
+            "x5": "0x0000000000000005",
+            "x6": "0x0000000000000000",
+            "x7": "0x0000000000000007",
+            "x8": "0x0000000002000800",
+            "x9": "0x0000000000000009",
+            "x10": "0x0000000000000000",
+            "x11": "0x000000000000000b",
+            "x12": "0x000000000000000c",
+            "x13": "0x000000000000000d",
+            "x14": "0x000000000000000e",
+            "x15": "0x000000000000000f",
+            "x16": "0x0000000000000010",
+            "x17": "0x000000000000005d",
+            "x18": "0x0000000000000012",
+            "x19": "0x0000000000000013",
+            "x20": "0x0000000000000014",
+            "x21": "0x0000000000000015",
+            "x22": "0x0000000000000016",
+            "x23": "0x0000000000000017",
+            "x24": "0x0000000000000018",
+            "x25": "0x0000000000000019",
+            "x26": "0x000000000000001a",
+            "x27": "0x000000000000001b",
+            "x28": "0x000000000000001c",
+            "x29": "0x000000000000001d",
+            "x30": "0x000000000000001e",
+            "x31": "0x000000000000001f"
+          },
+          "memory": "000102030405060708090a0b0c0d0e0f101112131415161700000000000000002021222324252627",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00643c23",
+              "asm": "sd x6,24(x8)",
+              "access": "write",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      {
+        "registers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          11382181531892188033,
+          7,
+          33556480,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "ram_sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "expected": [
+          [
+            "write",
+            33556504,
+            8,
+            11382181531892188033
+          ]
+        ],
+        "actual": {
+          "status": 0,
+          "steps": 4,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x0000000000000001",
+            "x2": "0x0000000000000002",
+            "x3": "0x0000000000000003",
+            "x4": "0x0000000000000004",
+            "x5": "0x0000000000000005",
+            "x6": "0x9df5a1cc41720381",
+            "x7": "0x0000000000000007",
+            "x8": "0x0000000002000800",
+            "x9": "0x0000000000000009",
+            "x10": "0x0000000000000000",
+            "x11": "0x000000000000000b",
+            "x12": "0x000000000000000c",
+            "x13": "0x000000000000000d",
+            "x14": "0x000000000000000e",
+            "x15": "0x000000000000000f",
+            "x16": "0x0000000000000010",
+            "x17": "0x000000000000005d",
+            "x18": "0x0000000000000012",
+            "x19": "0x0000000000000013",
+            "x20": "0x0000000000000014",
+            "x21": "0x0000000000000015",
+            "x22": "0x0000000000000016",
+            "x23": "0x0000000000000017",
+            "x24": "0x0000000000000018",
+            "x25": "0x0000000000000019",
+            "x26": "0x000000000000001a",
+            "x27": "0x000000000000001b",
+            "x28": "0x000000000000001c",
+            "x29": "0x000000000000001d",
+            "x30": "0x000000000000001e",
+            "x31": "0x000000000000001f"
+          },
+          "memory": "000102030405060708090a0b0c0d0e0f101112131415161781037241cca1f59d2021222324252627",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00643c23",
+              "asm": "sd x6,24(x8)",
+              "access": "write",
+              "address": 33556504,
+              "width": 8,
+              "value": "0x9df5a1cc41720381"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      },
+      {
+        "registers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          18446744073709551615,
+          7,
+          33556480,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "ram_sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "expected": [
+          [
+            "write",
+            33556504,
+            8,
+            18446744073709551615
+          ]
+        ],
+        "actual": {
+          "status": 0,
+          "steps": 4,
+          "registers": {
+            "x0": "0x0000000000000000",
+            "x1": "0x0000000000000001",
+            "x2": "0x0000000000000002",
+            "x3": "0x0000000000000003",
+            "x4": "0x0000000000000004",
+            "x5": "0x0000000000000005",
+            "x6": "0xffffffffffffffff",
+            "x7": "0x0000000000000007",
+            "x8": "0x0000000002000800",
+            "x9": "0x0000000000000009",
+            "x10": "0x0000000000000000",
+            "x11": "0x000000000000000b",
+            "x12": "0x000000000000000c",
+            "x13": "0x000000000000000d",
+            "x14": "0x000000000000000e",
+            "x15": "0x000000000000000f",
+            "x16": "0x0000000000000010",
+            "x17": "0x000000000000005d",
+            "x18": "0x0000000000000012",
+            "x19": "0x0000000000000013",
+            "x20": "0x0000000000000014",
+            "x21": "0x0000000000000015",
+            "x22": "0x0000000000000016",
+            "x23": "0x0000000000000017",
+            "x24": "0x0000000000000018",
+            "x25": "0x0000000000000019",
+            "x26": "0x000000000000001a",
+            "x27": "0x000000000000001b",
+            "x28": "0x000000000000001c",
+            "x29": "0x000000000000001d",
+            "x30": "0x000000000000001e",
+            "x31": "0x000000000000001f"
+          },
+          "memory": "000102030405060708090a0b0c0d0e0f1011121314151617ffffffffffffffff2021222324252627",
+          "trace": [
+            {
+              "pc": "0x100b0",
+              "word": "00643c23",
+              "asm": "sd x6,24(x8)",
+              "access": "write",
+              "address": 33556504,
+              "width": 8,
+              "value": "0xffffffffffffffff"
+            },
+            {
+              "pc": "0x100b4",
+              "word": "00000513",
+              "asm": "addi x10,x0,0",
+              "result": "0x0000000000000000"
+            },
+            {
+              "pc": "0x100b8",
+              "word": "05d00893",
+              "asm": "addi x17,x0,93",
+              "result": "0x000000000000005d"
+            },
+            {
+              "pc": "0x100bc",
+              "word": "00000073",
+              "asm": "ecall",
+              "status": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "targets": {
+    "default": {
+      "Fields": {
+        "status": 0,
+        "elf_sha256": "1579a6b10c46ce73b327c7b9def3930c2bd0197a2cda51cb0c400caf8ece010c",
+        "output_sha256": "fe5f1a4ae648affadf22568eb4ae99160a1125d31bb1784df9473e9ecb45a1cd",
+        "collections": 0,
+        "reused": 0,
+        "published": 1,
+        "survivors": 0,
+        "peak": 512,
+        "heap": 512,
+        "live": 16,
+        "claims": 16,
+        "stack": 48,
+        "trajectory": {
+          "publication": {
+            "step": 411,
+            "event": "published",
+            "slot": 268435680,
+            "generation": 8,
+            "collection": 0,
+            "kind": 65784,
+            "head": 50348544,
+            "tail": 268435808
+          },
+          "writes": [
+            {
+              "step": 409,
+              "pc": 66804,
+              "word": "00533423",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 5,
+              "value": 50348544
+            },
+            {
+              "step": 410,
+              "pc": 66808,
+              "word": "00a33823",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 268435808
+            },
+            {
+              "step": 411,
+              "pc": 66812,
+              "word": "01433023",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 0,
+              "address": 268435680,
+              "data_register": 20,
+              "value": 65784
+            }
+          ],
+          "reads": [
+            {
+              "step": 454,
+              "pc": 68516,
+              "word": "00853503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 10,
+              "value": 50348544
+            },
+            {
+              "step": 423,
+              "pc": 68332,
+              "word": "01053503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 268435808
+            }
+          ]
+        }
+      },
+      "Sharing": {
+        "status": 0,
+        "elf_sha256": "3a29b2fe874e22218e0ba22197a777314b00c3e1d08eee7724459af3ca23f9eb",
+        "output_sha256": "b99a3638033690cdb90d4688063d6cd03f4ac2b5b32e56690f47486313d11d20",
+        "collections": 1,
+        "reused": 3,
+        "published": 2,
+        "survivors": 32765,
+        "peak": 1048960,
+        "heap": 1048960,
+        "live": 32780,
+        "claims": 32783,
+        "stack": 56
+      },
+      "Walk": {
+        "status": 0,
+        "elf_sha256": "5caf192a7544d0b52cd4bb2b989407ed1e36ff5169c7f83b296d8f9618704759",
+        "output_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+        "collections": 4,
+        "reused": 131079,
+        "published": 32769,
+        "survivors": 86258,
+        "peak": 2097152,
+        "heap": 2097152,
+        "live": 53497,
+        "claims": 196615,
+        "stack": 40,
+        "reuse": {
+          "Delay": {
+            "old_head": 270532512,
+            "new_head": 270532480,
+            "claimed": 270532512,
+            "step": 4273119,
+            "instruction": "addi",
+            "copy_word": "000b8d13",
+            "free": 23,
+            "slot": 26,
+            "trace": [
+              {
+                "step": 4273119,
+                "pc": 67016,
+                "word": "000b8d13",
+                "first_free": 270532512,
+                "claimed_slot": 270532576,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273120,
+                "pc": 67020,
+                "word": "000bbb83",
+                "first_free": 270532512,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273121,
+                "pc": 67024,
+                "word": "03ab8263",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000d3c23",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273123,
+                "pc": 67032,
+                "word": "00018067",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00ad3423",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273125,
+                "pc": 66964,
+                "word": "0000bf03",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01ed3823",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016d3023",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4273120,
+                "pc": 67020,
+                "word": "000bbb83",
+                "access": "load",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 23,
+                "value": 270532480
+              },
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00ad3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4273125,
+                "pc": 66964,
+                "word": "0000bf03",
+                "access": "load",
+                "width": 8,
+                "base_register": 1,
+                "base": 68272,
+                "offset": 0,
+                "address": 68272,
+                "data_register": 30,
+                "value": 68448
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01ed3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 30,
+                "value": 68448
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ],
+            "fields": [
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00ad3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01ed3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 30,
+                "value": 68448
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ]
+          },
+          "Pair": {
+            "old_head": 270532480,
+            "new_head": 270532448,
+            "claimed": 270532480,
+            "step": 4273144,
+            "instruction": "addi",
+            "copy_word": "000b8d13",
+            "free": 23,
+            "slot": 26,
+            "trace": [
+              {
+                "step": 4273144,
+                "pc": 67016,
+                "word": "000b8d13",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273145,
+                "pc": 67020,
+                "word": "000bbb83",
+                "first_free": 270532480,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273146,
+                "pc": 67024,
+                "word": "03ab8263",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000d3c23",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273148,
+                "pc": 67032,
+                "word": "00018067",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "005d3423",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00ad3823",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014d3023",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4273145,
+                "pc": 67020,
+                "word": "000bbb83",
+                "access": "load",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 23,
+                "value": 270532448
+              },
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "005d3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 5,
+                "value": 268645184
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00ad3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ],
+            "fields": [
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "005d3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 5,
+                "value": 268645184
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00ad3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ]
+          }
+        }
+      }
+    },
+    "layout": {
+      "Fields": {
+        "status": 0,
+        "elf_sha256": "6e130079b24705474e4169dcce324245bfc119e34860ecb0368de2d9b9099832",
+        "output_sha256": "fe5f1a4ae648affadf22568eb4ae99160a1125d31bb1784df9473e9ecb45a1cd",
+        "collections": 0,
+        "reused": 0,
+        "published": 1,
+        "survivors": 0,
+        "peak": 512,
+        "heap": 512,
+        "live": 16,
+        "claims": 16,
+        "stack": 48,
+        "trajectory": {
+          "publication": {
+            "step": 411,
+            "event": "published",
+            "slot": 268435680,
+            "generation": 8,
+            "collection": 0,
+            "kind": 65784,
+            "head": 50348544,
+            "tail": 268435808
+          },
+          "writes": [
+            {
+              "step": 409,
+              "pc": 66804,
+              "word": "00533823",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 5,
+              "value": 50348544
+            },
+            {
+              "step": 410,
+              "pc": 66808,
+              "word": "00a33423",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 10,
+              "value": 268435808
+            },
+            {
+              "step": 411,
+              "pc": 66812,
+              "word": "01433023",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 0,
+              "address": 268435680,
+              "data_register": 20,
+              "value": 65784
+            }
+          ],
+          "reads": [
+            {
+              "step": 454,
+              "pc": 68516,
+              "word": "01053503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 50348544
+            },
+            {
+              "step": 423,
+              "pc": 68332,
+              "word": "00853503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 10,
+              "value": 268435808
+            }
+          ]
+        }
+      },
+      "Sharing": {
+        "status": 0,
+        "elf_sha256": "f95f25db4fd83ed5ad6ed2400d4e6803a9c3f93d7d0ca320b2dd645c49466078",
+        "output_sha256": "b99a3638033690cdb90d4688063d6cd03f4ac2b5b32e56690f47486313d11d20",
+        "collections": 1,
+        "reused": 3,
+        "published": 2,
+        "survivors": 32765,
+        "peak": 1048960,
+        "heap": 1048960,
+        "live": 32780,
+        "claims": 32783,
+        "stack": 56
+      },
+      "Walk": {
+        "status": 0,
+        "elf_sha256": "d3208a3316f8208686bf3e1da4a0cf34dbf3c0198762a6af2777d6a041463ca1",
+        "output_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+        "collections": 4,
+        "reused": 131079,
+        "published": 32769,
+        "survivors": 86258,
+        "peak": 2097152,
+        "heap": 2097152,
+        "live": 53497,
+        "claims": 196615,
+        "stack": 40,
+        "reuse": {
+          "Delay": {
+            "old_head": 270532512,
+            "new_head": 270532480,
+            "claimed": 270532512,
+            "step": 4273119,
+            "instruction": "addi",
+            "copy_word": "000b8d13",
+            "free": 23,
+            "slot": 26,
+            "trace": [
+              {
+                "step": 4273119,
+                "pc": 67016,
+                "word": "000b8d13",
+                "first_free": 270532512,
+                "claimed_slot": 270532576,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273120,
+                "pc": 67020,
+                "word": "000bbb83",
+                "first_free": 270532512,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273121,
+                "pc": 67024,
+                "word": "03ab8263",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000d3c23",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273123,
+                "pc": 67032,
+                "word": "00018067",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00ad3823",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273125,
+                "pc": 66964,
+                "word": "0000bf03",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01ed3423",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016d3023",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4273120,
+                "pc": 67020,
+                "word": "000bbb83",
+                "access": "load",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 23,
+                "value": 270532480
+              },
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00ad3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4273125,
+                "pc": 66964,
+                "word": "0000bf03",
+                "access": "load",
+                "width": 8,
+                "base_register": 1,
+                "base": 68272,
+                "offset": 0,
+                "address": 68272,
+                "data_register": 30,
+                "value": 68448
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01ed3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 30,
+                "value": 68448
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ],
+            "fields": [
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00ad3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01ed3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 30,
+                "value": 68448
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ]
+          },
+          "Pair": {
+            "old_head": 270532480,
+            "new_head": 270532448,
+            "claimed": 270532480,
+            "step": 4273144,
+            "instruction": "addi",
+            "copy_word": "000b8d13",
+            "free": 23,
+            "slot": 26,
+            "trace": [
+              {
+                "step": 4273144,
+                "pc": 67016,
+                "word": "000b8d13",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273145,
+                "pc": 67020,
+                "word": "000bbb83",
+                "first_free": 270532480,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273146,
+                "pc": 67024,
+                "word": "03ab8263",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000d3c23",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273148,
+                "pc": 67032,
+                "word": "00018067",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "005d3823",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00ad3423",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014d3023",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4273145,
+                "pc": 67020,
+                "word": "000bbb83",
+                "access": "load",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 23,
+                "value": 270532448
+              },
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "005d3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 5,
+                "value": 268645184
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00ad3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ],
+            "fields": [
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "005d3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 5,
+                "value": 268645184
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00ad3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ]
+          }
+        }
+      }
+    },
+    "registers": {
+      "Fields": {
+        "status": 0,
+        "elf_sha256": "fab42b0e0e9360a920e0bed45c0138a89a036315c06f3d5b649a968e816cc0cc",
+        "output_sha256": "fe5f1a4ae648affadf22568eb4ae99160a1125d31bb1784df9473e9ecb45a1cd",
+        "collections": 0,
+        "reused": 0,
+        "published": 1,
+        "survivors": 0,
+        "peak": 512,
+        "heap": 512,
+        "live": 16,
+        "claims": 16,
+        "stack": 48,
+        "trajectory": {
+          "publication": {
+            "step": 411,
+            "event": "published",
+            "slot": 268435680,
+            "generation": 8,
+            "collection": 0,
+            "kind": 65784,
+            "head": 50348544,
+            "tail": 268435808
+          },
+          "writes": [
+            {
+              "step": 409,
+              "pc": 66804,
+              "word": "0062b423",
+              "access": "store",
+              "width": 8,
+              "base_register": 5,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 6,
+              "value": 50348544
+            },
+            {
+              "step": 410,
+              "pc": 66808,
+              "word": "00a2b823",
+              "access": "store",
+              "width": 8,
+              "base_register": 5,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 268435808
+            },
+            {
+              "step": 411,
+              "pc": 66812,
+              "word": "0142b023",
+              "access": "store",
+              "width": 8,
+              "base_register": 5,
+              "base": 268435680,
+              "offset": 0,
+              "address": 268435680,
+              "data_register": 20,
+              "value": 65784
+            }
+          ],
+          "reads": [
+            {
+              "step": 454,
+              "pc": 68516,
+              "word": "00853503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 10,
+              "value": 50348544
+            },
+            {
+              "step": 423,
+              "pc": 68332,
+              "word": "01053503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 268435808
+            }
+          ]
+        }
+      },
+      "Sharing": {
+        "status": 0,
+        "elf_sha256": "0f9a072bce240078db4335bd47e3b9610c8e721f0147b2076e54ffa83948ff0f",
+        "output_sha256": "b99a3638033690cdb90d4688063d6cd03f4ac2b5b32e56690f47486313d11d20",
+        "collections": 1,
+        "reused": 3,
+        "published": 2,
+        "survivors": 32765,
+        "peak": 1048960,
+        "heap": 1048960,
+        "live": 32780,
+        "claims": 32783,
+        "stack": 56
+      },
+      "Walk": {
+        "status": 0,
+        "elf_sha256": "448c257ead865b61b67ebed44e185e6cf5635a2576b7a1972cdb834df3d03712",
+        "output_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+        "collections": 4,
+        "reused": 131079,
+        "published": 32769,
+        "survivors": 86258,
+        "peak": 2097152,
+        "heap": 2097152,
+        "live": 53497,
+        "claims": 196615,
+        "stack": 40,
+        "reuse": {
+          "Delay": {
+            "old_head": 270532512,
+            "new_head": 270532480,
+            "claimed": 270532512,
+            "step": 4273119,
+            "instruction": "add",
+            "copy_word": "000d0bb3",
+            "free": 26,
+            "slot": 23,
+            "trace": [
+              {
+                "step": 4273119,
+                "pc": 67016,
+                "word": "000d0bb3",
+                "first_free": 270532512,
+                "claimed_slot": 270532576,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273120,
+                "pc": 67020,
+                "word": "000d3d03",
+                "first_free": 270532512,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273121,
+                "pc": 67024,
+                "word": "037d0263",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000bbc23",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273123,
+                "pc": 67032,
+                "word": "00018067",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00abb423",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273125,
+                "pc": 66964,
+                "word": "0000bf83",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01fbb823",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016bb023",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66960,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4273120,
+                "pc": 67020,
+                "word": "000d3d03",
+                "access": "load",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 26,
+                "value": 270532480
+              },
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000bbc23",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00abb423",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4273125,
+                "pc": 66964,
+                "word": "0000bf83",
+                "access": "load",
+                "width": 8,
+                "base_register": 1,
+                "base": 68272,
+                "offset": 0,
+                "address": 68272,
+                "data_register": 31,
+                "value": 68448
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01fbb823",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 31,
+                "value": 68448
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016bb023",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ],
+            "fields": [
+              {
+                "step": 4273122,
+                "pc": 67028,
+                "word": "000bbc23",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273124,
+                "pc": 66960,
+                "word": "00abb423",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4273126,
+                "pc": 66968,
+                "word": "01fbb823",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 31,
+                "value": 68448
+              },
+              {
+                "step": 4273127,
+                "pc": 66972,
+                "word": "016bb023",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ]
+          },
+          "Pair": {
+            "old_head": 270532480,
+            "new_head": 270532448,
+            "claimed": 270532480,
+            "step": 4273144,
+            "instruction": "add",
+            "copy_word": "000d0bb3",
+            "free": 26,
+            "slot": 23,
+            "trace": [
+              {
+                "step": 4273144,
+                "pc": 67016,
+                "word": "000d0bb3",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273145,
+                "pc": 67020,
+                "word": "000d3d03",
+                "first_free": 270532480,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273146,
+                "pc": 67024,
+                "word": "037d0263",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000bbc23",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273148,
+                "pc": 67032,
+                "word": "00018067",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "006bb423",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00abb823",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014bb023",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 66908,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4273145,
+                "pc": 67020,
+                "word": "000d3d03",
+                "access": "load",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 26,
+                "value": 270532448
+              },
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000bbc23",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "006bb423",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 6,
+                "value": 268645184
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00abb823",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014bb023",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ],
+            "fields": [
+              {
+                "step": 4273147,
+                "pc": 67028,
+                "word": "000bbc23",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4273149,
+                "pc": 66908,
+                "word": "006bb423",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 6,
+                "value": 268645184
+              },
+              {
+                "step": 4273150,
+                "pc": 66912,
+                "word": "00abb823",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4273151,
+                "pc": 66916,
+                "word": "014bb023",
+                "access": "store",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ]
+          }
+        }
+      }
+    },
+    "buffer": {
+      "Fields": {
+        "status": 0,
+        "elf_sha256": "29059fd31dfd67225f95538773342f4606a51285bc9d73488402b5e8bc765fd4",
+        "output_sha256": "fe5f1a4ae648affadf22568eb4ae99160a1125d31bb1784df9473e9ecb45a1cd",
+        "collections": 0,
+        "reused": 0,
+        "published": 1,
+        "survivors": 0,
+        "peak": 512,
+        "heap": 512,
+        "live": 16,
+        "claims": 16,
+        "stack": 48,
+        "trajectory": {
+          "publication": {
+            "step": 499,
+            "event": "published",
+            "slot": 268435680,
+            "generation": 8,
+            "collection": 0,
+            "kind": 65784,
+            "head": 50348544,
+            "tail": 268435808
+          },
+          "writes": [
+            {
+              "step": 497,
+              "pc": 66972,
+              "word": "00533423",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 5,
+              "value": 50348544
+            },
+            {
+              "step": 498,
+              "pc": 66976,
+              "word": "00a33823",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 268435808
+            },
+            {
+              "step": 499,
+              "pc": 66980,
+              "word": "01433023",
+              "access": "store",
+              "width": 8,
+              "base_register": 6,
+              "base": 268435680,
+              "offset": 0,
+              "address": 268435680,
+              "data_register": 20,
+              "value": 65784
+            }
+          ],
+          "reads": [
+            {
+              "step": 542,
+              "pc": 68684,
+              "word": "00853503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 8,
+              "address": 268435688,
+              "data_register": 10,
+              "value": 50348544
+            },
+            {
+              "step": 511,
+              "pc": 68500,
+              "word": "01053503",
+              "access": "load",
+              "width": 8,
+              "base_register": 10,
+              "base": 268435680,
+              "offset": 16,
+              "address": 268435696,
+              "data_register": 10,
+              "value": 268435808
+            }
+          ]
+        }
+      },
+      "Sharing": {
+        "status": 0,
+        "elf_sha256": "db897f19b37501d97a45c6443dfbf87b9fac5da1151363be199244334510a601",
+        "output_sha256": "b99a3638033690cdb90d4688063d6cd03f4ac2b5b32e56690f47486313d11d20",
+        "collections": 1,
+        "reused": 3,
+        "published": 2,
+        "survivors": 32765,
+        "peak": 1048960,
+        "heap": 1048960,
+        "live": 32780,
+        "claims": 32783,
+        "stack": 56
+      },
+      "Walk": {
+        "status": 0,
+        "elf_sha256": "41424d68c295410c167ec9e303618686b04a6169de0536a7191ef19422f2696b",
+        "output_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+        "collections": 4,
+        "reused": 131079,
+        "published": 32769,
+        "survivors": 86258,
+        "peak": 2097152,
+        "heap": 2097152,
+        "live": 53497,
+        "claims": 196615,
+        "stack": 40,
+        "reuse": {
+          "Delay": {
+            "old_head": 270532512,
+            "new_head": 270532480,
+            "claimed": 270532512,
+            "step": 4797431,
+            "instruction": "addi",
+            "copy_word": "000b8d13",
+            "free": 23,
+            "slot": 26,
+            "trace": [
+              {
+                "step": 4797431,
+                "pc": 67184,
+                "word": "000b8d13",
+                "first_free": 270532512,
+                "claimed_slot": 270532576,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797432,
+                "pc": 67188,
+                "word": "000bbb83",
+                "first_free": 270532512,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797433,
+                "pc": 67192,
+                "word": "03ab8263",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797434,
+                "pc": 67196,
+                "word": "000d3c23",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797435,
+                "pc": 67200,
+                "word": "00018067",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797436,
+                "pc": 67128,
+                "word": "00ad3423",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797437,
+                "pc": 67132,
+                "word": "0000bf03",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797438,
+                "pc": 67136,
+                "word": "01ed3823",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797439,
+                "pc": 67140,
+                "word": "016d3023",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67128,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4797432,
+                "pc": 67188,
+                "word": "000bbb83",
+                "access": "load",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 23,
+                "value": 270532480
+              },
+              {
+                "step": 4797434,
+                "pc": 67196,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4797436,
+                "pc": 67128,
+                "word": "00ad3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4797437,
+                "pc": 67132,
+                "word": "0000bf03",
+                "access": "load",
+                "width": 8,
+                "base_register": 1,
+                "base": 68440,
+                "offset": 0,
+                "address": 68440,
+                "data_register": 30,
+                "value": 68616
+              },
+              {
+                "step": 4797438,
+                "pc": 67136,
+                "word": "01ed3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 30,
+                "value": 68616
+              },
+              {
+                "step": 4797439,
+                "pc": 67140,
+                "word": "016d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ],
+            "fields": [
+              {
+                "step": 4797434,
+                "pc": 67196,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 24,
+                "address": 270532536,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4797436,
+                "pc": 67128,
+                "word": "00ad3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 8,
+                "address": 270532520,
+                "data_register": 10,
+                "value": 270532576
+              },
+              {
+                "step": 4797438,
+                "pc": 67136,
+                "word": "01ed3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 16,
+                "address": 270532528,
+                "data_register": 30,
+                "value": 68616
+              },
+              {
+                "step": 4797439,
+                "pc": 67140,
+                "word": "016d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532512,
+                "offset": 0,
+                "address": 270532512,
+                "data_register": 22,
+                "value": 65800
+              }
+            ]
+          },
+          "Pair": {
+            "old_head": 270532480,
+            "new_head": 270532448,
+            "claimed": 270532480,
+            "step": 4797456,
+            "instruction": "addi",
+            "copy_word": "000b8d13",
+            "free": 23,
+            "slot": 26,
+            "trace": [
+              {
+                "step": 4797456,
+                "pc": 67184,
+                "word": "000b8d13",
+                "first_free": 270532480,
+                "claimed_slot": 270532512,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797457,
+                "pc": 67188,
+                "word": "000bbb83",
+                "first_free": 270532480,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797458,
+                "pc": 67192,
+                "word": "03ab8263",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797459,
+                "pc": 67196,
+                "word": "000d3c23",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797460,
+                "pc": 67200,
+                "word": "00018067",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797461,
+                "pc": 67076,
+                "word": "005d3423",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797462,
+                "pc": 67080,
+                "word": "00ad3823",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              },
+              {
+                "step": 4797463,
+                "pc": 67084,
+                "word": "014d3023",
+                "first_free": 270532448,
+                "claimed_slot": 270532480,
+                "after_claim": 67076,
+                "stack_pointer": 8589930496
+              }
+            ],
+            "memory": [
+              {
+                "step": 4797457,
+                "pc": 67188,
+                "word": "000bbb83",
+                "access": "load",
+                "width": 8,
+                "base_register": 23,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 23,
+                "value": 270532448
+              },
+              {
+                "step": 4797459,
+                "pc": 67196,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4797461,
+                "pc": 67076,
+                "word": "005d3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 5,
+                "value": 268645184
+              },
+              {
+                "step": 4797462,
+                "pc": 67080,
+                "word": "00ad3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4797463,
+                "pc": 67084,
+                "word": "014d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ],
+            "fields": [
+              {
+                "step": 4797459,
+                "pc": 67196,
+                "word": "000d3c23",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 24,
+                "address": 270532504,
+                "data_register": 0,
+                "value": 0
+              },
+              {
+                "step": 4797461,
+                "pc": 67076,
+                "word": "005d3423",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 8,
+                "address": 270532488,
+                "data_register": 5,
+                "value": 268645184
+              },
+              {
+                "step": 4797462,
+                "pc": 67080,
+                "word": "00ad3823",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 16,
+                "address": 270532496,
+                "data_register": 10,
+                "value": 33554496
+              },
+              {
+                "step": 4797463,
+                "pc": 67084,
+                "word": "014d3023",
+                "access": "store",
+                "width": 8,
+                "base_register": 26,
+                "base": 270532480,
+                "offset": 0,
+                "address": 270532480,
+                "data_register": 20,
+                "value": 65784
+              }
+            ]
+          }
+        }
+      }
+    },
+    "insufficient": {
+      "ordinary": {
+        "status": 1,
+        "marker": 0,
+        "steps": 75738,
+        "heap": 36032,
+        "stack": 768,
+        "size": 0
+      },
+      "requested": {
+        "status": 0,
+        "marker": -1,
+        "steps": 172061,
+        "heap": 110496,
+        "stack": 808,
+        "size": 30
+      },
+      "diagnostic": "E05 no free temporary register",
+      "positive": {
+        "status": 0,
+        "marker": -1,
+        "steps": 145734,
+        "heap": 96512,
+        "stack": 808,
+        "size": 2
+      }
+    }
+  },
+  "controls": {
+    "pc_observer": "1785f72c1339d8907172b574d4f9c48fc4318f3a477f7f2328b6eea0e2ed3840",
+    "negative": {
+      "nil": {
+        "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
+        "replacement": "Cell { FirstFree NilValue },\n    Cell { Frontier ArenaBase }",
+        "compiler": {
+          "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+          "source": "f7e2efa7a0c42fb14dc79f73f76cbbbd7032c544c0518f749e5b268e1c142859",
+          "elf": "869c89169349189ca0fcceeaf50047f500a7d0d9c398aa31cf854afa2db93b97",
+          "seconds": 12.55,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2402040481,
+            "heap": 33554432,
+            "stack": 451928,
+            "size": 699192
+          }
+        },
+        "program": {
+          "compiler": "869c89169349189ca0fcceeaf50047f500a7d0d9c398aa31cf854afa2db93b97",
+          "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+          "elf": "1198977a3dde4419d44dd91cec15fb323348ba2211e98489e338f89c45110869",
+          "seconds": 0.084,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 22616420,
+            "heap": 2097152,
+            "stack": 24192,
+            "size": 2608
+          }
+        },
+        "input": "A",
+        "expected_status": 1,
+        "expected_output": "",
+        "guest": {
+          "status": 1,
+          "marker": 0,
+          "steps": 53,
+          "heap": 0,
+          "stack": 0,
+          "size": 0
+        },
+        "pc": {
+          "ClaimSlot": 1,
+          "FromFree": 0,
+          "FromFrontier": 0,
+          "SlotReady": 0,
+          "Scan": 0,
+          "TraceObject": 0,
+          "Sweep": 0,
+          "Release": 0,
+          "LivingSlot": 0,
+          "AllocationFailure": 0,
+          "GrowRegion": 0,
+          "ConstructPair": 0,
+          "PairWithTail": 0,
+          "NewSuspension": 0,
+          "OpenDelay": 0,
+          "PublishPair": 0,
+          "PublishValue": 0,
+          "RestoreDelay": 0,
+          "InspectValue": 0,
+          "CompareValues": 0,
+          "CompareNodes": 0,
+          "WalkTree": 0,
+          "ReturnValue": 0,
+          "InputNext": 1,
+          "ValidateOutput": 0,
+          "ReadBytes": 1,
+          "ReadReply": 1,
+          "WriteBytes": 0,
+          "WriteReply": 0,
+          "Done": 0,
+          "ServiceFailure": 1,
+          "RuntimeEntry": 1,
+          "AdvanceSweep": 0,
+          "PushRoot": 0,
+          "ReturnPair": 0,
+          "InputEnd": 0
+        }
+      },
+      "frontier": {
+        "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
+        "replacement": "Cell { FirstFree ArenaBase },\n    Cell { Frontier ArenaBase }",
+        "compiler": {
+          "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+          "source": "e61602d666b067760e51415f39d500ccd3735b14c60b62ee5d9e703e39506bf4",
+          "elf": "cca820370cf5c3994a25b427eb23d7bc00bd6e97c7c4aeeee2bc9a686824931b",
+          "seconds": 9.451,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2402058453,
+            "heap": 33554432,
+            "stack": 451928,
+            "size": 699192
+          }
+        },
+        "program": {
+          "compiler": "cca820370cf5c3994a25b427eb23d7bc00bd6e97c7c4aeeee2bc9a686824931b",
+          "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+          "elf": "429761e0da9adc0ffe8c2898e10c84e661ed4f617d687a3b90a62e2523b5f03b",
+          "seconds": 0.085,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 22617387,
+            "heap": 2097152,
+            "stack": 24192,
+            "size": 2608
+          }
+        },
+        "input": "A",
+        "expected_status": 1,
+        "expected_output": "",
+        "guest": {
+          "status": 1,
+          "marker": 0,
+          "steps": 55,
+          "heap": 0,
+          "stack": 0,
+          "size": 0
+        },
+        "pc": {
+          "ClaimSlot": 1,
+          "FromFree": 0,
+          "FromFrontier": 0,
+          "SlotReady": 0,
+          "Scan": 0,
+          "TraceObject": 0,
+          "Sweep": 0,
+          "Release": 0,
+          "LivingSlot": 0,
+          "AllocationFailure": 0,
+          "GrowRegion": 0,
+          "ConstructPair": 0,
+          "PairWithTail": 0,
+          "NewSuspension": 0,
+          "OpenDelay": 0,
+          "PublishPair": 0,
+          "PublishValue": 0,
+          "RestoreDelay": 0,
+          "InspectValue": 0,
+          "CompareValues": 0,
+          "CompareNodes": 0,
+          "WalkTree": 0,
+          "ReturnValue": 0,
+          "InputNext": 1,
+          "ValidateOutput": 0,
+          "ReadBytes": 1,
+          "ReadReply": 1,
+          "WriteBytes": 0,
+          "WriteReply": 0,
+          "Done": 0,
+          "ServiceFailure": 1,
+          "RuntimeEntry": 1,
+          "AdvanceSweep": 0,
+          "PushRoot": 0,
+          "ReturnPair": 0,
+          "InputEnd": 0
+        }
+      },
+      "unaligned": {
+        "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
+        "replacement": "Cell { FirstFree FollowingWord ArenaBase },\n    Cell { Frontier SlotAfter ArenaBase }",
+        "compiler": {
+          "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+          "source": "309e27b0269aa7f188c4fcc16979e0636f4e9a0985c4b54270296daa7fb52b60",
+          "elf": "b43ea2a0f7bd288db287651936cd314697c023257c187f849efe843fff6b71be",
+          "seconds": 10.101,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2402349172,
+            "heap": 33554432,
+            "stack": 451928,
+            "size": 699224
+          }
+        },
+        "program": {
+          "compiler": "b43ea2a0f7bd288db287651936cd314697c023257c187f849efe843fff6b71be",
+          "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+          "elf": "ff4dcd00115c01e903b21eccc1be28bf7ad1f1ab61e31d5a23c961f8983269f9",
+          "seconds": 0.092,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 22619677,
+            "heap": 2097152,
+            "stack": 24192,
+            "size": 2608
+          }
+        },
+        "input": "A",
+        "expected_status": 1,
+        "expected_output": "",
+        "guest": {
+          "status": 1,
+          "marker": 0,
+          "steps": 57,
+          "heap": 32,
+          "stack": 0,
+          "size": 0
+        },
+        "pc": {
+          "ClaimSlot": 1,
+          "FromFree": 0,
+          "FromFrontier": 0,
+          "SlotReady": 0,
+          "Scan": 0,
+          "TraceObject": 0,
+          "Sweep": 0,
+          "Release": 0,
+          "LivingSlot": 0,
+          "AllocationFailure": 0,
+          "GrowRegion": 0,
+          "ConstructPair": 0,
+          "PairWithTail": 0,
+          "NewSuspension": 0,
+          "OpenDelay": 0,
+          "PublishPair": 0,
+          "PublishValue": 0,
+          "RestoreDelay": 0,
+          "InspectValue": 0,
+          "CompareValues": 0,
+          "CompareNodes": 0,
+          "WalkTree": 0,
+          "ReturnValue": 0,
+          "InputNext": 1,
+          "ValidateOutput": 0,
+          "ReadBytes": 1,
+          "ReadReply": 1,
+          "WriteBytes": 0,
+          "WriteReply": 0,
+          "Done": 0,
+          "ServiceFailure": 1,
+          "RuntimeEntry": 1,
+          "AdvanceSweep": 0,
+          "PushRoot": 0,
+          "ReturnPair": 0,
+          "InputEnd": 0
+        }
+      },
+      "early-kind": {
+        "original": "Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail },\n    Cell { [slot, SlotTag] PairTag }",
+        "replacement": "Cell { [slot, SlotTag] PairTag },\n    Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail }",
+        "compiler": {
+          "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+          "source": "cbcc9569c38274503624e5dd9eeedd32c8b5b5acbfe19418e406494d03bac759",
+          "elf": "15898c501d842940cecc255bb0ea6aae2ace82293048e91aa98e8a2fe19cfab4",
+          "seconds": 9.846,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2402037806,
+            "heap": 33554432,
+            "stack": 451928,
+            "size": 699192
+          }
+        },
+        "program": {
+          "compiler": "15898c501d842940cecc255bb0ea6aae2ace82293048e91aa98e8a2fe19cfab4",
+          "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+          "elf": "9c6f9a645f495d9518256e29f99f417abc1f456ac27941dc0b6f41fe6081df3b",
+          "seconds": 0.162,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 22614291,
+            "heap": 2097152,
+            "stack": 24192,
+            "size": 2608
+          }
+        },
+        "input": "AB",
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 244,
+          "heap": 64,
+          "stack": 0,
+          "size": 2
+        },
+        "expected_output": "AB",
+        "monitor_exit": 125,
+        "monitor_error": "guest: tag visible before payload"
+      },
+      "stale": {
+        "original": "When [EqualTo [ObservedTag, NilTag], [ClearDelayArgument]]",
+        "replacement": "When [EqualTo [ObservedTag, NilTag], [PublishKind]]",
+        "compiler": {
+          "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+          "source": "16401a33fed01c68984f92a96ce8f7506280dac83ce5e0a9ea3906b81ae68405",
+          "elf": "5de873b4503039fe7d9cbe284b2b480e9471180954c60ed940121489c2ceda69",
+          "seconds": 13.404,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2402017783,
+            "heap": 33554432,
+            "stack": 451928,
+            "size": 699192
+          }
+        },
+        "program": {
+          "compiler": "5de873b4503039fe7d9cbe284b2b480e9471180954c60ed940121489c2ceda69",
+          "source": "085e25b48cff38cc211576537270fd694d421972838ab4ee1d15bc4f84c64351",
+          "elf": "1cb32f6133b0129cce6f836a4d7ee25d2d9f6f4d6330bb2abafda566eca6944c",
+          "seconds": 0.171,
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 24225240,
+            "heap": 2097152,
+            "stack": 24192,
+            "size": 2832
+          }
+        },
+        "input": "A",
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 326,
+          "heap": 160,
+          "stack": 40,
+          "size": 1
+        },
+        "expected_output": "A",
+        "monitor_exit": 125,
+        "monitor_error": "guest: stale delay payload"
+      },
+      "bad-directory": {
+        "input": "Z",
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 160,
+          "heap": 32,
+          "stack": 0,
+          "size": 1
+        },
+        "expected_output": "Z",
+        "monitor_exit": 125,
+        "monitor_error": "guest: aliased observer labels",
+        "original": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+        "mutant": "753a654d181d44bdce6caec9b28784b97a6bbca33417c0cc0b31245ff0528d9b"
+      }
+    }
+  },
+  "passed": true,
+  "programs": 31,
+  "executions": 63
+}
