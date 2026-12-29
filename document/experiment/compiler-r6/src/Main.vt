@@ -39,7 +39,7 @@ Escape
 ;; Final octets, a batch of file keys, or one generator and its octet input.
 Reply
     [[?Targets, names]] => [3 : names]
-    [[?Ready, result]] => [0 : Build [result]]
+    [[?ProjectReady, result]] => [0 : Build [result]]
     [[?Read, keys]] => [1 : Keys keys]
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 

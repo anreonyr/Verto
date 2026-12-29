@@ -1,15 +1,23 @@
-Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion
+Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree SlotRemainder BadReference
 
 ;; Every constructor borrows the same continuation. A failed scan may
 ;; request more space once. The retry path cannot fall back into a scan.
 AllocateSlot ~ => [
     At [ClaimSlot],
-    When [NotEqual [FirstFree, Nothing], [FromFree]],
+    When [NotEqual [FirstFree, Nothing], [CheckFree]],
     When [NotEqual [Frontier, CurrentLimit], [FromFrontier]],
     Go [Scan],
 
+    ;; The allocation frontier itself has no successor field. Check
+    ;; membership and alignment before observing the old head.
+    At [CheckFree],
+    When [Smaller [FirstFree, ArenaBase], [BadReference]],
+    When [Smaller [Frontier, FirstFree], [BadReference]],
+    When [EqualTo [FirstFree, Frontier], [BadReference]],
+    When [NotEqual [SlotRemainder FirstFree, Nothing], [BadReference]],
     At [FromFree],
     FreeSlots ~ -> TakeFirst,
+    When [EqualTo [FirstFree, ClaimedSlot], [BadReference]],
 
     At [SlotReady],
     Cell { [ClaimedSlot, MarkLink] Nothing },
@@ -23,9 +31,11 @@ AllocateSlot ~ => [
     Go [SlotReady],
 
     At [AllocationRetry],
-    When [NotEqual [FirstFree, Nothing], [FromFree]],
+    When [NotEqual [FirstFree, Nothing], [CheckFree]],
     When [NotEqual [Frontier, CurrentLimit], [FromFrontier]],
     At [AllocationFailure],
+    Go [Abort],
+    At [BadReference],
     Go [Abort]
 ]
 

@@ -1,4 +1,4 @@
-SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail
+SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail ConstructPair
 
 ;; During construction the new slot is reachable only by its owner.
 ;; The final change of kind publishes a pair with both edges installed.

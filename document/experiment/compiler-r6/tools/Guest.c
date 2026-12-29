@@ -18,7 +18,7 @@ enum { BASE=65536, RW=33554432, STACK=33554688, HEAP=268435456,
        MAX_IMAGE=8u<<20, MAX_STREAM=16u<<20 };
 #define TOP (UINT64_C(1)<<33)
 #ifndef BUDGET
-#define BUDGET UINT64_C(24000000000)
+#define BUDGET UINT64_C(5000000000)
 #endif
 #define BAD UINT32_MAX
 #define unlikely(v) __builtin_expect(!!(v),0)
@@ -89,6 +89,16 @@ static unsigned probe(const unsigned char *elf,uint32_t start,uint32_t n,unsigne
     }
     return 0;
 }
+#ifdef BUFFERED
+#include "Buffer.h"
+#endif
+#ifdef OBSERVER
+#include "Observe.h"
+#else
+#define OBSERVE_PC() ((void)0)
+#define OBSERVE_READ() ((void)0)
+#define OBSERVE_WRITE() ((void)0)
+#endif
 int main(int argc,char **argv) {
     if(argc!=2) fail("usage: ./guest guest.elf < input > output");
     signal(SIGPIPE,SIG_IGN);
@@ -102,6 +112,11 @@ int main(int argc,char **argv) {
        elf[4]!=2 || elf[5]!=1 || elf[18]!=243 || elf[19]!=0) fail("invalid RV64 ELF");
     const uint64_t end=BASE+len;
     const uint32_t count=len>>2;
+    unsigned head=8,tail=16;
+    if(len>=296 && !memcmp(elf+272,"VR6\1",4)) {
+        head=elf[277]; tail=elf[278];
+        if(!((head==8&&tail==16)||(head==16&&tail==8)))fail("bad node offsets");
+    }
     uint32_t i=target(u64(elf+24),end);
     if(i==BAD) fail("invalid entry");
     unsigned stack=probe(elf,i,count,176), heap=probe(elf,i,count,184), subject=probe(elf,i,count,192);
@@ -115,6 +130,12 @@ int main(int argc,char **argv) {
     Ins *code=malloc(count*sizeof(*code));
     if(!code) fail("code allocation");
     for(uint32_t j=0;j<count;j++) code[j]=decode(u32(elf+4*j),BASE+4*j,end);
+#ifdef BUFFERED
+    buffer_init();
+#endif
+#ifdef OBSERVER
+    observer_init(elf,count,stack,heap,subject);
+#endif
     free(elf);
     // Register 32 discards writes to x0. Source indices can never reach it.
     uint64_t r[33]={0},steps=0,peak=0,p,v;
@@ -124,6 +145,7 @@ int main(int argc,char **argv) {
     static void *const op[]={&&trap,&&addi,&&slli,&&srli,&&add,&&lui,&&beq,&&bne,
                              &&bltu,&&jal,&&jalr,&&ld,&&lwu,&&sd,&&ecall};
 #define DISPATCH() do { if(unlikely(i>=count || ++steps>BUDGET)) goto trap; \
+                         OBSERVE_PC(); \
                          s=code+i; goto *op[s->op]; } while(0)
 #define NEXT() do { ++i; DISPATCH(); } while(0)
 #define SET(value) do { v=(value); r[s->d]=v; \
@@ -143,20 +165,30 @@ bltu: BRANCH(r[s->a]<r[s->b]);
 jal:  SET(BASE+4*i+4); i=(uint32_t)s->k; DISPATCH();
 jalr: p=(r[s->a]+s->k)&~UINT64_C(1); SET(BASE+4*i+4);
       i=target(p,end); DISPATCH();
-ld:   ADDR(); SET(u64(memory(p,0))); NEXT();
-lwu:  ADDR(); SET(u32(memory(p,0))); NEXT();
+ld:   ADDR(); OBSERVE_READ(); SET(u64(memory(p,0))); NEXT();
+lwu:  ADDR(); OBSERVE_READ(); SET(u32(memory(p,0))); NEXT();
 sd:   p=r[s->a]+s->k;
       if(unlikely((p&7)||p<RW||p>=TOP)) goto trap;
+      OBSERVE_WRITE();
       memcpy(memory(p,1),r+s->b,8); NEXT();
 ecall:
+#ifdef OBSERVER
+    observer_syscall(r);
+#endif
     if(r[17]==93) {
         unsigned status=r[10]&255;
-        int marker=status ? (int)(peek(peek(peek(peek((uint32_t)r[subject]+UINT64_C(16))+UINT64_C(8))+UINT64_C(8))+UINT64_C(8))>>8)&255 : -1;
+        int marker=status ? (int)(peek(peek(peek(peek((uint32_t)r[subject]+(uint64_t)tail)+head)+head)+head)>>8)&255 : -1;
 #ifdef MARKER_PATH
         if(status) {
-            uint32_t a=r[subject],b=peek(a+16),c=peek(b+8),d=peek(c+8),e=peek(d+8);
+            uint32_t a=r[subject],b=peek(a+tail),c=peek(b+head),d=peek(c+head),e=peek(d+head);
             fprintf(stderr,"[%u,%u,%u,%u,%u]\n",a,b,c,d,e);
         }
+#endif
+#ifdef BUFFERED
+        out=buffer_finish();
+#endif
+#ifdef OBSERVER
+        observer_finish(r,steps,out,status);
 #endif
         if(fflush(stdout)!=0 || ferror(stdout)) fail("stdout flush error");
         fprintf(stderr,"{\"status\":%u,\"marker\":%d,\"steps\":%"PRIu64",\"heap\":%"PRId64
@@ -164,6 +196,9 @@ ecall:
                 (int64_t)(r[heap]-HEAP),(int64_t)(peak-STACK),out);
         return (int)status;
     }
+#ifdef BUFFERED
+    fail("memory service attempted an I/O syscall");
+#endif
     p=r[11];
     if(p<RW || p>=TOP || r[12]!=1) goto trap;
     if(r[17]==63 && r[10]==0) {

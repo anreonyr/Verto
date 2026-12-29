@@ -1,4 +1,4 @@
-Yes No Deeper Less Same Neg Arg RefA RefB Open P K V Anon Reject Label AtSign BindAs Bit Block Bound Bracket C Cell Comma Digit Front Fwd G Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight U Vertical W Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner New Root InnerMode Outside Shared Read Ready Targets Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty RLoc Problem MLoc Prior Current PlusWord Lit64 DLoc PLoc Passive Witness SpecMode Port Waiting Output Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight Back Load ConstructPair FarSkip ReturnFar Boot Staging AtomPool ReadBytes WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail Scan TraceStack TraceObject FollowPair FollowCapture Sweep AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket AfterPacket Exit
+Yes No Deeper Less Same Neg Arg RefA RefB Open P K V Anon Reject Label AtSign BindAs Bit Block Bound Bracket C Cell Comma Digit Front Fwd G Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight U Vertical W Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner New Root InnerMode Outside Shared Read ProjectReady Targets Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty RLoc Problem MLoc Prior Current PlusWord Lit64 DLoc PLoc Passive Witness SpecMode Port Waiting PlannedPhases Output Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight Back Load FarSkip ReturnFar Boot Staging AtomPool ReadBytes WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree SlotRemainder BadReference SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail ConstructPair Scan TraceStack TraceObject FollowPair FollowCapture Sweep AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket AfterPacket Exit
 
 ;; @source Core/Rewrite.vt
 ;; Cross the keys, then apply both templates to the same old endpoints.
@@ -1062,8 +1062,6 @@ Walk
 ;; @source Syntax/Dialect.vt
 ;; Only the exact opt-in line selects legacy input. Every other body enters TreeText.
 
-;; The opt-in line is outside both grammars. Keep the v1 tokenizer, edits,
-;; singleton syntax and projection kinds on the boot path.
 ReadRows
     [[47, 47, 37, 118, 49, 10 : text], path] => SeedRows [text, path]
     [[47, 47, 37, 118, 49, 13, 10 : text], path] => SeedRows [text, path]
@@ -2512,7 +2510,7 @@ Materialize
 Canonical [[prefix, root]] => [prefix, UnitAddress [root]]
 
 Resume
-    [key, inputs, files, [?Ready, rules]] => Invoke [key, ArgumentsOf [inputs, files], rules]
+    [key, inputs, files, [?ProjectReady, rules]] => Invoke [key, ArgumentsOf [inputs, files], rules]
     [_, _, _, pending] => pending
 
 Goal [goal, env :: [script, _, a], active]
@@ -2535,7 +2533,7 @@ Gathered
 ;; same rules. Active targets reject producer cycles independently of imports.
 NextStep
     [[_, [_, files, _], _, owner, entry, _], [units, [~, ~, _]]]
-        => Ready [Arrange [[owner, entry, Materialize [units, files]]]]
+        => ProjectReady [Arrange [[owner, entry, Materialize [units, files]]]]
     [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
     [_, [_, [missing, _, _]]] => Read [Reverse missing]
 
@@ -3348,7 +3346,7 @@ ProgramImage
         => PlatformChoice [Definition [PlatformKey ~, rules], entry, rules]
     [entry : rules] => StreamImage [entry, rules]
 
-StreamImage [entry, rules] => [0 : LinkImage [entry, Native [LowerRules [entry, rules]], Alphabet [CodeRange ~]]]
+StreamImage [entry, rules] => BuildStream [entry, Native [LowerRules [entry, rules]]]
 
 ;; @source Target/ABI/Platform.vt
 ;; Validate the public platform contract before binding incoming sites.
@@ -3425,7 +3423,7 @@ StateDecision [job :: [entry, rules, cells], facts]
 TargetPhases [result, target, job] => DecidePhases [StatePhases [result, target], target, job]
 DecidePhases [phases, target, job] => PendingTest [StateIssue phases, phases, target, job]
 PendingTest
-    [0, phases, _, _] => Ready [phases]
+    [0, phases, _, _] => PlannedPhases [phases]
     [[?Waiting, a, b], _, target, job]
         => CompareOperands [[ContentSource [a, target], ContentSource [b, target]], [a, b], target, job]
     [n, _, _, _] => Problem [n]
@@ -3593,8 +3591,6 @@ Pinned ~ => [
 ;; expression cannot overwrite the first source while materializing.
 OperandPool ~ => [VolatileRight, OperandRight]
 
-TransferWord [to, from] => Addi [to, from, 0]
-
 ;; @source Target/ABI/Lifetimes.vt
 ;; The general packet caller owns the input, local and frame. They are
 ;; saved by a force. ReaderReturn and AfterClaim are distinct links.
@@ -3732,6 +3728,13 @@ ProgramStart ~ => [
 ;; One token per word keeps the original byte service compatible.
 ServiceWidth ~ => 8
 
+;; Leave a guard page before the interned atom region. The largest
+;; explicit frame and the complete local window fit in this margin.
+GuardFrame ~ => [
+    Lui [LeftSpare ~, Hex "2FFF"],
+    Bltu [LeftSpare ~, Stack, Label [Abort]]
+]
+
 SystemService
     [?StopProcess, success] => ProcessExit success
     request :: [?InputChunk, _, _] => ByteService request
@@ -3786,9 +3789,6 @@ ByteService
 ;; The writable ELF segment already reserves the whole permitted
 ;; arena. Opening and extending it acknowledge a bounded prefix. A
 ;; refusal leaves the previous prefix intact and never calls a host.
-InitialRegion ~ => [0, 0, 16, 0, 0, 0, 0, 0]
-MaximumRegion ~ => [0, 0, 0, 240, 1, 0, 0, 0]
-
 RegionService
     [?OpenRegion, ok, denied] => [
         Ld [Capacity, ImageBase, Label [InitialBytes]],
@@ -3810,6 +3810,11 @@ RegionService
         Add [Limit, ArenaStart, Capacity],
         Jal [Zero, [Label : ok]]
     ]
+
+;; @source Target/System/Quota.vt
+;; Committed prefix and reservation ceiling in little-endian octets.
+InitialRegion ~ => [0, 0, 16, 0, 0, 0, 0, 0]
+MaximumRegion ~ => [0, 0, 0, 240, 1, 0, 0, 0]
 
 ;; @source Target/Image/Directory.vt
 ;; This read-only directory has no executable probes. The linker emits
@@ -4339,12 +4344,20 @@ FreeSlots ~ => FreeChain { first => Cell { FirstFree FirstFree } }
 ;; request more space once. The retry path cannot fall back into a scan.
 AllocateSlot ~ => [
     At [ClaimSlot],
-    When [NotEqual [FirstFree, Nothing], [FromFree]],
+    When [NotEqual [FirstFree, Nothing], [CheckFree]],
     When [NotEqual [Frontier, CurrentLimit], [FromFrontier]],
     Go [Scan],
 
+    ;; The allocation frontier itself has no successor field. Check
+    ;; membership and alignment before observing the old head.
+    At [CheckFree],
+    When [Smaller [FirstFree, ArenaBase], [BadReference]],
+    When [Smaller [Frontier, FirstFree], [BadReference]],
+    When [EqualTo [FirstFree, Frontier], [BadReference]],
+    When [NotEqual [SlotRemainder FirstFree, Nothing], [BadReference]],
     At [FromFree],
     FreeSlots ~ -> TakeFirst,
+    When [EqualTo [FirstFree, ClaimedSlot], [BadReference]],
 
     At [SlotReady],
     Cell { [ClaimedSlot, MarkLink] Nothing },
@@ -4358,9 +4371,11 @@ AllocateSlot ~ => [
     Go [SlotReady],
 
     At [AllocationRetry],
-    When [NotEqual [FirstFree, Nothing], [FromFree]],
+    When [NotEqual [FirstFree, Nothing], [CheckFree]],
     When [NotEqual [Frontier, CurrentLimit], [FromFrontier]],
     At [AllocationFailure],
+    Go [Abort],
+    At [BadReference],
     Go [Abort]
 ]
 
@@ -4570,9 +4585,13 @@ ReturnPairValue ~ => Concat [
 ;; field. Do not copy a proof from a different physical occurrence.
 ShareValue ~ => [
     At [PublishValue],
+    Cell { ObservedTag FieldValue [CurrentValue, SlotTag] },
+    When [EqualTo [ObservedTag, NilTag], [PublishKind]],
     Cell { [DestinationNode, FirstChild] FieldValue [CurrentValue, FirstChild] },
+    When [EqualTo [ObservedTag, AtomTag], [PublishKind]],
     Cell { [DestinationNode, SecondChild] FieldValue [CurrentValue, SecondChild] },
-    Cell { [DestinationNode, SlotTag] FieldValue [CurrentValue, SlotTag] },
+    At [PublishKind],
+    Cell { [DestinationNode, SlotTag] ObservedTag },
 
     At [RestoreDelay],
     RestoreReader ~,
@@ -4996,10 +5015,10 @@ Mentions
 ;; collector link. A free node owns the former kind word. A certificate
 ;; lives above the kind, which can always be read independently.
 SlotSize ~ => 32
+;; A left shift preserving only the low five bits tests slot alignment.
+SlotAlignmentShift ~ => 59
 WordSize ~ => 8
 HighWord ~ => 32
-HeadOffset ~ => 8
-TailOffset ~ => 16
 KindOffset ~ => 0
 TraceOffset ~ => 24
 
@@ -5030,6 +5049,11 @@ FrameSpace fields => FrameWidth [fields, FrameOffsets ~]
 FrameWidth
     [~, [width : _]] => width
     [[_ : more], [_ : widths]] => FrameWidth [more, widths]
+
+;; @source Target/Layout/Payload.vt
+;; The two child roles follow this order in every node and packet.
+HeadOffset ~ => 8
+TailOffset ~ => 16
 
 ;; @source Target/ISA/RV64I/Runtime.vt
 ;; Select each surviving effect after the old-version dependencies are
@@ -5062,6 +5086,7 @@ StoreValue
 SelectValue
     [to, [?FieldValue, base, field]] => FieldRead [to, Home base, field]
     [to, [?SlotAfter : from]] => [Addi [to, Home from, SlotSize ~]]
+    [to, [?SlotRemainder : from]] => [Slli [to, Home from, SlotAlignmentShift ~]]
     [to, [?FollowingWord : from]] => [Addi [to, Home from, WordSize ~]]
     [to, [?SingletonSlot : from]] => [Addi [to, Home from, SlotSize ~]]
     [to, [?OneLess : from]] => [Addi [to, Home from, Neg [1]]]
@@ -5106,13 +5131,21 @@ BranchOp
     ?EqualTo => Beq
     ?Smaller => Bltu
 
-SaveFrame fields => Append [FrameWords [Sd, fields, FrameOffsets ~], [Addi [Stack, Stack, FrameSpace fields]]]
+SaveFrame fields => Concat [
+    GuardFrame ~,
+    FrameWords [Sd, fields, FrameOffsets ~],
+    [Addi [Stack, Stack, FrameSpace fields]]
+]
 LoadFrame fields => [Addi [Stack, Stack, Neg [FrameSpace fields]] : FrameWords [Ld, fields, FrameOffsets ~]]
 
 FrameWords
     [_, ~, _] => ~
     [op, [role : more], [offset : rest]]
         => [[op, Home role, Stack, offset] : FrameWords [op, more, rest]]
+
+;; @source Target/ISA/RV64I/Copy.vt
+;; A scalar copy cannot destroy its source.
+TransferWord [to, from] => Addi [to, from, 0]
 
 ;; @source Target/Image/ELF.vt
 ;; The RX image and zero-filled writable segment share a single process entry.
@@ -5227,6 +5260,18 @@ PackWords
     ~ => ~
     [a, b : rest] => [Block [a, b] : PackWords rest]
 
+;; Labels consume no instruction slot. Padding uses a symbolic register
+;; in a bound image and a physical zero in a direct state program.
+AlignCode words => AlignPackets [words, ., 0]
+AlignStream words => AlignPackets [words, ., Zero]
+AlignPackets
+    [~, ., _] => ~
+    [~, *, zero] => [Addi [zero, zero, 0]]
+    [[item :: [?Label : _] : more], parity, zero]
+        => [item : AlignPackets [more, parity, zero]]
+    [[word : more], parity, zero]
+        => [word : AlignPackets [more, Invert parity, zero]]
+
 ;; @source Target/Image/Stream.vt
 ;; Write the measured stream image only after resolving the final layout.
 
@@ -5265,6 +5310,19 @@ LayoutPage
 ;; @source Target/Build.vt
 ;; Bind one layout, calling convention and runtime before resolving program references.
 
+;; A two-source guard can observe two independent old fields. Both
+;; scratch homes must be volatile, physically distinct and available.
+BuildStream [entry, ops] =>
+    Branch [CanMaterialize OperandPool ~, [0 : LinkImage [entry, ops, Alphabet [CodeRange ~]]], [5]]
+
+CanMaterialize
+    [a, b : _] => Branch [All [VolatileRole, [a, b]], DistinctOperands [a, b, Pinned ~], No]
+    _ => No
+
+VolatileRole role => ContainsFlat [role, [VolatileLeft, VolatileRight, OperandRight]]
+DistinctOperands [a, b, bindings] =>
+    IfSame [[Physical [a, bindings], Physical [b, bindings]], No, Yes]
+
 LinkImage [entry, ops, table] => AssembleImage [entry, ops, Machine [table, StreamTarget ~]]
 
 Machine [table, rows]
@@ -5278,7 +5336,7 @@ AssembleImage [entry, ops, [kit, start, runtime]]
 
 ;; The same lowered runtime is linked into every stream image. State
 ;; images use the common encoder and do not need this graph.
-StreamTarget ~ => AlignCode Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
+StreamTarget ~ => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
 
 ;; @source Target/ABI/Location.vt
 ;; Validate state location, width, displacement, alignment and access mode before use.
@@ -5396,7 +5454,7 @@ FreeList
 ;; borrow registers that are dead in both continuations. A taken
 ;; equality skips one JAL, so arm size is independent of B-type reach.
 CheckedPlan
-    [[?Ready, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
+    [[?PlannedPhases, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
     [[?Problem, n], _, ~] => [n]
     [[?Problem, n], _, _] => BranchFailure n
     [[?Fork, [a, b], left, right], free, path]
@@ -5920,14 +5978,6 @@ StateHeader
     [[?Label, ?StackBase] : _] => [Label [Boot]]
     [item : more] => [item : StateHeader more]
 
-;; Labels consume no instruction slot, including nested alternatives.
-AlignCode words => AlignState [words, .]
-AlignState
-    [~, .] => ~
-    [~, *] => [Addi [0, 0, 0]]
-    [[item :: [?Label : _] : more], parity] => [item : AlignState [more, parity]]
-    [[word : more], parity] => [word : AlignState [more, Invert parity]]
-
 StateImage code => StateBytes Locate [
     Append [StateHeader Header ~, Append [AlignCode Append [code, [Addi [10, 0, 0], Addi [17, 0, 93], Ecall]], Branch [Any [MayStop, code], StateErrors ~, ~]]],
     .,
@@ -5980,7 +6030,7 @@ Escape
 ;; Final octets, a batch of file keys, or one generator and its octet input.
 Reply
     [[?Targets, names]] => [3 : names]
-    [[?Ready, result]] => [0 : Build [result]]
+    [[?ProjectReady, result]] => [0 : Build [result]]
     [[?Read, keys]] => [1 : Keys keys]
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 

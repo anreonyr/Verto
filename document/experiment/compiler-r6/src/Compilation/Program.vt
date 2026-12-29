@@ -10,4 +10,4 @@ ProgramImage
         => PlatformChoice [Definition [PlatformKey ~, rules], entry, rules]
     [entry : rules] => StreamImage [entry, rules]
 
-StreamImage [entry, rules] => [0 : LinkImage [entry, Native [LowerRules [entry, rules]], Alphabet [CodeRange ~]]]
+StreamImage [entry, rules] => BuildStream [entry, Native [LowerRules [entry, rules]]]

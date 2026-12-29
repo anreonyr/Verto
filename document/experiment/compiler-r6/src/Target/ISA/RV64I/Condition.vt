@@ -5,7 +5,7 @@
 ;; borrow registers that are dead in both continuations. A taken
 ;; equality skips one JAL, so arm size is independent of B-type reach.
 CheckedPlan
-    [[?Ready, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
+    [[?PlannedPhases, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
     [[?Problem, n], _, ~] => [n]
     [[?Problem, n], _, _] => BranchFailure n
     [[?Fork, [a, b], left, right], free, path]

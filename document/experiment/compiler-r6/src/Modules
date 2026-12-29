@@ -51,6 +51,7 @@ Target/ABI/Entry.vt
 Target/System/Process.vt
 Target/System/ByteService.vt
 Target/System/Memory.vt
+Target/System/Quota.vt
 Target/Image/Directory.vt
 Target/ISA/RV64I/Encode.vt
 Target/Layout/Atoms.vt
@@ -70,7 +71,9 @@ Runtime/Stream.vt
 Runtime/Process.vt
 Compilation/Dependency.vt
 Target/Layout/Node.vt
+Target/Layout/Payload.vt
 Target/ISA/RV64I/Runtime.vt
+Target/ISA/RV64I/Copy.vt
 Target/Image/ELF.vt
 Target/Image/Relocation.vt
 Target/Image/Stream.vt

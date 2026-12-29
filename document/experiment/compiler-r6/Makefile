@@ -8,3 +8,15 @@ verify:
 	sh verify.sh
 rebuild:
 	sh release/rebuild.sh
+
+build/observer: tools/Guest.c tools/Observe.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -DOBSERVER $< -o $@
+build/buffer: tools/Guest.c tools/Buffer.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -DBUFFERED $< -o $@
+build/buffer-observer: tools/Guest.c tools/Observe.h tools/Buffer.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -DOBSERVER -DBUFFERED $< -o $@
+.PHONY: observers
+observers: guest build/observer build/buffer build/buffer-observer

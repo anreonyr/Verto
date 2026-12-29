@@ -1,4 +1,4 @@
-RLoc Problem MLoc Prior Current PlusWord Lit64 DLoc PLoc Passive Witness SpecMode Port Waiting
+RLoc Problem MLoc Prior Current PlusWord Lit64 DLoc PLoc Passive Witness SpecMode Port Waiting PlannedPhases
 ;; Keep incoming Forms symbolic. A later phase may need the saved version after an overwrite.
 
 IncomingCells
@@ -17,7 +17,7 @@ StateDecision [job :: [entry, rules, cells], facts]
 TargetPhases [result, target, job] => DecidePhases [StatePhases [result, target], target, job]
 DecidePhases [phases, target, job] => PendingTest [StateIssue phases, phases, target, job]
 PendingTest
-    [0, phases, _, _] => Ready [phases]
+    [0, phases, _, _] => PlannedPhases [phases]
     [[?Waiting, a, b], _, target, job]
         => CompareOperands [[ContentSource [a, target], ContentSource [b, target]], [a, b], target, job]
     [n, _, _, _] => Problem [n]

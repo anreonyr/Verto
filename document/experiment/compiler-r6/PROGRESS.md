@@ -36,3 +36,9 @@ sh tools/publish.sh ./guest history/r5/release/Verto.elf build/c。清单 src/Mo
 ## E1 · 新运行时
 
 已删除 Transition/Execution.vt。RunStream 的普通规则和 Cell 经 RuntimeSteps、SelectChange、SelectTransfer 产生运行时分支。回收改为显式根扫描、队列标记和线性归还。共享改为显式帧，同槽发布。服务接口处理获准前缀与完成数。第一次组合时旧指令标签与词法身份有重名，r5 拒绝，marker 78。改为按职责独立声明、命名后，sh tools/publish.sh ./guest history/r5/release/Verto.elf build/e，r5 直接编译输出的 Verto.vt 得到 G1，G1 编译同一源码得 G2，G2 编译得 G3，cmp 通过。最近可用 release/Verto.vt 和 release/Verto.elf。G2 与 G3 均为 695448 字节。独立复测两个迷宫、前端、旧例、状态和更新。历史 101 份源码逐一执行，46 次拒绝，12 份程序 129 次执行。FailingProjection 的 127 字节输入两次均失败并且零输出，旧观察器从 Nil 临时借出的字段读到堆地址 268439520，未规定的 marker 为 15。新 Nil 无链，得到 0。tools/legacy.py 核实全部指针和规定的诊断。下一步为目标变体和独立观察器。
+
+## E2–E5 · 目标与边界
+
+以 tools/Observe.h 独立遍历回收前的可达图并记录执行 PC、分配代号与同槽发布。E2 建立可替换的偏移、寄存器、指令选择、配额、方言和流服务。E3 的栈检查用了十六进制转换不接受的小写字母。修正为大写后，E4 仍在普通 Echo 生成阶段失败。减去栈检查或对齐运算仍失败。新增 9 条指令触发奇数尾部补齐，原 AlignState 直接用寄存器号 0，流式程序在绑定表中找不到对应角色。E5 改为共享 AlignPackets，两个入口各自传入 0 或 Zero。使用原 50 亿步预算，命令同 E1，将 build/e 换为 build/e5，见 logs/stages/e5.log。可用的 release 为 E5，698976 字节，G2 等于 G3。历史迁移快照的 bridge/check.sh 单独设置 60 亿步。
+
+先定 tests/impact.json 的允许范围，再运行 make observers 和 python3 tools/variants.py build/check-targets --jobs 4。四份完整配置分别进入固定点，另四份用于资源不足与回收。用小堆的 Sharing 观察到第 33 次领取的槽仅发布一次，扫描序号从 4 到 5 后重新观察了同一代。错误链头分别在 53、55 步退出 1，零输出。下一项是把动态对照、完整历史重放与独立构建接入统一复验。

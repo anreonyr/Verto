@@ -1,4 +1,4 @@
-Back Load ConstructPair FarSkip ReturnFar
+Back Load FarSkip ReturnFar
 
 ;; The short packet call uses a signed immediate from the image base.
 ;; Only this bounded entry table must stay near the header. Internal

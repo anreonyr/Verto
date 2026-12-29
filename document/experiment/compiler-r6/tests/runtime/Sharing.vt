@@ -1,0 +1,18 @@
+
+;; One logical Later value, two readers separated by a real list build.
+;; Empty input selects the failure body. Nonempty input never opens it.
+Main input => Duplicate [Later input, input]
+Duplicate [pending, input] => ObserveFirst [pending, pending, input]
+
+Later [_ : _] => ['L', 'R']
+Later ~ => Fault ~
+Fault [x] => [x]
+
+ObserveFirst [[x, y], again, input] =>
+    ObserveAgain [x, y, Rebuild [input, ~], again]
+
+Rebuild
+    [~, built] => built
+    [[x : xs], built] => Rebuild [xs, [x : built]]
+
+ObserveAgain [x, y, [_ : _], [x, y]] => [x, y, x, y]

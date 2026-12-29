@@ -3,10 +3,10 @@
 ;; collector link. A free node owns the former kind word. A certificate
 ;; lives above the kind, which can always be read independently.
 SlotSize ~ => 32
+;; A left shift preserving only the low five bits tests slot alignment.
+SlotAlignmentShift ~ => 59
 WordSize ~ => 8
 HighWord ~ => 32
-HeadOffset ~ => 8
-TailOffset ~ => 16
 KindOffset ~ => 0
 TraceOffset ~ => 24
 

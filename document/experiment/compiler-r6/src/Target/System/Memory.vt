@@ -3,9 +3,6 @@ InitialBytes MaximumBytes ResizeArena KeepSize
 ;; The writable ELF segment already reserves the whole permitted
 ;; arena. Opening and extending it acknowledge a bounded prefix. A
 ;; refusal leaves the previous prefix intact and never calls a host.
-InitialRegion ~ => [0, 0, 16, 0, 0, 0, 0, 0]
-MaximumRegion ~ => [0, 0, 0, 240, 1, 0, 0, 0]
-
 RegionService
     [?OpenRegion, ok, denied] => [
         Ld [Capacity, ImageBase, Label [InitialBytes]],

@@ -1,4 +1,4 @@
-Read Ready Targets
+Read ProjectReady Targets
 ;; Report missing inputs before the innermost unresolved generator.
 
 ;; A pending producer still owes an output. Read missing files first. Reject an active generator cycle.
@@ -53,7 +53,7 @@ Materialize
 Canonical [[prefix, root]] => [prefix, UnitAddress [root]]
 
 Resume
-    [key, inputs, files, [?Ready, rules]] => Invoke [key, ArgumentsOf [inputs, files], rules]
+    [key, inputs, files, [?ProjectReady, rules]] => Invoke [key, ArgumentsOf [inputs, files], rules]
     [_, _, _, pending] => pending
 
 Goal [goal, env :: [script, _, a], active]
@@ -76,7 +76,7 @@ Gathered
 ;; same rules. Active targets reject producer cycles independently of imports.
 NextStep
     [[_, [_, files, _], _, owner, entry, _], [units, [~, ~, _]]]
-        => Ready [Arrange [[owner, entry, Materialize [units, files]]]]
+        => ProjectReady [Arrange [[owner, entry, Materialize [units, files]]]]
     [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
     [_, [_, [missing, _, _]]] => Read [Reverse missing]
 

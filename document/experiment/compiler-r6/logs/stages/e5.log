@@ -1,0 +1,29 @@
+E2 through E5 built by sh tools/publish.sh ./guest history/r5/release/Verto.elf build/<stage>, then the r5 compiler, G1 and G2 compile Verto.vt.
+e2
+{"status":0,"marker":-1,"steps":2477932242,"heap":25060576,"stack":200,"size":660280}
+{"status":0,"marker":-1,"steps":3794934829,"heap":26109152,"stack":200,"size":696568}
+{"status":0,"marker":-1,"steps":2289291176,"heap":33554432,"stack":449928,"size":696568}
+cc2abbf9cd1d9999b46df3118f955dfecbf611c51766ad197a2674f9306445bb  build/e2/Verto.vt
+e3d8152108fd7abdb3fe8440d40520400bd0995e8937d5c39946d2b0f940244b  build/e2/G1.elf
+ef9af8885ac87c729edf332522154f8f59d219f6298fe7cc3be29f23e5387006  build/e2/G2.elf
+ef9af8885ac87c729edf332522154f8f59d219f6298fe7cc3be29f23e5387006  build/e2/G3.elf
+e3
+{"status":0,"marker":-1,"steps":2489140164,"heap":25092000,"stack":200,"size":662120}
+{"status":1,"marker":0,"steps":3021730502,"heap":19849120,"stack":200,"size":0}
+442c00638bce95ae9c00a48865bb205364fa256ae3c6733a7e524d6fd9a309d8  build/e3/Verto.vt
+2d3d8ae7c75475725e707553ba9895c4752bddb436314e9bc628c7bbdb04847a  build/e3/G1.elf
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  build/e3/G2.elf
+e4
+{"status":0,"marker":-1,"steps":2489369701,"heap":25093856,"stack":200,"size":662120}
+{"status":1,"marker":0,"steps":3039623724,"heap":19850976,"stack":200,"size":0}
+29c73fae0116c68f703f21d0b9d678ffddcb0f0d90c3c63622730241b5809a46  build/e4/Verto.vt
+cf8efc351f5ff51426378cd12bf8ae9ffcb7d20cb5cd1f2fac970e72949da25d  build/e4/G1.elf
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  build/e4/G2.elf
+e5
+{"status":0,"marker":-1,"steps":2490601212,"heap":25099872,"stack":200,"size":662232}
+{"status":0,"marker":-1,"steps":3821869757,"heap":26148448,"stack":200,"size":698976}
+{"status":0,"marker":-1,"steps":2378685073,"heap":33554432,"stack":450608,"size":698976}
+ca8b5d41008332bc4920e03fd06228a7c9d5a403d3e5da09ed3138ba3391a041  build/e5/Verto.vt
+b81d944b64e5c40eba86fd019cd1b5a296272ca4a7bef2f7d7cd5ea5854bef28  build/e5/G1.elf
+1b293fee19fcc53fcc7690ebb1d336831ff58ae804779ae16e5c8ccf97be31be  build/e5/G2.elf
+1b293fee19fcc53fcc7690ebb1d336831ff58ae804779ae16e5c8ccf97be31be  build/e5/G3.elf

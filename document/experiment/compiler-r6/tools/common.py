@@ -31,11 +31,11 @@ def record(path, obj):
     Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False) + '\n')
 
 
-def run(elf, data=b'', *, vm=GUEST, status=0, expect=None, timeout=650, args=()):
+def run(elf, data=b'', *, vm=GUEST, status=0, expect=None, timeout=650, args=(), env=None):
     """Return bytes and the guest's own counters, rejecting traps even for negative tests."""
     if isinstance(data,Path):
         data = data.read_bytes()
-    proc = subprocess.run([vm, elf, *args], input=data, capture_output=True, timeout=timeout)
+    proc = subprocess.run([vm, elf, *args], input=data, capture_output=True, timeout=timeout, env=env)
     require(proc.returncode in (0,1) and (status is None or status==proc.returncode),
             'unexpected exit', str(elf), proc.returncode, proc.stderr[:380], proc.stdout[:24], digest(data))
     stats = json.loads(proc.stderr)

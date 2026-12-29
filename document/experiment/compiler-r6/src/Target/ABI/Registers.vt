@@ -17,5 +17,3 @@ Pinned ~ => [
 ;; A guarded operand uses an independent scratch home. The second
 ;; expression cannot overwrite the first source while materializing.
 OperandPool ~ => [VolatileRight, OperandRight]
-
-TransferWord [to, from] => Addi [to, from, 0]

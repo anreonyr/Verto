@@ -8,14 +8,6 @@ StateHeader
     [[?Label, ?StackBase] : _] => [Label [Boot]]
     [item : more] => [item : StateHeader more]
 
-;; Labels consume no instruction slot, including nested alternatives.
-AlignCode words => AlignState [words, .]
-AlignState
-    [~, .] => ~
-    [~, *] => [Addi [0, 0, 0]]
-    [[item :: [?Label : _] : more], parity] => [item : AlignState [more, parity]]
-    [[word : more], parity] => [word : AlignState [more, Invert parity]]
-
 StateImage code => StateBytes Locate [
     Append [StateHeader Header ~, Append [AlignCode Append [code, [Addi [10, 0, 0], Addi [17, 0, 93], Ecall]], Branch [Any [MayStop, code], StateErrors ~, ~]]],
     .,

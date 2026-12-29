@@ -29,6 +29,7 @@ StoreValue
 SelectValue
     [to, [?FieldValue, base, field]] => FieldRead [to, Home base, field]
     [to, [?SlotAfter : from]] => [Addi [to, Home from, SlotSize ~]]
+    [to, [?SlotRemainder : from]] => [Slli [to, Home from, SlotAlignmentShift ~]]
     [to, [?FollowingWord : from]] => [Addi [to, Home from, WordSize ~]]
     [to, [?SingletonSlot : from]] => [Addi [to, Home from, SlotSize ~]]
     [to, [?OneLess : from]] => [Addi [to, Home from, Neg [1]]]
@@ -73,7 +74,11 @@ BranchOp
     ?EqualTo => Beq
     ?Smaller => Bltu
 
-SaveFrame fields => Append [FrameWords [Sd, fields, FrameOffsets ~], [Addi [Stack, Stack, FrameSpace fields]]]
+SaveFrame fields => Concat [
+    GuardFrame ~,
+    FrameWords [Sd, fields, FrameOffsets ~],
+    [Addi [Stack, Stack, FrameSpace fields]]
+]
 LoadFrame fields => [Addi [Stack, Stack, Neg [FrameSpace fields]] : FrameWords [Ld, fields, FrameOffsets ~]]
 
 FrameWords

@@ -1,4 +1,4 @@
-InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry
+InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind
 
 ;; Observe the current kind. A reader of an already published value
 ;; returns through its own continuation. A pending reader retains the
@@ -43,9 +43,13 @@ ReturnPairValue ~ => Concat [
 ;; field. Do not copy a proof from a different physical occurrence.
 ShareValue ~ => [
     At [PublishValue],
+    Cell { ObservedTag FieldValue [CurrentValue, SlotTag] },
+    When [EqualTo [ObservedTag, NilTag], [PublishKind]],
     Cell { [DestinationNode, FirstChild] FieldValue [CurrentValue, FirstChild] },
+    When [EqualTo [ObservedTag, AtomTag], [PublishKind]],
     Cell { [DestinationNode, SecondChild] FieldValue [CurrentValue, SecondChild] },
-    Cell { [DestinationNode, SlotTag] FieldValue [CurrentValue, SlotTag] },
+    At [PublishKind],
+    Cell { [DestinationNode, SlotTag] ObservedTag },
 
     At [RestoreDelay],
     RestoreReader ~,

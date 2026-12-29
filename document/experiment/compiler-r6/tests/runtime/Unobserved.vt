@@ -1,0 +1,10 @@
+
+;; The same invalid form is harmless when discarded, selected by Site,
+;; or overwritten. Forcing that form is a separate failing control.
+Main [which] => Use [which, Cell { 'S' (Fault ~) }]
+Use
+    ['D', _] => ['Y']
+    ['S', cell] => [&cell]
+    ['W', cell] => [#(cell { # => 'N' })]
+    ['F', cell] => [#cell]
+Fault [_] => '!'

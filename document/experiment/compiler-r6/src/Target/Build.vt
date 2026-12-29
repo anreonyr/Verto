@@ -1,6 +1,19 @@
 
 ;; Bind one layout, calling convention and runtime before resolving program references.
 
+;; A two-source guard can observe two independent old fields. Both
+;; scratch homes must be volatile, physically distinct and available.
+BuildStream [entry, ops] =>
+    Branch [CanMaterialize OperandPool ~, [0 : LinkImage [entry, ops, Alphabet [CodeRange ~]]], [5]]
+
+CanMaterialize
+    [a, b : _] => Branch [All [VolatileRole, [a, b]], DistinctOperands [a, b, Pinned ~], No]
+    _ => No
+
+VolatileRole role => ContainsFlat [role, [VolatileLeft, VolatileRight, OperandRight]]
+DistinctOperands [a, b, bindings] =>
+    IfSame [[Physical [a, bindings], Physical [b, bindings]], No, Yes]
+
 LinkImage [entry, ops, table] => AssembleImage [entry, ops, Machine [table, StreamTarget ~]]
 
 Machine [table, rows]
@@ -14,4 +27,4 @@ AssembleImage [entry, ops, [kit, start, runtime]]
 
 ;; The same lowered runtime is linked into every stream image. State
 ;; images use the common encoder and do not need this graph.
-StreamTarget ~ => AlignCode Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
+StreamTarget ~ => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
