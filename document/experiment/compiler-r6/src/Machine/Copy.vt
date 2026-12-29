@@ -1,0 +1,38 @@
+
+;; Retire a destination without readers, or break a cycle with one free location.
+
+;; Source cycles are the only reason an otherwise pure permutation
+;; requires a free register. First retire a destination with no remaining
+;; readers. If none exists save one live value and redirect every reader.
+ScheduleCopies
+    [~, _] => [0]
+    [moves, free] => RetireCopy [SafeCopy [moves, ~, moves], moves, free]
+
+SafeCopy
+    [~, _, _] => ~
+    [[edge :: [d, s] : rest], skipped, moves]
+        => Branch [Reader [d, moves], SafeCopy [rest, [edge : skipped], moves], [d, s : Turn [skipped, rest]]]
+
+Reader
+    [_, ~] => No
+    [r, [[_, r] : _]] => Yes
+    [r, [_ : rest]] => Reader [r, rest]
+
+RetireCopy
+    [[d, s : rest], _, free] => Precede [[Addi [d, s, 0]], ScheduleCopies [rest, free]]
+    [~, moves :: [[r, _] : _], free :: [t : _]]
+        => Precede [[Addi [t, r, 0]], ScheduleCopies [Redirect [moves, r, t], free]]
+    [~, _, ~] => [5]
+
+Redirect
+    [~, _, _] => ~
+    [[[d, r] : rest], r, t] => [[d, t] : Redirect [rest, r, t]]
+    [[edge : rest], r, t] => [edge : Redirect [rest, r, t]]
+
+Precede
+    [code, [0 : more]] => [0 : Append [code, more]]
+    [_, problem] => problem
+
+FinishPlatform
+    [[0 : code], probe] => [0 : Append [code, probe]]
+    [problem, _] => problem

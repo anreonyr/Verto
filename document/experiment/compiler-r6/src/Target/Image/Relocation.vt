@@ -1,0 +1,80 @@
+Here NextPacket AfterPacket Column
+;; Count actual instruction words before rebasing labels. A payload pointer uses a full packet.
+
+;; The cursor names one word within a packet. Labels consume no words.
+;; WordAt and NextPC also drive user-code relocation. Data contributes its
+;; actual length. A fixed-size pointer or header field occupies one packet.
+Origin ~ => FirstPage [PacketIndex [Aligned ~, (.....)], PacketIndex [CodeRange ~, (........)]]
+FirstPage [lo, mid] => [lo, mid, PacketIndex [PagePairs [CodeRange ~], (.....)], [lo, mid]]
+PagePairs [pages :: [_ : rest]] => ZipWith [Pass, pages, rest]
+
+PacketSize bit => Reverse [., . : WordAt [NextPC [Origin ~], bit]]
+
+AdvanceData
+    [~, pc] => pc
+    [[_, _, _, _, _, _, _, _ : rest], pc] => AdvanceData [rest, NextPC [pc]]
+
+;; A nested instruction supplies its result directly to this row.
+;; Each unfinished left operand removes one position from the right.
+;; An inner result can occupy the same position as its last input.
+;; The depth names an outstanding use. Numbers here are not RV fields.
+Operands
+    [[op, [f, a, b], [g, c, d], k], free :: [x : tail :: [y : _]], rest]
+        => Operands [[f, x, a, b], free, Operands [[g, y, c, d], tail, [[op, x, y, k] : rest]]]
+    [[op, [f, a, b], y, k], free :: [x : _], rest]
+        => Operands [[f, x, a, b], free, [[op, x, y, k] : rest]]
+    [[op, x, [g, a, b], k], free :: [y : _], rest]
+        => Operands [[g, y, a, b], free, [[op, x, y, k] : rest]]
+    [word, _, rest] => [word : rest]
+
+FlatRows rows => ExpandRows [rows, CodeRange ~]
+
+ExpandRows
+    [~, _] => ~
+    [[[?Block : run] : rest], free] => ExpandRows [Append [run, rest], free]
+    [[word : rest], free] => Operands [word, free, ExpandRows [rest, free]]
+
+Locate
+    [~, ., pc, labels, rev] => [pc, labels, Reverse rev]
+    [[[?Label : key] : rest], bit, pc, labels, rev]
+        => Locate [rest, bit, pc, Insert [key, WordAt [pc, bit], labels], rev]
+    [[row :: [?Data, raw] : rest], ., pc, labels, rev]
+        => Locate [rest, ., AdvanceData [raw, pc], labels, [row : rev]]
+    [[row :: [?Pointer : _] : rest], ., pc, labels, rev]
+        => Locate [rest, ., NextPC [pc], labels, [row : rev]]
+    [[?Extent : rest], ., pc, labels, rev]
+        => Locate [rest, ., NextPC [pc], labels, [Extent : rev]]
+    [[?Entry : rest], ., pc, labels, rev]
+        => Locate [rest, ., NextPC [pc], labels, [Entry : rev]]
+    [[word : rest], ., pc, labels, rev]
+        => Locate [rest, *, pc, labels, [AtWord [word, WordAt [pc, .]] : rev]]
+    [[word : rest], *, pc, labels, rev]
+        => Locate [rest, ., NextPC [pc], labels, [AtWord [word, WordAt [pc, *]] : rev]]
+
+AtWord
+    [[?Jal, r, [?Label : key]], pc] => [Here, Jal, r, pc, key]
+    [[?Beq, a, b, [?Label : key]], pc] => [Here, Beq, a, b, pc, key]
+    [[?Bne, a, b, [?Label : key]], pc] => [Here, Bne, a, b, pc, key]
+    [[?Bltu, a, b, [?Label : key]], pc] => [Here, Bltu, a, b, pc, key]
+    [word, _] => word
+
+PositionOf [key, labels] => BoundValue [Lookup [key, labels]]
+
+RelativeWord [target, origin]
+    => SignedDelta [Reverse Displace [target, origin, .], target, origin]
+
+SignedDelta
+    [bits :: [. : _], _, _] => Append [bits, (..)]
+    [[* : _], target, origin] => Neg [Reverse [., . : Displace [origin, target, .]]]
+
+Rebase
+    [labels, [?Here, op, d, pc, key]] => [op, d, RelativeWord [PositionOf [key, labels], pc]]
+    [labels, [?Here, op, a, b, pc, key]] => [op, a, b, RelativeWord [PositionOf [key, labels], pc]]
+    [_, word] => word
+
+;; Use the very same two passes for branches inside the indirect entry.
+GatePackets [_, labels, rows] => PackWords Map [With [Rebase, labels], rows]
+
+PackWords
+    ~ => ~
+    [a, b : rest] => [Block [a, b] : PackWords rest]

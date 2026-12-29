@@ -1,0 +1,59 @@
+
+;; Read required sources before publishing. Passive identities can disappear after validation.
+
+OnePhase [rows, free, cache] => CheckPhase [Agreement rows, DropSelf [rows, cache], [free, cache, ~]]
+
+;; Unchanged demands are free only if no other write can affect them.
+;; Keep intersecting identities as read-only witnesses for agreement.
+;; A prior value in the cache belongs to an earlier version.
+Writers [rows, cache] => Filter [With [NeedsWrite, cache], rows]
+NeedsWrite
+    [cache, [d, [?Passive, v]]] => NeedsWrite [cache, [d, v]]
+    [cache, [d, v :: [?Prior, s]]] => IfSame [[d, s], Choose [KnownValue [v, cache], Yes, No], Yes]
+    [_, [d, [?Current, s]]] => Not SameTree [d, s]
+    _ => Yes
+
+DropSelf [rows, cache] => RetainChecks [rows, cache, Writers [rows, cache]]
+RetainChecks
+    [~, _, _] => ~
+    [[row :: [d, v] : rest], cache, writes]
+        => RetainDemand [NeedsWrite [cache, row], d, v, writes, RetainChecks [rest, cache, writes]]
+RetainDemand
+    [?Yes, d, [?Passive, _], _, rest] => [[d, Problem [3]] : rest]
+    [?Yes, d, v, _, rest] => [[d, v] : rest]
+    [?No, d, [?Passive, v], writes, rest] => RetainDemand [No, d, v, writes, rest]
+    [?No, d, v, writes, rest] => Branch [Threatened [d, writes], [[Witness [d], v] : rest], rest]
+
+CheckPhase
+    [0, rows, state] => PlanPhase [rows, state]
+    [n, _, _] => [n]
+
+;; A single safe destination may hold its own result. For a general
+;; parallel copy finish all necessary observations before any overwrite.
+PlanPhase
+    [[[[?RLoc, d], [?Lit64, bits]]], _] => [0 : LiteralWords [d, bits]]
+    [[[[?RLoc, d], [?Prior, [?MLoc, k, w]]]], [_, ~, _]] => [0, LoadWidth [w, d, 8, k]]
+    [[[[?RLoc, d], [?PlusWord, [?Prior, [?RLoc, a]], [?Prior, [?RLoc, b]]]]], [_, ~, _]]
+        => [0, Add [d, a, b]]
+    [[row :: [[?RLoc, d], [?PlusWord, [?Prior, [?RLoc, a]], [?Lit64, bits]]]], state :: [_, ~, _]]
+        => PlusField [ShortField bits, d, a, row, state]
+    [rows, state] => DeferLiterals [rows, rows, state, ~, ~]
+
+;; An unshared immediate destination has no source lifetime. Write it
+;; only after the old register content is dead and every check has passed.
+DeferLiterals
+    [~, _, state, rev, late] => FinishPlatform [PrepareRows [Reverse rev, state, ~], Reverse late]
+    [[row :: [[?RLoc, d], [?Lit64, bits]] : rest], all, state, rev, late]
+        => Branch [
+            SingleDestination [Filter [With [DestinationIs, d], all]],
+            DeferLiterals [rest, all, state, rev, Turn [LiteralWords [d, bits], late]],
+            DeferLiterals [rest, all, state, [row : rev], late]
+        ]
+    [[row : rest], all, state, rev, late] => DeferLiterals [rest, all, state, [row : rev], late]
+SingleDestination
+    [_] => Yes
+    _ => No
+DestinationIs
+    [n, [[?RLoc, n], _]] => Yes
+    [n, [[?Witness, [?RLoc, n]], _]] => Yes
+    _ => No

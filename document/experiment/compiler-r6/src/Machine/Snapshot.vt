@@ -1,0 +1,76 @@
+
+;; Save a previous version only across a write that can change a later read.
+
+;; A saved operand survives a publication only when an actual future
+;; read of the incoming version crosses a possible physical overwrite.
+;; Saving an address and reading the data behind it are distinct events.
+DrivePhases [batches, free]
+    => FinishPlatform [AcrossPhases [batches, free, ~], WithProbes [LastPhase batches, [28, 29], [30, 31]]]
+
+LastPhase
+    [rows] => rows
+    [_ : more] => LastPhase more
+
+AcrossPhases
+    [[rows], pool, saved] => OnePhase [rows, RemainingPool [pool, saved], saved]
+    [[rows : more], pool, saved]
+        => SaveAcross [
+            OldReads more,
+            Writers [rows, saved],
+            [RemainingPool [pool, saved], saved, ~],
+            [rows, more, pool]
+        ]
+
+RemainingPool [pool, saved] => Filter [With [Usable, Map [SavedReg, saved]], pool]
+SavedReg [_, r] => r
+
+OldReads
+    term :: [?Prior, loc] => [term : OldReads loc]
+    [?Lit64, _] => ~
+    [?RLoc, _] => ~
+    [?MLoc, _, _] => ~
+    [a : b] => Append [OldReads a, OldReads b]
+    _ => ~
+
+SaveAcross
+    [~, _, [free, cache, rev], [rows, more, pool]]
+        => Precede [Reverse rev, ContinuePhases [OnePhase [rows, free, cache], more, pool, cache]]
+    [[term :: [?Prior, loc] : rest], writes, state :: [_, cache, _], next]
+        => RequireOld [KnownValue [term, cache], Threatened [loc, writes], term, rest, writes, state, next]
+
+RequireOld
+    [~, ?Yes, term, rest, writes, state, next]
+        => SavedOld [KeepOld [term, state], rest, writes, next]
+    [_, _, _, rest, writes, state, next] => SaveAcross [rest, writes, state, next]
+
+KeepOld
+    [term :: [?Prior, [?RLoc, a]], [[r : free], cache, rev]]
+        => [0, r, [free, [[term, r] : cache], [Addi [r, a, 0] : rev]]]
+    [_, [~, _, _]] => [5]
+    [term, state] => ObtainWord [term, state]
+
+SavedOld
+    [[0, _, state], rest, writes, next] => SaveAcross [rest, writes, state, next]
+    [failure, _, _, _] => failure
+
+ContinuePhases
+    [[0 : code], more, pool, cache]
+        => Precede [code, AcrossPhases [more, pool, Filter [With [StillRead, OldReads more], cache]]]
+    [failure, _, _, _] => failure
+
+StillRead [uses, [term, _]] => Contains [term, uses]
+
+Threatened
+    [_, ~] => No
+    [loc, [[d, _] : more]] => Also [Intersects [loc, d], Threatened [loc, more]]
+
+Intersects
+    [[?RLoc, a], [?RLoc, b]] => SameTree [a, b]
+    [[?RLoc, _], _] => No
+    [_, [?RLoc, _]] => No
+    [[?MLoc, a, w], [?MLoc, b, n]]
+        => SameBlock [Branch [Wider [w, n], w, n], Reverse a, Reverse b]
+    _ => Yes
+
+SameBlock [w, a, b] => BlockMatch [Region [w, a], Region [w, b]]
+BlockMatch [[a : _], [b : _]] => SameTree [a, b]

@@ -1,0 +1,10 @@
+
+;; The private identity distinguishes a stored Form from the leaf observation of an ordinary tree.
+
+;; Unspellable names distinguish a Cell from data. Its payload is one
+;; Pair of arbitrary trees. Neither child is matched to identify the tag.
+;; These two ordinary rules give expression projections a lazy call site.
+TreeAccessors x => [
+    [[Id [[249, 2]], G [[K [[249, 1]], x, Front, Hole]]], [x]],
+    [[Id [[249, 3]], C [View], x], [x]]
+]

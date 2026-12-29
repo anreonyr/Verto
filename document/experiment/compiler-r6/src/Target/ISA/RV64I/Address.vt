@@ -1,0 +1,27 @@
+
+;; Check alignment and the complete accessible window before an indirect access.
+
+;; Alignment plus a bound on the first byte suffices because each
+;; supported width divides the window size. Bad accesses exit with 3.
+CheckAddress [r, w] => [
+    Addi [10, 8, IField [(*...........)]],
+    Bgeu [r, 10, 8],
+    Jal [0, Label [Inspect]],
+    Addi [10, 8, IField [(.***********)]],
+    Bgeu [10, r, 8],
+    Jal [0, Label [Inspect]],
+    Andi [10, r, MaskByte w],
+    Beq [10, 0, 8],
+    Jal [0, Label [Inspect]]
+]
+
+IndirectLoad
+    [[0, a, [[r : free], cache, rev]], term, w]
+        => [0, r, [free, [[term, r] : cache], [LoadWidth [w, r, a, (............)] : Turn [CheckAddress [a, w], rev]]]]
+    [[0, _, _], _, _] => [5]
+    [failure, _, _] => failure
+
+IndirectStore
+    [[0, a, [free, cache, rev]], w, r, rest, ready]
+        => PrepareRows [rest, [free, cache, Turn [CheckAddress [a, w], rev]], [[PLoc [a, w], r] : ready]]
+    [failure, _, _, _, _] => failure

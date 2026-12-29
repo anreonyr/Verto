@@ -1,0 +1,48 @@
+
+;; Distinguish observed, computed and passive incoming contents before planning a write.
+
+ContentSource
+    [stop :: [?Waiting, _, _], _] => stop
+    [stop :: [?Problem, _], _] => stop
+    [[?Port, site], target] => Prior [Mapped [site, Read, target]]
+    [[?P, [?K, [54, 51]], [?P, site, ~]], target] => Current [Mapped [site, Read, target]]
+    [[?P, [?K, [52, 51]], [?P, x, [?P, y, ~]]], target]
+        => AddWords [ContentSource [x, target], ContentSource [y, target]]
+    [[?K, text], _] => WordNumber text
+    [bits :: [?P, _, _], _] => WordBits [bits, ~]
+    _ => Problem [7]
+
+AddWords
+    [[?Lit64, a], [?Lit64, b]]
+        => WordSum SplitLow [(................................................................), Sum [Reverse a, Reverse b], ~]
+    [a :: [?Lit64, _], b :: [?Prior, [?RLoc, _]]] => PlusWord [b, a]
+    [x, y] => PlusWord [x, y]
+WordSum [low, _] => Lit64 [low]
+
+WordNumber
+    [45 : digits] => ReadMagnitude [Neg, digits]
+    digits => ReadMagnitude [Yes, digits]
+
+ReadMagnitude [sign, digits] => Branch [IsDecimal digits, CheckedNumber [sign, MagnitudeText digits], Problem [7]]
+IsDecimal
+    ~ => No
+    digits => All [IsNumeral, digits]
+IsNumeral n => ContainsFlat [n, [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]]
+
+CheckedNumber [sign, bits] => FitsWord [Compare [bits, (................................................................)], sign, bits]
+FitsWord
+    [?Less, _, _] => Problem [7]
+    [_, ?Neg, bits] => SignedWord Twos Reverse u64 bits
+    [_, _, bits] => Lit64 [u64 bits]
+SignedWord
+    bits :: [* : _] => Lit64 [bits]
+    bits => Branch [All [IsZero, bits], Lit64 [bits], Problem [7]]
+WordBits
+    [stop :: [?Waiting, _, _], _] => stop
+    [stop :: [?Problem, _], _] => stop
+    [[?P, stop :: [?Waiting, _, _], _], _] => stop
+    [[?P, stop :: [?Problem, _], _], _] => stop
+    [~, rev] => CheckedNumber [Yes, Reverse rev]
+    [[?P, [?K, [46]], tail], rev] => WordBits [tail, [. : rev]]
+    [[?P, [?K, [42]], tail], rev] => WordBits [tail, [* : rev]]
+    _ => Problem [7]

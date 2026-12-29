@@ -1,0 +1,92 @@
+
+;; Specialize known structure without reading an unobserved machine location.
+
+;; During state specialization an incoming Form denotes the canonical
+;; unsigned decimal Name of the corresponding machine word. It is atomic,
+;; even though we do not yet know its spelling. No other value interpreter
+;; sees a Port. Keep the same ordered Search and lazy Substitute protocol.
+RunTarget [program :: #[_ : _], name, args, facts]
+    => FinishRow [[program, SpecMode [facts]], [K [name] : args]]
+TryTarget row => Search [TargetMatch, TargetSelection, TargetExhausted, row]
+TargetSelection
+    [~, _ : rest] => TryTarget rest
+    row :: [[[_, _]], _, _, _, _] => ValueBody row
+    [signal : _] => signal
+
+TargetExhausted
+    [ctx, [?P, [?P, key, _], args]] => TargetExhausted [ctx, P [key, args]]
+    [[program, _], [?P, [?K, name], args]] => Choose [Definition [name, program], Problem [8], P [K [name], args]]
+    _ => Problem [8]
+
+;; A capture is irrefutable and must never inspect its argument.
+;; On a real test, a pending comparison suspends the whole decision,
+;; including the suffix of the current pattern and later candidates.
+TargetMatch
+    [?Anon, _ : state] => Advance [TargetMatch, state]
+    [[?Label, name, pat], arg, env : rest] => TargetMatch [V [name], arg, env, pat, arg : rest]
+    [[?C, kind, pat], arg : state] => TargetMatch [pat, TargetView [kind, arg] : state]
+    row :: [[?V, name], _, [_, table] : _] => BindTarget [Find [name, table] : row]
+    [_, stop :: [?Waiting, _, _] : _] => stop
+    [_, stop :: [?Problem, _] : _] => stop
+    [[?P, a, b], [?P, x, y], env : rest] => TargetMatch [a, x, env, b, y : rest]
+    [~, ~ : state] => Advance [TargetMatch, state]
+    [k :: [?K, _], x, env :: [[?SpecMode, facts], _] : rest]
+        => ContinueTest [TargetEqual [k, x, facts], [env : rest]]
+    _ => ~
+
+BindTarget
+    [~ : row] => Advance [TargetMatch, BindName row]
+    [[old], _, item, env :: [[?SpecMode, facts], _] : rest]
+        => ContinueTest [TargetEqual [old, item, facts], [env : rest]]
+
+ContinueTest
+    [?Yes, state] => Advance [TargetMatch, state]
+    [?No, _] => ~
+    [signal, _] => signal
+
+TargetView
+    [?View, [?P, [?K, [249, 1]], [?P, _, f]]] => f
+    [_, item] => TargetNormal TargetLeaves [item, ~]
+TargetLeaves
+    [~, tail] => tail
+    [[?P, a, b], tail] => TargetLeaves [a, TargetLeaves [b, tail]]
+    [stop :: [?Waiting, _, _], _] => stop
+    [stop :: [?Problem, _], _] => stop
+    [atom, tail] => P [atom, tail]
+TargetNormal
+    [?P, x, ~] => x
+    xs :: [?P, _, tail] => ClosedLeaves [tail, xs]
+    other => other
+ClosedLeaves
+    [~, xs] => xs
+    [[?P, _, tail], xs] => ClosedLeaves [tail, xs]
+    [stop, _] => stop
+
+;; Repetition compares complete subtrees. Test the left child first.
+;; A noncanonical decimal spelling remains a distinct ordinary Name.
+TargetEqual
+    [stop :: [?Waiting, _, _], _, _] => stop
+    [stop :: [?Problem, _], _, _] => stop
+    [_, stop :: [?Waiting, _, _], _] => stop
+    [_, stop :: [?Problem, _], _] => stop
+    [[?P, a, b], [?P, x, y], facts] => NextTest [TargetEqual [a, x, facts], TargetEqual [b, y, facts]]
+    [[?K, a], [?K, b], _] => SameTree [a, b]
+    [~, ~, _] => Yes
+    [a :: [?Port, _], b :: [?Port, _], facts] => IfSame [[a, b], Yes, RecallTest [a, b, facts]]
+    [a :: [?Port, _], [?K, text], facts] => LiteralTest [a, text, facts]
+    [[?K, text], a :: [?Port, _], facts] => LiteralTest [a, text, facts]
+    _ => No
+NextTest
+    [?Yes, next] => next
+    [stop, _] => stop
+LiteralTest
+    [_, [48, _ : _], _] => No
+    [_, [45 : _], _] => No
+    [a, text, facts] => ValidTest [WordNumber text, a, text, facts]
+ValidTest
+    [[?Lit64, _], a, text, facts] => RecallTest [a, K [text], facts]
+    _ => No
+RecallTest
+    [a, b, ~] => Waiting [a, b]
+    [a, b, [[x, y, answer] : rest]]
+        => IfSame [[[a, b], [x, y]], answer, IfSame [[[b, a], [x, y]], answer, RecallTest [a, b, rest]]]

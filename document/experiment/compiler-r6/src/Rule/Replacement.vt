@@ -1,0 +1,100 @@
+
+;; Rebuild only touched paths. Simultaneous expressions share the original bindings.
+
+;; Every replacement reads the old bindings. A miss returns control without rebuilding an unchanged sibling.
+
+EditedTail
+    [~, _, miss] => miss
+    [[right : rest], left, _] => [P [left, right] : rest]
+
+Original
+    [?Label, _, item :: [?V, _]] => item
+    [?Label, key, _] => V [key]
+    item => item
+
+Edit
+    [_, ~] => ~
+    [[?P, a, b], edits] => EditedHead [Edit [a, edits], a, b, edits]
+    ;; Private paths cannot be targets.
+    [[?Label, [0 : _], part], edits] => Edit [part, edits]
+    [[?Label, name, old], edits] => Descend [Take [name, edits], old, edits]
+    [[?V, name], edits] => Take [name, edits]
+    _ => ~
+
+Descend
+    ;; A variable alias exposes one target, the label.
+    [~, [?V, _], _] => ~
+    [~, old, edits] => Edit [old, edits]
+    [hit, _, _] => hit
+
+;; Pass the remaining targets to the right. Its fallback is the left
+;; result with the original right child, or a miss if neither changed.
+EditedHead
+    [~, a, b, edits] => EditedTail [Edit [b, edits], Original a, ~]
+    [[left : rest], _, b, _] => EditedTail [Edit [b, rest], left, [P [left, Original b] : rest]]
+
+Checked [?Yes, name, pat, rhs] => [P [K [name], pat], rhs]
+
+CheckRule [name, pat, rhs, env] => Checked [CheckTies [env, env, rhs], name, Boundary [pat, rhs], rhs]
+
+ReadSymbol token :: [?K, _] => token
+
+ReadRef [name, env] => Find [name, env]
+    ~ => K [name]
+    ;; A second spelling for a variable already has a position.
+    [item :: [?V, _]] => item
+    [_] => V [name]
+
+Rebuilt [value] => value
+
+;; A miss (~) consumes nothing. A hit returns (value : rest).
+;; Only a singleton has consumed every target, even when its value is ~.
+Update [[root :: [?P, _, _]], edits :: [_ : _]] => Rebuilt Edit [root, edits]
+
+;; A head is either a resolved name or the same binding used in a data slot.
+;; The enclosing row supplies the demand. A singleton is still just a value.
+HeadAt
+    [[?W, name], table] => ReadRef [name, table]
+    [token, _] => ReadSymbol token
+
+Item
+    [~, _] => MissingValue ~
+    [[[?W, key], [?U, rows]], env] => Edited [key, rows, env]
+    [[x], env] => ReadValue [x, env]
+    [[x : xs], env] => [HeadAt [x, env] : Item [xs, env]]
+
+;; Compile replacements against the original bindings before rebuilding.
+Values
+    [[?Front : tail], env] => Item [tail, env]
+    [~, _] => ~
+    [[[?W, key], [?U, rows] : more], env] => P [Edited [key, rows, env], Values [more, env]]
+    [[x : xs], env] => P [ReadValue [x, env], Values [xs, env]]
+
+ReadValue
+    [[?W, name], env] => ReadRef [name, env]
+    [[?G, ts], env] => Values [ts, env]
+    [[?Front, ts, tail], env] => Prepend [Values [ts, env], Item [tail, env]]
+    [[?Bit, b], _] => K [b]
+    ;; A grouped item in a product can itself be a row. Only source rows
+    ;; re-enter Item. Values produced by replacement never pass through here.
+    [[?Num, text], _] => K [text]
+    [ts :: [[_ : _] : _], env] => Item [ts, env]
+    [token, _] => ReadSymbol token
+
+Edited [key, rows, env] => Update [Find [key, env], Changes [rows, env, ~]]
+
+Changes
+    [~, env, acc] => acc
+    [[[pad, tokens] : rows], env, acc] => AddChange [Direct [[tokens], ~], rows, env, acc]
+
+AddChange [[[[?W, name]], rhs], rows, env, acc] => Changes [rows, env, Put [name, Item [rhs, env], acc]]
+
+LocalRule [name, tree, body, env] => CheckRule [name, tree, Item [body, env], env]
+
+LocalBody [name, tree, body, names, locals]
+    => LocalRule [name, tree, ReadResolve [body, Right, locals, names], locals]
+
+ScopedRule [name, tree, body, names] => LocalBody [name, tree, body, names, Index [tree, ~]]
+
+Define [[[[?Id, name : _] : args], body], names]
+    => ScopedRule [Identity [name, names], Numbered [Single Template ReadResolve [args, Left, ~, names], ~], body, names]

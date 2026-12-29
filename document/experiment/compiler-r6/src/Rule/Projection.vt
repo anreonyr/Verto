@@ -1,0 +1,32 @@
+
+;; Lower old positional patterns only when requested. A retained projection preserves its original site.
+
+Triple [a, b, c] => P [a, P [b, P [c, ~]]]
+
+SitePart
+    [[?P, a, [?P, b, ~]]] => P [a, P [b, ~]]
+    [?Anon] => P [Anon, P [Anon, ~]]
+    [[?V, key]] => Label [key, P [Anon, P [Anon, ~]]]
+
+CellPart
+    [[?P, a, [?P, b, [?P, c, ~]]]] => Triple [a, b, c]
+    [?Anon] => Triple [Anon, Anon, Anon]
+    [[?V, key]] => Label [key, Triple [Anon, Anon, Anon]]
+
+Expand
+    [?View, pat] => C [View, pat]
+    [?AtSign, pat] => Triple [SitePart [pat], Anon, Anon]
+    [?Cell, pat] => Triple [Anon, CellPart [pat], Anon]
+    [?Hash, pat] => C [Hash, pat]
+
+Capture
+    [?Yes, key, item] => Label [key, item]
+    [?No, _, item] => item
+
+;; Capture only positions the result uses. The pattern under the label
+;; still owns every test. A projection keeps its original site as before.
+Boundary
+    [[?P, a, b], rhs] => P [Boundary [a, rhs], Boundary [b, rhs]]
+    [[?Label, [0 : path], [?C, kind, pat]], _] => Label [[0 : path], Expand [kind, pat]]
+    [[?Label, key, item], rhs] => Capture [ReadReferences [key, rhs], key, Boundary [item, rhs]]
+    [x, _] => x

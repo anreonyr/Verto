@@ -22,3 +22,9 @@
 ## B · 纯语法检查点
 
 从 r5 经 tools/Migrate.vt 一次性编辑得到 bridge/Syntax.vt。第一稿将内部键的每个旧投影都改为 v2 观察，编译成功，但自编在 24,000,000,001 步触发执行器上限。该记录按失败保存。检查表键、位域和字节的表示后改用重复变量，保留要求观察完整树的六处规则。修订后两次自编相同，重新编译第一稿也复现 r5 生成的同一 ELF。禁旧版开关两代一致，拒绝 tests/legacy-parts.vt，正式版输出 A。Core 比对 361 组停止结果和失败，4 组未停止前缀。日志见 logs/stages/b*。复现命令为 make guest 后 sh bridge/check.sh build/check-b，最近产物为 build/check-b/b.elf。下一项为 C，单一维护来源。
+
+完整 A 复验已结束，28 项全部通过，475.673 秒。B 另过 r5 的 compat、legacy_suite、history、frontend 和 state_cases 对照。历史哈希与命令见 logs/stages/a.json 及 b-*.log。
+
+## C · 模块与发布
+
+sh tools/publish.sh ./guest history/r5/release/Verto.elf build/c。清单 src/Modules 规定顺序，逐个输入完整文件。名字行和带定位的单文件由 tools/Publish.vt 输出。以 r5 编译 build/c/Verto.vt 产生 G1，再由 G1 编译它产生 G2。两个 ELF 均与 B 相同，源码哈希差异来自分散的声明、职责注释与定位行。见 logs/stages/c.log。下一个变更为 ClaimSlot、MakePair、归还路径，随后移除临时 Transition 目录。保留 B 作为可恢复检查点。

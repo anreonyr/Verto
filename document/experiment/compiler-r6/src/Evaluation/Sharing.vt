@@ -1,0 +1,47 @@
+
+;; Keep one entry per equal body, with an alias for every independently referenced name.
+
+Labels
+    [~, rest] => rest
+    [[name : more], rest] => [Label [name] : Labels [more, rest]]
+
+;; Labels do not advance the PC. Bind all names to the shared block.
+Blocks
+    [~, _] => ~
+    [[[name, term] : more], aliases]
+        => Labels [ItemsOf [Find [name, aliases]], [Label [name] : EndTerm [term, Blocks [more, aliases]]]]
+
+;; No key keeps a separate site. A key only narrows the search. Inside a
+;; returned pair even a bare reference is data, with the empty bucket key.
+FirstKey
+    [[?Delay, key, _], _] => [key]
+    [[?Constant, key], _] => [key]
+    [?Nil, _] => [~]
+    [[?Fork, x, _], _] => FirstKey [x, [~]]
+    [_, other] => other
+
+;; A local test, failure or forced return still owns its observation site.
+;; A constructor returns without opening its children. A tail call passes
+;; the existing continuation to its target. Both can share a closed body.
+Share
+    [~, _, kept, aliases] => Blocks [Reverse kept, aliases]
+    state :: [rows :: [row :: [_, term] : more], _, _, _]
+        => InternTerm [FirstKey [term, ~], row, state { rows => more}]
+
+InternTerm
+    [~, row, state :: [_, _, kept, _]] => Share state { kept => [row : kept]}
+    [[key], row, state :: [_, seen, _, _]]
+        => InternTerm [ItemsOf [Lookup [key, seen]], key, row, state]
+    ;; The original bucket survives until a hit or exhaustion.
+    [group, key, row, state] => Reuse [group, [key, group], state, row]
+
+Reuse
+    [key, state :: [_, _, _, aliases], [name, _]]
+        => Share state { aliases => [[key, [name : ItemsOf [Find [key, aliases]]]] : aliases]}
+    entry :: [rows :: [[key, prior] : rest] : fresh :: [bucket, _, [_, term]]]
+        => Reuse IfSame [[prior, term], fresh { bucket => key}, entry { rows => rest}]
+    [~, [key, group], state :: [_, seen, kept, _], row]
+        => Share state {
+            seen => BindKey [[key, [row : group]], seen],
+            kept => [row : kept]
+        }

@@ -1,0 +1,40 @@
+Zero Caller ImageBase DelayTag NilTag First Second Scratch Subject Result Buffer Count Work Frame Cache System Stack Heap Flag Empty AtomTag PairTag Free Chain Limit Return
+;; A role retains one assignment throughout a stream image, including callbacks.
+
+;; Only the zero register and the four Linux syscall operands are fixed.
+;; Leave the process stack pointer alone. The runtime has its own stack.
+;; A role keeps its first binding throughout the image, including callbacks.
+Pinned ~ => [[Zero, 0], [Result, 10], [Buffer, 11], [Count, 12], [System, 17]]
+
+FreeRegisters
+    [~, _] => ~
+    [[32 : _], _] => ~
+    [[2 : rest], pins] => FreeRegisters [rest, pins]
+    [[n : rest], pins] => AvailableRegister [Find [n, pins], n, FreeRegisters [rest, pins]]
+
+AvailableRegister
+    [~, n, more] => [n : more]
+    [[_], _, more] => more
+
+ReversePin [name, n] => [n, name]
+
+Registers [rows, pins]
+    => RegisterSet FoldLeft [BindMachine, [pins, FreeRegisters [CodeRange ~, Map [ReversePin, pins]]], rows]
+
+RegisterSet [bindings, _] => bindings
+
+BindMachine
+    [state :: [_, ~], _] => state
+    [state, [?Label : _]] => state
+    [state, ?Ecall] => state
+    [state, [?Lui, d, _]] => BindRole [state, d]
+    [state, [?Jal, d, _]] => BindRole [state, d]
+    [state, [_, d, [?Label : _]]] => BindRole [state, d]
+    [state, [?Add, d, a, b]] => BindRole [BindRole [BindRole [state, d], a], b]
+    [state, [_, d, a, _]] => BindRole [BindRole [state, d], a]
+
+BindRole [state :: [bindings, _], role] => NewRole [Find [role, bindings], role, state]
+
+NewRole
+    [[_], _, state] => state
+    [~, role, [bindings, [n : rest]]] => [[[role, n] : bindings], rest]

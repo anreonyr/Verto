@@ -1,0 +1,49 @@
+Constant Delay Fork Nil
+;; Reuse a parent only if the selected match establishes both sibling origins.
+
+;; Two siblings can return their parent only while both addresses still carry the same origin.
+
+SamePath
+    [?Arg, ?Arg, p, _] => p
+    [[?RefA, a, _, _], [?RefA, b, _, _], p, other] => SamePath [a, b, p, other]
+    [[?RefB, a, _, _], [?RefB, b, _, _], p, other] => SamePath [a, b, p, other]
+    [_, _, _, other] => other
+
+;; A selected literal proves its own spelling. A label preserves the
+;; position beneath it, but a projection has no Arg root.
+Sibling
+    [~, ?Nil, p, other] => SamePath [p, p, p, other]
+    [[?K, name], [?Constant, name], p, other] => SamePath [p, p, p, other]
+    [[?Label, _, pat], item, p, other] => Sibling [pat, item, p, other]
+    [_, _, _, other] => other
+
+Pair [l, r] => Fork [Bare l, Bare r]
+
+;; Preserve the parent for outer reconstructions. Only the selected row
+;; can justify a missing sibling. Never inspect the actual input here.
+Combine
+    [l :: [?RefA, p, _, _], r :: [?RefB, q, _, _]] => SamePath [p, q, p, Pair [l, r]]
+    [l :: [?RefA, p, b, _], r] => Sibling [b, r, p, Pair [l, r]]
+    [l, r :: [?RefB, p, a, _]] => Sibling [a, l, p, Pair [l, r]]
+    [l, r] => Pair [l, r]
+
+;; Choose the jump only after substitution and all known captures.
+;; A constant without a definition is an ordinary constructor.
+Destination
+    [[?Constant, name], input, defs] => Named [Lookup [name, defs], name, Bare input]
+    [path, input, _] => Delay [[254, 9], Bare Combine [path, input]]
+
+Named
+    [[_], name, input] => Delay [name, input]
+    [~, name, input] => Pair [Constant [name], input]
+
+Encode
+    [~, _] => Nil
+    [[?K, name], _] => Constant [name]
+    [[?V, path], defs] => Encode [path, defs]
+    [[?P, a, b], defs] => Combine [Encode [a, defs], Encode [b, defs]]
+    [[head :: [_ : _] : input], defs]
+        => Destination [Encode [head, defs], Encode [input, defs], defs]
+    [[?Jump, [254, 1], path], _] => Delay [[254, 1], path]
+    [[?Jump, [254, 10], path], _] => Delay [[254, 10], path]
+    [path, _] => path

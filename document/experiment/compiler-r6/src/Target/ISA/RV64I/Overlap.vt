@@ -1,0 +1,62 @@
+
+;; Emit dynamic guards before any writes. Check only bytes common to both destinations.
+
+;; A guard always precedes the first write of this phase. The address
+;; operands and all source registers are still live. Compare only the
+;; bytes within the intersection. The three reserved temporaries and
+;; one not-yet-written probe are dead before the following guard.
+RuntimeChecks
+    ~ => ~
+    [row : more] => Append [CompareAll [row, more], RuntimeChecks more]
+
+CompareAll
+    [_, ~] => ~
+    [row, [other : more]] => Append [GuardPair [row, other], CompareAll [row, more]]
+
+GuardPair
+    [[[?RLoc, d], a], [[?RLoc, d], b]] => IfSame [[a, b], ~, [Beq [a, b, 8], Jal [0, Label [Abort]]]]
+    [[[?RLoc, _], _], _] => ~
+    [_, [[?RLoc, _], _]] => ~
+    [[p :: [_, _, w], a], [q :: [_, _, n], b]]
+        => Branch [
+            Intersects [p, q],
+            Branch [Wider [w, n], CheckOverlap [p, w, a, q, n, b], CheckOverlap [q, n, b, p, w, a]],
+            ~
+        ]
+
+IntoAddress
+    [r, [?MLoc, k, _]] => Addi [r, 8, IField [k]]
+    [r, [?PLoc, a, _]] => Addi [r, a, 0]
+
+;; Compare rounded base addresses. Unequal regions skip seven words.
+;; The unrounded low bits select the byte lane inside the wider word.
+CheckOverlap [p, w, a, q, n, b] => [
+    IntoAddress [10, p],
+    IntoAddress [17, q],
+    Andi [28, 17, Neg [w]],
+    Bne [10, 28, 32],
+    Andi [28, 17, MaskByte w],
+    Slli [28, 28, 3],
+    Srl [28, a, 28],
+    Slli [28, 28, KeepLow n],
+    Slli [29, b, KeepLow n],
+    Beq [28, 29, 8],
+    Jal [0, Label [Abort]]
+]
+
+MayStop
+    [?Jal, _, [?Label, ?Inspect]] => Yes
+    [?Jal, _, [?Label, ?Abort]] => Yes
+    _ => No
+
+StateErrors ~ => [
+    Label [Abort],
+    Addi [10, 0, 2],
+    Jal [0, Label [Exit]],
+    Label [Inspect],
+    Addi [10, 0, 3],
+    Label [Exit],
+    Addi [17, 0, 93],
+    Ecall,
+    Addi [0, 0, 0]
+]

@@ -1,0 +1,106 @@
+
+;; Carry a failed match to its next candidate. Once chosen, a body owns all later failures.
+
+;; A miss retains the next candidate. Only the chosen body owns its later failure. Compare TryValue and TryPosition.
+
+;; An undefined name constructs a pair. Exhausting a defined name fails.
+Constructor [~, name, args] => P [K [name], args]
+
+Definition
+    [name, [[[?P, [?P, key, _], pat], rhs] : more]]
+        => Definition [name, [[P [key, pat], rhs] : more]]
+    ;; This lookup runs only after exhausting the ordered rows.
+    [fields] => fields
+    [_, ~] => ~
+    query :: [name, rows :: [[[?P, [?K, key], pat], rhs] : more]]
+        => Definition IfSame [[name, key], [[pat, rhs]], query { rows => more}]
+
+Neighbours
+    [[key :: [?K, _] : more], outer] => NextWord [P [key, outer], more]
+    [focus, _] => focus
+
+NextWord [left, more] => [left : Neighbours [more, left]]
+
+;; Both execution and compilation substitute a single row. A singleton
+;; supplies a value. A head with a tail owes that tail to the same value.
+;; Private tables qualify a literal key with its neighbours before matching.
+Substitute
+    [ctx :: [[[[?P, [?P, _, _], _], _] : _], _], raw :: [[?K, _] : _], table]
+        => Substitute [ctx, Neighbours [raw, ~], table]
+    ;; This pair already denotes a qualified key of the private table.
+    [ctx, [key :: [?P, _, _] : tail], table]
+        => FinishRow [ctx, [key : Substitute [ctx, tail, table]]]
+    [ctx, [head :: [_ : _] : tail], table]
+        => FinishRow [ctx, Unroll [HeadValue [ctx, head, table] : Substitute [ctx, tail, table]]]
+    [_, ~, _] => ~
+    [_, atom :: [?K, _], _] => atom
+    [~, [?V, name], table] => PathOf BoundValue [Find [name, table]]
+    [_, [?V, name], table] => BoundValue [Find [name, table]]
+    [ctx, [?P, a, b], table] => P [Substitute [ctx, a, table], Substitute [ctx, b, table]]
+
+HeadValue
+    [~, [?V, name], table] => HeadView BoundValue [Find [name, table]]
+    row => Substitute row
+
+;; Facts are intersected over every incoming edge. Follow the left spine
+;; only. A right child supplies its position without observing its value.
+HeadView
+    [_, ~] => ~
+    [_, [name]] => K [name]
+    ;; During composition the whole source pair is still available.
+    [source :: [?P, _, _], _, _] => source
+    [p, left, _] => P [HeadView [RefA [Bare p] : left], RefB [Bare p]]
+    [source :: [?V, _]] => source
+    [p] => V [p]
+
+;; One step for a saved input, at any depth. Neither child is forced.
+;; This same rule also produces the residual machine code for an unknown pair.
+Unroll
+    [[?P, head, saved] : input] => Unroll [head : P [saved, P [input, ~]]]
+    row => row
+
+FinishRow
+    [_, [~ : input]] => P [~, input]
+    [~, row] => row
+    [ctx :: [program, [?SpecMode, _]], [head : input]] => TryTarget [ctx, program, P [head, input]]
+    [ctx :: [program, _], [head : input]] => TryValue [ctx, program, P [head, input]]
+
+;; Only an exhausted call needs to look up the bare name.
+Exhausted
+    [ctx, [?P, [?P, key, _], args]] => Exhausted [ctx, P [key, args]]
+    [[program, _], [?P, [?K, name], args]] => Constructor [Definition [name, program], name, args]
+
+;; Both observers take the first matching row. The three callbacks say
+;; how to match, consume the result, and finish an exhausted search.
+TryValue row :: [_, _, _] => Search [MatchValue, SelectedValue, Exhausted, row]
+TryPosition row :: [_, _, _] => Search [MatchPosition, SelectedPosition, NoRows, row]
+
+NoRows _ => ~
+
+Search
+    [_, _, empty, [ctx, ~, subject]] => empty [ctx, subject]
+    [match, select, _, [ctx :: [_, facts], [[pat, rhs] : rest], subject]]
+        => select [match [pat, subject, [facts, ~]], rhs, ctx, rest, subject]
+
+;; Only an empty match exposes the retry suffix. A selected body owns
+;; any later failure. Never open the body to decide whether to retry.
+SelectedValue row :: [_, _, _, _, _] => Selected [TryValue, ValueBody, row]
+SelectedPosition row :: [_, _, _, _, _] => Selected [TryPosition, PositionBody, row]
+
+Selected
+    [retry, _, [~, _ : rest]] => retry rest
+    [_, body, row] => body row
+
+ValueBody [[[_, table]], rhs, ctx : _] => Substitute [ctx, rhs, table]
+
+PositionBody
+    [[~ : tests], _, _, rest : _] => [[tests] : rest]
+    [[[links, table]], rhs, _, rest : _] => [[links, Substitute [~, rhs, table]] : rest]
+
+;; Reading validates the whole, nonempty rule stream before a rule may
+;; discard part of its argument. This observes source, never a rule result.
+Execute [program :: #[_ : _], name, args] => FinishRow [[program, ~], [K [name] : args]]
+
+;; A pending position can block source substitution without requiring a test.
+;; A miss keeps only the checks reached before the conflict.
+Select [rows, input] => TryPosition [[~, ~], rows, input]

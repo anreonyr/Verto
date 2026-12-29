@@ -1,0 +1,102 @@
+Neg
+;; Convert between digit, magnitude and bounded bit sequences. Check overflow before truncation.
+
+;; Numerals read quoted text. The accumulator grows low bit first.
+Binary text => Numeral ["01", text]
+Octal text => Numeral ["01234567", text]
+Decimal text => Numeral ["0123456789", text]
+Hex text => Numeral ["0123456789ABCDEF", text]
+
+Numeral [alphabet, text :: [_ : _]]
+    => Significant FoldLeft [[Accumulate : alphabet], ~, text]
+
+Accumulate [alphabet, [bits, symbol]]
+    => AddDigit [symbol, alphabet, Scale [alphabet, bits]]
+
+;; The accumulator starts empty and grows low bit first.
+Significant
+    ~ => [.]
+    bits => Reverse bits
+
+;; Common radices scale by shifting. Decimal adds the shifts for eight and two.
+Scale
+    [~, _] => ~
+    [_, ~] => ~
+    [[_, _, _, _, _, _, _, _, _, _], bits] => Sum [[. : bits], [., ., . : bits]]
+    [[_, _], bits] => [. : bits]
+    [[_, _, _, _, _, _, _, _], bits] => [., ., . : bits]
+    [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _], bits] => [., ., ., . : bits]
+    [[_ : rest], bits] => Sum [bits, Scale [rest, bits]]
+
+AddDigit
+    [symbol, [symbol : _], bits] => bits
+    [symbol, [_ : rest], bits] => Successor AddDigit [symbol, rest, bits]
+
+Successor
+    ~ => [*]
+    [. : rest] => [* : rest]
+    [* : rest] => [. : Successor rest]
+
+Sum
+    [~, right] => right
+    [left, ~] => left
+    [[. : left], [bit : right]] => [bit : Sum [left, right]]
+    [[* : left], [. : right]] => [* : Sum [left, right]]
+    [[* : left], [* : right]] => [. : Successor Sum [left, right]]
+
+;; bN names an existing field. uN and iN fit a magnitude into N bits.
+;; Example: u8 Decimal "11" gives (....*.**). i8 (Neg, Decimal "1") gives (********).
+;; Empty magnitudes and overflow fail. Leading zeroes may be discarded.
+u5 bits => Unsigned [(.....), bits]
+u6 bits => Unsigned [(......), bits]
+u8 bits => Unsigned [(........), bits]
+u12 bits => Unsigned [(............), bits]
+u16 bits => Unsigned [(................), bits]
+u20 bits => Unsigned [(....................), bits]
+u32 bits => Unsigned [(................................), bits]
+u64 bits => Unsigned [(................................................................), bits]
+
+i8 value => Signed [(........), value]
+i12 value => Signed [(............), value]
+i13 value => Signed [(.............), value]
+i16 value => Signed [(................), value]
+i21 value => Signed [(.....................), value]
+i32 value => Signed [(................................), value]
+i64 value => Signed [(................................................................), value]
+
+Unsigned [width, bits :: [_ : _]] => Pad [width, Reverse bits, ~]
+
+Pad
+    [~, ~, done] => done
+    [~, [. : more], done] => Pad [~, more, done]
+    [[_ : width], ~, done] => Pad [width, ~, [. : done]]
+    [[_ : width], [. : more], done] => Pad [width, more, [. : done]]
+    [[_ : width], [* : more], done] => Pad [width, more, [* : done]]
+
+Signed
+    [width, [?Neg, magnitude]] => Negative Twos Reverse Unsigned [width, magnitude]
+    [width, magnitude] => Positive Unsigned [width, magnitude]
+
+Positive bits :: [. : _] => bits
+
+Negative
+    bits :: [* : _] => bits
+    bits => CheckedZero [All [IsZero, bits], bits]
+
+IsZero
+    . => Yes
+    * => No
+
+CheckedZero [?Yes, bits] => bits
+
+;; Keep low zeros and the first one, then invert all remaining positions.
+Twos bits => Reverse Negate bits
+
+Negate
+    ~ => ~
+    [. : rest] => [. : Negate rest]
+    [* : rest] => [* : Map [Invert, rest]]
+
+Invert
+    . => *
+    * => .
