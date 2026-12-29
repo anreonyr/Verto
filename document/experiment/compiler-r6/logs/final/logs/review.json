@@ -1,11 +1,11 @@
 {
   "passed": true,
   "documents": {
-    "Architecture": "a674be16f497afdd33f2b6c69f0f4a49fb73908c4987b1b8e83994795585f734",
+    "Architecture": "d6ed2e43a20b6cf711760c8ea713a6c333c34b63c3bd83610d88568b27457214",
     "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
-    "Bootstrap": "e7da65719ffb4aa17e54e49b5eee4c3f7c0b3bd9dc8d96cd80413d70d48ab1c7",
-    "Verification": "a2383265663619322226f9ffa3cfb2a027a15af474bca5c43c5bec343f558fe9",
-    "Costs": "806469c96d3fe96890d262981672b6b24734a91dacb9cf11bf9777b79e04ef7f"
+    "Bootstrap": "83c4b6f43026c01a810451471e9f71c62ca560cad33356dd4f6a95c756e3ae14",
+    "Verification": "531a1c0dfa38dcf51dc5b40e577994941d3d8afff85a128db7bd196458ba6d2a",
+    "Costs": "d0e410eb4d28730b6fbd26836e566d4214720b49756afd9f9d0f0fad06ea797c"
   },
   "linked_names": {
     "SaveAcross": [
@@ -148,6 +148,21 @@
       "Architecture"
     ],
     "StateImage": [
+      "Architecture"
+    ],
+    "ContentSource": [
+      "Architecture"
+    ],
+    "Observations": [
+      "Architecture"
+    ],
+    "LosesValue": [
+      "Architecture"
+    ],
+    "KeepOld": [
+      "Architecture"
+    ],
+    "ObtainWord": [
       "Architecture"
     ],
     "Explanation": [
@@ -373,10 +388,10 @@
   ],
   "measured": {
     "hashes": [
-      "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
-      "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-      "a479959490175724694585affb4dca5fe88e27e182ea7b6538fc042ec86fb732",
-      "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574"
+      "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
+      "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+      "db7d52f51513d5c51e2e868e28028d4f5eed6680940769fe83e3dff8c84c609f",
+      "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519"
     ],
     "generations": [
       "direct",

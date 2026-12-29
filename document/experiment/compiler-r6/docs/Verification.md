@@ -16,7 +16,7 @@
 | `A6` | tests/impact.json、tools/modules.py | 按预先列出的覆盖清单比较全部模块的 SHA-256 和引用闭包。跨通用辅助规则间接依赖 ABI 也必须被抓到 | `modules/impacts.json`、`variants/matrix.json` |
 | `R1` | Runtime/Heap、FreeList、Collection | 从首槽到回收和复用。固定 32 槽恰满成功，多一项有界失败。空链不能读后继，错误头不能越界。独立可达性与归还集合一致 | `runtime/heap/witness.json`、`runtime/controls/result.json` |
 | `R2` | Runtime/Delay、tests/runtime/Sharing.vt | 同槽同代跨回收，求值和发布均一次，两次读取同值。空输入真的选到故障 | `runtime/sharing/first/events.csv`、`runtime/sharing/witness.json` |
-| `R3` | Machine/Version、Snapshot、Versions、NoRead | 保存初值、更新、同址再观察分别得到旧值和新值。只取 Site 或只覆盖时读次数为零。F 与 S、D、W 区分强制和丢弃 | `runtime/sharing/witness.json`、`novel/result.json` |
+| `R3` | Machine/Version、Snapshot、Versions、NoRead、tools/snapshots.py | 保存初值、更新、同址再观察分别得到旧值和新值。20 个跨批次用例核对读写地址、宽度、寄存器改写顺序、探针与失败边界。只取 Site 或只覆盖时读次数为零。F 与 S、D、W 区分强制和丢弃 | `runtime/sharing/witness.json`、`novel/result.json` |
 | `R4` | Runtime/Process、tests/inspection、Walk | 一份 ELF 回跳 0、1、32,769 次。收集器无需申请。插入嵌套申请必须拒绝 | `modules/graph/flow.json`、`runtime/heap/witness.json` |
 | `R5` | Runtime/Stream、tools/service.py | 12 组读写，逐项比请求地址、数量、完成值、退出与已写前缀。EINTR 不推进游标，零写失败，晚失败不写任何前缀 | `runtime/service/results.json` |
 | `R6` | tools/Observe.h、account.py、independent.py | G2 隔离后能编 S 及四个程序。自编及流程序实测构造、读取、求值、发布、回收和复用。被破坏的发布次序由观察器发现 | `measure/g3/run.json`、`runtime/heap/reclamation/run.json`、`independent/result.json` |
@@ -26,11 +26,17 @@
 | `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json` |
 | `L2` | Copy、Indirect、两个 Positions、trees | 两种传递各 8 例，两个位置程序各含 64 组形状与 64 组转移。每个种子 1,038 组四树，另有 530 个跨页非字节名 | `logs/relations.log`、`logs/positions-*.log`、`logs/trees*.log` |
 | `L3` | tests/machine.py、state_cases.py、mixed.py | 19 类 2,244 次、平台 6,470 次、组合 2,056 次。两种静态冲突与 90 拒绝另计。核对状态、探针、访问次序和独立解码 | `logs/{decoder,machine,platform,llvm}.json`、`logs/mixed.log` |
-| `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行 | `logs/maze-*.log`、`novel/result.json` |
+| `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行，另有 20 次跨批次观察回归 | `logs/maze-*.log`、`novel/result.json` |
 | `L5` | history/r5、tools/legacy.py | v15 原测试，起步版 174 项，旧源码 101 正、46 反，历史 12 个程序 129 次。分别核对约定诊断、退出及实际输出 | `history/logs/summary.json`、`compatibility/report.json`、`original-programs/report.json` |
 | `L6` | Main、Machine、Target、Runtime | 普通拒绝必须为 1 且零输出，诊断另请求。动态地址、重叠、权限、未映射、临时池和已选失败有成功对照。陷阱不算拒绝 | `logs/platform.json`、`logs/decoder.json`、`runtime/controls/result.json` |
 
 [逐代成本](Costs.md) 与 `measure/report.json` 共同核对资源。发布前还要在另一个目录重新解压，用 [首页步骤](../README.md) 从清单到示例、完整重建、完整验证，再核对清单。为避免改写已测试的 ZIP，外部复验记录单独绑定该 ZIP 的 SHA-256。
+
+### 单独复验跨批次观察
+
+从 r6 目录运行 `make guest` 和 `python3 tools/snapshots.py build/snapshots`，每次选择新目录。脚本编译独立源码，再用 RV64I 状态执行器记录实际访问。对照 [旧内容](../logs/final/novel/snapshot-form.vt)、[多一笔无关写入](../logs/final/novel/snapshot-store.vt) 与 [旧指针指向的内容已改写](../logs/final/novel/snapshot-pointer-store.vt)。前两者均应得到 17、34，第三者应得到 55、34。传入 `--compiler history/r5/release/Verto.elf` 可以用旧编译器作负对照，首例会报告先写 x5、再读两次 B。全量验收由 [novel.py](../tools/novel.py) 执行同一组测试，记录在 [novel/result.json](../logs/final/novel/result.json) 的 `snapshot-` 条目下。
+
+如需扩大初态覆盖，在上一步之后运行 `python3 tests/extra/snapshot_states.py build/snapshots`。它对其中 14 份 ELF 各执行 256 组初态，用直接读写字节数组的参照核对结果、x5、探针和全部 4 KiB 内存。初态包括相同指针、窗口两端和写入命中被读取位置的情形。默认种子 39，可以用 `--seed 42` 更换种子。这项附加复验独立于 21 项验收。
 
 ## r5 的 28 个检查如何延续
 

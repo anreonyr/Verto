@@ -1,5 +1,5 @@
 {
-  "compiler_sha256": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+  "compiler_sha256": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
   "seed": 5925988296989692,
   "rounds": 64,
   "sources": 267,
@@ -11,7 +11,7 @@
       "compile": {
         "status": 0,
         "marker": -1,
-        "steps": 6816416,
+        "steps": 6808932,
         "heap": 1048576,
         "stack": 4936,
         "size": 328,
@@ -26753,7 +26753,7 @@
       "compile": {
         "status": 0,
         "marker": -1,
-        "steps": 2016516,
+        "steps": 2011890,
         "heap": 1048576,
         "stack": 3728,
         "size": 224,
@@ -26876,7 +26876,7 @@
       "compile": {
         "status": 0,
         "marker": -1,
-        "steps": 2721303,
+        "steps": 2717971,
         "heap": 1048576,
         "stack": 3728,
         "size": 224,
@@ -27016,7 +27016,7 @@
       "compile": {
         "status": 0,
         "marker": -1,
-        "steps": 4458615,
+        "steps": 4450765,
         "heap": 1048576,
         "stack": 3776,
         "size": 248,
@@ -44447,8 +44447,8 @@
       "compile": {
         "status": 1,
         "marker": 0,
-        "steps": 792461,
-        "heap": 477888,
+        "steps": 791372,
+        "heap": 477216,
         "stack": 5056,
         "size": 0,
         "error": "E03 read only or reserved location",
@@ -44537,8 +44537,8 @@
       "compile": {
         "status": 1,
         "marker": 0,
-        "steps": 851189,
-        "heap": 548480,
+        "steps": 851163,
+        "heap": 548960,
         "stack": 3728,
         "size": 0,
         "error": "E05 no free temporary register",

@@ -1,10 +1,10 @@
 {
   "positive": {
     "cells": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
       "elf": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
-      "seconds": 0.106,
+      "seconds": 0.221,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -186,10 +186,10 @@
       ]
     },
     "pipeline": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
       "elf": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-      "seconds": 0.096,
+      "seconds": 0.142,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -228,10 +228,10 @@
       ]
     },
     "identity-file": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "f97c03e4df23e256edb332b03248ef54bf2aa3ead4354b0bb93c3576bbce12d6",
       "elf": "e386eb797eb6c9fed756d902dc9a4260ab76a813a5852fd8c2a98e9781d9035b",
-      "seconds": 0.086,
+      "seconds": 0.122,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -257,10 +257,10 @@
       ]
     },
     "identity-forward": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "86361095b168626dcb0b81e684f3177c9b1f2ce0b6f65357af19dc5170a342ce",
       "elf": "e386eb797eb6c9fed756d902dc9a4260ab76a813a5852fd8c2a98e9781d9035b",
-      "seconds": 0.081,
+      "seconds": 0.449,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -286,10 +286,10 @@
       ]
     },
     "identity-group": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "af26580910120156d1c05183d9331f2bd03bd10f803d7cde16d0c9144e36a1f4",
       "elf": "dbee51245e27b0cdf7434cf001dfa576609d8faa9fb44308f1aa14837356fa4e",
-      "seconds": 0.103,
+      "seconds": 0.198,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -315,10 +315,10 @@
       ]
     },
     "identity-separate": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "c443e85e0b999bbeaa46f89c88e412468abd6fe45f7530b5fc2f0ce3e9a318e3",
       "elf": "c4c9a60e70acf2ca82f85b740cbcfd76b34be1151c5a7e95ca59d54e6f067346",
-      "seconds": 0.095,
+      "seconds": 0.166,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -344,10 +344,10 @@
       ]
     },
     "identity-shadow": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "cd27f6be654f30cf4566ea69fd54451bd84b5dedb052df5b4a7e2694b06d342a",
       "elf": "0cc313ff46fe9c4f3f90f10ba152644b334508c00f0e92abbf803aa2506ec65c",
-      "seconds": 0.101,
+      "seconds": 0.139,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -373,10 +373,10 @@
       ]
     },
     "identity-prefix": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "166647cc079fe31ce2809a70a33b08af84098743e940a75f5cdea46396b03f07",
       "elf": "e386eb797eb6c9fed756d902dc9a4260ab76a813a5852fd8c2a98e9781d9035b",
-      "seconds": 0.09,
+      "seconds": 0.137,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -402,10 +402,10 @@
       ]
     },
     "name-and-binder": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "c8235af429b8721a312fd6007019ba8aae27fc3d10f6b0596b1900cdcec448b9",
       "elf": "b42d6b1cf32b92905d6a0d12b7e0f1904816e3a834a36876718300f5989baf2b",
-      "seconds": 0.09,
+      "seconds": 0.113,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -431,10 +431,10 @@
       ]
     },
     "right-associated": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "1de1e724f7c96edf935d60c49fc6f19a56420f91dcd40ce3b9d434191f3987ad",
       "elf": "57c8ebb542a803718ee6b5265f2241d9a7711ab4a3dbbeb4cc21c3402f6147ff",
-      "seconds": 0.063,
+      "seconds": 0.121,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -473,10 +473,10 @@
       ]
     },
     "backward-and-prefix": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "52bc3f0424864e5ade6aa404923de474b4adb676b49ad65abd3a10a9f43a3198",
       "elf": "ea2094231874157a11e7eb400e65e0868a7ce9982e3379c30d797b1d26cadeb8",
-      "seconds": 0.064,
+      "seconds": 0.407,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -541,10 +541,10 @@
       ]
     },
     "atom-symbols": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "cd025c1e70b3a152e9a74314d4ba67d411bd78da386c14e48834a2d0cae7348f",
       "elf": "dee9e2c9209909b5dea36497190a533a470478c6fcd0d4df8d9a979b62a0e0db",
-      "seconds": 0.087,
+      "seconds": 0.254,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -570,10 +570,10 @@
       ]
     },
     "comments-and-bits": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "0793633cbfbb8743426c5eb8d403b7bc9dad982c01e36550cd0c390f29492f0d",
       "elf": "29bbb35b8627c1721d5158360102fd78b9ddc1a21d5bb13832dc74de9fb2def6",
-      "seconds": 0.149,
+      "seconds": 0.102,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -599,10 +599,10 @@
       ]
     },
     "match-observation": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "abce3938dde229bfeb8c437d975775c8edb1084ca5ee13a56ba36cce81da4115",
       "elf": "2fb4ef071576d82623c5c469c2eeb29b19830354d373aee07358335a3f2939ac",
-      "seconds": 0.12,
+      "seconds": 0.466,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -641,10 +641,10 @@
       ]
     },
     "selected-failure": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "56093ff8795d412e570183b14553c6aeccd598a270edfbced392c17ac13d26b5",
       "elf": "bdc6941a450f41b8b6a46bfa18d2f4477fcfafd0f7fec8dfbb9d5e3f6770f690",
-      "seconds": 0.094,
+      "seconds": 0.085,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -709,10 +709,10 @@
       ]
     },
     "local-exhaustion": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "4c1486d47d4ef9489ee28fba20b5288eac654d4e8def57b19e6a07edfb8fa823",
       "elf": "8e9ba044e1fec67100c979a32a6d0428526d68efa7ac6a7dd86d35899c64b7b9",
-      "seconds": 0.091,
+      "seconds": 0.073,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -764,10 +764,10 @@
       ]
     },
     "local-priority": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "1ea5b330ee8b823a815643dc9d3afa07f905e1e905aa95abe7b28b9e6dacace3",
       "elf": "4ef70e97994b83409b625c572420ab67c930d0da0baad0c483ae10071650ebe9",
-      "seconds": 0.091,
+      "seconds": 0.085,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -806,10 +806,10 @@
       ]
     },
     "simple-alias-edit": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "5e62a902983ba4f687f761cf649e98ddb3f728b94312b6e8bb8365a39c295b27",
       "elf": "e42c8a5cdb6232967f4a16b51b8f1bdf6a2c8761f29b52a78df83dcb0d94c98b",
-      "seconds": 0.1,
+      "seconds": 0.427,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -848,10 +848,10 @@
       ]
     },
     "nested-capture": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e0a3b9e9c16f3f54626756f1dc0830c69a827ba36b133833abd9cc66eeb993ea",
       "elf": "effc3b553692f32c96cbf9f595e7229225bc65bdd60e487a1d63c225811de200",
-      "seconds": 0.097,
+      "seconds": 0.095,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -903,10 +903,10 @@
       ]
     },
     "role-shape": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "8e6d6cb1d45466f4963a73247177232dfde00bfe59129c0a9c1dd53ba77f4536",
       "elf": "5d62f771326500ba0d595f80db27d7c609d30695bbf2431ae7f22c9dc353d423",
-      "seconds": 0.1,
+      "seconds": 0.13,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -932,7 +932,7 @@
       ]
     },
     "literal-pattern-projection": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e59940de679b887dc216920b7db78a513913e2b89ec10190e5b90b779836549c",
       "elf": "4b293bf22f62064fd7b0b56b9773c0b2dc06b1a5f056657b95b9da6a65a9ca1f",
       "seconds": 0.103,
@@ -1026,10 +1026,10 @@
       ]
     },
     "form-of-tree": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "af000375c80556380605d3ddf758e3ac0ec463f8061891ca7ac82f3b83461bfe",
       "elf": "edbf05b6b83b4815790fd8bc2f3b93980722c1edddd5e61fa9be72daedbb91ae",
-      "seconds": 0.097,
+      "seconds": 0.129,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1055,10 +1055,10 @@
       ]
     },
     "projected-alias": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "b73f38b0183603034609a1e30c75cb92ea8ffd0cc74223fd3c6512d088e067df",
       "elf": "1d360e113d0d8149b2935a8d7a8583752c0512cbac61a5f02ed5491080ae8f03",
-      "seconds": 0.1,
+      "seconds": 0.134,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1084,10 +1084,10 @@
       ]
     },
     "form-branches": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "c29c4b065d9329f968274b8772e8103ae61c8c3a4ccb5d31b67cf85b2a5d234f",
       "elf": "c030c73e3afa63f08118d42443150f2e81f05f662415bde4ab0cc36a7a032927",
-      "seconds": 0.082,
+      "seconds": 0.131,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1113,10 +1113,10 @@
       ]
     },
     "version-equality": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "1764ff57ecdbc1270aa58465b3bf51b1f290ac45c52e687fd00002d4696b4288",
       "elf": "65410a7f91c1f4c89c5aff558d07027811c9d0212ad967fc541989a7420c97f8",
-      "seconds": 0.086,
+      "seconds": 0.135,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1155,10 +1155,10 @@
       ]
     },
     "no-old-read": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "53e11c85f79bc0392fd78c805914fc17070dd0d914bb0dc616ccc40c75f57f18",
       "elf": "93833faecda7d3d290710043637c5151c00eeb96d51d2c5366ac1c4c1ddcea77",
-      "seconds": 0.084,
+      "seconds": 0.219,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1197,10 +1197,10 @@
       ]
     },
     "no-site-read": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "4d59d5f79eb187456b6273dd27b02171f78732781343a034d9b7b87911e33bc8",
       "elf": "704a446606176d2be443c114a719eb9f7e55201bd544a39fd7390435b3123f55",
-      "seconds": 0.065,
+      "seconds": 0.216,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1239,10 +1239,10 @@
       ]
     },
     "failed-content": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "4e6a22bf4d373add279e5c97c992d478bb7ea5efaae0a9a0827b68ac52005845",
       "elf": "a571272e0629f37e50d317814d07095912c2eb5127b426bc093da44be0330ad4",
-      "seconds": 0.079,
+      "seconds": 0.165,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1281,10 +1281,10 @@
       ]
     },
     "ignored-projections": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "af414b024be6a747b56227a4e45cf72c4435972b8bb76a88e098bbd36451d821",
       "elf": "bce37a3492847448511763a06d1d1f116a39ff5d2437c7fe3d8503667a497e31",
-      "seconds": 0.096,
+      "seconds": 0.126,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1310,10 +1310,10 @@
       ]
     },
     "form-application": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "061d99e9434a1856ad7727442e450ca9ee1584b7602e7052c8bb690935307721",
       "elf": "a81cc6f06b9af9521ac780c8303d3b1ea361a30b0517fc1658fdda0bee87a45c",
-      "seconds": 0.097,
+      "seconds": 0.487,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1339,10 +1339,10 @@
       ]
     },
     "tree-site-empty": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "65362b7249d5bfb65ff587fce47386f53d63cc339d8ed0452f2a905169b570ad",
       "elf": "0b66ea2161204bb56a6fc33fafa4f565373408d9f592d081719330af14fa3476",
-      "seconds": 0.11,
+      "seconds": 0.57,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1368,10 +1368,10 @@
       ]
     },
     "project-edits": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e419b2b6ee371260580ab16f43e85c2bb09bd357e7bb1326b0ea2cb1688f2fed",
       "elf": "ec973bcdce7d8266a12f2a82679942ee42e14a89fde78bfd8646b3d1c5ff3ef2",
-      "seconds": 0.105,
+      "seconds": 0.499,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1397,10 +1397,10 @@
       ]
     },
     "swap-three": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e9afbc3ed57f81d83fba85154109fb5801810b4b562746bde12a7924b19de10b",
       "elf": "aaa818f6ceee5869909ee50c2dd2abc4d008757aadf1f74762ff02c0d215f9fc",
-      "seconds": 0.132,
+      "seconds": 0.294,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1465,10 +1465,10 @@
       ]
     },
     "template-binder": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e79f192e4c3870fe6efdc7611c6aa860d9bfb1a2a68cf426ceaf1918e5f807ef",
       "elf": "525779c5adfc266c50d3b7792fe666ae93736453cb668b2c524bb69764c69fee",
-      "seconds": 0.14,
+      "seconds": 0.505,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1520,10 +1520,10 @@
       ]
     },
     "method-name-shadow": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "8856d74884f47c2cec3d92008a95acaf0aaaf58006fd17f48207576c82594f60",
       "elf": "af92aeb4703ce4435042be9616989b2540f414b65cdca03de0279678572a2267",
-      "seconds": 0.09,
+      "seconds": 0.115,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1549,10 +1549,10 @@
       ]
     },
     "operator-without-spaces": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "7eeabe8cd65fc0eeb0ac2d1cfd55162b2e376839a2e7450af8faaf07cca496ef",
       "elf": "c86ed975254fcfe04df1a362a9c986969546ef785dc7a21ece50533d9efcb55e",
-      "seconds": 0.106,
+      "seconds": 0.122,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1578,10 +1578,10 @@
       ]
     },
     "site-alias": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "e28871a5d9971b0ea9adb4f563e32b703f27f90dd5bf2fac79551c525376ae2d",
       "elf": "8d409150833876f3f7b993f3d329db54b4197474f38b6cd6b5198a8a8399c2de",
-      "seconds": 0.1,
+      "seconds": 0.134,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1607,10 +1607,10 @@
       ]
     },
     "explicit-stream": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "fbdfb1868f98ba54eeae75456c8d6cefae5875f04c8bc8d3a38a1dcbe9814f35",
       "elf": "b8608adf2ddd58d4bd2d3f17cf29188b1e1016e9ed261ce4a5a384b092f7fff6",
-      "seconds": 0.091,
+      "seconds": 0.176,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1649,10 +1649,10 @@
       ]
     },
     "nil-form": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "9bb7b3b5a746e59a6470e0cf92d68dea2ec91726500b4b703d33f98413c47706",
       "elf": "6f1cc14980172da3dd51d3c15280c749cde7cbcc1f2b1543f657e8611451e814",
-      "seconds": 0.108,
+      "seconds": 0.113,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1691,10 +1691,10 @@
       ]
     },
     "nested-roles": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "2a67926abc421b77c2f9e9c82809f1d440bd2209e65fe9699951e2c9eba4d55a",
       "elf": "3c787ce5be39dc004878ced095380aacdaea974400ba6da33f2c28a31e025d00",
-      "seconds": 0.091,
+      "seconds": 0.103,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1733,10 +1733,10 @@
       ]
     },
     "local-and-outer-fault": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "47cd18352f6dc3203578b4873b55f01a2d4d7e5313ee19715f4aea5a91131793",
       "elf": "fe73c47f403c80a90293c965e3c54ec0edaa520c4b3347be0305aac419017572",
-      "seconds": 0.097,
+      "seconds": 0.1,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1801,10 +1801,10 @@
       ]
     },
     "discarded-template-field": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "8f580967b3d3a96221cbf4631df237af6cbc0fc15db9e97e17bbaaa576522cdd",
       "elf": "58e0c0e7a9f7da3fcf93c3727876ea172995a34a70000a0e0acff428c51b7046",
-      "seconds": 0.13,
+      "seconds": 0.086,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1856,10 +1856,10 @@
       ]
     },
     "whole-alias-two-projections": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "7615601af04d99430155bdb93d2652ffcbed7f61962904af497440179cf8569e",
       "elf": "e100d0be0e935246958ee963d22297aa4804ed5ec6554bf86650e7dba9a04ea8",
-      "seconds": 0.071,
+      "seconds": 0.095,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1898,10 +1898,10 @@
       ]
     },
     "projection-fault-order": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "cb04cdfb205997f85f08f99e4e3e14be29ce181b6d0131584be71ba04084f96d",
       "elf": "a819e36d39b79ea956a38ab4a8d4b79cbdc5ba12cae8f3a34082c094f0017dad",
-      "seconds": 0.097,
+      "seconds": 0.091,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1940,10 +1940,10 @@
       ]
     },
     "equality-of-word-and-letter": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "753466ce435c2beb9fbabdee07112af71e9b6f64c4c8c04d902ab58b54362579",
       "elf": "a34002dcba6dbf54d00ccefe820c81f4de723ac6725e9b3a8341b40546dd9463",
-      "seconds": 0.09,
+      "seconds": 0.074,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -1969,10 +1969,10 @@
       ]
     },
     "recursive-demand": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "187a46b40d81cfced07cdf19e4e3d9b4605051202fcc9027898134eab27fd727",
       "elf": "718350a544f8577a85de99e9d476605b608a3731bedc79d20f49291a74bccc0a",
-      "seconds": 0.1,
+      "seconds": 0.089,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -2037,7 +2037,7 @@
       ]
     },
     "input-byte-name": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "f63d738144abd4d077f7e646c788f6d1fb7b3088dedabe037e776452cb381b12",
       "elf": "be14a4540ac1f0eed6f06d69ceb89d57a7c8e420eb05cc9c2bd0b191874e4ba2",
       "seconds": 0.074,
@@ -2105,10 +2105,10 @@
       ]
     },
     "curly-literals": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "9d33a93c09ff9db5765f9e900ebfbc74d2e0f40f3c5d27db0474d3febf72fd72",
       "elf": "5ee3a4eaebb9495dc31d03337a048fbb1ccd82e93d943ce4e0ad6492e74aed04",
-      "seconds": 0.062,
+      "seconds": 0.072,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -2134,10 +2134,10 @@
       ]
     },
     "v2-crlf": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "413576b1274125e72cd1382ca8da54745921ac9ec3f4a646370894191037cf07",
       "elf": "065a61896c58e0fa25cd4e4b1635c0066ab783db00be0bf6df163251a669309c",
-      "seconds": 0.167,
+      "seconds": 0.082,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -2163,10 +2163,10 @@
       ]
     },
     "total-edit-dead-value": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "9fb5ffea0b060d86538b906f0f43ca6827599d4d9c61e6e94dfecd1dcb6acf00",
       "elf": "c83450c6e824fbbc0bd9943a614f64167aa0e0d0d66ea60a8436daa98032de49",
-      "seconds": 0.099,
+      "seconds": 0.076,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -2205,10 +2205,10 @@
       ]
     },
     "total-edit-lexical": {
-      "compiler": "6139b501920eff02fe9ba65fb06965c5cbc27da2733d2c76d7a384a20bb5a574",
+      "compiler": "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519",
       "source": "fa7a9549f13f92cfd45a5b94337a4e450e88d6b6a872c64c235b4deae758a815",
       "elf": "7a9487ffc2ed948cb98fbb83307b45aa05ad7edb30ef1b8500a83a2e489ae42d",
-      "seconds": 0.081,
+      "seconds": 0.137,
       "guest": {
         "status": 0,
         "marker": -1,
@@ -2325,7 +2325,7 @@
       "control": "cells",
       "guest": {
         "status": 1,
-        "marker": 165,
+        "marker": 166,
         "steps": 1283512,
         "heap": 1035808,
         "stack": 24192,
@@ -2337,7 +2337,7 @@
       "control": "cells",
       "guest": {
         "status": 1,
-        "marker": 165,
+        "marker": 166,
         "steps": 1281324,
         "heap": 1035360,
         "stack": 24192,
@@ -2361,7 +2361,7 @@
       "control": "cells",
       "guest": {
         "status": 1,
-        "marker": 165,
+        "marker": 166,
         "steps": 61840,
         "heap": 31104,
         "stack": 736,
@@ -2409,7 +2409,7 @@
       "control": "pipeline",
       "guest": {
         "status": 1,
-        "marker": 162,
+        "marker": 163,
         "steps": 86221,
         "heap": 41824,
         "stack": 696,
@@ -2421,7 +2421,7 @@
       "control": "template-binder",
       "guest": {
         "status": 1,
-        "marker": 165,
+        "marker": 166,
         "steps": 44831,
         "heap": 24672,
         "stack": 648,
@@ -2433,7 +2433,7 @@
       "control": "role-shape",
       "guest": {
         "status": 1,
-        "marker": 164,
+        "marker": 165,
         "steps": 50460,
         "heap": 26624,
         "stack": 656,
@@ -2445,7 +2445,7 @@
       "control": "role-shape",
       "guest": {
         "status": 1,
-        "marker": 164,
+        "marker": 165,
         "steps": 50530,
         "heap": 26624,
         "stack": 656,
@@ -2589,7 +2589,7 @@
       "control": "pipeline",
       "guest": {
         "status": 1,
-        "marker": 162,
+        "marker": 163,
         "steps": 111967,
         "heap": 50912,
         "stack": 736,
@@ -2601,7 +2601,7 @@
       "control": "pipeline",
       "guest": {
         "status": 1,
-        "marker": 165,
+        "marker": 166,
         "steps": 1790836,
         "heap": 1048576,
         "stack": 24192,
@@ -2625,7 +2625,7 @@
       "control": "pipeline",
       "guest": {
         "status": 1,
-        "marker": 162,
+        "marker": 163,
         "steps": 65324,
         "heap": 22720,
         "stack": 448,
@@ -2637,7 +2637,7 @@
       "control": "pipeline",
       "guest": {
         "status": 1,
-        "marker": 162,
+        "marker": 163,
         "steps": 1307110,
         "heap": 1046304,
         "stack": 24192,
@@ -2649,7 +2649,7 @@
       "control": "pipeline",
       "guest": {
         "status": 1,
-        "marker": 162,
+        "marker": 163,
         "steps": 1757022,
         "heap": 1048576,
         "stack": 24192,
@@ -2964,7 +2964,7 @@
       "enabled": {
         "status": 0,
         "marker": -1,
-        "steps": 6816416,
+        "steps": 6808932,
         "heap": 1048576,
         "stack": 4936,
         "size": 328
@@ -2972,7 +2972,7 @@
       "closed": {
         "status": 0,
         "marker": -1,
-        "steps": 6815773,
+        "steps": 6808397,
         "heap": 1048576,
         "stack": 4936,
         "size": 328
@@ -3304,7 +3304,7 @@
       "enabled": {
         "status": 0,
         "marker": -1,
-        "steps": 5313596,
+        "steps": 5309191,
         "heap": 1048576,
         "stack": 4912,
         "size": 224
@@ -3312,7 +3312,7 @@
       "closed": {
         "status": 0,
         "marker": -1,
-        "steps": 5312909,
+        "steps": 5308504,
         "heap": 1048576,
         "stack": 4912,
         "size": 224
@@ -3764,7 +3764,7 @@
       "enabled": {
         "status": 0,
         "marker": -1,
-        "steps": 5576846,
+        "steps": 5573514,
         "heap": 1048576,
         "stack": 5232,
         "size": 224
@@ -3772,7 +3772,7 @@
       "closed": {
         "status": 0,
         "marker": -1,
-        "steps": 5575472,
+        "steps": 5572140,
         "heap": 1048576,
         "stack": 5232,
         "size": 224
@@ -3803,10 +3803,10 @@
     "old-words": {
       "text": "9cc6f23e64269bf5473563b9a0d5f8aac283c6544e147417820d3f6cfbdcd8a1",
       "enabled": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "source": "9cc6f23e64269bf5473563b9a0d5f8aac283c6544e147417820d3f6cfbdcd8a1",
         "elf": "047ec88c22bd2396e7129f2d9cec6f2ae1a2feae51b53566859794403e3f1935",
-        "seconds": 0.089,
+        "seconds": 0.094,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -3842,10 +3842,10 @@
     "legacy-crlf": {
       "text": "e6e6c5685d087aab17e99abdbdaf8de18dd148843bbe3ca9ce8945ea918832aa",
       "enabled": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "source": "e6e6c5685d087aab17e99abdbdaf8de18dd148843bbe3ca9ce8945ea918832aa",
         "elf": "065a61896c58e0fa25cd4e4b1635c0066ab783db00be0bf6df163251a669309c",
-        "seconds": 0.092,
+        "seconds": 0.076,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -3881,10 +3881,10 @@
     "projection-lf": {
       "text": "12d63ce8e254ca8b404ea3c5528f3c872e4a6cdd9a4c57b446992554593ce3f7",
       "enabled": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "source": "12d63ce8e254ca8b404ea3c5528f3c872e4a6cdd9a4c57b446992554593ce3f7",
         "elf": "0326bee11150508b92e0fce1d4fc0fa1caff4ababaa6ac94c6d5210ec87c75e5",
-        "seconds": 0.096,
+        "seconds": 0.074,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -3920,10 +3920,10 @@
     "projection-crlf": {
       "text": "6915f5f739d526f5694cde0296aa9bfd0eb519f10fd873ad6db647ef76e13bcd",
       "enabled": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "source": "6915f5f739d526f5694cde0296aa9bfd0eb519f10fd873ad6db647ef76e13bcd",
         "elf": "0326bee11150508b92e0fce1d4fc0fa1caff4ababaa6ac94c6d5210ec87c75e5",
-        "seconds": 0.092,
+        "seconds": 0.089,
         "guest": {
           "status": 0,
           "marker": -1,

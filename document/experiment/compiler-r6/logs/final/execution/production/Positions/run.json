@@ -177,11 +177,11 @@
       "visits": 1
     }
   },
-  "elf_sha256": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+  "elf_sha256": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
   "input_sha256": "74dcc0e322447a690f1623231c510a0e30b33b66480b012fd6e4396458a3481d",
   "output_sha256": "6475a7db10700459c0ddf9dac2163d255c23b174bcef4174b2557ac5587e4640",
   "input_bytes": 1921,
-  "image_bytes": 699192,
+  "image_bytes": 700320,
   "guest": {
     "status": 0,
     "marker": -1,
@@ -198,7 +198,7 @@
     "stack": 24192,
     "size": 12896
   },
-  "normal_seconds": 0.1398,
-  "observer_seconds": 0.3988,
-  "pc_sha256": "3b9f56061544cbe54d2433eb6824e6e669b3109325e166c70a1feea426f221ae"
+  "normal_seconds": 0.6598,
+  "observer_seconds": 0.3905,
+  "pc_sha256": "1cbdac47955ebf36013acef2e25b714028e7bcf122101fc26d167f5bddddf0f6"
 }

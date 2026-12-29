@@ -69,10 +69,14 @@ printf A | cmp - "$d/output"
 grep published "$d/events.csv"
 ```
 
-## F · 正式构建、验收与包外复验
+## F · 初版构建、验收与包外复验
 
-`sh verify.sh --out build/verified-e9` 用时 693.232 秒，[40 组命令](logs/final/summary.json) 退出均为 0。r6 的 21 项、逐代资源核对、冻结 r5 的 28 项全部通过。见 [终端汇总](logs/final/verify.log)。以 `sh bridge/check.sh build/checkpoint-b-e9 build/verified-e9/bootstrap/history/g3.elf` 另行重放可选 B 快照，[两个固定点、旧分派对照和差分](logs/stages/b-replay.log) 均通过。
+`sh verify.sh --out build/verified-e9` 用时 693.232 秒，[40 组命令](https://github.com/anreonyr/Verto/blob/95fb4a7b944e3efb54afac3f7f28818f37bbc703/document/experiment/compiler-r6/logs/final/summary.json) 退出均为 0。r6 的 21 项、逐代资源核对、冻结 r5 的 28 项全部通过。见 [终端汇总](https://github.com/anreonyr/Verto/blob/95fb4a7b944e3efb54afac3f7f28818f37bbc703/document/experiment/compiler-r6/logs/final/verify.log)。以 `sh bridge/check.sh build/checkpoint-b-e9 build/verified-e9/bootstrap/history/g3.elf` 另行重放可选 B 快照，[两个固定点、旧分派对照和差分](logs/stages/b-replay.log) 均通过。
 
 可恢复的发行对为 [release/Verto.vt](release/Verto.vt) 和 [release/Verto.elf](release/Verto.elf)。清单、实测代码和证据以本包为准。复现本次种子用 `sh verify.sh --replay logs/final/summary.json`，重新抽取附加种子用 `sh verify.sh`。任一命令出错后保留该次目录，先读 summary.json 和对应子命令日志，再用新目录复做。
 
 `python3 tools/package.py collect build/verified-e9` 从通过的工作目录提取证据。`python3 tools/package.py zip ../Verto-Compiler-r6.zip` 核对并生成清单和归档。新目录解压后的复验另交 Verto-Compiler-r6-checks.zip。它以 ZIP 的 SHA-256 绑定检查结果，相关记录保留在包外，避免归档在复验后改变。
+
+## 跨批次观察修复
+
+r5 与初版 r6 在 x5 改指另一位置后均读到两次新内容。修复见[观察依赖](docs/Architecture.md#保存的是哪一次观察)。本轮运行 `sh verify.sh --out build/check --jobs 4 --replay logs/final/summary.json`，使用初版记录的种子。共 1,031.441 秒，[40 组命令](logs/final/summary.json) 全部通过，见[终端汇总](logs/final/verify.log)。G2、G3、直接自编与发行 ELF 逐字节一致。另用种子 39、42 完成 7,168 次[初态扩展](tests/extra/snapshot_states.py)。归档与清单按当前版本重新生成，初版包外报告只适用于初版。
