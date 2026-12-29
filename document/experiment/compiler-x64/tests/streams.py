@@ -5,7 +5,7 @@ import runpy
 import sys
 from unittest.mock import patch
 
-from differential import R5, R6, ROOT, check, host
+from differential import R5, R6, check
 from trees import encode, leaves, name_input, trials
 
 
@@ -23,7 +23,7 @@ def stream_suites(test):
     full = test.args.full
     examples = R5 / "examples"
     programs = R5 / "targets"
-    local = ROOT / "examples"
+    local = test.target.root / "examples"
     test.stream("swap", (local / "SwapBytes.vt").read_bytes(),
                 [(b"AB", b"BA"), (b"\xff\0", b"\0\xff"), (b"A", None), (b"", None), (b"abc", None)])
     test.stream("pair-check", (local / "CheckPair.vt").read_bytes(),

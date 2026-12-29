@@ -6,8 +6,10 @@ X64 = ../compiler-x64
 CC = gcc
 CFLAGS = -std=gnu11 -O3 -Wall -Wextra -fno-crossjumping -fno-gcse -fno-tree-tail-merge
 
-.PHONY: cross
+.PHONY: cross check-modules
 cross: build/$(CROSS).elf
+check-modules:
+	python3 -B $(X64)/tests/organization.py
 
 build:
 	mkdir -p build

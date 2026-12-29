@@ -8,7 +8,7 @@ verify: bootstrap
 	python3 -B tests/verify.py
 verify-full: bootstrap
 	python3 -B tests/verify.py --full
-check-release: bootstrap
+check-release: check-modules bootstrap
 	python3 -B tests/verify.py --full --check-release
 	python3 -B tests/portability.py
 check-portability:

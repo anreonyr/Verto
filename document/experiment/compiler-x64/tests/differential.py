@@ -1,47 +1,44 @@
-"""Compare native Windows results with r6's independent state checks."""
+"""Compare native x64 results with r6's independent state checks."""
 from pathlib import Path
 import random
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-R6 = ROOT.parent / "compiler-r6"
+SHARED = Path(__file__).resolve().parents[1]
+R6 = SHARED.parent / "compiler-r6"
 R5 = R6 / "history/r5"
-BUILD = ROOT / "build"
-sys.path[:0] = [str(ROOT / "tools"), str(R5 / "tests")]
-import host
-import state
+sys.path[:0] = [str(SHARED / "tools"), str(R5 / "tests")]
+import state_packet as state
 from machine import check, execute, generate, source_for
 from state_cases import Tests
 from rvstate import parse_state
 
 
-def compare_state(exe, name, regs, memory, expected, *, pipe=False):
-    code, data = host.run(exe, state.REGISTERS.pack(*regs) + memory, pipe=pipe)
+def compare_state(run, exe, name, regs, memory, expected, *, pipe=False):
+    code, data = run(exe, state.REGISTERS.pack(*regs) + memory, pipe=pipe)
     check(code == expected.status and len(data) == state.SIZE, name, code, expected.status, len(data))
     actual = state.REGISTERS.unpack_from(data)
     changes = [(f"x{i}", hex(a), hex(b)) for i, (a, b) in enumerate(zip(actual, expected.regs)) if a != b]
-    check(not changes, name, "Windows vs r6", changes)
+    check(not changes, name, "x64 vs r6", changes)
     ram = data[state.REGISTERS.size:]
     if ram != expected.memory:
         pos = next(i for i in range(len(ram)) if ram[i] != expected.memory[i])
         raise ValueError((name, "RAM", hex(pos + state.START), ram[pos], expected.memory[pos]))
 
 
-class WindowsCases(Tests):
+class NativeCases(Tests):
     """Apply the same source and initial state to two separately compiled executables."""
-    def __init__(self, args, folder, compile_windows):
-        super().__init__(args)
-        self.folder = folder
-        self.compile_windows = compile_windows
+    def __init__(self, suite):
+        super().__init__(suite.args)
+        self.suite = suite
 
     def build(self, name, src, error=None):
         super().build(name, src, error)
-        self.exe = self.folder / f"state-{len(self.items)}.exe"
-        self.compile_windows(self.exe, src, self.info["compile"].get("error"))
+        self.exe = self.suite.program(f"state-{len(self.items)}")
+        self.suite.compile_native(self.exe, src, self.info["compile"].get("error"))
 
     def verify(self, regs, mem, **checks):
         result = super().verify(regs, mem, **checks)
-        compare_state(self.exe, self.name, regs, mem, result)
+        compare_state(self.suite.target.run, self.exe, self.name, regs, mem, result)
         return result
 
     def run_suite(self):
@@ -51,10 +48,11 @@ class WindowsCases(Tests):
         return {"sources": len(self.items), "runs": self.count, "rejected": self.rejected}
 
 
-def machine_trials(args, folder, compile_windows):
+def machine_trials(suite):
+    args = suite.args
     trials = generate(42, 4)["rounds"] + generate(args.seed, args.rounds)["rounds"]
     rng = random.Random(args.seed + 1)
-    tests = WindowsCases(args, folder, compile_windows)
+    tests = NativeCases(suite)
     for name, case in trials[0]["cases"].items():
         tests.build(name, source_for(name).read_bytes(), "E04" if "reject" in case else None)
         if "reject" in case:
@@ -77,6 +75,6 @@ def machine_trials(args, folder, compile_windows):
             expected_mem = mem.copy()
             expected_mem[pos:pos + size] = bytes.fromhex(want["memory"])
             check(expected.memory == expected_mem, name, "RAM")
-            compare_state(tests.exe, name, regs, mem, expected, pipe=i == 0)
+            compare_state(suite.target.run, tests.exe, name, regs, mem, expected, pipe=i == 0)
             tests.count += 1
     return {"sources": len(tests.items), "runs": tests.count, "rejected": tests.rejected}

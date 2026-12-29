@@ -15,7 +15,8 @@ try:
 except ImportError:
     sys.exit("Install unicorn==2.1.4 to run the optional service checks")
 
-from differential import BUILD, ROOT, R5, check, state
+from verify import BUILD, ROOT
+from differential import R5, check, state
 import pe
 
 # Pick independent high addresses. None is the linker's preferred image base.
