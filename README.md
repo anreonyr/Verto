@@ -4,7 +4,7 @@ Verto 用模式描述一串输入，用替换规则构造结果。可以直接�
 
 外层模式决定需要观察哪些子串，规则按书写顺序匹配。见[按需执行与已知差异](document/experiment/observed.md)。
 
-[工程请求](document/experiment/requests/README.md)和[原位续算](document/experiment/resume/README.md)在独立目录中构建。下文介绍仓库根目录的常规编译器。
+[工程请求](document/experiment/requests/README.md)、[原位续算](document/experiment/resume/README.md)和[纯 v2 自举编译器 r6](document/experiment/compiler-r6/README.md)在独立目录中构建。下文介绍仓库根目录的常规编译器。
 
 空串写作 `~`，`(~)` 是含一个空串的串。旧版源码与库调用的改法见[空串迁移](document/empty.md)。
 
