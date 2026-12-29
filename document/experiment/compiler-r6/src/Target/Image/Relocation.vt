@@ -57,7 +57,7 @@ GatePackets [_, labels, rows] => PackWords Map [With [Rebase, labels], rows]
 
 PackWords
     ~ => ~
-    [a, b : rest] => [Block [a, b] : PackWords rest]
+    [a, b : rest] => [InstructionPacket [a, b] : PackWords rest]
 
 ;; Labels consume no instruction slot. Padding uses a symbolic register
 ;; in a bound image and a physical zero in a direct state program.

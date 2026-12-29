@@ -1,4 +1,4 @@
-
+ReturnConstructor
 ;; Open only the dynamic callee. A constructor with no body keeps its argument.
 
 ;; The ordinary suspension holds [head : input] in Subject. Only head is opened.
@@ -14,14 +14,14 @@ GateCode ~ => [
     Jalr [Return, Label [Inspect]],
     Lwu [First, Result, KindOffset ~],
     Beq [First, PairTag, Label [Fork]],
-    Bne [First, AtomTag, Label [Back]],
+    Bne [First, AtomTag, Label [ReturnConstructor]],
     Ld [First, Result, HeadOffset ~],
     Ld [First, First, TraceOffset ~],
     Srli [First, First, HighWord ~],
-    Beq [First, Zero, Label [Back]],
+    Beq [First, Zero, Label [ReturnConstructor]],
     Ld [Subject, Subject, TailOffset ~],
     Jalr [Zero, First, 0],
-    Label [Back],
+    Label [ReturnConstructor],
     Addi [Result, Subject, 0],
     Jalr [Zero, Label [GiveBack]],
     Label [Fork]

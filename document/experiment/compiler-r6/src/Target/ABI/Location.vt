@@ -28,14 +28,14 @@ StaticOffset
 
 Permit
     [~, _, loc] => loc
-    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?Read, loc] => loc
-    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?Output, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?ReadAccess, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?WriteAccess, loc] => loc
     [[?PairTerm, perm, _], _, _] => DemandField [perm, PlatformIssue [3]]
     [item, _, _] => DemandField [item, PlatformIssue [3]]
 
 RegisterSite
-    [0, ?Read] => RegisterLocation [0]
-    [8, ?Read] => RegisterLocation [8]
+    [0, ?ReadAccess] => RegisterLocation [0]
+    [8, ?ReadAccess] => RegisterLocation [8]
     [n, _] => Branch [ContainsFlat [n, DataRegisters ~], RegisterLocation [n], PlatformIssue [3]]
 
 StaticSite

@@ -1,4 +1,4 @@
-Back Load FarSkip ReturnFar
+TailFirst LiteralHead SymbolHead FarSkip ReturnFar
 
 ;; The short packet call uses a signed immediate from the image base.
 ;; Only this bounded entry table must stay near the header. Internal
@@ -6,7 +6,7 @@ Back Load FarSkip ReturnFar
 EntryTable ~ => Concat [
     FlatMap [EntryStub, [
         [[MakePair], [ConstructPair]],
-        [[MakePair, Back], [PairWithTail]],
+        [[MakePair, TailFirst], [PairWithTail]],
         [[Publish], [GivePair]],
         [[Leaf], [MakeLeaf]],
         [[TestWord], [TestAtom]],
@@ -15,8 +15,8 @@ EntryTable ~ => Concat [
         [[Complete], [WalkTree]],
         [[GetCode], [ReadAtom]],
         [[GetSymbol], [ReadNamedAtom]],
-        [[Literal, Load], [ReadHead]],
-        [[GetSymbol, Mark], [ReadNamedHead]],
+        [[Literal, LiteralHead], [ReadHead]],
+        [[GetSymbol, SymbolHead], [ReadNamedHead]],
         [[CompareTree], [CompareValues]],
         [[Invoke], [InvokeWithArgument]],
         [[Recur], [TailInvoke]],

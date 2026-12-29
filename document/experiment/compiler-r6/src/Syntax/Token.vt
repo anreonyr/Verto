@@ -1,4 +1,4 @@
-AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight UpdateGroup Vertical WordToken Word
+AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow ReverseArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight UpdateGroup Vertical WordToken Word
 ;; Classify ASCII octets and preserve the original columns of tokens and source rows.
 
 ;; Inside quotes a slash is data. Only outside can it begin a comment.
@@ -148,7 +148,7 @@ FirstKind [ch : _] => Kind ch
 
 Lex
     [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
-    [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [Back : Flush [word, acc]], FirstKind rest]
+    [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [ReverseArrow : Flush [word, acc]], FirstKind rest]
     [[58, 58 : rest], word, acc, _] => Lex [rest, ~, [BindAs : Flush [word, acc]], FirstKind rest]
     ;; Parentheses always group a tree. Only field dimensions retain adjacency.
     [[91 : rest], ~, acc, _] => Lex [rest, ~, [Bracket : acc], FirstKind rest]

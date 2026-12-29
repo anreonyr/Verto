@@ -1,0 +1,14 @@
+7a63f216caaa6970395536cd99511a6fb68e2051f267b539105d1389b5c1c8d2  build/chain-candidate/Verto.vt
+build/start/chain/g3.elf < build/chain-candidate/Verto.vt -> build/chain-candidate/g1.elf
+{"status":0,"marker":-1,"steps":2507691113,"heap":25323136,"stack":200,"size":662136}
+5d8249fffd601aa961e22443e0bd6c305b2b28882931ee039bc5d8c48de51500  build/chain-candidate/g1.elf
+build/chain-candidate/g1.elf < build/chain-candidate/Verto.vt -> build/chain-candidate/g2.elf
+{"status":0,"marker":-1,"steps":3857728165,"heap":26371712,"stack":200,"size":698800}
+91b5f249eb345311e7094cb270000047dda39ee38005bf90519c6f4e4062538f  build/chain-candidate/g2.elf
+build/chain-candidate/g2.elf < build/chain-candidate/Verto.vt -> build/chain-candidate/g3.elf
+{"status":0,"marker":-1,"steps":2397904627,"heap":33554432,"stack":451928,"size":698800}
+91b5f249eb345311e7094cb270000047dda39ee38005bf90519c6f4e4062538f  build/chain-candidate/g3.elf
+release/Verto.elf < build/chain-candidate/Verto.vt -> build/chain-candidate/direct.elf
+{"status":0,"marker":-1,"steps":2397904627,"heap":33554432,"stack":451928,"size":698800}
+91b5f249eb345311e7094cb270000047dda39ee38005bf90519c6f4e4062538f  build/chain-candidate/direct.elf
+PASS reconstructed r5 -> G1 -> G2 = G3 = direct

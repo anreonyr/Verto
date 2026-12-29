@@ -34,7 +34,7 @@ ReturnPairValue ~ => Concat [
     [
         Go [RestoreDelay],
         At [ReturnPair],
-        CallBlock [ReaderReturn, [MakePair]],
+        CallBlock [ReaderReturn, [ConstructPair]],
         Go [ReturnValue]
     ]
 ]

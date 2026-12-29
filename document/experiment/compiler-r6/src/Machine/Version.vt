@@ -56,9 +56,9 @@ ResultCells
 
 ;; Passing an unchanged read-only input to a probe does not request
 ;; a write. Restoring that input after a prior overwrite would do so.
-ResultCell [site, form, target] => StateDestination [Mapped [site, Output, target], site, form, target]
+ResultCell [site, form, target] => StateDestination [Mapped [site, WriteAccess, target], site, form, target]
 StateDestination
     [issue :: [?PlatformIssue, _], site, [?IncomingForm, original], target]
-        => IfSame [[site, original], ReadOnlyDemand [Mapped [site, Read, target]], [issue, issue]]
+        => IfSame [[site, original], ReadOnlyDemand [Mapped [site, ReadAccess, target]], [issue, issue]]
     [dest, _, form, target] => [dest, ContentSource [form, target]]
 ReadOnlyDemand [loc] => [loc, Passive [Prior [loc]]]

@@ -92,9 +92,9 @@ Flatten
 ;; Reverse only the part from the row with the reverse arrow.
 Direct
     [~, prefix] => Cut [prefix, ForwardArrow, ~]
-    [[row : rest], prefix] => Contains [Back, row]
+    [[row : rest], prefix] => Contains [ReverseArrow, row]
         ?No => Direct [rest, Append [prefix, row]]
-        ?Yes => Cut [row, Back, ~]
+        ?Yes => Cut [row, ReverseArrow, ~]
             [out, pattern] => [Append [prefix, Append [pattern, Concat rest]], out]
 
 OrientPaths

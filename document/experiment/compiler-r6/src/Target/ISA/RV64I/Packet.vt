@@ -1,4 +1,4 @@
-
+InstructionPacket
 ;; Specialize direct readers and links while keeping each packet at its measured size.
 
 ;; Choose the destination before assembly. Result holds a normal value.
@@ -32,7 +32,7 @@ WordFor [key, words] => BoundValue [Find [key, words]]
 ;; Second holds the reader of a literal. For a known pair the same base
 ;; and offset lead straight to that reader, with a link only when needed.
 PairWords [op, link, publish, pop, kit] => Packets [[
-    TailRef [[op, link, Label [MakePair, Back]]],
+    TailRef [[op, link, Label [MakePair, TailFirst]]],
     MakePair [[op, link, Label [MakePair]]],
     Publish [[op, publish, Label [Publish]]],
     PopHead [pop]
@@ -42,8 +42,8 @@ FixedWords kit => Packets [[
     LeftRef [Ld [Result, Result, HeadOffset ~]],
     RightRef [Ld [Result, Result, TailOffset ~]],
     Recur [Addi [Subject, Result, 0]],
-    GetCode [Jalr [Return, Label [Literal, Load]]],
-    GetSymbol [Jalr [Return, Label [GetSymbol, Mark]]],
+    GetCode [Jalr [Return, Label [Literal, LiteralHead]]],
+    GetSymbol [Jalr [Return, Label [GetSymbol, SymbolHead]]],
     Nop [Addi [Zero, Zero, 0]]
 ], kit]
 
@@ -67,7 +67,7 @@ Readers kit => [
 ;; Share the label and word tables. A fresh packet ends directly in
 ;; the remaining code. A stored packet keeps its original ending.
 Packet
-    [[?Block, first, second], tail, _, _, kit, _, _, _]
+    [[?InstructionPacket, first, second], tail, _, _, kit, _, _, _]
         => Splice [Assemble [[first, second], kit], tail]
     [[?Literal, key, n], tail, labels : _]
         => LinkedName [Lookup [key, labels], n, tail]

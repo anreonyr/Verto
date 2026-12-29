@@ -114,7 +114,7 @@ JumpOctets [[d4, d3, d2, d1, d0], [., k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k
 
 Assemble
     [~, _] => ~
-    [[[?Block : run] : rest], table] => Append [Assemble [run, table], Assemble [rest, table]]
+    [[[?InstructionPacket : run] : rest], table] => Append [Assemble [run, table], Assemble [rest, table]]
     [[instr : rest], kit :: [tree, fields]]
         => JoinWords [EncodeFields [RV64I [instr, fields], tree], Assemble [rest, kit]]
 

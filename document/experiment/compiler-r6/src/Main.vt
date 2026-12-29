@@ -40,7 +40,7 @@ Escape
 Reply
     [[?Targets, names]] => [3 : names]
     [[?ProjectReady, result]] => [0 : Build [result]]
-    [[?Read, keys]] => [1 : Keys keys]
+    [[?ProjectRead, keys]] => [1 : Keys keys]
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 
 ;; A leading NUL selects a project packet. Plain Core still takes its

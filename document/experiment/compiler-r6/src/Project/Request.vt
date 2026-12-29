@@ -1,4 +1,4 @@
-Read ProjectReady Targets
+ProjectRead ProjectReady Targets
 ;; Report missing inputs before the innermost unresolved generator.
 
 ;; A pending producer still owes an output. Read missing files first. Reject an active generator cycle.
@@ -70,7 +70,7 @@ Discover [goal, env :: [_, files, a], active, ref :: [_, owner], entry, bindings
 Gathered
     [ctx :: [goal, [_, files, a], _, _, _, bindings], [seen, units, ~]]
         => NextStep [ctx, CollectParts [CheckOwners [bindings, seen, units], [goal, files, a], [~, ~, ~]]]
-    [_, [_, _, missing]] => Read [Reverse missing]
+    [_, [_, _, missing]] => ProjectRead [Reverse missing]
 
 ;; The first unfulfilled job is innermost. Resolve its own project by the
 ;; same rules. Active targets reject producer cycles independently of imports.
@@ -78,7 +78,7 @@ NextStep
     [[_, [_, files, _], _, owner, entry, _], [units, [~, ~, _]]]
         => ProjectReady [Arrange [[owner, entry, Materialize [units, files]]]]
     [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
-    [_, [_, [missing, _, _]]] => Read [Reverse missing]
+    [_, [_, [missing, _, _]]] => ProjectRead [Reverse missing]
 
 Generate [[_, env :: [_, files, _], active, _, _, _], [[key, tool, inputs] : _]]
     => Resume [key, inputs, files, Goal [tool, env, active]]

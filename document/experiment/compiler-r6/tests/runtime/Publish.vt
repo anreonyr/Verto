@@ -1,0 +1,6 @@
+;; These two suspensions initially have nonempty captures. A Nil owns
+;; no payload, and the returned atom no longer owns a deferred entry.
+Main input => Results [Empty input, First input]
+Empty [_ : _] => ~
+First [head : _] => head
+Results [~, byte] => [byte]

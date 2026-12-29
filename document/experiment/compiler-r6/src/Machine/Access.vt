@@ -1,4 +1,4 @@
-Output
+ReadAccess WriteAccess
 ;; Request read and write permissions separately for the same logical site.
 
 ;; The optional Access rule receives one tree [operation, site]. A
@@ -19,8 +19,8 @@ Mapped
         ]
 AccessInput
     [?No, _, site] => site
-    [?Yes, ?Read, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
-    [?Yes, ?Output, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
+    [?Yes, ?ReadAccess, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
+    [?Yes, ?WriteAccess, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
 
 DigitOctet code => Rank [code, AsciiRange ~, (........)]
 MagnitudeText text => Decimal Map [DigitOctet, text]

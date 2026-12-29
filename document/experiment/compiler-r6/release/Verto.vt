@@ -1,4 +1,4 @@
-Yes No Deeper Less Same Neg InputRoot HeadPath TailPath Open PairTerm AtomTerm VariableTerm Anon Reject WholePattern AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight UpdateGroup Vertical WordToken Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner New Root InnerMode Outside Shared Read ProjectReady Targets Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty Label RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality PlannedPhases Output Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight Back Load FarSkip ReturnFar Boot Staging AtomPool Exit InvalidAddress IncompatibleWrites ReadBytes WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree SlotRemainder BadReference SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail ConstructPair Scan TraceStack TraceObject FollowPair FollowCapture Sweep AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket AfterPacket
+Yes No Deeper Less Same Neg InputRoot HeadPath TailPath Open PairTerm AtomTerm VariableTerm Anon Reject WholePattern AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow ReverseArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight UpdateGroup Vertical WordToken Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner New Root InnerMode Outside Shared ProjectRead ProjectReady Targets Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty Label ReturnConstructor RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality PlannedPhases ReadAccess WriteAccess Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight TailFirst LiteralHead SymbolHead FarSkip ReturnFar Boot Staging AtomPool Exit InvalidAddress IncompatibleWrites ReadBytes WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize InstructionPacket FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree SlotRemainder BadReference SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail ConstructPair Scan TraceStack TraceObject FollowPair FollowCapture Sweep AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket AfterPacket
 
 ;; @source Core/Rewrite.vt
 ;; Cross the keys, then apply both templates to the same old endpoints.
@@ -788,7 +788,7 @@ FirstKind [ch : _] => Kind ch
 
 Lex
     [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
-    [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [Back : Flush [word, acc]], FirstKind rest]
+    [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [ReverseArrow : Flush [word, acc]], FirstKind rest]
     [[58, 58 : rest], word, acc, _] => Lex [rest, ~, [BindAs : Flush [word, acc]], FirstKind rest]
     ;; Parentheses always group a tree. Only field dimensions retain adjacency.
     [[91 : rest], ~, acc, _] => Lex [rest, ~, [Bracket : acc], FirstKind rest]
@@ -1495,9 +1495,9 @@ Flatten
 ;; Reverse only the part from the row with the reverse arrow.
 Direct
     [~, prefix] => Cut [prefix, ForwardArrow, ~]
-    [[row : rest], prefix] => Contains [Back, row]
+    [[row : rest], prefix] => Contains [ReverseArrow, row]
         ?No => Direct [rest, Append [prefix, row]]
-        ?Yes => Cut [row, Back, ~]
+        ?Yes => Cut [row, ReverseArrow, ~]
             [out, pattern] => [Append [prefix, Append [pattern, Concat rest]], out]
 
 OrientPaths
@@ -2527,7 +2527,7 @@ Discover [goal, env :: [_, files, a], active, ref :: [_, owner], entry, bindings
 Gathered
     [ctx :: [goal, [_, files, a], _, _, _, bindings], [seen, units, ~]]
         => NextStep [ctx, CollectParts [CheckOwners [bindings, seen, units], [goal, files, a], [~, ~, ~]]]
-    [_, [_, _, missing]] => Read [Reverse missing]
+    [_, [_, _, missing]] => ProjectRead [Reverse missing]
 
 ;; The first unfulfilled job is innermost. Resolve its own project by the
 ;; same rules. Active targets reject producer cycles independently of imports.
@@ -2535,7 +2535,7 @@ NextStep
     [[_, [_, files, _], _, owner, entry, _], [units, [~, ~, _]]]
         => ProjectReady [Arrange [[owner, entry, Materialize [units, files]]]]
     [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
-    [_, [_, [missing, _, _]]] => Read [Reverse missing]
+    [_, [_, [missing, _, _]]] => ProjectRead [Reverse missing]
 
 Generate [[_, env :: [_, files, _], active, _, _, _], [[key, tool, inputs] : _]]
     => Resume [key, inputs, files, Goal [tool, env, active]]
@@ -3223,14 +3223,14 @@ GateCode ~ => [
     Jalr [Return, Label [Inspect]],
     Lwu [First, Result, KindOffset ~],
     Beq [First, PairTag, Label [Fork]],
-    Bne [First, AtomTag, Label [Back]],
+    Bne [First, AtomTag, Label [ReturnConstructor]],
     Ld [First, Result, HeadOffset ~],
     Ld [First, First, TraceOffset ~],
     Srli [First, First, HighWord ~],
-    Beq [First, Zero, Label [Back]],
+    Beq [First, Zero, Label [ReturnConstructor]],
     Ld [Subject, Subject, TailOffset ~],
     Jalr [Zero, First, 0],
-    Label [Back],
+    Label [ReturnConstructor],
     Addi [Result, Subject, 0],
     Jalr [Zero, Label [GiveBack]],
     Label [Fork]
@@ -3476,10 +3476,10 @@ ResultCells
 
 ;; Passing an unchanged read-only input to a probe does not request
 ;; a write. Restoring that input after a prior overwrite would do so.
-ResultCell [site, form, target] => StateDestination [Mapped [site, Output, target], site, form, target]
+ResultCell [site, form, target] => StateDestination [Mapped [site, WriteAccess, target], site, form, target]
 StateDestination
     [issue :: [?PlatformIssue, _], site, [?IncomingForm, original], target]
-        => IfSame [[site, original], ReadOnlyDemand [Mapped [site, Read, target]], [issue, issue]]
+        => IfSame [[site, original], ReadOnlyDemand [Mapped [site, ReadAccess, target]], [issue, issue]]
     [dest, _, form, target] => [dest, ContentSource [form, target]]
 ReadOnlyDemand [loc] => [loc, Passive [Prior [loc]]]
 
@@ -3489,8 +3489,8 @@ ReadOnlyDemand [loc] => [loc, Passive [Prior [loc]]]
 ContentSource
     [stop :: [?PendingEquality, _, _], _] => stop
     [stop :: [?PlatformIssue, _], _] => stop
-    [[?IncomingForm, site], target] => Prior [Mapped [site, Read, target]]
-    [[?PairTerm, [?AtomTerm, [54, 51]], [?PairTerm, site, ~]], target] => Current [Mapped [site, Read, target]]
+    [[?IncomingForm, site], target] => Prior [Mapped [site, ReadAccess, target]]
+    [[?PairTerm, [?AtomTerm, [54, 51]], [?PairTerm, site, ~]], target] => Current [Mapped [site, ReadAccess, target]]
     [[?PairTerm, [?AtomTerm, [52, 51]], [?PairTerm, x, [?PairTerm, y, ~]]], target]
         => AddWords [ContentSource [x, target], ContentSource [y, target]]
     [[?AtomTerm, text], _] => WordNumber text
@@ -3538,8 +3538,8 @@ Mapped
         ]
 AccessInput
     [?No, _, site] => site
-    [?Yes, ?Read, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
-    [?Yes, ?Output, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
+    [?Yes, ?ReadAccess, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
+    [?Yes, ?WriteAccess, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
 
 DigitOctet code => Rank [code, AsciiRange ~, (........)]
 MagnitudeText text => Decimal Map [DigitOctet, text]
@@ -3658,7 +3658,7 @@ Home
 EntryTable ~ => Concat [
     FlatMap [EntryStub, [
         [[MakePair], [ConstructPair]],
-        [[MakePair, Back], [PairWithTail]],
+        [[MakePair, TailFirst], [PairWithTail]],
         [[Publish], [GivePair]],
         [[Leaf], [MakeLeaf]],
         [[TestWord], [TestAtom]],
@@ -3667,8 +3667,8 @@ EntryTable ~ => Concat [
         [[Complete], [WalkTree]],
         [[GetCode], [ReadAtom]],
         [[GetSymbol], [ReadNamedAtom]],
-        [[Literal, Load], [ReadHead]],
-        [[GetSymbol, Mark], [ReadNamedHead]],
+        [[Literal, LiteralHead], [ReadHead]],
+        [[GetSymbol, SymbolHead], [ReadNamedHead]],
         [[CompareTree], [CompareValues]],
         [[Invoke], [InvokeWithArgument]],
         [[Recur], [TailInvoke]],
@@ -3997,7 +3997,7 @@ JumpOctets [[d4, d3, d2, d1, d0], [., k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k
 
 Assemble
     [~, _] => ~
-    [[[?Block : run] : rest], table] => Append [Assemble [run, table], Assemble [rest, table]]
+    [[[?InstructionPacket : run] : rest], table] => Append [Assemble [run, table], Assemble [rest, table]]
     [[instr : rest], kit :: [tree, fields]]
         => JoinWords [EncodeFields [RV64I [instr, fields], tree], Assemble [rest, kit]]
 
@@ -4202,7 +4202,7 @@ WordFor [key, words] => BoundValue [Find [key, words]]
 ;; Second holds the reader of a literal. For a known pair the same base
 ;; and offset lead straight to that reader, with a link only when needed.
 PairWords [op, link, publish, pop, kit] => Packets [[
-    TailRef [[op, link, Label [MakePair, Back]]],
+    TailRef [[op, link, Label [MakePair, TailFirst]]],
     MakePair [[op, link, Label [MakePair]]],
     Publish [[op, publish, Label [Publish]]],
     PopHead [pop]
@@ -4212,8 +4212,8 @@ FixedWords kit => Packets [[
     LeftRef [Ld [Result, Result, HeadOffset ~]],
     RightRef [Ld [Result, Result, TailOffset ~]],
     Recur [Addi [Subject, Result, 0]],
-    GetCode [Jalr [Return, Label [Literal, Load]]],
-    GetSymbol [Jalr [Return, Label [GetSymbol, Mark]]],
+    GetCode [Jalr [Return, Label [Literal, LiteralHead]]],
+    GetSymbol [Jalr [Return, Label [GetSymbol, SymbolHead]]],
     Nop [Addi [Zero, Zero, 0]]
 ], kit]
 
@@ -4237,7 +4237,7 @@ Readers kit => [
 ;; Share the label and word tables. A fresh packet ends directly in
 ;; the remaining code. A stored packet keeps its original ending.
 Packet
-    [[?Block, first, second], tail, _, _, kit, _, _, _]
+    [[?InstructionPacket, first, second], tail, _, _, kit, _, _, _]
         => Splice [Assemble [[first, second], kit], tail]
     [[?Literal, key, n], tail, labels : _]
         => LinkedName [Lookup [key, labels], n, tail]
@@ -4591,7 +4591,7 @@ ReturnPairValue ~ => Concat [
     [
         Go [RestoreDelay],
         At [ReturnPair],
-        CallBlock [ReaderReturn, [MakePair]],
+        CallBlock [ReaderReturn, [ConstructPair]],
         Go [ReturnValue]
     ]
 ]
@@ -5346,7 +5346,7 @@ GatePackets [_, labels, rows] => PackWords Map [With [Rebase, labels], rows]
 
 PackWords
     ~ => ~
-    [a, b : rest] => [Block [a, b] : PackWords rest]
+    [a, b : rest] => [InstructionPacket [a, b] : PackWords rest]
 
 ;; Labels consume no instruction slot. Padding uses a symbolic register
 ;; in a bound image and a physical zero in a direct state program.
@@ -5456,14 +5456,14 @@ StaticOffset
 
 Permit
     [~, _, loc] => loc
-    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?Read, loc] => loc
-    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?Output, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?ReadAccess, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?WriteAccess, loc] => loc
     [[?PairTerm, perm, _], _, _] => DemandField [perm, PlatformIssue [3]]
     [item, _, _] => DemandField [item, PlatformIssue [3]]
 
 RegisterSite
-    [0, ?Read] => RegisterLocation [0]
-    [8, ?Read] => RegisterLocation [8]
+    [0, ?ReadAccess] => RegisterLocation [0]
+    [8, ?ReadAccess] => RegisterLocation [8]
     [n, _] => Branch [ContainsFlat [n, DataRegisters ~], RegisterLocation [n], PlatformIssue [3]]
 
 StaticSite
@@ -6056,7 +6056,7 @@ Escape
 Reply
     [[?Targets, names]] => [3 : names]
     [[?ProjectReady, result]] => [0 : Build [result]]
-    [[?Read, keys]] => [1 : Keys keys]
+    [[?ProjectRead, keys]] => [1 : Keys keys]
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 
 ;; A leading NUL selects a project packet. Plain Core still takes its
