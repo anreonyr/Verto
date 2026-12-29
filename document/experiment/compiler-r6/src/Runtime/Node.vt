@@ -1,0 +1,15 @@
+SlotTag FirstChild SecondChild OwnerHead OwnerTail ReturnSite
+
+;; Child edges are initialized while the slot is private. Only the final
+;; change of kind publishes a pair. The old tail dies at that point.
+AttachPair [slot, head, tail] => [
+    Cell { [slot, FirstChild] head },
+    Cell { [slot, SecondChild] tail },
+    Cell { [slot, SlotTag] PairTag }
+]
+
+NewPair [head, tail] => Concat [
+    [CallBlock [AfterClaim, [ClaimSlot]]],
+    AttachPair [ClaimedSlot, head, tail],
+    [Cell { OwnerTail ClaimedSlot }, BackTo ReturnSite]
+]

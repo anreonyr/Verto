@@ -1,0 +1,11 @@
+
+;; A free node reuses its tag word. The tracing link is independent of
+;; the two payload fields and remains available throughout collection.
+SlotSize ~ => 32
+
+FieldOffset
+    ?SlotTag => 0
+    ?NextFree => 0
+    ?FirstChild => 8
+    ?SecondChild => 16
+    ?MarkLink => 24

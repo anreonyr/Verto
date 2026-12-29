@@ -1,0 +1,11 @@
+db06324d9d1279d23d995d58ddee73dfd398731abb85a80bf016e9d3cadb68cb  build/d/Verto.vt
+6fd03ebddf954e26da27af820c3af093b3ce799f217a89e80d26c2d16c132d79  build/d/G1.elf
+2825585bb42fc248b88857e20a97d0e25e18b88defb7777dc81fedaedc181635  build/d/G2.elf
+2825585bb42fc248b88857e20a97d0e25e18b88defb7777dc81fedaedc181635  build/d/G3.elf
+8927739e6fae7e16ba517d922d6d02da43f05fada7d65f0fb0cb2cff9fe4b862  build/d/tiny.vt
+6eafe7a78476eeb84a81d2ed5e70bae65e0d7566f2748d7dcd93725c78dff3c7  build/d/tiny.elf
+4fad1f73d272cb387c89903abc28cf9bd22c0c21cdc8ddbe61df9d9394a42133  build/d/demo0.elf
+r5 to G1 {"status":0,"marker":-1,"steps":3203129071,"heap":28933120,"stack":200,"size":773104}
+G1 to G2 and G2 to G3 {"status":0,"marker":-1,"steps":5310138709,"heap":28933120,"stack":200,"size":773104}
+Old instruction offsets retained for temporary Allocation.c, with tag-last stores at 808..816 and 4060..4068 and different BNE operand order at 5072.
+Admit 128 bytes per window on the transitional kernel, run DoubleReverse.vt on bytes 0..127. See d.json.

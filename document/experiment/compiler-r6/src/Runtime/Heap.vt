@@ -1,0 +1,27 @@
+Frontier CurrentLimit AfterClaim SlotAfter LiveHead MarkLink CandidateSlot Nothing
+
+;; On entry the constructor's live operands are roots. The scanner
+;; shares this continuation and must make progress or report exhaustion.
+AllocateSlot ~ => [
+    At [ClaimSlot],
+    When [NotEqual [FirstFree, Nothing], [ClaimSlot, Free]],
+    When [NotEqual [Frontier, CurrentLimit], [ClaimSlot, Heap]],
+    Go [Scan],
+
+    At [ClaimSlot, Free],
+    FreeSlots ~ -> TakeFirst,
+
+    At [ClaimSlot, New],
+    Cell { [ClaimedSlot, MarkLink] LiveHead },
+    Cell { LiveHead ClaimedSlot },
+    BackTo AfterClaim,
+
+    At [ClaimSlot, Heap],
+    Commit [
+        Cell { ClaimedSlot Frontier },
+        Cell { Frontier SlotAfter Frontier }
+    ],
+    Go [ClaimSlot, New]
+]
+
+RecycleSlot ~ => [FreeSlots ~ -> ReturnSlot CandidateSlot]

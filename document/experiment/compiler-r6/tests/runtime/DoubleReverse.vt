@@ -1,0 +1,5 @@
+
+Main input => Reverse [Reverse [input, ~], ~]
+Reverse
+    [~, output] => output
+    [[head : tail], output] => Reverse [tail, [head : output]]

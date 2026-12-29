@@ -28,3 +28,7 @@
 ## C · 模块与发布
 
 sh tools/publish.sh ./guest history/r5/release/Verto.elf build/c。清单 src/Modules 规定顺序，逐个输入完整文件。名字行和带定位的单文件由 tools/Publish.vt 输出。以 r5 编译 build/c/Verto.vt 产生 G1，再由 G1 编译它产生 G2。两个 ELF 均与 B 相同，源码哈希差异来自分散的声明、职责注释与定位行。见 logs/stages/c.log。下一个变更为 ClaimSlot、MakePair、归还路径，随后移除临时 Transition 目录。保留 B 作为可恢复检查点。
+
+## D · 贯通分配
+
+在 C 上接入 Runtime/FreeList、Heap、Node 与 Compilation/Dependency，使用 Cell 保存旧链头、动态读取后继。联合编辑先给出新链头，调度器将最后读旧值的领取移到前面。Pair 先写子字段再发布标签。按 C 的发布步骤编译三代，G2 等于 G3。保持指令位置的过渡版可用原 Allocation.c 与 r5 位点交叉验证。把旧窗口步长改为 128 字节，双反转输入 0 到 127，检查 35 次扫描、131 次归还与 125 次复用。logs/stages/d* 为中间记录。旧观察器无法计入堆外静态输出，单独的常量 OK 对照会报打印数不合。E 要分开统计输出和分配。恢复可从 B 或 r5 种子直接编译发布源码。

@@ -1,0 +1,35 @@
+
+;; The abstract actions reach their first physical instruction here.
+;; Scalar roles are live across a claim unless the ABI explicitly kills them.
+RuntimeBlock steps => [Block : RuntimeSteps steps]
+
+SelectChange
+    [[base, field], value] => [Sd [Home value, Home base, FieldOffset field]]
+    [site, [?FieldValue, base, field]] => [Ld [Home site, Home base, FieldOffset field]]
+    [site, [?SlotAfter : prior]] => [Addi [Home site, Home prior, SlotSize ~]]
+    [site, value] => [TransferWord [Home site, Home value]]
+
+TransferWord [to, from] => Addi [to, from, 0]
+
+SelectTransfer
+    [?At : key] => [[Label : key]]
+    [?Go : key] => [Jal [Zero, [Label : key]]]
+    [?CallBlock, link, key] => [Jal [Home link, [Label : key]]]
+    [?BackTo : link] => [Jalr [Zero, Home link, 0]]
+    [?When, [?NotEqual, a, b], key] => [Bne [Home a, Home b, [Label : key]]]
+    [?When, [?EqualTo, a, b], key] => [Beq [Home a, Home b, [Label : key]]]
+    [?When, [?Smaller, a, b], key] => [Bltu [Home a, Home b, [Label : key]]]
+
+Home
+    ?ClaimedSlot => Work
+    ?FirstFree => Free
+    ?AfterClaim => Caller
+    ?Frontier => Heap
+    ?CurrentLimit => Limit
+    ?CandidateSlot => Limit
+    ?LiveHead => Chain
+    ?OwnerHead => First
+    ?OwnerTail => Result
+    ?ReturnSite => Return
+    ?Nothing => Zero
+    role => role

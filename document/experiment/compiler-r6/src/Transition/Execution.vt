@@ -178,12 +178,7 @@ Kernel ~ => [
     Addi [Zero, Zero, 0],
 
     Label [MakePair],
-    Jal [Caller, Label [ClaimSlot]],
-    Sd [PairTag, Work, 0],
-    Sd [First, Work, 8],
-    Sd [Result, Work, 16],
-    Addi [Result, Work, 0],
-    Jalr [Zero, Return, 0],
+    RuntimeBlock NewPair [OwnerHead, OwnerTail],
 
     Label [GetCode],
     ;; Atom   A payload is the address of one interned atom.
@@ -1279,13 +1274,7 @@ Kernel ~ => [
     Jalr [Zero, Return, 0],
 
     Label [MakePair, Back],
-    ;; The head has not moved. The right reference is in First.
-    Jal [Caller, Label [ClaimSlot]],
-    Sd [PairTag, Work, 0],
-    Sd [Result, Work, 8],
-    Sd [First, Work, 16],
-    Addi [Result, Work, 0],
-    Jalr [Zero, Return, 0],
+    RuntimeBlock NewPair [OwnerTail, OwnerHead],
 
     Label [Read, Check],
     ;; Input positions remain linked through the current prefix.
@@ -1539,28 +1528,7 @@ Kernel ~ => [
     Addi [Result, Work, 0],
     Jalr [Zero, Return, NextPacket],
 
-    Label [ClaimSlot],
-    ;; Free holds reusable positions. Limit only limits frontier admissions.
-    Bne [Free, Zero, Label [ClaimSlot, Free]],
-    Bne [Limit, Heap, Label [ClaimSlot, Heap]],
-    Jal [Zero, Label [Scan]],
-
-    Label [ClaimSlot, Free],
-    ;; The final release already detached both children.
-    Addi [Work, Free, 0],
-    Ld [Free, Free, 0],
-
-    Label [ClaimSlot, New],
-    ;; A newly created position has no settled outgoing edges.
-    Sd [Chain, Work, 24],
-    Addi [Chain, Work, 0],
-    Jalr [Zero, Caller, 0],
-
-    Label [ClaimSlot, Heap],
-    ;; Only one cell is consumed at a time.
-    Addi [Work, Heap, 0],
-    Addi [Heap, Heap, 32],
-    Jal [Zero, Label [ClaimSlot, New]],
+    RuntimeBlock AllocateSlot ~,
 
     Label [ClaimSlot, Limit],
     ;; No position was returned. Start a bounded admission interval.
@@ -1737,8 +1705,7 @@ Kernel ~ => [
     Beq [Limit, Empty, Label [Release, End]],
     Ld [Scratch, Limit, 24],
     Bne [Slli [Scratch, 63], Zero, Label [Release, Held]],
-    Sd [Free, Limit, 0],
-    Addi [Free, Limit, 0],
+    RuntimeBlock RecycleSlot ~,
     Srli [Limit, Scratch, 2],
     Slli [Limit, Limit, 2],
     Jal [Zero, Label [Release]],
@@ -1800,8 +1767,7 @@ Kernel ~ => [
 
     Label [Release, Free],
     ;; The node itself can now serve another substitution.
-    Sd [Free, Limit, 0],
-    Addi [Free, Limit, 0],
+    RuntimeBlock RecycleSlot ~,
     Jal [Zero, Label [Release, More]],
 
     Label [Release, Root],

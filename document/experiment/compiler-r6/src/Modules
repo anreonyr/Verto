@@ -51,6 +51,12 @@ Target/Layout/Atoms.vt
 Target/Image/Address.vt
 Target/ISA/RV64I/Packet.vt
 Target/ISA/RV64I/Calls.vt
+Runtime/FreeList.vt
+Runtime/Heap.vt
+Runtime/Node.vt
+Compilation/Dependency.vt
+Target/Layout/Node.vt
+Target/ISA/RV64I/Runtime.vt
 Transition/Execution.vt
 Target/Image/ELF.vt
 Target/Image/Relocation.vt
