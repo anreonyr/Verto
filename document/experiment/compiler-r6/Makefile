@@ -20,3 +20,11 @@ build/buffer-observer: tools/Guest.c tools/Observe.h tools/Buffer.h
 	$(CC) $(CFLAGS) -DOBSERVER -DBUFFERED $< -o $@
 .PHONY: observers
 observers: guest build/observer build/buffer build/buffer-observer
+
+build/device: tools/Guest.c
+	mkdir -p build
+	$(CC) $(CFLAGS) -DINJECT_IO $< -o $@
+build/device-observer: tools/Guest.c tools/Observe.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -DINJECT_IO -DOBSERVER $< -o $@
+observers: build/device build/device-observer

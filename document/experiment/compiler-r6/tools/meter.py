@@ -44,7 +44,8 @@ def build_tools(folder):
     folder.mkdir(exist_ok=True,parents=True)
     binaries={}
     for name,opts in [('guest',[]),('observer',['-DOBSERVER']),('buffer',['-DBUFFERED']),
-                      ('buffer-observer',['-DBUFFERED','-DOBSERVER'])]:
+                      ('buffer-observer',['-DBUFFERED','-DOBSERVER']),
+                      ('device',['-DINJECT_IO']),('device-observer',['-DINJECT_IO','-DOBSERVER'])]:
         binaries[name]=folder/name
         subprocess.run(['gcc',*FLAGS,'-Wall','-Wextra','-Werror',*opts,
                         ROOT/'tools/Guest.c','-o',binaries[name]],check=True)
@@ -74,7 +75,7 @@ def neutral_env():
 
 
 def observe(elf,inp,folder,*,vm=GUEST,instruments=None,expected=None,status=0,
-            audit=False,trace=False,pcs=False,service=False,buffer=False,scripts=None,normal=None):
+            audit=False,trace=False,from_reuse=False,pcs=False,service=False,buffer=False,scripts=None,normal=None):
     """Run both ways. 'normal' is allowed only for an already logged clean build."""
     folder=Path(folder)
     folder.mkdir(parents=True,exist_ok=True)
@@ -85,9 +86,11 @@ def observe(elf,inp,folder,*,vm=GUEST,instruments=None,expected=None,status=0,
     if instruments is None:instruments=ROOT/'build'
     viewer=instruments/('buffer-observer' if buffer else 'observer')
     if buffer:vm=instruments/'buffer'
+    if scripts and not buffer:
+        vm=instruments/'device'
+        viewer=instruments/'device-observer'
     env=neutral_env()
     if scripts:
-        require(buffer,'scripts only apply to the memory service')
         env.update({'VERTO_'+k.upper():','.join(map(str,v)) for k,v in scripts.items()})
     if buffer:env['VERTO_CURSORS']=str(folder/'control-cursors.json')
     t0=monotonic()
@@ -102,6 +105,7 @@ def observe(elf,inp,folder,*,vm=GUEST,instruments=None,expected=None,status=0,
     for key,name,flag in [('TRACE','instructions.bin',trace),('PCS','pc.bin',pcs),
                           ('AUDIT','events.csv',audit),('SERVICES','service.csv',service)]:
         if flag:env['VERTO_'+key]=str(folder/name)
+    if from_reuse:env['VERTO_FIRST_REUSE']='1'
     if trace and type(trace)==int:env['VERTO_TRACE_LIMIT']=str(trace)
     observed,duplicate=run(elf,inp,vm=viewer,status=status,env=env)
     measurement=json.loads((folder/'allocation.json').read_bytes())
@@ -118,8 +122,8 @@ def observe(elf,inp,folder,*,vm=GUEST,instruments=None,expected=None,status=0,
             and hits(m,'RestoreDelay')==m['published'] and hits(m,'NewSuspension')==m['delays'],
             'PC/account count disagreement',folder)
     if status==0:
-        require(hits(m,'OpenDelay')==m['published'] and (buffer or m['input_nodes']==len(inp))
-                and (buffer or (m['read_calls']==len(inp)+1 and m['write_calls']==len(output))),
+        require(hits(m,'OpenDelay')==m['published'] and (buffer or scripts or m['input_nodes']==len(inp))
+                and (buffer or scripts or (m['read_calls']==len(inp)+1 and m['write_calls']==len(output))),
                 'successful stream incomplete',folder)
     if buffer:
         cursors=json.loads((folder/'control-cursors.json').read_bytes())
@@ -140,7 +144,8 @@ def observe(elf,inp,folder,*,vm=GUEST,instruments=None,expected=None,status=0,
         compress(folder/'pc.bin')
     if trace:
         raw=folder/'instructions.bin'
-        require(raw.stat().st_size==TRACE.size*min(stats['steps'],int(env.get('VERTO_TRACE_LIMIT',250000))),
+        start=m['trace_start']
+        require(start>0 and raw.stat().st_size==TRACE.size*min(stats['steps']-start+1,int(env.get('VERTO_TRACE_LIMIT',250000))),
                 'truncated detail trace')
         m['trace_sha256']=digest(raw)
         compress(raw)

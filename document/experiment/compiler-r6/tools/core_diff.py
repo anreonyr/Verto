@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
-from common import ROOT, R5, SEED, RELEASE, SOURCE, FLAGS, digest, require, record, run, compile_file
+from common import ROOT, R5, SEED, RELEASE, SOURCE, FLAGS, GUEST, digest, require, record, run, compile_file
 
 ORIGINAL = 'b9f940eb35a24c8d3fcfd479edda42654886f4e311c75db421f48c7b67a62666'
 V2 = '467e6f2b4061411d3eaeef7e25398e61a9c69729b5078c8e12fcab8332ee1b83'
@@ -139,21 +139,21 @@ def cases():
         yield 'T',w
 
 
-def verify(compiler,source,out):
+def verify(compiler,source,out,vm=GUEST,seed=SEED):
     old,current=blocks(source)
     out.mkdir(exist_ok=True,parents=True)
     report=dict(legacy_block=digest(old),v2_block=digest(current),bytes=len(current),
                 offset=source.index(current),compilations={},cases=[])
     images=[]
-    for name,prefix,core,cc in [('R5',b'\n//%v1\n',old,SEED),('R6',b'\n',current,compiler)]:
+    for name,prefix,core,cc in [('R5',b'\n//%v1\n',old,seed),('R6',b'\n',current,compiler)]:
         code=prefix+core+b'\n'+(ROOT/f'tests/core/{name}.vt').read_bytes()
         (out/f'{name}.vt').write_bytes(code)
         images.append(out/f'{name}.elf')
-        report['compilations'][name]=compile_file(cc,code,images[-1])
+        report['compilations'][name]=compile_file(cc,code,images[-1],vm=vm)
     def check(data,status,expected):
         results=[]
         for image in images:
-            actual,stats=run(image,data,status=status,expect=expected)
+            actual,stats=run(image,data,vm=vm,status=status,expect=expected)
             results.append(dict(result=actual.decode(),guest=stats))
         report['cases'].append(dict(input=data.decode(),status=status,expected=expected.decode(),actual=results))
     # A deliberate non-halting control is observed only to a finite prefix.

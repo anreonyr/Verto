@@ -89,6 +89,20 @@ static unsigned probe(const unsigned char *elf,uint32_t start,uint32_t n,unsigne
     }
     return 0;
 }
+#ifdef INJECT_IO
+/* A test-only device can interrupt or reject the next one-byte call.
+ * A normal call still reaches the original byte source or sink. */
+static const char *read_plan,*write_plan;
+static int completion(const char **plan) {
+    if(!*plan||!**plan)return 1;
+    char *tail;
+    long value=strtol(*plan,&tail,10);
+    if(tail==*plan||(*tail&&*tail!=',')||
+       (value!=1&&value!=-1&&value!=-2&&value!=-4))fail("bad I/O fault script");
+    *plan=tail+(*tail==',');
+    return value==-2?0:(int)value;
+}
+#endif
 #ifdef BUFFERED
 #include "Buffer.h"
 #endif
@@ -102,6 +116,10 @@ static unsigned probe(const unsigned char *elf,uint32_t start,uint32_t n,unsigne
 int main(int argc,char **argv) {
     if(argc!=2) fail("usage: ./guest guest.elf < input > output");
     signal(SIGPIPE,SIG_IGN);
+#ifdef INJECT_IO
+    read_plan=getenv("VERTO_READS");
+    write_plan=getenv("VERTO_WRITES");
+#endif
     FILE *image=fopen(argv[1],"rb");
     if(!image) fail("open guest image");
     unsigned char *elf=malloc(MAX_IMAGE+1);
@@ -201,6 +219,12 @@ ecall:
 #endif
     p=r[11];
     if(p<RW || p>=TOP || r[12]!=1) goto trap;
+#ifdef INJECT_IO
+    if((r[17]==63&&r[10]==0)||(r[17]==64&&r[10]==1)){
+        int answer=completion(r[17]==63?&read_plan:&write_plan);
+        if(answer!=1){r[10]=(uint64_t)answer; NEXT();}
+    }
+#endif
     if(r[17]==63 && r[10]==0) {
         int c=fgetc(stdin);
         if(c==EOF) {if(ferror(stdin)) fail("stdin read error"); r[10]=0; NEXT();}

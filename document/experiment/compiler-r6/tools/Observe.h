@@ -44,7 +44,8 @@ static uint64_t direct_pairs,suspensions,generated_input,alloc_pairs;
 static size_t depth;
 static unsigned epoch,collecting;
 static FILE *audit,*services,*trace;
-static uint64_t trace_limit;
+static uint64_t trace_limit,trace_start;
+static int trace_reuse;
 #define R(key) (r[role[key]])
 #define ENSURE(c,msg) do { if(unlikely(!(c)))fail(msg); } while(0)
 
@@ -103,6 +104,8 @@ static void observer_init(const unsigned char *elf,uint32_t n,unsigned stk,unsig
     trace=output_file("VERTO_TRACE");
     const char *limit=getenv("VERTO_TRACE_LIMIT");
     trace_limit=limit?strtoull(limit,NULL,10):250000;
+    trace_reuse=getenv("VERTO_FIRST_REUSE")!=NULL;
+    trace_start=trace_reuse?0:1;
     if(audit)fprintf(audit,"step,event,slot,generation,collection,kind,head,tail\n");
     if(services)fprintf(services,"step,event,cursor,offered,result\n");
 }
@@ -181,6 +184,7 @@ static void location(unsigned event,const uint64_t *r,uint64_t steps) {
         end_collection();
         return;
     case FROM_FREE:
+        if(trace_reuse&&!trace_start)trace_start=steps;
         end_collection();
         p=R(LIST); t=lifetime(p);
         ENSURE(!due&&next_free==p&&t->state==FREE_SLOT&&t->link==sample(p),"damaged free list");
@@ -302,7 +306,7 @@ static void observer_syscall(const uint64_t *r) {
     }
 }
 static void write_trace(uint64_t steps,uint64_t pc,const uint64_t *r) {
-    if(steps>trace_limit)return;
+    if(!trace_start||steps-trace_start>=trace_limit)return;
     if(fwrite(&steps,8,1,trace)!=1 || fwrite(&pc,8,1,trace)!=1 || fwrite(r,8,32,trace)!=32)
         fail("instruction trace write");
 }
@@ -327,7 +331,7 @@ static void observer_finish(const uint64_t *r,uint64_t steps,unsigned size,unsig
     if(log) {
 #define METRIC(name,x) fprintf(log,"\"" name "\":%"PRIu64",",(uint64_t)(x))
         fprintf(log,"{");
-        METRIC("steps",steps);METRIC("size",size);METRIC("status",status);
+        METRIC("trace_start",trace_start);METRIC("steps",steps);METRIC("size",size);METRIC("status",status);
         METRIC("stack",stack_top-STACK);
         METRIC("stack_at_pc",stack_pc);METRIC("stack_at_step",stack_step);
         METRIC("allocated",claims*32);METRIC("peak",high_water*32);

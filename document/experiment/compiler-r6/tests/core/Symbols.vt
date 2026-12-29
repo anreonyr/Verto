@@ -1,0 +1,10 @@
+
+;; Test-only suffix. Each label follows its absolute relocation.
+ProbeBuckets
+    ~ => ~
+    [[_, rows] : rest] => ProbeRows [rows, ProbeBuckets rest]
+
+ProbeRows
+    [~, tail] => tail
+    [[[key, [address, _]] : rest], tail]
+        => Splice [address, Append [key, [252 : ProbeRows [rest, tail]]]]
