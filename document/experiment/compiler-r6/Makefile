@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -std=gnu11 -O3 -Wall -Wextra -fno-crossjumping -fno-gcse -fno-tree-tail-merge
-guest: history/r5/work/Guest.c
+guest: tools/Guest.c
 	$(CC) $(CFLAGS) $< -o $@
 
 .PHONY: verify rebuild

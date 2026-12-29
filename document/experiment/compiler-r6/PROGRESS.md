@@ -18,3 +18,7 @@
 
 ## A · 起点
 附录 A 五个哈希、原始 DELIVERY.sha256 通过。原 r5 自举、语法、规则、提案、平台与成本说明已读。运行 cd history/r5 后 sh verify.sh --out ../../build/start --replay logs/final/summary.json。见 logs/r5-full.log。下一步建立单独的 Verto 源码迁移检查并用 r5 直接读 v2 源。
+
+## B · 纯语法检查点
+
+从 r5 经 tools/Migrate.vt 一次性编辑得到 bridge/Syntax.vt。第一稿将内部键的每个旧投影都改为 v2 观察，编译成功，但自编在 24,000,000,001 步触发执行器上限。该记录按失败保存。检查表键、位域和字节的表示后改用重复变量，保留要求观察完整树的六处规则。修订后两次自编相同，重新编译第一稿也复现 r5 生成的同一 ELF。禁旧版开关两代一致，拒绝 tests/legacy-parts.vt，正式版输出 A。Core 比对 361 组停止结果和失败，4 组未停止前缀。日志见 logs/stages/b*。复现命令为 make guest 后 sh bridge/check.sh build/check-b，最近产物为 build/check-b/b.elf。下一项为 C，单一维护来源。
