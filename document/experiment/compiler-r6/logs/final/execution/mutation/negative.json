@@ -1,16 +1,16 @@
 {
   "compiler": {
-    "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-    "source": "2d382a47c193b14ddf3ffab2dc0b401bb5171bfe06c61f0a011072c49a126b5a",
-    "elf": "d07b345646f99e0c82b905b3904fdb56ca2fcf4045edb2bd11b97d17995a5702",
-    "seconds": 9.544,
+    "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "source": "9525af3637e3d39c3857042c3a9cef9558b6c0e33e869beb2b88c975ded3a770",
+    "elf": "5a9850b2bedbe1b93014aa87822a15fd44508b9b3b35b7dd47d7ed1dab6492e6",
+    "seconds": 9.144,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2401975094,
+      "steps": 2407944844,
       "heap": 33554432,
-      "stack": 451928,
-      "size": 699128
+      "stack": 452848,
+      "size": 700256
     }
   },
   "rule": "Join",

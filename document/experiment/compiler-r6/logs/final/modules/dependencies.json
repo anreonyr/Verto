@@ -2567,8 +2567,8 @@
       "start": 5540
     },
     "Machine/Snapshot.vt": {
-      "sha256": "aa072371f50ff28e1ddc7bace79506f74f76170eafae8b7dcce83ceb14ead6b0",
-      "lines": 82,
+      "sha256": "c89c759929d386884d55ed1178ed243cc48531a1c1d6bdd71b5f2f8ef33887c7",
+      "lines": 96,
       "headers": [],
       "entry": "v2",
       "exports": [
@@ -2578,6 +2578,9 @@
         "RemainingPool",
         "SavedReg",
         "OldReads",
+        "Observations",
+        "LosesValue",
+        "Overwritten",
         "SaveAcross",
         "RequireOld",
         "KeepOld",
@@ -2605,7 +2608,7 @@
         "CompareRegion",
         "ByteAgreement"
       ],
-      "start": 5661
+      "start": 5675
     },
     "Machine/Phase.vt": {
       "sha256": "3bf4a41071425edb39f45f66cb7900d14eb7d45b16762a5db9f02b6fcc3c11fd",
@@ -2624,7 +2627,7 @@
         "SingleDestination",
         "DestinationIs"
       ],
-      "start": 5694
+      "start": 5708
     },
     "Target/ISA/RV64I/Transfer.vt": {
       "sha256": "a36ba2acd8854830ca932f28fc7882cd2d739b89953a4a2bcf89339ab731934e",
@@ -2658,7 +2661,7 @@
         "MaskByte",
         "KeepLow"
       ],
-      "start": 5743
+      "start": 5757
     },
     "Target/ISA/RV64I/Address.vt": {
       "sha256": "24a6f6775b177405e291400c4932bbe5149c4ce782de11ac37345086692039e9",
@@ -2670,7 +2673,7 @@
         "IndirectLoad",
         "IndirectStore"
       ],
-      "start": 5885
+      "start": 5899
     },
     "Target/ISA/RV64I/Overlap.vt": {
       "sha256": "ad8d15a0233dc8262e2264a02c3c2e95d4c39e8a75bfa9acafa062db8b6156bb",
@@ -2685,7 +2688,7 @@
         "CheckOverlap",
         "MayStop"
       ],
-      "start": 5913
+      "start": 5927
     },
     "Machine/Copy.vt": {
       "sha256": "0b423f84b334b647a0f944bebda8ad534c13198f8cd5ee1b229d5d41333abe9c",
@@ -2701,7 +2704,7 @@
         "Precede",
         "FinishPlatform"
       ],
-      "start": 5964
+      "start": 5978
     },
     "Target/Image/State.vt": {
       "sha256": "9fcddb59d851c386a3c5ca0880c06442f6cae640b4e0655b29165d3ec7970cff",
@@ -2713,7 +2716,7 @@
         "StateImage",
         "StateBytes"
       ],
-      "start": 6003
+      "start": 6017
     },
     "Main.vt": {
       "sha256": "70e5d0d989e660f53eeec59ec4a2ea63a36e860237675d0881ff38e162b91c15",
@@ -2732,7 +2735,7 @@
         "Reply",
         "Main"
       ],
-      "start": 6024
+      "start": 6038
     }
   },
   "owners": {
@@ -10791,494 +10794,512 @@
     "OldReads": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
-      "line": 27,
-      "release": 5604
+      "line": 30,
+      "release": 5607
     },
-    "SaveAcross": {
+    "Observations": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
-      "line": 35,
-      "release": 5612
+      "line": 34,
+      "release": 5611
     },
-    "RequireOld": {
-      "file": "Machine/Snapshot.vt",
-      "kind": "rule",
-      "line": 41,
-      "release": 5618
-    },
-    "KeepOld": {
+    "LosesValue": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 46,
       "release": 5623
     },
+    "Overwritten": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 47,
+      "release": 5624
+    },
+    "SaveAcross": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 49,
+      "release": 5626
+    },
+    "RequireOld": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 55,
+      "release": 5632
+    },
+    "KeepOld": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 60,
+      "release": 5637
+    },
     "SavedOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
-      "line": 52,
-      "release": 5629
+      "line": 66,
+      "release": 5643
     },
     "ContinuePhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
-      "line": 56,
-      "release": 5633
+      "line": 70,
+      "release": 5647
     },
     "StillRead": {
-      "file": "Machine/Snapshot.vt",
-      "kind": "rule",
-      "line": 61,
-      "release": 5638
-    },
-    "Threatened": {
-      "file": "Machine/Snapshot.vt",
-      "kind": "rule",
-      "line": 63,
-      "release": 5640
-    },
-    "Intersects": {
-      "file": "Machine/Snapshot.vt",
-      "kind": "rule",
-      "line": 67,
-      "release": 5644
-    },
-    "SameBlock": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 75,
       "release": 5652
     },
+    "Threatened": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 77,
+      "release": 5654
+    },
+    "Intersects": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 81,
+      "release": 5658
+    },
+    "SameBlock": {
+      "file": "Machine/Snapshot.vt",
+      "kind": "rule",
+      "line": 89,
+      "release": 5666
+    },
     "BlockMatch": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
-      "line": 76,
-      "release": 5653
+      "line": 90,
+      "release": 5667
     },
     "KnownValue": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
-      "line": 80,
-      "release": 5657
+      "line": 94,
+      "release": 5671
     },
     "Agreement": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5667
+      "release": 5681
     },
     "Against": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5671
+      "release": 5685
     },
     "Compatible": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5675
+      "release": 5689
     },
     "CompareRange": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 23,
-      "release": 5683
+      "release": 5697
     },
     "CompareRegion": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5685
+      "release": 5699
     },
     "ByteAgreement": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5689
+      "release": 5703
     },
     "OnePhase": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5697
+      "release": 5711
     },
     "Writers": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5702
+      "release": 5716
     },
     "NeedsWrite": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5703
+      "release": 5717
     },
     "DropSelf": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5709
+      "release": 5723
     },
     "RetainChecks": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5710
+      "release": 5724
     },
     "RetainDemand": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 21,
-      "release": 5714
+      "release": 5728
     },
     "CheckPhase": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5720
+      "release": 5734
     },
     "DeferLiterals": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5726
+      "release": 5740
     },
     "SingleDestination": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 42,
-      "release": 5735
+      "release": 5749
     },
     "DestinationIs": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 45,
-      "release": 5738
+      "release": 5752
     },
     "PlanPhase": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5748
+      "release": 5762
     },
     "PlusField": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5757
+      "release": 5771
     },
     "PrepareRows": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5761
+      "release": 5775
     },
     "GuardWrites": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5766
+      "release": 5780
     },
     "GuardDemand": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5768
+      "release": 5782
     },
     "RealWrite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5771
+      "release": 5785
     },
     "PreparedSource": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5776
+      "release": 5790
     },
     "ObtainWord": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 41,
-      "release": 5783
+      "release": 5797
     },
     "KnownOrNew": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 44,
-      "release": 5786
+      "release": 5800
     },
     "NewValue": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 54,
-      "release": 5796
+      "release": 5810
     },
     "PlusLeft": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 62,
-      "release": 5804
+      "release": 5818
     },
     "PlusImmediate": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 67,
-      "release": 5809
+      "release": 5823
     },
     "PlusRight": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 73,
-      "release": 5815
+      "release": 5829
     },
     "EmitWrites": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 79,
-      "release": 5821
+      "release": 5835
     },
     "LiteralWords": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 90,
-      "release": 5832
+      "release": 5846
     },
     "LiteralSize": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 91,
-      "release": 5833
+      "release": 5847
     },
     "ChunkWords": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 95,
-      "release": 5837
+      "release": 5851
     },
     "MoreChunks": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 100,
-      "release": 5842
+      "release": 5856
     },
     "AddLow": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 103,
-      "release": 5845
+      "release": 5859
     },
     "LoadWidth": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 107,
-      "release": 5849
+      "release": 5863
     },
     "StoreAt": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 113,
-      "release": 5855
+      "release": 5869
     },
     "PointerSite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 122,
-      "release": 5864
+      "release": 5878
     },
     "AbsoluteSite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 127,
-      "release": 5869
+      "release": 5883
     },
     "MaskByte": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 131,
-      "release": 5873
+      "release": 5887
     },
     "KeepLow": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 137,
-      "release": 5879
+      "release": 5893
     },
     "CheckAddress": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5890
+      "release": 5904
     },
     "IndirectLoad": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 18,
-      "release": 5902
+      "release": 5916
     },
     "IndirectStore": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5908
+      "release": 5922
     },
     "RuntimeChecks": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5920
+      "release": 5934
     },
     "CompareAll": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5924
+      "release": 5938
     },
     "GuardPair": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5928
+      "release": 5942
     },
     "IntoAddress": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5939
+      "release": 5953
     },
     "CheckOverlap": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5945
+      "release": 5959
     },
     "MayStop": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 47,
-      "release": 5959
+      "release": 5973
     },
     "ScheduleCopies": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5970
+      "release": 5984
     },
     "SafeCopy": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5974
+      "release": 5988
     },
     "Reader": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5979
+      "release": 5993
     },
     "RetireCopy": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 21,
-      "release": 5984
+      "release": 5998
     },
     "Redirect": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5990
+      "release": 6004
     },
     "Precede": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 32,
-      "release": 5995
+      "release": 6009
     },
     "FinishPlatform": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5999
+      "release": 6013
     },
     "StateHeader": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 7,
-      "release": 6009
+      "release": 6023
     },
     "StateImage": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 11,
-      "release": 6013
+      "release": 6027
     },
     "StateBytes": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 19,
-      "release": 6021
+      "release": 6035
     },
     "Input": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 6,
-      "release": 6029
+      "release": 6043
     },
     "Endpoint": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 13,
-      "release": 6036
+      "release": 6050
     },
     "Build": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 14,
-      "release": 6037
+      "release": 6051
     },
     "CompilePacket": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 15,
-      "release": 6038
+      "release": 6052
     },
     "Accepted": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 16,
-      "release": 6039
+      "release": 6053
     },
     "Explanation": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 18,
-      "release": 6041
+      "release": 6055
     },
     "Keys": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 30,
-      "release": 6053
+      "release": 6067
     },
     "Escape": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 34,
-      "release": 6057
+      "release": 6071
     },
     "Reply": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 40,
-      "release": 6063
+      "release": 6077
     },
     "Main": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 48,
-      "release": 6071
+      "release": 6085
     }
   },
   "relations": {
@@ -14465,6 +14486,13 @@
       "Transfer",
       "Transfers"
     ],
+    "LosesValue": [
+      "Any",
+      "Current",
+      "Observations",
+      "Overwritten",
+      "With"
+    ],
     "LowerGroups": [
       "Append",
       "LowerGroups",
@@ -14924,6 +14952,14 @@
       "WriteBytes",
       "WriteReply"
     ],
+    "Observations": [
+      "Current",
+      "Observations",
+      "Prior",
+      "RegisterLocation",
+      "WindowLocation",
+      "WordLiteral"
+    ],
     "ObserveValue": [
       "CallBlock",
       "CurrentValue",
@@ -14955,12 +14991,8 @@
     ],
     "Offered": [],
     "OldReads": [
-      "Append",
-      "OldReads",
-      "Prior",
-      "RegisterLocation",
-      "WindowLocation",
-      "WordLiteral"
+      "Observations",
+      "Prior"
     ],
     "OnEdges": [
       "Assign",
@@ -15066,6 +15098,9 @@
     "OutputChunk": [],
     "OutputToken": [],
     "Outside": [],
+    "Overwritten": [
+      "Threatened"
+    ],
     "OwnedKey": [
       "Append"
     ],
@@ -16497,12 +16532,12 @@
     "SaveAcross": [
       "ContinuePhases",
       "KnownValue",
+      "LosesValue",
       "OnePhase",
       "Precede",
       "Prior",
       "RequireOld",
-      "Reverse",
-      "Threatened"
+      "Reverse"
     ],
     "SaveFrame": [
       "Addi",

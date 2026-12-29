@@ -6,6 +6,7 @@ import sys
 from common import ROOT,R5,GUEST,RELEASE,compile_file,digest,record,require,run
 sys.path.append(str(R5/'tools'))
 from rvstate import BASE,RW,execute
+import snapshots
 
 
 def verify(out,variants,seed,compiler=RELEASE,vm=GUEST):
@@ -67,6 +68,7 @@ Main [target, saved, source] => {label} [target, saved, source]
                     'version, layout or probe',key,n,effects)
             cases[key]['runs'].append(dict(input=regs,ram=digest(memory),expected=[old,value,d,v],
                                       after=digest(result.memory),result=result.packet(BASE+off,8)))
+    cases.update(snapshots.verify(out, compiler, vm))
     variants_seen={}
     for name in ('default','registers'):
         key='swap-'+name

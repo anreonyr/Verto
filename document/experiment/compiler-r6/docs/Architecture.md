@@ -13,7 +13,7 @@
 | Cell | 由 Site 和 Form 构成。复制保留目的 Site，取来源 Form。迁移保留 Form，换到另一 Site。 |
 | 物理位置 | 由目标的 `Access` 和 `Location` 决定的寄存器或一段字节。两个不同 Site 可以覆盖相同字节。映射、权限和重叠分别核对。 |
 | 绑定 | 某一候选或局部作用域中，名字与所匹配的值或位置的关系。`::` 同时保留整体。绑定本身不要求一次机器读取。 |
-| 版本 | 同一位置在不同更新边界的内容。`IncomingForm` 保存初始来源，`Prior` 记录旧内容，`Current` 请求当前状态。跨阶段保存由 [SaveAcross](../src/Machine/Snapshot.vt#L35) 安排。 |
+| 版本 | 同一位置在不同更新边界的内容。`IncomingForm` 保存初始来源，`Prior` 记录旧内容，`Current` 请求当前状态。跨阶段保存由 [SaveAcross](../src/Machine/Snapshot.vt#L49) 安排。 |
 | 观察 | 当比较、分解或外部输出确实需要内容时求取它。保存过的 Form、保存过的 Site 和通过 Site 再读是三种操作。 |
 
 ## 模块图
@@ -53,6 +53,22 @@ Main
 
 [首页 Swap 命令的原始轨迹](../logs/stages/e9-swap.json) 显示这一次借用 x11。三个指令字依次为 `00028593`、`00030293`、`00058313`。x5 和 x6 对换，x7 仍为 `0x5555aaaacccc3333`。轨迹还保留了每一步的寄存器值，可直接检查什么时候允许覆盖旧 x5。
 
+### 保存的是哪一次观察
+
+令 x5 指向 A，A 内为 17，B 内为 34。逻辑位置 x 的映射为 `['D', ['?', 'p'], 8]`，其中 p 映射到 x5。先保存 `#x`，把 x5 改为 B，再同时要求旧值与重新寻址的值。[独立样例](../logs/final/novel/snapshot-form.vt) 应依次读 A、改 x5、读 B，得到 17 和 34。初版 r6 会先改 x5 再读两次 B。多写一个无关内存字时，间接位置的保守别名检查恰好触发了提前保存，掩盖了缺陷。
+
+[ContentSource](../src/Machine/Content.vt#L4) 保留表达式的嵌套关系。设 `R` 是 x5，`D(e)` 是以 e 为地址的 8 字节位置。三种表达式的观察边界不同。
+
+| 需求 | 归约后的操作数 | x5 即将改写时 | 改写之后 |
+|---|---|---|---|
+| 保存旧内容 | `Prior(D(Current(R)))` | 读 A，保留 17 | 复用 17 |
+| 保存旧指针再读 | `Current(D(Prior(R)))` | 只保存 A 的地址 | 读此时 A 的内容 |
+| 重新寻址 | `Current(D(Current(R)))` | 无需保存 | 读 B |
+
+[Observations](../src/Machine/Snapshot.vt#L34) 对同一棵树作两种查询。先从剩余批次按树序列出全部 Prior。再对每个尚未保存的 Prior，从其位置向内找参与寻址的 Current。常量与直接位置没有子读者。间接位置递归到地址表达式，加法递归到两边，读内存得到的地址还可以继续依赖更内层的读。遇到另一份 Prior 就停在其边界，由它自己决定何时保存。单独出现在未来批次的 Current 不会因此提前执行。
+
+[LosesValue](../src/Machine/Snapshot.vt#L46) 将最终位置和这些依赖位置逐个与本批实际写入比较。任一项可能被覆盖，才在发布前用 [KeepOld](../src/Machine/Snapshot.vt#L60) 保留该值。遍历只决定哪些旧值需要保存。实际求值仍由 [ObtainWord](../src/Target/ISA/RV64I/Transfer.vt#L41) 按原顺序执行，地址先于载入，加法左侧先于右侧。缓存以完整操作数为键，跨批次仅保留还有读者的 Prior。同批写冲突继续按物理位置判断，写 x5 与写它指向的内存可以同时成立。
+
 ### 错误应归谁
 
 普通源码拒绝时编译器退出 1 且 stdout 为空。平台诊断入口单独走 [Explanation](../src/Main.vt#L18)。签名与只读约束在 Platform 和 Location 处理，冲突看 [Agreement](../src/Machine/Conflict.vt#L7)，活跃性与临时池看 [FreeRegisters](../src/Machine/Resources.vt#L37) 及 RetireCopy，运行时动态地址和重叠看 [CheckAddress](../src/Target/ISA/RV64I/Address.vt#L6) 与 [CheckOverlap](../src/Target/ISA/RV64I/Overlap.vt#L33)。流式输出先由 [ValidateBytes](../src/Runtime/Stream.vt#L44) 验证，服务失败和分配耗尽走 Abort。执行器超限、陷阱、观察器发现不变量被破坏都使验证本身失败，故意破坏的测试必须核对具体原因。
@@ -71,7 +87,7 @@ Main
 
 首行是外部名字行，可为空。源码使用 ASCII、LF、四空格层级与 `;;` 注释。简短的树关系直接写出。需要位置时才引入 Cell。引入 `<-` 时要核对局部失败和求值时机，不能把带有失败次序的候选按字母排序。[TakeFirst](../src/Runtime/FreeList.vt#L8) 就地命名 oldHead，把是否能读取后继的判断留给 [AllocateSlot](../src/Runtime/Heap.vt#L5)。
 
-检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,424 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
+检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,427 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
 
 ## 再生和独立修改
 

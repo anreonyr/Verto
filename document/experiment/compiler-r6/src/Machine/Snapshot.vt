@@ -24,19 +24,33 @@ AcrossPhases
 RemainingPool [pool, saved] => Filter [With [Usable, Map [SavedReg, saved]], pool]
 SavedReg [_, r] => r
 
-OldReads
-    term :: [?Prior, loc] => [term : OldReads loc]
-    [?WordLiteral, _] => ~
-    [?RegisterLocation, _] => ~
-    [?WindowLocation, _, _] => ~
-    [a : b] => Append [OldReads a, OldReads b]
-    _ => ~
+;; A Prior owns its observation, including every Current needed to resolve
+;; its Site. A nested Prior has its own lifetime. Outside a Prior, Current
+;; waits for its phase even if its address uses a saved operand.
+OldReads tree => Observations [Prior, tree, ~]
+
+;; Walk the operand tree in order, without forcing any machine reads.
+;; Prior selects saved terms. Current selects their live locations.
+Observations
+    [?Prior, term :: [?Prior, loc], tail] => [term : Observations [Prior, loc, tail]]
+    [?Current, [?Prior, _], tail] => tail
+    [?Current, [?Current, loc], tail] => [loc : Observations [Current, loc, tail]]
+    [_, [?WordLiteral, _], tail] => tail
+    [_, [?RegisterLocation, _], tail] => tail
+    [_, [?WindowLocation, _, _], tail] => tail
+    [mode, [a : b], tail] => Observations [mode, a, Observations [mode, b, tail]]
+    [_, _, tail] => tail
+
+;; Include the final load itself. Same-phase conflict checks below still
+;; compare only physical destinations, never the reads used to find them.
+LosesValue [loc, writes] => Any [With [Overwritten, writes], [loc : Observations [Current, loc, ~]]]
+Overwritten [writes, loc] => Threatened [loc, writes]
 
 SaveAcross
     [~, _, [free, cache, rev], [rows, more, pool]]
         => Precede [Reverse rev, ContinuePhases [OnePhase [rows, free, cache], more, pool, cache]]
     [[term :: [?Prior, loc] : rest], writes, state :: [_, cache, _], next]
-        => RequireOld [KnownValue [term, cache], Threatened [loc, writes], term, rest, writes, state, next]
+        => RequireOld [KnownValue [term, cache], LosesValue [loc, writes], term, rest, writes, state, next]
 
 RequireOld
     [~, ?Yes, term, rest, writes, state, next]

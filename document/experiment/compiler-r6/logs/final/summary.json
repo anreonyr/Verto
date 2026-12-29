@@ -1,7 +1,7 @@
 {
-  "started_utc": "2026-12-29T21:10:20.710150+00:00",
-  "compiler_sha256": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-  "source_sha256": "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
+  "started_utc": "2026-12-29T22:48:59.020784+00:00",
+  "compiler_sha256": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+  "source_sha256": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
   "seeds": {
     "trees": 5946932473998538,
     "machine": 1297001788294608,
@@ -19,10 +19,10 @@
   "build": {
     "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
     "architecture": "x86_64",
-    "python": "3.12.14",
+    "python": "3.12.16",
     "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
-    "node": "v24.22.3",
-    "jobs": 2
+    "node": "v24.24.0",
+    "jobs": 4
   },
   "host": "RV64I ELF64 Linux byte stream via offline Guest.c",
   "target": [
@@ -34,7 +34,7 @@
     "instruments": {
       "command": "python3 tools/runners.py $RUN/instruments",
       "cwd": ".",
-      "seconds": 2.351,
+      "seconds": 3.81,
       "exit": 0,
       "log": "logs/instruments.log",
       "sha256": "06eb2a380713135c16643460becbe98d81a952992c95f0876cd9d480eddb203f"
@@ -42,15 +42,15 @@
     "rebuild": {
       "command": "sh release/rebuild.sh $RUN/bootstrap",
       "cwd": ".",
-      "seconds": 151.58,
+      "seconds": 176.963,
       "exit": 0,
       "log": "logs/rebuild.log",
-      "sha256": "b5a152bccf4f258091b01c3daabe1deca5bfb319fe6cb8912bcaebc3692034dc"
+      "sha256": "5de0791bac8599ea681b0ec35ff8574d4b0288bf1823739a869f8020ddf56717"
     },
     "tree-reference": {
       "command": "python3 accept/tree_reference.py",
       "cwd": "history/r5",
-      "seconds": 2.14,
+      "seconds": 1.668,
       "exit": 0,
       "log": "logs/tree-reference.log",
       "sha256": "ebc70fd1eb6e3e86b60afa11faf893076722e34a80e9c3afab761fccaaf48911"
@@ -58,7 +58,7 @@
     "machine-reference": {
       "command": "python3 accept/machine_cases.py --self-test",
       "cwd": "history/r5",
-      "seconds": 0.218,
+      "seconds": 0.248,
       "exit": 0,
       "log": "logs/machine-reference.log",
       "sha256": "6832f77d0951a4991a4b0bc2ef8c7b986e8acda550845002d778b8b538e9f0b2"
@@ -66,7 +66,7 @@
     "rules": {
       "command": "sh rules/test.sh $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 11.209,
+      "seconds": 21.812,
       "exit": 0,
       "log": "logs/rules.log",
       "sha256": "ab79c777b5c97761e4f4fa2c07967b0d779ac5bfd9baa1ab67e2e6e085d48446"
@@ -74,15 +74,15 @@
     "structures": {
       "command": "python3 accept/structures.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 8.129,
+      "seconds": 13.861,
       "exit": 0,
       "log": "logs/structures.log",
-      "sha256": "6c8e58d0984edd2a6fbfed099d20fdde3d8ca39d6402c41e162f21812a1f9676"
+      "sha256": "fc08c237a7c2c1730adeedb2314fbe7b29fa1a5fb314bece149081bd2a5771eb"
     },
     "tree_shapes": {
       "command": "python3 accept/tree_shapes.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 6.538,
+      "seconds": 7.457,
       "exit": 0,
       "log": "logs/tree_shapes.log",
       "sha256": "f2d902814da4db050061b96c4b1e1ce1a1948809763bad4945cd3e2842ec5607"
@@ -90,7 +90,7 @@
     "relations": {
       "command": "python3 accept/relations.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 0.571,
+      "seconds": 1.124,
       "exit": 0,
       "log": "logs/relations.log",
       "sha256": "bea2113f52ddd431fd3e6ac40a94431edff86c8178e526f24abae2e84a648372"
@@ -98,7 +98,7 @@
     "positions-rules": {
       "command": "python3 accept/positions.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf rules/Positions.vt",
       "cwd": "history/r5",
-      "seconds": 2.642,
+      "seconds": 4.067,
       "exit": 0,
       "log": "logs/positions-rules.log",
       "sha256": "08e463399bf601da8ca85706ed10c380aaeeeee4cadf3841b6c2a09e4dea6cb9"
@@ -106,7 +106,7 @@
     "positions-targets": {
       "command": "python3 accept/positions.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf targets/Positions.vt",
       "cwd": "history/r5",
-      "seconds": 2.72,
+      "seconds": 4.756,
       "exit": 0,
       "log": "logs/positions-targets.log",
       "sha256": "08e463399bf601da8ca85706ed10c380aaeeeee4cadf3841b6c2a09e4dea6cb9"
@@ -114,7 +114,7 @@
     "frontend": {
       "command": "python3 tests/frontend.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 13.925,
+      "seconds": 22.047,
       "exit": 0,
       "log": "logs/frontend.log",
       "sha256": "8be464c47bdc7438437793c440d7c7088403ea15c118fac1ddd52ae601e7f887"
@@ -122,15 +122,31 @@
     "maze-tree": {
       "command": "python3 accept/maze.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf tree/Maze.vt",
       "cwd": "history/r5",
-      "seconds": 6.855,
+      "seconds": 3.074,
       "exit": 0,
       "log": "logs/maze-tree.log",
       "sha256": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552"
     },
+    "variants": {
+      "command": "python3 tools/variants.py $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --instruments $RUN/instruments --jobs 4",
+      "cwd": ".",
+      "seconds": 80.336,
+      "exit": 0,
+      "log": "logs/variants.log",
+      "sha256": "57ca9af0c8b4f109fc346df10a439df540feb659ddaf8c309dca3cc0805894ad"
+    },
+    "accounting": {
+      "command": "python3 tools/account.py $RUN/measure $RUN/bootstrap/r6 --vm $RUN/instruments/guest --seed $RUN/bootstrap/history/g3.elf --instruments $RUN/instruments --jobs 4",
+      "cwd": ".",
+      "seconds": 82.191,
+      "exit": 0,
+      "log": "logs/accounting.log",
+      "sha256": "d1fa55139d78f4bcf8a3ec2afd370274be663da3506715ea2f60e449b63e0689"
+    },
     "maze-targets": {
       "command": "python3 accept/maze.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf targets/Maze.vt",
       "cwd": "history/r5",
-      "seconds": 6.543,
+      "seconds": 2.946,
       "exit": 0,
       "log": "logs/maze-targets.log",
       "sha256": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552"
@@ -138,15 +154,31 @@
     "decoder": {
       "command": "python3 tests/rvstate_test.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --rounds 128 --report $RUN/logs/decoder.json",
       "cwd": "history/r5",
-      "seconds": 6.191,
+      "seconds": 2.711,
       "exit": 0,
       "log": "logs/decoder.log",
       "sha256": "f6245af3521d005a03e7d8af62ae0e39c1772652dfaebbfdefc82c7ba9cdaa2d"
     },
+    "closed-structures": {
+      "command": "python3 accept/structures.py $RUN/instruments/guest $RUN/variants/v2/g3.elf",
+      "cwd": "history/r5",
+      "seconds": 5.479,
+      "exit": 0,
+      "log": "logs/closed-structures.log",
+      "sha256": "fc08c237a7c2c1730adeedb2314fbe7b29fa1a5fb314bece149081bd2a5771eb"
+    },
+    "novel": {
+      "command": "python3 tools/novel.py $RUN/novel $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --seed 8803114550923550",
+      "cwd": ".",
+      "seconds": 1.812,
+      "exit": 0,
+      "log": "logs/novel.log",
+      "sha256": "08f22963aba96ed4df20ee24f662505c50275af80ff600f53e0f6ddd209a3e8d"
+    },
     "trees": {
       "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 1862533125901499",
       "cwd": "history/r5",
-      "seconds": 6.812,
+      "seconds": 3.338,
       "exit": 0,
       "log": "logs/trees.log",
       "sha256": "1d43c497f3981c98ed4af4106408f03f74e762193fe71242b6657d942c5506da"
@@ -154,7 +186,7 @@
     "platform": {
       "command": "python3 tests/state_cases.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 5925988296989692 --rounds 64 --report $RUN/logs/platform.json",
       "cwd": "history/r5",
-      "seconds": 10.935,
+      "seconds": 6.041,
       "exit": 0,
       "log": "logs/platform.log",
       "sha256": "055ab52bcd989cdcceb35dd018ac3c219f2e14275928897b1884142daf7ee542"
@@ -162,7 +194,7 @@
     "machine": {
       "command": "python3 tests/machine.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 7846205314156008 --rounds 128 --report $RUN/logs/machine.json",
       "cwd": "history/r5",
-      "seconds": 1.156,
+      "seconds": 0.662,
       "exit": 0,
       "log": "logs/machine.log",
       "sha256": "726f4bcb34a93e0aff9ba14c4933cd097539fcb1235a8c83bb189c9cc397445a"
@@ -170,7 +202,7 @@
     "mixed": {
       "command": "python3 tests/mixed.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 5543721129",
       "cwd": "history/r5",
-      "seconds": 6.68,
+      "seconds": 3.356,
       "exit": 0,
       "log": "logs/mixed.log",
       "sha256": "fe28a15d096c8e65ea97e2b0e2b96708586dcb9bd952b23158ad0a14372f9adb"
@@ -178,23 +210,15 @@
     "trees-new": {
       "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 5946932473998538",
       "cwd": "history/r5",
-      "seconds": 7.626,
+      "seconds": 3.162,
       "exit": 0,
       "log": "logs/trees-new.log",
       "sha256": "3c334378a994e80e82b7ca2ae49119a84a084961ac1a938f5fa9d46917f4f885"
     },
-    "accounting": {
-      "command": "python3 tools/account.py $RUN/measure $RUN/bootstrap/r6 --vm $RUN/instruments/guest --seed $RUN/bootstrap/history/g3.elf --instruments $RUN/instruments --jobs 2",
-      "cwd": ".",
-      "seconds": 103.205,
-      "exit": 0,
-      "log": "logs/accounting.log",
-      "sha256": "f3af2d7dec1d6437b234f9e70b110a11befc87a7eb7dcfc7b25a35334011ac2e"
-    },
     "platform-new": {
       "command": "python3 tests/state_cases.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 4680673326576975 --rounds 64 --report $RUN/logs/platform-new.json",
       "cwd": "history/r5",
-      "seconds": 11.109,
+      "seconds": 6.139,
       "exit": 0,
       "log": "logs/platform-new.log",
       "sha256": "6f4aad37837f91f1fde985af282beabc7e583a92fc4520b3a919204238db45b9"
@@ -202,7 +226,7 @@
     "machine-new": {
       "command": "python3 tests/machine.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 1297001788294608 --rounds 128 --report $RUN/logs/machine-new.json",
       "cwd": "history/r5",
-      "seconds": 1.253,
+      "seconds": 0.7,
       "exit": 0,
       "log": "logs/machine-new.log",
       "sha256": "274ce952d103b0b0c983653176d1bd5f64946d269e1d3b65280914c58a723a3b"
@@ -210,7 +234,7 @@
     "mixed-new": {
       "command": "python3 tests/mixed.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 4754572015831069",
       "cwd": "history/r5",
-      "seconds": 7.307,
+      "seconds": 6.614,
       "exit": 0,
       "log": "logs/mixed-new.log",
       "sha256": "f1a1fe2f9b14b6466c100ace28ad443623e474550772e086c56c0b6e910cd7b8"
@@ -218,7 +242,7 @@
     "trees-42": {
       "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 42",
       "cwd": "history/r5",
-      "seconds": 6.625,
+      "seconds": 5.505,
       "exit": 0,
       "log": "logs/trees-42.log",
       "sha256": "8240d3bfd51a14cd17173d761135737f22743166791663061a69099a43d28957"
@@ -226,39 +250,15 @@
     "platform-42": {
       "command": "python3 tests/state_cases.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 42 --rounds 64 --report $RUN/logs/platform-42.json",
       "cwd": "history/r5",
-      "seconds": 11.291,
+      "seconds": 13.35,
       "exit": 0,
       "log": "logs/platform-42.log",
       "sha256": "65d98a109770ae4ec031182462e0f1e7c9fe40604fea9e7b899b73f83f5855a2"
     },
-    "variants": {
-      "command": "python3 tools/variants.py $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --instruments $RUN/instruments --jobs 2",
-      "cwd": ".",
-      "seconds": 141.976,
-      "exit": 0,
-      "log": "logs/variants.log",
-      "sha256": "d650815c8cb4bc87478492bbf27c999aaf4d92b0b3b79746ecd8593ac009598c"
-    },
-    "closed-structures": {
-      "command": "python3 accept/structures.py $RUN/instruments/guest $RUN/variants/v2/g3.elf",
-      "cwd": "history/r5",
-      "seconds": 9.063,
-      "exit": 0,
-      "log": "logs/closed-structures.log",
-      "sha256": "6c8e58d0984edd2a6fbfed099d20fdde3d8ca39d6402c41e162f21812a1f9676"
-    },
-    "novel": {
-      "command": "python3 tools/novel.py $RUN/novel $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --seed 8803114550923550",
-      "cwd": ".",
-      "seconds": 1.346,
-      "exit": 0,
-      "log": "logs/novel.log",
-      "sha256": "75456c253c71f7d060ffd6ed96d3df1048598d874bf6b33eaa89f900223a39bc"
-    },
     "legacy": {
       "command": "python3 accept/legacy_suite.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 25.649,
+      "seconds": 19.435,
       "exit": 0,
       "log": "logs/legacy.log",
       "sha256": "80325fd5520709e396c73d361f06ee73d1dfa5b9fb31b9c4e28f5e2a3de28dcd"
@@ -266,7 +266,7 @@
     "independent": {
       "command": "python3 tools/independent.py $RUN/independent $RUN/bootstrap/r6 --vm $RUN/instruments/guest --seed $RUN/bootstrap/history/g3.elf",
       "cwd": ".",
-      "seconds": 87.8,
+      "seconds": 80.043,
       "exit": 0,
       "log": "logs/independent.log",
       "sha256": "d07f840736be687b21d2144609a1fa0b345bbe0a8f957036d6ed140bb674a848"
@@ -274,15 +274,23 @@
     "runtime": {
       "command": "python3 tools/runtime.py $RUN/runtime $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --instruments $RUN/instruments",
       "cwd": ".",
-      "seconds": 70.156,
+      "seconds": 91.296,
       "exit": 0,
       "log": "logs/runtime.log",
       "sha256": "51905537f714d8924403899f929635df3a64376b78881ccb064be41d667b8fb6"
     },
+    "all-shapes": {
+      "command": "python3 tests/extra/all_shapes.py $ROOT --guest $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --report $RUN/logs/all-shapes.json --jobs 4",
+      "cwd": ".",
+      "seconds": 72.403,
+      "exit": 0,
+      "log": "logs/all-shapes.log",
+      "sha256": "7ee03a64eae281e8cf422cf8b485ee7530869ffe0bf7472867a7a02c141be04e"
+    },
     "compatibility": {
       "command": "python3 tools/legacy.py compat $RUN/compatibility --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 69.625,
+      "seconds": 99.542,
       "exit": 0,
       "log": "logs/compatibility.log",
       "sha256": "54a0e41d8277b127a3c306e96ae000aead51a8a06e117481c1e8eee1fb276b44"
@@ -290,7 +298,7 @@
     "original-programs": {
       "command": "python3 tools/legacy.py history $RUN/original-programs --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 15.715,
+      "seconds": 8.654,
       "exit": 0,
       "log": "logs/original-programs.log",
       "sha256": "d5c28f11014dfd3111cd6ae29e034a4aa3db2c3acb5011eef220e7289f24a52e"
@@ -298,58 +306,50 @@
     "llvm": {
       "command": "python3 tests/extra/differential.py $ROOT --compiler $RUN/bootstrap/r6/g2.elf --guest $RUN/instruments/guest --report $RUN/logs/llvm.json",
       "cwd": ".",
-      "seconds": 19.775,
+      "seconds": 19.577,
       "exit": 0,
       "log": "logs/llvm.log",
       "sha256": "9848578261fefe058745c496ed80136e69bc7eeff531e13bdb01c4d7b44a23e7"
     },
-    "all-shapes": {
-      "command": "python3 tests/extra/all_shapes.py $ROOT --guest $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --report $RUN/logs/all-shapes.json --jobs 2",
-      "cwd": ".",
-      "seconds": 100.953,
-      "exit": 0,
-      "log": "logs/all-shapes.log",
-      "sha256": "632bd0b248613993e9c149df483465ede12d5bddd0ad5884b29f234eb9773c2c"
-    },
     "modules": {
       "command": "python3 tools/modules.py $RUN/modules $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf",
       "cwd": ".",
-      "seconds": 75.067,
+      "seconds": 147.407,
       "exit": 0,
       "log": "logs/modules.log",
-      "sha256": "e28e4dcd30c3bdf959e30c1df84f92afc9aa9d9f78a0f663dcd18b7645baec0d"
+      "sha256": "5fe377c0c9b3ec3c2e2772b95ff7a6d6adefc54debfb66e993df15d71d2ca68b"
     },
     "execution": {
-      "command": "python3 tools/execution.py $RUN/execution $RUN/variants --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest --instruments $RUN/instruments --seed $RUN/bootstrap/history/g3.elf --existing-self $RUN/measure/g3 --jobs 2",
+      "command": "python3 tools/execution.py $RUN/execution $RUN/variants --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest --instruments $RUN/instruments --seed $RUN/bootstrap/history/g3.elf --existing-self $RUN/measure/g3 --jobs 4",
       "cwd": ".",
-      "seconds": 61.238,
+      "seconds": 109.992,
       "exit": 0,
       "log": "logs/execution.log",
-      "sha256": "52fa45205f4462c12a587984ea120869430122ff9c7606f40529b1445056810a"
+      "sha256": "6c9240327b196e82e19286cc2c283e1b1e5864aeb876f03f7a53a32b60e9aaa9"
     },
     "history": {
       "command": "sh verify.sh --out $RUN/history --replay logs/final/summary.json",
       "cwd": "history/r5",
-      "seconds": 635.118,
+      "seconds": 951.124,
       "exit": 0,
       "log": "logs/history.log",
-      "sha256": "a0204c4e1ab9af5a21e2701c48da2039079a25e840d0fee195767b6633875ab1"
+      "sha256": "078992073f949eeea305afa9e6a5970623cb79f3569f7effe1e8a0b9d2c7fc40"
     },
     "timing": {
       "command": "python3 tools/timing.py $RUN/measure/timing.json --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 55.623,
+      "seconds": 76.007,
       "exit": 0,
       "log": "logs/timing.log",
-      "sha256": "2be8129fa2feb02f18ebfe6b2c51456256a256cbb236cae72dd81f4525204b5b"
+      "sha256": "001f832086767c02c5d9b84d39a4943553bae00267a71c3d101ec04b213d4cf6"
     },
     "review": {
       "command": "python3 tools/review.py $RUN $RUN/logs/review.json",
       "cwd": ".",
-      "seconds": 0.069,
+      "seconds": 0.182,
       "exit": 0,
       "log": "logs/review.log",
-      "sha256": "c2cd0395b388758ba316aa44f72cec09de1ef842abddc81713a8bfa4b00895f2"
+      "sha256": "7e5bea097a630412474670ecabd1245bab4474cdbc01ad02b19b627829b9c836"
     }
   },
   "gates": {
@@ -361,9 +361,9 @@
         "closed-structures"
       ],
       "evidence": {
-        "variants/v2/result.json": "10a1aae18dc6ec202221bf3e895b4e8a415a47e789df90bc995c432de256c598",
-        "execution/cases/dialect.json": "097658996aaf77b23a2f340b05388f499462319c92cdfb1bc27c1e0766f57f8a",
-        "execution/v2/coverage.json": "96ba5889cad4f24291ce9e39b6e25640b46c9694eaa271a8cb41c6d03aab7e57"
+        "variants/v2/result.json": "bf6f61efd0df8f3163779dbfe395d6d6183bca5a4b60317fd7b3032867bba06e",
+        "execution/cases/dialect.json": "3099374d57fe1841897c845a854622e1d1fb94c7e504e1e167978c9430a9dc1d",
+        "execution/v2/coverage.json": "5351091d6e862af2f36f59968ff8b9541dbbccc8c834550c0ae7c269540653db"
       }
     },
     "A2": {
@@ -372,9 +372,9 @@
         "execution"
       ],
       "evidence": {
-        "execution/diff/differential.json": "144a8c3ac9b33e717dfe461dca2306e4b232745469cd1c7e2283ee48e9e53f98",
-        "execution/production/coverage.json": "cf24e53090234f627849a2335e9ff108bdebc0c67b8c4593ddcc17a45870cc3c",
-        "execution/mutation/negative.json": "3b4c3721c3007078c245d82ab27eb03b08906dfce15fbb01701c4d926b2b1f40"
+        "execution/diff/differential.json": "c7afed11ef8b8402885c54bd53b21b72dea9f273cf4dba4c00b300d886a59ddc",
+        "execution/production/coverage.json": "9b1fca3cf8781994d185b6a1faf27176f4071a788204e53da71fab77e335f537",
+        "execution/mutation/negative.json": "b2b3e0f20c459e7c4a3bdb0306e6ec4ed6b08922968b6e89ae06b03ba4ac55b4"
       }
     },
     "A3": {
@@ -386,9 +386,9 @@
         "accounting"
       ],
       "evidence": {
-        "bootstrap/r6/g3.json": "101d20d6e02425a28d8c88791df180f49e3aada04a709804f495c5678f34b507",
-        "independent/result.json": "67fbce53a5b535924379f14b189710e63da3385e96ec5f0e2ead1ec7456af6fe",
-        "measure/report.json": "94f145ef2ddcabdc5cf23c4118ea3304f083ecaf7abee4f25a880c8b0d54f05f"
+        "bootstrap/r6/g3.json": "09f66e8f45089aedaff5a6dea428454419f4ca2271d937f389d27ceec78e644f",
+        "independent/result.json": "eb56863bbfabe5be3e90bfcf03f1a985f4287e046a13a4d73c72c7761e8232c5",
+        "measure/report.json": "34cb2a686c8377811d2d2f5cf1e6a23086bfdfcf0849cff056265ebb30346134"
       }
     },
     "A4": {
@@ -397,7 +397,7 @@
         "modules"
       ],
       "evidence": {
-        "modules/publication/publication.json": "c4e7336c2c62ec5fc660cf50c782c8f4d4386168319c559f7ca9a5ec964be37e"
+        "modules/publication/publication.json": "2e304febb01eeba8f0e2debe49f228c1cacc8f5651245cb943d2b8b1fbeb4aa7"
       }
     },
     "A5": {
@@ -407,10 +407,10 @@
         "review"
       ],
       "evidence": {
-        "modules/locations.tsv": "1972223021917f1e9848289100234041aa5a1ccb59d591c2395645cad620b1b2",
-        "modules/dependencies.json": "49db627074b045dbfd748a18ae8cfa45b00271f4dea66a5b5c85130c3218420f",
+        "modules/locations.tsv": "1f50fccb8a2a00868f9427e192486527a8f8c9d05a38836af2343c11c7314455",
+        "modules/dependencies.json": "d9b25245da8a69b92772a6b79f5248b3c3667016fb4da7dfc1714277fceaaacf",
         "modules/dependencies.dot": "0cb9276ba8e3246c21126d0dfc0f16a230fcb9008acf0396b1110d5675caa281",
-        "logs/review.json": "fac360413aa430b55efe2fcfd784ce04ee4ba161bfd273e46ad01ad036ac228b"
+        "logs/review.json": "ac57552f5cd22fbd263d6849ffd7a706bbd15605216c9546b8e007864a76adf5"
       }
     },
     "A6": {
@@ -422,7 +422,7 @@
       ],
       "evidence": {
         "modules/impacts.json": "b16212c297e9401003743aa7df77934d65e608c3e57a200e09dd6df4a7d1a355",
-        "variants/matrix.json": "aba770b6e883d9183207aaf3e9809e2bc76510131e34225866bf852d648519fe",
+        "variants/matrix.json": "bfeaaf5271c0c0233ee5a4375f2e1d364f6aab9925eb904a97d36f85a815e9d4",
         "runtime/targets/witness.json": "a2ed97d568f9baf762dafb7ade178802fbcfebac258d9e48c6b4859516f2dd05"
       }
     },
@@ -433,8 +433,8 @@
         "modules"
       ],
       "evidence": {
-        "runtime/heap/witness.json": "373c812ec48bd456eda0fc8289d1ca7aaea76ca40ef1a259c691cd46a7913c27",
-        "runtime/controls/result.json": "34d2a40d4292349b51d6c7721b63301b366728190c489bd290a4de1546987418",
+        "runtime/heap/witness.json": "d6a6aea6414fef7ffc48ebb3458358b04356916f2e5429bc9dad9b17ea00b4d5",
+        "runtime/controls/result.json": "4bd3cfacd77cb3569432adbd4a17d0d24f1c5cc8f45000eafdd8e1626cb6f350",
         "runtime/streams.json": "e8d57f8ce2d3c37c2e6edee405f089e4303fcd1426442be9a39c95a74356f466"
       }
     },
@@ -447,7 +447,7 @@
         "runtime/sharing/witness.json": "ee10f6fde23f198db556b69c692661f83f87a3454b6cd48c015b33ae097efe97",
         "runtime/sharing/first/events.csv": "0138b67547c7bf1407967bda26c2626198b809d2af0525fbbdba2df71b5e6c95",
         "runtime/sharing/cleared/default/events.csv": "1e91277dbd43043464741cee86ef9a5bc41bf2400cdca6989481ba2cbe7984b2",
-        "runtime/controls/stale/result.json": "af3bbe1f9bbec3752487d2a5b455f8b6b495b7277f23dbc06ef787c8a06d28e2"
+        "runtime/controls/stale/result.json": "9123742573670f003b497c4872e267dcabb8da3abbc6d51b390e9018cf076289"
       }
     },
     "R3": {
@@ -458,7 +458,7 @@
       ],
       "evidence": {
         "runtime/sharing/witness.json": "ee10f6fde23f198db556b69c692661f83f87a3454b6cd48c015b33ae097efe97",
-        "novel/result.json": "1318260ad48a85dc3f2f871d4514468928bf2b3f0e062a131e00d934cabb9958"
+        "novel/result.json": "fa055dd57aacab27e7b47d21edcc8ad4caf2ac5c76ac5a5142f513a0768c233d"
       }
     },
     "R4": {
@@ -468,9 +468,9 @@
         "runtime"
       ],
       "evidence": {
-        "modules/graph/flow.json": "913006edafda573caa56c790aec45c9b951dca1ca6a516402224a12b858e3af6",
+        "modules/graph/flow.json": "619875f17301dc43f74c94a940dcb30efc13d1efd7319223946460ab2e343591",
         "modules/graph/steps.txt": "a67286455ea8c03ccf5ff57b6ddcc87d46de238c122486cfbe0c2b87cab7ca3f",
-        "runtime/heap/witness.json": "373c812ec48bd456eda0fc8289d1ca7aaea76ca40ef1a259c691cd46a7913c27"
+        "runtime/heap/witness.json": "d6a6aea6414fef7ffc48ebb3458358b04356916f2e5429bc9dad9b17ea00b4d5"
       }
     },
     "R5": {
@@ -491,10 +491,10 @@
         "runtime"
       ],
       "evidence": {
-        "measure/g3/run.json": "45e9cbd4a3eeceb8a789e038037eb1ae6fd7429b1132fa0793f512a78ef829c1",
-        "independent/result.json": "67fbce53a5b535924379f14b189710e63da3385e96ec5f0e2ead1ec7456af6fe",
-        "execution/production/coverage.json": "cf24e53090234f627849a2335e9ff108bdebc0c67b8c4593ddcc17a45870cc3c",
-        "runtime/heap/reclamation/run.json": "795f403873c7943b89cadf525b96cfb4c2e0cc01668113f7bcd37800fe6965d1"
+        "measure/g3/run.json": "28b959c42916e1de2aab2486603bc1d7874f915bf9329c80498e805d6d23eab2",
+        "independent/result.json": "eb56863bbfabe5be3e90bfcf03f1a985f4287e046a13a4d73c72c7761e8232c5",
+        "execution/production/coverage.json": "9b1fca3cf8781994d185b6a1faf27176f4071a788204e53da71fab77e335f537",
+        "runtime/heap/reclamation/run.json": "460538ba0a023d26c04fa3e62c1f5345e01e33a15aa421140266e4e5aa9101d5"
       }
     },
     "T1": {
@@ -521,7 +521,7 @@
         "runtime/targets/registers/Walk/reuse.json": "c6abba0b412b9a03f60d45ffd5a1bc49d765ee63b8f792a12780a6d44cf8d42e",
         "runtime/targets/default/Walk/reuse.json": "1d1e667b394fe475186a0b1e940108ba9a63d838a7b1dd491724ec0e4d3fbb96",
         "variants/registers/modules.diff": "ed993afceafaed919dcdc961b64e9bbbcf237a7384f11d431bae5ff42985ffea",
-        "novel/result.json": "1318260ad48a85dc3f2f871d4514468928bf2b3f0e062a131e00d934cabb9958"
+        "novel/result.json": "fa055dd57aacab27e7b47d21edcc8ad4caf2ac5c76ac5a5142f513a0768c233d"
       }
     },
     "T3": {
@@ -546,10 +546,10 @@
         "all-shapes"
       ],
       "evidence": {
-        "logs/structures.log": "6c8e58d0984edd2a6fbfed099d20fdde3d8ca39d6402c41e162f21812a1f9676",
+        "logs/structures.log": "fc08c237a7c2c1730adeedb2314fbe7b29fa1a5fb314bece149081bd2a5771eb",
         "logs/tree_shapes.log": "f2d902814da4db050061b96c4b1e1ce1a1948809763bad4945cd3e2842ec5607",
         "logs/frontend.log": "8be464c47bdc7438437793c440d7c7088403ea15c118fac1ddd52ae601e7f887",
-        "logs/all-shapes.json": "b70858fd9f6f6f26327e0d0dd1fbb6b453b83ae498ff3b1d76b582df64f4e5a5"
+        "logs/all-shapes.json": "cb3fe73567c0ff2272a52ccf448b56f4648380ff7ee191e0ee46fb7a36b3f1a4"
       }
     },
     "L2": {
@@ -586,10 +586,10 @@
       ],
       "evidence": {
         "logs/decoder.json": "9a9b0ed790b20f77580b0381742ddfac6dbd09ed0d3f726f1331f07306dbca33",
-        "logs/machine.json": "28a701ac9ecae87ef526b040c0fd820c8d2598ef21b725691bcd32846bcea9fd",
-        "logs/platform.json": "fac71f228471033996f4debc4d5442b59a87caaf7143b937a79750be4f7347bd",
+        "logs/machine.json": "921325add447b377eb5a0559f06495e82baeba9230e39a1e79dcdac8936e85e1",
+        "logs/platform.json": "5ef9544c1dab67ea957c2fcc4cc3080000157d33e582d34cc546191675191daf",
         "logs/mixed.log": "fe28a15d096c8e65ea97e2b0e2b96708586dcb9bd952b23158ad0a14372f9adb",
-        "logs/llvm.json": "3f3401bdf9dfe65541629ad858c6f60e897e575b9aa48484165c7bb2a5623500"
+        "logs/llvm.json": "5f86a2e62c2f1819b7cadb920788c0634e6b7387325f8b332aa03bf464465edc"
       }
     },
     "L4": {
@@ -602,7 +602,7 @@
       "evidence": {
         "logs/maze-tree.log": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552",
         "logs/maze-targets.log": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552",
-        "novel/result.json": "1318260ad48a85dc3f2f871d4514468928bf2b3f0e062a131e00d934cabb9958"
+        "novel/result.json": "fa055dd57aacab27e7b47d21edcc8ad4caf2ac5c76ac5a5142f513a0768c233d"
       }
     },
     "L5": {
@@ -614,10 +614,10 @@
         "legacy"
       ],
       "evidence": {
-        "history/logs/summary.json": "44936e20b71f12ecd910e57fd8743c56be950a8e560abb4626d33fdf00a5b418",
-        "history/logs/v15-original.log": "08aeb8255b6274865c11ac3885e2e46f0c836a87ee2bf0b1e27e1ff41e860bed",
-        "compatibility/report.json": "5ebec871ce890b0e6daa914d4c6266378685dcceff805719c4934df71f3767c1",
-        "original-programs/report.json": "29714cd661ca0d3c4772c14064cd4a3ad3ac7888bf85629c7e1ccc3fa3b986a9",
+        "history/logs/summary.json": "cc1edaaa60a26c3bd9ede803f024d150737641ca431017bb9c1fe33b2617b2eb",
+        "history/logs/v15-original.log": "008b0c0ddeafd8c2ad473a994939ecb6865c219ca46e9049bc3659b760a483a8",
+        "compatibility/report.json": "27fb0e37663a58d881da956ad83bc004b5b6499a1c926a5322e2a9a40d233228",
+        "original-programs/report.json": "d8da448b89011a00d5cceca2b2d3646bc7390149c742a09f1269c094ef329f18",
         "logs/legacy.log": "80325fd5520709e396c73d361f06ee73d1dfa5b9fb31b9c4e28f5e2a3de28dcd"
       }
     },
@@ -633,15 +633,15 @@
         "frontend"
       ],
       "evidence": {
-        "runtime/controls/result.json": "34d2a40d4292349b51d6c7721b63301b366728190c489bd290a4de1546987418",
-        "logs/platform.json": "fac71f228471033996f4debc4d5442b59a87caaf7143b937a79750be4f7347bd",
+        "runtime/controls/result.json": "4bd3cfacd77cb3569432adbd4a17d0d24f1c5cc8f45000eafdd8e1626cb6f350",
+        "logs/platform.json": "5ef9544c1dab67ea957c2fcc4cc3080000157d33e582d34cc546191675191daf",
         "logs/decoder.json": "9a9b0ed790b20f77580b0381742ddfac6dbd09ed0d3f726f1331f07306dbca33",
         "runtime/targets/witness.json": "a2ed97d568f9baf762dafb7ade178802fbcfebac258d9e48c6b4859516f2dd05"
       }
     }
   },
   "passed": true,
-  "elapsed_seconds": 693.232,
+  "elapsed_seconds": 1031.441,
   "runners": {
     "buffer": "46156a831fac34d163627f8eefdb4912b468838884d731e44325d3a595a4ef80",
     "buffer-observer": "87f779bb83c51506319d88ff3343188b8d0aa566ae6a0bf8c889a6ad1b6c635d",
@@ -650,20 +650,20 @@
     "guest": "906de2eaa82bbd4fa9f06f4cc015341eb2427d1df26063f187e79bf5ca67d081",
     "observer": "c2f08373c0f948a81245c32f3d2e6783abf6fb50cb87935e681f64564ebef02d"
   },
-  "r6_rebuilt": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+  "r6_rebuilt": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
   "frozen_count": 28,
   "stable_cost": {
     "steps": {
       "before": 3008511143,
-      "after": 2402037806,
-      "delta": -606473337,
-      "percent": -20.159
+      "after": 2407986039,
+      "delta": -600525104,
+      "percent": -19.961
     },
     "allocated": {
       "before": 456723616,
-      "after": 404180256,
-      "delta": -52543360,
-      "percent": -11.504
+      "after": 405000288,
+      "delta": -51723328,
+      "percent": -11.325
     },
     "peak": {
       "before": 28459648,
@@ -679,9 +679,9 @@
     },
     "stack": {
       "before": 208,
-      "after": 451928,
-      "delta": 451720,
-      "percent": 217173.077
+      "after": 452848,
+      "delta": 452640,
+      "percent": 217615.385
     },
     "collections": {
       "before": 1138,
@@ -691,20 +691,20 @@
     },
     "size": {
       "before": 766456,
-      "after": 699192,
-      "delta": -67264,
-      "percent": -8.776
+      "after": 700320,
+      "delta": -66136,
+      "percent": -8.629
     }
   },
   "resource_check": "measure/report.json",
   "self_build_time": {
     "r5": {
-      "cpu_seconds": 11.599136,
-      "wall_seconds": 11.633317
+      "cpu_seconds": 14.721559,
+      "wall_seconds": 14.766286
     },
     "r6": {
-      "cpu_seconds": 7.113344,
-      "wall_seconds": 7.131339
+      "cpu_seconds": 9.784926,
+      "wall_seconds": 9.811008
     }
   },
   "checked_generations": [
@@ -714,8 +714,8 @@
     "direct"
   ],
   "stable_hashes": {
-    "g2": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-    "g3": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-    "direct": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db"
+    "g2": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "g3": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "direct": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5"
   }
 }

@@ -5,24 +5,24 @@
       "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
       "replacement": "Cell { FirstFree NilValue },\n    Cell { Frontier ArenaBase }",
       "compiler": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "source": "f7e2efa7a0c42fb14dc79f73f76cbbbd7032c544c0518f749e5b268e1c142859",
-        "elf": "869c89169349189ca0fcceeaf50047f500a7d0d9c398aa31cf854afa2db93b97",
-        "seconds": 12.55,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "source": "f19ce31920803cec0ca37500b041b4ec6d0213d1ecabab54fe592a400118d6e8",
+        "elf": "25e8c41ced5f53df3a1239f36a3f346f46c6124f51e7e75ccf6d2185efa5e521",
+        "seconds": 14.053,
         "guest": {
           "status": 0,
           "marker": -1,
-          "steps": 2402040481,
+          "steps": 2407989105,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       },
       "program": {
-        "compiler": "869c89169349189ca0fcceeaf50047f500a7d0d9c398aa31cf854afa2db93b97",
+        "compiler": "25e8c41ced5f53df3a1239f36a3f346f46c6124f51e7e75ccf6d2185efa5e521",
         "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
         "elf": "1198977a3dde4419d44dd91cec15fb323348ba2211e98489e338f89c45110869",
-        "seconds": 0.084,
+        "seconds": 0.202,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -86,24 +86,24 @@
       "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
       "replacement": "Cell { FirstFree ArenaBase },\n    Cell { Frontier ArenaBase }",
       "compiler": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "source": "e61602d666b067760e51415f39d500ccd3735b14c60b62ee5d9e703e39506bf4",
-        "elf": "cca820370cf5c3994a25b427eb23d7bc00bd6e97c7c4aeeee2bc9a686824931b",
-        "seconds": 9.451,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "source": "544073eca86fd9e64ea473f05f32841f192f0a96552f516fc81a366397386ccd",
+        "elf": "429787962c075238ffeb508135760d4e779d99a48e707c7d5be390e325a00eeb",
+        "seconds": 11.286,
         "guest": {
           "status": 0,
           "marker": -1,
-          "steps": 2402058453,
+          "steps": 2408007113,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       },
       "program": {
-        "compiler": "cca820370cf5c3994a25b427eb23d7bc00bd6e97c7c4aeeee2bc9a686824931b",
+        "compiler": "429787962c075238ffeb508135760d4e779d99a48e707c7d5be390e325a00eeb",
         "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
         "elf": "429761e0da9adc0ffe8c2898e10c84e661ed4f617d687a3b90a62e2523b5f03b",
-        "seconds": 0.085,
+        "seconds": 0.2,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -167,24 +167,24 @@
       "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
       "replacement": "Cell { FirstFree FollowingWord ArenaBase },\n    Cell { Frontier SlotAfter ArenaBase }",
       "compiler": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "source": "309e27b0269aa7f188c4fcc16979e0636f4e9a0985c4b54270296daa7fb52b60",
-        "elf": "b43ea2a0f7bd288db287651936cd314697c023257c187f849efe843fff6b71be",
-        "seconds": 10.101,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "source": "94ba87b45d15c814c50f61dc33f15c45404af3441f43db8892445083e2ba302a",
+        "elf": "627fe3fecee93a768ff49819185a96fc5d4e9fad54191a5e5868fd2941265d08",
+        "seconds": 33.54,
         "guest": {
           "status": 0,
           "marker": -1,
-          "steps": 2402349172,
+          "steps": 2408363981,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699224
+          "stack": 452848,
+          "size": 700352
         }
       },
       "program": {
-        "compiler": "b43ea2a0f7bd288db287651936cd314697c023257c187f849efe843fff6b71be",
+        "compiler": "627fe3fecee93a768ff49819185a96fc5d4e9fad54191a5e5868fd2941265d08",
         "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
         "elf": "ff4dcd00115c01e903b21eccc1be28bf7ad1f1ab61e31d5a23c961f8983269f9",
-        "seconds": 0.092,
+        "seconds": 0.322,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -248,24 +248,24 @@
       "original": "Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail },\n    Cell { [slot, SlotTag] PairTag }",
       "replacement": "Cell { [slot, SlotTag] PairTag },\n    Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail }",
       "compiler": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "source": "cbcc9569c38274503624e5dd9eeedd32c8b5b5acbfe19418e406494d03bac759",
-        "elf": "15898c501d842940cecc255bb0ea6aae2ace82293048e91aa98e8a2fe19cfab4",
-        "seconds": 9.846,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "source": "78d33155c02c6e979c4dba8a72f78661c67f170b58db1e2ef77086026ea06549",
+        "elf": "2c4d6e59891cbb4504108a935b9a334be60661fd1f8cbd63ebda4ec15a55a1a7",
+        "seconds": 11.977,
         "guest": {
           "status": 0,
           "marker": -1,
-          "steps": 2402037806,
+          "steps": 2407986039,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       },
       "program": {
-        "compiler": "15898c501d842940cecc255bb0ea6aae2ace82293048e91aa98e8a2fe19cfab4",
+        "compiler": "2c4d6e59891cbb4504108a935b9a334be60661fd1f8cbd63ebda4ec15a55a1a7",
         "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
         "elf": "9c6f9a645f495d9518256e29f99f417abc1f456ac27941dc0b6f41fe6081df3b",
-        "seconds": 0.162,
+        "seconds": 0.176,
         "guest": {
           "status": 0,
           "marker": -1,
@@ -292,24 +292,24 @@
       "original": "When [EqualTo [ObservedTag, NilTag], [ClearDelayArgument]]",
       "replacement": "When [EqualTo [ObservedTag, NilTag], [PublishKind]]",
       "compiler": {
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "source": "16401a33fed01c68984f92a96ce8f7506280dac83ce5e0a9ea3906b81ae68405",
-        "elf": "5de873b4503039fe7d9cbe284b2b480e9471180954c60ed940121489c2ceda69",
-        "seconds": 13.404,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "source": "072f67ec7acc719b51e82a0047ebe45b532cc0d550e8f6150b588dfee8fc2956",
+        "elf": "1ab0f6fbc32966e0e1de9aab057a6d232568a9f5fbba652120812bbbfb01c748",
+        "seconds": 11.038,
         "guest": {
           "status": 0,
           "marker": -1,
-          "steps": 2402017783,
+          "steps": 2407974373,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       },
       "program": {
-        "compiler": "5de873b4503039fe7d9cbe284b2b480e9471180954c60ed940121489c2ceda69",
+        "compiler": "1ab0f6fbc32966e0e1de9aab057a6d232568a9f5fbba652120812bbbfb01c748",
         "source": "085e25b48cff38cc211576537270fd694d421972838ab4ee1d15bc4f84c64351",
         "elf": "1cb32f6133b0129cce6f836a4d7ee25d2d9f6f4d6330bb2abafda566eca6944c",
-        "seconds": 0.171,
+        "seconds": 0.196,
         "guest": {
           "status": 0,
           "marker": -1,

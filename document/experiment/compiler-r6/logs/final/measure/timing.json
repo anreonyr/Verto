@@ -14,8 +14,8 @@
   "observations": {
     "r5": [
       {
-        "cpu_seconds": 11.599136,
-        "wall_seconds": 11.653138,
+        "cpu_seconds": 15.737086,
+        "wall_seconds": 15.840687,
         "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
         "input": "6f813654ccf12d28f06d5e25350f7301ab328f854912cab6e4c28dc85c7b67d9",
         "output": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
@@ -29,8 +29,8 @@
         }
       },
       {
-        "cpu_seconds": 11.183239,
-        "wall_seconds": 11.221953,
+        "cpu_seconds": 13.511247,
+        "wall_seconds": 13.558691,
         "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
         "input": "6f813654ccf12d28f06d5e25350f7301ab328f854912cab6e4c28dc85c7b67d9",
         "output": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
@@ -44,8 +44,8 @@
         }
       },
       {
-        "cpu_seconds": 11.607787,
-        "wall_seconds": 11.633317,
+        "cpu_seconds": 14.721559,
+        "wall_seconds": 14.766286,
         "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
         "input": "6f813654ccf12d28f06d5e25350f7301ab328f854912cab6e4c28dc85c7b67d9",
         "output": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
@@ -61,60 +61,60 @@
     ],
     "r6": [
       {
-        "cpu_seconds": 7.114319,
-        "wall_seconds": 7.142025,
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "input": "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
-        "output": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "cpu_seconds": 12.460203,
+        "wall_seconds": 12.474063,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "input": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
+        "output": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "stats": {
           "status": 0,
           "marker": -1,
-          "steps": 2402037806,
+          "steps": 2407986039,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       },
       {
-        "cpu_seconds": 7.113344,
-        "wall_seconds": 7.131339,
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "input": "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
-        "output": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "cpu_seconds": 9.784926,
+        "wall_seconds": 9.811008,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "input": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
+        "output": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "stats": {
           "status": 0,
           "marker": -1,
-          "steps": 2402037806,
+          "steps": 2407986039,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       },
       {
-        "cpu_seconds": 6.737781,
-        "wall_seconds": 6.766008,
-        "compiler": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
-        "input": "67329139860b651e0fc03ec4b7f93e8e6ee67ac64f46203b95c625c21e58e10f",
-        "output": "09dfa9527effc3307971ab26b8b7af8c9b4ea7f1cd90977e8f28503f7e4f45db",
+        "cpu_seconds": 9.372056,
+        "wall_seconds": 9.392843,
+        "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+        "input": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
+        "output": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
         "stats": {
           "status": 0,
           "marker": -1,
-          "steps": 2402037806,
+          "steps": 2407986039,
           "heap": 33554432,
-          "stack": 451928,
-          "size": 699192
+          "stack": 452848,
+          "size": 700320
         }
       }
     ]
   },
   "median": {
     "r5": {
-      "cpu_seconds": 11.599136,
-      "wall_seconds": 11.633317
+      "cpu_seconds": 14.721559,
+      "wall_seconds": 14.766286
     },
     "r6": {
-      "cpu_seconds": 7.113344,
-      "wall_seconds": 7.131339
+      "cpu_seconds": 9.784926,
+      "wall_seconds": 9.811008
     }
   }
 }

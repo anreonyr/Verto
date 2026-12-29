@@ -4,7 +4,7 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 
 从 [src/Main.vt](src/Main.vt) 开始读。日常修改只进入 [src](src/) 和 [模块清单](src/Modules)。[发行单文件](release/Verto.vt) 和 [RV64I 编译器](release/Verto.elf) 由这些模块再生。原版 r5 的所有文件在 [history/r5](history/r5/)。
 
-**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 699,192 字节。用同一执行器分别自编三次，[墙钟中位数](logs/final/measure/timing.json) 从 r5 的 11.633 秒变为 r6 的 7.131 秒。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 451,928 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
+**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 700,320 字节。[同机计时](logs/final/measure/timing.json) 对 r5 和 r6 各取三次自编的中位数。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 452,848 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
 
 | 想做的事 | 从这里开始 |
 |---|---|
@@ -17,6 +17,10 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 | 写 v2 规则或状态程序 | [语言约定](history/r5/docs/Language.md) · [机器约定](history/r5/docs/Platform.md) · [r6 任务书](TASK.md) |
 
 两份语言与机器约定保留了 r5 的原文。其中提到编译器使用旧语法的段落描述的是历史版本。r6 的入口、Runtime 和自举链请以本页及 [迁移记录](docs/Bootstrap.md) 为准。
+
+## 跨批次观察回归
+
+在 r6 目录执行 `make guest` 和 `python3 tools/snapshots.py build/snapshots`。请使用新的输出目录。20 份状态程序覆盖间接寻址、嵌套地址、加法、旧指针、别名、重复读取与非法地址。可从[保存旧内容的例子](logs/final/novel/snapshot-form.vt) 和[观察依赖的推导](docs/Architecture.md#保存的是哪一次观察) 开始读。
 
 ## 第一次运行
 

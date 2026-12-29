@@ -8,19 +8,19 @@
     "stack": 232,
     "collections": 127,
     "size": 8696,
-    "elf_sha256": "a479959490175724694585affb4dca5fe88e27e182ea7b6538fc042ec86fb732",
+    "elf_sha256": "db7d52f51513d5c51e2e868e28028d4f5eed6680940769fe83e3dff8c84c609f",
     "input_sha256": "c423e4cda0272e2b64f0ab560e7d6f84e46a4397257601ed38d4ce629f5c291e",
     "input_bytes": 1779,
     "output_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
-    "image_bytes": 662440,
+    "image_bytes": 663536,
     "status": 0,
     "claims": 391398,
     "fresh": 50931,
     "released": 363245,
     "live": 28153,
     "reused": 340467,
-    "normal_seconds": 0.3034,
-    "observer_seconds": 1.5301
+    "normal_seconds": 0.2337,
+    "observer_seconds": 1.0771
   },
   "kernel": "r5",
   "runs": [
@@ -47,8 +47,8 @@
       "released": 0,
       "live": 4404,
       "reused": 0,
-      "normal_seconds": 0.0276,
-      "observer_seconds": 0.0068
+      "normal_seconds": 0.0042,
+      "observer_seconds": 0.0065
     },
     {
       "kind": "stream",
@@ -73,8 +73,8 @@
       "released": 0,
       "live": 400,
       "reused": 0,
-      "normal_seconds": 0.0051,
-      "observer_seconds": 0.0045
+      "normal_seconds": 0.0028,
+      "observer_seconds": 0.0042
     }
   ]
 }
