@@ -288,6 +288,11 @@ static inline void store_slot(uint64_t p,uint64_t value,uint64_t steps) {
         else ++alloc_pairs;
     } else {
         ENSURE(kind!=delay_tag,"published another suspension");
+        // Neither the captured input nor the code pointer belongs to a
+        // completed Nil. An Atom retains only its interned identity.
+        if(kind==nil_tag || kind==atom_tag)
+            ENSURE(!sample(start+tail_field) && (kind==atom_tag || !sample(start+head_field)),
+                   "stale delay payload");
         t->state=PUBLISHED;
         t->published=epoch;
         ++completed;

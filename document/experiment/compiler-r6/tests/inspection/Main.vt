@@ -47,6 +47,8 @@ InspectName
     [?CheckAtom] => "CheckAtom"
     [?CheckFree] => "CheckFree"
     [?CheckOutput] => "CheckOutput"
+    [?ClearDelayArgument] => "ClearDelayArgument"
+    [?ClearDeferredEntry] => "ClearDeferredEntry"
     [?ClaimSlot] => "ClaimSlot"
     [?CommitByte] => "CommitByte"
     [?CompareFlat] => "CompareFlat"

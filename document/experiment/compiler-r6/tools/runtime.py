@@ -210,6 +210,26 @@ def observation(s):
                 'discarded value forced or missed failure',which,calls)
         issued[which]=dict(entry=fault,events=calls,visits=how_many)
     images['fault']=issued
+    # The former capture was observable through a failure probe even when
+    # the value itself had already been published as Nil. Inspect both
+    # logical fields with two different physical layouts.
+    images['cleared']={}
+    for target in ('default','layout'):
+        program=s.program('Publish',target)
+        tags=directory(program.read_bytes())['tags']
+        folder=root/'cleared'/target
+        s.check(program,b'A',folder,b'A',audit=True,trace=True)
+        events=load_csv(folder/'events.csv')
+        writes=[event for event in events if event['event']=='published']
+        require([item['kind'] for item in writes]==[tags['Nil'],tags['Atom']] and
+                not any(item['tail'] for item in writes) and not writes[0]['head']
+                and writes[1]['head']==0x03000000+256*ord('A'),'stale capture',target,writes)
+        for item in writes:
+            older=[e for e in events if e['generation']==item['generation'] and e['event']=='install']
+            require(len(older)==1 and older[0]['head'] and older[0]['tail'] and
+                    older[0]['kind']==tags['Delay'] and older[0]['slot']==item['slot'],
+                    'missing pending input before publication',item)
+        images['cleared'][target]=writes
     for name in ('Versions','NoRead'):
         e=s.program(name)
         reports=[]
@@ -310,7 +330,9 @@ def controls(s):
         ('nil',marker,marker.replace(b'FirstFree Nothing',b'FirstFree NilValue')),
         ('frontier',marker,marker.replace(b'FirstFree Nothing',b'FirstFree ArenaBase')),
         ('unaligned',marker,b'Cell { FirstFree FollowingWord ArenaBase },\n    Cell { Frontier SlotAfter ArenaBase }'),
-        ('early-kind',fields+b',\n    '+label,label+b',\n    '+fields)
+        ('early-kind',fields+b',\n    '+label,label+b',\n    '+fields),
+        ('stale',b'When [EqualTo [ObservedTag, NilTag], [ClearDelayArgument]]',
+                 b'When [EqualTo [ObservedTag, NilTag], [PublishKind]]')
     ]
     for name,before,after in mutations:
         require(raw.count(before)==1,'mutation no longer unique',name)
@@ -318,11 +340,19 @@ def controls(s):
         f=root/name
         f.mkdir()
         cc=f/'broken.elf'
-        e=f/'Echo.elf'
+        test=FIXTURES/'Publish.vt' if name=='stale' else R5/'examples/Echo.vt'
+        e=f/(test.stem+'.elf')
         detail=dict(original=before.decode(),replacement=after.decode())
         detail['compiler']=compile_file(s.compiler,changed,cc,vm=s.vm)
-        detail['program']=compile_file(cc,R5/'examples/Echo.vt',e,vm=s.vm)
-        if name!='early-kind':
+        detail['program']=compile_file(cc,test,e,vm=s.vm)
+        if name=='stale':
+            _,stats=run(e,b'A',vm=s.vm,expect=b'A')
+            p=subprocess.run([s.instruments/'observer',e],input=b'A',capture_output=True,timeout=30)
+            require(p.returncode==125 and b'stale delay payload' in p.stderr,
+                    'observer missed an obsolete capture',p.returncode,p.stderr[:100])
+            detail.update(input='A',guest=stats,expected_output='A',monitor_exit=p.returncode,
+                          monitor_error=p.stderr.decode().strip())
+        elif name!='early-kind':
             _,stats=run(e,b'A',vm=s.vm,status=1,expect=b'')
             # The full auditor intentionally rejects a corrupt free list.
             # Use a second VM counting only dispatched PCs for this control.
@@ -359,7 +389,7 @@ def controls(s):
     witness['negative']['bad-directory']=dict(input='Z',guest=ok,expected_output='Z',
         monitor_exit=p.returncode,monitor_error=p.stderr.decode().strip(),original=digest(good),mutant=digest(bad))
     record(root/'result.json',witness)
-    print('PASS guard and observer controls: three invalid heads, early publication, duplicate PC',flush=True)
+    print('PASS guard and observer controls: three invalid heads, stale payload, early tag, duplicate PC',flush=True)
     return witness
 
 
