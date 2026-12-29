@@ -1,0 +1,7 @@
+
+Platform ~ => [[['R', 5], ['R', 6], 'm', 'n']]
+Location 'm' => ['M', 0, 8]
+Location 'n' => ['M', 0, 8]
+Location site => site
+Main [a, b, x, y] => [a, b, Copy [x, y]]
+Copy [dst, src] => Cell { &dst #src }

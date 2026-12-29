@@ -1,0 +1,39 @@
+
+;; Same leaf order, distinct forks, and failed projections that must stay idle.
+Main ['T', a, b, c] =>
+    left <- Bind [[[a, b], c], [[a, b], c]]
+    right <- Bind [[a, [b, c]], [a, [b, c]]]
+    [SiteEq [left, right], FormEq [left, right], Eq [left, Rebuild left], FormEq [[[a, b], c], [a, [b, c]]]]
+
+Main ['P', a, b] =>
+    obj <- Keep [Cell { [a : b] [b : a] }, ['x', 'y']]
+    [s : t] <- &obj
+    [u : v] <- #obj
+    [s, t, u, v]
+
+Main ['F'] => [# (Cell { 'u' (Fault ~) })]
+Main ['A'] => [& (Cell { 'u' (Fault ~) })]
+Main ['S'] => [# (Cell { (Fault ~) 'z' })]
+Main ['R'] => Inspect (Cell { 'p' 'q' })
+Main ['I'] => Ignore (# (Fault ~))
+Main ['B'] => Choose [Cell { 'p' (Fault ~) }, ~]
+Main ['U'] => [Unwrap (Cell { ~ 'n' })]
+Main ['X'] => [Unwrap [~, 'n']]
+
+Bind [s, f] => Cell { s f }
+Rebuild x => Cell { &x #x }
+Keep [x, ~] => x
+Keep [x, [_ : rest]] => Keep [x, rest]
+Eq [x, x] => 'Y'
+Eq _ => 'N'
+SiteEq [&s, &s] => 'Y'
+SiteEq _ => 'N'
+FormEq [#f, #f] => 'Y'
+FormEq _ => 'N'
+Inspect x :: Cell { s f } => [s, f, &x, #x]
+Fault [_] => '!'
+Ignore _ => ['i']
+Choose [_, ~] => ['b']
+Choose [#f, _] => [f]
+Unwrap Cell { ~ value } => value
+Unwrap _ => 'x'

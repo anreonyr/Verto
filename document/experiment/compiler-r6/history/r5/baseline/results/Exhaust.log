@@ -1,0 +1,16 @@
+v14 10072 80078375 3175680 192 9c5b7268757bffe6e91408a62fb47665231aab38de2d6e9069bef7d5ecc9f78d
+v15 10072 73972564 3175680 192 9c5b7268757bffe6e91408a62fb47665231aab38de2d6e9069bef7d5ecc9f78d
+normal 1 { max: 1, refused: 2050, lookup: 1940338, hit: 1940347 } 1973466 2 13341
+normal 2 { max: 3, refused: 2048, lookup: 1940350, hit: 1940359 } 1973478 2 13341
+normal 4 { max: 15, refused: 2036, lookup: 1940422, hit: 1940431 } 1973550 2 13341
+4K 1 { max: 1, refused: 2050, lookup: 2321708, hit: 2321717 } 2354836 257 29597
+4K 2 { max: 3, refused: 2048, lookup: 2321720, hit: 2321729 } 2354848 257 29597
+4K 4 { max: 15, refused: 2036, lookup: 2321792, hit: 2321801 } 2354920 257 29597
+PASS {
+  cases: 48,
+  faults: 36,
+  refused: 51956,
+  reused: 535839,
+  scans: 3321,
+  demands: 52224
+}

@@ -1,0 +1,12 @@
+
+Main [v, w] =>
+    State { b => w, a => v }
+        -> Turn
+        -> Change 'X'
+        -> Change 'D'
+        -> Show
+
+@State [a, b]
+    Show => [a, b]
+    Turn => $ { a => b, b => a }
+    Change x => $ { b => x }

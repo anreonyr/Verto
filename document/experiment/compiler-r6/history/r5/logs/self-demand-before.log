@@ -1,0 +1,23 @@
+Platform ~ => [[['R', 5]]] Main [x] => x => 200 0 [12, 24] 0000000000000000 0
+Platform ~ => [[['R', 5]]] Main [x] => [x, x { # => 36 }] => 208 0 [36, 24] 0000000000000000 0
+Platform ~ => [[['R', 5]]] Main [x] => [x { # => 36 }, x] => 208 0 [36, 24] 0000000000000000 0
+Platform ~ => [[['M', 0, 8]]] Main [x] => x => 192 0 [12, 24] 0000000000000000 0
+Platform ~ => [[['M', 0, 8]]] Main [x] => [x, x { # => 36 }] => 200 0 [12, 24] 2400000000000000 1
+Platform ~ => [[['M', 0, 8]]] Main [x] => [x { # => 36 }, x] => 200 0 [12, 24] 2400000000000000 1
+Platform ~ => [[['R',5,'r']]] Main [x] => x => b'E03 read only or reserved location'
+Platform ~ => [[['R',5,'r']]] Main [x] => [x, x { # => 36 }] => b'E03 read only or reserved location'
+Platform ~ => [[['R',5,'r']]] Main [x] => [x { # => 36 }, x] => b'E03 read only or reserved location'
+Platform ~ => [[['R',0]]] Main [x] => x => b'E03 read only or reserved location'
+Platform ~ => [[['R',0]]] Main [x] => [x, x { # => 36 }] => b'E03 read only or reserved location'
+Platform ~ => [[['R',0]]] Main [x] => [x { # => 36 }, x] => b'E03 read only or reserved location'
+Platform ~ => [[['R', 5]]] Main [x] => x { # => 18446744073709551616 } F !A => ~ => b'E07 unsupported or overflowing word'
+Platform ~ => [[['R', 5]]] Main [x] => x { # => -9223372036854775809 } F !A => ~ => b'E07 unsupported or overflowing word'
+Platform ~ => [[['R', 5]]] Main [x] => x { # => [111] } F !A => ~ => b'OK'
+Platform ~ => [[['R', 5]]] Main [x] => x { # => [., *] } F !A => ~ => 200 0 [1, 24] 0000000000000000 0
+Platform ~ => [[['R', 5]]] Main [x] => x { # => [., A] } F !A => ~ => b'OK'
+Platform ~ => [[['R', 5]]] Main [x] => x { # => -02 } F !A => ~ => 200 0 [18446744073709551614, 24] 0000000000000000 0
+Platform ~ => [[['R', 5]]] Main [x] => x { # => A } F !A => ~ => b'{"status":1,"marker":0,"steps":458723,"heap":250240,"stack":120,"size":0}\n'
+Platform ~ => [[['R', 300]]] Main [x] => x { # => 12 } => b'{"status":1,"marker":8,"steps":363532,"heap":182688,"stack":120,"size":0}\n'
+Platform ~ => [[['M', 24000, 8]]] Main [x] => x { # => 12 } => b'E06 invalid width alignment or displacement'
+Platform ~ => [[['M', 0, 273]]] Main [x] => x { # => 12 } => b'{"status":1,"marker":9,"steps":420510,"heap":216768,"stack":120,"size":0}\n'
+Platform ~ => [[['M', [1], 8]]] Main [x] => x { # => 12 } => b'E02 unmapped site or undefined read'

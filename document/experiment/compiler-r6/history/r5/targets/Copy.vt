@@ -1,0 +1,10 @@
+
+;; Two ordinary logical Cells, using actual input bytes.
+Main input =>
+    [a, b] <- input
+    dst <- Cell { 'A' a }
+    src <- Cell { 'B' b }
+    result <- Copy [dst, src]
+    [&result, #result]
+
+Copy [dst, src] => Cell { &dst #src }

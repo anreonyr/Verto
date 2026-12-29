@@ -1,0 +1,18 @@
+
+;; Two pointer registers. The first is overwritten before either load.
+;; Only the address, not the memory contents, has to be preserved.
+Platform ~ => [['p', 'q', 'a', 'b'], [7, 11, 12, 13, 14], [7]]
+Location 'p' => ['R', 9]
+Location 'q' => ['R', 15]
+Location 'a' => ['R', 5]
+Location 'b' => ['R', 6]
+Location ['*', address] => ['D', address, 8]
+Location _ => ~
+
+Main [p, q, a, b] =>
+    changed <- p { # => #q }
+    old <- Read ['*', #p]
+    new <- Read ['*', Read (&p)]
+    [';', [changed], [a { # => old }, b { # => new }]]
+
+Read site => ['?', site]

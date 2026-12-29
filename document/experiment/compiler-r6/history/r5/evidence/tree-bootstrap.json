@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "runs": {
+    "release-1": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2089490085,
+      "heap": 20525728,
+      "stack": 224,
+      "size": 547856,
+      "compilerOrProgram": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419",
+      "input": "3111801c5eea17d089fa3efb3b2c6555083e77373474adb2c93bce519cffd65c",
+      "output": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419"
+    },
+    "release-2": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2089490085,
+      "heap": 20525728,
+      "stack": 224,
+      "size": 547856,
+      "compilerOrProgram": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419",
+      "input": "3111801c5eea17d089fa3efb3b2c6555083e77373474adb2c93bce519cffd65c",
+      "output": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419"
+    },
+    "release-3": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2089490085,
+      "heap": 20525728,
+      "stack": 224,
+      "size": 547856,
+      "compilerOrProgram": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419",
+      "input": "3111801c5eea17d089fa3efb3b2c6555083e77373474adb2c93bce519cffd65c",
+      "output": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419"
+    },
+    "compile-echo": {
+      "status": 0,
+      "marker": -1,
+      "steps": 62856251,
+      "heap": 3146400,
+      "stack": 152,
+      "size": 6464,
+      "compilerOrProgram": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419",
+      "input": "9253d7a7960d17035fdd0129492e90a69b7d1b5e12f376567a1d8fa49c7d3513",
+      "output": "54eefdb50db5c17e14e2537ba3736e97706c9f60e472c4fdb7a67e447d7392fb"
+    },
+    "run-echo": {
+      "status": 0,
+      "marker": -1,
+      "steps": 13886,
+      "heap": 8192,
+      "stack": 0,
+      "size": 256,
+      "compilerOrProgram": "54eefdb50db5c17e14e2537ba3736e97706c9f60e472c4fdb7a67e447d7392fb",
+      "input": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "output": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+    }
+  },
+  "core": "b9f940eb35a24c8d3fcfd479edda42654886f4e311c75db421f48c7b67a62666",
+  "source": "3111801c5eea17d089fa3efb3b2c6555083e77373474adb2c93bce519cffd65c",
+  "distribution": "27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419",
+  "interpreterSource": "640c9e079604f500067f099b4c6a656ca9bd42648f73228a0f7dc78c622c2ab0",
+  "release": {
+    "secondMatchesThird": true,
+    "thirdMatchesDistribution": true,
+    "firstMatchesDistribution": true
+  },
+  "seed": "not tested"
+}

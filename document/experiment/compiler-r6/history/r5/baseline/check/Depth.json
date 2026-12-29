@@ -1,0 +1,131 @@
+[
+  [
+    "Forward",
+    "\nMain xs => Build (xs,Pair ~)\nPair ~ => (65,66)\nBuild (~,p) => Both (p,p)\nBuild ((_ : xs),p) => Build (xs,Keep p)\nKeep x => x\nBoth ((x,y),(z,w)) => (x,w,y,z)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      32767,
+      65536
+    ]
+  ],
+  [
+    "Rotate",
+    "\nMain xs => Build (xs,Pair ~)\nPair ~ => (65,66)\nBuild (~,p) => Both (p,p)\nBuild ((_ : xs),p) => Build (xs,Turn p)\nTurn (a,b) => (b,a)\nBoth ((x,y),(z,w)) => (x,w,y,z)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      32767,
+      65536
+    ]
+  ],
+  [
+    "Project",
+    "\nMain xs => Build (xs,Pair ~)\nPair ~ => (65,66)\nBuild (~,p) => Both (Flat (p,p),p)\nBuild ((_ : xs),p) => Build (xs,Turn p)\nTurn (a,b) => (b,a)\nFlat #bytes => bytes\nBoth ((x,y,z,w),(a,b)) => (x,w,y,z,a,b)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      32767,
+      65536
+    ]
+  ],
+  [
+    "Reject",
+    "\nMain xs => Build (xs,Fault ~)\nFault (0) => 35\nBuild (~,p) => (79,75 : p)\nBuild ((_ : xs),p) => Build (xs,Keep p)\nKeep x => x\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      32767,
+      65536
+    ]
+  ],
+  [
+    "Ignore",
+    "\nMain xs => Build (xs,Fault ~)\nFault (0) => 35\nBuild (~,p) => Drop (p,p)\nBuild ((_ : xs),p) => Build (xs,Keep p)\nKeep x => x\nDrop (_,_) => (79,75)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      32767,
+      65536
+    ]
+  ],
+  [
+    "History",
+    "\nMain xs => Build (xs,Seed ~)\nSeed ~ => (65,66,~)\nBuild (~,p) => Both (p,p)\nBuild ((x : xs),p) => Build (xs,Step (x,p))\nStep (x,(a,b,old)) => (b,a,(x : old))\nBoth ((a,b,old),(c,d,_)) => (a,d,b,c : old)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      32767,
+      65536
+    ]
+  ],
+  [
+    "Weave",
+    "\nMain xs => Build (xs,Pair ~)\nPair ~ => (65,66)\nBuild (~,p) => Both (p,p)\nBuild ((_ : xs),p) => Build (xs,Flat (p,~))\nFlat #bytes => bytes\nBoth ((x,y),(z,w)) => (x,w,y,z)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      8192,
+      65536
+    ]
+  ],
+  [
+    "FailingProjection",
+    "\nMain xs => Build (xs,Fault ~)\nFault (0) => 35\nBuild (~,p) => (79,75 : p)\nBuild ((_ : xs),p) => Build (xs,Flat (p,~))\nFlat #bytes => bytes\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      8192,
+      65536
+    ]
+  ],
+  [
+    "Spine",
+    "\nMain xs => Build (xs,Pair ~)\nPair ~ => (65,66)\nBuild (~,p) => Flat p\nBuild ((x : xs),p) => Build (xs,(x,p))\nFlat #bytes => bytes\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      8192,
+      65536
+    ]
+  ],
+  [
+    "Retry",
+    "\nMain xs => Build (xs,Byte ~)\nByte ~ => 65\nBuild (~,b) => Read (b,b)\nBuild ((_ : xs),b) => Build (xs,Keep b)\nKeep x => x\nRead (66,_) => (78)\nRead (65,65) => (89)\nRead (_,_) => (78)\n",
+    [
+      0,
+      1,
+      2,
+      127,
+      2048,
+      8192
+    ]
+  ]
+]

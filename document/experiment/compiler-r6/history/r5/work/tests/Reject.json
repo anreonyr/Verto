@@ -1,0 +1,9 @@
+{
+ "outer shadow used": "\nMain x => x\n    x => x\n",
+ "outer shadow unused": "\nMain x => x\n    x => (78)\n",
+ "nested shadow": "\nMain x => x\n    (y : ys) => y\n        x => (65)\n",
+ "missing binding": "\nMain x => x\n    _ => notDeclared\n",
+ "sibling leak": "\nMain xs => xs\n    (x) => (x)\n    ~ => (x)\n",
+ "missing result": "\nMain x => x\n    (65) =>\n",
+ "no parent expression": "\nMain x =>\n    ~ => (77)\n"
+}

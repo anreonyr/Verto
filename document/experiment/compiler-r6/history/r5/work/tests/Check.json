@@ -1,0 +1,514 @@
+[
+  {
+    "name": "plain",
+    "source": "\nMain ~ => (65)",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "zero",
+    "source": "\nMain ~ => Upper 65\nUpper 65 => (66)",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "simple",
+    "source": "\nMain ~ => Use (Upper,65)\nUse (f,x) => f x\nUpper 65 => (66)",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "map",
+    "source": "\nMain ~ => Map (Upper,(65, 66))\nMap (_,~) => ~\nMap (f,(x : xs)) => (f x : Map(f, xs))\nUpper 65 => 68\nUpper 66 => 69",
+    "expected": "DE",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "pair",
+    "source": "\nMain ~ => Use ((Pair : 65), 66)\nUse (f,x) => f x\nPair (a,b) => (a,b)",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "symbol",
+    "source": "Data\nMain ~ => Use (Data, 66)\nUse (f,x) => Match f x\nMatch (?Data : x) => (x)",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "unused",
+    "source": "\nMain ~ => Skip Apply (Fail ~, Fail ~)\nSkip _ => (89)\nApply (f,x) => f x\nFail 0 => (78)",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "select",
+    "source": "\nMain ~ => Use (Pick ~, 66)\nPick ~ => Letter\nLetter x => (x)\nUse (f,x) => f x",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "nested",
+    "source": "\nMain ~ => Use (((Three : 65) : 66), 67)\nThree (a, (b,c)) => (a,b,c)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "ABC",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "arity",
+    "source": "\nMain ~ => Use ((Pair : (65,66)), 67)\nPair ((a,b),c) => (a,b,c)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "ABC",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "literal",
+    "source": "\nMain ~ => (Out 65, Use(Out,66))\nOut 65 => 88\nOut 66 => 89\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "XY",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "mismatch",
+    "source": "\nMain ~ => Use (Target, 66)\nTarget 65 => (89)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "",
+    "rc": 1,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "nil",
+    "source": "\nMain ~ => Take Use (~, 65)\nTake (~ : x) => (x)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "byte",
+    "source": "\nMain ~ => Take Use (65, 66)\nTake (a : b) => (a,b)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "kept",
+    "source": "\nMain ~ => Check (Only,65)\nCheck (?Only,x) => (x)\nOnly 0 => 88\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "both",
+    "source": "\nMain ~ => Select (Only,65)\nSelect (f,x) => (Check f, f x)\nCheck ?Only => 89\nOnly 65 => 65\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "YA",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "retry",
+    "source": "\nMain ~ => Use (Retry, 66)\nRetry 65 => (78)\nRetry x => (x)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "shadow",
+    "source": "\nMain ~ => Use (Pick, 65)\nf _ => (78)\nPick x => (x)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "shared",
+    "source": "\nMain ~ => ApplyBoth (Find ~,65,66)\nFind ~ => Twice\nTwice x => x\nApplyBoth (f,x,y) => (f x, f y)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 2
+  },
+  {
+    "name": "indirectJoin",
+    "source": "\nMain ~ => Outer Inner (Letter,65)\nInner (f,x) => f x\nLetter x => (x)\nOuter (x) => (x)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "ignore",
+    "source": "\nMain ~ => Use (Ignore, Fault(~,(82)))\nIgnore _ => (89)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "firstHead",
+    "source": "\nMain ~ => (Use (Fault(~,(76)), Fault(~,(82))))\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "",
+    "rc": 1,
+    "marker": 76,
+    "j": 0
+  },
+  {
+    "name": "firstSaved",
+    "source": "\nMain ~ => Use ((First : Fault(~,(76))), Fault(~,(82)))\nFirst (left,right) => (left,right)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "",
+    "rc": 1,
+    "marker": 76,
+    "j": 0
+  },
+  {
+    "name": "onlyRight",
+    "source": "\nMain ~ => Use ((Second : Fault(~,(76))), Fault(~,(82)))\nSecond (_,right) => (right)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "",
+    "rc": 1,
+    "marker": 82,
+    "j": 0
+  },
+  {
+    "name": "onlyLeft",
+    "source": "\nMain ~ => Use ((First : 65), Fault(~,(82)))\nFirst (left,_) => (left)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "ignoredClosure",
+    "source": "\nMain ~ => Use ((Drop : Fault(~,(76))), Fault(~,(82)))\nDrop _ => (89)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "commit",
+    "source": "\nMain ~ => Use (Choose, 65)\nChoose 65 => (Fault(~,(76)))\nChoose _ => (89)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "",
+    "rc": 1,
+    "marker": 76,
+    "j": 0
+  },
+  {
+    "name": "forceLater",
+    "source": "\nMain ~ => (65, Use (Identity, Fault(~,(82))))\nIdentity x => x\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "",
+    "rc": 1,
+    "marker": 82,
+    "j": 0
+  },
+  {
+    "name": "noReentry",
+    "source": "\nMain ~ => Direct (Only : 65)\nDirect (?Only : x) => (x)\nOnly _ => 78\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "returned",
+    "source": "\nMain ~ => Use (Make 65,66)\nMake x => (Pair : x)\nPair (x,y) => (x,y)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "pairAsData",
+    "source": "\nMain ~ => Match Use (65,66)\nMatch (65 : 66) => (89)\nUse (f, x) => f x\nFault (0, _) => 88",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "reusedPair",
+    "source": "\nMain ~ => Both (Make 65,66)\nMake x => (Pair : x)\nBoth (f,x) => (Peek f, f x, Peek f)\nPeek (?Pair : a) => a\nPair (_,x) => x",
+    "expected": "ABA",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "dataTail",
+    "source": "\nMain ~ => Resume (Box : 65)\nResume f => (Peek f, f 66)\nPeek (?Box : x) => x\nBox (_,y) => y",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "composed",
+    "source": "\nMain ~ => Apply (Select ~,65)\nSelect ~ => (First : (Id : 66))\nFirst (f,x) => f x\nId (y,_) => (y)\nApply (f,x) => f x",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 2
+  },
+  {
+    "name": "dynamicToData",
+    "source": "\nMain ~ => Apply (Mk ~,65)\nMk ~ => 66\nApply (f,x) => Read f x\nRead (a : b) => (a,b)",
+    "expected": "BA",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "unusedHead",
+    "source": "\nMain ~ => Const Apply (Fault(~,(76)), Fault(~,(82)))\nConst _ => (89)\nApply (f,x) => f x\nFault (0,_) => 78",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "recursiveValue",
+    "source": "\nMain ~ => Repeat (Count, (65,66))\nRepeat (f,xs) => f (f,xs)\nCount (_,~) => ~\nCount (f,(x : xs)) => (x : f (f,xs))",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 2
+  },
+  {
+    "name": "twoTargets",
+    "source": "\nMain ~ => (Use(First,65), Use(Second,65))\nUse (f,x) => f x\nFirst x => x\nSecond _ => 66",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 2
+  },
+  {
+    "name": "changeOnBackEdge",
+    "source": "\nMain ~ => Walk (First,(65,66,67))\nWalk (_,~) => ~\nWalk (f,(x : xs)) => (f x : Walk(Second,xs))\nFirst x => x\nSecond _ => 66",
+    "expected": "ABB",
+    "rc": 0,
+    "marker": null,
+    "j": 3
+  },
+  {
+    "name": "carryViaAlias",
+    "source": "\nMain ~ => Walk (First,(65,66,67))\nWalk (_,~) => ~\nWalk (f :: _,(x : xs)) => (f x : Walk(f,xs))\nFirst x => x",
+    "expected": "ABC",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "switchGuard",
+    "source": "\nMain ~ => (Use(First,65), Use(Second,65))\nUse (f :: ?First,x) => f x\nUse (f :: ?Second,x) => f x\nFirst x => x\nSecond _ => 66",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "knownSavedUnknown",
+    "source": "\nMain ~ => (Use((Left : 65),67), Use((Right : 66),68))\nUse (f,x) => f x\nLeft (a,_) => a\nRight (_,x) => x",
+    "expected": "AD",
+    "rc": 0,
+    "marker": null,
+    "j": 2
+  },
+  {
+    "name": "knownClosure",
+    "source": "\nMain ~ => (Use((Left : 65),67), Use((Left : 66),68))\nUse (f,x) => f x\nLeft (a,_) => a",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "unknownGuard",
+    "source": "\nMain ~ => Use(Make ~,66)\nMake ~ => (First : 65)\nUse (f :: (?First : _),x) => f x\nFirst (left,right) => (left,right)",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "guardedFail",
+    "source": "\nMain ~ => Use(Make ~,66)\nMake ~ => (Other : 65)\nUse (f :: (?First : _),x) => f x\nUse (_,x) => (x)\nFirst (left,right) => (left,right)\nOther _ => (78)",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "guardLeftFirst",
+    "source": "\nMain ~ => Use(Make ~,Fault(~,(82)))\nMake ~ => (First : Fault(~,(76)))\nUse (f :: (?First : 65),x) => f x\nUse (_,x) => (x)\nFirst (_,r) => (r)\nFault (0,_) => 78",
+    "expected": "",
+    "rc": 1,
+    "marker": 76,
+    "j": 0
+  },
+  {
+    "name": "guardHeadFirst",
+    "source": "\nMain ~ => Use(Make ~,Fault(~,(82)))\nMake ~ => Fault(~,(76))\nUse (f :: ?First,x) => f x\nUse (_,x) => (x)\nFirst _ => (65)\nFault (0,_) => 78",
+    "expected": "",
+    "rc": 1,
+    "marker": 76,
+    "j": 0
+  },
+  {
+    "name": "unknownClosure",
+    "source": "\nMain ~ => Use (Make 65,66)\nMake x => ((Three : x) : 67)\nUse (f,x) => f x\nThree (a,(b,c)) => (a,b,c)",
+    "expected": "ACB",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "passThrough",
+    "source": "\nMain ~ => Apply (Upper,65)\nApply (f,x) => Drop (f x)\nDrop _ => (89)\nUpper 66 => 65",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "knownTailOnly",
+    "source": "\nMain ~ => Use ((Right : Fault(~,(76))), 66)\nUse (f,x) => f x\nRight (_,right) => (right)\nFault (0,_) => 88",
+    "expected": "B",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "headFromInput",
+    "source": "\nMain ~ => Use ((Choose 65 : 67), 66)\nChoose 65 => Both\nUse (f,x) => f x\nBoth (a,b) => (a,b)",
+    "expected": "CB",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "mixedKinds",
+    "source": "\nMain ~ => (Use(First,65), Use((Second : 66),67))\nUse (f,x) => f x\nFirst x => x\nSecond (x,_) => x",
+    "expected": "AB",
+    "rc": 0,
+    "marker": null,
+    "j": 2
+  },
+  {
+    "name": "lateName",
+    "source": "\nMain ~ => Use (Pick ~, 65)\nPick ~ => Upper\nUse (f,x) => f x\nUpper x => (x)",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "recursiveChange",
+    "source": "\nMain ~ => Walk ((First : 65),(65,66,67))\nWalk (_,~) => ~\nWalk (f,(x : xs)) => (f x : Walk((First : x),xs))\nFirst (y,_) => y",
+    "expected": "AAB",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "differentPositions",
+    "source": "\nMain ~ => Walk (First,Second,(65,66,67))\nWalk (_,_,~) => ~\nWalk (f,g,(x : xs)) => (f x : Walk(g,f,xs))\nFirst x => x\nSecond _ => 66",
+    "expected": "ABC",
+    "rc": 0,
+    "marker": null,
+    "j": 3
+  },
+  {
+    "name": "consumer",
+    "source": "\nMain ~ => Outer (Letter,65)\nOuter x => After Before x\nBefore (f,x) => (f,x)\nAfter (f,x) => f x\nLetter x => (x)",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "consumerSwap",
+    "source": "\nMain ~ => Outer (65,Letter)\nOuter x => After Before x\nBefore (x,f) => (f,x)\nAfter (f,x) => f x\nLetter x => (x)",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "producerFault",
+    "source": "\nMain ~ => Outer (Fault(~,(76)),Fault(~,(82)))\nOuter x => After Before x\nBefore (f,x) => f x\nAfter (a,b) => (a,b)\nFault (0,_) => 78",
+    "expected": "",
+    "rc": 1,
+    "marker": 76,
+    "j": 0
+  },
+  {
+    "name": "positionPair",
+    "source": "\nMain ~ => Apply (Pick ~ : 65)\nApply (f : xs) => f xs\nPick ~ => Letter\nLetter x => (x)",
+    "expected": "A",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "lazyComputed",
+    "source": "\nMain ~ => Apply (Pick ~,Fault(~,(82)))\nApply (f,x) => f x\nPick ~ => Ignore\nIgnore _ => (89)\nFault (0,_) => 78",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  },
+  {
+    "name": "savedFault",
+    "source": "\nMain ~ => Use ((Pick ~ : Fault(~,(76))), Fault(~,(82)))\nUse (f,x) => f x\nPick ~ => Second\nSecond (_,x) => (x)\nFault (0,_) => 78",
+    "expected": "",
+    "rc": 1,
+    "marker": 82,
+    "j": 1
+  },
+  {
+    "name": "zeroInput",
+    "source": "\nMain ~ => Use (Empty,~)\nUse (f,x) => f x\nEmpty ~ => (89)",
+    "expected": "Y",
+    "rc": 0,
+    "marker": null,
+    "j": 0
+  },
+  {
+    "name": "changeByAlias",
+    "source": "\nMain ~ => Loop (A,(65,66,67))\nLoop (_,~) => ~\nLoop (f :: _,(x : xs)) => (f x : Loop(B,xs))\nA x => x\nB _ => 67",
+    "expected": "ACC",
+    "rc": 0,
+    "marker": null,
+    "j": 3
+  },
+  {
+    "name": "twoCaptures",
+    "source": "\nMain ~ => Use (((Choose 65 : 67) : 68), 66)\nChoose 65 => Both\nUse (f,x) => f x\nBoth (a,(b,c)) => (a,b,c)",
+    "expected": "CDB",
+    "rc": 0,
+    "marker": null,
+    "j": 1
+  }
+]

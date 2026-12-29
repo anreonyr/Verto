@@ -1,0 +1,36 @@
+
+;; Prefix input consists of four trees. N denotes Nil, A plus one byte
+;; denotes an atom, and P plus two trees denotes a Pair.
+Main input =>
+    [s, r1] <- Read input
+    [t, r2] <- Read r1
+    [f, r3] <- Read r2
+    [g, ~] <- Read r3
+    left <- Cell { s f }
+    right <- Cell { t g }
+    again <- Rebuild left
+    copy <- Copy [left, right]
+    moved <- left { & => &right }
+    [BySite [left, right], ByForm [left, right], Same [left, right], ByForm [s, t], ByForm [f, g], Same [left, again] : Encode [again, copy, moved]]
+
+Read ['N' : more] => [~, more]
+Read ['A', a : more] => [a, more]
+Read ['P' : more] =>
+    [l, rest] <- Read more
+    [r, end] <- Read rest
+    [[l : r], end]
+
+Rebuild x => Cell { &x #x }
+Copy [dst, src] => Cell { &dst #src }
+BySite [&s, &s] => 'Y'
+BySite _ => 'N'
+ByForm [#f, #f] => 'Y'
+ByForm _ => 'N'
+Same [x, x] => 'Y'
+Same _ => 'N'
+
+Encode ~ => ~
+Encode [c : more] => Put [&c, Put [#c, Encode more]]
+Put [~, tail] => ['N' : tail]
+Put [[a : b], tail] => ['P' : Put [a, Put [b, tail]]]
+Put [x, tail] => ['A', x : tail]

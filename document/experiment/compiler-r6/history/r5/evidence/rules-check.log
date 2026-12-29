@@ -1,0 +1,12 @@
+PASS 15 literal, conversion and tagged relationship probes. Decimal 114514, Hex 1000, u5 and u64 boundaries.
+PASS 4 demanded failures: u5 and u64 overflow, invalid decimal digit, empty numeral.
+LD x5,0(x10) / SD x5,8(x10) / ADDI x6,x5,0: 833205002334550013830200
+PASS 9216 encodings. All 4096 displacement fields per memory form and all 1024 register pairs per form.
+PASS 14 rejected inputs. No output on errors.
+Move.elf sha256 f117077aac9d12878b8392b93fd687ec7d2fec5385e2189fa71ba82bab2eae49
+LD x5,0(x10) / SD x5,8(x10) / ADDI x6,x5,0: 833205002334550013830200
+x10 = 0x2000800 x5 = x6 = 0x123456789abcdef stored octets = efcdab8967452301
+PASS 20 initial states on the same code + 128 variable register/offset cases, all 32 registers and all 4096 bytes
+PASS 32 dependent address cases, first load supplies the second base
+PASS 32 old and new address pairs. Reading both through the overwritten register loses the old value in 32/32 controls.
+PASS x0 preservation, two runner rejection controls. No compiler integration implied.

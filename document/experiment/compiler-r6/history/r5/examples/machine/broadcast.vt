@@ -1,0 +1,5 @@
+
+Platform ~ => [[['R', 5], ['R', 6], ['M', 0, 8], ['M', 16, 8]]]
+Main incoming => incoming -> Broadcast
+@Bus [a, b, source, target]
+    Broadcast => $ { #a => #source, #target => #source }

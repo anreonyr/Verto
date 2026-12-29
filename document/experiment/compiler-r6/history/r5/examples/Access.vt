@@ -1,0 +1,10 @@
+
+;; A private target can choose a different width for each operation.
+;; Sample reads the low four bytes before replacing all eight.
+Platform ~ => [['p', 'q', ~], [7, 12], [7]]
+Access ['r', 'p'] => ['R', 5]
+Access ['w', 'q'] => ['R', 6]
+Access ['r', ~] => ['M', -8, 4]
+Access ['w', ~] => ['M', -8, 8]
+Main [input, result, memory] => [Copy [result, memory], Copy [memory, input]]
+Copy [dst, src] => Cell { &dst #src }
