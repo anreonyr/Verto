@@ -1,6 +1,6 @@
 {
   "prior": "1d15042deb590c4961843221dda0f44323adb1030476ce642e73d3a95ede4da1",
-  "current": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+  "current": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
   "group": "compat",
   "cases": [
     {
@@ -23,7 +23,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23933792,
+        "steps": 24295811,
         "heap": 2097152,
         "stack": 24192,
         "size": 2720
@@ -101,7 +101,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23639767,
+        "steps": 23633116,
         "heap": 2097152,
         "stack": 24192,
         "size": 2648
@@ -179,7 +179,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23424296,
+        "steps": 23416030,
         "heap": 2097152,
         "stack": 24192,
         "size": 2624
@@ -257,7 +257,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24076320,
+        "steps": 24441282,
         "heap": 2097152,
         "stack": 24192,
         "size": 2736
@@ -335,7 +335,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25541662,
+        "steps": 25576145,
         "heap": 2097152,
         "stack": 24192,
         "size": 3568
@@ -463,7 +463,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25016567,
+        "steps": 25049808,
         "heap": 2097152,
         "stack": 24192,
         "size": 3224
@@ -566,7 +566,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25247622,
+        "steps": 25222576,
         "heap": 2097152,
         "stack": 24192,
         "size": 3144
@@ -694,7 +694,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24880819,
+        "steps": 24882788,
         "heap": 2097152,
         "stack": 24192,
         "size": 3048
@@ -847,7 +847,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23983419,
+        "steps": 24344751,
         "heap": 2097152,
         "stack": 24192,
         "size": 2768
@@ -925,7 +925,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23875369,
+        "steps": 24237047,
         "heap": 2097152,
         "stack": 24192,
         "size": 2728
@@ -1003,7 +1003,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23924659,
+        "steps": 24283297,
         "heap": 2097152,
         "stack": 24192,
         "size": 2728
@@ -1106,7 +1106,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25485274,
+        "steps": 25459905,
         "heap": 2097152,
         "stack": 24192,
         "size": 3544
@@ -1209,7 +1209,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24701646,
+        "steps": 24691718,
         "heap": 2097152,
         "stack": 24192,
         "size": 2920
@@ -1443,8 +1443,8 @@
       "current": {
         "status": 1,
         "marker": 110,
-        "steps": 1280284,
-        "heap": 1041600,
+        "steps": 1280308,
+        "heap": 1041632,
         "stack": 24192,
         "size": 0
       },
@@ -1470,7 +1470,7 @@
       "current": {
         "status": 1,
         "marker": 120,
-        "steps": 1762982,
+        "steps": 1763010,
         "heap": 1048576,
         "stack": 24192,
         "size": 0
@@ -1497,8 +1497,8 @@
       "current": {
         "status": 1,
         "marker": 21,
-        "steps": 1264435,
-        "heap": 1038880,
+        "steps": 1264459,
+        "heap": 1038912,
         "stack": 24192,
         "size": 0
       },
@@ -1551,7 +1551,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22559077,
+        "steps": 23328230,
         "heap": 2097152,
         "stack": 24192,
         "size": 2608
@@ -1604,7 +1604,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22563359,
+        "steps": 23332685,
         "heap": 2097152,
         "stack": 24192,
         "size": 2608
@@ -1657,7 +1657,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22573183,
+        "steps": 23337482,
         "heap": 2097152,
         "stack": 24192,
         "size": 2608
@@ -1710,7 +1710,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22562703,
+        "steps": 23331931,
         "heap": 2097152,
         "stack": 24192,
         "size": 2608
@@ -1763,7 +1763,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22631719,
+        "steps": 23398224,
         "heap": 2097152,
         "stack": 24192,
         "size": 2624
@@ -1816,7 +1816,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 27753577,
+        "steps": 27754571,
         "heap": 2097152,
         "stack": 24192,
         "size": 5160
@@ -1869,7 +1869,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24378802,
+        "steps": 24376963,
         "heap": 2097152,
         "stack": 24192,
         "size": 2920
@@ -1922,7 +1922,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22612272,
+        "steps": 23379022,
         "heap": 2097152,
         "stack": 24192,
         "size": 2624
@@ -1975,7 +1975,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23545589,
+        "steps": 23545988,
         "heap": 2097152,
         "stack": 24192,
         "size": 2640
@@ -2028,7 +2028,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22632482,
+        "steps": 23398973,
         "heap": 2097152,
         "stack": 24192,
         "size": 2624
@@ -2081,7 +2081,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 22630135,
+        "steps": 23396553,
         "heap": 2097152,
         "stack": 24192,
         "size": 2624
@@ -2134,7 +2134,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24656217,
+        "steps": 24627964,
         "heap": 2097152,
         "stack": 24192,
         "size": 3096
@@ -2700,8 +2700,8 @@
       "current": {
         "status": 1,
         "marker": 47,
-        "steps": 1229767,
-        "heap": 1012992,
+        "steps": 1229791,
+        "heap": 1013024,
         "stack": 24192,
         "size": 0
       },
@@ -2727,8 +2727,8 @@
       "current": {
         "status": 1,
         "marker": 120,
-        "steps": 1228418,
-        "heap": 1012928,
+        "steps": 1228442,
+        "heap": 1012960,
         "stack": 24192,
         "size": 0
       },
@@ -3024,7 +3024,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23728056,
+        "steps": 24082709,
         "heap": 2097152,
         "stack": 24192,
         "size": 2664
@@ -3077,7 +3077,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23726328,
+        "steps": 24081071,
         "heap": 2097152,
         "stack": 24192,
         "size": 2664
@@ -3130,7 +3130,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25468061,
+        "steps": 25442144,
         "heap": 2097152,
         "stack": 24192,
         "size": 3448
@@ -3183,7 +3183,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25465317,
+        "steps": 25441620,
         "heap": 2097152,
         "stack": 24192,
         "size": 3488
@@ -3236,7 +3236,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25506723,
+        "steps": 25482409,
         "heap": 2097152,
         "stack": 24192,
         "size": 3496
@@ -3289,7 +3289,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25467277,
+        "steps": 25441662,
         "heap": 2097152,
         "stack": 24192,
         "size": 3448
@@ -3342,8 +3342,8 @@
       "current": {
         "status": 1,
         "marker": 65,
-        "steps": 1296839,
-        "heap": 1038752,
+        "steps": 1296863,
+        "heap": 1038784,
         "stack": 24192,
         "size": 0
       },
@@ -3396,8 +3396,8 @@
       "current": {
         "status": 1,
         "marker": 65,
-        "steps": 1282274,
-        "heap": 1031584,
+        "steps": 1282298,
+        "heap": 1031616,
         "stack": 24192,
         "size": 0
       },
@@ -3423,7 +3423,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23737477,
+        "steps": 24091223,
         "heap": 2097152,
         "stack": 24192,
         "size": 2664
@@ -3503,7 +3503,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23902539,
+        "steps": 24264879,
         "heap": 2097152,
         "stack": 24192,
         "size": 2696
@@ -3583,7 +3583,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25475506,
+        "steps": 25451779,
         "heap": 2097152,
         "stack": 24192,
         "size": 3448
@@ -3636,7 +3636,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25454965,
+        "steps": 25431196,
         "heap": 2097152,
         "stack": 24192,
         "size": 3480
@@ -3689,7 +3689,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25356198,
+        "steps": 25392701,
         "heap": 2097152,
         "stack": 24192,
         "size": 3424
@@ -3742,7 +3742,7 @@
       "current": {
         "status": 1,
         "marker": 65,
-        "steps": 1802350,
+        "steps": 1802378,
         "heap": 1048576,
         "stack": 24192,
         "size": 0
@@ -3769,7 +3769,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23725954,
+        "steps": 24079992,
         "heap": 2097152,
         "stack": 24192,
         "size": 2664
@@ -3822,8 +3822,8 @@
       "current": {
         "status": 1,
         "marker": 65,
-        "steps": 1323759,
-        "heap": 1044640,
+        "steps": 1323783,
+        "heap": 1044672,
         "stack": 24192,
         "size": 0
       },
@@ -3849,8 +3849,8 @@
       "current": {
         "status": 1,
         "marker": 66,
-        "steps": 1323759,
-        "heap": 1044640,
+        "steps": 1323783,
+        "heap": 1044672,
         "stack": 24192,
         "size": 0
       },
@@ -3876,7 +3876,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23526218,
+        "steps": 23524102,
         "heap": 2097152,
         "stack": 24192,
         "size": 2640
@@ -3929,7 +3929,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23649370,
+        "steps": 23637275,
         "heap": 2097152,
         "stack": 24192,
         "size": 2664
@@ -3982,7 +3982,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24001812,
+        "steps": 24364248,
         "heap": 2097152,
         "stack": 24192,
         "size": 2744
@@ -4035,7 +4035,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24988100,
+        "steps": 24986765,
         "heap": 2097152,
         "stack": 24192,
         "size": 3000
@@ -4088,7 +4088,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24211262,
+        "steps": 24575023,
         "heap": 2097152,
         "stack": 24192,
         "size": 2848
@@ -4141,7 +4141,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24138857,
+        "steps": 24498833,
         "heap": 2097152,
         "stack": 24192,
         "size": 2784
@@ -4194,7 +4194,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24881148,
+        "steps": 24875429,
         "heap": 2097152,
         "stack": 24192,
         "size": 2920
@@ -4247,7 +4247,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24934574,
+        "steps": 24983334,
         "heap": 2097152,
         "stack": 24192,
         "size": 2904
@@ -4300,7 +4300,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24839662,
+        "steps": 24845605,
         "heap": 2097152,
         "stack": 24192,
         "size": 3016
@@ -4353,7 +4353,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24794511,
+        "steps": 24801967,
         "heap": 2097152,
         "stack": 24192,
         "size": 3008
@@ -4406,7 +4406,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24679058,
+        "steps": 24686050,
         "heap": 2097152,
         "stack": 24192,
         "size": 2880
@@ -4459,7 +4459,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24057490,
+        "steps": 24418119,
         "heap": 2097152,
         "stack": 24192,
         "size": 2744
@@ -4512,7 +4512,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24033201,
+        "steps": 24392888,
         "heap": 2097152,
         "stack": 24192,
         "size": 2768
@@ -4565,7 +4565,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24095555,
+        "steps": 24454473,
         "heap": 2097152,
         "stack": 24192,
         "size": 2760
@@ -4618,7 +4618,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24081085,
+        "steps": 24444943,
         "heap": 2097152,
         "stack": 24192,
         "size": 2752
@@ -4671,7 +4671,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24742960,
+        "steps": 24753334,
         "heap": 2097152,
         "stack": 24192,
         "size": 2872
@@ -4724,7 +4724,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24152682,
+        "steps": 24522740,
         "heap": 2097152,
         "stack": 24192,
         "size": 2760
@@ -4777,7 +4777,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23954177,
+        "steps": 24313870,
         "heap": 2097152,
         "stack": 24192,
         "size": 2696
@@ -4830,7 +4830,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25245037,
+        "steps": 25283430,
         "heap": 2097152,
         "stack": 24192,
         "size": 3008
@@ -4883,7 +4883,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24260032,
+        "steps": 24638871,
         "heap": 2097152,
         "stack": 24192,
         "size": 2800
@@ -4936,7 +4936,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24130857,
+        "steps": 24496383,
         "heap": 2097152,
         "stack": 24192,
         "size": 2752
@@ -4989,7 +4989,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24944600,
+        "steps": 24992207,
         "heap": 2097152,
         "stack": 24192,
         "size": 2984
@@ -5042,7 +5042,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24856423,
+        "steps": 24864022,
         "heap": 2097152,
         "stack": 24192,
         "size": 2936
@@ -5095,7 +5095,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24842623,
+        "steps": 24851978,
         "heap": 2097152,
         "stack": 24192,
         "size": 2936
@@ -5148,7 +5148,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24770311,
+        "steps": 24779451,
         "heap": 2097152,
         "stack": 24192,
         "size": 2888
@@ -5201,7 +5201,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24686519,
+        "steps": 24696309,
         "heap": 2097152,
         "stack": 24192,
         "size": 2840
@@ -5254,7 +5254,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24776704,
+        "steps": 24784437,
         "heap": 2097152,
         "stack": 24192,
         "size": 2840
@@ -5307,7 +5307,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24201680,
+        "steps": 24570186,
         "heap": 2097152,
         "stack": 24192,
         "size": 2784
@@ -5360,7 +5360,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23946655,
+        "steps": 24305250,
         "heap": 2097152,
         "stack": 24192,
         "size": 2696
@@ -5413,7 +5413,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25141260,
+        "steps": 25182192,
         "heap": 2097152,
         "stack": 24192,
         "size": 3016
@@ -5466,7 +5466,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24167245,
+        "steps": 24536467,
         "heap": 2097152,
         "stack": 24192,
         "size": 2840
@@ -5519,7 +5519,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25479736,
+        "steps": 25456112,
         "heap": 2097152,
         "stack": 24192,
         "size": 3224
@@ -5572,7 +5572,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24849608,
+        "steps": 24859734,
         "heap": 2097152,
         "stack": 24192,
         "size": 2976
@@ -5625,7 +5625,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25277161,
+        "steps": 25256311,
         "heap": 2097152,
         "stack": 24192,
         "size": 3144
@@ -5678,7 +5678,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24962623,
+        "steps": 25010773,
         "heap": 2097152,
         "stack": 24192,
         "size": 2960
@@ -5731,7 +5731,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25034049,
+        "steps": 25076357,
         "heap": 2097152,
         "stack": 24192,
         "size": 2984
@@ -5784,7 +5784,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25456558,
+        "steps": 25432660,
         "heap": 2097152,
         "stack": 24192,
         "size": 3216
@@ -5837,7 +5837,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25071652,
+        "steps": 25113637,
         "heap": 2097152,
         "stack": 24192,
         "size": 2976
@@ -5890,7 +5890,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25420960,
+        "steps": 25398960,
         "heap": 2097152,
         "stack": 24192,
         "size": 3096
@@ -5943,7 +5943,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24849858,
+        "steps": 24858366,
         "heap": 2097152,
         "stack": 24192,
         "size": 2912
@@ -5996,7 +5996,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24838891,
+        "steps": 24843294,
         "heap": 2097152,
         "stack": 24192,
         "size": 2920
@@ -6049,7 +6049,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25356832,
+        "steps": 25334152,
         "heap": 2097152,
         "stack": 24192,
         "size": 3280
@@ -6102,7 +6102,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24754591,
+        "steps": 24762499,
         "heap": 2097152,
         "stack": 24192,
         "size": 2984
@@ -6155,7 +6155,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24882293,
+        "steps": 24889538,
         "heap": 2097152,
         "stack": 24192,
         "size": 2944
@@ -6208,7 +6208,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25062102,
+        "steps": 25053601,
         "heap": 2097152,
         "stack": 24192,
         "size": 2992
@@ -6261,7 +6261,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25202790,
+        "steps": 25245062,
         "heap": 2097152,
         "stack": 24192,
         "size": 3096
@@ -6314,7 +6314,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24957531,
+        "steps": 24948935,
         "heap": 2097152,
         "stack": 24192,
         "size": 2896
@@ -6367,7 +6367,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25241317,
+        "steps": 25275393,
         "heap": 2097152,
         "stack": 24192,
         "size": 3160
@@ -6420,7 +6420,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24199311,
+        "steps": 24572132,
         "heap": 2097152,
         "stack": 24192,
         "size": 2792
@@ -6473,7 +6473,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24788729,
+        "steps": 24800377,
         "heap": 2097152,
         "stack": 24192,
         "size": 2896
@@ -6526,7 +6526,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25163743,
+        "steps": 25203712,
         "heap": 2097152,
         "stack": 24192,
         "size": 3064
@@ -6579,7 +6579,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25220890,
+        "steps": 25257988,
         "heap": 2097152,
         "stack": 24192,
         "size": 3112
@@ -6632,7 +6632,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24931107,
+        "steps": 24979922,
         "heap": 2097152,
         "stack": 24192,
         "size": 2904
@@ -6685,7 +6685,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25040257,
+        "steps": 25023502,
         "heap": 2097152,
         "stack": 24192,
         "size": 3136
@@ -6738,7 +6738,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25506874,
+        "steps": 25483370,
         "heap": 2097152,
         "stack": 24192,
         "size": 3168
@@ -6791,7 +6791,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24015908,
+        "steps": 24378670,
         "heap": 2097152,
         "stack": 24192,
         "size": 2696
@@ -6844,7 +6844,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24000940,
+        "steps": 24363680,
         "heap": 2097152,
         "stack": 24192,
         "size": 2696
@@ -6897,7 +6897,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25304073,
+        "steps": 25336852,
         "heap": 2097152,
         "stack": 24192,
         "size": 3192
@@ -6950,7 +6950,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 24878029,
+        "steps": 24873037,
         "heap": 2097152,
         "stack": 24192,
         "size": 2864
@@ -7003,7 +7003,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25131949,
+        "steps": 25171022,
         "heap": 2097152,
         "stack": 24192,
         "size": 2960
@@ -7056,7 +7056,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25313144,
+        "steps": 25344074,
         "heap": 2097152,
         "stack": 24192,
         "size": 3168
@@ -7109,7 +7109,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 23870688,
+        "steps": 24228890,
         "heap": 2097152,
         "stack": 24192,
         "size": 2728
@@ -7162,7 +7162,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25321406,
+        "steps": 25353419,
         "heap": 2097152,
         "stack": 24192,
         "size": 3096
@@ -7215,7 +7215,7 @@
       "current": {
         "status": 0,
         "marker": -1,
-        "steps": 25434411,
+        "steps": 25411934,
         "heap": 2097152,
         "stack": 24192,
         "size": 3240

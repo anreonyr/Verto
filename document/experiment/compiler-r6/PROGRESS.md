@@ -85,9 +85,9 @@ r5 与初版 r6 在 x5 改指另一位置后均读到两次新内容。修复见
 
 以 `c6694b4` 的发行对为对照。保留原来的行头匹配、正文和参数的观察次序，按声明顺序登记时只取下一次查找一定需要的表的外层。通用 Find、Core、Runtime 和目标代码生成规则均未改动。见[逐项推导](docs/Architecture.md#名字表需要保留到哪一步)、[回归和复验](docs/Verification.md#声明顺序复验)及[资源取舍](docs/Costs.md#声明收集的同输入对照)。
 
-从冻结种子重建，G2、G3、发行版及其直接自编结果完全相同。本次先独立启动冻结历史复验，随后用 4 个任务重放原种子，运行当前版检查。历史部分在汇总之前核对了同次运行的命令、种子、日志散列、冻结清单及 28 项退出状态。[41 组命令](logs/final/summary.json) 通过 r6 的 21 项、资源核对和 r5 的 28 项，见[终端汇总](logs/final/verify.log)。报告中的 `elapsed_seconds` 从当前版驱动启动时算起，更早的历史复验起点另记在 `history_started_utc`。常规入口仍是 `sh verify.sh --replay logs/final/summary.json`。另用 39、42 两个种子复测了 7,168 次跨批次观察。
+从冻结种子重建，G2、G3、发行版及其直接自编结果完全相同。本次先独立启动冻结历史复验，随后用 4 个任务重放原种子，运行当前版检查。历史部分在汇总之前核对了同次运行的命令、种子、日志散列、冻结清单及 28 项退出状态。[41 组命令](https://github.com/anreonyr/Verto/blob/22d32bd357f10db67220ad026fb0bde6d55db4ef/document/experiment/compiler-r6/logs/final/summary.json) 通过 r6 的 21 项、资源核对和 r5 的 28 项，见[终端汇总](https://github.com/anreonyr/Verto/blob/22d32bd357f10db67220ad026fb0bde6d55db4ef/document/experiment/compiler-r6/logs/final/verify.log)。报告中的 `elapsed_seconds` 从当前版驱动启动时算起，更早的历史复验起点另记在 `history_started_utc`。常规入口仍是 `sh verify.sh --replay logs/final/summary.json`。另用 39、42 两个种子复测了 7,168 次跨批次观察。
 
-[读者帧定位](tests/extra/scope_stack.py) 只在临时执行器中记录最后写入栈字的指令。定位脚本限定两个已计量的发行镜像，先核对输入与客体计数。每处返回槽都核对五次相邻写入，按各自的符号表映射调用方。位于第一条规则之前的返回点记作 null。完成上文的同输入复验后，可继续核对[峰值记录](logs/r1/frames.json)。
+[读者帧定位](tests/extra/scope_stack.py) 只在临时执行器中记录最后写入栈字的指令。定位脚本限定两个已计量的发行镜像，先核对输入与客体计数。每处返回槽都核对五次相邻写入，按各自的符号表映射调用方。位于第一条规则之前的返回点记作 null。在 `22d32bd` 完成上文的同输入复验后，可继续核对[峰值记录](logs/r1/frames.json)。
 
 ```sh
 set -eu
@@ -95,3 +95,13 @@ git show c6694b4f121299dd6d9932b88e7eb3ec9921c1e0:document/experiment/compiler-r
 python3 tests/extra/scope_stack.py build/before build/costs build/frames.json
 cmp build/frames.json logs/r1/frames.json
 ```
+
+## R2 · 按读取次序组织标签
+
+从 `22d32bd` 追踪到两种写入。[BindKey 的中间表](docs/Architecture.md#哪些写表操作需要立刻产生可查的表) 仍供下一条规则读取。Measure 和 Locate 只在排布结束后交出标签索引。两者在同一形状的行上操作，消除了 PrependRow 按参数个数分派的路径。对相同的 R1 源码生成完全相同的 ELF，客体栈峰值从 103,624 B 降至 47,088 B。[各自自编](docs/Costs.md#标签排布的同输入对照) 和固定输入分开计量。
+
+用同一个 [表测试入口](tools/tables.py) 实测了三种局部改动。把 GroupBucket 里已有的桶键移到待检查行之前，initial-old-a、initial-old-b、third-initial 的首错分别从 66、65、66 变成 65、66、65。先强制 LabelRows 再交出桶，duplicate-header 和 duplicate-before-hit 会由成功变成拒绝。将同桶登记改为悬挂的嵌套 Put，48 个观察结果不变，但 1,024 个同桶标签的栈从 176 B 升至 81,960 B。最终版通过[这两类检查](docs/Verification.md#标签表复验)，另以独立计数器重放两版的所有长表输入。
+
+全量复验重放上一轮种子，沿用四任务配置。冻结 r5 先单独启动，本轮实际执行 28 项。在当前版驱动中核对其命令、种子、日志、清单和各项退出状态，再并入[本次汇总](logs/final/summary.json)。`history_started_utc` 与 `started_utc` 分别给出两个起点。当前版及历史链的常规复验入口仍为 `sh verify.sh --replay logs/final/summary.json`。另以种子 39 和 42 完成 7,168 次跨批次初态复验。
+
+[峰值定位](tests/extra/scope_stack.py) 同时核对读者帧和遍历帧的组成。两版符号表各自对应字节相同的前缀，计量未修改客体。R2 自编的峰值中，遍历路径占 41,920 B，记录在[按写入位置分类的栈快照](logs/r2/frames.json)里。

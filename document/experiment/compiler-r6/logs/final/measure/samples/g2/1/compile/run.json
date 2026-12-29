@@ -1,44 +1,44 @@
 {
   "trace_start": 1,
-  "steps": 27173762,
+  "steps": 27171269,
   "size": 3992,
   "status": 0,
   "stack": 24192,
   "stack_at_pc": 66780,
   "stack_at_step": 2073806,
-  "allocated": 9148384,
+  "allocated": 9217952,
   "peak": 2097152,
   "heap": 2097152,
-  "peak_step": 18451008,
-  "claims": 285887,
+  "peak_step": 18352068,
+  "claims": 288061,
   "fresh": 65536,
-  "reused": 220351,
-  "released": 268131,
-  "live": 17756,
+  "reused": 222525,
+  "released": 268907,
+  "live": 19154,
   "input_nodes": 236,
   "collections": 13,
-  "survivors": 256157,
-  "reachable_independent": 256157,
-  "pair_nodes": 236477,
-  "delays": 49410,
-  "published": 48293,
-  "pair_results": 39603,
-  "reads_after_publish": 401821,
-  "generations_read_after_gc": 1642,
-  "heap_loads": 4872193,
-  "heap_stores": 2069490,
-  "payload_stores": 668595,
+  "survivors": 255381,
+  "reachable_independent": 255381,
+  "pair_nodes": 246786,
+  "delays": 41275,
+  "published": 40151,
+  "pair_results": 31461,
+  "reads_after_publish": 376736,
+  "generations_read_after_gc": 1631,
+  "heap_loads": 4800075,
+  "heap_stores": 2052984,
+  "payload_stores": 656659,
   "read_calls": 237,
   "write_calls": 3992,
   "exit_calls": 1,
   "events": {
     "ClaimSlot": {
       "pc": 66984,
-      "visits": 285887
+      "visits": 288061
     },
     "FromFree": {
       "pc": 67016,
-      "visits": 220351
+      "visits": 222525
     },
     "FromFrontier": {
       "pc": 67036,
@@ -46,7 +46,7 @@
     },
     "SlotReady": {
       "pc": 67028,
-      "visits": 285887
+      "visits": 288061
     },
     "Scan": {
       "pc": 67064,
@@ -54,7 +54,7 @@
     },
     "TraceObject": {
       "pc": 67156,
-      "visits": 256170
+      "visits": 255394
     },
     "Sweep": {
       "pc": 67220,
@@ -62,11 +62,11 @@
     },
     "Release": {
       "pc": 67240,
-      "visits": 268131
+      "visits": 268907
     },
     "LivingSlot": {
       "pc": 67256,
-      "visits": 256157
+      "visits": 255381
     },
     "AllocationFailure": {
       "pc": 67056,
@@ -78,35 +78,35 @@
     },
     "ConstructPair": {
       "pc": 66904,
-      "visits": 134259
+      "visits": 126685
     },
     "PairWithTail": {
       "pc": 66928,
-      "visits": 101982
+      "visits": 119865
     },
     "NewSuspension": {
       "pc": 66960,
-      "visits": 49410
+      "visits": 41275
     },
     "OpenDelay": {
       "pc": 66748,
-      "visits": 48293
+      "visits": 40151
     },
     "PublishPair": {
       "pc": 66804,
-      "visits": 23248
+      "visits": 14721
     },
     "PublishValue": {
       "pc": 66828,
-      "visits": 25045
+      "visits": 25430
     },
     "RestoreDelay": {
       "pc": 66872,
-      "visits": 48293
+      "visits": 40151
     },
     "InspectValue": {
       "pc": 66740,
-      "visits": 195402
+      "visits": 187645
     },
     "CompareValues": {
       "pc": 67636,
@@ -122,7 +122,7 @@
     },
     "ReturnValue": {
       "pc": 66716,
-      "visits": 25455
+      "visits": 25840
     },
     "InputNext": {
       "pc": 66392,
@@ -166,7 +166,7 @@
     },
     "PushRoot": {
       "pc": 67124,
-      "visits": 471185
+      "visits": 469225
     },
     "ReturnPair": {
       "pc": 66820,
@@ -177,15 +177,15 @@
       "visits": 1
     }
   },
-  "elf_sha256": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+  "elf_sha256": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
   "input_sha256": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
   "output_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
   "input_bytes": 236,
-  "image_bytes": 700840,
+  "image_bytes": 701824,
   "guest": {
     "status": 0,
     "marker": -1,
-    "steps": 27173762,
+    "steps": 27171269,
     "heap": 2097152,
     "stack": 24192,
     "size": 3992
@@ -193,11 +193,11 @@
   "observed_guest": {
     "status": 0,
     "marker": -1,
-    "steps": 27173762,
+    "steps": 27171269,
     "heap": 2097152,
     "stack": 24192,
     "size": 3992
   },
-  "normal_seconds": 0.2832,
-  "observer_seconds": 0.649
+  "normal_seconds": 0.3489,
+  "observer_seconds": 1.112
 }

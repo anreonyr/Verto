@@ -1,4 +1,4 @@
-"""Repeat R1 resource measurements with the original source held fixed."""
+"""Compare two r6 compilers with the original source held fixed."""
 import argparse
 from pathlib import Path
 import sys

@@ -1,7 +1,7 @@
 {
-  "started_utc": "2026-12-29T23:25:32.517386+00:00",
-  "compiler_sha256": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-  "source_sha256": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
+  "started_utc": "2026-12-29T23:46:57.989534+00:00",
+  "compiler_sha256": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+  "source_sha256": "ce4adfedfd1eba4e67c5940eff9dc71cb7bea6b2add038548f0581844bdf5925",
   "seeds": {
     "trees": 5946932473998538,
     "machine": 1297001788294608,
@@ -34,7 +34,7 @@
     "instruments": {
       "command": "python3 tools/runners.py $RUN/instruments",
       "cwd": ".",
-      "seconds": 6.0,
+      "seconds": 4.026,
       "exit": 0,
       "log": "logs/instruments.log",
       "sha256": "06eb2a380713135c16643460becbe98d81a952992c95f0876cd9d480eddb203f"
@@ -42,15 +42,15 @@
     "rebuild": {
       "command": "sh release/rebuild.sh $RUN/bootstrap",
       "cwd": ".",
-      "seconds": 159.762,
+      "seconds": 150.708,
       "exit": 0,
       "log": "logs/rebuild.log",
-      "sha256": "d74373b956402e93ac26339f5ecf8fb298d5239abb76e0e6f938cbdb04950c62"
+      "sha256": "67b0d64d6d46e90762da15b7da96934ffe93e76f75d56f34bb07c39528ea0102"
     },
     "tree-reference": {
       "command": "python3 accept/tree_reference.py",
       "cwd": "history/r5",
-      "seconds": 1.709,
+      "seconds": 1.752,
       "exit": 0,
       "log": "logs/tree-reference.log",
       "sha256": "ebc70fd1eb6e3e86b60afa11faf893076722e34a80e9c3afab761fccaaf48911"
@@ -58,7 +58,7 @@
     "machine-reference": {
       "command": "python3 accept/machine_cases.py --self-test",
       "cwd": "history/r5",
-      "seconds": 0.153,
+      "seconds": 0.131,
       "exit": 0,
       "log": "logs/machine-reference.log",
       "sha256": "6832f77d0951a4991a4b0bc2ef8c7b986e8acda550845002d778b8b538e9f0b2"
@@ -66,7 +66,7 @@
     "rules": {
       "command": "sh rules/test.sh $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 14.43,
+      "seconds": 16.84,
       "exit": 0,
       "log": "logs/rules.log",
       "sha256": "ab79c777b5c97761e4f4fa2c07967b0d779ac5bfd9baa1ab67e2e6e085d48446"
@@ -74,7 +74,7 @@
     "structures": {
       "command": "python3 accept/structures.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 13.88,
+      "seconds": 12.843,
       "exit": 0,
       "log": "logs/structures.log",
       "sha256": "fc08c237a7c2c1730adeedb2314fbe7b29fa1a5fb314bece149081bd2a5771eb"
@@ -82,7 +82,7 @@
     "tree_shapes": {
       "command": "python3 accept/tree_shapes.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 10.157,
+      "seconds": 9.201,
       "exit": 0,
       "log": "logs/tree_shapes.log",
       "sha256": "f2d902814da4db050061b96c4b1e1ce1a1948809763bad4945cd3e2842ec5607"
@@ -90,7 +90,7 @@
     "relations": {
       "command": "python3 accept/relations.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 0.872,
+      "seconds": 0.857,
       "exit": 0,
       "log": "logs/relations.log",
       "sha256": "bea2113f52ddd431fd3e6ac40a94431edff86c8178e526f24abae2e84a648372"
@@ -98,7 +98,7 @@
     "positions-rules": {
       "command": "python3 accept/positions.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf rules/Positions.vt",
       "cwd": "history/r5",
-      "seconds": 4.149,
+      "seconds": 3.336,
       "exit": 0,
       "log": "logs/positions-rules.log",
       "sha256": "08e463399bf601da8ca85706ed10c380aaeeeee4cadf3841b6c2a09e4dea6cb9"
@@ -106,7 +106,7 @@
     "positions-targets": {
       "command": "python3 accept/positions.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf targets/Positions.vt",
       "cwd": "history/r5",
-      "seconds": 4.63,
+      "seconds": 3.501,
       "exit": 0,
       "log": "logs/positions-targets.log",
       "sha256": "08e463399bf601da8ca85706ed10c380aaeeeee4cadf3841b6c2a09e4dea6cb9"
@@ -114,7 +114,7 @@
     "frontend": {
       "command": "python3 tests/frontend.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
       "cwd": "history/r5",
-      "seconds": 19.655,
+      "seconds": 22.992,
       "exit": 0,
       "log": "logs/frontend.log",
       "sha256": "8be464c47bdc7438437793c440d7c7088403ea15c118fac1ddd52ae601e7f887"
@@ -122,79 +122,87 @@
     "accounting": {
       "command": "python3 tools/account.py $RUN/measure $RUN/bootstrap/r6 --vm $RUN/instruments/guest --seed $RUN/bootstrap/history/g3.elf --instruments $RUN/instruments --jobs 4",
       "cwd": ".",
-      "seconds": 71.205,
+      "seconds": 74.333,
       "exit": 0,
       "log": "logs/accounting.log",
-      "sha256": "186c79143bed1328ab94c51d96d1548cb09b9d8d0cde6bd1c6ee08413f223d2b"
+      "sha256": "5e5c226a957077f3b7b274e56620c2b873b58a85a9ab7438c7e28a1da069c1b6"
     },
     "declarations": {
       "command": "python3 tools/declarations.py $RUN/declarations --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 8.719,
+      "seconds": 7.409,
       "exit": 0,
       "log": "logs/declarations.log",
       "sha256": "c1c0bb01c35bfe042c7c8d4fac8282a47fc377909ac5526068a83f095bdb6515"
     },
+    "variants": {
+      "command": "python3 tools/variants.py $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --instruments $RUN/instruments --jobs 4",
+      "cwd": ".",
+      "seconds": 79.613,
+      "exit": 0,
+      "log": "logs/variants.log",
+      "sha256": "2cb795a11cb32a2b00d35fa0377ffdd868cd48162dc2bfe6040c7893b3c4f31d"
+    },
+    "tables": {
+      "command": "python3 tools/tables.py $RUN/tables --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest",
+      "cwd": ".",
+      "seconds": 1.337,
+      "exit": 0,
+      "log": "logs/tables.log",
+      "sha256": "9cf07371825b3adb86a5909a252c6cfc8cab27b86592ce89dc7a192470a3073d"
+    },
     "maze-tree": {
       "command": "python3 accept/maze.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf tree/Maze.vt",
       "cwd": "history/r5",
-      "seconds": 4.131,
+      "seconds": 2.654,
       "exit": 0,
       "log": "logs/maze-tree.log",
       "sha256": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552"
     },
-    "maze-targets": {
-      "command": "python3 accept/maze.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf targets/Maze.vt",
-      "cwd": "history/r5",
-      "seconds": 3.551,
-      "exit": 0,
-      "log": "logs/maze-targets.log",
-      "sha256": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552"
-    },
-    "variants": {
-      "command": "python3 tools/variants.py $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --instruments $RUN/instruments --jobs 4",
-      "cwd": ".",
-      "seconds": 86.624,
-      "exit": 0,
-      "log": "logs/variants.log",
-      "sha256": "3cf0c3a48c6692519ff027b1269b21c6d1d2e07a34908412e0af9e900097f598"
-    },
-    "decoder": {
-      "command": "python3 tests/rvstate_test.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --rounds 128 --report $RUN/logs/decoder.json",
-      "cwd": "history/r5",
-      "seconds": 2.772,
-      "exit": 0,
-      "log": "logs/decoder.log",
-      "sha256": "f6245af3521d005a03e7d8af62ae0e39c1772652dfaebbfdefc82c7ba9cdaa2d"
-    },
     "closed-structures": {
       "command": "python3 accept/structures.py $RUN/instruments/guest $RUN/variants/v2/g3.elf",
       "cwd": "history/r5",
-      "seconds": 5.125,
+      "seconds": 4.787,
       "exit": 0,
       "log": "logs/closed-structures.log",
       "sha256": "fc08c237a7c2c1730adeedb2314fbe7b29fa1a5fb314bece149081bd2a5771eb"
     },
-    "trees": {
-      "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 1862533125901499",
+    "maze-targets": {
+      "command": "python3 accept/maze.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf targets/Maze.vt",
       "cwd": "history/r5",
-      "seconds": 3.542,
+      "seconds": 2.714,
       "exit": 0,
-      "log": "logs/trees.log",
-      "sha256": "1d43c497f3981c98ed4af4106408f03f74e762193fe71242b6657d942c5506da"
+      "log": "logs/maze-targets.log",
+      "sha256": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552"
     },
     "novel": {
       "command": "python3 tools/novel.py $RUN/novel $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --seed 8803114550923550",
       "cwd": ".",
-      "seconds": 1.895,
+      "seconds": 1.736,
       "exit": 0,
       "log": "logs/novel.log",
       "sha256": "08f22963aba96ed4df20ee24f662505c50275af80ff600f53e0f6ddd209a3e8d"
     },
+    "decoder": {
+      "command": "python3 tests/rvstate_test.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --rounds 128 --report $RUN/logs/decoder.json",
+      "cwd": "history/r5",
+      "seconds": 2.652,
+      "exit": 0,
+      "log": "logs/decoder.log",
+      "sha256": "f6245af3521d005a03e7d8af62ae0e39c1772652dfaebbfdefc82c7ba9cdaa2d"
+    },
+    "trees": {
+      "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 1862533125901499",
+      "cwd": "history/r5",
+      "seconds": 2.826,
+      "exit": 0,
+      "log": "logs/trees.log",
+      "sha256": "1d43c497f3981c98ed4af4106408f03f74e762193fe71242b6657d942c5506da"
+    },
     "platform": {
       "command": "python3 tests/state_cases.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 5925988296989692 --rounds 64 --report $RUN/logs/platform.json",
       "cwd": "history/r5",
-      "seconds": 6.812,
+      "seconds": 6.654,
       "exit": 0,
       "log": "logs/platform.log",
       "sha256": "055ab52bcd989cdcceb35dd018ac3c219f2e14275928897b1884142daf7ee542"
@@ -202,7 +210,7 @@
     "machine": {
       "command": "python3 tests/machine.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 7846205314156008 --rounds 128 --report $RUN/logs/machine.json",
       "cwd": "history/r5",
-      "seconds": 0.668,
+      "seconds": 1.041,
       "exit": 0,
       "log": "logs/machine.log",
       "sha256": "726f4bcb34a93e0aff9ba14c4933cd097539fcb1235a8c83bb189c9cc397445a"
@@ -210,7 +218,7 @@
     "mixed": {
       "command": "python3 tests/mixed.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 5543721129",
       "cwd": "history/r5",
-      "seconds": 4.259,
+      "seconds": 4.882,
       "exit": 0,
       "log": "logs/mixed.log",
       "sha256": "fe28a15d096c8e65ea97e2b0e2b96708586dcb9bd952b23158ad0a14372f9adb"
@@ -218,7 +226,7 @@
     "trees-new": {
       "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 5946932473998538",
       "cwd": "history/r5",
-      "seconds": 2.826,
+      "seconds": 3.461,
       "exit": 0,
       "log": "logs/trees-new.log",
       "sha256": "3c334378a994e80e82b7ca2ae49119a84a084961ac1a938f5fa9d46917f4f885"
@@ -226,7 +234,7 @@
     "platform-new": {
       "command": "python3 tests/state_cases.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 4680673326576975 --rounds 64 --report $RUN/logs/platform-new.json",
       "cwd": "history/r5",
-      "seconds": 8.065,
+      "seconds": 8.031,
       "exit": 0,
       "log": "logs/platform-new.log",
       "sha256": "6f4aad37837f91f1fde985af282beabc7e583a92fc4520b3a919204238db45b9"
@@ -234,7 +242,7 @@
     "machine-new": {
       "command": "python3 tests/machine.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 1297001788294608 --rounds 128 --report $RUN/logs/machine-new.json",
       "cwd": "history/r5",
-      "seconds": 0.905,
+      "seconds": 0.817,
       "exit": 0,
       "log": "logs/machine-new.log",
       "sha256": "274ce952d103b0b0c983653176d1bd5f64946d269e1d3b65280914c58a723a3b"
@@ -242,7 +250,7 @@
     "mixed-new": {
       "command": "python3 tests/mixed.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 4754572015831069",
       "cwd": "history/r5",
-      "seconds": 4.054,
+      "seconds": 4.805,
       "exit": 0,
       "log": "logs/mixed-new.log",
       "sha256": "f1a1fe2f9b14b6466c100ace28ad443623e474550772e086c56c0b6e910cd7b8"
@@ -250,7 +258,7 @@
     "trees-42": {
       "command": "python3 tests/trees.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 42",
       "cwd": "history/r5",
-      "seconds": 3.016,
+      "seconds": 3.293,
       "exit": 0,
       "log": "logs/trees-42.log",
       "sha256": "8240d3bfd51a14cd17173d761135737f22743166791663061a69099a43d28957"
@@ -258,31 +266,31 @@
     "platform-42": {
       "command": "python3 tests/state_cases.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf --seed 42 --rounds 64 --report $RUN/logs/platform-42.json",
       "cwd": "history/r5",
-      "seconds": 6.993,
+      "seconds": 6.604,
       "exit": 0,
       "log": "logs/platform-42.log",
       "sha256": "65d98a109770ae4ec031182462e0f1e7c9fe40604fea9e7b899b73f83f5855a2"
     },
-    "legacy": {
-      "command": "python3 accept/legacy_suite.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
-      "cwd": "history/r5",
-      "seconds": 14.416,
-      "exit": 0,
-      "log": "logs/legacy.log",
-      "sha256": "80325fd5520709e396c73d361f06ee73d1dfa5b9fb31b9c4e28f5e2a3de28dcd"
-    },
     "independent": {
       "command": "python3 tools/independent.py $RUN/independent $RUN/bootstrap/r6 --vm $RUN/instruments/guest --seed $RUN/bootstrap/history/g3.elf",
       "cwd": ".",
-      "seconds": 80.78,
+      "seconds": 61.815,
       "exit": 0,
       "log": "logs/independent.log",
       "sha256": "d07f840736be687b21d2144609a1fa0b345bbe0a8f957036d6ed140bb674a848"
     },
+    "legacy": {
+      "command": "python3 accept/legacy_suite.py $RUN/instruments/guest $RUN/bootstrap/r6/g2.elf",
+      "cwd": "history/r5",
+      "seconds": 14.643,
+      "exit": 0,
+      "log": "logs/legacy.log",
+      "sha256": "80325fd5520709e396c73d361f06ee73d1dfa5b9fb31b9c4e28f5e2a3de28dcd"
+    },
     "runtime": {
       "command": "python3 tools/runtime.py $RUN/runtime $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --instruments $RUN/instruments",
       "cwd": ".",
-      "seconds": 63.999,
+      "seconds": 59.896,
       "exit": 0,
       "log": "logs/runtime.log",
       "sha256": "51905537f714d8924403899f929635df3a64376b78881ccb064be41d667b8fb6"
@@ -290,15 +298,15 @@
     "all-shapes": {
       "command": "python3 tests/extra/all_shapes.py $ROOT --guest $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf --report $RUN/logs/all-shapes.json --jobs 4",
       "cwd": ".",
-      "seconds": 51.527,
+      "seconds": 36.574,
       "exit": 0,
       "log": "logs/all-shapes.log",
-      "sha256": "199a20c695134211c17bb2682c00b7dc055819134e0c16eebbe3e59fccfb2eae"
+      "sha256": "29bf53be58a3b1ca46d11e7f9ab0d0875755f748d9df2dca9f29bee20e9113c0"
     },
     "compatibility": {
       "command": "python3 tools/legacy.py compat $RUN/compatibility --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 62.243,
+      "seconds": 47.081,
       "exit": 0,
       "log": "logs/compatibility.log",
       "sha256": "54a0e41d8277b127a3c306e96ae000aead51a8a06e117481c1e8eee1fb276b44"
@@ -306,58 +314,58 @@
     "original-programs": {
       "command": "python3 tools/legacy.py history $RUN/original-programs --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 8.499,
+      "seconds": 8.705,
       "exit": 0,
       "log": "logs/original-programs.log",
       "sha256": "d5c28f11014dfd3111cd6ae29e034a4aa3db2c3acb5011eef220e7289f24a52e"
     },
+    "modules": {
+      "command": "python3 tools/modules.py $RUN/modules $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf",
+      "cwd": ".",
+      "seconds": 60.709,
+      "exit": 0,
+      "log": "logs/modules.log",
+      "sha256": "74ce7dce03efdd62f7b02c59216294a4f4f055a1ef8f2dbb2bf0e66009378462"
+    },
     "llvm": {
       "command": "python3 tests/extra/differential.py $ROOT --compiler $RUN/bootstrap/r6/g2.elf --guest $RUN/instruments/guest --report $RUN/logs/llvm.json",
       "cwd": ".",
-      "seconds": 11.68,
+      "seconds": 11.725,
       "exit": 0,
       "log": "logs/llvm.log",
       "sha256": "9848578261fefe058745c496ed80136e69bc7eeff531e13bdb01c4d7b44a23e7"
     },
-    "modules": {
-      "command": "python3 tools/modules.py $RUN/modules $RUN/variants --vm $RUN/instruments/guest --compiler $RUN/bootstrap/r6/g2.elf",
-      "cwd": ".",
-      "seconds": 70.395,
-      "exit": 0,
-      "log": "logs/modules.log",
-      "sha256": "b84ddecc943847efe5722f3d9a5ae78f1589838410256e7654d28fa2c6430874"
-    },
     "execution": {
       "command": "python3 tools/execution.py $RUN/execution $RUN/variants --compiler $RUN/bootstrap/r6/g2.elf --vm $RUN/instruments/guest --instruments $RUN/instruments --seed $RUN/bootstrap/history/g3.elf --existing-self $RUN/measure/g3 --jobs 4",
       "cwd": ".",
-      "seconds": 56.896,
+      "seconds": 54.265,
       "exit": 0,
       "log": "logs/execution.log",
-      "sha256": "05b07abf66ef4419d097c2e9c9b99ceb5d6e7573bbdc82b25e10bd0d59735182"
+      "sha256": "e255bef888b25cad3757fdd6d9fd3d9fb0fd774467311c0eefe26e560a8835f5"
     },
     "history": {
       "command": "sh verify.sh --out $RUN/history --replay logs/final/summary.json",
       "cwd": "history/r5",
-      "seconds": 759.809,
+      "seconds": 693.449,
       "exit": 0,
       "log": "logs/history.log",
-      "sha256": "124519eb115cc5218d2f17d6a178c18912ec3f09119ed0b0f5da48ff8ebc582e"
+      "sha256": "fe0acbb496f33252933b42c7263a96ff1fb6bd4ecfa0d11db5df0f82ef1b1c6f"
     },
     "timing": {
       "command": "python3 tools/timing.py $RUN/measure/timing.json --vm $RUN/instruments/guest",
       "cwd": ".",
-      "seconds": 62.339,
+      "seconds": 67.814,
       "exit": 0,
       "log": "logs/timing.log",
-      "sha256": "7ca4a58e698a1850c9c80a049009981673a7f004bce3599fc11bb72fbb3ec879"
+      "sha256": "2fc26ae2faa2157bebaf9d1bfd3cdc123cf77da37eef322ded81cb4ab47ec83c"
     },
     "review": {
       "command": "python3 tools/review.py $RUN $RUN/logs/review.json",
       "cwd": ".",
-      "seconds": 0.096,
+      "seconds": 0.109,
       "exit": 0,
       "log": "logs/review.log",
-      "sha256": "6f0e7c87cd5bfc2dfdfa002a4941b189d75023d5126e21d0c95ff9fa34b2f79a"
+      "sha256": "4e679a92826a5bd5c3241e75ab39f8806d01ea2a7f0bb2fe841f36d648a9e58f"
     }
   },
   "gates": {
@@ -369,9 +377,9 @@
         "closed-structures"
       ],
       "evidence": {
-        "variants/v2/result.json": "3ca6936c7d6795907617c15bc7bd979591e67f5e94be97430088b2a2303d7abe",
-        "execution/cases/dialect.json": "34a67d45dab9c2aa1967bc0838378fb6aed090475d2ce2c671aaf277dd2044d2",
-        "execution/v2/coverage.json": "1d0e8b947da61e3b8e1737c48a0a74e8894d7f03ccb6073c13fa9c6dc3546afb"
+        "variants/v2/result.json": "1bde9b4de5c303195b7dfd26e405a33779bea1c3e9e099c49b81d68d8694c2e7",
+        "execution/cases/dialect.json": "f9710fc746b21498ac4832e71359ed33be2c0f0ff790796f3f326d4fcf9bca06",
+        "execution/v2/coverage.json": "01611713c6edc9758a5617aeebf762dc25deb86d2b0a773c9b2bd7eba06d6c9e"
       }
     },
     "A2": {
@@ -380,9 +388,9 @@
         "execution"
       ],
       "evidence": {
-        "execution/diff/differential.json": "c0c242143ba0e1e2d0c4fa9999c7902fc467f5d427351be6a387604f5110612c",
-        "execution/production/coverage.json": "337fbb81c9ad59ddd1b36c1f7457116b46e11540434e05993c14f923b2994347",
-        "execution/mutation/negative.json": "833d90c60412463d0ef5b8c9ed36754f0eee88dc4f1b96574d7c4d3c594cbfc9"
+        "execution/diff/differential.json": "588718a8cd3c0f6357e3d18948bc7319ff055e37fb73f80d2f041343c048fba1",
+        "execution/production/coverage.json": "b549277893daa7bfc123849106bae2c244f890a04f4f504aa6154e074a4c9783",
+        "execution/mutation/negative.json": "a3108257c1b1a2269847aab63550b009c532d41cf42d7e41724e698c92744133"
       }
     },
     "A3": {
@@ -394,9 +402,9 @@
         "accounting"
       ],
       "evidence": {
-        "bootstrap/r6/g3.json": "3b0e02e6ec4fd9491dc4ad206adb716da9648cdb1195d5892b51322be3544c8c",
-        "independent/result.json": "f49ed11b16c44b204b305e340abbbad48443ca0237253938e480baa579137b03",
-        "measure/report.json": "bbee1cb176256dfa1b246a79d1f1c4b14f7e3e406fa5b75b1a5fc445ae8feddc"
+        "bootstrap/r6/g3.json": "38a45dbfaab4d6adc30edd80c55edd90b6994419b06b52083e95cabf1312664e",
+        "independent/result.json": "7595bdb371de8c6b825974d4b41b5ceca9f4cb452348dfeb1abf1dd7acdabefd",
+        "measure/report.json": "db2de1bd26e95bc717c4543e0b8c5fa9e071de2b51e35714cebb5a351df5b72f"
       }
     },
     "A4": {
@@ -405,7 +413,7 @@
         "modules"
       ],
       "evidence": {
-        "modules/publication/publication.json": "3a4f71ceec90bb18d77adbccf87ac2745452fc4e5aa25652ab94d676c385718e"
+        "modules/publication/publication.json": "93130aa40b1b35a2046a4d73b2e681c0fdf7883e6b1d2e520856caddc8b820bd"
       }
     },
     "A5": {
@@ -415,10 +423,10 @@
         "review"
       ],
       "evidence": {
-        "modules/locations.tsv": "23a148f225932dc9a0866a0b48c899ae525bb2920fe9777092974168ca0be195",
-        "modules/dependencies.json": "afb30ab70d43778b3f5fcf366aeeca8eebc4c103afb70c6890b83f1258044ff7",
-        "modules/dependencies.dot": "0cb9276ba8e3246c21126d0dfc0f16a230fcb9008acf0396b1110d5675caa281",
-        "logs/review.json": "e0fdb4d7defec19bbc83bfd4836310969b296c46d1db947074e9d6258339a56a"
+        "modules/locations.tsv": "e8e437e89bee235e93c3269dc227078667b4dd58dcba20bda03065b70d50e7be",
+        "modules/dependencies.json": "dcee3c4d31a074c8ce143f0a9436ed81162db258aadc09d004d5d1a4d74521b5",
+        "modules/dependencies.dot": "e327e7cfb5522d8c259bad63ce92841b8b573b1a225eef61ee4d29720a5ca7a2",
+        "logs/review.json": "c02459256abc4b6f5366567d0527282cbf4cc749ed1a86e85bb3c0839a27f394"
       }
     },
     "A6": {
@@ -430,7 +438,7 @@
       ],
       "evidence": {
         "modules/impacts.json": "b16212c297e9401003743aa7df77934d65e608c3e57a200e09dd6df4a7d1a355",
-        "variants/matrix.json": "cf914cf9bfa9d1c51c6b81a90a65991da810c75803c7b8bf3034a529e7a1486b",
+        "variants/matrix.json": "4fb69e4c9b049a46f7312bf5e3359e7e24d9b1c8b0af7df746969118e9884c07",
         "runtime/targets/witness.json": "089ccf56356c527e3d381d3e85ec47f061f7ded988f92580d93aaa0bbe3cf55b"
       }
     },
@@ -441,8 +449,8 @@
         "modules"
       ],
       "evidence": {
-        "runtime/heap/witness.json": "975d5874113acfe59e3a3c723060909cfa60800c947683cb0d6d4058bbb9691c",
-        "runtime/controls/result.json": "d73b96d782dbb850b850eca09260a40646191b73f7b32d529cb3134353f686bf",
+        "runtime/heap/witness.json": "2e9eebf12e7e89109ff87b1e8f2689124f9d55d65918c6bec2856dc19433deec",
+        "runtime/controls/result.json": "94b17513fdf52c642e4ff16b48b849d4b3f1cb0eacb5b19cd8d42cd8bccbf62d",
         "runtime/streams.json": "e8d57f8ce2d3c37c2e6edee405f089e4303fcd1426442be9a39c95a74356f466"
       }
     },
@@ -455,7 +463,7 @@
         "runtime/sharing/witness.json": "ee10f6fde23f198db556b69c692661f83f87a3454b6cd48c015b33ae097efe97",
         "runtime/sharing/first/events.csv": "0138b67547c7bf1407967bda26c2626198b809d2af0525fbbdba2df71b5e6c95",
         "runtime/sharing/cleared/default/events.csv": "1e91277dbd43043464741cee86ef9a5bc41bf2400cdca6989481ba2cbe7984b2",
-        "runtime/controls/stale/result.json": "b3456fa7ca8bb9830c16ea2a6bebd1fe7e8902288e7844fb2099c70cc078c807"
+        "runtime/controls/stale/result.json": "30e0bdb896b7340044acbbbe86c2e9583b8894206bbe0314170c8a0cefa35f7e"
       }
     },
     "R3": {
@@ -466,7 +474,7 @@
       ],
       "evidence": {
         "runtime/sharing/witness.json": "ee10f6fde23f198db556b69c692661f83f87a3454b6cd48c015b33ae097efe97",
-        "novel/result.json": "6c2feaac2230ec8ca4b6e025b15e86379b9c046c4928e9462d52e89fa3f5780f"
+        "novel/result.json": "0df896a77c22661610ec2f1334417595e3ea451a020c8dfa8154e8d36f6b0cc8"
       }
     },
     "R4": {
@@ -476,9 +484,9 @@
         "runtime"
       ],
       "evidence": {
-        "modules/graph/flow.json": "60bb0253248e6e3489cab5a24449471113bc4800e03ca3b24b1cb5db42b54abf",
+        "modules/graph/flow.json": "46deab9178ba1f9230336bdabec1c4f42f71070df5cc93435b1cca3e5b40cd10",
         "modules/graph/steps.txt": "a67286455ea8c03ccf5ff57b6ddcc87d46de238c122486cfbe0c2b87cab7ca3f",
-        "runtime/heap/witness.json": "975d5874113acfe59e3a3c723060909cfa60800c947683cb0d6d4058bbb9691c"
+        "runtime/heap/witness.json": "2e9eebf12e7e89109ff87b1e8f2689124f9d55d65918c6bec2856dc19433deec"
       }
     },
     "R5": {
@@ -499,10 +507,10 @@
         "runtime"
       ],
       "evidence": {
-        "measure/g3/run.json": "dbc0cfc9586ab43b61099f8dcd223901255f2568c355976deabd95c5793cef57",
-        "independent/result.json": "f49ed11b16c44b204b305e340abbbad48443ca0237253938e480baa579137b03",
-        "execution/production/coverage.json": "337fbb81c9ad59ddd1b36c1f7457116b46e11540434e05993c14f923b2994347",
-        "runtime/heap/reclamation/run.json": "c4a0584cbda407c84b7645df6d28ee364b40624693ac62816bbece0e73470683"
+        "measure/g3/run.json": "52ac2ff66c49dfaff0b01df62127cea3d6545aed3a83a8ec7a1988185f67a599",
+        "independent/result.json": "7595bdb371de8c6b825974d4b41b5ceca9f4cb452348dfeb1abf1dd7acdabefd",
+        "execution/production/coverage.json": "b549277893daa7bfc123849106bae2c244f890a04f4f504aa6154e074a4c9783",
+        "runtime/heap/reclamation/run.json": "c3bb69068eabde567502cf115d2be0b529cd42d8e3c06b3cc278100e9a1d4d7a"
       }
     },
     "T1": {
@@ -529,7 +537,7 @@
         "runtime/targets/registers/Walk/reuse.json": "c6abba0b412b9a03f60d45ffd5a1bc49d765ee63b8f792a12780a6d44cf8d42e",
         "runtime/targets/default/Walk/reuse.json": "1d1e667b394fe475186a0b1e940108ba9a63d838a7b1dd491724ec0e4d3fbb96",
         "variants/registers/modules.diff": "ed993afceafaed919dcdc961b64e9bbbcf237a7384f11d431bae5ff42985ffea",
-        "novel/result.json": "6c2feaac2230ec8ca4b6e025b15e86379b9c046c4928e9462d52e89fa3f5780f"
+        "novel/result.json": "0df896a77c22661610ec2f1334417595e3ea451a020c8dfa8154e8d36f6b0cc8"
       }
     },
     "T3": {
@@ -552,14 +560,16 @@
         "frontend",
         "tree-reference",
         "all-shapes",
-        "declarations"
+        "declarations",
+        "tables"
       ],
       "evidence": {
-        "declarations/result.json": "cf1a660006408e304e357fcdd1df30bedc3c630a37503f676d01167a8f442ca7",
+        "tables/result.json": "c40a5bcf764fb082444c2a7b94df61ee61ef9dfec411b13eb4e9e36c3706d8bb",
+        "declarations/result.json": "a47024f64240bb75decb48a7fca83d17188eb555ef09838a58d6fcb3694a8a78",
         "logs/structures.log": "fc08c237a7c2c1730adeedb2314fbe7b29fa1a5fb314bece149081bd2a5771eb",
         "logs/tree_shapes.log": "f2d902814da4db050061b96c4b1e1ce1a1948809763bad4945cd3e2842ec5607",
         "logs/frontend.log": "8be464c47bdc7438437793c440d7c7088403ea15c118fac1ddd52ae601e7f887",
-        "logs/all-shapes.json": "38ae210f8eabfa73a9d2571a9dd8823e692c988e181e98349a0fb550a64c2697"
+        "logs/all-shapes.json": "980b2700029dc70dc06ef7d6c7082c65bd39f740bbc43c0917508dc73957ec2d"
       }
     },
     "L2": {
@@ -596,10 +606,10 @@
       ],
       "evidence": {
         "logs/decoder.json": "9a9b0ed790b20f77580b0381742ddfac6dbd09ed0d3f726f1331f07306dbca33",
-        "logs/machine.json": "d6a78365617cce6f52a69682db9cbf381308b47a9c30cb4719c346ea7a4d7235",
-        "logs/platform.json": "8c10a47c4d3e5be549737d3ff7d3fbe85724638ce1784e65aec4ca52cda96a27",
+        "logs/machine.json": "0dbed6131abeacdddae1f816a83bcc41ddec2a1a5c3b4a9cd0e2d659a57e52c2",
+        "logs/platform.json": "91c51921b67941aaa60d82b149bdcb127521418226298f257d2cfe96b7028ed4",
         "logs/mixed.log": "fe28a15d096c8e65ea97e2b0e2b96708586dcb9bd952b23158ad0a14372f9adb",
-        "logs/llvm.json": "1d054d37a7c0803a8ffe936dbb4bda2cbd5aaaf28befb2fe72a98ba917393b86"
+        "logs/llvm.json": "cac5ece17f183adc00ea9cc543773de7eecb8694a7731d5d510c518bdb59c043"
       }
     },
     "L4": {
@@ -612,7 +622,7 @@
       "evidence": {
         "logs/maze-tree.log": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552",
         "logs/maze-targets.log": "cc1cfcfaaab47e51af249acf713693312302f33cd030e4e6e44afc3a0ebd2552",
-        "novel/result.json": "6c2feaac2230ec8ca4b6e025b15e86379b9c046c4928e9462d52e89fa3f5780f"
+        "novel/result.json": "0df896a77c22661610ec2f1334417595e3ea451a020c8dfa8154e8d36f6b0cc8"
       }
     },
     "L5": {
@@ -624,10 +634,10 @@
         "legacy"
       ],
       "evidence": {
-        "history/logs/summary.json": "f02ffd5ff0a97f0caadcbeaa04a00025258eb95f04d856e8009e9b127376ce0d",
-        "history/logs/v15-original.log": "78d791f8e69c30b448ddb5a3f0b0098f35d5e8d0ec39b7ef41ddb4061e533c59",
-        "compatibility/report.json": "5e75d185e16139e46769bdfd332c73fec836ea18ddc50558bc149a7c64ef9506",
-        "original-programs/report.json": "de5595d32280ccd50bed0ac039a05d049ef77ca410fc9b61c7409bb2e2ef7919",
+        "history/logs/summary.json": "1a6005f38a5cbfa9064a0335034e31d1922a18e6bc0fa4ca06ed3e9717b727a3",
+        "history/logs/v15-original.log": "1dcb779c1640877b6d7d8cec1ed400fc99056eaeb1d6a12f0d3086570d8a5475",
+        "compatibility/report.json": "3dc3eccdb00bf255e8591f81e2780a5e959549fd1672b0e209253c727d43c315",
+        "original-programs/report.json": "fd7546925bd8c4e8cbabc6b7c4bead960c713298e3d9ac6e1288c16216b37abb",
         "logs/legacy.log": "80325fd5520709e396c73d361f06ee73d1dfa5b9fb31b9c4e28f5e2a3de28dcd"
       }
     },
@@ -643,15 +653,15 @@
         "frontend"
       ],
       "evidence": {
-        "runtime/controls/result.json": "d73b96d782dbb850b850eca09260a40646191b73f7b32d529cb3134353f686bf",
-        "logs/platform.json": "8c10a47c4d3e5be549737d3ff7d3fbe85724638ce1784e65aec4ca52cda96a27",
+        "runtime/controls/result.json": "94b17513fdf52c642e4ff16b48b849d4b3f1cb0eacb5b19cd8d42cd8bccbf62d",
+        "logs/platform.json": "91c51921b67941aaa60d82b149bdcb127521418226298f257d2cfe96b7028ed4",
         "logs/decoder.json": "9a9b0ed790b20f77580b0381742ddfac6dbd09ed0d3f726f1331f07306dbca33",
         "runtime/targets/witness.json": "089ccf56356c527e3d381d3e85ec47f061f7ded988f92580d93aaa0bbe3cf55b"
       }
     }
   },
   "passed": true,
-  "elapsed_seconds": 574.437,
+  "elapsed_seconds": 557.738,
   "runners": {
     "buffer": "46156a831fac34d163627f8eefdb4912b468838884d731e44325d3a595a4ef80",
     "buffer-observer": "87f779bb83c51506319d88ff3343188b8d0aa566ae6a0bf8c889a6ad1b6c635d",
@@ -660,21 +670,21 @@
     "guest": "906de2eaa82bbd4fa9f06f4cc015341eb2427d1df26063f187e79bf5ca67d081",
     "observer": "c2f08373c0f948a81245c32f3d2e6783abf6fb50cb87935e681f64564ebef02d"
   },
-  "r6_rebuilt": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+  "r6_rebuilt": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
   "frozen_count": 28,
-  "history_started_utc": "2026-12-29T23:21:21.828211+00:00",
+  "history_started_utc": "2026-12-29T23:43:31.344347+00:00",
   "stable_cost": {
     "steps": {
       "before": 3008511143,
-      "after": 2411430622,
-      "delta": -597080521,
-      "percent": -19.846
+      "after": 2415510420,
+      "delta": -593000723,
+      "percent": -19.711
     },
     "allocated": {
       "before": 456723616,
-      "after": 406699584,
-      "delta": -50024032,
-      "percent": -10.953
+      "after": 407089120,
+      "delta": -49634496,
+      "percent": -10.868
     },
     "peak": {
       "before": 28459648,
@@ -690,9 +700,9 @@
     },
     "stack": {
       "before": 208,
-      "after": 103624,
-      "delta": 103416,
-      "percent": 49719.231
+      "after": 47200,
+      "delta": 46992,
+      "percent": 22592.308
     },
     "collections": {
       "before": 1138,
@@ -702,20 +712,20 @@
     },
     "size": {
       "before": 766456,
-      "after": 700840,
-      "delta": -65616,
-      "percent": -8.561
+      "after": 701824,
+      "delta": -64632,
+      "percent": -8.433
     }
   },
   "resource_check": "measure/report.json",
   "self_build_time": {
     "r5": {
-      "cpu_seconds": 12.761402,
-      "wall_seconds": 12.786788
+      "cpu_seconds": 13.640763,
+      "wall_seconds": 13.677136
     },
     "r6": {
-      "cpu_seconds": 7.839512,
-      "wall_seconds": 7.872054
+      "cpu_seconds": 8.659653,
+      "wall_seconds": 8.687481
     }
   },
   "checked_generations": [
@@ -725,8 +735,8 @@
     "direct"
   ],
   "stable_hashes": {
-    "g2": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-    "g3": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-    "direct": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c"
+    "g2": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "g3": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "direct": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b"
   }
 }

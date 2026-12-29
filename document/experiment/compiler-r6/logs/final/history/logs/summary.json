@@ -10,201 +10,201 @@
   "checks": {
     "delivery": {
       "exit": 0,
-      "seconds": 0.054,
+      "seconds": 0.063,
       "command": "sha256sum --quiet -c DELIVERY.sha256",
       "cwd": ".",
       "log": "delivery.log"
     },
     "handoff": {
       "exit": 0,
-      "seconds": 0.097,
+      "seconds": 0.044,
       "command": "sha256sum --quiet -c HANDOFF.sha256",
       "cwd": ".",
       "log": "handoff.log"
     },
     "baseline": {
       "exit": 0,
-      "seconds": 0.042,
+      "seconds": 0.047,
       "command": "sha256sum --quiet -c SHA256SUMS",
       "cwd": "baseline",
       "log": "baseline.log"
     },
     "guest": {
       "exit": 0,
-      "seconds": 0.357,
+      "seconds": 0.384,
       "command": "gcc -std=gnu11 -O3 -fno-crossjumping -fno-gcse -fno-tree-tail-merge -Wall -Wextra work/Guest.c -o $RUN/guest",
       "cwd": ".",
       "log": "guest.log"
     },
     "tree-reference": {
       "exit": 0,
-      "seconds": 2.194,
+      "seconds": 1.094,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/tree_reference.py",
       "cwd": ".",
       "log": "tree-reference.log"
     },
     "machine-reference": {
       "exit": 0,
-      "seconds": 0.053,
+      "seconds": 0.073,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/machine_cases.py --self-test",
       "cwd": ".",
       "log": "machine-reference.log"
     },
     "rules": {
       "exit": 0,
-      "seconds": 5.802,
+      "seconds": 6.162,
       "command": "sh rules/test.sh release/Verto.elf",
       "cwd": ".",
       "log": "rules.log"
     },
     "structures": {
       "exit": 0,
-      "seconds": 12.136,
+      "seconds": 9.474,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/structures.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "structures.log"
     },
     "tree_shapes": {
       "exit": 0,
-      "seconds": 12.11,
+      "seconds": 9.318,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/tree_shapes.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "tree_shapes.log"
     },
     "relations": {
       "exit": 0,
-      "seconds": 0.564,
+      "seconds": 0.492,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/relations.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "relations.log"
     },
     "positions-rules": {
       "exit": 0,
-      "seconds": 1.971,
+      "seconds": 1.422,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/positions.py $RUN/guest release/Verto.elf rules/Positions.vt",
       "cwd": ".",
       "log": "positions-rules.log"
     },
     "positions-targets": {
       "exit": 0,
-      "seconds": 2.019,
+      "seconds": 1.63,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/positions.py $RUN/guest release/Verto.elf targets/Positions.vt",
       "cwd": ".",
       "log": "positions-targets.log"
     },
     "frontend": {
       "exit": 0,
-      "seconds": 25.533,
+      "seconds": 21.078,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/frontend.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "frontend.log"
     },
     "trees": {
       "exit": 0,
-      "seconds": 3.2,
+      "seconds": 4.003,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/trees.py $RUN/guest release/Verto.elf --seed 1862533125901499",
       "cwd": ".",
       "log": "trees.log"
     },
     "maze-tree": {
       "exit": 0,
-      "seconds": 2.453,
+      "seconds": 2.407,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/maze.py $RUN/guest release/Verto.elf tree/Maze.vt",
       "cwd": ".",
       "log": "maze-tree.log"
     },
     "maze-targets": {
       "exit": 0,
-      "seconds": 2.849,
+      "seconds": 2.898,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/maze.py $RUN/guest release/Verto.elf targets/Maze.vt",
       "cwd": ".",
       "log": "maze-targets.log"
     },
     "decoder": {
       "exit": 0,
-      "seconds": 3.368,
+      "seconds": 2.406,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/rvstate_test.py $RUN/guest release/Verto.elf --rounds 128 --report $RUN/logs/decoder.json",
       "cwd": ".",
       "log": "decoder.log"
     },
     "machine": {
       "exit": 0,
-      "seconds": 0.972,
+      "seconds": 0.803,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/machine.py $RUN/guest release/Verto.elf --report $RUN/logs/machine.json --rounds 128 --seed 7846205314156008",
       "cwd": ".",
       "log": "machine.log"
     },
     "platform": {
       "exit": 0,
-      "seconds": 10.658,
+      "seconds": 6.179,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/state_cases.py $RUN/guest release/Verto.elf --report $RUN/logs/platform.json --rounds 64 --seed 5925988296989692",
       "cwd": ".",
       "log": "platform.log"
     },
     "mixed": {
       "exit": 0,
-      "seconds": 10.012,
+      "seconds": 4.917,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/mixed.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "mixed.log"
     },
     "rebuild": {
       "exit": 0,
-      "seconds": 129.872,
+      "seconds": 96.024,
       "command": "sh release/rebuild.sh $RUN/chain",
       "cwd": ".",
       "log": "rebuild.log"
     },
     "core": {
       "exit": 0,
-      "seconds": 70.045,
+      "seconds": 58.83,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/core.py $RUN/guest $RUN/core --report $RUN/logs/core.json --symbols $RUN/logs/symbols.tsv",
       "cwd": ".",
       "log": "core.log"
     },
     "compat": {
       "exit": 0,
-      "seconds": 59.473,
+      "seconds": 57.864,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/compat.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "compat.log"
     },
     "legacy": {
       "exit": 0,
-      "seconds": 43.754,
+      "seconds": 44.827,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/legacy_suite.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "legacy.log"
     },
     "measure": {
       "exit": 0,
-      "seconds": 218.658,
+      "seconds": 226.934,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/measure.py $RUN/chain --report $RUN/logs/bootstrap.json --raw $RUN/logs/allocation --jobs 1",
       "cwd": ".",
       "log": "measure.log"
     },
     "bootstrap-independent": {
       "exit": 0,
-      "seconds": 141.324,
+      "seconds": 139.551,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 accept/bootstrap.py release --seed $RUN/chain/pages.elf --out $RUN/fixed --timeout 480",
       "cwd": ".",
       "log": "bootstrap-independent.log"
     },
     "v15-original": {
       "exit": 0,
-      "seconds": 750.611,
+      "seconds": 682.672,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 baseline/check/Verify.py --tests --jobs 2",
       "cwd": ".",
       "log": "v15-original.log"
     },
     "history": {
       "exit": 0,
-      "seconds": 8.481,
+      "seconds": 10.049,
       "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 tests/history.py $RUN/guest release/Verto.elf",
       "cwd": ".",
       "log": "history.log"
     }
   },
   "passed": true,
-  "elapsed_seconds": 759.656
+  "elapsed_seconds": 693.274
 }

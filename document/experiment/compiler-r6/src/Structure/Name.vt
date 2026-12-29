@@ -1,13 +1,6 @@
 
 ;; Tables own canonical keys. A successful lookup preserves the item wrapper, even for Nil.
 
-;; A writer keeps each skipped row. Its first match supplies the bucket
-;; under the new row. If no match remains the old bucket is empty.
-Seek
-    [[key : pending]] => [[key, PrependRow [~ : pending]]]
-    [[key : pending], [key, items] : rest] => [[key, PrependRow [items : pending]] : rest]
-    [query, row : rest] => [row : Seek [query : rest]]
-
 ;; Each table uses a single flat key domain. Paths and linker labels
 ;; have reserved prefixes outside ASCII. Structured keys use field patterns.
 ;; A row already owns its result. Return the fields after its key.
@@ -21,11 +14,7 @@ Find
 ;; Layout and source locations supply their own observations here.
 Put [key, value, env] => Unique [Find [key, env], key, value, env]
 
-Unique [~, key, value, env] => PrependRow [env, [key, value]]
-
-PrependRow
-    [env, row] => [row : env]
-    [env, key, value] => Put [key, value, env]
+Unique [~, key, value, env] => [[key, value] : env]
 
 BoundValue [[x]] => x
 
@@ -65,7 +54,34 @@ InBucket
     [b, key, [[b, items] : _]] => Find [key, items]
     [b, key, [_ : rest]] => InBucket [b, key, rest]
 
-BindKey [row :: [key, _], buckets] => Seek [[Bucket key, row] : buckets]
+;; A binding may be read by the next rule. Keep the untouched tail
+;; behind the first matching bucket. A whole row can shadow earlier rows.
+BindKey [row :: [key, _], buckets] => Seek [[Bucket key : row] : buckets]
 
-;; Pass separate fields for a fresh label, a whole row for shadowing.
-Insert [key, value, buckets] => Seek [[Bucket key, key, value] : buckets]
+Seek
+    [[b : row]] => [[b, [row]]]
+    [[b : row], [b, items] : rest] => [[b, [row : items]] : rest]
+    [query, first : rest] => [first : Seek [query : rest]]
+
+;; Neither placement pass reads a label before the last position.
+;; Share the initial across comparisons. Leave the address suspended.
+Insert [key, value, back] => [[Bucket key, key, value] : back]
+
+;; Open one bucket in placement order. Its rows and the remaining
+;; buckets have independent readers. Check only the selected bucket.
+IndexLabels back => FirstBucket Reverse back
+FirstBucket
+    ~ => ~
+    [[b : row] : more] => GroupBucket [more, b, [row], ~]
+
+GroupBucket
+    [~, b, same, other] => [[b, LabelRows [Reverse same, ~]] : IndexLabels other]
+    [[[b : row] : more], b, same, other]
+        => GroupBucket [more, b, [row : same], other]
+    [[row : more], b, same, other] => GroupBucket [more, b, same, [row : other]]
+
+;; Find in the next Put must see the previous table's outer cell.
+LabelRows
+    [~, rows] => rows
+    [[[key, value] : more], rows] => Put [key, value, rows]
+        next :: [_ : _] => LabelRows [more, next]

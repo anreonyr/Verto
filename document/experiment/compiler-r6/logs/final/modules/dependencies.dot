@@ -305,6 +305,7 @@ digraph Modules { rankdir=LR;
   "Structure/Cell.vt" -> "Rule/Pattern.vt";
   "Structure/Cell.vt" -> "Syntax/Quotes.vt";
   "Structure/Cell.vt" -> "Syntax/Token.vt";
+  "Structure/Name.vt" -> "Structure/Tree.vt";
   "Structure/Tree.vt" -> "Structure/Choice.vt";
   "Syntax/Cell.vt" -> "Rule/Pattern.vt";
   "Syntax/Cell.vt" -> "Structure/Tree.vt";

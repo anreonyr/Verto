@@ -82,7 +82,7 @@ Main
 | [Collect](../src/Syntax/Scope.vt#L164) 和 [RowNames](../src/Syntax/Scope.vt#L165) | 正序检查整列行头，每行的头都贡献一项 `[head, Head]`。正文和参数仍按原来的嵌套关系等待检查 | 遇到表头后即可交回一个普通串结点。无需在此处打开上行名字表 |
 | [Decl](../src/Syntax/Scope.vt#L172) 和 [NamesIn](../src/Syntax/Scope.vt#L173) | 只进入 Block 的表达式。遇到 Application 先检查外层余串，再进参数。遇到 `!` 保留拼写和原有 `[0 : site]`，共享前缀的副本仍有同一来源 | 普通 token 跳过。收集时无需执行查找、判重或展开来源路径 |
 | [Reverse](../src/Structure/Tree.vt#L50) | 只消费上述逆序串的外层，恢复声明顺序。名字和来源都原样传递 | 已取到的声明与尚未打开的尾部独立，不必保存递归返回路径 |
-| [Declare](../src/Syntax/Scope.vt#L182) 和 [Find](../src/Structure/Name.vt#L15) | 逐项调用 [DeclareAs](../src/Syntax/Scope.vt#L153)。继续保留外部名、根作用域、内层作用域与同来源重复的原有选择 | 只要求本次成功结果形如 `[_ : _]`，不再积累悬挂的旧表。键、内容和未查到的后缀仍按需打开 |
+| [Declare](../src/Syntax/Scope.vt#L182) 和 [Find](../src/Structure/Name.vt#L8) | 逐项调用 [DeclareAs](../src/Syntax/Scope.vt#L153)。继续保留外部名、根作用域、内层作用域与同来源重复的原有选择 | 只要求本次成功结果形如 `[_ : _]`，不再积累悬挂的旧表。键、内容和未查到的后缀仍按需打开 |
 
 为什么可以提前匹配这一层？对空声明串，直接返回原环境，连空表检查也不增加。对非空串，下一次 Find 的第一个候选是 `[_, ~]`，比较名字前一定要先看到表的外层。新声明会加一行，同来源重复时 Find 已经找到一行，所以每次成功都会返回非空表。最后一项的外层由索取结果的读者需求保证。以此逐项替换即可去掉层叠等待。对未被索取的整个作用域，这些规则依旧不会执行。通用 Find 保留空表不读键、首个命中不读尾部的原行为。
 
@@ -96,6 +96,27 @@ Left x =>
 ```
 
 单独保留前两行时报告重复声明的 65。三行同时存在时，缺少分支主体的 70 先出现。若每行刚匹配就立即登记，会错误地先看到 65。即使预先检查所有行头，正文里的错误也可能被重复声明抢先。见[首错对照与复验](Verification.md#声明顺序复验)和[同输入资源对照](Costs.md#声明收集的同输入对照)。
+
+### 哪些写表操作需要立刻产生可查的表
+
+[旧实现](https://github.com/anreonyr/Verto/blob/22d32bd357f10db67220ad026fb0bde6d55db4ef/document/experiment/compiler-r6/src/Structure/Name.vt) 把两种写入都交给 Seek。给出一整行就遮蔽，给出键和值两个字段就检查重复。决定是否要保留中间表，可以从中途有没有读者推导。
+
+| 写入者 | 中间表的读者 | 保留到哪一步 |
+|---|---|---|
+| [BindKey](../src/Structure/Name.vt#L59) | [GroupRows](../src/Compilation/Loop.vt#L121) 的下一组规则就可能查询此前的定义。可达性、共享和名字分配也交错读写 | [Seek](../src/Structure/Name.vt#L61) 保留跳过的桶。命中后把整行放在已有行前，尾部原样交回，旧值无需先读 |
+| [Measure](../src/Target/Image/Address.vt#L45) | [PlaceCode](../src/Target/Image/Stream.vt#L25) 从空表开始。排布期间读的是另一张符号表。短跳布局可能整次被舍弃，最终由 [Image](../src/Target/Image/Stream.vt#L19) 取用标签 | [Insert](../src/Structure/Name.vt#L68) 只把桶键和原行放到逆序串的头部。地址表达式 Virtual 仍可悬挂 |
+| [Locate](../src/Target/Image/Relocation.vt#L17) | 机器字排布完毕后才有位置查询，例如 [GatePackets](../src/Target/Image/Relocation.vt#L56) 和 [StateBytes](../src/Target/Image/State.vt#L19) | 复用相同的标签串和 [IndexLabels](../src/Structure/Name.vt#L72)。只保留 WordAt 所需的位置和半包选择 |
+
+两种写入现在共享同一个形状 `[桶键 : 行]`，其中行就是 `[键, 值]`。第一种随时可能在已存在的表上遮蔽。第二种只从空串开始，直到排布结束才交给查询者。原来根据参数个数选择操作的 PrependRow 已移除。
+
+#### 以 A1、B1、A2、B2 为例
+
+1. 只取最终 PC 或指令串，不打开标签。若需要表的外层，原先每次 Seek 都要先看旧表是否为空，因而迟早要走完整条写入链。现在用 Reverse 只走标签串的外层，恢复排布顺序。地址和键的尾部均无需提前读取。
+2. [FirstBucket](../src/Structure/Name.vt#L73) 保留 A1 的桶键和原行。[GroupBucket](../src/Structure/Name.vt#L77) 依次用后来行的桶键与 A 比较，将 A2 放到 A1 前，把 B2、B1 留在另一条逆序串里。首个桶的行与后续桶可以分别按需打开。新键在模式中先出现，两个桶键都失败时会先观察到后来写入的键。单行表如果只看外层，连桶键也不需要求值。
+3. 若 [InBucket](../src/Structure/Name.vt#L52) 查 B，跳过 A 的整组行。即使 A2 与 A1 是同一标签，这次查找也不能因此失败。若查 A，先处理 A1，再处理 A2，最终表中 A2 在前。对应的完整键和地址始终一起移动。
+4. [LabelRows](../src/Structure/Name.vt#L84) 只在该桶的行被要求时运行。每次 [Put](../src/Structure/Name.vt#L15) 先通过 Find 检查已有行，成功一定产生非空表。下一次检查或最终读者必然要求这层外形，故可逐项匹配 `next :: [_ : _]`。同桶的重复键仍按原顺序拒绝，未选中的值可以一直不读。
+
+对剩余桶重复第 2 步即可保持各桶首次出现的次序。对每个被要求的桶重复第 4 步即可保持逐项判重和最新行在前。这一推导只适用于排布期间没有中间读者、输入为标签行的两处调用。若后来增加排布中途的查询，需要在相应位置重新判断读者。见[首错和长表复验](Verification.md#标签表复验)及[资源对照](Costs.md#标签排布的同输入对照)。
 
 ### 错误应归谁
 
@@ -115,7 +136,7 @@ Left x =>
 
 首行是外部名字行，可为空。源码使用 ASCII、LF、四空格层级与 `;;` 注释。简短的树关系直接写出。需要位置时才引入 Cell。引入 `<-` 时要核对局部失败和求值时机，不能把带有失败次序的候选按字母排序。[TakeFirst](../src/Runtime/FreeList.vt#L8) 就地命名 oldHead，把是否能读取后继的判断留给 [AllocateSlot](../src/Runtime/Heap.vt#L5)。
 
-检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,429 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
+检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,432 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
 
 ## 再生和独立修改
 

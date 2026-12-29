@@ -1,6 +1,6 @@
-"""Attribute reader frames at the peak of the two R1 self-builds.
+"""Attribute reader frames at the peak of two r6 self-builds.
 
-The PC pattern is specific to the r6 images in logs/r1/costs.json. Only a
+The PC pattern is specific to the shared r6 SuspendReader sequence. Only a
 temporary copy of the host interpreter is instrumented. The guest is unchanged.
 """
 import argparse
@@ -15,7 +15,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 from common import FLAGS, ROOT, digest, record, require, run
-from meter import neutral_env
+from meter import directory, neutral_env, qword
 
 WRITERS = [66756, 66760, 66764, 66768, 66772]  # SuspendReader, five consecutive stores
 
@@ -56,15 +56,40 @@ def peak(vm, run_dir, release, reference, symbols):
     with symbols.open() as stream:
         names = {int(r['pc']): r['rules'] for r in csv.DictReader(stream, delimiter='\t')}
     starts = sorted(names)
+    # One traversal step writes a pair and a zero phase word. The
+    # transition to the tail changes only the second word, to Nil.
+    image = elf.read_bytes()
+    runtime = directory(image)['pc']
+    require(WRITERS[0] == runtime['OpenDelay']+8, 'unexpected reader layout')
+    walk = runtime['WalkTree']
+    pair, head, tail = walk+76, walk+80, walk+136
+    phases = Counter()
+    calls = []
     callers = Counter()
     for i, (pc, value) in enumerate(rows):
+        if pc == pair:
+            phase = rows[i+1]
+            require(phase in ((head, 0), (tail, qword(image, 208))), 'unexpected traversal phase', i)
+            phases[phase[0]] += 1
+        # InvokeWithArgument saves a one-word return point. Include its
+        # rule, even when the point immediately above it is a runtime stub.
+        if pc == runtime['ReturnValue']-20:
+            slot = bisect_left(starts, value) - 1
+            calls.append(dict(pc=value, rule=names[starts[slot]] if slot >= 0 else None))
         if pc != WRITERS[3]:
             continue
         require(i >= 3 and [w for w, _ in rows[i-3:i+2]] == WRITERS, 'incomplete reader', i)
         slot = bisect_left(starts, value) - 1
         # The runtime can also request a value before the first compiled rule.
         callers[(value, names[starts[slot]] if slot >= 0 else None)] += 1
+    writes = Counter(pc for pc, _ in rows)
+    require(writes[head] == phases[head] and writes[tail] == phases[tail], 'partial traversal frame')
+    reader_bytes = sum(callers.values())*40
+    walk_bytes = sum(phases.values())*16
     return dict(elf=digest(elf), symbols=digest(symbols), step=log['stack_at_step'],
+                reader_bytes=reader_bytes, pair_bytes=walk_bytes,
+                other_bytes=stats['stack']-reader_bytes-walk_bytes, calls=calls,
+                heads=phases[head], tails=phases[tail], writes=dict(sorted(writes.items())),
                 stack=stats['stack'], readers=sum(callers.values()),
                 callers=[dict(pc=addr, rule=name, count=n) for (addr, name), n in callers.most_common()])
 
@@ -74,11 +99,13 @@ if __name__ == '__main__':
     parser.add_argument('old', type=Path, help='previous release files and symbols.tsv')
     parser.add_argument('costs', type=Path, help='output directory of scope_cost.py')
     parser.add_argument('out', type=Path)
+    parser.add_argument('--symbols', type=Path,
+                        default=ROOT / 'logs/final/execution/production/symbols.tsv')
     args = parser.parse_args()
-    costs = json.loads((ROOT / 'logs/r1/costs.json').read_bytes())
+    costs = json.loads((args.costs / 'summary.json').read_bytes())
     with tempfile.TemporaryDirectory() as tmp:
         vm = instrument(Path(tmp))
         record(args.out, {key: peak(vm, args.costs / key, release, costs[key], table)
                           for key, release, table in [
                               ('before', args.old, args.old / 'symbols.tsv'),
-                              ('after', ROOT / 'release', ROOT / 'logs/final/execution/production/symbols.tsv')]})
+                              ('after', ROOT / 'release', args.symbols)]})

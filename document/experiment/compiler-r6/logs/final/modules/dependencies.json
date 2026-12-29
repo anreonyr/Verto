@@ -138,16 +138,14 @@
       "start": 167
     },
     "Structure/Name.vt": {
-      "sha256": "e9aba8375b07b9042b5ec636f1e95425fa63d050ba227b3119b10eb8c3d274c5",
-      "lines": 71,
+      "sha256": "3f4471fd1124c02bd633c02a79273c2bc2ca29a4dfb70db857436fe1fc79ec3f",
+      "lines": 87,
       "headers": [],
       "entry": "v2",
       "exports": [
-        "Seek",
         "Find",
         "Put",
         "Unique",
-        "PrependRow",
         "BoundValue",
         "Skipped",
         "Take",
@@ -157,7 +155,12 @@
         "Lookup",
         "InBucket",
         "BindKey",
-        "Insert"
+        "Seek",
+        "Insert",
+        "IndexLabels",
+        "FirstBucket",
+        "GroupBucket",
+        "LabelRows"
       ],
       "start": 270
     },
@@ -190,7 +193,7 @@
         "EqualTest",
         "PathOf"
       ],
-      "start": 342
+      "start": 358
     },
     "Rule/Pattern.vt": {
       "sha256": "3bd17a9622dccf9380a9649c907fae0f2077665685eef65b43810a0f8d2150f1",
@@ -231,7 +234,7 @@
         "PairInput",
         "Children"
       ],
-      "start": 413
+      "start": 429
     },
     "Rule/Candidate.vt": {
       "sha256": "fb3e21799c19625401ebb6f224fb1b98aa923a20f36370925caaf29358bd05a4",
@@ -261,7 +264,7 @@
         "Execute",
         "Select"
       ],
-      "start": 534
+      "start": 550
     },
     "Syntax/Token.vt": {
       "sha256": "55e6202e20b6b0fd4c379747267247acf70b29f201fec0b54197b3435ad41c34",
@@ -355,7 +358,7 @@
         "Rows",
         "Contains"
       ],
-      "start": 641
+      "start": 657
     },
     "Syntax/Legacy.vt": {
       "sha256": "e2c25b7502cb788e56a95debc61327465230b9416b47895fa9b6083d8da960c6",
@@ -389,7 +392,7 @@
         "Gather",
         "Walk"
       ],
-      "start": 917
+      "start": 933
     },
     "Syntax/Dialect.vt": {
       "sha256": "cb299adbd386ffdbab0dbffb2e21ce524c54bd139ccc36c25885b2146f6e5497",
@@ -399,7 +402,7 @@
       "exports": [
         "ReadRows"
       ],
-      "start": 1062
+      "start": 1078
     },
     "Syntax/Quotes.vt": {
       "sha256": "55255122be375087885907fc1b306170d73586ad7bc2672b37e57c876b499787",
@@ -426,7 +429,7 @@
         "TreeString",
         "TreeComment"
       ],
-      "start": 1070
+      "start": 1086
     },
     "Syntax/LegacyRows.vt": {
       "sha256": "dee28d4bb9260cc885ef0c954048daf20a75417b8cac50140ac0ceafab9c9bdb",
@@ -436,7 +439,7 @@
       "exports": [
         "SeedRows"
       ],
-      "start": 1095
+      "start": 1111
     },
     "Syntax/Delimiter.vt": {
       "sha256": "6628f0042cb4080f2b8bc708c8ae64c71699044dd0da5498955bc00a7a0aca7f",
@@ -448,7 +451,7 @@
         "TreeLine",
         "TreeWalk"
       ],
-      "start": 1101
+      "start": 1117
     },
     "Structure/Cell.vt": {
       "sha256": "4256fc76be1cbac1ebf0d1d9e653d94d3083f38a2d158928b8b273b557584cad",
@@ -458,7 +461,7 @@
       "exports": [
         "TreeAccessors"
       ],
-      "start": 1141
+      "start": 1157
     },
     "Syntax/Declaration.vt": {
       "sha256": "6d608073e8637237f3d2974101a9c02e161eef2edaa68efa3f80f0d989b44706",
@@ -491,7 +494,7 @@
         "TreeRules",
         "Receiver"
       ],
-      "start": 1152
+      "start": 1168
     },
     "Syntax/Tree.vt": {
       "sha256": "8b0a3602ab45082e1bf905c2a655d4439d411e06686d34a66fbf36ec15273b5f",
@@ -510,7 +513,7 @@
         "TreeSpine",
         "TreeTail"
       ],
-      "start": 1229
+      "start": 1245
     },
     "Syntax/Cell.vt": {
       "sha256": "a02bbaf1ceada944195d20ea599f9beba032466f857d9250a1a024f49b89b6e3",
@@ -523,7 +526,7 @@
         "TreeCell",
         "CellTokens"
       ],
-      "start": 1310
+      "start": 1326
     },
     "Syntax/Update.vt": {
       "sha256": "1f5f89e24d55a9adae59574fc7995683c957a79714f4a8df30c7bc507896bf13",
@@ -550,7 +553,7 @@
         "PatchSite",
         "PatchForm"
       ],
-      "start": 1331
+      "start": 1347
     },
     "Syntax/Scope.vt": {
       "sha256": "2e3e5009b5d49091023d93e561a2a4c29256b1631e97d05e221bbf6a59ae5b7e",
@@ -602,7 +605,7 @@
         "NamesIn",
         "Declare"
       ],
-      "start": 1404
+      "start": 1420
     },
     "Rule/Binding.vt": {
       "sha256": "326d44275ff5fef05184f7275482b1ed6282fc73795892cd3ccd6bab114c05be",
@@ -645,7 +648,7 @@
         "CheckTies",
         "CheckBound"
       ],
-      "start": 1591
+      "start": 1607
     },
     "Rule/Projection.vt": {
       "sha256": "d15c186f8e993f78da3880f455d6a2c1ca6319f2956ebced1da6186c14d95635",
@@ -660,7 +663,7 @@
         "Capture",
         "Boundary"
       ],
-      "start": 1759
+      "start": 1775
     },
     "Rule/Replacement.vt": {
       "sha256": "55b52169ec5cf31220f164e23332d287dc4285bc95764d794eb10f550c4aee43",
@@ -691,7 +694,7 @@
         "ScopedRule",
         "Define"
       ],
-      "start": 1792
+      "start": 1808
     },
     "Rule/Local.vt": {
       "sha256": "13103fb3df0fb18bb809456e78e19963fe14d2835ab0005e2d4f7b578f24b710",
@@ -726,7 +729,7 @@
         "TableSlots",
         "EmitArms"
       ],
-      "start": 1893
+      "start": 1909
     },
     "Syntax/Source.vt": {
       "sha256": "096575cc867a3c7c9619c64fc59919474edeb4bf50565270ddb4007ea5e608c1",
@@ -746,7 +749,7 @@
         "ReadProgram",
         "Interpret"
       ],
-      "start": 1998
+      "start": 2014
     },
     "Project/Fragment.vt": {
       "sha256": "6ed44a7030990a014ecf9bb227785adbc51e473fdfb858a8886d7f8c19250ab4",
@@ -775,7 +778,7 @@
         "FragmentsOf",
         "ArgumentsOf"
       ],
-      "start": 2036
+      "start": 2052
     },
     "Project/Owner.vt": {
       "sha256": "411479acde66c406ff91c28f85a7381666d50ba9134097440f5fd1d4957e9304",
@@ -819,7 +822,7 @@
         "EvaluateProject",
         "DescribeProject"
       ],
-      "start": 2133
+      "start": 2149
     },
     "Project/Publication.vt": {
       "sha256": "35340f91616f70f6b47980d657f66fa2c2ec3c509f95a6b485646d97a03262fc",
@@ -850,7 +853,7 @@
         "Arrange",
         "Project"
       ],
-      "start": 2282
+      "start": 2298
     },
     "Project/Visit.vt": {
       "sha256": "693715d190aad8ed6c55823a7f4a1cd6d7b476f1a78d1915fa03264a998a1eb6",
@@ -883,7 +886,7 @@
         "UnitReach",
         "UnitFollow"
       ],
-      "start": 2374
+      "start": 2390
     },
     "Project/Request.vt": {
       "sha256": "a60fa01e1a2fdf5271c2648e06782e497b0af57535b75c80d2ee984bcc962b12",
@@ -923,7 +926,7 @@
         "StartBuild",
         "Demand"
       ],
-      "start": 2469
+      "start": 2485
     },
     "Compilation/Construction.vt": {
       "sha256": "4d65a649e45eeca98175a73a51d1c1886d7b1626cc27a7427699ae362a597719",
@@ -948,7 +951,7 @@
         "Named",
         "Encode"
       ],
-      "start": 2562
+      "start": 2578
     },
     "Compilation/Guard.vt": {
       "sha256": "dd4ce4dc2b5476088d2c9ade81794c0055460324f3fe917303b41b00e24d7944",
@@ -971,7 +974,7 @@
         "Clause",
         "GuardRows"
       ],
-      "start": 2612
+      "start": 2628
     },
     "Compilation/Reachability.vt": {
       "sha256": "8761c773629f85d78221df5721268a5ac69297c57cd5a5f7ef2dc77b51b47f64",
@@ -990,7 +993,7 @@
         "Rules",
         "Specialize"
       ],
-      "start": 2666
+      "start": 2682
     },
     "Compilation/Loop.vt": {
       "sha256": "dc3712e8d7d5d5df9313be32a7f0965c928286c361777f28855f02278f1b3020",
@@ -1031,7 +1034,7 @@
         "AddRow",
         "LowerRules"
       ],
-      "start": 2738
+      "start": 2754
     },
     "Evaluation/Continuation.vt": {
       "sha256": "2ccb491c935c67ada68445eed8b7cfa4db068853796472e55748f570602159e1",
@@ -1156,7 +1159,7 @@
         "ReturnTo",
         "EndTerm"
       ],
-      "start": 2873
+      "start": 2889
     },
     "Compilation/Lifetime.vt": {
       "sha256": "838e1a5f1f916e872606da4ec6a5add36220a8a33debcb5e58a9bf79348a17fa",
@@ -1182,7 +1185,7 @@
         "Circuits",
         "Vacant"
       ],
-      "start": 2958
+      "start": 2974
     },
     "Compilation/Transfer.vt": {
       "sha256": "04b716b2c4eb640e515eec6e4f5dbfa8ba3f7aa8beea33c6332251958df21d40",
@@ -1196,7 +1199,7 @@
         "BindPair",
         "IntoPair"
       ],
-      "start": 3085
+      "start": 3101
     },
     "Evaluation/Sharing.vt": {
       "sha256": "3b450270cb433f8c263fb095baf67710d8fa90bafccb53753b38f9b268b53569",
@@ -1214,7 +1217,7 @@
         "InternTerm",
         "Reuse"
       ],
-      "start": 3120
+      "start": 3136
     },
     "Evaluation/Projection.vt": {
       "sha256": "9aca0c778a8905c0d8b49b340da08ba93456687d19d9fe8919a7333defe419a3",
@@ -1229,7 +1232,7 @@
         "IncludeView",
         "StoredForm"
       ],
-      "start": 3168
+      "start": 3184
     },
     "Target/ISA/RV64I/Indirect.vt": {
       "sha256": "5846c607958705635fabd06141b0b03a216fdf8bab5b72a1aaeb14a9f6171b50",
@@ -1245,7 +1248,7 @@
         "GateCode",
         "Regroup"
       ],
-      "start": 3221
+      "start": 3237
     },
     "Evaluation/Specialization.vt": {
       "sha256": "691932a63342fe5d5ad9b338595af0f8355735a012e79f02e9c51db0db149efd",
@@ -1270,7 +1273,7 @@
         "ValidTest",
         "RecallTest"
       ],
-      "start": 3255
+      "start": 3271
     },
     "Compilation/Program.vt": {
       "sha256": "23e559829b0a6d8d54d992d9cc05cdb55a87be17185ab84cd8df47674d5d3bf5",
@@ -1281,7 +1284,7 @@
         "ProgramImage",
         "StreamImage"
       ],
-      "start": 3348
+      "start": 3364
     },
     "Target/ABI/Platform.vt": {
       "sha256": "c7a9a1c0c001256bc16c14ebbdde6346120125a64b2bd6df551bcf1f4ba8ec01",
@@ -1308,7 +1311,7 @@
         "CallerSaved",
         "StartMachine"
       ],
-      "start": 3362
+      "start": 3378
     },
     "Target/ABI/State.vt": {
       "sha256": "c7e12e344f78fcc60f8d06dc901e5e07eee15eed15b2ee9b2b8cb12c48c27fad",
@@ -1321,7 +1324,7 @@
         "StateProbes",
         "WithProbes"
       ],
-      "start": 3418
+      "start": 3434
     },
     "Machine/Version.vt": {
       "sha256": "fd303b23ffea91d6dfec114188d28c8a27b6f5f9dae9dfd3f3e378088ee49652",
@@ -1374,7 +1377,7 @@
         "StateDestination",
         "ReadOnlyDemand"
       ],
-      "start": 3432
+      "start": 3448
     },
     "Machine/Content.vt": {
       "sha256": "fc143907721290cef38cb8669dfe4877f1895c75cb2f44c9a86ae28e4d192fde",
@@ -1388,7 +1391,7 @@
         "IsNumeral",
         "WordBits"
       ],
-      "start": 3497
+      "start": 3513
     },
     "Machine/Access.vt": {
       "sha256": "41b604ad8a109bffa1a4fc3b1927b1edee2c2f2a0bd67f6c9dc8e9f569528c43",
@@ -1410,7 +1413,7 @@
         "ByteNumber",
         "ValidByte"
       ],
-      "start": 3531
+      "start": 3547
     },
     "Target/ISA/RV64I/Fields.vt": {
       "sha256": "78229ad6debb3d43326249b769514601e8091310e1676c2feaa4142fd193a8e6",
@@ -1472,7 +1475,7 @@
         "FieldEntry",
         "FieldViews"
       ],
-      "start": 3565
+      "start": 3581
     },
     "Target/ABI/Registers.vt": {
       "sha256": "5f22f5a90e092175e9ba314e8c02c01ba0220aef30a673f93dabea79e5e459db",
@@ -1538,7 +1541,7 @@
         "Pinned",
         "OperandPool"
       ],
-      "start": 3584
+      "start": 3600
     },
     "Target/ABI/Lifetimes.vt": {
       "sha256": "3c136ed75747e4e52ed2a0164e564dadae418bae1012c263fef582574288ba27",
@@ -1548,7 +1551,7 @@
       "exports": [
         "Home"
       ],
-      "start": 3604
+      "start": 3620
     },
     "Target/ABI/Entry.vt": {
       "sha256": "766aa8a2164c43e6ded5a59fd572eab805eb23faffe7b62714e8d4427a6ba2f3",
@@ -1570,7 +1573,7 @@
         "EntryTable",
         "EntryStub"
       ],
-      "start": 3664
+      "start": 3680
     },
     "Target/System/Process.vt": {
       "sha256": "ba428b32aec38ff52c37790656ba91a1873521ba207e1a330195921f2f369d2a",
@@ -1591,7 +1594,7 @@
         "SystemService",
         "ProcessExit"
       ],
-      "start": 3710
+      "start": 3726
     },
     "Target/System/State.vt": {
       "sha256": "6f43bce74890d4a4a6dc70a8feea9561c773416fad59c71dbf6c8abbc58d49bf",
@@ -1610,7 +1613,7 @@
         "BranchFailure",
         "StateErrors"
       ],
-      "start": 3753
+      "start": 3769
     },
     "Target/System/ByteService.vt": {
       "sha256": "d5ce9768a59171e105cce43685c32c71afc3d7f1829b1a56d1a7427a7cb3374c",
@@ -1629,7 +1632,7 @@
         "WriteReply",
         "ByteService"
       ],
-      "start": 3776
+      "start": 3792
     },
     "Target/System/Memory.vt": {
       "sha256": "dc7666eea806154a13d3d63486be222463db50d1c1ca0429e4a17259ae9cd37d",
@@ -1648,7 +1651,7 @@
         "KeepSize",
         "RegionService"
       ],
-      "start": 3813
+      "start": 3829
     },
     "Target/System/Quota.vt": {
       "sha256": "99feae3ee70c589f7c6c478ba088bfd893f948a28bc6e932a0e0637cbe8116ee",
@@ -1659,7 +1662,7 @@
         "InitialRegion",
         "MaximumRegion"
       ],
-      "start": 3840
+      "start": 3856
     },
     "Target/Image/Directory.vt": {
       "sha256": "903dc4f1412095668ffa15bdd1e01b805af5720fe892f1efda449f1a4dd750f7",
@@ -1670,7 +1673,7 @@
         "ObservationDirectory",
         "ObservedRegister"
       ],
-      "start": 3845
+      "start": 3861
     },
     "Target/ISA/RV64I/Encode.vt": {
       "sha256": "4bb10ac0e24a80fe8cfb58e03623150c1041ff7d360a77030dce587d2a84b37b",
@@ -1703,7 +1706,7 @@
         "Assemble",
         "Packets"
       ],
-      "start": 3895
+      "start": 3911
     },
     "Target/Layout/Atoms.vt": {
       "sha256": "4213b9b0bdfba2992576bdc0315ff3125063751da10246ae6bf179405ff6c731",
@@ -1721,10 +1724,10 @@
         "DecimalLevel",
         "NumericCode"
       ],
-      "start": 4020
+      "start": 4036
     },
     "Target/Image/Address.vt": {
-      "sha256": "a28f5ffea9e8ea3523e38d4c1af3c66f52eca469d7aff307aede1079501e2544",
+      "sha256": "7880bdb750aecf0dc4c4aaecf01b1eae5eeba2d0c59f41cf7ec7ce21c99ca23e",
       "lines": 110,
       "headers": [],
       "entry": "v2",
@@ -1751,7 +1754,7 @@
         "WritePair",
         "JoinWords"
       ],
-      "start": 4071
+      "start": 4087
     },
     "Target/ISA/RV64I/Packet.vt": {
       "sha256": "1450546fa79e35cb6f6ac94b83cf4cf6d7ec47ee436169be7eb3c70bdaf0eaff",
@@ -1777,7 +1780,7 @@
         "ResolveCode",
         "Widen"
       ],
-      "start": 4182
+      "start": 4198
     },
     "Target/ISA/RV64I/Calls.vt": {
       "sha256": "507d01e709bd438bbc0760e946eed351411b5d0278b54d4a0e855f95172c8c69",
@@ -1787,7 +1790,7 @@
       "exports": [
         "Requests"
       ],
-      "start": 4301
+      "start": 4317
     },
     "Runtime/FreeList.vt": {
       "sha256": "3a2d54409a11c190401a989d77d982bf15ea15c2315f39c0d12d5ad447a73abb",
@@ -1807,7 +1810,7 @@
         "TakeFirst",
         "ReturnSlot"
       ],
-      "start": 4347
+      "start": 4363
     },
     "Runtime/Heap.vt": {
       "sha256": "a93087d5d9d11da0f4ffe007c7393fa3fe32f9ae90c2fc5dafe9f53072a1430a",
@@ -1861,7 +1864,7 @@
         "AllocateSlot",
         "AfterSweep"
       ],
-      "start": 4367
+      "start": 4383
     },
     "Runtime/Node.vt": {
       "sha256": "253bae8a2cf26cd1b32328d7dc70dd3970c6b3490f1201528eaf205193f10111",
@@ -1918,7 +1921,7 @@
         "NewPair",
         "Constructors"
       ],
-      "start": 4419
+      "start": 4435
     },
     "Runtime/Collection.vt": {
       "sha256": "15e49c40c05f5e9f94b3bca875afbedb63f9b33d187cf7a6eb3f0cdc4dff0e02",
@@ -1980,7 +1983,7 @@
         "SweepArena",
         "Collector"
       ],
-      "start": 4453
+      "start": 4469
     },
     "Runtime/Continuation.vt": {
       "sha256": "209cecc49fa12d2c6f306f4151efb04a941278b440032683e7851a083bbfe17e",
@@ -2025,7 +2028,7 @@
         "SuspendReader",
         "RestoreReader"
       ],
-      "start": 4540
+      "start": 4556
     },
     "Runtime/Delay.vt": {
       "sha256": "8a13002b57cb3e43046daa8c9fbe32f0a45ea91b655625b87cebc359c11ee2f2",
@@ -2062,7 +2065,7 @@
         "ShareValue",
         "Sharing"
       ],
-      "start": 4569
+      "start": 4585
     },
     "Runtime/Traversal.vt": {
       "sha256": "f97b788b766fd04eebf3021b9e845dec3a874a922c9ed201500c0ce72c213e05",
@@ -2095,7 +2098,7 @@
         "ProofCounter",
         "CompleteTree"
       ],
-      "start": 4637
+      "start": 4653
     },
     "Runtime/Equality.vt": {
       "sha256": "760b0f43d5f58b1afde7e69a82b68d8a5de4fe6afd8121067046cc38f866030f",
@@ -2157,7 +2160,7 @@
         "ComparisonResult",
         "Equality"
       ],
-      "start": 4681
+      "start": 4697
     },
     "Runtime/Atom.vt": {
       "sha256": "e3baf12a1cf0d51b769202e5e2488bb73b715acc14aa2c51257727a9df7801f0",
@@ -2197,7 +2200,7 @@
         "TestLiteral",
         "Constants"
       ],
-      "start": 4806
+      "start": 4822
     },
     "Runtime/Stream.vt": {
       "sha256": "061145c90e548929f18ec8f1d7dc13ebf7b1002c82116c466d4fdac29484a4e4",
@@ -2277,7 +2280,7 @@
         "SendOutput",
         "Stream"
       ],
-      "start": 4869
+      "start": 4885
     },
     "Runtime/Process.vt": {
       "sha256": "1b31361c8c14ac25e9d621f1d0631d1c5de54410fd7f7f11f825dc78fbd65d71",
@@ -2291,7 +2294,7 @@
         "ColdStart",
         "RunStream"
       ],
-      "start": 4975
+      "start": 4991
     },
     "Compilation/Dependency.vt": {
       "sha256": "7129324365f60668ee03cb9fbd9de6882bc04bcdc19150d56b5eb612adeabe64",
@@ -2333,7 +2336,7 @@
         "AddressInput",
         "Mentions"
       ],
-      "start": 5005
+      "start": 5021
     },
     "Target/Layout/Word.vt": {
       "sha256": "5bb5eddbe2d582ccf19932eef1cab9a8daccd1e2257c6f82bcfead9b2ac089d3",
@@ -2357,7 +2360,7 @@
         "WidthBits",
         "FirstBytes"
       ],
-      "start": 5046
+      "start": 5062
     },
     "Target/Layout/Node.vt": {
       "sha256": "1c779fa891df4ca98b3744b1a6d59f02f442167ae617aebde43be8eb78cc28d7",
@@ -2375,7 +2378,7 @@
         "FrameSpace",
         "FrameWidth"
       ],
-      "start": 5107
+      "start": 5123
     },
     "Target/Layout/Payload.vt": {
       "sha256": "413edc666fbdc5b304aaa5be44b5dc428243baf7e847fdc3ad05b16e24a83371",
@@ -2386,7 +2389,7 @@
         "HeadOffset",
         "TailOffset"
       ],
-      "start": 5146
+      "start": 5162
     },
     "Target/ISA/RV64I/Runtime.vt": {
       "sha256": "706cad6a4de284ce5b541719941029dfefbf75ead744c3439e1bf372d5926c8c",
@@ -2412,7 +2415,7 @@
         "LoadFrame",
         "FrameWords"
       ],
-      "start": 5151
+      "start": 5167
     },
     "Target/ISA/RV64I/Copy.vt": {
       "sha256": "4b14a3a2b4ce47ccdbfbc1ebb45f6e5fbe9f8aabf891fc6cc26eb54702045bb6",
@@ -2424,7 +2427,7 @@
         "CopyRegister",
         "RegisterNumber"
       ],
-      "start": 5246
+      "start": 5262
     },
     "Target/Image/ELF.vt": {
       "sha256": "0444f1cb8e8c29357e8d735fb2925e6cd89e9989cfb8083242817db723a358f8",
@@ -2450,10 +2453,10 @@
         "StackGuardPage",
         "StreamConstants"
       ],
-      "start": 5254
+      "start": 5270
     },
     "Target/Image/Relocation.vt": {
-      "sha256": "6fc44d91707e6e9db0f948ae1d019750b49c172d69bd6d26bfc6fb53fa281bed",
+      "sha256": "2cb64b6f2b7bd983e4d53e72a0acc1502f3c1ab03f31a1520e76c765bdd4cb8b",
       "lines": 72,
       "headers": [
         "RelativeEdge",
@@ -2482,7 +2485,7 @@
         "AlignStream",
         "AlignPackets"
       ],
-      "start": 5308
+      "start": 5324
     },
     "Target/Image/Stream.vt": {
       "sha256": "2564ebcff5855fffd15913adfeaf96ba00035d79d5564ebe524607c6806f2aa4",
@@ -2498,7 +2501,7 @@
         "LayoutCode",
         "LayoutPage"
       ],
-      "start": 5381
+      "start": 5397
     },
     "Target/Build.vt": {
       "sha256": "f505f534f5617626f9905f9ad09d7b5f9f4caa9b29c9ceb4f43834f376ed0fd3",
@@ -2516,7 +2519,7 @@
         "AssembleImage",
         "StreamTarget"
       ],
-      "start": 5416
+      "start": 5432
     },
     "Target/ABI/Location.vt": {
       "sha256": "f8ed9cbf07ce1f4efe1d1be72fd200c8e6a0dc6ce45e0e96e32e91d338da6c39",
@@ -2536,7 +2539,7 @@
         "SignedLow",
         "SignRun"
       ],
-      "start": 5447
+      "start": 5463
     },
     "Machine/Resources.vt": {
       "sha256": "7407f5170890e3124cb8561602306f8cdbb10c7b9df139e91f3295816acb97df",
@@ -2552,7 +2555,7 @@
         "Usable",
         "FreeRegisters"
       ],
-      "start": 5511
+      "start": 5527
     },
     "Target/ISA/RV64I/Condition.vt": {
       "sha256": "4ca4b986edf000aa3c05a39363ea90d4768e3fc9fa11e0acc62ed4f0a63cb300",
@@ -2566,7 +2569,7 @@
         "EmitChoice",
         "ConditionalPlan"
       ],
-      "start": 5551
+      "start": 5567
     },
     "Machine/Snapshot.vt": {
       "sha256": "c89c759929d386884d55ed1178ed243cc48531a1c1d6bdd71b5f2f8ef33887c7",
@@ -2595,7 +2598,7 @@
         "BlockMatch",
         "KnownValue"
       ],
-      "start": 5589
+      "start": 5605
     },
     "Machine/Conflict.vt": {
       "sha256": "043b668661261089f58b8ba10a0ffef74f7681c90a4a5946e2f966a709e753f4",
@@ -2610,7 +2613,7 @@
         "CompareRegion",
         "ByteAgreement"
       ],
-      "start": 5686
+      "start": 5702
     },
     "Machine/Phase.vt": {
       "sha256": "3bf4a41071425edb39f45f66cb7900d14eb7d45b16762a5db9f02b6fcc3c11fd",
@@ -2629,7 +2632,7 @@
         "SingleDestination",
         "DestinationIs"
       ],
-      "start": 5719
+      "start": 5735
     },
     "Target/ISA/RV64I/Transfer.vt": {
       "sha256": "a36ba2acd8854830ca932f28fc7882cd2d739b89953a4a2bcf89339ab731934e",
@@ -2663,7 +2666,7 @@
         "MaskByte",
         "KeepLow"
       ],
-      "start": 5768
+      "start": 5784
     },
     "Target/ISA/RV64I/Address.vt": {
       "sha256": "24a6f6775b177405e291400c4932bbe5149c4ce782de11ac37345086692039e9",
@@ -2675,7 +2678,7 @@
         "IndirectLoad",
         "IndirectStore"
       ],
-      "start": 5910
+      "start": 5926
     },
     "Target/ISA/RV64I/Overlap.vt": {
       "sha256": "ad8d15a0233dc8262e2264a02c3c2e95d4c39e8a75bfa9acafa062db8b6156bb",
@@ -2690,7 +2693,7 @@
         "CheckOverlap",
         "MayStop"
       ],
-      "start": 5938
+      "start": 5954
     },
     "Machine/Copy.vt": {
       "sha256": "0b423f84b334b647a0f944bebda8ad534c13198f8cd5ee1b229d5d41333abe9c",
@@ -2706,7 +2709,7 @@
         "Precede",
         "FinishPlatform"
       ],
-      "start": 5989
+      "start": 6005
     },
     "Target/Image/State.vt": {
       "sha256": "9fcddb59d851c386a3c5ca0880c06442f6cae640b4e0655b29165d3ec7970cff",
@@ -2718,7 +2721,7 @@
         "StateImage",
         "StateBytes"
       ],
-      "start": 6028
+      "start": 6044
     },
     "Main.vt": {
       "sha256": "70e5d0d989e660f53eeec59ec4a2ea63a36e860237675d0881ff38e162b91c15",
@@ -2737,7 +2740,7 @@
         "Reply",
         "Main"
       ],
-      "start": 6049
+      "start": 6065
     }
   },
   "owners": {
@@ -3293,95 +3296,113 @@
       "line": 100,
       "release": 266
     },
-    "Seek": {
+    "Find": {
       "file": "Structure/Name.vt",
       "kind": "rule",
-      "line": 6,
-      "release": 275
+      "line": 8,
+      "release": 277
     },
-    "Find": {
+    "Put": {
       "file": "Structure/Name.vt",
       "kind": "rule",
       "line": 15,
       "release": 284
     },
-    "Put": {
-      "file": "Structure/Name.vt",
-      "kind": "rule",
-      "line": 22,
-      "release": 291
-    },
     "Unique": {
       "file": "Structure/Name.vt",
       "kind": "rule",
-      "line": 24,
-      "release": 293
+      "line": 17,
+      "release": 286
     },
-    "PrependRow": {
+    "BoundValue": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 19,
+      "release": 288
+    },
+    "Skipped": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 21,
+      "release": 290
+    },
+    "Take": {
       "file": "Structure/Name.vt",
       "kind": "rule",
       "line": 26,
       "release": 295
     },
-    "BoundValue": {
-      "file": "Structure/Name.vt",
-      "kind": "rule",
-      "line": 30,
-      "release": 299
-    },
-    "Skipped": {
-      "file": "Structure/Name.vt",
-      "kind": "rule",
-      "line": 32,
-      "release": 301
-    },
-    "Take": {
-      "file": "Structure/Name.vt",
-      "kind": "rule",
-      "line": 37,
-      "release": 306
-    },
     "LocalInitial": {
       "file": "Structure/Name.vt",
       "kind": "rule",
-      "line": 42,
-      "release": 311
+      "line": 31,
+      "release": 300
     },
     "Bucket": {
       "file": "Structure/Name.vt",
       "kind": "rule",
-      "line": 49,
-      "release": 318
+      "line": 38,
+      "release": 307
     },
     "ItemsOf": {
       "file": "Structure/Name.vt",
       "kind": "rule",
-      "line": 55,
-      "release": 324
+      "line": 44,
+      "release": 313
     },
     "Lookup": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 50,
+      "release": 319
+    },
+    "InBucket": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 52,
+      "release": 321
+    },
+    "BindKey": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 59,
+      "release": 328
+    },
+    "Seek": {
       "file": "Structure/Name.vt",
       "kind": "rule",
       "line": 61,
       "release": 330
     },
-    "InBucket": {
-      "file": "Structure/Name.vt",
-      "kind": "rule",
-      "line": 63,
-      "release": 332
-    },
-    "BindKey": {
+    "Insert": {
       "file": "Structure/Name.vt",
       "kind": "rule",
       "line": 68,
       "release": 337
     },
-    "Insert": {
+    "IndexLabels": {
       "file": "Structure/Name.vt",
       "kind": "rule",
-      "line": 71,
-      "release": 340
+      "line": 72,
+      "release": 341
+    },
+    "FirstBucket": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 73,
+      "release": 342
+    },
+    "GroupBucket": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 77,
+      "release": 346
+    },
+    "LabelRows": {
+      "file": "Structure/Name.vt",
+      "kind": "rule",
+      "line": 84,
+      "release": 353
     },
     "InputRoot": {
       "file": "Evaluation/Observation.vt",
@@ -3411,79 +3432,79 @@
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 6,
-      "release": 347
+      "release": 363
     },
     "Normal": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 11,
-      "release": 352
+      "release": 368
     },
     "Bare": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 19,
-      "release": 360
+      "release": 376
     },
     "Slots": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 26,
-      "release": 367
+      "release": 383
     },
     "Agree": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 33,
-      "release": 374
+      "release": 390
     },
     "Facts": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 40,
-      "release": 381
+      "release": 397
     },
     "Align": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 44,
-      "release": 385
+      "release": 401
     },
     "Tests": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 53,
-      "release": 394
+      "release": 410
     },
     "HasCheck": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 55,
-      "release": 396
+      "release": 412
     },
     "Only": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 59,
-      "release": 400
+      "release": 416
     },
     "Miss": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 62,
-      "release": 403
+      "release": 419
     },
     "EqualTest": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 67,
-      "release": 408
+      "release": 424
     },
     "PathOf": {
       "file": "Evaluation/Observation.vt",
       "kind": "rule",
       "line": 70,
-      "release": 411
+      "release": 427
     },
     "PairTerm": {
       "file": "Rule/Pattern.vt",
@@ -3525,241 +3546,241 @@
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 7,
-      "release": 419
+      "release": 435
     },
     "SettlePairs": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 9,
-      "release": 421
+      "release": 437
     },
     "Advance": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 21,
-      "release": 433
+      "release": 449
     },
     "BindName": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 27,
-      "release": 439
+      "release": 455
     },
     "Keep": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 32,
-      "release": 444
+      "release": 460
     },
     "BindValue": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 35,
-      "release": 447
+      "release": 463
     },
     "BindPosition": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 39,
-      "release": 451
+      "release": 467
     },
     "MatchValue": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 46,
-      "release": 458
+      "release": 474
     },
     "MatchPosition": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 56,
-      "release": 468
+      "release": 484
     },
     "Proven": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 69,
-      "release": 481
+      "release": 497
     },
     "Refine": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 71,
-      "release": 483
+      "release": 499
     },
     "ProjectValue": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 81,
-      "release": 493
+      "release": 509
     },
     "ProjectPosition": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 84,
-      "release": 496
+      "release": 512
     },
     "Projected": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 87,
-      "release": 499
+      "release": 515
     },
     "EmptyInput": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 93,
-      "release": 505
+      "release": 521
     },
     "Remember": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 100,
-      "release": 512
+      "release": 528
     },
     "AtomInput": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 104,
-      "release": 516
+      "release": 532
     },
     "PairInput": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 110,
-      "release": 522
+      "release": 538
     },
     "Children": {
       "file": "Rule/Pattern.vt",
       "kind": "rule",
       "line": 117,
-      "release": 529
+      "release": 545
     },
     "Constructor": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 7,
-      "release": 540
+      "release": 556
     },
     "Definition": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 9,
-      "release": 542
+      "release": 558
     },
     "Neighbours": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 18,
-      "release": 551
+      "release": 567
     },
     "NextWord": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 22,
-      "release": 555
+      "release": 571
     },
     "Substitute": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 27,
-      "release": 560
+      "release": 576
     },
     "HeadValue": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 41,
-      "release": 574
+      "release": 590
     },
     "HeadView": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 47,
-      "release": 580
+      "release": 596
     },
     "Unroll": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 58,
-      "release": 591
+      "release": 607
     },
     "FinishRow": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 62,
-      "release": 595
+      "release": 611
     },
     "Exhausted": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 69,
-      "release": 602
+      "release": 618
     },
     "TryValue": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 75,
-      "release": 608
+      "release": 624
     },
     "TryPosition": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 76,
-      "release": 609
+      "release": 625
     },
     "NoRows": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 78,
-      "release": 611
+      "release": 627
     },
     "Search": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 80,
-      "release": 613
+      "release": 629
     },
     "SelectedValue": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 87,
-      "release": 620
+      "release": 636
     },
     "SelectedPosition": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 88,
-      "release": 621
+      "release": 637
     },
     "Selected": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 90,
-      "release": 623
+      "release": 639
     },
     "ValueBody": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 94,
-      "release": 627
+      "release": 643
     },
     "PositionBody": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 96,
-      "release": 629
+      "release": 645
     },
     "Execute": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 102,
-      "release": 635
+      "release": 651
     },
     "Select": {
       "file": "Rule/Candidate.vt",
       "kind": "rule",
       "line": 106,
-      "release": 639
+      "release": 655
     },
     "AtSign": {
       "file": "Syntax/Token.vt",
@@ -3933,325 +3954,325 @@
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 7,
-      "release": 647
+      "release": 663
     },
     "DecimalToken": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 108,
-      "release": 748
+      "release": 764
     },
     "Spell": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 113,
-      "release": 753
+      "release": 769
     },
     "Spelling": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 118,
-      "release": 758
+      "release": 774
     },
     "Flush": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 123,
-      "release": 763
+      "release": 779
     },
     "AsciiRange": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 127,
-      "release": 767
+      "release": 783
     },
     "Increment": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 138,
-      "release": 778
+      "release": 794
     },
     "Rank": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 142,
-      "release": 782
+      "release": 798
     },
     "FirstKind": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 147,
-      "release": 787
+      "release": 803
     },
     "Lex": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 149,
-      "release": 789
+      "release": 805
     },
     "ByteLiteral": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 173,
-      "release": 813
+      "release": 829
     },
     "Unescape": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 182,
-      "release": 822
+      "release": 838
     },
     "ByteLexeme": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 192,
-      "release": 832
+      "release": 848
     },
     "ByteSpelling": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 195,
-      "release": 835
+      "release": 851
     },
     "NextDecimal": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 200,
-      "release": 840
+      "release": 856
     },
     "NextDigit": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 205,
-      "release": 845
+      "release": 861
     },
     "StringTokens": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 217,
-      "release": 857
+      "release": 873
     },
     "InvalidToken": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 222,
-      "release": 862
+      "release": 878
     },
     "SyntaxFailure": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 228,
-      "release": 868
+      "release": 884
     },
     "MissingValue": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 229,
-      "release": 869
+      "release": 885
     },
     "MissingSubject": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 230,
-      "release": 870
+      "release": 886
     },
     "BrokenHeader": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 231,
-      "release": 871
+      "release": 887
     },
     "ReadScan": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 235,
-      "release": 875
+      "release": 891
     },
     "ReadLine": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 246,
-      "release": 886
+      "release": 902
     },
     "QuotedLine": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 261,
-      "release": 901
+      "release": 917
     },
     "Comment": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 267,
-      "release": 907
+      "release": 923
     },
     "Rows": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 272,
-      "release": 912
+      "release": 928
     },
     "Contains": {
       "file": "Syntax/Token.vt",
       "kind": "rule",
       "line": 275,
-      "release": 915
+      "release": 931
     },
     "CheckedItem": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 6,
-      "release": 922
+      "release": 938
     },
     "BitSequence": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 10,
-      "release": 926
+      "release": 942
     },
     "OneItem": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 14,
-      "release": 930
+      "release": 946
     },
     "ReadItems": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 24,
-      "release": 940
+      "release": 956
     },
     "CollectItem": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 29,
-      "release": 945
+      "release": 961
     },
     "Fragments": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 36,
-      "release": 952
+      "release": 968
     },
     "LeadingBits": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 41,
-      "release": 957
+      "release": 973
     },
     "TailTokens": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 46,
-      "release": 962
+      "release": 978
     },
     "Packed": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 55,
-      "release": 971
+      "release": 987
     },
     "PairTokens": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 67,
-      "release": 983
+      "release": 999
     },
     "Cut": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 69,
-      "release": 985
+      "release": 1001
     },
     "WithTail": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 75,
-      "release": 991
+      "release": 1007
     },
     "GroupTokens": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 82,
-      "release": 998
+      "release": 1014
     },
     "ReadHeader": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 86,
-      "release": 1002
+      "release": 1018
     },
     "HeaderAt": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 88,
-      "release": 1004
+      "release": 1020
     },
     "Extra": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 90,
-      "release": 1006
+      "release": 1022
     },
     "Round": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 94,
-      "release": 1010
+      "release": 1026
     },
     "EditLine": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 100,
-      "release": 1016
+      "release": 1032
     },
     "EditLines": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 106,
-      "release": 1022
+      "release": 1038
     },
     "BitTokens": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 110,
-      "release": 1026
+      "release": 1042
     },
     "LiteralGroups": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 115,
-      "release": 1031
+      "release": 1047
     },
     "QuotedCode": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 116,
-      "release": 1032
+      "release": 1048
     },
     "CoreToken": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 119,
-      "release": 1035
+      "release": 1051
     },
     "Gather": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 128,
-      "release": 1044
+      "release": 1060
     },
     "Walk": {
       "file": "Syntax/Legacy.vt",
       "kind": "rule",
       "line": 132,
-      "release": 1048
+      "release": 1064
     },
     "ReadRows": {
       "file": "Syntax/Dialect.vt",
       "kind": "rule",
       "line": 4,
-      "release": 1065
+      "release": 1081
     },
     "Grouped": {
       "file": "Syntax/Quotes.vt",
@@ -4299,49 +4320,49 @@
       "file": "Syntax/Quotes.vt",
       "kind": "rule",
       "line": 6,
-      "release": 1075
+      "release": 1091
     },
     "TreeString": {
       "file": "Syntax/Quotes.vt",
       "kind": "rule",
       "line": 18,
-      "release": 1087
+      "release": 1103
     },
     "TreeComment": {
       "file": "Syntax/Quotes.vt",
       "kind": "rule",
       "line": 21,
-      "release": 1090
+      "release": 1106
     },
     "SeedRows": {
       "file": "Syntax/LegacyRows.vt",
       "kind": "rule",
       "line": 4,
-      "release": 1098
+      "release": 1114
     },
     "TreeRows": {
       "file": "Syntax/Delimiter.vt",
       "kind": "rule",
       "line": 6,
-      "release": 1106
+      "release": 1122
     },
     "TreeLine": {
       "file": "Syntax/Delimiter.vt",
       "kind": "rule",
       "line": 13,
-      "release": 1113
+      "release": 1129
     },
     "TreeWalk": {
       "file": "Syntax/Delimiter.vt",
       "kind": "rule",
       "line": 18,
-      "release": 1118
+      "release": 1134
     },
     "TreeAccessors": {
       "file": "Structure/Cell.vt",
       "kind": "rule",
       "line": 7,
-      "release": 1147
+      "release": 1163
     },
     "Application": {
       "file": "Syntax/Declaration.vt",
@@ -4365,187 +4386,187 @@
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 7,
-      "release": 1158
+      "release": 1174
     },
     "TreeGroups": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 9,
-      "release": 1160
+      "release": 1176
     },
     "FieldNames": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 15,
-      "release": 1166
+      "release": 1182
     },
     "FreshField": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 20,
-      "release": 1171
+      "release": 1187
     },
     "ModuleTables": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 22,
-      "release": 1173
+      "release": 1189
     },
     "MoreTables": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 24,
-      "release": 1175
+      "release": 1191
     },
     "Signatures": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 30,
-      "release": 1181
+      "release": 1197
     },
     "Signature": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 35,
-      "release": 1186
+      "release": 1202
     },
     "HasArgument": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 39,
-      "release": 1190
+      "release": 1206
     },
     "KnownTables": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 43,
-      "release": 1194
+      "release": 1210
     },
     "CheckTables": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 46,
-      "release": 1197
+      "release": 1213
     },
     "VerifiedTables": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 51,
-      "release": 1202
+      "release": 1218
     },
     "ImplicitEntry": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 56,
-      "release": 1207
+      "release": 1223
     },
     "EmptySlot": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 60,
-      "release": 1211
+      "release": 1227
     },
     "LowerGroups": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 62,
-      "release": 1213
+      "release": 1229
     },
     "TreeRules": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 67,
-      "release": 1218
+      "release": 1234
     },
     "Receiver": {
       "file": "Syntax/Declaration.vt",
       "kind": "rule",
       "line": 72,
-      "release": 1223
+      "release": 1239
     },
     "TreeTerm": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 5,
-      "release": 1233
+      "release": 1249
     },
     "ChainParts": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 10,
-      "release": 1238
+      "release": 1254
     },
     "Offer": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 15,
-      "release": 1243
+      "release": 1259
     },
     "ProvideTree": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 20,
-      "release": 1248
+      "release": 1264
     },
     "TreeBody": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 25,
-      "release": 1253
+      "release": 1269
     },
     "TreeArms": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 29,
-      "release": 1257
+      "release": 1273
     },
     "TreeBase": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 36,
-      "release": 1264
+      "release": 1280
     },
     "TreeCall": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 64,
-      "release": 1292
+      "release": 1308
     },
     "TreeSpine": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 66,
-      "release": 1294
+      "release": 1310
     },
     "TreeTail": {
       "file": "Syntax/Tree.vt",
       "kind": "rule",
       "line": 76,
-      "release": 1304
+      "release": 1320
     },
     "SkipLines": {
       "file": "Syntax/Cell.vt",
       "kind": "rule",
       "line": 4,
-      "release": 1313
+      "release": 1329
     },
     "CellSlots": {
       "file": "Syntax/Cell.vt",
       "kind": "rule",
       "line": 9,
-      "release": 1318
+      "release": 1334
     },
     "TreeCell": {
       "file": "Syntax/Cell.vt",
       "kind": "rule",
       "line": 17,
-      "release": 1326
+      "release": 1342
     },
     "CellTokens": {
       "file": "Syntax/Cell.vt",
       "kind": "rule",
       "line": 20,
-      "release": 1329
+      "release": 1345
     },
     "New": {
       "file": "Syntax/Update.vt",
@@ -4557,91 +4578,91 @@
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 6,
-      "release": 1336
+      "release": 1352
     },
     "PatchTable": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 16,
-      "release": 1346
+      "release": 1362
     },
     "PatchKey": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 21,
-      "release": 1351
+      "release": 1367
     },
     "UpdateFields": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 28,
-      "release": 1358
+      "release": 1374
     },
     "NamedEdit": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 31,
-      "release": 1361
+      "release": 1377
     },
     "EditTarget": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 34,
-      "release": 1364
+      "release": 1380
     },
     "AliasEdits": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 40,
-      "release": 1370
+      "release": 1386
     },
     "FillSlots": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 45,
-      "release": 1375
+      "release": 1391
     },
     "FillField": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 50,
-      "release": 1380
+      "release": 1396
     },
     "WriteField": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 55,
-      "release": 1385
+      "release": 1401
     },
     "PatchOne": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 59,
-      "release": 1389
+      "release": 1405
     },
     "OnePatched": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 60,
-      "release": 1390
+      "release": 1406
     },
     "PartialField": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 62,
-      "release": 1392
+      "release": 1408
     },
     "PatchSite": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 64,
-      "release": 1394
+      "release": 1410
     },
     "PatchForm": {
       "file": "Syntax/Update.vt",
       "kind": "rule",
       "line": 68,
-      "release": 1398
+      "release": 1414
     },
     "Root": {
       "file": "Syntax/Scope.vt",
@@ -4653,241 +4674,241 @@
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 9,
-      "release": 1412
+      "release": 1428
     },
     "Stamp": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 13,
-      "release": 1416
+      "release": 1432
     },
     "StampOne": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 17,
-      "release": 1420
+      "release": 1436
     },
     "Finished": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 30,
-      "release": 1433
+      "release": 1449
     },
     "Forest": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 32,
-      "release": 1435
+      "release": 1451
     },
     "ReadLevel": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 36,
-      "release": 1439
+      "release": 1455
     },
     "ReturnKids": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 42,
-      "release": 1445
+      "release": 1461
     },
     "Roots": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 44,
-      "release": 1447
+      "release": 1463
     },
     "ImplicitArm": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 48,
-      "release": 1451
+      "release": 1467
     },
     "ExplicitArm": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 50,
-      "release": 1453
+      "release": 1469
     },
     "ArmParts": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 52,
-      "release": 1455
+      "release": 1471
     },
     "ArmGroup": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 58,
-      "release": 1461
+      "release": 1477
     },
     "Merge": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 60,
-      "release": 1463
+      "release": 1479
     },
     "WrapArms": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 64,
-      "release": 1467
+      "release": 1483
     },
     "ReadAlternatives": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 71,
-      "release": 1474
+      "release": 1490
     },
     "ReadComplete": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 75,
-      "release": 1478
+      "release": 1494
     },
     "ReadExtend": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 81,
-      "release": 1484
+      "release": 1500
     },
     "Paths": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 85,
-      "release": 1488
+      "release": 1504
     },
     "Flatten": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 87,
-      "release": 1490
+      "release": 1506
     },
     "Direct": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 93,
-      "release": 1496
+      "release": 1512
     },
     "OrientPaths": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 100,
-      "release": 1503
+      "release": 1519
     },
     "GatherPaths": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 104,
-      "release": 1507
+      "release": 1523
     },
     "RulePaths": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 109,
-      "release": 1512
+      "release": 1528
     },
     "RuleForest": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 111,
-      "release": 1514
+      "release": 1530
     },
     "RowScope": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 119,
-      "release": 1522
+      "release": 1538
     },
     "RowChoices": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 123,
-      "release": 1526
+      "release": 1542
     },
     "BeginCapture": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 125,
-      "release": 1528
+      "release": 1544
     },
     "CaptureRow": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 128,
-      "release": 1531
+      "release": 1547
     },
     "ContinueRow": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 131,
-      "release": 1534
+      "release": 1550
     },
     "RuleBranch": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 135,
-      "release": 1538
+      "release": 1554
     },
     "LookInside": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 141,
-      "release": 1544
+      "release": 1560
     },
     "ScopeRow": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 143,
-      "release": 1546
+      "release": 1562
     },
     "SplitScope": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 147,
-      "release": 1550
+      "release": 1566
     },
     "Repeated": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 151,
-      "release": 1554
+      "release": 1570
     },
     "DeclareAs": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 153,
-      "release": 1556
+      "release": 1572
     },
     "Collect": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 164,
-      "release": 1567
+      "release": 1583
     },
     "RowNames": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 165,
-      "release": 1568
+      "release": 1584
     },
     "Decl": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 172,
-      "release": 1575
+      "release": 1591
     },
     "NamesIn": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 173,
-      "release": 1576
+      "release": 1592
     },
     "Declare": {
       "file": "Syntax/Scope.vt",
       "kind": "rule",
       "line": 182,
-      "release": 1585
+      "release": 1601
     },
     "InnerMode": {
       "file": "Rule/Binding.vt",
@@ -4911,1159 +4932,1159 @@
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 6,
-      "release": 1596
+      "release": 1612
     },
     "Identity": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 10,
-      "release": 1600
+      "release": 1616
     },
     "AsItem": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 12,
-      "release": 1602
+      "release": 1618
     },
     "LinesAsItems": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 19,
-      "release": 1609
+      "release": 1625
     },
     "Scoped": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 24,
-      "release": 1614
+      "release": 1630
     },
     "ReadResolve": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 27,
-      "release": 1617
+      "release": 1633
     },
     "UpdatedRows": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 36,
-      "release": 1626
+      "release": 1642
     },
     "ExistingOwner": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 41,
-      "release": 1631
+      "release": 1647
     },
     "ResolveToken": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 43,
-      "release": 1633
+      "release": 1649
     },
     "Single": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 63,
-      "release": 1653
+      "release": 1669
     },
     "ReadAttach": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 65,
-      "release": 1655
+      "release": 1671
     },
     "Prepend": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 67,
-      "release": 1657
+      "release": 1673
     },
     "Template": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 71,
-      "release": 1661
+      "release": 1677
     },
     "Field": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 82,
-      "release": 1672
+      "release": 1688
     },
     "Argument": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 91,
-      "release": 1681
+      "release": 1697
     },
     "Numbered": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 101,
-      "release": 1691
+      "release": 1707
     },
     "Inside": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 110,
-      "release": 1700
+      "release": 1716
     },
     "ReadPart": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 114,
-      "release": 1704
+      "release": 1720
     },
     "MarkShared": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 118,
-      "release": 1708
+      "release": 1724
     },
     "IndexArguments": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 123,
-      "release": 1713
+      "release": 1729
     },
     "Index": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 130,
-      "release": 1720
+      "release": 1736
     },
     "IndexTree": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 142,
-      "release": 1732
+      "release": 1748
     },
     "Used": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 146,
-      "release": 1736
+      "release": 1752
     },
     "Also": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 148,
-      "release": 1738
+      "release": 1754
     },
     "ReadReferences": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 152,
-      "release": 1742
+      "release": 1758
     },
     "CheckTies": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 159,
-      "release": 1749
+      "release": 1765
     },
     "CheckBound": {
       "file": "Rule/Binding.vt",
       "kind": "rule",
       "line": 164,
-      "release": 1754
+      "release": 1770
     },
     "Triple": {
       "file": "Rule/Projection.vt",
       "kind": "rule",
       "line": 4,
-      "release": 1762
+      "release": 1778
     },
     "SitePart": {
       "file": "Rule/Projection.vt",
       "kind": "rule",
       "line": 6,
-      "release": 1764
+      "release": 1780
     },
     "CellPart": {
       "file": "Rule/Projection.vt",
       "kind": "rule",
       "line": 11,
-      "release": 1769
+      "release": 1785
     },
     "Expand": {
       "file": "Rule/Projection.vt",
       "kind": "rule",
       "line": 16,
-      "release": 1774
+      "release": 1790
     },
     "Capture": {
       "file": "Rule/Projection.vt",
       "kind": "rule",
       "line": 22,
-      "release": 1780
+      "release": 1796
     },
     "Boundary": {
       "file": "Rule/Projection.vt",
       "kind": "rule",
       "line": 28,
-      "release": 1786
+      "release": 1802
     },
     "EditedTail": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 6,
-      "release": 1797
+      "release": 1813
     },
     "Original": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 10,
-      "release": 1801
+      "release": 1817
     },
     "Edit": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 15,
-      "release": 1806
+      "release": 1822
     },
     "Descend": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 24,
-      "release": 1815
+      "release": 1831
     },
     "EditedHead": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 32,
-      "release": 1823
+      "release": 1839
     },
     "Checked": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 36,
-      "release": 1827
+      "release": 1843
     },
     "CheckRule": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 38,
-      "release": 1829
+      "release": 1845
     },
     "ReadSymbol": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 40,
-      "release": 1831
+      "release": 1847
     },
     "ReadRef": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 42,
-      "release": 1833
+      "release": 1849
     },
     "Rebuilt": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 48,
-      "release": 1839
+      "release": 1855
     },
     "Update": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 52,
-      "release": 1843
+      "release": 1859
     },
     "HeadAt": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 56,
-      "release": 1847
+      "release": 1863
     },
     "Item": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 60,
-      "release": 1851
+      "release": 1867
     },
     "Values": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 67,
-      "release": 1858
+      "release": 1874
     },
     "ReadValue": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 73,
-      "release": 1864
+      "release": 1880
     },
     "Edited": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 84,
-      "release": 1875
+      "release": 1891
     },
     "Changes": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 86,
-      "release": 1877
+      "release": 1893
     },
     "AddChange": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 90,
-      "release": 1881
+      "release": 1897
     },
     "LocalRule": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 92,
-      "release": 1883
+      "release": 1899
     },
     "LocalBody": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 94,
-      "release": 1885
+      "release": 1901
     },
     "ScopedRule": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 97,
-      "release": 1888
+      "release": 1904
     },
     "Define": {
       "file": "Rule/Replacement.vt",
       "kind": "rule",
       "line": 99,
-      "release": 1890
+      "release": 1906
     },
     "CompileAll": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 7,
-      "release": 1899
+      "release": 1915
     },
     "EmitRows": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 9,
-      "release": 1901
+      "release": 1917
     },
     "CaseKey": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 15,
-      "release": 1907
+      "release": 1923
     },
     "CaseTree": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 17,
-      "release": 1909
+      "release": 1925
     },
     "RootTable": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 19,
-      "release": 1911
+      "release": 1927
     },
     "RootPattern": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 22,
-      "release": 1914
+      "release": 1930
     },
     "RootBindings": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 25,
-      "release": 1917
+      "release": 1933
     },
     "RootResult": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 28,
-      "release": 1920
+      "release": 1936
     },
     "ExtendCase": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 33,
-      "release": 1925
+      "release": 1941
     },
     "PrivateSites": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 35,
-      "release": 1927
+      "release": 1943
     },
     "ExtendNames": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 42,
-      "release": 1934
+      "release": 1950
     },
     "NewBinding": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 48,
-      "release": 1940
+      "release": 1956
     },
     "TableBody": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 52,
-      "release": 1944
+      "release": 1960
     },
     "ReadArms": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 55,
-      "release": 1947
+      "release": 1963
     },
     "ReadArm": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 60,
-      "release": 1952
+      "release": 1968
     },
     "ArmTree": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 63,
-      "release": 1955
+      "release": 1971
     },
     "ArmNames": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 64,
-      "release": 1956
+      "release": 1972
     },
     "ValidArm": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 69,
-      "release": 1961
+      "release": 1977
     },
     "ArmValue": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 73,
-      "release": 1965
+      "release": 1981
     },
     "TableArms": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 79,
-      "release": 1971
+      "release": 1987
     },
     "NeededSlots": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 81,
-      "release": 1973
+      "release": 1989
     },
     "NeedSlot": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 86,
-      "release": 1978
+      "release": 1994
     },
     "AddSlot": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 91,
-      "release": 1983
+      "release": 1999
     },
     "ArmReads": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 95,
-      "release": 1987
+      "release": 2003
     },
     "TableSlots": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 99,
-      "release": 1991
+      "release": 2007
     },
     "EmitArms": {
       "file": "Rule/Local.vt",
       "kind": "rule",
       "line": 101,
-      "release": 1993
+      "release": 2009
     },
     "SourcePaths": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 4,
-      "release": 2001
+      "release": 2017
     },
     "Compile": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 7,
-      "release": 2004
+      "release": 2020
     },
     "Exports": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 9,
-      "release": 2006
+      "release": 2022
     },
     "ReadImports": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 13,
-      "release": 2010
+      "release": 2026
     },
     "ExportLine": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 14,
-      "release": 2011
+      "release": 2027
     },
     "Public": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 17,
-      "release": 2014
+      "release": 2030
     },
     "HeaderLine": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 19,
-      "release": 2016
+      "release": 2032
     },
     "CheckedHeader": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 23,
-      "release": 2020
+      "release": 2036
     },
     "HeaderEnd": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 24,
-      "release": 2021
+      "release": 2037
     },
     "ReadProgram": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 34,
-      "release": 2031
+      "release": 2047
     },
     "Interpret": {
       "file": "Syntax/Source.vt",
       "kind": "rule",
       "line": 37,
-      "release": 2034
+      "release": 2050
     },
     "CodeRange": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2041
+      "release": 2057
     },
     "Text": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 25,
-      "release": 2060
+      "release": 2076
     },
     "Framed": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 30,
-      "release": 2065
+      "release": 2081
     },
     "EndRecord": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 34,
-      "release": 2069
+      "release": 2085
     },
     "DigitsForSize": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 36,
-      "release": 2071
+      "release": 2087
     },
     "TakeBlocks": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 38,
-      "release": 2073
+      "release": 2089
     },
     "TakeBlock": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 42,
-      "release": 2077
+      "release": 2093
     },
     "TakeDigits": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 47,
-      "release": 2082
+      "release": 2098
     },
     "DigitSlots": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 51,
-      "release": 2086
+      "release": 2102
     },
     "SizeDigits": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 55,
-      "release": 2090
+      "release": 2106
     },
     "PositiveSize": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 59,
-      "release": 2094
+      "release": 2110
     },
     "Record": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 61,
-      "release": 2096
+      "release": 2112
     },
     "FilePairs": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 65,
-      "release": 2100
+      "release": 2116
     },
     "FileName": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 69,
-      "release": 2104
+      "release": 2120
     },
     "FileBody": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 71,
-      "release": 2106
+      "release": 2122
     },
     "Sources": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 74,
-      "release": 2109
+      "release": 2125
     },
     "PacketFiles": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 79,
-      "release": 2114
+      "release": 2130
     },
     "SourcesOf": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 83,
-      "release": 2118
+      "release": 2134
     },
     "FragmentsOf": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 89,
-      "release": 2124
+      "release": 2140
     },
     "ArgumentsOf": {
       "file": "Project/Fragment.vt",
       "kind": "rule",
       "line": 94,
-      "release": 2129
+      "release": 2145
     },
     "OneWord": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2138
+      "release": 2154
     },
     "UnitSymbol": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 10,
-      "release": 2142
+      "release": 2158
     },
     "WordsIn": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 12,
-      "release": 2144
+      "release": 2160
     },
     "Names": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 19,
-      "release": 2151
+      "release": 2167
     },
     "InvalidPart": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 21,
-      "release": 2153
+      "release": 2169
     },
     "Initial": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 23,
-      "release": 2155
+      "release": 2171
     },
     "Following": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 28,
-      "release": 2160
+      "release": 2176
     },
     "Continuation": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 32,
-      "release": 2164
+      "release": 2180
     },
     "Component": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 38,
-      "release": 2170
+      "release": 2186
     },
     "UnitPath": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 42,
-      "release": 2174
+      "release": 2190
     },
     "Components": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 44,
-      "release": 2176
+      "release": 2192
     },
     "UnitAddress": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 51,
-      "release": 2183
+      "release": 2199
     },
     "UnitSibling": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 53,
-      "release": 2185
+      "release": 2201
     },
     "Under": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 57,
-      "release": 2189
+      "release": 2205
     },
     "CleanSegment": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 61,
-      "release": 2193
+      "release": 2209
     },
     "Segment": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 63,
-      "release": 2195
+      "release": 2211
     },
     "Instance": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 65,
-      "release": 2197
+      "release": 2213
     },
     "PortName": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 67,
-      "release": 2199
+      "release": 2215
     },
     "Ports": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 72,
-      "release": 2204
+      "release": 2220
     },
     "Bindings": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 78,
-      "release": 2210
+      "release": 2226
     },
     "NestedGroup": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 83,
-      "release": 2215
+      "release": 2231
     },
     "GroupOf": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 89,
-      "release": 2221
+      "release": 2237
     },
     "LastPart": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 95,
-      "release": 2227
+      "release": 2243
     },
     "Parent": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 100,
-      "release": 2232
+      "release": 2248
     },
     "Relative": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 104,
-      "release": 2236
+      "release": 2252
     },
     "Target": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 109,
-      "release": 2241
+      "release": 2257
     },
     "SameNames": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 113,
-      "release": 2245
+      "release": 2261
     },
     "MoreNames": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 116,
-      "release": 2248
+      "release": 2264
     },
     "Imported": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 120,
-      "release": 2252
+      "release": 2268
     },
     "Links": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 125,
-      "release": 2257
+      "release": 2273
     },
     "Descriptions": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 129,
-      "release": 2261
+      "release": 2277
     },
     "Description": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 134,
-      "release": 2266
+      "release": 2282
     },
     "Unpack": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 137,
-      "release": 2269
+      "release": 2285
     },
     "EvaluateProject": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 143,
-      "release": 2275
+      "release": 2291
     },
     "DescribeProject": {
       "file": "Project/Owner.vt",
       "kind": "rule",
       "line": 148,
-      "release": 2280
+      "release": 2296
     },
     "Expose": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 8,
-      "release": 2289
+      "release": 2305
     },
     "Export": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 12,
-      "release": 2293
+      "release": 2309
     },
     "Published": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 15,
-      "release": 2296
+      "release": 2312
     },
     "Interface": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 17,
-      "release": 2298
+      "release": 2314
     },
     "OwnedKey": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 19,
-      "release": 2300
+      "release": 2316
     },
     "LocalNames": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 21,
-      "release": 2302
+      "release": 2318
     },
     "AtomNames": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 26,
-      "release": 2307
+      "release": 2323
     },
     "UnitImports": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 30,
-      "release": 2311
+      "release": 2327
     },
     "DeclareUnit": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 35,
-      "release": 2316
+      "release": 2332
     },
     "UnitRows": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 39,
-      "release": 2320
+      "release": 2336
     },
     "IndexUnits": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 43,
-      "release": 2324
+      "release": 2340
     },
     "LocateEntry": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 48,
-      "release": 2329
+      "release": 2345
     },
     "SelectEntry": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 54,
-      "release": 2335
+      "release": 2351
     },
     "PublicBinding": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 56,
-      "release": 2337
+      "release": 2353
     },
     "UnitResolve": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 61,
-      "release": 2342
+      "release": 2358
     },
     "FromUnit": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 66,
-      "release": 2347
+      "release": 2363
     },
     "BindingsOf": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 70,
-      "release": 2351
+      "release": 2367
     },
     "Resolved": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 75,
-      "release": 2356
+      "release": 2372
     },
     "ResolveUnits": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 78,
-      "release": 2359
+      "release": 2375
     },
     "CloseProject": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 84,
-      "release": 2365
+      "release": 2381
     },
     "Arrange": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 87,
-      "release": 2368
+      "release": 2384
     },
     "Project": {
       "file": "Project/Publication.vt",
       "kind": "rule",
       "line": 91,
-      "release": 2372
+      "release": 2388
     },
     "AddOnce": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2379
+      "release": 2395
     },
     "CheckOwners": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 10,
-      "release": 2383
+      "release": 2399
     },
     "UsedOwner": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 14,
-      "release": 2387
+      "release": 2403
     },
     "Default": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 16,
-      "release": 2389
+      "release": 2405
     },
     "Below": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 18,
-      "release": 2391
+      "release": 2407
     },
     "Location": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 24,
-      "release": 2397
+      "release": 2413
     },
     "AtLevel": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 26,
-      "release": 2399
+      "release": 2415
     },
     "Include": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 34,
-      "release": 2407
+      "release": 2423
     },
     "FinishedUnit": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 36,
-      "release": 2409
+      "release": 2425
     },
     "PortUsed": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 39,
-      "release": 2412
+      "release": 2428
     },
     "CheckPorts": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 43,
-      "release": 2416
+      "release": 2432
     },
     "Edge": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 47,
-      "release": 2420
+      "release": 2436
     },
     "CheckedPrefix": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 49,
-      "release": 2422
+      "release": 2438
     },
     "Qualified": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 52,
-      "release": 2425
+      "release": 2441
     },
     "Reference": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 56,
-      "release": 2429
+      "release": 2445
     },
     "Edges": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 61,
-      "release": 2434
+      "release": 2450
     },
     "UnitAttach": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 65,
-      "release": 2438
+      "release": 2454
     },
     "UnitVisit": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 69,
-      "release": 2442
+      "release": 2458
     },
     "Known": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 72,
-      "release": 2445
+      "release": 2461
     },
     "OpenFile": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 77,
-      "release": 2450
+      "release": 2466
     },
     "OpenUnit": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 80,
-      "release": 2453
+      "release": 2469
     },
     "Unit": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 85,
-      "release": 2458
+      "release": 2474
     },
     "UnitReach": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 88,
-      "release": 2461
+      "release": 2477
     },
     "UnitFollow": {
       "file": "Project/Visit.vt",
       "kind": "rule",
       "line": 93,
-      "release": 2466
+      "release": 2482
     },
     "ProjectRead": {
       "file": "Project/Request.vt",
@@ -6087,145 +6108,145 @@
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2474
+      "release": 2490
     },
     "Pending": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 8,
-      "release": 2476
+      "release": 2492
     },
     "Producer": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 12,
-      "release": 2480
+      "release": 2496
     },
     "Supplied": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 15,
-      "release": 2483
+      "release": 2499
     },
     "SourceKey": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 19,
-      "release": 2487
+      "release": 2503
     },
     "MergeKeys": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 21,
-      "release": 2489
+      "release": 2505
     },
     "Parts": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 23,
-      "release": 2491
+      "release": 2507
     },
     "UnitPart": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 27,
-      "release": 2495
+      "release": 2511
     },
     "ContinueParts": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 36,
-      "release": 2504
+      "release": 2520
     },
     "PrependUnit": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 38,
-      "release": 2506
+      "release": 2522
     },
     "CollectParts": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 41,
-      "release": 2509
+      "release": 2525
     },
     "UnitKeys": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 46,
-      "release": 2514
+      "release": 2530
     },
     "Materialize": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 48,
-      "release": 2516
+      "release": 2532
     },
     "Canonical": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 53,
-      "release": 2521
+      "release": 2537
     },
     "Resume": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 55,
-      "release": 2523
+      "release": 2539
     },
     "Goal": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 59,
-      "release": 2527
+      "release": 2543
     },
     "UnitRoot": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 62,
-      "release": 2530
+      "release": 2546
     },
     "Discover": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 67,
-      "release": 2535
+      "release": 2551
     },
     "Gathered": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 70,
-      "release": 2538
+      "release": 2554
     },
     "NextStep": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 77,
-      "release": 2545
+      "release": 2561
     },
     "Generate": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 83,
-      "release": 2551
+      "release": 2567
     },
     "BeginBuild": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 86,
-      "release": 2554
+      "release": 2570
     },
     "StartBuild": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 88,
-      "release": 2556
+      "release": 2572
     },
     "Demand": {
       "file": "Project/Request.vt",
       "kind": "rule",
       "line": 92,
-      "release": 2560
+      "release": 2576
     },
     "Constant": {
       "file": "Compilation/Construction.vt",
@@ -6255,43 +6276,43 @@
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2567
+      "release": 2583
     },
     "Sibling": {
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 14,
-      "release": 2575
+      "release": 2591
     },
     "Pair": {
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 20,
-      "release": 2581
+      "release": 2597
     },
     "Combine": {
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 24,
-      "release": 2585
+      "release": 2601
     },
     "Destination": {
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 32,
-      "release": 2593
+      "release": 2609
     },
     "Named": {
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 36,
-      "release": 2597
+      "release": 2613
     },
     "Encode": {
       "file": "Compilation/Construction.vt",
       "kind": "rule",
       "line": 40,
-      "release": 2601
+      "release": 2617
     },
     "Decide": {
       "file": "Compilation/Guard.vt",
@@ -6309,115 +6330,115 @@
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 8,
-      "release": 2619
+      "release": 2635
     },
     "Covered": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 12,
-      "release": 2623
+      "release": 2639
     },
     "Guard": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 21,
-      "release": 2632
+      "release": 2648
     },
     "Guarded": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 25,
-      "release": 2636
+      "release": 2652
     },
     "Alternatives": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 29,
-      "release": 2640
+      "release": 2656
     },
     "ChooseClause": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 31,
-      "release": 2642
+      "release": 2658
     },
     "Candidate": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 38,
-      "release": 2649
+      "release": 2665
     },
     "Clause": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 43,
-      "release": 2654
+      "release": 2670
     },
     "GuardRows": {
       "file": "Compilation/Guard.vt",
       "kind": "rule",
       "line": 50,
-      "release": 2661
+      "release": 2677
     },
     "References": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 9,
-      "release": 2674
+      "release": 2690
     },
     "Incoming": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 19,
-      "release": 2684
+      "release": 2700
     },
     "Carry": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 23,
-      "release": 2688
+      "release": 2704
     },
     "Closed": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 32,
-      "release": 2697
+      "release": 2713
     },
     "BothClosed": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 37,
-      "release": 2702
+      "release": 2718
     },
     "Supply": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 41,
-      "release": 2706
+      "release": 2722
     },
     "JoinRows": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 51,
-      "release": 2716
+      "release": 2732
     },
     "Fill": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 56,
-      "release": 2721
+      "release": 2737
     },
     "Rules": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 64,
-      "release": 2729
+      "release": 2745
     },
     "Specialize": {
       "file": "Compilation/Reachability.vt",
       "kind": "rule",
       "line": 70,
-      "release": 2735
+      "release": 2751
     },
     "Local": {
       "file": "Compilation/Loop.vt",
@@ -6441,151 +6462,151 @@
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2743
+      "release": 2759
     },
     "EdgesTo": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 10,
-      "release": 2747
+      "release": 2763
     },
     "TailOf": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 14,
-      "release": 2751
+      "release": 2767
     },
     "OnEdges": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 19,
-      "release": 2756
+      "release": 2772
     },
     "LeftOf": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 26,
-      "release": 2763
+      "release": 2779
     },
     "RightOf": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 30,
-      "release": 2767
+      "release": 2783
     },
     "Assign": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 36,
-      "release": 2773
+      "release": 2789
     },
     "Unchanged": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 42,
-      "release": 2779
+      "release": 2795
     },
     "Allocate": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 46,
-      "release": 2783
+      "release": 2799
     },
     "AssignRight": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 50,
-      "release": 2787
+      "release": 2803
     },
     "Assigned": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 54,
-      "release": 2791
+      "release": 2807
     },
     "LoopRows": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 61,
-      "release": 2798
+      "release": 2814
     },
     "DropSites": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 68,
-      "release": 2805
+      "release": 2821
     },
     "LoopGroup": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 72,
-      "release": 2809
+      "release": 2825
     },
     "LoopMore": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 75,
-      "release": 2812
+      "release": 2828
     },
     "Uses": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 81,
-      "release": 2818
+      "release": 2834
     },
     "Reachable": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 88,
-      "release": 2825
+      "release": 2841
     },
     "Needed": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 93,
-      "release": 2830
+      "release": 2846
     },
     "RetainedRows": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 98,
-      "release": 2835
+      "release": 2851
     },
     "Enter": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 103,
-      "release": 2840
+      "release": 2856
     },
     "Visit": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 108,
-      "release": 2845
+      "release": 2861
     },
     "Reach": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 116,
-      "release": 2853
+      "release": 2869
     },
     "GroupRows": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 121,
-      "release": 2858
+      "release": 2874
     },
     "AddRow": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 127,
-      "release": 2864
+      "release": 2880
     },
     "LowerRules": {
       "file": "Compilation/Loop.vt",
       "kind": "rule",
       "line": 134,
-      "release": 2871
+      "release": 2887
     },
     "Leaf": {
       "file": "Evaluation/Continuation.vt",
@@ -6915,175 +6936,175 @@
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 8,
-      "release": 2880
+      "release": 2896
     },
     "AtBase": {
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 13,
-      "release": 2885
+      "release": 2901
     },
     "TakeWord": {
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 20,
-      "release": 2892
+      "release": 2908
     },
     "LoadValue": {
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 25,
-      "release": 2897
+      "release": 2913
     },
     "Across": {
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 52,
-      "release": 2924
+      "release": 2940
     },
     "ReturnTo": {
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 62,
-      "release": 2934
+      "release": 2950
     },
     "EndTerm": {
       "file": "Evaluation/Continuation.vt",
       "kind": "rule",
       "line": 66,
-      "release": 2938
+      "release": 2954
     },
     "AtView": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 6,
-      "release": 2963
+      "release": 2979
     },
     "Transfers": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 21,
-      "release": 2978
+      "release": 2994
     },
     "FirstValues": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 27,
-      "release": 2984
+      "release": 3000
     },
     "Initialize": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 31,
-      "release": 2988
+      "release": 3004
     },
     "OriginOf": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 38,
-      "release": 2995
+      "release": 3011
     },
     "Reads": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 60,
-      "release": 3017
+      "release": 3033
     },
     "Remaining": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 68,
-      "release": 3025
+      "release": 3041
     },
     "LaterRead": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 75,
-      "release": 3032
+      "release": 3048
     },
     "Transfer": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 79,
-      "release": 3036
+      "release": 3052
     },
     "CommitAt": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 84,
-      "release": 3041
+      "release": 3057
     },
     "PlaceValue": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 88,
-      "release": 3045
+      "release": 3061
     },
     "HoldValue": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 93,
-      "release": 3050
+      "release": 3066
     },
     "CanOrder": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 97,
-      "release": 3054
+      "release": 3070
     },
     "Drain": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 104,
-      "release": 3061
+      "release": 3077
     },
     "CanWrite": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 110,
-      "release": 3067
+      "release": 3083
     },
     "Circuits": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 115,
-      "release": 3072
+      "release": 3088
     },
     "Vacant": {
       "file": "Compilation/Lifetime.vt",
       "kind": "rule",
       "line": 121,
-      "release": 3078
+      "release": 3094
     },
     "LoopTerm": {
       "file": "Compilation/Transfer.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3088
+      "release": 3104
     },
     "LoopReturn": {
       "file": "Compilation/Transfer.vt",
       "kind": "rule",
       "line": 15,
-      "release": 3099
+      "release": 3115
     },
     "PairAt": {
       "file": "Compilation/Transfer.vt",
       "kind": "rule",
       "line": 21,
-      "release": 3105
+      "release": 3121
     },
     "BindPair": {
       "file": "Compilation/Transfer.vt",
       "kind": "rule",
       "line": 23,
-      "release": 3107
+      "release": 3123
     },
     "IntoPair": {
       "file": "Compilation/Transfer.vt",
       "kind": "rule",
       "line": 34,
-      "release": 3118
+      "release": 3134
     },
     "Label": {
       "file": "Evaluation/Sharing.vt",
@@ -7095,73 +7116,73 @@
       "file": "Evaluation/Sharing.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3123
+      "release": 3139
     },
     "Blocks": {
       "file": "Evaluation/Sharing.vt",
       "kind": "rule",
       "line": 9,
-      "release": 3128
+      "release": 3144
     },
     "FirstKey": {
       "file": "Evaluation/Sharing.vt",
       "kind": "rule",
       "line": 16,
-      "release": 3135
+      "release": 3151
     },
     "Share": {
       "file": "Evaluation/Sharing.vt",
       "kind": "rule",
       "line": 26,
-      "release": 3145
+      "release": 3161
     },
     "InternTerm": {
       "file": "Evaluation/Sharing.vt",
       "kind": "rule",
       "line": 31,
-      "release": 3150
+      "release": 3166
     },
     "Reuse": {
       "file": "Evaluation/Sharing.vt",
       "kind": "rule",
       "line": 38,
-      "release": 3157
+      "release": 3173
     },
     "Projection": {
       "file": "Evaluation/Projection.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3173
+      "release": 3189
     },
     "Needs": {
       "file": "Evaluation/Projection.vt",
       "kind": "rule",
       "line": 29,
-      "release": 3196
+      "release": 3212
     },
     "IncludeProjection": {
       "file": "Evaluation/Projection.vt",
       "kind": "rule",
       "line": 35,
-      "release": 3202
+      "release": 3218
     },
     "Native": {
       "file": "Evaluation/Projection.vt",
       "kind": "rule",
       "line": 42,
-      "release": 3209
+      "release": 3225
     },
     "IncludeView": {
       "file": "Evaluation/Projection.vt",
       "kind": "rule",
       "line": 46,
-      "release": 3213
+      "release": 3229
     },
     "StoredForm": {
       "file": "Evaluation/Projection.vt",
       "kind": "rule",
       "line": 48,
-      "release": 3215
+      "release": 3231
     },
     "ReturnConstructor": {
       "file": "Target/ISA/RV64I/Indirect.vt",
@@ -7173,265 +7194,265 @@
       "file": "Target/ISA/RV64I/Indirect.vt",
       "kind": "rule",
       "line": 7,
-      "release": 3227
+      "release": 3243
     },
     "Gate": {
       "file": "Target/ISA/RV64I/Indirect.vt",
       "kind": "rule",
       "line": 9,
-      "release": 3229
+      "release": 3245
     },
     "GateCode": {
       "file": "Target/ISA/RV64I/Indirect.vt",
       "kind": "rule",
       "line": 11,
-      "release": 3231
+      "release": 3247
     },
     "Regroup": {
       "file": "Target/ISA/RV64I/Indirect.vt",
       "kind": "rule",
       "line": 32,
-      "release": 3252
+      "release": 3268
     },
     "RunTarget": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 8,
-      "release": 3262
+      "release": 3278
     },
     "TryTarget": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 10,
-      "release": 3264
+      "release": 3280
     },
     "TargetSelection": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 11,
-      "release": 3265
+      "release": 3281
     },
     "TargetExhausted": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 16,
-      "release": 3270
+      "release": 3286
     },
     "TargetMatch": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 24,
-      "release": 3278
+      "release": 3294
     },
     "BindTarget": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 37,
-      "release": 3291
+      "release": 3307
     },
     "ContinueTest": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 42,
-      "release": 3296
+      "release": 3312
     },
     "TargetView": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 47,
-      "release": 3301
+      "release": 3317
     },
     "TargetLeaves": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 50,
-      "release": 3304
+      "release": 3320
     },
     "TargetNormal": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 56,
-      "release": 3310
+      "release": 3326
     },
     "ClosedLeaves": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 60,
-      "release": 3314
+      "release": 3330
     },
     "TargetEqual": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 67,
-      "release": 3321
+      "release": 3337
     },
     "NextTest": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 79,
-      "release": 3333
+      "release": 3349
     },
     "LiteralTest": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 82,
-      "release": 3336
+      "release": 3352
     },
     "ValidTest": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 86,
-      "release": 3340
+      "release": 3356
     },
     "RecallTest": {
       "file": "Evaluation/Specialization.vt",
       "kind": "rule",
       "line": 89,
-      "release": 3343
+      "release": 3359
     },
     "ProgramImage": {
       "file": "Compilation/Program.vt",
       "kind": "rule",
       "line": 8,
-      "release": 3355
+      "release": 3371
     },
     "StreamImage": {
       "file": "Compilation/Program.vt",
       "kind": "rule",
       "line": 13,
-      "release": 3360
+      "release": 3376
     },
     "PlatformKey": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3365
+      "release": 3381
     },
     "LocationKey": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 5,
-      "release": 3366
+      "release": 3382
     },
     "AccessKey": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3367
+      "release": 3383
     },
     "PlatformChoice": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 8,
-      "release": 3369
+      "release": 3385
     },
     "DefaultPlatform": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 14,
-      "release": 3375
+      "release": 3391
     },
     "DefaultRegisters": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 17,
-      "release": 3378
+      "release": 3394
     },
     "EnoughSlots": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 19,
-      "release": 3380
+      "release": 3396
     },
     "Pool": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 24,
-      "release": 3385
+      "release": 3401
     },
     "NumberKey": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 26,
-      "release": 3387
+      "release": 3403
     },
     "DefaultSites": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 27,
-      "release": 3388
+      "release": 3404
     },
     "UserPlatform": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 31,
-      "release": 3392
+      "release": 3408
     },
     "RegisterList": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 38,
-      "release": 3399
+      "release": 3415
     },
     "ValidRegister": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 43,
-      "release": 3404
+      "release": 3420
     },
     "ValidSites": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 44,
-      "release": 3405
+      "release": 3421
     },
     "PlatformInput": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 49,
-      "release": 3410
+      "release": 3426
     },
     "CheckReserved": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 51,
-      "release": 3412
+      "release": 3428
     },
     "CallerSaved": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 52,
-      "release": 3413
+      "release": 3429
     },
     "StartMachine": {
       "file": "Target/ABI/Platform.vt",
       "kind": "rule",
       "line": 54,
-      "release": 3415
+      "release": 3431
     },
     "WindowBase": {
       "file": "Target/ABI/State.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3421
+      "release": 3437
     },
     "DataRegisters": {
       "file": "Target/ABI/State.vt",
       "kind": "rule",
       "line": 5,
-      "release": 3422
+      "release": 3438
     },
     "StateProbes": {
       "file": "Target/ABI/State.vt",
       "kind": "rule",
       "line": 7,
-      "release": 3424
+      "release": 3440
     },
     "WithProbes": {
       "file": "Target/ABI/State.vt",
       "kind": "rule",
       "line": 8,
-      "release": 3425
+      "release": 3441
     },
     "RegisterLocation": {
       "file": "Machine/Version.vt",
@@ -7527,109 +7548,109 @@
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3435
+      "release": 3451
     },
     "StateDecision": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 11,
-      "release": 3442
+      "release": 3458
     },
     "TargetPhases": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 17,
-      "release": 3448
+      "release": 3464
     },
     "DecidePhases": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 18,
-      "release": 3449
+      "release": 3465
     },
     "PendingTest": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 19,
-      "release": 3450
+      "release": 3466
     },
     "CompareOperands": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 28,
-      "release": 3459
+      "release": 3475
     },
     "KnownOperands": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 30,
-      "release": 3461
+      "release": 3477
     },
     "DecideOperands": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 35,
-      "release": 3466
+      "release": 3482
     },
     "StatePhases": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 40,
-      "release": 3471
+      "release": 3487
     },
     "ResultCells": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 45,
-      "release": 3476
+      "release": 3492
     },
     "ResultCell": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 59,
-      "release": 3490
+      "release": 3506
     },
     "StateDestination": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 60,
-      "release": 3491
+      "release": 3507
     },
     "ReadOnlyDemand": {
       "file": "Machine/Version.vt",
       "kind": "rule",
       "line": 64,
-      "release": 3495
+      "release": 3511
     },
     "ContentSource": {
       "file": "Machine/Content.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3500
+      "release": 3516
     },
     "AddWords": {
       "file": "Machine/Content.vt",
       "kind": "rule",
       "line": 15,
-      "release": 3511
+      "release": 3527
     },
     "IsDecimal": {
       "file": "Machine/Content.vt",
       "kind": "rule",
       "line": 20,
-      "release": 3516
+      "release": 3532
     },
     "IsNumeral": {
       "file": "Machine/Content.vt",
       "kind": "rule",
       "line": 23,
-      "release": 3519
+      "release": 3535
     },
     "WordBits": {
       "file": "Machine/Content.vt",
       "kind": "rule",
       "line": 25,
-      "release": 3521
+      "release": 3537
     },
     "ReadAccess": {
       "file": "Machine/Access.vt",
@@ -7647,49 +7668,49 @@
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 7,
-      "release": 3537
+      "release": 3553
     },
     "Mapped": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 12,
-      "release": 3542
+      "release": 3558
     },
     "AccessInput": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 20,
-      "release": 3550
+      "release": 3566
     },
     "DigitOctet": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 25,
-      "release": 3555
+      "release": 3571
     },
     "MagnitudeText": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 26,
-      "release": 3556
+      "release": 3572
     },
     "SmallNumber": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 27,
-      "release": 3557
+      "release": 3573
     },
     "ByteNumber": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 30,
-      "release": 3560
+      "release": 3576
     },
     "ValidByte": {
       "file": "Machine/Access.vt",
       "kind": "rule",
       "line": 31,
-      "release": 3561
+      "release": 3577
     },
     "Add": {
       "file": "Target/ISA/RV64I/Fields.vt",
@@ -7833,37 +7854,37 @@
       "file": "Target/ISA/RV64I/Fields.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3570
+      "release": 3586
     },
     "LittleEndian": {
       "file": "Target/ISA/RV64I/Fields.vt",
       "kind": "rule",
       "line": 11,
-      "release": 3575
+      "release": 3591
     },
     "Fields": {
       "file": "Target/ISA/RV64I/Fields.vt",
       "kind": "rule",
       "line": 15,
-      "release": 3579
+      "release": 3595
     },
     "Numbers": {
       "file": "Target/ISA/RV64I/Fields.vt",
       "kind": "rule",
       "line": 16,
-      "release": 3580
+      "release": 3596
     },
     "FieldEntry": {
       "file": "Target/ISA/RV64I/Fields.vt",
       "kind": "rule",
       "line": 17,
-      "release": 3581
+      "release": 3597
     },
     "FieldViews": {
       "file": "Target/ISA/RV64I/Fields.vt",
       "kind": "rule",
       "line": 18,
-      "release": 3582
+      "release": 3598
     },
     "Zero": {
       "file": "Target/ABI/Registers.vt",
@@ -8031,19 +8052,19 @@
       "file": "Target/ABI/Registers.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3589
+      "release": 3605
     },
     "OperandPool": {
       "file": "Target/ABI/Registers.vt",
       "kind": "rule",
       "line": 19,
-      "release": 3602
+      "release": 3618
     },
     "Home": {
       "file": "Target/ABI/Lifetimes.vt",
       "kind": "rule",
       "line": 5,
-      "release": 3608
+      "release": 3624
     },
     "TailFirst": {
       "file": "Target/ABI/Entry.vt",
@@ -8079,13 +8100,13 @@
       "file": "Target/ABI/Entry.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3669
+      "release": 3685
     },
     "EntryStub": {
       "file": "Target/ABI/Entry.vt",
       "kind": "rule",
       "line": 45,
-      "release": 3708
+      "release": 3724
     },
     "Boot": {
       "file": "Target/System/Process.vt",
@@ -8109,31 +8130,31 @@
       "file": "Target/System/Process.vt",
       "kind": "rule",
       "line": 5,
-      "release": 3714
+      "release": 3730
     },
     "ProgramStart": {
       "file": "Target/System/Process.vt",
       "kind": "rule",
       "line": 22,
-      "release": 3731
+      "release": 3747
     },
     "ServiceWidth": {
       "file": "Target/System/Process.vt",
       "kind": "rule",
       "line": 30,
-      "release": 3739
+      "release": 3755
     },
     "SystemService": {
       "file": "Target/System/Process.vt",
       "kind": "rule",
       "line": 32,
-      "release": 3741
+      "release": 3757
     },
     "ProcessExit": {
       "file": "Target/System/Process.vt",
       "kind": "rule",
       "line": 38,
-      "release": 3747
+      "release": 3763
     },
     "Exit": {
       "file": "Target/System/State.vt",
@@ -8157,19 +8178,19 @@
       "file": "Target/System/State.vt",
       "kind": "rule",
       "line": 5,
-      "release": 3757
+      "release": 3773
     },
     "BranchFailure": {
       "file": "Target/System/State.vt",
       "kind": "rule",
       "line": 7,
-      "release": 3759
+      "release": 3775
     },
     "StateErrors": {
       "file": "Target/System/State.vt",
       "kind": "rule",
       "line": 12,
-      "release": 3764
+      "release": 3780
     },
     "ReadBytes": {
       "file": "Target/System/ByteService.vt",
@@ -8199,7 +8220,7 @@
       "file": "Target/System/ByteService.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3781
+      "release": 3797
     },
     "InitialBytes": {
       "file": "Target/System/Memory.vt",
@@ -8229,355 +8250,355 @@
       "file": "Target/System/Memory.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3818
+      "release": 3834
     },
     "InitialRegion": {
       "file": "Target/System/Quota.vt",
       "kind": "rule",
       "line": 3,
-      "release": 3842
+      "release": 3858
     },
     "MaximumRegion": {
       "file": "Target/System/Quota.vt",
       "kind": "rule",
       "line": 4,
-      "release": 3843
+      "release": 3859
     },
     "ObservationDirectory": {
       "file": "Target/Image/Directory.vt",
       "kind": "rule",
       "line": 5,
-      "release": 3849
+      "release": 3865
     },
     "ObservedRegister": {
       "file": "Target/Image/Directory.vt",
       "kind": "rule",
       "line": 49,
-      "release": 3893
+      "release": 3909
     },
     "Register": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 6,
-      "release": 3900
+      "release": 3916
     },
     "Physical": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 9,
-      "release": 3903
+      "release": 3919
     },
     "RegisterField": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 13,
-      "release": 3907
+      "release": 3923
     },
     "ForwardField": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 14,
-      "release": 3908
+      "release": 3924
     },
     "BackwardField": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 15,
-      "release": 3909
+      "release": 3925
     },
     "Displacement": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 17,
-      "release": 3911
+      "release": 3927
     },
     "Magnitude": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 28,
-      "release": 3922
+      "release": 3938
     },
     "Shift": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 32,
-      "release": 3926
+      "release": 3942
     },
     "Distance": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 34,
-      "release": 3928
+      "release": 3944
     },
     "Addressed": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 43,
-      "release": 3937
+      "release": 3953
     },
     "BaseAt": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 46,
-      "release": 3940
+      "release": 3956
     },
     "TryBase": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 50,
-      "release": 3944
+      "release": 3960
     },
     "BaseOffset": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 55,
-      "release": 3949
+      "release": 3965
     },
     "RV64I": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 63,
-      "release": 3957
+      "release": 3973
     },
     "RFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 89,
-      "release": 3983
+      "release": 3999
     },
     "IFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 92,
-      "release": 3986
+      "release": 4002
     },
     "UFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 95,
-      "release": 3989
+      "release": 4005
     },
     "SFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 99,
-      "release": 3993
+      "release": 4009
     },
     "BFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 102,
-      "release": 3996
+      "release": 4012
     },
     "SplitFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 105,
-      "release": 3999
+      "release": 4015
     },
     "JFormat": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 110,
-      "release": 4004
+      "release": 4020
     },
     "JumpOctets": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 112,
-      "release": 4006
+      "release": 4022
     },
     "Assemble": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 115,
-      "release": 4009
+      "release": 4025
     },
     "Packets": {
       "file": "Target/ISA/RV64I/Encode.vt",
       "kind": "rule",
       "line": 121,
-      "release": 4015
+      "release": 4031
     },
     "DigitAt": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4025
+      "release": 4041
     },
     "Pick": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 14,
-      "release": 4033
+      "release": 4049
     },
     "Tens": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 16,
-      "release": 4035
+      "release": 4051
     },
     "Levels": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 22,
-      "release": 4041
+      "release": 4057
     },
     "Positions": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 29,
-      "release": 4048
+      "release": 4064
     },
     "NamePool": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 31,
-      "release": 4050
+      "release": 4066
     },
     "DescendDigits": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 37,
-      "release": 4056
+      "release": 4072
     },
     "DecimalLevel": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 41,
-      "release": 4060
+      "release": 4076
     },
     "NumericCode": {
       "file": "Target/Layout/Atoms.vt",
       "kind": "rule",
       "line": 48,
-      "release": 4067
+      "release": 4083
     },
     "Aligned": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 4,
-      "release": 4074
+      "release": 4090
     },
     "PacketIndex": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 11,
-      "release": 4081
+      "release": 4097
     },
     "NextPC": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 15,
-      "release": 4085
+      "release": 4101
     },
     "WordAt": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 20,
-      "release": 4090
+      "release": 4106
     },
     "Claim": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 23,
-      "release": 4093
+      "release": 4109
     },
     "Available": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 26,
-      "release": 4096
+      "release": 4112
     },
     "SymbolCode": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 30,
-      "release": 4100
+      "release": 4116
     },
     "Located": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 36,
-      "release": 4106
+      "release": 4122
     },
     "Virtual": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 40,
-      "release": 4110
+      "release": 4126
     },
     "Measure": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 45,
-      "release": 4115
+      "release": 4131
     },
     "Place": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 66,
-      "release": 4136
+      "release": 4152
     },
     "Placed": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 71,
-      "release": 4141
+      "release": 4157
     },
     "LoadAt": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 77,
-      "release": 4147
+      "release": 4163
     },
     "Splice": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 82,
-      "release": 4152
+      "release": 4168
     },
     "Displace": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 86,
-      "release": 4156
+      "release": 4172
     },
     "JumpTo": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 100,
-      "release": 4170
+      "release": 4186
     },
     "TargetWord": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 103,
-      "release": 4173
+      "release": 4189
     },
     "TargetAddress": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 104,
-      "release": 4174
+      "release": 4190
     },
     "JumpEncoding": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 106,
-      "release": 4176
+      "release": 4192
     },
     "WritePair": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 109,
-      "release": 4179
+      "release": 4195
     },
     "JoinWords": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 110,
-      "release": 4180
+      "release": 4196
     },
     "InstructionPacket": {
       "file": "Target/ISA/RV64I/Packet.vt",
@@ -8589,91 +8610,91 @@
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4187
+      "release": 4203
     },
     "MoveWords": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 19,
-      "release": 4200
+      "release": 4216
     },
     "SlotWord": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 22,
-      "release": 4203
+      "release": 4219
     },
     "MoveWord": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 25,
-      "release": 4206
+      "release": 4222
     },
     "WordFor": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 30,
-      "release": 4211
+      "release": 4227
     },
     "PairWords": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 34,
-      "release": 4215
+      "release": 4231
     },
     "FixedWords": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 41,
-      "release": 4222
+      "release": 4238
     },
     "LinkedName": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 50,
-      "release": 4231
+      "release": 4247
     },
     "Words": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 54,
-      "release": 4235
+      "release": 4251
     },
     "Moves": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 56,
-      "release": 4237
+      "release": 4253
     },
     "Readers": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 62,
-      "release": 4243
+      "release": 4259
     },
     "Packet": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 69,
-      "release": 4250
+      "release": 4266
     },
     "ResolveCode": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 103,
-      "release": 4284
+      "release": 4300
     },
     "Widen": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 109,
-      "release": 4290
+      "release": 4306
     },
     "Requests": {
       "file": "Target/ISA/RV64I/Calls.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4306
+      "release": 4322
     },
     "FirstFree": {
       "file": "Runtime/FreeList.vt",
@@ -8697,25 +8718,25 @@
       "file": "Runtime/FreeList.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4351
+      "release": 4367
     },
     "FreeChain": {
       "file": "Runtime/FreeList.vt",
       "kind": "template",
       "line": 7,
-      "release": 4353
+      "release": 4369
     },
     "TakeFirst": {
       "file": "Runtime/FreeList.vt",
       "kind": "method",
       "line": 8,
-      "release": 4354
+      "release": 4370
     },
     "ReturnSlot": {
       "file": "Runtime/FreeList.vt",
       "kind": "method",
       "line": 15,
-      "release": 4361
+      "release": 4377
     },
     "Frontier": {
       "file": "Runtime/Heap.vt",
@@ -8847,13 +8868,13 @@
       "file": "Runtime/Heap.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4371
+      "release": 4387
     },
     "AfterSweep": {
       "file": "Runtime/Heap.vt",
       "kind": "rule",
       "line": 44,
-      "release": 4410
+      "release": 4426
     },
     "SlotTag": {
       "file": "Runtime/Node.vt",
@@ -8991,19 +9012,19 @@
       "file": "Runtime/Node.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4423
+      "release": 4439
     },
     "NewPair": {
       "file": "Runtime/Node.vt",
       "kind": "rule",
       "line": 11,
-      "release": 4429
+      "release": 4445
     },
     "Constructors": {
       "file": "Runtime/Node.vt",
       "kind": "rule",
       "line": 17,
-      "release": 4435
+      "release": 4451
     },
     "Scan": {
       "file": "Runtime/Collection.vt",
@@ -9147,37 +9168,37 @@
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 7,
-      "release": 4459
+      "release": 4475
     },
     "TraceRoot": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 25,
-      "release": 4477
+      "release": 4493
     },
     "EnqueueRoot": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 30,
-      "release": 4482
+      "release": 4498
     },
     "TraceEdges": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 44,
-      "release": 4496
+      "release": 4512
     },
     "SweepArena": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 68,
-      "release": 4520
+      "release": 4536
     },
     "Collector": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 86,
-      "release": 4538
+      "release": 4554
     },
     "InvokeWithArgument": {
       "file": "Runtime/Continuation.vt",
@@ -9279,19 +9300,19 @@
       "file": "Runtime/Continuation.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4545
+      "release": 4561
     },
     "SuspendReader": {
       "file": "Runtime/Continuation.vt",
       "kind": "rule",
       "line": 27,
-      "release": 4566
+      "release": 4582
     },
     "RestoreReader": {
       "file": "Runtime/Continuation.vt",
       "kind": "rule",
       "line": 28,
-      "release": 4567
+      "release": 4583
     },
     "InspectValue": {
       "file": "Runtime/Delay.vt",
@@ -9363,31 +9384,31 @@
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4574
+      "release": 4590
     },
     "ForceDelay": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 11,
-      "release": 4579
+      "release": 4595
     },
     "ReturnPairValue": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 26,
-      "release": 4594
+      "release": 4610
     },
     "ShareValue": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 45,
-      "release": 4613
+      "release": 4629
     },
     "Sharing": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 67,
-      "release": 4635
+      "release": 4651
     },
     "WalkTree": {
       "file": "Runtime/Traversal.vt",
@@ -9459,7 +9480,7 @@
       "file": "Runtime/Traversal.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4642
+      "release": 4658
     },
     "CompareValues": {
       "file": "Runtime/Equality.vt",
@@ -9609,25 +9630,25 @@
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4686
+      "release": 4702
     },
     "CompareChildren": {
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 42,
-      "release": 4722
+      "release": 4738
     },
     "ComparisonResult": {
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 90,
-      "release": 4770
+      "release": 4786
     },
     "Equality": {
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 124,
-      "release": 4804
+      "release": 4820
     },
     "ReadAtom": {
       "file": "Runtime/Atom.vt",
@@ -9711,25 +9732,25 @@
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4811
+      "release": 4827
     },
     "StaticLeaf": {
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 35,
-      "release": 4840
+      "release": 4856
     },
     "TestLiteral": {
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 45,
-      "release": 4850
+      "release": 4866
     },
     "Constants": {
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 62,
-      "release": 4867
+      "release": 4883
     },
     "Request": {
       "file": "Runtime/Stream.vt",
@@ -9933,25 +9954,25 @@
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4873
+      "release": 4889
     },
     "ValidateBytes": {
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 44,
-      "release": 4912
+      "release": 4928
     },
     "SendOutput": {
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 67,
-      "release": 4935
+      "release": 4951
     },
     "Stream": {
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 105,
-      "release": 4973
+      "release": 4989
     },
     "RuntimeEntry": {
       "file": "Runtime/Process.vt",
@@ -9963,13 +9984,13 @@
       "file": "Runtime/Process.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4980
+      "release": 4996
     },
     "RunStream": {
       "file": "Runtime/Process.vt",
       "kind": "rule",
       "line": 18,
-      "release": 4992
+      "release": 5008
     },
     "At": {
       "file": "Compilation/Dependency.vt",
@@ -10047,325 +10068,325 @@
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5011
+      "release": 5027
     },
     "LowerStep": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5013
+      "release": 5029
     },
     "OrderChanges": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5019
+      "release": 5035
     },
     "OrderPair": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 18,
-      "release": 5022
+      "release": 5038
     },
     "StillNeeded": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5028
+      "release": 5044
     },
     "ReadsField": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 28,
-      "release": 5032
+      "release": 5048
     },
     "AddressInput": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5037
+      "release": 5053
     },
     "Mentions": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 37,
-      "release": 5041
+      "release": 5057
     },
     "WordSize": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5049
+      "release": 5065
     },
     "AddLiterals": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5050
+      "release": 5066
     },
     "WordSum": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5052
+      "release": 5068
     },
     "WordNumber": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5054
+      "release": 5070
     },
     "ReadMagnitude": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 13,
-      "release": 5058
+      "release": 5074
     },
     "CheckedNumber": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5059
+      "release": 5075
     },
     "FitsWord": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5060
+      "release": 5076
     },
     "SignedWord": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5064
+      "release": 5080
     },
     "SplitLow": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 22,
-      "release": 5067
+      "release": 5083
     },
     "Wider": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5072
+      "release": 5088
     },
     "Region": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5081
+      "release": 5097
     },
     "AtLane": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 42,
-      "release": 5087
+      "release": 5103
     },
     "DropOctets": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 49,
-      "release": 5094
+      "release": 5110
     },
     "WidthBits": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 53,
-      "release": 5098
+      "release": 5114
     },
     "FirstBytes": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 58,
-      "release": 5103
+      "release": 5119
     },
     "SlotSize": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5111
+      "release": 5127
     },
     "SlotAlignmentShift": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5113
+      "release": 5129
     },
     "HighWord": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5114
+      "release": 5130
     },
     "KindOffset": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5115
+      "release": 5131
     },
     "TraceOffset": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5116
+      "release": 5132
     },
     "FieldOffset": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5118
+      "release": 5134
     },
     "FrameOffsets": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5140
+      "release": 5156
     },
     "FrameSpace": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 35,
-      "release": 5141
+      "release": 5157
     },
     "FrameWidth": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5142
+      "release": 5158
     },
     "HeadOffset": {
       "file": "Target/Layout/Payload.vt",
       "kind": "rule",
       "line": 3,
-      "release": 5148
+      "release": 5164
     },
     "TailOffset": {
       "file": "Target/Layout/Payload.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5149
+      "release": 5165
     },
     "SelectChange": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5155
+      "release": 5171
     },
     "LeftSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5159
+      "release": 5175
     },
     "FirstSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5160
+      "release": 5176
     },
     "RightSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5161
+      "release": 5177
     },
     "SecondSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5162
+      "release": 5178
     },
     "Operand": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5164
+      "release": 5180
     },
     "StoreValue": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 20,
-      "release": 5170
+      "release": 5186
     },
     "SelectValue": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5179
+      "release": 5195
     },
     "FieldRead": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 46,
-      "release": 5196
+      "release": 5212
     },
     "SelectTransfer": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 52,
-      "release": 5202
+      "release": 5218
     },
     "EnterAddress": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 67,
-      "release": 5217
+      "release": 5233
     },
     "ChooseBranch": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 69,
-      "release": 5219
+      "release": 5235
     },
     "BranchOp": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 72,
-      "release": 5222
+      "release": 5238
     },
     "GuardFrame": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 79,
-      "release": 5229
+      "release": 5245
     },
     "SaveFrame": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 84,
-      "release": 5234
+      "release": 5250
     },
     "LoadFrame": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 89,
-      "release": 5239
+      "release": 5255
     },
     "FrameWords": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 91,
-      "release": 5241
+      "release": 5257
     },
     "TransferWord": {
       "file": "Target/ISA/RV64I/Copy.vt",
       "kind": "rule",
       "line": 3,
-      "release": 5248
+      "release": 5264
     },
     "CopyRegister": {
       "file": "Target/ISA/RV64I/Copy.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5251
+      "release": 5267
     },
     "RegisterNumber": {
       "file": "Target/ISA/RV64I/Copy.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5252
+      "release": 5268
     },
     "StackBase": {
       "file": "Target/Image/ELF.vt",
@@ -10407,25 +10428,25 @@
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5259
+      "release": 5275
     },
     "SegmentHeaders": {
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5261
+      "release": 5277
     },
     "StackGuardPage": {
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5279
+      "release": 5295
     },
     "StreamConstants": {
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 28,
-      "release": 5281
+      "release": 5297
     },
     "RelativeEdge": {
       "file": "Target/Image/Relocation.vt",
@@ -10449,871 +10470,871 @@
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5314
+      "release": 5330
     },
     "FirstPage": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5315
+      "release": 5331
     },
     "PagePairs": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5316
+      "release": 5332
     },
     "PacketSize": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5318
+      "release": 5334
     },
     "AdvanceData": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 13,
-      "release": 5320
+      "release": 5336
     },
     "Locate": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5324
+      "release": 5340
     },
     "AtWord": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5341
+      "release": 5357
     },
     "PositionOf": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 41,
-      "release": 5348
+      "release": 5364
     },
     "RelativeWord": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 43,
-      "release": 5350
+      "release": 5366
     },
     "SignedDelta": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 46,
-      "release": 5353
+      "release": 5369
     },
     "Rebase": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 50,
-      "release": 5357
+      "release": 5373
     },
     "GatePackets": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 56,
-      "release": 5363
+      "release": 5379
     },
     "PackWords": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 58,
-      "release": 5365
+      "release": 5381
     },
     "AlignCode": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 64,
-      "release": 5371
+      "release": 5387
     },
     "AlignStream": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 65,
-      "release": 5372
+      "release": 5388
     },
     "AlignPackets": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 66,
-      "release": 5373
+      "release": 5389
     },
     "PointerAt": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5385
+      "release": 5401
     },
     "ImageWords": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5388
+      "release": 5404
     },
     "FileSize": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5397
+      "release": 5413
     },
     "Image": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5399
+      "release": 5415
     },
     "PlaceCode": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5405
+      "release": 5421
     },
     "LayoutCode": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5409
+      "release": 5425
     },
     "LayoutPage": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 32,
-      "release": 5412
+      "release": 5428
     },
     "BuildStream": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5421
+      "release": 5437
     },
     "CanMaterialize": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5424
+      "release": 5440
     },
     "VolatileRole": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 13,
-      "release": 5428
+      "release": 5444
     },
     "DistinctOperands": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5429
+      "release": 5445
     },
     "LinkImage": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5432
+      "release": 5448
     },
     "Machine": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5434
+      "release": 5450
     },
     "Prepared": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 22,
-      "release": 5437
+      "release": 5453
     },
     "AssembleImage": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5440
+      "release": 5456
     },
     "StreamTarget": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 30,
-      "release": 5445
+      "release": 5461
     },
     "BindLocation": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5453
+      "release": 5469
     },
     "DemandField": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 21,
-      "release": 5467
+      "release": 5483
     },
     "StaticOffset": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5471
+      "release": 5487
     },
     "Permit": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5475
+      "release": 5491
     },
     "RegisterSite": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5482
+      "release": 5498
     },
     "StaticSite": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 41,
-      "release": 5487
+      "release": 5503
     },
     "AlignedSite": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 45,
-      "release": 5491
+      "release": 5507
     },
     "Natural": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 49,
-      "release": 5495
+      "release": 5511
     },
     "ShortField": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 57,
-      "release": 5503
+      "release": 5519
     },
     "SignedLow": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 58,
-      "release": 5504
+      "release": 5520
     },
     "SignRun": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 59,
-      "release": 5505
+      "release": 5521
     },
     "Realize": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5514
+      "release": 5530
     },
     "MachineImage": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5520
+      "release": 5536
     },
     "StateIssue": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5526
+      "release": 5542
     },
     "FirstIssue": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5534
+      "release": 5550
     },
     "RegistersUsed": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 28,
-      "release": 5538
+      "release": 5554
     },
     "Usable": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 35,
-      "release": 5545
+      "release": 5561
     },
     "FreeRegisters": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 37,
-      "release": 5547
+      "release": 5563
     },
     "CheckedPlan": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5557
+      "release": 5573
     },
     "TestLeft": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5569
+      "release": 5585
     },
     "TestRight": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 22,
-      "release": 5572
+      "release": 5588
     },
     "EmitChoice": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5576
+      "release": 5592
     },
     "ConditionalPlan": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5584
+      "release": 5600
     },
     "DrivePhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5595
+      "release": 5611
     },
     "LastPhase": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5598
+      "release": 5614
     },
     "AcrossPhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5602
+      "release": 5618
     },
     "RemainingPool": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5612
+      "release": 5628
     },
     "SavedReg": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5613
+      "release": 5629
     },
     "OldReads": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 30,
-      "release": 5618
+      "release": 5634
     },
     "Observations": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5622
+      "release": 5638
     },
     "LosesValue": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 46,
-      "release": 5634
+      "release": 5650
     },
     "Overwritten": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 47,
-      "release": 5635
+      "release": 5651
     },
     "SaveAcross": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 49,
-      "release": 5637
+      "release": 5653
     },
     "RequireOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 55,
-      "release": 5643
+      "release": 5659
     },
     "KeepOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 60,
-      "release": 5648
+      "release": 5664
     },
     "SavedOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 66,
-      "release": 5654
+      "release": 5670
     },
     "ContinuePhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 70,
-      "release": 5658
+      "release": 5674
     },
     "StillRead": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 75,
-      "release": 5663
+      "release": 5679
     },
     "Threatened": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 77,
-      "release": 5665
+      "release": 5681
     },
     "Intersects": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 81,
-      "release": 5669
+      "release": 5685
     },
     "SameBlock": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 89,
-      "release": 5677
+      "release": 5693
     },
     "BlockMatch": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 90,
-      "release": 5678
+      "release": 5694
     },
     "KnownValue": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 94,
-      "release": 5682
+      "release": 5698
     },
     "Agreement": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5692
+      "release": 5708
     },
     "Against": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5696
+      "release": 5712
     },
     "Compatible": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5700
+      "release": 5716
     },
     "CompareRange": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 23,
-      "release": 5708
+      "release": 5724
     },
     "CompareRegion": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5710
+      "release": 5726
     },
     "ByteAgreement": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5714
+      "release": 5730
     },
     "OnePhase": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5722
+      "release": 5738
     },
     "Writers": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5727
+      "release": 5743
     },
     "NeedsWrite": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5728
+      "release": 5744
     },
     "DropSelf": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5734
+      "release": 5750
     },
     "RetainChecks": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5735
+      "release": 5751
     },
     "RetainDemand": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 21,
-      "release": 5739
+      "release": 5755
     },
     "CheckPhase": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5745
+      "release": 5761
     },
     "DeferLiterals": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5751
+      "release": 5767
     },
     "SingleDestination": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 42,
-      "release": 5760
+      "release": 5776
     },
     "DestinationIs": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 45,
-      "release": 5763
+      "release": 5779
     },
     "PlanPhase": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5773
+      "release": 5789
     },
     "PlusField": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5782
+      "release": 5798
     },
     "PrepareRows": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5786
+      "release": 5802
     },
     "GuardWrites": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5791
+      "release": 5807
     },
     "GuardDemand": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5793
+      "release": 5809
     },
     "RealWrite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5796
+      "release": 5812
     },
     "PreparedSource": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5801
+      "release": 5817
     },
     "ObtainWord": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 41,
-      "release": 5808
+      "release": 5824
     },
     "KnownOrNew": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 44,
-      "release": 5811
+      "release": 5827
     },
     "NewValue": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 54,
-      "release": 5821
+      "release": 5837
     },
     "PlusLeft": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 62,
-      "release": 5829
+      "release": 5845
     },
     "PlusImmediate": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 67,
-      "release": 5834
+      "release": 5850
     },
     "PlusRight": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 73,
-      "release": 5840
+      "release": 5856
     },
     "EmitWrites": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 79,
-      "release": 5846
+      "release": 5862
     },
     "LiteralWords": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 90,
-      "release": 5857
+      "release": 5873
     },
     "LiteralSize": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 91,
-      "release": 5858
+      "release": 5874
     },
     "ChunkWords": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 95,
-      "release": 5862
+      "release": 5878
     },
     "MoreChunks": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 100,
-      "release": 5867
+      "release": 5883
     },
     "AddLow": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 103,
-      "release": 5870
+      "release": 5886
     },
     "LoadWidth": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 107,
-      "release": 5874
+      "release": 5890
     },
     "StoreAt": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 113,
-      "release": 5880
+      "release": 5896
     },
     "PointerSite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 122,
-      "release": 5889
+      "release": 5905
     },
     "AbsoluteSite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 127,
-      "release": 5894
+      "release": 5910
     },
     "MaskByte": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 131,
-      "release": 5898
+      "release": 5914
     },
     "KeepLow": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 137,
-      "release": 5904
+      "release": 5920
     },
     "CheckAddress": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5915
+      "release": 5931
     },
     "IndirectLoad": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 18,
-      "release": 5927
+      "release": 5943
     },
     "IndirectStore": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5933
+      "release": 5949
     },
     "RuntimeChecks": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5945
+      "release": 5961
     },
     "CompareAll": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5949
+      "release": 5965
     },
     "GuardPair": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5953
+      "release": 5969
     },
     "IntoAddress": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5964
+      "release": 5980
     },
     "CheckOverlap": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5970
+      "release": 5986
     },
     "MayStop": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 47,
-      "release": 5984
+      "release": 6000
     },
     "ScheduleCopies": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5995
+      "release": 6011
     },
     "SafeCopy": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5999
+      "release": 6015
     },
     "Reader": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 16,
-      "release": 6004
+      "release": 6020
     },
     "RetireCopy": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 21,
-      "release": 6009
+      "release": 6025
     },
     "Redirect": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 27,
-      "release": 6015
+      "release": 6031
     },
     "Precede": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 32,
-      "release": 6020
+      "release": 6036
     },
     "FinishPlatform": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 36,
-      "release": 6024
+      "release": 6040
     },
     "StateHeader": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 7,
-      "release": 6034
+      "release": 6050
     },
     "StateImage": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 11,
-      "release": 6038
+      "release": 6054
     },
     "StateBytes": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 19,
-      "release": 6046
+      "release": 6062
     },
     "Input": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 6,
-      "release": 6054
+      "release": 6070
     },
     "Endpoint": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 13,
-      "release": 6061
+      "release": 6077
     },
     "Build": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 14,
-      "release": 6062
+      "release": 6078
     },
     "CompilePacket": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 15,
-      "release": 6063
+      "release": 6079
     },
     "Accepted": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 16,
-      "release": 6064
+      "release": 6080
     },
     "Explanation": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 18,
-      "release": 6066
+      "release": 6082
     },
     "Keys": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 30,
-      "release": 6078
+      "release": 6094
     },
     "Escape": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 34,
-      "release": 6082
+      "release": 6098
     },
     "Reply": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 40,
-      "release": 6088
+      "release": 6104
     },
     "Main": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 48,
-      "release": 6096
+      "release": 6112
     }
   },
   "relations": {
@@ -13408,6 +13429,9 @@
     "Finished": [],
     "FinishedUnit": [],
     "First": [],
+    "FirstBucket": [
+      "GroupBucket"
+    ],
     "FirstBytes": [
       "FirstBytes"
     ],
@@ -13653,6 +13677,12 @@
       "Put",
       "UnitRoot",
       "Unpack"
+    ],
+    "GroupBucket": [
+      "GroupBucket",
+      "IndexLabels",
+      "LabelRows",
+      "Reverse"
     ],
     "GroupOf": [
       "ContainsFlat",
@@ -13970,6 +14000,10 @@
       "PairTerm",
       "VariableTerm"
     ],
+    "IndexLabels": [
+      "FirstBucket",
+      "Reverse"
+    ],
     "IndexTree": [
       "VariableTerm"
     ],
@@ -14022,8 +14056,7 @@
     "InputRoot": [],
     "InputToken": [],
     "Insert": [
-      "Bucket",
-      "Seek"
+      "Bucket"
     ],
     "Inside": [
       "Numbered",
@@ -14208,6 +14241,10 @@
       "KnownValue"
     ],
     "Label": [],
+    "LabelRows": [
+      "LabelRows",
+      "Put"
+    ],
     "Labels": [
       "Label",
       "Labels"
@@ -14419,6 +14456,7 @@
       "Data",
       "Entry",
       "Extent",
+      "IndexLabels",
       "Insert",
       "Label",
       "Locate",
@@ -14631,6 +14669,7 @@
       "Yes"
     ],
     "Measure": [
+      "IndexLabels",
       "Insert",
       "Label",
       "Literal",
@@ -15494,9 +15533,6 @@
     "Prepend": [
       "PairTerm",
       "Prepend"
-    ],
-    "PrependRow": [
-      "Put"
     ],
     "PrependUnit": [],
     "Prior": [],
@@ -16623,7 +16659,6 @@
       "StampRows"
     ],
     "Seek": [
-      "PrependRow",
       "Seek"
     ],
     "Segment": [
@@ -17788,9 +17823,7 @@
     "Unescape": [
       "InvalidToken"
     ],
-    "Unique": [
-      "PrependRow"
-    ],
+    "Unique": [],
     "Unit": [
       "CheckPorts",
       "Edges",
@@ -18607,7 +18640,9 @@
       "Syntax/Token.vt"
     ],
     "Structure/Choice.vt": [],
-    "Structure/Name.vt": [],
+    "Structure/Name.vt": [
+      "Structure/Tree.vt"
+    ],
     "Structure/Tree.vt": [
       "Structure/Choice.vt"
     ],

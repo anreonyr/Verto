@@ -43,7 +43,7 @@ Virtual [pc :: [[[a : _] : _], [[b : _] : _], [[[_, c] : _] : _], _]]
 ;; Accumulate packets in reverse order as we advance the PC. Labels
 ;; disappear here. A literal carries its position, never its spelling.
 Measure
-    [~, pc, labels, _, rev] => [pc, labels, rev]
+    [~, pc, labels, _, rev] => [pc, IndexLabels labels, rev]
     [[[?Label, key] : rest], pc, labels, scope, rev]
         => Measure [rest, pc, Insert [key, Virtual [pc], labels], scope, rev]
     ;; At a loop edge Subject is still live, Result dies at the write. The transfer

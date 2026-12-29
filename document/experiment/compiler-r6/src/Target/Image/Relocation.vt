@@ -15,7 +15,7 @@ AdvanceData
     [[_, _, _, _, _, _, _, _ : rest], pc] => AdvanceData [rest, NextPC [pc]]
 
 Locate
-    [~, ., pc, labels, rev] => [pc, labels, Reverse rev]
+    [~, ., pc, labels, rev] => [pc, IndexLabels labels, Reverse rev]
     [[[?Label : key] : rest], bit, pc, labels, rev]
         => Locate [rest, bit, pc, Insert [key, WordAt [pc, bit], labels], rev]
     [[row :: [?Data, raw] : rest], ., pc, labels, rev]

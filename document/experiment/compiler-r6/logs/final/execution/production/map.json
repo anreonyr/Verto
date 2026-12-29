@@ -1,29 +1,29 @@
 {
   "collector": {
-    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-    "source": "bc243b99fc83b2e00cf857f2ea9ee4956e9ba7d1c472ff55eab00ad5d27d7b95",
-    "elf": "d32217f9b1fc67833c09d805b38c02a2cc9f77f5467e12908661bbbbac6b29d3",
-    "seconds": 9.936,
+    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "source": "79bb0d1d7a0928d3287e02ede6217d61dfc386af3b162cbb6833c86244dcb9a4",
+    "elf": "638424fd633d1495677f02d25282cb09774b27b2e61c3838f1bfbf9116a58062",
+    "seconds": 9.304,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2415103018,
+      "steps": 2444679435,
       "heap": 33554432,
-      "stack": 103784,
-      "size": 701704
+      "stack": 47200,
+      "size": 702688
     }
   },
   "guest": {
     "status": 0,
     "marker": -1,
-    "steps": 2511623234,
-    "heap": 101799648,
-    "stack": 103720,
-    "size": 755527
+    "steps": 2515774141,
+    "heap": 102045664,
+    "stack": 47200,
+    "size": 756690
   },
-  "prefix_bytes": 700840,
-  "prefix_sha256": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-  "suffix_sha256": "0fc378d5b09fc007abe0c3bc253967f27c193247372eaae3eff41cd28c34f99e",
-  "names": 2584,
-  "addresses": 2537
+  "prefix_bytes": 701824,
+  "prefix_sha256": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+  "suffix_sha256": "d6ff3ef97429166f08f02d3c2d977a2cbc2e463dfcd4db96768d608ed4040236",
+  "names": 2592,
+  "addresses": 2545
 }

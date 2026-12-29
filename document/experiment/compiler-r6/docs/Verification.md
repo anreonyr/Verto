@@ -23,7 +23,7 @@
 | `T1` | variants/layout、tests/runtime/Fields.vt | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享 | `runtime/targets/{default,layout}/Fields/addresses.json` |
 | `T2` | variants/registers、variants/low | 换角色映射、临时池和复制指令，实际字与寄存器变化，输出及保护约定保持。临时资源不足触发 E05 | `runtime/targets/{default,registers}/Walk/reuse.json`、`runtime/targets/witness.json` |
 | `T3` | variants/buffer、tools/Buffer.h | 缓冲适配器无原读写系统调用。相同授予下两边逻辑事务相同，部分授权按已完成部分核算 | `runtime/service/binary/buffer/service.csv`、`runtime/service/results.json` |
-| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json` |
+| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py、tools/tables.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查。标签表 48 例、10 组长表 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json`、`tables/result.json` |
 | `L2` | Copy、Indirect、两个 Positions、trees | 两种传递各 8 例，两个位置程序各含 64 组形状与 64 组转移。每个种子 1,038 组四树，另有 530 个跨页非字节名 | `logs/relations.log`、`logs/positions-*.log`、`logs/trees*.log` |
 | `L3` | tests/machine.py、state_cases.py、mixed.py | 19 类 2,244 次、平台 6,470 次、组合 2,056 次。两种静态冲突与 90 拒绝另计。核对状态、探针、访问次序和独立解码 | `logs/{decoder,machine,platform,llvm}.json`、`logs/mixed.log` |
 | `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行，另有 20 次跨批次观察回归 | `logs/maze-*.log`、`novel/result.json` |
@@ -83,7 +83,7 @@
 
 ## 声明顺序复验
 
-本次声明收集改动编号 R1，新增回归归入语言验收 L1。矩阵中同名的 R1 仍检查堆。见[先后关系的推导](Architecture.md#名字表需要保留到哪一步)和[本次 L1 声明记录](../logs/final/declarations/result.json)。
+本节记录 [R1 提交](https://github.com/anreonyr/Verto/blob/22d32bd357f10db67220ad026fb0bde6d55db4ef/document/experiment/compiler-r6/README.md)与其前一版的对照。复现原始数字时在该提交上运行。声明收集改动编号 R1，新增回归归入语言验收 L1。矩阵中同名的 R1 仍检查堆。见[先后关系的推导](Architecture.md#名字表需要保留到哪一步)和[R1 的 L1 声明记录](https://github.com/anreonyr/Verto/blob/22d32bd357f10db67220ad026fb0bde6d55db4ef/document/experiment/compiler-r6/logs/final/declarations/result.json)。
 
 [声明测试](../tools/declarations.py) 编译并执行 18 个成功例，逐个检查 34 个失败例的退出 1、空输出及失败参数的读取路径。把每一种错误单独运行，再将错误组合，要求实际选择与单错对照相同。字节错误按约定值检查，符号按同一镜像的完整身份检查。另在 Main 后追加 256、1,024、4,096 行同名规则，要求产物不变，最后两个样本的栈增量平均每行小于一个 40 B 的读者帧。
 
@@ -107,3 +107,38 @@ python3 tests/extra/scope_cost.py build/before build/costs
 其中 wrong-receiver-edit 与 whole-and-part 的原始 marker 分别从 101 变为 82、从 2 变为 236。两个值均来自堆指针的第 8 到 15 位，读取路径末端落在本轮分配的槽内。测试另加注释重试，检查指针来源。这两例没有约定字节标记，仍逐一核对失败参数。原有历史诊断和编译拒绝的断言保持不变。
 
 [计量脚本](../tests/extra/scope_cost.py) 先检验每次生成的镜像，再写出 `build/costs/summary.json`。可与[同输入对照](../logs/r1/costs.json)逐字节比较。独立的资源对照和 345 例差分没有计入 21 项验收。
+
+## 标签表复验
+
+本轮 R2 在 L1 中增加[表的独立回归](../tools/tables.py)，验收矩阵中原来的 R2 仍检查运行时共享。测试把工程实际的 Tree.vt 和 Name.vt 与一个按输入字节选择分支的 Main 一起编译。旧版每次 Insert 返回一个表，新版在完成全部 Insert 后由 IndexLabels 给出表。两版共用相同的查询、故障与输出规则。
+
+[本轮记录](../logs/final/tables/result.json) 包含 29 个正常结果、19 个拒绝结果和 10 组长表输入。正常结果逐字节比较，拒绝要求退出 1、无输出，并且普通执行器与取址探针的计数和标记相同。还要求探针走到约定的字节原子。测试覆盖空表、空值、完整前缀、局部名与分支名、同名遮蔽、缺失、重复写入、延迟取值以及两个不同错误并存。
+
+- 两个桶键都失败时，先放 A 再放 B，要先报 B。交换输入要先报 A。两次写入同桶但完整键的尾部都失败时也检查这两个方向。若把 GroupBucket 的已有桶键放到新行前匹配，前两个用例会交换结果。第三个桶键失败也不能抢在第二个之前。
+- 只看单行表的外层，不要求坏键。查 B 时可以跳过 A 中的重复键。查 A 时，即使正在查另一个同桶键，也必须先处理重复写入。已命中 A 仍要看其他写入的桶键，但可不看异桶键的尾部或内容。
+- 单桶输入以非空后缀作为不同的键，全部加上同一个首字节，最后查询该首字节构成的短键。分散输入从 64 个首字节取样，完整输出所有行。独立参照按桶首次出现的次序和桶内写入的逆序生成字节。每类取 0、32、128、512 和 1,024 行。要求 128 至 1,024 行间的平均栈增量小于每行一帧的 40 B。旧版两类输入分别是 80 B 和 40 B。
+
+全量检查直接执行当前版。下面的两版对照另需含 R1 提交的 Git 工作树，命令从 r6 目录运行。选择尚不存在的输出目录。
+
+```sh
+set -eu
+mkdir -p build/r2-before
+ref=22d32bd357f10db67220ad026fb0bde6d55db4ef:document/experiment/compiler-r6
+for item in release/Verto.vt release/Verto.elf src/Structure/Name.vt logs/final/execution/production/symbols.tsv
+do
+    git show "$ref/$item" > "build/r2-before/${item##*/}"
+done
+make guest build/observer
+python3 tools/tables.py build/old-tables --compiler build/r2-before/Verto.elf --prior build/r2-before/Name.vt
+python3 tools/tables.py build/new-tables
+python3 tests/extra/label_cost.py build/old-tables build/new-tables build/labels
+cmp build/labels/summary.json logs/r2/tables.json
+python3 tests/extra/scope_order.py build/r2-before/Verto.elf build/r2-order.json
+cmp build/r2-order.json logs/r2/order.json
+python3 tests/extra/scope_cost.py build/r2-before build/r2-costs
+cmp build/r2-costs/summary.json logs/r2/costs.json
+python3 tests/extra/scope_stack.py build/r2-before build/r2-costs build/r2-frames.json
+cmp build/r2-frames.json logs/r2/frames.json
+```
+
+两代的[表工作负载](../logs/r2/tables.json)另用观察执行器核算分配与回收。[345 个前端对照](../logs/r2/order.json)的 4 份 ELF 和 341 份失败参数仍相同。两处来自堆指针的内部 marker 分别从 82 变为 84、从 236 变为 239，见上节的取址说明。表测试的 19 个约定字节逐项相同。这些额外对照和[自编、同输入的计量](Costs.md#标签排布的同输入对照)没有重复计入 21 项验收。

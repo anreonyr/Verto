@@ -1,43 +1,43 @@
-Build directory /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap
-rebuilding in /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history
+Build directory /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap
+rebuilding in /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history
 baseline/Verto.elf < work/Bridge.vt -> bridge
 {"status":0,"marker":-1,"steps":1999738629,"heap":19835392,"stack":240,"size":533872}
-235b9d581109fb3f54b44baa4732a2a42373143ce40087475b02c4ce431118cc  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/bridge.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/bridge.elf < work/Verto.vt -> work
+235b9d581109fb3f54b44baa4732a2a42373143ce40087475b02c4ce431118cc  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/bridge.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/bridge.elf < work/Verto.vt -> work
 {"status":0,"marker":-1,"steps":2030584230,"heap":20126144,"stack":240,"size":538048}
-1d15042deb590c4961843221dda0f44323adb1030476ce642e73d3a95ede4da1  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/work.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/work.elf < tree/Verto.vt -> tree
+1d15042deb590c4961843221dda0f44323adb1030476ce642e73d3a95ede4da1  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/work.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/work.elf < tree/Verto.vt -> tree
 {"status":0,"marker":-1,"steps":2088707901,"heap":20525728,"stack":240,"size":547856}
-27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/tree.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/tree.elf < bridge/Pages.vt -> pages
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/tree.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/tree.elf < bridge/Pages.vt -> pages
 {"status":0,"marker":-1,"steps":2092621443,"heap":20545344,"stack":224,"size":548904}
-8c89c3a773501db050041817bfea32df7aea31e0566ce0b7921965782a53666b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/pages.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/pages.elf < tree/Verto.vt -> r3-again
+8c89c3a773501db050041817bfea32df7aea31e0566ce0b7921965782a53666b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/pages.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/pages.elf < tree/Verto.vt -> r3-again
 {"status":0,"marker":-1,"steps":2089891727,"heap":20525728,"stack":224,"size":547856}
-27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/r3-again.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/pages.elf < release/Verto.vt -> g1
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/r3-again.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/pages.elf < release/Verto.vt -> g1
 {"status":0,"marker":-1,"steps":3002315707,"heap":28459648,"stack":224,"size":766456}
-ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g1.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g1.elf < release/Verto.vt -> g2
+ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g1.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g1.elf < release/Verto.vt -> g2
 {"status":0,"marker":-1,"steps":3008511143,"heap":28459648,"stack":208,"size":766456}
-ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g2.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g2.elf < release/Verto.vt -> g3
+ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g2.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g2.elf < release/Verto.vt -> g3
 {"status":0,"marker":-1,"steps":3008511143,"heap":28459648,"stack":208,"size":766456}
-ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g3.elf
+ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g3.elf
 PASS v15 -> bridge -> work -> r3 -> pages -> g1 = g2 = g3 and template maze
-rebuilt compiler /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g3.elf
-d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/Verto.vt
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/history/g3.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g1.elf
-{"status":0,"marker":-1,"steps":2520425397,"heap":25383136,"stack":200,"size":664008}
-f38bbed3e87d36476c4038a1394fe24d4a0a696217642181f932f2b0a4284e51  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g1.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g1.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g2.elf
-{"status":0,"marker":-1,"steps":3880599320,"heap":26431712,"stack":216,"size":700840}
-a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g2.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g2.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g3.elf
-{"status":0,"marker":-1,"steps":2411430622,"heap":33554432,"stack":103624,"size":700840}
-a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g3.elf
-release/Verto.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/direct.elf
-{"status":0,"marker":-1,"steps":2411430622,"heap":33554432,"stack":103624,"size":700840}
-a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/direct.elf
+rebuilt compiler /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g3.elf
+ce4adfedfd1eba4e67c5940eff9dc71cb7bea6b2add038548f0581844bdf5925  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/Verto.vt
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/history/g3.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g1.elf
+{"status":0,"marker":-1,"steps":2526746933,"heap":25404800,"stack":200,"size":664968}
+a6e14057ae4890a1c901c943f3b163138fc99eacc020df096e1d9e64e8959aff  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g1.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g1.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g2.elf
+{"status":0,"marker":-1,"steps":3884879123,"heap":26453376,"stack":216,"size":701824}
+789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g2.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g2.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g3.elf
+{"status":0,"marker":-1,"steps":2415510420,"heap":33554432,"stack":47200,"size":701824}
+789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g3.elf
+release/Verto.elf < /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/Verto.vt -> /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/direct.elf
+{"status":0,"marker":-1,"steps":2415510420,"heap":33554432,"stack":47200,"size":701824}
+789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/direct.elf
 PASS reconstructed r5 -> G1 -> G2 = G3 = direct
-Rebuilt /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/full/bootstrap/r6/g3.elf
+Rebuilt /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r2/full/bootstrap/r6/g3.elf

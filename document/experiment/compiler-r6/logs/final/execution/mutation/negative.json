@@ -1,16 +1,16 @@
 {
   "compiler": {
-    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-    "source": "bb19db4d3c182a0e244dec05d73d0b64c3f176f5eeac7540bc018f701f59a3d1",
-    "elf": "b3ad652ceb62b6299db1d59d653679b41cba20757ba129b8786917ac1ad56284",
-    "seconds": 12.607,
+    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "source": "15f69d0cd412e95f61f4eb4545a775555d336c1dd277b6dcaab39bae9edcc7aa",
+    "elf": "c995561948c4099743462314fe0f8d2fc65340865beef86dd5b5ee7b46c1acf4",
+    "seconds": 11.657,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2411371798,
+      "steps": 2415471560,
       "heap": 33554432,
-      "stack": 103624,
-      "size": 700776
+      "stack": 47200,
+      "size": 701760
     }
   },
   "rule": "Join",
@@ -22,7 +22,7 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 27173762,
+        "steps": 27171269,
         "heap": 2097152,
         "stack": 24192,
         "size": 3992
@@ -30,7 +30,7 @@
       "broken": {
         "status": 1,
         "marker": 31,
-        "steps": 2375203,
+        "steps": 2375221,
         "heap": 1048576,
         "stack": 24192,
         "size": 0
@@ -41,15 +41,15 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 1323546,
-        "heap": 924032,
+        "steps": 1323962,
+        "heap": 924352,
         "stack": 3144,
         "size": 216
       },
       "broken": {
         "status": 1,
         "marker": 25,
-        "steps": 1933477,
+        "steps": 1933306,
         "heap": 1048576,
         "stack": 24192,
         "size": 0
@@ -60,7 +60,7 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 22614020,
+        "steps": 23381939,
         "heap": 2097152,
         "stack": 24192,
         "size": 2608
@@ -68,8 +68,8 @@
       "broken": {
         "status": 1,
         "marker": 10,
-        "steps": 1276783,
-        "heap": 1034400,
+        "steps": 1276807,
+        "heap": 1034432,
         "stack": 24192,
         "size": 0
       }

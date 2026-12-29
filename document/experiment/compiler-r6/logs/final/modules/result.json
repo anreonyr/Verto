@@ -1,7 +1,7 @@
 {
   "audit": {
     "modules": 95,
-    "names": 1429,
+    "names": 1432,
     "runtime": {
       "reachable": [
         "Abort",
@@ -429,12 +429,12 @@
     "detection": "recursive allocation or unbounded retry"
   },
   "publication": {
-    "initial": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
-    "edited": "69ee9046260202a4fb2a4329f5a5c392144bb20dc4c378abf2d1e0a1390de16a",
-    "restored": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
-    "initial_image": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
-    "edited_image": "98f76475462312b047eb8506aeb9c15ecb4f59b7820ab8cc41a4ad280fee19c0",
-    "restored_image": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c"
+    "initial": "ce4adfedfd1eba4e67c5940eff9dc71cb7bea6b2add038548f0581844bdf5925",
+    "edited": "8a5aed11fcd89dc6c3e9f69fdb3c4f82c27ad27ebd9dd9149d7d137633112c3a",
+    "restored": "ce4adfedfd1eba4e67c5940eff9dc71cb7bea6b2add038548f0581844bdf5925",
+    "initial_image": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "edited_image": "dfc1e4b3086fece59abc2f0de3c4b8d9d98ce7704d8f9ddacdc51e6decfca1f1",
+    "restored_image": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b"
   },
   "passed": true
 }
