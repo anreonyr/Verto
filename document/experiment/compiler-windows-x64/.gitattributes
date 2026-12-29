@@ -1,0 +1,4 @@
+*.cmd text eol=crlf
+*.exe binary
+release/* linguist-generated
+release/Verto.vt -text

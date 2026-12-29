@@ -1,0 +1,11 @@
+
+;; Input is the binary concatenation of two equal-sized files.
+;; The fast cursor finds the end while the other finds the midpoint.
+;; A mismatch or odd byte count has no successful rule.
+Main input => Halves [input, input, input]
+
+Halves [~, left, right] => SameBytes [left, right]
+Halves [[_, _ : fast], left, [_ : slow]] => Halves [fast, left, slow]
+
+SameBytes [_, ~] => ['O', 'K']
+SameBytes [[x : left], [x : right]] => SameBytes [left, right]
