@@ -27,9 +27,9 @@ SelectOperation
 ;; A linked atom contains its canonical identity in the low dword and
 ;; zero or the offset of its rule in the high dword.
 LinkedName
-    [~, [n, page], _, tail] => [0, n, page, 3, 0, 0, 0, 0 : tail]
+    [~, [n, page], _, tail] => [0, n, page, AtomRegion ~, 0, 0, 0, 0 : tail]
     [[position], [n, page], t, tail]
-        => [0, n, page, 3 : Append [LowDword [t, position], tail]]
+        => [0, n, page, AtomRegion ~ : Append [LowDword [t, position], tail]]
 
 EmitProgram
     [~, _, _, padding] => padding

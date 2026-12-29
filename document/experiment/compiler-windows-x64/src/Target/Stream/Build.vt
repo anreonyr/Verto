@@ -11,6 +11,7 @@ StreamRuntime slots => Concat [
     WindowsStart ~,
     ReserveStorage ~,
     FlatMap [InstallEntry, slots],
+    InstallOverflow ~,
     RuntimeSteps RunStream ~,
     RuntimeSteps DispatchSteps ~,
     DispatchStubs slots,

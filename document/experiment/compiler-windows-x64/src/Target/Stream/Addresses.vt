@@ -72,7 +72,7 @@ MeasuredLiteral [rest, pc, labels, rev, [load, page, n, scope], mode, key, table
     ]
 LiteralData
     [1, key, n] => Literal [key, n]
-    [page, _, n] => RawOctets [[0, n, page, 3, 0, 0, 0, 0]]
+    [page, _, n] => RawOctets [[0, n, page, AtomRegion ~, 0, 0, 0, 0]]
 
 InlineWord [rest, pc, labels, scope, rev, tables, bytes, data]
     => Measure [rest, AfterWord AdvanceBytes [bytes, pc], labels, scope,

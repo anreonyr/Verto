@@ -27,8 +27,8 @@ FixedString
     [~, zeros :: [_ : _]] => zeros
     [[x : more], [_ : space]] => [x : FixedString [more, space]]
 
-ImportSection t => KernelDirectory [t, Map [KernelImport, KernelServices ~]]
-KernelDirectory [t, imports] => Concat [
+ImportSection [t, textEnd] => KernelDirectory [t, textEnd, Map [KernelImport, KernelServices ~]]
+KernelDirectory [t, textEnd, imports] => Concat [
     [56, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 16, 0, 0, 112, 16, 0, 0],
     ZeroBytes "14",
     FixedString [Text ["KERNEL32.dll", t], ZeroBytes "10"],
@@ -40,5 +40,7 @@ KernelDirectory [t, imports] => Concat [
     ;; only DIR64 fixup is at offset 0x108 in the page starting at 0x1000.
     [0, 32, 0, 64, 1, 0, 0, 0],
     [0, 16, 0, 0, 12, 0, 0, 0, 8, 161, 0, 0],
-    ZeroBytes "E4"
+    ;; RUNTIME_FUNCTION at 0x111C covers the complete unpadded code.
+    [0, 32, 0, 0], textEnd, [40, 17, 0, 0], WindowsUnwind ~,
+    ZeroBytes "C0"
 ]

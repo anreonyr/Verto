@@ -29,6 +29,10 @@ InstallEntry [op, offset, key] => [
     AddQ [Rax, R14],
     StoreQ [Rax, FrameAt [offset]]
 ]
+;; RBP+0 holds a failure target shared by every user stack check.
+InstallOverflow ~ => [
+    BodyOffset [Rax, [Abort]], AddQ [Rax, R14], StoreQ [Rax, FrameAt [0]]
+]
 CaptureEntry [op, _, key] => Branch [DirectTransfer op, ~, LinkStub [ReaderReturn : key]]
 
 DispatchStubs slots => Concat [

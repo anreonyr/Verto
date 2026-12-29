@@ -40,12 +40,12 @@ RegionService
         CompareQ [Rax, Rcx],
         JumpIf [IsAbove, denied],
         ImmediateD [Rdx, FirstSlotOffset ~],
-        StoreQ [Rdx, FrameAt [64]],
+        StoreQ [Rdx, SpillAddress CurrentLimit],
         ClearQ [Rdx],
-        StoreQ [Rdx, FrameAt [72]]
+        StoreQ [Rdx, SpillAddress ArenaSize]
     ], CommitPrefix [ok, denied]]
     [?GrowRegion, ok, denied] => Append [[
-        LoadQ [Rax, FrameAt [72]],
+        LoadQ [Rax, SpillAddress ArenaSize],
         ImmediateQ [Rcx, MaximumRegion ~],
         CompareQ [Rax, Rcx],
         JumpIf [IsAtLeast, denied],
@@ -61,10 +61,10 @@ RegionService
 CommitPrefix [ok, denied] => Concat [
     [
         StoreQ [Rax, PointerAt [Rsp, 64]],
-        LoadQ [Rdx, FrameAt [72]],
+        LoadQ [Rdx, SpillAddress ArenaSize],
         SubtractQ [Rax, Rdx],
         MoveQ [Rdx, Rax],
-        LoadQ [Rcx, FrameAt [64]],
+        LoadQ [Rcx, SpillAddress CurrentLimit],
         AddQ [Rcx, R15],
         StoreQ [R8, FrameAt [96]],
         StoreQ [R9, FrameAt [104]],
@@ -79,9 +79,9 @@ CommitPrefix [ok, denied] => Concat [
         LoadQ [R11, FrameAt [120]],
         JumpIf [IsEqual, denied],
         LoadQ [Rax, PointerAt [Rsp, 64]],
-        StoreQ [Rax, FrameAt [72]],
+        StoreQ [Rax, SpillAddress ArenaSize],
         AddDword [Rax, FirstSlotOffset ~],
-        StoreQ [Rax, FrameAt [64]],
+        StoreQ [Rax, SpillAddress CurrentLimit],
         NearJump [ok]
     ]
 ]

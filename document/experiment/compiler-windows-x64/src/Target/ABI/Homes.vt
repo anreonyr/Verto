@@ -35,6 +35,9 @@ NativeHome
     ?AtomTag => FixedValue [[AtomKind ~, 0, 0, 0]]
     ?DelayTag => FixedValue [[DelayKind ~, 0, 0, 0]]
 
+SpillAddress role => StoredAt NativeHome Home role
+StoredAt [?SpillSlot, offset] => FrameAt [offset]
+
 ReadRole [d, role] => ReadHome [d, NativeHome Home role]
 WriteRole [role, s] => WriteHome [NativeHome Home role, s]
 
@@ -59,7 +62,8 @@ NilOffset ~ => [0, 16, 0, 2]
 FailedOffset ~ => [64, 16, 0, 2]
 StackOffset ~ => [0, 32, 0, 2]
 StackBound ~ => [0, 240, 255, 2]
-AtomOffset ~ => [0, 0, 0, 3]
+AtomRegion ~ => 3
+AtomOffset ~ => [0, 0, 0, AtomRegion ~]
 FirstSlotOffset ~ => [0, 0, 0, 4]
 
 NilKind ~ => 1
