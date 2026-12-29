@@ -4,6 +4,8 @@
 
 [编译器 r6](compiler-r6/README.md) 用 v2 的 Cell 和普通规则描述运行时。可以从[分配与回收](compiler-r6/docs/Runtime.md)追到目标指令，也可以进入 `document/experiment/compiler-r6`，运行 `sh release/rebuild.sh` 从历史种子重建发行版。完整验收命令见[复现说明](compiler-r6/docs/Verification.md)。
 
+[Linux x86-64 编译器](compiler-linux-x64/README.md) 生成静态位置无关的 ELF64。进入该目录运行 `./verify.sh` 验证发行版，运行 `make` 从模块原生自举。Linux 和 Windows 共同使用 [x86-64 指令编码和程序生成规则](compiler-x64/README.md)。
+
 [Windows x86-64 编译器](compiler-windows-x64/README.md) 复用 r6 的前端、Core 和运行时，生成 PE32+ 控制台程序。在该目录的 Windows 命令提示符中运行 `verify.cmd`，即可从单文件源码重建并比较各代 EXE。
 
 第 1 至 6 轮和第 8 轮已归档。下表链接到合并 #25 时的记录。离线复查时，在完整克隆中运行 `git worktree add --detach ../verto-history 904927f` 即可取得当时的源码和数据。

@@ -1,14 +1,22 @@
-IoFailure RetryRead RetryWrite
+IoFailure RetryRead RetryWrite SysRead SysWrite SysMmap SysMremap SysSignalMask SysExit
 ;; Linux x86-64 assigns syscall arguments to RDI, RSI, RDX, R10, R8,
 ;; R9. RAX supplies the syscall number and receives a signed result.
 ;; An unsigned check against -4095 recognizes kernel error returns.
-LinuxCall number => [ImmediateD [Rax, [number, 0, 0, 0]], SystemCall ~]
+KernelNumber
+    ?SysRead => 0
+    ?SysWrite => 1
+    ?SysMmap => 9
+    ?SysSignalMask => 14
+    ?SysMremap => 25
+    ?SysExit => 60
+
+LinuxCall service => [ImmediateD [Rax, [KernelNumber service, 0, 0, 0]], SystemCall ~]
 CheckMapping failed => [
     CompareDword [Rax, [1, 240, 255, 255]],
     JumpIf [IsAtLeast, failed]
 ]
 
-ExitStatus ~ => LinuxCall 60
+ExitStatus ~ => LinuxCall SysExit
 StopLinux status => [ImmediateD [Rdi, [status, 0, 0, 0]] : ExitStatus ~]
 LinuxFailure ~ => [Label [IoFailure] : StopLinux 1]
 
@@ -23,7 +31,7 @@ BlockPipeSignal ~ => Concat [
         ClearQ [Rdx],
         ImmediateD [R10, [8, 0, 0, 0]]
     ],
-    LinuxCall 14,
+    LinuxCall SysSignalMask,
     [CompareByte [Rax, 0], JumpIf [IsDifferent, [IoFailure]]]
 ]
 
@@ -45,11 +53,11 @@ StateEntry ~ => Append [[
 
 ;; RSI points at a buffer and RDX is its remaining length. Retry only
 ;; EINTR (-4). An error is unsigned-greater than any legal byte count.
-ReadBytes failed => TransferBytes [0, 0, [RetryRead], failed]
-WriteBytes failed => TransferBytes [1, 1, [RetryWrite], failed]
-TransferBytes [number, fd, retry, failed] => Concat [
+ReadBytes failed => TransferBytes [SysRead, 0, [RetryRead], failed]
+WriteBytes failed => TransferBytes [SysWrite, 1, [RetryWrite], failed]
+TransferBytes [service, fd, retry, failed] => Concat [
     [ImmediateD [Rdi, [fd, 0, 0, 0]], [Label : retry]],
-    LinuxCall number,
+    LinuxCall service,
     [
         CompareByte [Rax, 252],
         JumpIf [IsEqual, retry],

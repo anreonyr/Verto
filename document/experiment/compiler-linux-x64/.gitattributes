@@ -1,0 +1,5 @@
+release/* linguist-generated
+release/Verto.vt -text
+release/verto binary
+*.sh text eol=lf
+*.state binary
