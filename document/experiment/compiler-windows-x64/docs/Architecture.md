@@ -14,12 +14,12 @@
 ## 源码怎么读
 
 1. [清单](../src/Modules) 复用 r6 的 [Main](../../compiler-r6/src/Main.vt)、[Core](../../compiler-r6/src/Core/Rewrite.vt)、语法、项目装配、依赖分析和机器状态规则。默认入口使用 v2 语法。历史程序仍可在外部名称行之后显式选择 `//%v1`。
-2. [ProgramImage](../../compiler-r6/src/Compilation/Program.vt) 按程序声明选择字节流或状态编译。两条路径共享 [x64 编码器](../src/Target/ISA/X64/Instruction.vt)、[布局](../src/Target/ISA/X64/Assembly.vt) 与 [PE 写入器](../src/Target/Image/PE.vt)。
-3. 字节流程序从 [BuildStream](../src/Target/Stream/Build.vt) 进入。运行时的分配、回收、延迟求值、相等和输出验证均在 [r6/Runtime](../../compiler-r6/src/Runtime/) 中，由普通规则和 Cell 描述。[SelectChange](../src/Target/Stream/Changes.vt) 选择数据操作，[SelectTransfer](../src/Target/Stream/Control.vt) 选择分支、调用、返回与服务请求。
-4. [状态路径](../src/Target/State/Build.vt) 将共享机器计划变为 x64 的载入、比较、分支与存储。[选择规则](../src/Target/State/Selection.vt) 在访问前检查动态地址，写入前检查重叠区域内的值。此路径只链接状态传输和所选指令。
+2. [ProgramImage](../../compiler-r6/src/Compilation/Program.vt) 按程序声明选择字节流或状态编译。两条路径共享 [x64 编码器](../../compiler-x64/src/Target/ISA/X64/Instruction.vt)、[布局](../../compiler-x64/src/Target/ISA/X64/Assembly.vt) 与 [PE 写入器](../src/Target/Image/PE.vt)。
+3. 字节流程序从 [BuildStream](../src/Target/Stream/Build.vt) 进入。运行时的分配、回收、延迟求值、相等和输出验证均在 [r6/Runtime](../../compiler-r6/src/Runtime/) 中，由普通规则和 Cell 描述。[SelectChange](../../compiler-x64/src/Target/Stream/Changes.vt) 选择数据操作，[SelectTransfer](../../compiler-x64/src/Target/Stream/Control.vt) 选择分支、调用、返回与服务请求。
+4. [状态路径](../src/Target/State/Build.vt) 将共享机器计划变为 x64 的载入、比较、分支与存储。[选择规则](../../compiler-x64/src/Target/State/Selection.vt) 在访问前检查动态地址，写入前检查重叠区域内的值。此路径只链接状态传输和所选指令。
 5. [Windows 服务](../src/Target/System/Windows/) 处理进程入口、内存提交、二进制传输和退出。编码器只理解寄存器、地址模式、指令和重定位。系统导入在 [Imports.vt](../src/Target/Image/Imports.vt) 中集中声明。
 
-名称按含义分层。比如共享规则中的 `CurrentLimit` 表示已提交的上界，[生命周期映射](../../compiler-r6/src/Target/ABI/Lifetimes.vt) 把它交给 `Limit`，再由 [NativeHome](../src/Target/ABI/Homes.vt) 选择实际存储位置。Windows 申请新页时通过 `SpillAddress CurrentLimit` 访问它。改变位置只需改映射。修改另一种 ISA 时可以保留状态规则、运行时和 PE 格式中与架构无关的部分，需重新选择指令、寄存器、调用约定、机器类型与展开信息。
+名称按含义分层。比如共享规则中的 `CurrentLimit` 表示已提交的上界，[生命周期映射](../../compiler-r6/src/Target/ABI/Lifetimes.vt) 把它交给 `Limit`，再由 [NativeHome](../../compiler-x64/src/Target/ABI/Homes.vt) 选择实际存储位置。Windows 申请新页时通过 `SpillAddress CurrentLimit` 访问它。改变位置只需改映射。修改另一种 ISA 时可以保留状态规则、运行时和 PE 格式中与架构无关的部分，需重新选择指令、寄存器、调用约定、机器类型与展开信息。
 
 ## PE 与 Win64 调用约定
 

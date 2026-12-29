@@ -49,7 +49,10 @@ def bootstrap(check_release):
     check(not any(k.startswith(("r6/Target/ISA/", "r6/Target/Image/", "r6/Target/System/Linux")) for k in keys),
           "foreign backend module")
     owned = {file.relative_to(ROOT / "src").as_posix() for file in (ROOT / "src").rglob("*.vt")}
-    check({k for k in keys if not k.startswith("r6/")} == owned, "unpublished target module")
+    common = ROOT.parent / "compiler-x64/src"
+    shared = {file.relative_to(common).as_posix() for file in common.rglob("*.vt")}
+    check(not (owned & shared) and {k for k in keys if not k.startswith("r6/")} == owned | shared,
+          "duplicate or unpublished target module")
     print("PASS cross bootstrap and Windows-only publication, G1 = G2 = G3 = direct", flush=True)
     return {"hashes": {p.name: sha(p) for p in paths}, "native_rebuild": sha(native),
             "pinned_release": check_release, "image": pe.inspect(WINDOWS.read_bytes()),

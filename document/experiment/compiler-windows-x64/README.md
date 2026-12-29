@@ -26,7 +26,7 @@ py -3 tools\state.py SwapRegisters.exe examples\state.json
 
 ## 修改模块并自举
 
-按 [src/Modules](src/Modules) 的顺序发布 96 个模块。带 `r6/` 的 71 个模块从 `../compiler-r6/src` 读取，本目录提供其余 25 个。编辑模块后执行以下命令。需要 Python 3.10 或更高版本和旁边的 r6 源文件。
+按 [src/Modules](src/Modules) 的顺序发布 96 个模块。带 `r6/` 的 71 个模块从 `../compiler-r6/src` 读取，[共享 x64 目录](../compiler-x64/src/) 提供 16 个，本目录提供 9 个 Windows 模块。编辑模块后执行以下命令。需要 Python 3.10 或更高版本和旁边的 r6 和 x64 共享源文件。
 
 ```bat
 py -3 tools\rebuild.py

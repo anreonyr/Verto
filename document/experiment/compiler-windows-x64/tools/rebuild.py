@@ -23,6 +23,11 @@ def module_archive():
             file = R6 / "src" / path.relative_to("r6")
         else:
             file = ROOT / "src" / path
+            shared = ROOT.parent / "compiler-x64/src" / path
+            if shared.is_file():
+                if file.is_file():
+                    raise ValueError(f"duplicate module {key}")
+                file = shared
         data = file.read_bytes()
         if b"\0" in data or not data.endswith(b"\n") or b"\r" in data:
             raise ValueError(f"expected LF-terminated Verto source in {file}")

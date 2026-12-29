@@ -52,9 +52,12 @@ def source():
         "history/r5/tests/frontend.py", "history/r5/tests/state_cases.py", "history/r5/tests/machine.py",
     ])
     files = {"compiler-windows-x64/" + key: data for key, data in target.items()}
+    common = {}
+    include(ROOT.parent / "compiler-x64", common, ["src/**/*.vt", "tools/cross.mk", "tools/publish.sh"])
+    files.update({"compiler-x64/" + key: data for key, data in common.items()})
     files.update({"compiler-r6/" + key: data for key, data in r6.items()})
     files["README.md"] = ("# Verto Windows x86-64 源码\n\n"
-        "请保留两个相邻目录。进入 [compiler-windows-x64](compiler-windows-x64/README.md) 构建或测试。"
+        "请保留三个相邻目录。进入 [compiler-windows-x64](compiler-windows-x64/README.md) 构建或测试。"
         "Windows 可运行 verify.cmd，也可用 py -3 tools\\rebuild.py --check 从模块重建。"
         "Linux 可运行 make check-release。compiler-r6 仅包含本目标需要的共享源码、种子、工具与测试数据。\n").encode()
     return files
