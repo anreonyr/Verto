@@ -32,3 +32,7 @@ sh tools/publish.sh ./guest history/r5/release/Verto.elf build/c。清单 src/Mo
 ## D · 贯通分配
 
 在 C 上接入 Runtime/FreeList、Heap、Node 与 Compilation/Dependency，使用 Cell 保存旧链头、动态读取后继。联合编辑先给出新链头，调度器将最后读旧值的领取移到前面。Pair 先写子字段再发布标签。按 C 的发布步骤编译三代，G2 等于 G3。保持指令位置的过渡版可用原 Allocation.c 与 r5 位点交叉验证。把旧窗口步长改为 128 字节，双反转输入 0 到 127，检查 35 次扫描、131 次归还与 125 次复用。logs/stages/d* 为中间记录。旧观察器无法计入堆外静态输出，单独的常量 OK 对照会报打印数不合。E 要分开统计输出和分配。恢复可从 B 或 r5 种子直接编译发布源码。
+
+## E1 · 新运行时
+
+已删除 Transition/Execution.vt。RunStream 的普通规则和 Cell 经 RuntimeSteps、SelectChange、SelectTransfer 产生运行时分支。回收改为显式根扫描、队列标记和线性归还。共享改为显式帧，同槽发布。服务接口处理获准前缀与完成数。第一次组合时旧指令标签与词法身份有重名，r5 拒绝，marker 78。改为按职责独立声明、命名后，sh tools/publish.sh ./guest history/r5/release/Verto.elf build/e，r5 直接编译输出的 Verto.vt 得到 G1，G1 编译同一源码得 G2，G2 编译得 G3，cmp 通过。最近可用 release/Verto.vt 和 release/Verto.elf。G2 与 G3 均为 695448 字节。独立复测两个迷宫、前端、旧例、状态和更新。历史 101 份源码逐一执行，46 次拒绝，12 份程序 129 次执行。FailingProjection 的 127 字节输入两次均失败并且零输出，旧观察器从 Nil 临时借出的字段读到堆地址 268439520，未规定的 marker 为 15。新 Nil 无链，得到 0。tools/legacy.py 核实全部指针和规定的诊断。下一步为目标变体和独立观察器。

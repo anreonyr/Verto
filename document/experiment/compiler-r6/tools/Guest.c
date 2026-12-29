@@ -152,6 +152,12 @@ ecall:
     if(r[17]==93) {
         unsigned status=r[10]&255;
         int marker=status ? (int)(peek(peek(peek(peek((uint32_t)r[subject]+UINT64_C(16))+UINT64_C(8))+UINT64_C(8))+UINT64_C(8))>>8)&255 : -1;
+#ifdef MARKER_PATH
+        if(status) {
+            uint32_t a=r[subject],b=peek(a+16),c=peek(b+8),d=peek(c+8),e=peek(d+8);
+            fprintf(stderr,"[%u,%u,%u,%u,%u]\n",a,b,c,d,e);
+        }
+#endif
         if(fflush(stdout)!=0 || ferror(stdout)) fail("stdout flush error");
         fprintf(stderr,"{\"status\":%u,\"marker\":%d,\"steps\":%"PRIu64",\"heap\":%"PRId64
                 ",\"stack\":%"PRId64",\"size\":%u}\n",status,marker,steps,

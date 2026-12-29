@@ -1,0 +1,43 @@
+WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter
+
+;; Leaves must observe both children. Save the current pair and a phase
+;; flag, then descend in order. Only a completed traversal sets a proof.
+;; A shared, already completed pair requires no second traversal.
+CompleteTree ~ => [
+    At [WalkTree],
+    When [EqualTo [ObservedTag, PairTag], [WalkHead]],
+    When [EqualTo [ObservedTag, DelayTag], [WalkHead]],
+    BackTo ReaderReturn,
+
+    At [WalkHead],
+    PushFrame [LocalBase, ReaderReturn, CurrentValue],
+    Cell { LocalBase StackTop },
+
+    At [ContinueWalk],
+    Cell { ObservedTag FieldValue [CurrentValue, SlotTag] },
+    When [NotEqual [ObservedTag, DelayTag], [WalkComplete]],
+    CallBlock [ReaderReturn, [InspectValue]],
+    At [WalkComplete],
+    When [NotEqual [ObservedTag, PairTag], [WalkReturn]],
+    When [NotEqual [FieldValue [CurrentValue, NodeProof], Nothing], [WalkReturn]],
+    PushFrame [CurrentValue, Nothing],
+    Cell { CurrentValue FieldValue [CurrentValue, FirstChild] },
+    Go [ContinueWalk],
+
+    At [WalkReturn],
+    When [EqualTo [StackTop, LocalBase], [FinishWalk]],
+    Cell { CurrentValue FieldValue [StackTop, SecondSaved] },
+    When [EqualTo [FieldValue [StackTop, LastSaved], Nothing], [WalkTail]],
+    DropFrame [CurrentValue, IsHead],
+    Cell { [CurrentValue, NodeProof] Confirmed },
+    Go [WalkReturn],
+
+    At [WalkTail],
+    Cell { [StackTop, LastSaved] NilValue },
+    Cell { CurrentValue FieldValue [CurrentValue, SecondChild] },
+    Go [ContinueWalk],
+
+    At [FinishWalk],
+    PopFrame [LocalBase, ReaderReturn, CurrentValue],
+    BackTo ReaderReturn
+]

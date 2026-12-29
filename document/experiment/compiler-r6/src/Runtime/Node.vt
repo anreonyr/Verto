@@ -1,7 +1,7 @@
-SlotTag FirstChild SecondChild OwnerHead OwnerTail ReturnSite
+SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail
 
-;; Child edges are initialized while the slot is private. Only the final
-;; change of kind publishes a pair. The old tail dies at that point.
+;; During construction the new slot is reachable only by its owner.
+;; The final change of kind publishes a pair with both edges installed.
 AttachPair [slot, head, tail] => [
     Cell { [slot, FirstChild] head },
     Cell { [slot, SecondChild] tail },
@@ -11,5 +11,23 @@ AttachPair [slot, head, tail] => [
 NewPair [head, tail] => Concat [
     [CallBlock [AfterClaim, [ClaimSlot]]],
     AttachPair [ClaimedSlot, head, tail],
-    [Cell { OwnerTail ClaimedSlot }, BackTo ReturnSite]
+    [Cell { CurrentValue ClaimedSlot }, BackTo ReaderReturn]
+]
+
+Constructors ~ => Concat [
+    [At [ConstructPair]],
+    NewPair [OwnerHead, CurrentValue],
+    [At [PairWithTail]],
+    NewPair [CurrentValue, OwnerHead],
+    [
+        At [MakeSuspension],
+        Cell { OwnerHead NilValue },
+        CallBlock [AfterClaim, [ClaimSlot]],
+        At [NewSuspension],
+        Cell { [ClaimedSlot, DelayArgument] CurrentValue },
+        Cell { [ClaimedSlot, DeferredRule] FieldValue [ReaderReturn, LinkTarget] },
+        Cell { [ClaimedSlot, SlotTag] DelayTag },
+        Cell { CurrentValue ClaimedSlot },
+        ResumeAfter ReaderReturn
+    ]
 ]

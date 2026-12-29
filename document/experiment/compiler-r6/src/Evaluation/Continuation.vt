@@ -1,4 +1,4 @@
-Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay ReserveCode ReserveSymbol DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree CompareForm Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty
+Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty
 ;; Preserve pending arguments across calls and leave the caller's continuation intact on tail calls.
 
 ;; A result reuses a return position. A nested call may have to suspend. Share code after fixing the failure site.
@@ -46,7 +46,6 @@ LoadValue
     [[?CompareTree, [?Open, x], [?Open, [?Constant, key]]], rest]
         => LoadValue [x, [TestWord [key] : rest]]
     [[?CompareTree, l, r], rest] => LoadValue [l, [Save : LoadValue [r, [CompareTree : rest]]]]
-    [[?CompareForm, l, r], rest] => LoadValue [l, [Save : LoadValue [r, [CompareForm : rest]]]]
     [[?Jump, name, x], rest] => LoadValue [x, Across [name, rest, rest]]
 
 ;; An outstanding head needs its value, not the caller's local view.
@@ -59,12 +58,8 @@ Across
     [name, _, rest]
         => [KeepArg, KeepSites, Invoke, Address [name], ResumeSites, RestoreArg : rest]
 
-;; When only the head and a continuation survive the call, the next
-;; construction already supplies both positions. A reader of the old
-;; view still goes through KeepArg, outside this rule.
-ReturnTo
-    [name, [?MakePair : rest]] => [Hold, Address [name] : rest]
-    [name, rest] => [Invoke, Address [name] : rest]
+;; The saved head already owns a root. The call needs only a continuation.
+ReturnTo [name, rest] => [Invoke, Address [name] : rest]
 
 ;; A guard has at least one short failure exit. WhenNil and WhenNonempty test
 ;; opposite outcomes. Both keep the original parameter for the next clause.

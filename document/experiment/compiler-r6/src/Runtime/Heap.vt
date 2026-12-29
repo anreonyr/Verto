@@ -1,27 +1,41 @@
-Frontier CurrentLimit AfterClaim SlotAfter LiveHead MarkLink CandidateSlot Nothing
+Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion
 
-;; On entry the constructor's live operands are roots. The scanner
-;; shares this continuation and must make progress or report exhaustion.
+;; Every constructor borrows the same continuation. A failed scan may
+;; request more space once. The retry path cannot fall back into a scan.
 AllocateSlot ~ => [
     At [ClaimSlot],
-    When [NotEqual [FirstFree, Nothing], [ClaimSlot, Free]],
-    When [NotEqual [Frontier, CurrentLimit], [ClaimSlot, Heap]],
+    When [NotEqual [FirstFree, Nothing], [FromFree]],
+    When [NotEqual [Frontier, CurrentLimit], [FromFrontier]],
     Go [Scan],
 
-    At [ClaimSlot, Free],
+    At [FromFree],
     FreeSlots ~ -> TakeFirst,
 
-    At [ClaimSlot, New],
-    Cell { [ClaimedSlot, MarkLink] LiveHead },
-    Cell { LiveHead ClaimedSlot },
+    At [SlotReady],
+    Cell { [ClaimedSlot, MarkLink] Nothing },
     BackTo AfterClaim,
 
-    At [ClaimSlot, Heap],
+    At [FromFrontier],
     Commit [
         Cell { ClaimedSlot Frontier },
         Cell { Frontier SlotAfter Frontier }
     ],
-    Go [ClaimSlot, New]
+    Go [SlotReady],
+
+    At [AllocationRetry],
+    When [NotEqual [FirstFree, Nothing], [FromFree]],
+    When [NotEqual [Frontier, CurrentLimit], [FromFrontier]],
+    At [AllocationFailure],
+    Go [Abort]
 ]
 
-RecycleSlot ~ => [FreeSlots ~ -> ReturnSlot CandidateSlot]
+;; Grow when a collection freed less than one quarter of the committed
+;; space. A denied extension can still be followed by reuse.
+AfterSweep ~ => [
+    At [TracedEnough],
+    When [Smaller [ReleasedSpace, Quarter ArenaSize], [GrowRegion]],
+    Go [AllocationRetry],
+
+    At [GrowRegion],
+    Request [GrowRegion, [AllocationRetry], [AllocationRetry]]
+]

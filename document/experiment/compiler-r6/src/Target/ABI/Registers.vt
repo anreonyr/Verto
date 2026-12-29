@@ -1,40 +1,21 @@
-Zero Caller ImageBase DelayTag NilTag First Second Scratch Subject Result Buffer Count Work Frame Cache System Stack Heap Flag Empty AtomTag PairTag Free Chain Limit Return
-;; A role retains one assignment throughout a stream image, including callbacks.
+Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight
 
-;; Only the zero register and the four Linux syscall operands are fixed.
-;; Leave the process stack pointer alone. The runtime has its own stack.
-;; A role keeps its first binding throughout the image, including callbacks.
-Pinned ~ => [[Zero, 0], [Result, 10], [Buffer, 11], [Count, 12], [System, 17]]
+;; Slot 2 is the process stack and is never borrowed. Linux uses
+;; Result, Buffer, Count and System. No other service may clobber a
+;; retained root. TraceLink is live only inside the collector.
+Pinned ~ => [
+    [Zero, 0], [Return, 1], [Caller, 3], [ImageBase, 4],
+    [First, 5], [Second, 6], [Scratch, 7], [Subject, 8],
+    [Frame, 9], [Result, 10], [Buffer, 11], [Count, 12],
+    [Auxiliary, 13], [Cache, 14], [Stack, 15], [Heap, 16],
+    [System, 17], [Empty, 18], [NilTag, 19], [PairTag, 20],
+    [AtomTag, 21], [DelayTag, 22], [Free, 23], [Limit, 24],
+    [ArenaStart, 25], [Acquired, 26], [Capacity, 27],
+    [TraceLink, 28], [VolatileLeft, 29], [VolatileRight, 30], [OperandRight, 31]
+]
 
-FreeRegisters
-    [~, _] => ~
-    [[32 : _], _] => ~
-    [[2 : rest], pins] => FreeRegisters [rest, pins]
-    [[n : rest], pins] => AvailableRegister [Find [n, pins], n, FreeRegisters [rest, pins]]
+;; A guarded operand uses an independent scratch home. The second
+;; expression cannot overwrite the first source while materializing.
+OperandPool ~ => [VolatileRight, OperandRight]
 
-AvailableRegister
-    [~, n, more] => [n : more]
-    [[_], _, more] => more
-
-ReversePin [name, n] => [n, name]
-
-Registers [rows, pins]
-    => RegisterSet FoldLeft [BindMachine, [pins, FreeRegisters [CodeRange ~, Map [ReversePin, pins]]], rows]
-
-RegisterSet [bindings, _] => bindings
-
-BindMachine
-    [state :: [_, ~], _] => state
-    [state, [?Label : _]] => state
-    [state, ?Ecall] => state
-    [state, [?Lui, d, _]] => BindRole [state, d]
-    [state, [?Jal, d, _]] => BindRole [state, d]
-    [state, [_, d, [?Label : _]]] => BindRole [state, d]
-    [state, [?Add, d, a, b]] => BindRole [BindRole [BindRole [state, d], a], b]
-    [state, [_, d, a, _]] => BindRole [BindRole [state, d], a]
-
-BindRole [state :: [bindings, _], role] => NewRole [Find [role, bindings], role, state]
-
-NewRole
-    [[_], _, state] => state
-    [~, role, [bindings, [n : rest]]] => [[[role, n] : bindings], rest]
+TransferWord [to, from] => Addi [to, from, 0]

@@ -65,7 +65,6 @@ Miss
     [tests] => [~ : tests]
 
 EqualTest
-    [[?Jump, [254, 1], left], [?Jump, [254, 1], right]] => CompareForm [Leaves [left], Leaves [right]]
     [left, right] => CompareTree [Open [left], Open [right]]
 
 PathOf [path : _] => path

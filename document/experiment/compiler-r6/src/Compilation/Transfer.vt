@@ -29,6 +29,6 @@ BindPair
     [_, _, x, y, ?MakePair, rest] => IntoPair [x, y, rest]
     [_, _, x, y, ?PopHead, rest] => LoadValue [x, [Save : LoadValue [y, [PopHead : rest]]]]
 
-;; A call would otherwise keep the source alive just to read the head.
-;; Its final field is free now and remains rooted while the tail runs.
-IntoPair [x, y, rest] => LoadValue [x, [Reserve : LoadValue [y, [MakePair : rest]]]]
+;; Preserve the first value as a root until the second one exists.
+;; No private half-pair is visible to the collector.
+IntoPair [x, y, rest] => LoadValue [x, [Save : LoadValue [y, [PopHead, MakePair : rest]]]]

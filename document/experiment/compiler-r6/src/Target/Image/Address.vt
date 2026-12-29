@@ -54,9 +54,6 @@ Measure
         => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, PairFrom [to]]
     [[[?TestWord, key] : rest], pc, labels, scope, rev]
         => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, TestWord]
-    ;; A following literal can supply the continuation of the reservation.
-    [[?Reserve, [?Literal, key] : rest], pc, labels, scope, rev]
-        => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, Yes]
     [[[?Literal, key] : rest], pc, labels, scope, rev]
         => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, No]
     [[[?Recur, key] : rest], pc, labels, scope, rev]
@@ -80,8 +77,6 @@ Placed
 LoadAt
     [load, [?PairFrom, to]] => PairFrom [load, to]
     [_, ?TestWord] => TestWord
-    [?GetCode, ?Yes] => ReserveCode
-    [?GetSymbol, ?Yes] => ReserveSymbol
     [load, ?No] => load
 
 Splice [[a, b, c, d, e, f, g, h], rest] => [a, b, c, d, e, f, g, h : rest]

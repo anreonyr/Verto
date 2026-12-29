@@ -6,10 +6,10 @@
 ReadsAt d => [
     Arg [Addi [d, Subject, 0]],
     Nil [Addi [d, Empty, 0]],
-    FromHead [Ld [d, Subject, 8]],
-    FromTail [Ld [d, Subject, 16]],
-    BaseHead [Ld [d, Cache, 8]],
-    BaseTail [Ld [d, Cache, 16]],
+    FromHead [Ld [d, Subject, HeadOffset ~]],
+    FromTail [Ld [d, Subject, TailOffset ~]],
+    BaseHead [Ld [d, Cache, HeadOffset ~]],
+    BaseTail [Ld [d, Cache, TailOffset ~]],
     Head [Addi [d, First, 0]],
     Local [Addi [d, Cache, 0]]
 ]
@@ -39,8 +39,8 @@ PairWords [op, link, publish, pop, kit] => Packets [[
 ], kit]
 
 FixedWords kit => Packets [[
-    LeftRef [Ld [Result, Result, 8]],
-    RightRef [Ld [Result, Result, 16]],
+    LeftRef [Ld [Result, Result, HeadOffset ~]],
+    RightRef [Ld [Result, Result, TailOffset ~]],
     Recur [Addi [Subject, Result, 0]],
     GetCode [Jalr [Return, Label [Literal, Load]]],
     GetSymbol [Jalr [Return, Label [GetSymbol, Mark]]],

@@ -1,4 +1,4 @@
-At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue
+At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter
 
 ;; A transition describes old observations and new contents. The base
 ;; of a field is itself a reader. Retire only after the last old use.
@@ -7,6 +7,7 @@ At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue
 RuntimeSteps steps => FlatMap [LowerStep, steps]
 
 LowerStep
+    [?Sequence : steps] => RuntimeSteps steps
     [?Commit, a, b] => RuntimeSteps OrderChanges [a, b]
     change :: Cell { site form } => SelectChange [site, form]
     transfer => SelectTransfer transfer

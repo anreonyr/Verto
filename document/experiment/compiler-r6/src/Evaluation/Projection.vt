@@ -37,13 +37,12 @@ IncludeProjection [ops] => Choose [Needs [1, ops], Append [Blocks [Projection ~,
 ;; Lower the trees emitted by the compiler. A list of machine
 ;; packets is built in front of a suffix. Each packet occupies eight octets.
 ;; Literal expands to a load and its address once the spelling is known.
-;; The two predicates have runtime implementations. Projection remains
+;; Equality has a runtime implementation. Projection remains
 ;; ordinary binary code, shared by all references in the program.
 Native [rows] => IncludeView [Indirect [Share [rows, ~, ~, ~]]]
 
 ;; A v2 Form is a complete stored tree or the existing leaf observation.
-;; Compare projected values as trees. Only the old leaf-only entry admits
-;; CompareForm fusion, since two stored forms can have different forks.
+;; Comparing two projections always compares the resulting trees.
 IncludeView [ops] => Choose [Needs [10, ops], Append [Blocks [Append [StoredForm ~, Projection ~], ~], ops], IncludeProjection [ops]]
 
 StoredForm ~ => [

@@ -14,7 +14,6 @@ AtView
     [[?PairTest, x], v] => PairTest [AtView [x, v]]
     [[?Leaves, x], v] => Leaves [AtView [x, v]]
     [[?CompareTree, x, y], v] => CompareTree [AtView [x, v], AtView [y, v]]
-    [[?CompareForm, x, y], v] => CompareForm [AtView [x, v], AtView [y, v]]
     [x, _] => x
 
 ;; An edge supplies the new view. Skip unchanged destinations on this edge.
@@ -52,7 +51,6 @@ OriginOf
     [[?Jump, _, x]] => [Invoke, x]
     [[?Fork, l, r]] => [Reserve, l, r]
     [[?CompareTree, l, r]] => [Inspect, l, r]
-    [[?CompareForm, l, r]] => [Inspect, l, r]
     [_] => ~
 
 ;; An edge supplies its destination, expression and ordered reads.

@@ -1,13 +1,17 @@
 
 ;; Bind one layout, calling convention and runtime before resolving program references.
 
-LinkImage [entry, ops, table] => AssembleImage [entry, ops, Machine [table, FlatRows Kernel ~]]
+LinkImage [entry, ops, table] => AssembleImage [entry, ops, Machine [table, StreamTarget ~]]
 
 Machine [table, rows]
-    => Prepared [table, Registers [rows, Pinned ~], Locate [Append [Header ~, rows], ., Origin ~, ~, ~]]
+    => Prepared [table, Pinned ~, Locate [Append [Header ~, rows], ., Origin ~, ~, ~]]
 
 Prepared [table, bindings, [start, labels, runtime]]
     => [[table, [Numbers ~, bindings, labels]], start, runtime]
 
 AssembleImage [entry, ops, [kit, start, runtime]]
     => Image [entry, kit, runtime, LayoutCode [PlaceCode [ops, start], ops, start]]
+
+;; The same lowered runtime is linked into every stream image. State
+;; images use the common encoder and do not need this graph.
+StreamTarget ~ => AlignCode Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
