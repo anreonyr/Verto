@@ -1,12 +1,12 @@
 {
   "original": {
     "publisher": "890de79e2fc860e4706a45ed7d129a4ff8fcff0a4babba8e63039dd887a44bfb",
-    "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
     "generator": "73faba0c9e5e1b5b261f5a480028c5ccea01bfd3d135ca2d4f706212d14e0ff4",
     "manifest": "d4a10822756db0ea8c5a603504c8f57e0d621d8c12744d9cb0532dc13d8fc2a9",
-    "archive": "9a8d0a994fd3fe02c920ece2e01af107d5ae741aede7a5dc485976fab3debaff",
-    "source": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
-    "bytes": 251953,
+    "archive": "2aee2d02ea8982744d9a0cc9eca8f98818304c215c9d4c1ae64af85d4dfba1d6",
+    "source": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
+    "bytes": 252551,
     "modules": {
       "Core/Rewrite.vt": "03cfddd95d0bf8391ce2311424bd7271d3164df626b8dcd9aa02d70ed735f8a8",
       "Structure/Choice.vt": "7459f52066ec4c92c544538c791cfcc5c1c3e0784c001359ad3ff8c80e2faa5c",
@@ -27,7 +27,7 @@
       "Syntax/Tree.vt": "8b0a3602ab45082e1bf905c2a655d4439d411e06686d34a66fbf36ec15273b5f",
       "Syntax/Cell.vt": "a02bbaf1ceada944195d20ea599f9beba032466f857d9250a1a024f49b89b6e3",
       "Syntax/Update.vt": "1f5f89e24d55a9adae59574fc7995683c957a79714f4a8df30c7bc507896bf13",
-      "Syntax/Scope.vt": "d3204a1aa5f4e4921ee9ecb19763300707246e76ef5a36a1f38fe5c829ac7e85",
+      "Syntax/Scope.vt": "2e3e5009b5d49091023d93e561a2a4c29256b1631e97d05e221bbf6a59ae5b7e",
       "Rule/Binding.vt": "326d44275ff5fef05184f7275482b1ed6282fc73795892cd3ccd6bab114c05be",
       "Rule/Projection.vt": "d15c186f8e993f78da3880f455d6a2c1ca6319f2956ebced1da6186c14d95635",
       "Rule/Replacement.vt": "55b52169ec5cf31220f164e23332d287dc4285bc95764d794eb10f550c4aee43",
@@ -108,7 +108,7 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 29983246,
+        "steps": 29989136,
         "heap": 2097152,
         "stack": 24192,
         "size": 4136
@@ -116,21 +116,21 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 59686973,
-        "heap": 16001568,
+        "steps": 59806345,
+        "heap": 16058976,
         "stack": 80,
-        "size": 251953
+        "size": 252551
       }
     ]
   },
   "changed": {
     "publisher": "890de79e2fc860e4706a45ed7d129a4ff8fcff0a4babba8e63039dd887a44bfb",
-    "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
     "generator": "73faba0c9e5e1b5b261f5a480028c5ccea01bfd3d135ca2d4f706212d14e0ff4",
     "manifest": "d4a10822756db0ea8c5a603504c8f57e0d621d8c12744d9cb0532dc13d8fc2a9",
-    "archive": "b043877e817425b75d537f3185fabf67cadbf37a483e60a2a0e4889c74a029e4",
-    "source": "de4d0e729fb95669374504e5fd40a6a94cde591c52847375af6aa8655c240773",
-    "bytes": 251958,
+    "archive": "bdd15d8ecb730c5fd90e2a3305445a70b0c6c87f3952a4c98041380100423a90",
+    "source": "69ee9046260202a4fb2a4329f5a5c392144bb20dc4c378abf2d1e0a1390de16a",
+    "bytes": 252556,
     "modules": {
       "Core/Rewrite.vt": "03cfddd95d0bf8391ce2311424bd7271d3164df626b8dcd9aa02d70ed735f8a8",
       "Structure/Choice.vt": "7459f52066ec4c92c544538c791cfcc5c1c3e0784c001359ad3ff8c80e2faa5c",
@@ -151,7 +151,7 @@
       "Syntax/Tree.vt": "8b0a3602ab45082e1bf905c2a655d4439d411e06686d34a66fbf36ec15273b5f",
       "Syntax/Cell.vt": "a02bbaf1ceada944195d20ea599f9beba032466f857d9250a1a024f49b89b6e3",
       "Syntax/Update.vt": "1f5f89e24d55a9adae59574fc7995683c957a79714f4a8df30c7bc507896bf13",
-      "Syntax/Scope.vt": "d3204a1aa5f4e4921ee9ecb19763300707246e76ef5a36a1f38fe5c829ac7e85",
+      "Syntax/Scope.vt": "2e3e5009b5d49091023d93e561a2a4c29256b1631e97d05e221bbf6a59ae5b7e",
       "Rule/Binding.vt": "326d44275ff5fef05184f7275482b1ed6282fc73795892cd3ccd6bab114c05be",
       "Rule/Projection.vt": "d15c186f8e993f78da3880f455d6a2c1ca6319f2956ebced1da6186c14d95635",
       "Rule/Replacement.vt": "55b52169ec5cf31220f164e23332d287dc4285bc95764d794eb10f550c4aee43",
@@ -232,7 +232,7 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 29983246,
+        "steps": 29989136,
         "heap": 2097152,
         "stack": 24192,
         "size": 4136
@@ -240,21 +240,21 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 59687968,
-        "heap": 16002048,
+        "steps": 59807345,
+        "heap": 16059456,
         "stack": 80,
-        "size": 251958
+        "size": 252556
       }
     ]
   },
   "restored": {
     "publisher": "890de79e2fc860e4706a45ed7d129a4ff8fcff0a4babba8e63039dd887a44bfb",
-    "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
     "generator": "73faba0c9e5e1b5b261f5a480028c5ccea01bfd3d135ca2d4f706212d14e0ff4",
     "manifest": "d4a10822756db0ea8c5a603504c8f57e0d621d8c12744d9cb0532dc13d8fc2a9",
-    "archive": "9a8d0a994fd3fe02c920ece2e01af107d5ae741aede7a5dc485976fab3debaff",
-    "source": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
-    "bytes": 251953,
+    "archive": "2aee2d02ea8982744d9a0cc9eca8f98818304c215c9d4c1ae64af85d4dfba1d6",
+    "source": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
+    "bytes": 252551,
     "modules": {
       "Core/Rewrite.vt": "03cfddd95d0bf8391ce2311424bd7271d3164df626b8dcd9aa02d70ed735f8a8",
       "Structure/Choice.vt": "7459f52066ec4c92c544538c791cfcc5c1c3e0784c001359ad3ff8c80e2faa5c",
@@ -275,7 +275,7 @@
       "Syntax/Tree.vt": "8b0a3602ab45082e1bf905c2a655d4439d411e06686d34a66fbf36ec15273b5f",
       "Syntax/Cell.vt": "a02bbaf1ceada944195d20ea599f9beba032466f857d9250a1a024f49b89b6e3",
       "Syntax/Update.vt": "1f5f89e24d55a9adae59574fc7995683c957a79714f4a8df30c7bc507896bf13",
-      "Syntax/Scope.vt": "d3204a1aa5f4e4921ee9ecb19763300707246e76ef5a36a1f38fe5c829ac7e85",
+      "Syntax/Scope.vt": "2e3e5009b5d49091023d93e561a2a4c29256b1631e97d05e221bbf6a59ae5b7e",
       "Rule/Binding.vt": "326d44275ff5fef05184f7275482b1ed6282fc73795892cd3ccd6bab114c05be",
       "Rule/Projection.vt": "d15c186f8e993f78da3880f455d6a2c1ca6319f2956ebced1da6186c14d95635",
       "Rule/Replacement.vt": "55b52169ec5cf31220f164e23332d287dc4285bc95764d794eb10f550c4aee43",
@@ -356,7 +356,7 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 29983246,
+        "steps": 29989136,
         "heap": 2097152,
         "stack": 24192,
         "size": 4136
@@ -364,65 +364,65 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 59686973,
-        "heap": 16001568,
+        "steps": 59806345,
+        "heap": 16058976,
         "stack": 80,
-        "size": 251953
+        "size": 252551
       }
     ]
   },
   "direct": {
-    "project": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "project": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
     "single": {
-      "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-      "source": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
-      "elf": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-      "seconds": 20.959,
+      "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+      "source": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
+      "elf": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+      "seconds": 15.471,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2407986039,
+        "steps": 2411430622,
         "heap": 33554432,
-        "stack": 452848,
-        "size": 700320
+        "stack": 103624,
+        "size": 700840
       }
     }
   },
   "edited": {
-    "project": "69353dfae2b11e4298ef82b6480e27cc805d52c1960223752046234963db3217",
+    "project": "98f76475462312b047eb8506aeb9c15ecb4f59b7820ab8cc41a4ad280fee19c0",
     "single": {
-      "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-      "source": "de4d0e729fb95669374504e5fd40a6a94cde591c52847375af6aa8655c240773",
-      "elf": "69353dfae2b11e4298ef82b6480e27cc805d52c1960223752046234963db3217",
-      "seconds": 15.818,
+      "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+      "source": "69ee9046260202a4fb2a4329f5a5c392144bb20dc4c378abf2d1e0a1390de16a",
+      "elf": "98f76475462312b047eb8506aeb9c15ecb4f59b7820ab8cc41a4ad280fee19c0",
+      "seconds": 9.009,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2408949770,
+        "steps": 2412395222,
         "heap": 33554432,
-        "stack": 452848,
-        "size": 701120
+        "stack": 103624,
+        "size": 701640
       }
     }
   },
   "recovered": {
-    "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-    "source": "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
-    "elf": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-    "seconds": 23.046,
+    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+    "source": "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
+    "elf": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+    "seconds": 10.878,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2407986039,
+      "steps": 2411430622,
       "heap": 33554432,
-      "stack": 452848,
-      "size": 700320
+      "stack": 103624,
+      "size": 700840
     }
   },
   "control": {
     "status": 0,
     "marker": -1,
-    "steps": 22614291,
+    "steps": 22614020,
     "heap": 2097152,
     "stack": 24192,
     "size": 2608

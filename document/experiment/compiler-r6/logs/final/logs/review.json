@@ -1,11 +1,11 @@
 {
   "passed": true,
   "documents": {
-    "Architecture": "d6ed2e43a20b6cf711760c8ea713a6c333c34b63c3bd83610d88568b27457214",
+    "Architecture": "b7d72e63a61819016c7f4fd43461f9210ffcb6fabbce1e24513498464ed23122",
     "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
-    "Bootstrap": "83c4b6f43026c01a810451471e9f71c62ca560cad33356dd4f6a95c756e3ae14",
-    "Verification": "531a1c0dfa38dcf51dc5b40e577994941d3d8afff85a128db7bd196458ba6d2a",
-    "Costs": "d0e410eb4d28730b6fbd26836e566d4214720b49756afd9f9d0f0fad06ea797c"
+    "Bootstrap": "73afbe1129603ed635c3dfe2182b4cef94941c8a9d77d2f8a5166b73e5c3d60e",
+    "Verification": "ba45872d2b895a5531f1cc58bc969574031221cb80c30e368de17091ccf3f739",
+    "Costs": "09983b7fd83e95de1a828661035d5037f8803094a0dd8142c66fb3f5f367129b"
   },
   "linked_names": {
     "SaveAcross": [
@@ -165,6 +165,42 @@
     "ObtainWord": [
       "Architecture"
     ],
+    "SourcePaths": [
+      "Architecture"
+    ],
+    "DeclareUnit": [
+      "Architecture"
+    ],
+    "Scoped": [
+      "Architecture"
+    ],
+    "ReadArms": [
+      "Architecture"
+    ],
+    "Collect": [
+      "Architecture"
+    ],
+    "RowNames": [
+      "Architecture"
+    ],
+    "Decl": [
+      "Architecture"
+    ],
+    "NamesIn": [
+      "Architecture"
+    ],
+    "Reverse": [
+      "Architecture"
+    ],
+    "Declare": [
+      "Architecture"
+    ],
+    "Find": [
+      "Architecture"
+    ],
+    "DeclareAs": [
+      "Architecture"
+    ],
     "Explanation": [
       "Architecture"
     ],
@@ -313,6 +349,12 @@
     "Locate": [
       "Bootstrap"
     ],
+    "Insert": [
+      "Costs"
+    ],
+    "Seek": [
+      "Costs"
+    ],
     "ObservationDirectory": [
       "Costs"
     ]
@@ -388,10 +430,10 @@
   ],
   "measured": {
     "hashes": [
-      "db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3",
-      "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-      "db7d52f51513d5c51e2e868e28028d4f5eed6680940769fe83e3dff8c84c609f",
-      "61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519"
+      "d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b",
+      "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+      "f38bbed3e87d36476c4038a1394fe24d4a0a696217642181f932f2b0a4284e51",
+      "b89c0fb872ccf37b5b0e1d25b0f36a17814688416175014c7701d4816e2f449b"
     ],
     "generations": [
       "direct",

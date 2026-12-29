@@ -158,18 +158,29 @@ DeclareAs
     [~, name, site, ?InnerMode, env] => [[name, site, [0 : site]] : env]
     [[prior, _], name, site, _, env] => Repeated [SameTree [prior, site], name, env]
 
-Declare [name, origin, mode, env] => DeclareAs [Find [name, env], name, origin, mode, env]
+;; Match every head before opening a body. The first item demanded
+;; from the reversed list comes from the last body, then its arguments,
+;; then its head. Keep the source identity, without looking it up yet.
+Collect [rows, env] => Declare [Reverse RowNames [rows, ~], Root, env]
+RowNames
+    [~, back] => back
+    [[[[[?Id, head : _] : args], body] : rest], back]
+        => RowNames [rest, NamesIn [body, NamesIn [args, [[head, Head] : back]]]]
 
-Decl
-    [~, mode, names] => names
-    [[[?Block, expr, _]], mode, names] => Decl [expr, mode, names]
-    [[[?Application, _, arg] : more], mode, names] => Decl [more, mode, Decl [arg, mode, names]]
-    [[?NewKey, [?Id, name : site] : ts], mode, names]
-        => Decl [ts, mode, Declare [name, [0 : site], mode, names]]
-    [[x : xs], mode, names] => Decl [xs, mode, names]
+;; A block contributes only its expression. Finish the outer suffix
+;; before inspecting an application argument, as in a nested lookup.
+Decl [tokens, mode, env] => Declare [Reverse NamesIn [tokens, ~], mode, env]
+NamesIn
+    [~, back] => back
+    [[[?Block, expr, _]], back] => NamesIn [expr, back]
+    [[[?Application, _, arg] : more], back] => NamesIn [more, NamesIn [arg, back]]
+    [[?NewKey, [?Id, name : site] : more], back] => NamesIn [more, [[name, [0 : site]] : back]]
+    [[_ : more], back] => NamesIn [more, back]
 
-;; Forward references and repeated rule heads share a file scope.
-Collect
-    [~, env] => env
-    [[[[[?Id, head : _] : args], body] : rest], env]
-        => Collect [rest, Decl [body, Root, Decl [args, Root, Declare [head, Head, Root, env]]]]
+;; Find needs the outer cell of the previous table before comparing
+;; keys. A successful declaration always leaves a row, even on repeat.
+Declare
+    [~, _, env] => env
+    [[[name, origin] : more], mode, env]
+        => DeclareAs [Find [name, env], name, origin, mode, env]
+            next :: [_ : _] => Declare [more, mode, next]

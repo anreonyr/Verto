@@ -23,7 +23,7 @@
 | `T1` | variants/layout、tests/runtime/Fields.vt | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享 | `runtime/targets/{default,layout}/Fields/addresses.json` |
 | `T2` | variants/registers、variants/low | 换角色映射、临时池和复制指令，实际字与寄存器变化，输出及保护约定保持。临时资源不足触发 E05 | `runtime/targets/{default,registers}/Walk/reuse.json`、`runtime/targets/witness.json` |
 | `T3` | variants/buffer、tools/Buffer.h | 缓冲适配器无原读写系统调用。相同授予下两边逻辑事务相同，部分授权按已完成部分核算 | `runtime/service/binary/buffer/service.csv`、`runtime/service/results.json` |
-| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json` |
+| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json` |
 | `L2` | Copy、Indirect、两个 Positions、trees | 两种传递各 8 例，两个位置程序各含 64 组形状与 64 组转移。每个种子 1,038 组四树，另有 530 个跨页非字节名 | `logs/relations.log`、`logs/positions-*.log`、`logs/trees*.log` |
 | `L3` | tests/machine.py、state_cases.py、mixed.py | 19 类 2,244 次、平台 6,470 次、组合 2,056 次。两种静态冲突与 90 拒绝另计。核对状态、探针、访问次序和独立解码 | `logs/{decoder,machine,platform,llvm}.json`、`logs/mixed.log` |
 | `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行，另有 20 次跨批次观察回归 | `logs/maze-*.log`、`novel/result.json` |
@@ -80,3 +80,30 @@
 新内核生成的历史流式镜像会改变。每份都保留原、现 SHA-256 和执行记录。[工作版比较](../logs/final/compatibility/report.json) 含 101 份成功源码的 127 次执行，以及 46 份拒绝。[历史输入比较](../logs/final/original-programs/report.json) 中 FailingProjection 输入 127 个 Q 时，两边均退出 1、无输出。旧执行器为失败附带的未约定 marker 为 15，r6 为 0。
 
 [观察逻辑](../tools/legacy.py) 检查了该样例的实际读取链。两边对象均为 Nil。旧实现曾借用字段保存遍历链，最终读出堆地址 268439520，取其中一字节为 15。新实现使用独立栈，Nil 上没有该链。只有在未约定 marker、起点同为 Nil、旧链确实指向当次堆内、新链全零时才按内部差异记录。对外规定的诊断以及编译拒绝标记仍逐项比较。详情可在报告里查 `prior_marker_path` 和 `current_marker_path`。
+
+## 声明顺序复验
+
+本次声明收集改动编号 R1，新增回归归入语言验收 L1。矩阵中同名的 R1 仍检查堆。见[先后关系的推导](Architecture.md#名字表需要保留到哪一步)和[本次 L1 声明记录](../logs/final/declarations/result.json)。
+
+[声明测试](../tools/declarations.py) 编译并执行 18 个成功例，逐个检查 34 个失败例的退出 1、空输出及失败参数的读取路径。把每一种错误单独运行，再将错误组合，要求实际选择与单错对照相同。字节错误按约定值检查，符号按同一镜像的完整身份检查。另在 Main 后追加 256、1,024、4,096 行同名规则，要求产物不变，最后两个样本的栈增量平均每行小于一个 40 B 的读者帧。
+
+完整验收不需要访问旧提交。单独复做两版对照时，在包含基准提交的 Git 工作树内进入本目录，使用新的输出路径。
+
+```sh
+set -eu
+mkdir -p build/before
+for file in Verto.vt Verto.elf
+do
+    git show "c6694b4f121299dd6d9932b88e7eb3ec9921c1e0:document/experiment/compiler-r6/release/$file" > "build/before/$file"
+done
+make build/observer guest
+python3 tools/declarations.py build/declarations --reference build/before/Verto.elf
+python3 tests/extra/scope_order.py build/before/Verto.elf build/order.json
+python3 tests/extra/scope_cost.py build/before build/costs
+```
+
+[差分脚本](../tests/extra/scope_order.py) 将 19 段源码有序两两组合，再加入 3 个历史前端拒绝例。成功时比较 ELF 全部字节，拒绝时从构造、发布与归还事件恢复失败参数，比较空串、原子、对子及尚未求值的延迟实参。不会为了比较而强制延迟，也不比较不同镜像内的代码地址。[345 个结果](../logs/r1/order.json) 中 4 份 ELF、341 份失败参数逐项相同。开发时用同一组输入检验了两个候选。逐行强制环境改变 13 例，先检查完行头再逐行强制仍改变 8 例。例如重复 Apple 和未定义方法 Foo 同时存在时，应先看到方法错误。
+
+其中 wrong-receiver-edit 与 whole-and-part 的原始 marker 分别从 101 变为 82、从 2 变为 236。两个值均来自堆指针的第 8 到 15 位，读取路径末端落在本轮分配的槽内。测试另加注释重试，检查指针来源。这两例没有约定字节标记，仍逐一核对失败参数。原有历史诊断和编译拒绝的断言保持不变。
+
+[计量脚本](../tests/extra/scope_cost.py) 先检验每次生成的镜像，再写出 `build/costs/summary.json`。可与[同输入对照](../logs/r1/costs.json)逐字节比较。独立的资源对照和 345 例差分没有计入 21 项验收。

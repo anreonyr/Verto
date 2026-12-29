@@ -69,6 +69,34 @@ Main
 
 [LosesValue](../src/Machine/Snapshot.vt#L46) 将最终位置和这些依赖位置逐个与本批实际写入比较。任一项可能被覆盖，才在发布前用 [KeepOld](../src/Machine/Snapshot.vt#L60) 保留该值。遍历只决定哪些旧值需要保存。实际求值仍由 [ObtainWord](../src/Target/ISA/RV64I/Transfer.vt#L41) 按原顺序执行，地址先于载入，加法左侧先于右侧。缓存以完整操作数为键，跨批次仅保留还有读者的 Prior。同批写冲突继续按物理位置判断，写 x5 与写它指向的内存可以同时成立。
 
+### 名字表需要保留到哪一步
+
+[SourcePaths](../src/Syntax/Source.vt#L4) 将同一份规则交给声明收集和引用解析。[DeclareUnit](../src/Project/Publication.vt#L35) 也用这条路径建立单元作用域。文件末尾的声明可以决定开头的引用。组内的 [Scoped](../src/Rule/Binding.vt#L24) 和局部候选的 [ReadArms](../src/Rule/Local.vt#L55) 则保留自己的作用域和遮蔽关系。
+
+[旧实现](https://github.com/anreonyr/Verto/blob/c6694b4f121299dd6d9932b88e7eb3ec9921c1e0/document/experiment/compiler-r6/src/Syntax/Scope.vt#L151-L175) 在每行把 `Decl [body, Root, Decl [args, Root, Declare [head, Head, Root, env]]]` 作为下一轮的环境。递归调用进入下一行时，环境可以仍然悬挂。等查找真正需要这张表时，求值器必须同时记住很多等待旧表的读者。
+
+以两行规则为例，先匹配行头 1、行头 2，然后才需要最后一张表。此时先检查第 2 行的正文，再检查参数。第 2 行的声明需要旧表，才轮到检查第 1 行的正文和参数。实际登记却从第 1 行的规则头开始，随后是它的参数、正文，再轮到第 2 行。把这两种次序混在一起会改变先遇到哪个错误。
+
+| 规则 | 必须保留的内容与次序 | 可以消除的等待 |
+|---|---|---|
+| [Collect](../src/Syntax/Scope.vt#L164) 和 [RowNames](../src/Syntax/Scope.vt#L165) | 正序检查整列行头，每行的头都贡献一项 `[head, Head]`。正文和参数仍按原来的嵌套关系等待检查 | 遇到表头后即可交回一个普通串结点。无需在此处打开上行名字表 |
+| [Decl](../src/Syntax/Scope.vt#L172) 和 [NamesIn](../src/Syntax/Scope.vt#L173) | 只进入 Block 的表达式。遇到 Application 先检查外层余串，再进参数。遇到 `!` 保留拼写和原有 `[0 : site]`，共享前缀的副本仍有同一来源 | 普通 token 跳过。收集时无需执行查找、判重或展开来源路径 |
+| [Reverse](../src/Structure/Tree.vt#L50) | 只消费上述逆序串的外层，恢复声明顺序。名字和来源都原样传递 | 已取到的声明与尚未打开的尾部独立，不必保存递归返回路径 |
+| [Declare](../src/Syntax/Scope.vt#L182) 和 [Find](../src/Structure/Name.vt#L15) | 逐项调用 [DeclareAs](../src/Syntax/Scope.vt#L153)。继续保留外部名、根作用域、内层作用域与同来源重复的原有选择 | 只要求本次成功结果形如 `[_ : _]`，不再积累悬挂的旧表。键、内容和未查到的后缀仍按需打开 |
+
+为什么可以提前匹配这一层？对空声明串，直接返回原环境，连空表检查也不增加。对非空串，下一次 Find 的第一个候选是 `[_, ~]`，比较名字前一定要先看到表的外层。新声明会加一行，同来源重复时 Find 已经找到一行，所以每次成功都会返回非空表。最后一项的外层由索取结果的读者需求保证。以此逐项替换即可去掉层叠等待。对未被索取的整个作用域，这些规则依旧不会执行。通用 Find 保留空表不读键、首个命中不读尾部的原行为。
+
+例如在有效的 Main 后追加以下两处错误。
+
+```verto
+First _ => !Apple
+Other !Apple => ~
+Left x =>
+    _ => [65]
+```
+
+单独保留前两行时报告重复声明的 65。三行同时存在时，缺少分支主体的 70 先出现。若每行刚匹配就立即登记，会错误地先看到 65。即使预先检查所有行头，正文里的错误也可能被重复声明抢先。见[首错对照与复验](Verification.md#声明顺序复验)和[同输入资源对照](Costs.md#声明收集的同输入对照)。
+
 ### 错误应归谁
 
 普通源码拒绝时编译器退出 1 且 stdout 为空。平台诊断入口单独走 [Explanation](../src/Main.vt#L18)。签名与只读约束在 Platform 和 Location 处理，冲突看 [Agreement](../src/Machine/Conflict.vt#L7)，活跃性与临时池看 [FreeRegisters](../src/Machine/Resources.vt#L37) 及 RetireCopy，运行时动态地址和重叠看 [CheckAddress](../src/Target/ISA/RV64I/Address.vt#L6) 与 [CheckOverlap](../src/Target/ISA/RV64I/Overlap.vt#L33)。流式输出先由 [ValidateBytes](../src/Runtime/Stream.vt#L44) 验证，服务失败和分配耗尽走 Abort。执行器超限、陷阱、观察器发现不变量被破坏都使验证本身失败，故意破坏的测试必须核对具体原因。
@@ -87,7 +115,7 @@ Main
 
 首行是外部名字行，可为空。源码使用 ASCII、LF、四空格层级与 `;;` 注释。简短的树关系直接写出。需要位置时才引入 Cell。引入 `<-` 时要核对局部失败和求值时机，不能把带有失败次序的候选按字母排序。[TakeFirst](../src/Runtime/FreeList.vt#L8) 就地命名 oldHead，把是否能读取后继的判断留给 [AllocateSlot](../src/Runtime/Heap.vt#L5)。
 
-检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,427 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
+检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,429 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
 
 ## 再生和独立修改
 

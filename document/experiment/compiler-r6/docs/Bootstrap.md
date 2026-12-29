@@ -16,15 +16,15 @@ v15 → Bridge → work → tree → Pages → r5
    发行版编译 S → direct
 ```
 
-历史链由 [原始脚本](../history/r5/release/rebuild.sh) 执行，保留 tree 与 r3-again、历史 g1 至 g3 的比较。当前链由 [bootstrap.sh](../tools/bootstrap.sh) 执行。S 共 6,088 行，251,953 字节。下表是当前版本的校验值。
+历史链由 [原始脚本](../history/r5/release/rebuild.sh) 执行，保留 tree 与 r3-again、历史 g1 至 g3 的比较。当前链由 [bootstrap.sh](../tools/bootstrap.sh) 执行。S 共 6,099 行，252,551 字节。下表是当前版本的校验值。
 
 | 对象 | SHA-256 | 解释 |
 |---|---|---|
 | 历史 r5 | `ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270` | 能直接解析 S，无新增种子 |
-| S | `db48e1c925c775de4f53c4a24103086fa3ee6b9e9ceba93d9182f3d4938016d3` | 与 release/Verto.vt 逐字节相同 |
-| G1 | `db7d52f51513d5c51e2e868e28028d4f5eed6680940769fe83e3dff8c84c609f` | 自己运行于 r5 内核，已经知道怎样生成新 Runtime |
-| G2、G3、direct、发行 ELF | `b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5` | 自己和所生成的流程序都用新 Runtime |
-| 关闭旧分派的稳定代 | `61017d3456afeb995d1777d0be527df5f15b2a1a1c9a17036bac630c6dc5a519` | 独立配置，比较本配置内的连续自编 |
+| S | `d21871e399ee80dd53abfda66fbd75bdf9acd394c5333d02202ad61c81017b1b` | 与 release/Verto.vt 逐字节相同 |
+| G1 | `f38bbed3e87d36476c4038a1394fe24d4a0a696217642181f932f2b0a4284e51` | 自己运行于 r5 内核，已经知道怎样生成新 Runtime |
+| G2、G3、direct、发行 ELF | `a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c` | 自己和所生成的流程序都用新 Runtime |
+| 关闭旧分派的稳定代 | `b89c0fb872ccf37b5b0e1d25b0f36a17814688416175014c7701d4816e2f449b` | 独立配置，比较本配置内的连续自编 |
 
 [独立驱动](../tools/independent.py) 另编原始 v15 Guest.c，从重建过的 r5 比对每代。再向只有 guest、G2 及源码的目录送入输入，清空环境，在客体只可用字节读写和退出服务的条件下重建 G3，另编并执行四个流程序。[隔离结果](../logs/final/independent/result.json) 和 [各代另编九个程序](../logs/final/measure/report.json) 分别回答是否依赖历史文件和是否仍能编译其他程序。
 

@@ -1,44 +1,44 @@
 {
   "trace_start": 1,
-  "steps": 36700531,
+  "steps": 36707143,
   "size": 8032,
   "status": 0,
   "stack": 24192,
   "stack_at_pc": 66780,
-  "stack_at_step": 4621580,
-  "allocated": 12337120,
+  "stack_at_step": 4625360,
+  "allocated": 12344864,
   "peak": 2097152,
   "heap": 2097152,
-  "peak_step": 23175839,
-  "claims": 385535,
+  "peak_step": 23182451,
+  "claims": 385777,
   "fresh": 65536,
-  "reused": 319999,
-  "released": 347066,
+  "reused": 320241,
+  "released": 347308,
   "live": 38469,
   "input_nodes": 1155,
   "collections": 16,
-  "survivors": 308294,
-  "reachable_independent": 308294,
-  "pair_nodes": 313782,
-  "delays": 71753,
-  "published": 70143,
-  "pair_results": 55111,
-  "reads_after_publish": 558474,
-  "generations_read_after_gc": 3309,
-  "heap_loads": 6409470,
-  "heap_stores": 2719378,
-  "payload_stores": 912510,
+  "survivors": 308052,
+  "reachable_independent": 308052,
+  "pair_nodes": 313990,
+  "delays": 71787,
+  "published": 70177,
+  "pair_results": 55113,
+  "reads_after_publish": 558539,
+  "generations_read_after_gc": 3305,
+  "heap_loads": 6409694,
+  "heap_stores": 2720206,
+  "payload_stores": 913062,
   "read_calls": 1156,
   "write_calls": 8032,
   "exit_calls": 1,
   "events": {
     "ClaimSlot": {
       "pc": 66984,
-      "visits": 385535
+      "visits": 385777
     },
     "FromFree": {
       "pc": 67016,
-      "visits": 319999
+      "visits": 320241
     },
     "FromFrontier": {
       "pc": 67036,
@@ -46,7 +46,7 @@
     },
     "SlotReady": {
       "pc": 67028,
-      "visits": 385535
+      "visits": 385777
     },
     "Scan": {
       "pc": 67064,
@@ -54,7 +54,7 @@
     },
     "TraceObject": {
       "pc": 67156,
-      "visits": 308310
+      "visits": 308068
     },
     "Sweep": {
       "pc": 67220,
@@ -62,11 +62,11 @@
     },
     "Release": {
       "pc": 67240,
-      "visits": 347066
+      "visits": 347308
     },
     "LivingSlot": {
       "pc": 67256,
-      "visits": 308294
+      "visits": 308052
     },
     "AllocationFailure": {
       "pc": 67056,
@@ -78,19 +78,19 @@
     },
     "ConstructPair": {
       "pc": 66904,
-      "visits": 182380
+      "visits": 182485
     },
     "PairWithTail": {
       "pc": 66928,
-      "visits": 130247
+      "visits": 130350
     },
     "NewSuspension": {
       "pc": 66960,
-      "visits": 71753
+      "visits": 71787
     },
     "OpenDelay": {
       "pc": 66748,
-      "visits": 70143
+      "visits": 70177
     },
     "PublishPair": {
       "pc": 66804,
@@ -98,15 +98,15 @@
     },
     "PublishValue": {
       "pc": 66828,
-      "visits": 36860
+      "visits": 36894
     },
     "RestoreDelay": {
       "pc": 66872,
-      "visits": 70143
+      "visits": 70177
     },
     "InspectValue": {
       "pc": 66740,
-      "visits": 262202
+      "visits": 262299
     },
     "CompareValues": {
       "pc": 67636,
@@ -122,7 +122,7 @@
     },
     "ReturnValue": {
       "pc": 66716,
-      "visits": 38165
+      "visits": 38199
     },
     "InputNext": {
       "pc": 66392,
@@ -166,7 +166,7 @@
     },
     "PushRoot": {
       "pc": 67124,
-      "visits": 562909
+      "visits": 562662
     },
     "ReturnPair": {
       "pc": 66820,
@@ -177,15 +177,15 @@
       "visits": 1
     }
   },
-  "elf_sha256": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+  "elf_sha256": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
   "input_sha256": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
   "output_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
   "input_bytes": 1155,
-  "image_bytes": 700320,
+  "image_bytes": 700840,
   "guest": {
     "status": 0,
     "marker": -1,
-    "steps": 36700531,
+    "steps": 36707143,
     "heap": 2097152,
     "stack": 24192,
     "size": 8032
@@ -193,12 +193,12 @@
   "observed_guest": {
     "status": 0,
     "marker": -1,
-    "steps": 36700531,
+    "steps": 36707143,
     "heap": 2097152,
     "stack": 24192,
     "size": 8032
   },
-  "normal_seconds": 0.6684,
-  "observer_seconds": 1.4524,
-  "pc_sha256": "e9d2d0f876db7b50280fac685a4ed19a7d6730c83192e9c52e544b1bd09143f4"
+  "normal_seconds": 0.1218,
+  "observer_seconds": 0.2663,
+  "pc_sha256": "143c30cb520cedd4f8b235a6aeb2766977f32f379f946a1ac123141a0e9ef835"
 }

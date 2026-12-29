@@ -1,26 +1,26 @@
 {
   "program": "examples/Methods.vt",
   "compile": {
-    "steps": 25158100,
-    "allocated": 8549568,
+    "steps": 25159593,
+    "allocated": 8551104,
     "peak": 2097152,
     "heap": 2097152,
     "stack": 24192,
     "collections": 12,
     "size": 3152,
-    "elf_sha256": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
+    "elf_sha256": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
     "input_sha256": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
     "input_bytes": 217,
     "output_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-    "image_bytes": 700320,
+    "image_bytes": 700840,
     "status": 0,
-    "claims": 267174,
+    "claims": 267222,
     "fresh": 65536,
-    "released": 218479,
+    "released": 218527,
     "live": 48695,
-    "reused": 201638,
-    "normal_seconds": 0.3955,
-    "observer_seconds": 0.7401
+    "reused": 201686,
+    "normal_seconds": 0.4614,
+    "observer_seconds": 0.3342
   },
   "kernel": "r6",
   "runs": [
@@ -47,8 +47,8 @@
       "released": 0,
       "live": 8,
       "reused": 0,
-      "normal_seconds": 0.0073,
-      "observer_seconds": 0.0106
+      "normal_seconds": 0.0047,
+      "observer_seconds": 0.0114
     },
     {
       "kind": "stream",
@@ -73,8 +73,8 @@
       "released": 0,
       "live": 8,
       "reused": 0,
-      "normal_seconds": 0.006,
-      "observer_seconds": 0.0106
+      "normal_seconds": 0.0032,
+      "observer_seconds": 0.0041
     }
   ]
 }

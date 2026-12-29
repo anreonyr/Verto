@@ -2239,26 +2239,26 @@
     "ordinary": {
       "status": 1,
       "marker": 0,
-      "steps": 75738,
-      "heap": 36032,
-      "stack": 768,
+      "steps": 76518,
+      "heap": 36768,
+      "stack": 736,
       "size": 0
     },
     "requested": {
       "status": 0,
       "marker": -1,
-      "steps": 172061,
-      "heap": 110496,
-      "stack": 808,
+      "steps": 172841,
+      "heap": 111232,
+      "stack": 776,
       "size": 30
     },
     "diagnostic": "E05 no free temporary register",
     "positive": {
       "status": 0,
       "marker": -1,
-      "steps": 145734,
-      "heap": 96512,
-      "stack": 808,
+      "steps": 146514,
+      "heap": 97248,
+      "stack": 776,
       "size": 2
     }
   }

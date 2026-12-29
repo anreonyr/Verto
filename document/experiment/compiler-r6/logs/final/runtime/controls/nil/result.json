@@ -2,28 +2,28 @@
   "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
   "replacement": "Cell { FirstFree NilValue },\n    Cell { Frontier ArenaBase }",
   "compiler": {
-    "compiler": "b55209eb301be039c34fbc38340fcd75a0e9076497141ef8fae5fa94caab31d5",
-    "source": "f19ce31920803cec0ca37500b041b4ec6d0213d1ecabab54fe592a400118d6e8",
-    "elf": "25e8c41ced5f53df3a1239f36a3f346f46c6124f51e7e75ccf6d2185efa5e521",
-    "seconds": 14.053,
+    "compiler": "a186664ee7409a99ba41767dda1720183415195024ed135356acae80f5a0747c",
+    "source": "0cb9804e6922e18104dfc3a359779f380fe1fd695bfc8437f06bee57d4eeb2b2",
+    "elf": "510965b134255940835116218bfa75e8f0678f8dcc6d6bfdd43a8b087c21e689",
+    "seconds": 11.714,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2407989105,
+      "steps": 2411433519,
       "heap": 33554432,
-      "stack": 452848,
-      "size": 700320
+      "stack": 103624,
+      "size": 700840
     }
   },
   "program": {
-    "compiler": "25e8c41ced5f53df3a1239f36a3f346f46c6124f51e7e75ccf6d2185efa5e521",
+    "compiler": "510965b134255940835116218bfa75e8f0678f8dcc6d6bfdd43a8b087c21e689",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "1198977a3dde4419d44dd91cec15fb323348ba2211e98489e338f89c45110869",
-    "seconds": 0.202,
+    "seconds": 0.141,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 22616420,
+      "steps": 22616149,
       "heap": 2097152,
       "stack": 24192,
       "size": 2608

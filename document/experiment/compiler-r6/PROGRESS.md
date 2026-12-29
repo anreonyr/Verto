@@ -79,4 +79,19 @@ grep published "$d/events.csv"
 
 ## 跨批次观察修复
 
-r5 与初版 r6 在 x5 改指另一位置后均读到两次新内容。修复见[观察依赖](docs/Architecture.md#保存的是哪一次观察)。本轮运行 `sh verify.sh --out build/check --jobs 4 --replay logs/final/summary.json`，使用初版记录的种子。共 1,031.441 秒，[40 组命令](logs/final/summary.json) 全部通过，见[终端汇总](logs/final/verify.log)。G2、G3、直接自编与发行 ELF 逐字节一致。另用种子 39、42 完成 7,168 次[初态扩展](tests/extra/snapshot_states.py)。归档与清单按当前版本重新生成，初版包外报告只适用于初版。
+r5 与初版 r6 在 x5 改指另一位置后均读到两次新内容。修复见[观察依赖](docs/Architecture.md#保存的是哪一次观察)。本轮运行 `sh verify.sh --out build/check --jobs 4 --replay logs/final/summary.json`，使用初版记录的种子。共 1,031.441 秒，[40 组命令](https://github.com/anreonyr/Verto/blob/c6694b4f121299dd6d9932b88e7eb3ec9921c1e0/document/experiment/compiler-r6/logs/final/summary.json) 全部通过，见[终端汇总](https://github.com/anreonyr/Verto/blob/c6694b4f121299dd6d9932b88e7eb3ec9921c1e0/document/experiment/compiler-r6/logs/final/verify.log)。G2、G3、直接自编与发行 ELF 逐字节一致。另用种子 39、42 完成 7,168 次[初态扩展](tests/extra/snapshot_states.py)。归档与清单按当前版本重新生成，初版包外报告只适用于初版。
+
+## R1 · 声明收集与失败观察顺序
+
+以 `c6694b4` 的发行对为对照。保留原来的行头匹配、正文和参数的观察次序，按声明顺序登记时只取下一次查找一定需要的表的外层。通用 Find、Core、Runtime 和目标代码生成规则均未改动。见[逐项推导](docs/Architecture.md#名字表需要保留到哪一步)、[回归和复验](docs/Verification.md#声明顺序复验)及[资源取舍](docs/Costs.md#声明收集的同输入对照)。
+
+从冻结种子重建，G2、G3、发行版及其直接自编结果完全相同。本次先独立启动冻结历史复验，随后用 4 个任务重放原种子，运行当前版检查。历史部分在汇总之前核对了同次运行的命令、种子、日志散列、冻结清单及 28 项退出状态。[41 组命令](logs/final/summary.json) 通过 r6 的 21 项、资源核对和 r5 的 28 项，见[终端汇总](logs/final/verify.log)。报告中的 `elapsed_seconds` 从当前版驱动启动时算起，更早的历史复验起点另记在 `history_started_utc`。常规入口仍是 `sh verify.sh --replay logs/final/summary.json`。另用 39、42 两个种子复测了 7,168 次跨批次观察。
+
+[读者帧定位](tests/extra/scope_stack.py) 只在临时执行器中记录最后写入栈字的指令。定位脚本限定两个已计量的发行镜像，先核对输入与客体计数。每处返回槽都核对五次相邻写入，按各自的符号表映射调用方。位于第一条规则之前的返回点记作 null。完成上文的同输入复验后，可继续核对[峰值记录](logs/r1/frames.json)。
+
+```sh
+set -eu
+git show c6694b4f121299dd6d9932b88e7eb3ec9921c1e0:document/experiment/compiler-r6/logs/final/execution/production/symbols.tsv > build/before/symbols.tsv
+python3 tests/extra/scope_stack.py build/before build/costs build/frames.json
+cmp build/frames.json logs/r1/frames.json
+```

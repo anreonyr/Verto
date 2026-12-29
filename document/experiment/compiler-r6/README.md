@@ -4,7 +4,7 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 
 从 [src/Main.vt](src/Main.vt) 开始读。日常修改只进入 [src](src/) 和 [模块清单](src/Modules)。[发行单文件](release/Verto.vt) 和 [RV64I 编译器](release/Verto.elf) 由这些模块再生。原版 r5 的所有文件在 [history/r5](history/r5/)。
 
-**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 700,320 字节。[同机计时](logs/final/measure/timing.json) 对 r5 和 r6 各取三次自编的中位数。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 452,848 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
+**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 700,840 字节。[同机计时](logs/final/measure/timing.json) 对 r5 和 r6 各取三次自编的中位数。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 103,624 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
 
 | 想做的事 | 从这里开始 |
 |---|---|
@@ -17,6 +17,10 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 | 写 v2 规则或状态程序 | [语言约定](history/r5/docs/Language.md) · [机器约定](history/r5/docs/Platform.md) · [r6 任务书](TASK.md) |
 
 两份语言与机器约定保留了 r5 的原文。其中提到编译器使用旧语法的段落描述的是历史版本。r6 的入口、Runtime 和自举链请以本页及 [迁移记录](docs/Bootstrap.md) 为准。
+
+## 声明收集与首错次序
+
+在 r6 目录执行 `make guest`，再运行 `python3 tools/declarations.py build/declarations`。比较同一份输入时，声明收集改动让客体栈峰值从 452,848 B 降到 103,464 B，累计分配增加 1,327,296 B，输出 ELF 逐字节一致。参阅[观察顺序](docs/Architecture.md#名字表需要保留到哪一步)、[同输入与各自自编的区别](docs/Costs.md#声明收集的同输入对照)和[差分步骤](docs/Verification.md#声明顺序复验)。
 
 ## 跨批次观察回归
 
@@ -94,7 +98,7 @@ printf abcdef | cmp - "$d/output"
 
 ## 完整复验
 
-实测工具环境为 x86-64 Linux、GCC 14.2、Python 3.12.14、Node.js 24.22.3、GNU Make、GNU patch、GNU coreutils 及 `libLLVM-19.so`。完整验证使用 Python 3.10 以上版本的标准库、Node.js 24 和 LLVM 19 共享库。LLVM 只在独立解码对照中加载。无需安装 pip 或 npm 包。请保留 Python 断言。
+实测工具环境为 x86-64 Linux、GCC 14.2、Python 3.12.16、Node.js 24.24.0、GNU Make、GNU patch、GNU coreutils 及 `libLLVM-19.so`。完整验证使用 Python 3.10 以上版本的标准库、Node.js 24 和 LLVM 19 共享库。LLVM 只在独立解码对照中加载。无需安装 pip 或 npm 包。请保留 Python 断言。
 
 ```sh
 set -eu
