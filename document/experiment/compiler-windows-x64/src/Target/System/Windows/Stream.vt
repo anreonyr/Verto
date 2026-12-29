@@ -4,7 +4,7 @@ UnpackInput AtEndOfInput FillBytes ReadPrefix
 ;; word identities. A short positive completion belongs to the runtime.
 ServiceWidth ~ => 128
 
-WindowsService
+SelectService
     [?StopProcess, succeeded] => StopWindows Branch [succeeded, 0, 1]
     [?InputChunk, ok, denied] => ReadInput [ok, denied]
     [?OutputChunk, ok, denied] => WriteOutput [ok, denied]

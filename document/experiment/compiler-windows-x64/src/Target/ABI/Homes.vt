@@ -4,6 +4,10 @@ Zero Caller First Second Scratch Subject Result Buffer Count Frame Cache System 
 ;; in the Win64 entry frame. RAX, RCX and RDX are expression temporaries.
 ;; R14 anchors executable offsets. R15 anchors data offsets.
 
+HeapAt [index, offset] => IndexAt [R15, index, [offset]]
+TextAt [index, offset] => IndexAt [R14, index, [offset]]
+FrameAt [offset] => PointerAt [Rbp, offset]
+
 NativeHome
     ?Result => LiveRegister [R13]
     ?Subject => LiveRegister [Rbx]

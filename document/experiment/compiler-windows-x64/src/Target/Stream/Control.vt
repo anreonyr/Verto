@@ -21,7 +21,7 @@ SelectTransfer
     [?PushFrame : fields] => SaveFrame fields
     [?PopFrame : fields] => RestoreFrame fields
     [?DropFrame : fields] => [SubtractByte [R12, FrameSpace fields]]
-    [?Request : service] => WindowsService service
+    [?Request : service] => SelectService service
     ?StartProgram => [MoveQ [R13, Rbx], ProgramOffset [Rax], AddQ [Rax, R14], JumpThrough [Rax]]
 
 EnterCode [target, skip] => Append [

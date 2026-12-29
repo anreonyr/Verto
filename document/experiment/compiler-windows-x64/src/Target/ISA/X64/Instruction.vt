@@ -1,4 +1,4 @@
-PushNative MoveQ MoveD ImmediateD ImmediateQ AddQ SubtractQ CompareQ ClearQ AddByte SubtractByte CompareByte AndByte ShiftLeft ShiftRight ShiftByCount AddDword SubtractDword CompareDword AndDword JumpThrough JumpMemory CallMemory LinkThrough WindowsCall RawOctets
+PushNative MoveQ MoveD ImmediateD ImmediateQ AddQ SubtractQ CompareQ ClearQ AddByte SubtractByte CompareByte AndByte ShiftLeft ShiftRight ShiftByCount AddDword SubtractDword CompareDword AndDword JumpThrough JumpMemory CallMemory LinkThrough SkipIf RawOctets
 ;; Intel destination-first order. A dword destination zero-extends.
 ;; Always emit REX for memory bytes so SIL, DIL, SPL and BPL stay addressable.
 
@@ -40,7 +40,7 @@ EncodeInstruction
     [t, [?CallMemory, addr]] => MemoryEncoding [t, ., [255], Rdx, addr]
     [t, [?LinkThrough, addr]] => EncodeLink [t, EncodeInstruction [t, JumpMemory [addr]]]
 
-    [t, [?WindowsCall, service]] => EncodeInstruction [t, CallMemory [ImportSlot service]]
+    [_, [?SkipIf, condition, bytes]] => [ShortCondition condition, bytes]
     [_, [?RawOctets, bytes]] => bytes
 
 PushEncoding

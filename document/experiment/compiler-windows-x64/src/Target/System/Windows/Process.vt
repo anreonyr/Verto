@@ -30,6 +30,8 @@ WindowsUnwind ~ => [
     12, 240, 10, 224, 8, 208, 6, 192, 4, 112, 3, 96, 2, 80, 1, 48
 ]
 
+WindowsCall [service] => CallMemory [ImportSlot service]
+
 StopWindows status => [
     ImmediateD [Rcx, [status, 0, 0, 0]],
     WindowsCall [ExitProcess]

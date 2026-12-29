@@ -6,7 +6,7 @@ StreamTables [t, labels] => [
     MoveTables [t, PacketIndex [CodeRange ~, (........)]],
     Map [With [FixedEncoding, t], FollowSites ~],
     PairTargets [t, labels],
-    Append [EncodeInstruction [t, MoveQ [Rbx, R13]], [233]]
+    Append [EncodeInstruction [t, MoveQ [Rbx, R13]], NearJumpPrefix ~]
 ]
 
 SelectOperation

@@ -43,4 +43,3 @@ ByteGroups
 
 Dword [table, magnitude] => Octets [table, u32 magnitude]
 LowDword [table, low] => Dword [table, Reverse low]
-SignedDword [table, n] => Octets [table, i32 n]

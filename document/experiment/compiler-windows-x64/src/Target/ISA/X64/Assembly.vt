@@ -11,6 +11,13 @@ AdvanceBytes
         => AdvanceBytes [more, [a, b : Successor high]]
     [[_ : more], cursor :: [_ : _]] => AdvanceBytes [more, Successor cursor]
 
+NearJumpPrefix ~ => [233]
+
+ShortCondition
+    ?IsEqual => 116
+    ?IsDifferent => 117
+    ?IsAtMost => 118
+
 ConditionOpcode
     ?IsEqual => 132
     ?IsDifferent => 133
@@ -26,7 +33,7 @@ PlaceRows
     [[[?Label : name] : rest], t, pc, labels, rev]
         => PlaceRows [rest, t, pc, Insert [name, pc, labels], rev]
     [[[?NearJump, name] : rest], t, pc, labels, rev]
-        => PlaceRelative [[233], name, rest, t, pc, labels, rev]
+        => PlaceRelative [NearJumpPrefix ~, name, rest, t, pc, labels, rev]
     [[[?JumpIf, condition, name] : rest], t, pc, labels, rev]
         => PlaceRelative [[15, ConditionOpcode condition], name, rest, t, pc, labels, rev]
     [[[?BodyOffset, d, name] : rest], t, pc, labels, rev]

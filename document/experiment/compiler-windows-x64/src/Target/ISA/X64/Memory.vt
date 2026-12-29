@@ -1,12 +1,9 @@
-LoadQ LoadD LoadB LoadW StoreQ StoreD StoreB StoreW Effective HeapAt FrameAt TextAt PointerAt IndexAt DirectAt RipAt
+LoadQ LoadD LoadB LoadW StoreQ StoreD StoreB StoreW Effective PointerAt IndexAt DirectAt RipAt
 ;; Every memory operand has an explicit base and displacement. An index
-;; uses scale one. IndexAt carries a signed dword already in file order.
+;; uses scale one. IndexAt carries a signed byte or dword in file order.
 ;; A byte displacement of zero handles RBP and R13 without a special case.
 
 MemoryReference
-    [?HeapAt, index, offset] => [R15, [index], [offset]]
-    [?TextAt, index, offset] => [R14, [index], [offset]]
-    [?FrameAt, offset] => [Rbp, ~, [offset]]
     [?PointerAt, base, offset] => [base, ~, [offset]]
     [?DirectAt, base, bytes] => [base, ~, bytes]
     [?IndexAt, base, index, bytes] => [base, [index], bytes]

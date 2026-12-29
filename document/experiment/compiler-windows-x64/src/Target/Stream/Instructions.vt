@@ -7,13 +7,13 @@ WithObservedTag op => [LoadD [R8, HeapAt [R13, KindOffset ~]], TransferTo op]
 
 ;; JE/JNE short skip a single five-byte failure jump. The compare
 ;; and conditional jump are adjacent. No alignment padding is necessary.
-SkipOn [kind, opcode] => [CompareByte [R8, kind], RawOctets [[opcode, 5]]]
-SkipNil opcode => [LoadD [R8, HeapAt [R13, KindOffset ~]] : SkipOn [NilKind ~, opcode]]
+SkipOn [kind, condition] => [CompareByte [R8, kind], SkipIf [condition, 5]]
+SkipNil condition => [LoadD [R8, HeapAt [R13, KindOffset ~]] : SkipOn [NilKind ~, condition]]
 
 ;; The JBE skips one four-byte indirect jump. The spare page above
 ;; StackBound covers the complete group of three words at KeepArg.
 ProtectStack operations => [
-    CompareDword [R12, StackBound ~], RawOctets [[118, 4]],
+    CompareDword [R12, StackBound ~], SkipIf [IsAtMost, 4],
     JumpMemory [FrameAt [0]] : operations
 ]
 
@@ -44,10 +44,10 @@ FixedOperations ~ => [
     [Invoke, [TransferTo Invoke]],
     [GiveBack, [TransferTo GiveBack]],
     [CheckTag, WithObservedTag Inspect],
-    [WhenPair, SkipOn [PairKind ~, 116]],
-    [CheckNil, SkipOn [NilKind ~, 116]],
-    [WhenNil, SkipNil 116],
-    [WhenNonempty, SkipNil 117],
+    [WhenPair, SkipOn [PairKind ~, IsEqual]],
+    [CheckNil, SkipOn [NilKind ~, IsEqual]],
+    [WhenNil, SkipNil IsEqual],
+    [WhenNonempty, SkipNil IsDifferent],
     [DispatchHead, [TransferTo DispatchHead]]
 ]
 

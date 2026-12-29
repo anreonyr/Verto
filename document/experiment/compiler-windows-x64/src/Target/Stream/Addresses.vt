@@ -1,14 +1,9 @@
 
-;; Local indices and logical state slots use a common order. User
-;; code itself is measured in bytes, independent of the word width.
+;; Index the local slots in source order. User code is measured in
+;; bytes, independent of the machine word width.
 PacketIndex
     [~, _] => ~
     [[x : xs], n] => [[x : n] : PacketIndex [xs, Increment [n]]]
-
-AlignedOffsets ~ => [
-    0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120,
-    128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248
-]
 
 ;; Names occupy canonical atom slots in a separate page from octets.
 ;; A label is independent of the assigned atom. A forward name obtains
@@ -43,11 +38,11 @@ Measure
     [[[?Recur, key] : rest], pc, labels, scope, rev, tables :: [_, _, _, _, prefix]]
         => PlaceBranch [rest, pc, labels, scope, rev, key, prefix, tables]
     [[[?Reloc, key] : rest], pc, labels, scope, rev, tables]
-        => PlaceBranch [rest, pc, labels, scope, rev, key, [233], tables]
+        => PlaceBranch [rest, pc, labels, scope, rev, key, NearJumpPrefix ~, tables]
     [[?Reject : rest], pc, labels, scope, rev, tables]
-        => PlaceBranch [rest, pc, labels, scope, rev, [Abort], [233], tables]
+        => PlaceBranch [rest, pc, labels, scope, rev, [Abort], NearJumpPrefix ~, tables]
     [[?Abort : rest], pc, labels, scope, rev, tables]
-        => PlaceBranch [rest, pc, labels, scope, rev, [Abort], [233], tables]
+        => PlaceBranch [rest, pc, labels, scope, rev, [Abort], NearJumpPrefix ~, tables]
     [[op : rest], pc :: [_ : _], labels, scope, rev, tables]
         => PlaceOperation [rest, pc, labels, scope, rev, SelectOperation [op, tables], tables]
 
