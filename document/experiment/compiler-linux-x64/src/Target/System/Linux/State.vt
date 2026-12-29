@@ -1,0 +1,61 @@
+ReceiveState StateEof SendState ReturnState
+;; State programs use the same wire contract on both x64 systems.
+;; RBX points to 32 little-endian words followed by 4096 RAM bytes.
+WindowStart ~ => [0, 0, 0, 2]
+WindowMiddle ~ => [0, 8, 0, 2]
+WindowLimit ~ => [0, 16, 0, 2]
+StateBytes ~ => [0, 17, 0, 0]
+
+ReadStatePacket ~ => Concat [
+    [
+        MoveQ [Rsi, Rbx],
+        ImmediateD [Rdx, StateBytes ~],
+        AddByte [Rdx, 1],
+        Label [ReceiveState]
+    ],
+    ReadBytes [IoFailure],
+    [
+        JumpIf [IsEqual, [StateEof]],
+        AddQ [Rsi, Rax],
+        SubtractQ [Rdx, Rax],
+        JumpIf [IsDifferent, [ReceiveState]],
+        NearJump [[IoFailure]],
+
+        Label [StateEof],
+        CompareByte [Rdx, 1],
+        JumpIf [IsDifferent, [IoFailure]],
+        ReadState [Rax, 0],
+        CompareByte [Rax, 0],
+        JumpIf [IsDifferent, [IoFailure]],
+        ReadState [Rax, WindowBase ~],
+        CompareDword [Rax, WindowMiddle ~],
+        JumpIf [IsDifferent, [IoFailure]],
+        Effective [R15, DirectAt [Rbx, [0, 1, 0, 0]]],
+        SubtractDword [R15, WindowStart ~]
+    ]
+]
+
+FinalStatus status => [ImmediateD [R12, [status, 0, 0, 0]], NearJump [[ReturnState]]]
+
+;; x17 is a logical ABI word. The x86-64 exit syscall gets the actual
+;; process status in RDI after every byte has been acknowledged.
+WriteStatePacket ~ => Concat [
+    [
+        Label [ReturnState],
+        WriteState [10, R12],
+        ImmediateD [Rax, [93, 0, 0, 0]],
+        WriteState [17, Rax],
+        MoveQ [Rsi, Rbx],
+        ImmediateD [Rdx, StateBytes ~],
+        Label [SendState]
+    ],
+    WriteBytes [IoFailure],
+    [
+        JumpIf [IsEqual, [IoFailure]],
+        AddQ [Rsi, Rax],
+        SubtractQ [Rdx, Rax],
+        JumpIf [IsDifferent, [SendState]],
+        MoveQ [Rdi, R12]
+    ],
+    ExitStatus ~
+]

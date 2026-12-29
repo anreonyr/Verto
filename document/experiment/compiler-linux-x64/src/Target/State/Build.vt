@@ -1,0 +1,17 @@
+
+;; The state image has a bounded stack buffer. It has no language heap,
+;; dispatch table or stream interpreter.
+StateImage code => LinkState [code, Alphabet [CodeRange ~]]
+LinkState [code, t] => StateExecutable [t, AssembleRows [t, Concat [
+    StateEntry ~,
+    ReadStatePacket ~,
+    StateRows [code, t, [.]],
+    FinalStatus 0,
+    [Label [IncompatibleWrites] : FinalStatus 2],
+    [Label [InvalidAddress] : FinalStatus 3],
+    WriteStatePacket ~,
+    LinuxFailure ~
+]]]
+
+StateExecutable [t, [size, labels, rows]]
+    => LinuxImage [t, size, EmitInstructions [rows, t, labels, ~, ~]]

@@ -1,0 +1,68 @@
+UnpackInput FillBytes
+;; The shared runtime offers a vector of words. Linux transports bytes
+;; through a separate buffer. One completion reports exactly one prefix.
+ServiceWidth ~ => 128
+
+SelectService
+    [?StopProcess, succeeded] => StopLinux Branch [succeeded, 0, 1]
+    [?InputChunk, ok, denied] => ReadInput [ok, denied]
+    [?OutputChunk, ok, denied] => WriteOutput [ok, denied]
+    request => RegionService request
+
+;; Preserve the local value across a refill and leave the zero flag
+;; from the transfer intact. R13 is the runtime's Delivered value.
+StreamTransfer action => Concat [
+    [
+        StoreQ [Rdi, PointerAt [Rsp, 8]],
+        StoreQ [Rsi, PointerAt [Rsp, 16]],
+        Effective [Rsi, DirectAt [R15, ByteBufferOffset ~]]
+    ],
+    ReadRole [Rdx, Offered],
+    action,
+    [
+        LoadQ [Rdi, PointerAt [Rsp, 8]],
+        LoadQ [Rsi, PointerAt [Rsp, 16]],
+        MoveQ [R13, Rax]
+    ]
+]
+
+ReadInput [ok, denied] => Concat [
+    StreamTransfer ReadBytes denied,
+    [
+        JumpIf [IsEqual, ok],
+        MoveQ [Rcx, R13],
+        Effective [Rdx, DirectAt [R15, ByteBufferOffset ~]]
+    ],
+    ReadRole [R10, StreamCursor],
+    [
+        AddQ [R10, R15],
+        Label [UnpackInput],
+        LoadB [Rax, PointerAt [Rdx, 0]],
+        ShiftLeft [Rax, 8],
+        AddDword [Rax, AtomOffset ~],
+        StoreQ [Rax, PointerAt [R10, 0]],
+        AddByte [Rdx, 1],
+        AddByte [R10, WordSize ~],
+        SubtractByte [Rcx, 1],
+        JumpIf [IsDifferent, [UnpackInput]],
+        NearJump [ok]
+    ]
+]
+
+WriteOutput [ok, denied] => Concat [
+    ReadRole [R10, StreamCursor],
+    ReadRole [Rcx, Offered],
+    [
+        AddQ [R10, R15],
+        Effective [R11, DirectAt [R15, ByteBufferOffset ~]],
+        Label [FillBytes],
+        LoadB [Rax, PointerAt [R10, 1]],
+        StoreB [Rax, PointerAt [R11, 0]],
+        AddByte [R10, WordSize ~],
+        AddByte [R11, 1],
+        SubtractByte [Rcx, 1],
+        JumpIf [IsDifferent, [FillBytes]]
+    ],
+    StreamTransfer WriteBytes denied,
+    [NearJump [ok]]
+]
