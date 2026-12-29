@@ -1,13 +1,6 @@
 
 ;; Overlap is legal only where both writers agree on every intersecting byte.
 
-WithProbes
-    [~, _, _] => ~
-    [_, ~, _] => ~
-    [[[[?RLoc, d], _] : rows], [p : ps], [n : ns]]
-        => [Addi [p, d, 0], Addi [n, 0, d] : WithProbes [rows, ps, ns]]
-    [[_ : rows], [_ : ps], [_ : ns]] => WithProbes [rows, ps, ns]
-
 ;; Naturally aligned 1/2/4/8 byte writes are either disjoint or one
 ;; covers the other. Check the narrow bytes within the wider little-endian
 ;; word, in both source orders. No assignment wins by being listed last.
@@ -20,27 +13,12 @@ Against
     [row, [next : more]] => FirstIssue [Compatible [row, next], Against [row, more]]
 
 Compatible
-    [[[?RLoc, r], x], [[?RLoc, r], y]] => ByteAgreement [~, 8, x, y]
-    [[[?MLoc, a, w], x], [[?MLoc, b, n], y]]
+    [[[?RegisterLocation, r], x], [[?RegisterLocation, r], y]] => ByteAgreement [~, WordSize ~, x, y]
+    [[[?WindowLocation, a, w], x], [[?WindowLocation, b, n], y]]
         => Branch [Wider [w, n], CompareRange [a, w, x, b, n, y], CompareRange [b, n, y, a, w, x]]
-    [[[?DLoc, a, w], x], [[?DLoc, b, n], y]]
+    [[[?IndirectLocation, a, w], x], [[?IndirectLocation, b, n], y]]
         => IfSame [[a, b], ByteAgreement [~, Branch [Wider [w, n], n, w], x, y], 0]
     _ => 0
-
-Wider
-    [8, _] => Yes
-    [_, 8] => No
-    [4, _] => Yes
-    [_, 4] => No
-    [2, _] => Yes
-    [_, 2] => No
-    _ => Yes
-
-Region
-    [8, [x, y, z : upper]] => [upper, z, y, x]
-    [4, [x, y : upper]] => [upper, y, x]
-    [2, [x : upper]] => [upper, x]
-    [1, bits] => [bits]
 
 CompareRange [a, w, x, b, n, y]
     => CompareRegion [Region [w, Reverse a], Region [w, Reverse b], n, x, y]
@@ -49,32 +27,6 @@ CompareRegion
     _ => 0
 
 ByteAgreement
-    [lane, n, [?Lit64, a], [?Lit64, b]]
+    [lane, n, [?WordLiteral, a], [?WordLiteral, b]]
         => IfSame [[WidthBits [n, AtLane [lane, Reverse a]], WidthBits [n, Reverse b]], 0, 4]
     _ => 0
-
-AtLane
-    [~, bits] => bits
-    [[. : lane], bits] => AtLane [lane, bits]
-    [[*, x, y], bits] => AtLane [[x, y], DropOctets [[., ., ., .], bits]]
-    [[*, x], bits] => AtLane [[x], DropOctets [[., .], bits]]
-    [[*], bits] => DropOctets [[.], bits]
-
-DropOctets
-    [~, bits] => bits
-    [[_ : n], [_, _, _, _, _, _, _, _ : bits]] => DropOctets [n, bits]
-
-WidthBits
-    [8, bits] => bits
-    [4, bits] => FirstBytes [[., ., ., .], bits]
-    [2, bits] => FirstBytes [[., .], bits]
-    [1, bits] => FirstBytes [[.], bits]
-FirstBytes
-    [~, _] => ~
-    [[_ : n], [a, b, c, d, e, f, g, h : bits]] => [a, b, c, d, e, f, g, h : FirstBytes [n, bits]]
-
-;; A materialized value is keyed by its entire dependency tree.
-;; Sharing a register number alone is never evidence for a version.
-KnownValue
-    [_, ~] => ~
-    [term, [[prior, r] : more]] => IfSame [[term, prior], [r], KnownValue [term, more]]

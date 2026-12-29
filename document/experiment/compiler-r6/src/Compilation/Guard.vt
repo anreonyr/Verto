@@ -3,7 +3,7 @@ Decide PairTest
 
 ;; A failed prefix can cover a later row. Keep checks encountered before the failure even with identical exits.
 
-;; A candidate is (payload,tests). Coverage can only shorten it.
+;; A candidate is [payload, tests]. Coverage can only shorten it.
 ;; A gap saves its singleton tail. A retry uses the full candidate.
 Cover
     [~ : row] => row
@@ -26,7 +26,7 @@ Guarded
     [key, tests, ~, next] => [key, Guard [tests, next, next], ~]
     [key, tests, [row, code], next] => [key, Guard [tests, code, next], row]
 
-Alternatives [rows, ctx :: [_, _, shape, _]] => ChooseClause [Select [rows, [Arg : shape]], ctx]
+Alternatives [rows, ctx :: [_, _, shape, _]] => ChooseClause [Select [rows, [InputRoot : shape]], ctx]
 
 ChooseClause
     [~, [_, key, _, _]] => [[key, Reject, ~]]
@@ -50,4 +50,4 @@ Clause
 GuardRows
     [~, [_, key, _, _], tests, payload] => [Guarded [key, tests, payload, Reject]]
     [rest, [defs, key, shape, failed], tests, payload]
-        => [Guarded [key, tests, payload, Jump [[255 : key], Arg]] : Alternatives [rest, [defs, [255 : key], shape, failed]]]
+        => [Guarded [key, tests, payload, Jump [[255 : key], InputRoot]] : Alternatives [rest, [defs, [255 : key], shape, failed]]]

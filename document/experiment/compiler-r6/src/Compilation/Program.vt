@@ -6,7 +6,7 @@
 ;; apply here. A private old-content term carries the exact incoming Site.
 ;; Constructing the term does not look up the Site or request a load.
 ProgramImage
-    [entry : rules :: [[[?P, [?K, [249, 2]], _], _] : _]]
+    [entry : rules :: [[[?PairTerm, [?AtomTerm, [249, 2]], _], _] : _]]
         => PlatformChoice [Definition [PlatformKey ~, rules], entry, rules]
     [entry : rules] => StreamImage [entry, rules]
 

@@ -1,9 +1,9 @@
-RLoc Problem MLoc Prior Current PlusWord Lit64 DLoc PLoc Passive Witness SpecMode Port Waiting PlannedPhases
+RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality PlannedPhases
 ;; Keep incoming Forms symbolic. A later phase may need the saved version after an overwrite.
 
 IncomingCells
     ~ => ~
-    [?P, site, rest] => P [P [K [[249, 1]], P [site, Port [site]]], IncomingCells rest]
+    [?PairTerm, site, rest] => PairTerm [PairTerm [AtomTerm [[249, 1]], PairTerm [site, IncomingForm [site]]], IncomingCells rest]
 
 ;; Each phase is an ordered list of simultaneous demands. A semicolon
 ;; tree is the platform's explicit publication boundary, not a language
@@ -18,9 +18,9 @@ TargetPhases [result, target, job] => DecidePhases [StatePhases [result, target]
 DecidePhases [phases, target, job] => PendingTest [StateIssue phases, phases, target, job]
 PendingTest
     [0, phases, _, _] => PlannedPhases [phases]
-    [[?Waiting, a, b], _, target, job]
+    [[?PendingEquality, a, b], _, target, job]
         => CompareOperands [[ContentSource [a, target], ContentSource [b, target]], [a, b], target, job]
-    [n, _, _, _] => Problem [n]
+    [n, _, _, _] => PlatformIssue [n]
 
 ;; Replay only when a previously unknown comparison really contributes
 ;; to the result. The two alternatives have disjoint continuation facts.
@@ -30,35 +30,35 @@ CompareOperands [values, test, target, job]
 KnownOperands
     [0, pair :: [x, y], [a, b], [_, _, facts], job]
         => DecideOperands [SameTree [x, y], pair, StateDecision [job, [[a, b, Yes] : facts]], StateDecision [job, [[a, b, No] : facts]]]
-    [signal :: [?Waiting, _, _], _, _, target, job] => PendingTest [signal, ~, target, job]
-    [n, _, _, _, _] => Problem [n]
+    [signal :: [?PendingEquality, _, _], _, _, target, job] => PendingTest [signal, ~, target, job]
+    [n, _, _, _, _] => PlatformIssue [n]
 DecideOperands
     [?Yes, _, same, _] => same
     [?No, pair, same, diff] => Fork [pair, same, diff]
 
 
 StatePhases
-    [[?P, [?K, [53, 57]], [?P, batch, [?P, next, ~]]], target]
+    [[?PairTerm, [?AtomTerm, [53, 57]], [?PairTerm, batch, [?PairTerm, next, ~]]], target]
         => [ResultCells [batch, target] : StatePhases [next, target]]
     [result, target] => [ResultCells [result, target]]
 
 ResultCells
     [~, _] => ~
-    [stop :: [?Waiting, _, _], _] => stop
-    [stop :: [?Problem, _], _] => stop
-    [[?P, stop :: [?Waiting, _, _], _], _] => stop
-    [[?P, stop :: [?Problem, _], _], _] => stop
-    [[?P, [?P, [?K, [249, 1]], [?P, site, form]], rest], target]
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [[?PairTerm, stop :: [?PendingEquality, _, _], _], _] => stop
+    [[?PairTerm, stop :: [?PlatformIssue, _], _], _] => stop
+    [[?PairTerm, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, site, form]], rest], target]
         => [ResultCell [site, form, target] : ResultCells [rest, target]]
-    [[?P, [?K, [249, 1]], [?P, site, form]], target]
+    [[?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, site, form]], target]
         => [ResultCell [site, form, target]]
-    _ => [[Problem [1], Problem [1]]]
+    _ => [[PlatformIssue [1], PlatformIssue [1]]]
 
 ;; Passing an unchanged read-only input to a probe does not request
 ;; a write. Restoring that input after a prior overwrite would do so.
 ResultCell [site, form, target] => StateDestination [Mapped [site, Output, target], site, form, target]
 StateDestination
-    [issue :: [?Problem, _], site, [?Port, original], target]
+    [issue :: [?PlatformIssue, _], site, [?IncomingForm, original], target]
         => IfSame [[site, original], ReadOnlyDemand [Mapped [site, Read, target]], [issue, issue]]
     [dest, _, form, target] => [dest, ContentSource [form, target]]
 ReadOnlyDemand [loc] => [loc, Passive [Prior [loc]]]

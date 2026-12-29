@@ -19,23 +19,23 @@ TailOf
 OnEdges
     [~, _, _, rows] => rows
     [edges, shape, key, rows]
-        => LoopRows [Assign [shape, Arg, edges, PacketIndex [CodeRange ~, (........)]], key, rows]
+        => LoopRows [Assign [shape, InputRoot, edges, PacketIndex [CodeRange ~, (........)]], key, rows]
 
 ;; The same projection applies to the old view, to each successor and to
 ;; the body. Selecting a child of a virtual fork needs no machine address.
 LeftOf
     [?Fork, left, _] => left
-    x => RefA [x]
+    x => HeadPath [x]
 
 RightOf
     [?Fork, _, right] => right
-    x => RefB [x]
+    x => TailPath [x]
 
 ;; A literal proved on every entry keeps its original site. At an unknown
 ;; leaf only the same path on every incoming edge can keep that site.
 Assign
     [[a, b], p, edges, free]
-        => AssignRight [Assign [a, RefA [p], Map [LeftOf, edges], free], b, p, Map [RightOf, edges]]
+        => AssignRight [Assign [a, HeadPath [p], Map [LeftOf, edges], free], b, p, Map [RightOf, edges]]
     [~, p, edges, free] => Unchanged [edges, p, free]
     [_, p, _, free] => [p, free]
 
@@ -49,11 +49,11 @@ Allocate
 
 AssignRight
     [~, _, _, _] => ~
-    [[left, free], b, p, edges] => Assigned [left, Assign [b, RefB [p], edges, free], p]
+    [[left, free], b, p, edges] => Assigned [left, Assign [b, TailPath [p], edges, free], p]
 
 Assigned
     [_, ~, _] => ~
-    [[?RefA, _], [[?RefB, _], free], p] => [p, free]
+    [[?HeadPath, _], [[?TailPath, _], free], p] => [p, free]
     [left, [right, free], _] => [Fork [left, right], free]
 
 ;; Each original clause retains its own failure site. If all positions
@@ -121,7 +121,7 @@ Reach
 GroupRows
     ;; The external entry starts unknown. A real call with empty input is known empty.
     [~, entry, defs] => Enter [Lookup [entry, defs], entry, ~, ~, defs, ~, entry]
-    [[[[?P, [?K, name], p], q] : rows], entry, defs]
+    [[[[?PairTerm, [?AtomTerm, name], p], q] : rows], entry, defs]
         => AddRow [Lookup [name, defs], name, [p, q], rows, entry, defs]
 
 AddRow

@@ -9,7 +9,7 @@ StateHeader
     [item : more] => [item : StateHeader more]
 
 StateImage code => StateBytes Locate [
-    Append [StateHeader Header ~, Append [AlignCode Append [code, [Addi [10, 0, 0], Addi [17, 0, 93], Ecall]], Branch [Any [MayStop, code], StateErrors ~, ~]]],
+    Append [StateHeader Header ~, Append [AlignCode Append [code, StateExit 0], Branch [Any [MayStop, code], StateErrors ~, ~]]],
     .,
     Origin ~,
     ~,

@@ -8,7 +8,7 @@ LoopTerm
         => Transfer [Transfers [v, AtView [x, v], ~], [Recur [[254, 254 : k]] : rest]]
     [[?Delay, name, x], v, [_, drop], rest]
         => LoadValue [AtView [x, v], DropSites [drop, [Recur [name] : rest]]]
-    [[?Jump, name, ?Arg], _, _, rest] => TakeWord [Arg, [Recur [name] : rest]]
+    [[?Jump, name, ?InputRoot], _, _, rest] => TakeWord [InputRoot, [Recur [name] : rest]]
     [?Reject, _, _, rest] => [Abort : rest]
     [x, v, [_, drop], rest] => LoopReturn [AtView [x, v], drop, rest]
 

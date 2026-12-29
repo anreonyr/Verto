@@ -4,17 +4,17 @@ Constant Delay Fork Nil
 ;; Two siblings can return their parent only while both addresses still carry the same origin.
 
 SamePath
-    [?Arg, ?Arg, p, _] => p
-    [[?RefA, a, _, _], [?RefA, b, _, _], p, other] => SamePath [a, b, p, other]
-    [[?RefB, a, _, _], [?RefB, b, _, _], p, other] => SamePath [a, b, p, other]
+    [?InputRoot, ?InputRoot, p, _] => p
+    [[?HeadPath, a, _, _], [?HeadPath, b, _, _], p, other] => SamePath [a, b, p, other]
+    [[?TailPath, a, _, _], [?TailPath, b, _, _], p, other] => SamePath [a, b, p, other]
     [_, _, _, other] => other
 
 ;; A selected literal proves its own spelling. A label preserves the
-;; position beneath it, but a projection has no Arg root.
+;; position beneath it, but a projection has no InputRoot root.
 Sibling
     [~, ?Nil, p, other] => SamePath [p, p, p, other]
-    [[?K, name], [?Constant, name], p, other] => SamePath [p, p, p, other]
-    [[?Label, _, pat], item, p, other] => Sibling [pat, item, p, other]
+    [[?AtomTerm, name], [?Constant, name], p, other] => SamePath [p, p, p, other]
+    [[?WholePattern, _, pat], item, p, other] => Sibling [pat, item, p, other]
     [_, _, _, other] => other
 
 Pair [l, r] => Fork [Bare l, Bare r]
@@ -22,9 +22,9 @@ Pair [l, r] => Fork [Bare l, Bare r]
 ;; Preserve the parent for outer reconstructions. Only the selected row
 ;; can justify a missing sibling. Never inspect the actual input here.
 Combine
-    [l :: [?RefA, p, _, _], r :: [?RefB, q, _, _]] => SamePath [p, q, p, Pair [l, r]]
-    [l :: [?RefA, p, b, _], r] => Sibling [b, r, p, Pair [l, r]]
-    [l, r :: [?RefB, p, a, _]] => Sibling [a, l, p, Pair [l, r]]
+    [l :: [?HeadPath, p, _, _], r :: [?TailPath, q, _, _]] => SamePath [p, q, p, Pair [l, r]]
+    [l :: [?HeadPath, p, b, _], r] => Sibling [b, r, p, Pair [l, r]]
+    [l, r :: [?TailPath, p, a, _]] => Sibling [a, l, p, Pair [l, r]]
     [l, r] => Pair [l, r]
 
 ;; Choose the jump only after substitution and all known captures.
@@ -39,9 +39,9 @@ Named
 
 Encode
     [~, _] => Nil
-    [[?K, name], _] => Constant [name]
-    [[?V, path], defs] => Encode [path, defs]
-    [[?P, a, b], defs] => Combine [Encode [a, defs], Encode [b, defs]]
+    [[?AtomTerm, name], _] => Constant [name]
+    [[?VariableTerm, path], defs] => Encode [path, defs]
+    [[?PairTerm, a, b], defs] => Combine [Encode [a, defs], Encode [b, defs]]
     [[head :: [_ : _] : input], defs]
         => Destination [Encode [head, defs], Encode [input, defs], defs]
     [[?Jump, [254, 1], path], _] => Delay [[254, 1], path]

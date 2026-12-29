@@ -20,7 +20,7 @@ Offer
 ProvideTree
     [[[_, ?No]], prior, [?Id, key : _], ~, _] => TreeCall [KeyRef [key], prior]
     [[[_, ?Yes]], prior, [?Id, key : _], args, ctx]
-        => TreeCall [KeyRef [key], [G [Append [prior, TreeBase [args, Right, ctx]]]]]
+        => TreeCall [KeyRef [key], [TokenGroup [Append [prior, TreeBase [args, Right, ctx]]]]]
 
 TreeBody
     [[[?Block, expr, arms]], ctx] => [Block [TreeTerm [expr, Right, ctx], TreeArms [arms, ctx]]]
@@ -37,7 +37,7 @@ TreeBase
     [[name :: [?Id : _], ?BindAs : ts], ?Left, ctx]
         => [name, BindAs : TreeTerm [ts, Left, ctx]]
     [[[?Grouped, ts]], side, ctx] => TreeTerm [ts, side, ctx]
-    [[[?Square, ts]], side, ctx] => [G [TreeSpine [ts, ~, side, ctx]]]
+    [[[?Square, ts]], side, ctx] => [TokenGroup [TreeSpine [ts, ~, side, ctx]]]
     [[[?Id, [67, 101, 108, 108] : _], [?Braces, fields]], side, ctx]
         => TreeCell [CellSlots SkipLines fields, side, ctx]
     [[?Cell], ?Right, [[_, _], _, _]] => [Id [[249, 0]]]
@@ -46,18 +46,18 @@ TreeBase
     [[name :: [?Id : _], [?Braces, edits]], ?Right, ctx]
         => NamedEdit [name, EditClauses [edits, ~], ctx]
     [[?Amp : ts], ?Left, ctx] => CellTokens [TreeTerm [ts, Left, ctx], [Hole]]
-    [[?Hash : ts], ?Left, ctx] => [C [View] : TreeTerm [ts, Left, ctx]]
-    [[?Amp : ts], ?Right, ctx] => TreeCall [K [[249, 2]], TreeTerm [ts, Right, ctx]]
-    [[?Hash : ts], ?Right, ctx] => TreeCall [K [[249, 3]], TreeTerm [ts, Right, ctx]]
+    [[?Hash : ts], ?Left, ctx] => [ProjectedTerm [View] : TreeTerm [ts, Left, ctx]]
+    [[?Amp : ts], ?Right, ctx] => TreeCall [AtomTerm [[249, 2]], TreeTerm [ts, Right, ctx]]
+    [[?Hash : ts], ?Right, ctx] => TreeCall [AtomTerm [[249, 3]], TreeTerm [ts, Right, ctx]]
     [[?NewKey, name :: [?Id : _]], _, _] => [NewKey, name]
     [[?MatchKey, [?Id, name : _]], ?Right, _] => [KeyRef [name]]
     [[?MatchKey, name :: [?Id : _]], ?Left, _] => [MatchKey, name]
     [[x :: [?Id : _]], _, _] => [x]
     [[x :: [?Num, _]], _, _] => [x]
     [[x :: [?Bit, _]], _, _] => [x]
-    [[x :: [?G, _]], _, _] => [x]
+    [[x :: [?TokenGroup, _]], _, _] => [x]
     [[?Hole], ?Left, _] => [Hole]
-    [ts :: [[?Bit, _] : _], _, _] => [G [BitSequence ts]]
+    [ts :: [[?Bit, _] : _], _, _] => [TokenGroup [BitSequence ts]]
     [[name :: [?Id : _], t : ts], ?Right, ctx]
         => TreeCall [name, TreeTerm [[t : ts], Right, ctx]]
 
@@ -76,5 +76,5 @@ TreeSpine
 TreeTail
     [[[?Grouped, ts]], side, ctx] => TreeTail [ts, side, ctx]
     [[[?Square, _]], _, _] => InvalidToken ~
-    [[[?G, ~]], _, _] => InvalidToken ~
+    [[[?TokenGroup, ~]], _, _] => InvalidToken ~
     [ts, side, ctx] => TreeTerm [ts, side, ctx]

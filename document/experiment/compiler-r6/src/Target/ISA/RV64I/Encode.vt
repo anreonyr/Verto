@@ -58,7 +58,7 @@ BaseOffset
     [_, target, _, rest, d, opcode, fields] => TryBase [target, rest, d, opcode, fields]
 
 ;; Each row follows the printed operand order. Loads and stores both
-;; end in (base, offset). The store names its source first.
+;; end in [base, offset]. The store names its source first.
 ;; B and J omit bit zero. Their field patterns check it before packing.
 RV64I
     [[?Addi, d, [?Label : key]], fields] => Addressed [d, key, (..*..**), fields]

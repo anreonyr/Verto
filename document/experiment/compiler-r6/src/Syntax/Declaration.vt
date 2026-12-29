@@ -55,9 +55,9 @@ VerifiedTables [?Yes, groups, shapes, methods]
 ;; target. The spelling of an individual field never supplies a location.
 ImplicitEntry
     [~] => ~
-    [[fields]] => [[[Id [[249, 7]], G [~]], [G [Map [EmptySlot, fields]]]]]
+    [[fields]] => [[[Id [[249, 7]], TokenGroup [~]], [TokenGroup [Map [EmptySlot, fields]]]]]
 
-EmptySlot _ => G [~]
+EmptySlot _ => TokenGroup [~]
 
 LowerGroups
     [~, _, _] => ~
@@ -71,6 +71,6 @@ TreeRules
 
 Receiver
     [~, args, ~, ctx] => TreeTerm [args, Left, ctx]
-    [[_, fields], ~, [[_, ?No]], _] => [Id [[249, 0]], BindAs, G [fields]]
+    [[_, fields], ~, [[_, ?No]], _] => [Id [[249, 0]], BindAs, TokenGroup [fields]]
     [[_, fields], args, [[_, ?Yes]], ctx]
-        => [G [[Id [[249, 0]], BindAs, G [fields] : TreeTerm [args, Left, ctx]]]]
+        => [TokenGroup [[Id [[249, 0]], BindAs, TokenGroup [fields] : TreeTerm [args, Left, ctx]]]]

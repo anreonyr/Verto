@@ -6,8 +6,8 @@
 ;; equality skips one JAL, so arm size is independent of B-type reach.
 CheckedPlan
     [[?PlannedPhases, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
-    [[?Problem, n], _, ~] => [n]
-    [[?Problem, n], _, _] => BranchFailure n
+    [[?PlatformIssue, n], _, ~] => [n]
+    [[?PlatformIssue, n], _, _] => BranchFailure n
     [[?Fork, [a, b], left, right], free, path]
         => TestLeft [
             ObtainWord [a, [free, ~, ~]],
@@ -25,7 +25,7 @@ TestRight
     [issue, _, _, _, _] => issue
 EmitChoice
     [[0 : first], second, path]
-        => Precede [Append [first, [Addi [10, 0, 0], Addi [17, 0, 93], Ecall, Label [Fork : path]]], second]
+        => Precede [Concat [first, StateExit 0, [Label [Fork : path]]], second]
     [issue, _, _] => issue
 
 ;; An error in an arm selected at run time terminates that arm.
@@ -35,7 +35,3 @@ ConditionalPlan
     [out, ~] => out
     [out :: [0 : _], _] => out
     [[n], _] => BranchFailure n
-BranchFailure
-    4 => [0, Addi [10, 0, 2], Addi [17, 0, 93], Ecall]
-    5 => [5]
-    n => [0, Addi [10, 0, n], Addi [10, 10, 10], Addi [17, 0, 93], Ecall]

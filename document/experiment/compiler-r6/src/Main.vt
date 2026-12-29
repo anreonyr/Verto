@@ -44,7 +44,7 @@ Reply
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 
 ;; A leading NUL selects a project packet. Plain Core still takes its
-;; external names on the first line. Both produce (entry, rules).
+;; external names on the first line. Both produce [entry, rules].
 Main
     [2 : src] => Text [Explanation CompilePacket [Input [src]], Alphabet [CodeRange ~]]
     [1 : request] => Reply [Demand [request]]

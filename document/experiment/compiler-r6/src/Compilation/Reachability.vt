@@ -7,11 +7,11 @@
 ;; Never specialize that entry using only its direct callers. A variable
 ;; head contributes no invented target. Its input still contributes names.
 References
-    [[?K, name], _, rest] => [[name : Arg] : rest]
-    [[[?V, _] : tail], owner, rest] => References [tail, owner, rest]
-    [[[?K, name] : tail], owner, rest]
+    [[?AtomTerm, name], _, rest] => [[name : InputRoot] : rest]
+    [[[?VariableTerm, _] : tail], owner, rest] => References [tail, owner, rest]
+    [[[?AtomTerm, name] : tail], owner, rest]
         => [[name : Incoming [name, owner, tail]] : References [tail, owner, rest]]
-    [[?P, a, b], owner, rest] => References [a, owner, References [b, owner, rest]]
+    [[?PairTerm, a, b], owner, rest] => References [a, owner, References [b, owner, rest]]
     [_, _, rest] => rest
 
 ;; Only a self edge can prove identity by position within one rule.
@@ -21,18 +21,18 @@ Incoming
     [_, _, args] => args
 
 Carry
-    [[?V, x], [?V, x]] => Same
-    [[?Label, x, _], [?V, x]] => Same
-    [[?Label, _, pat], value] => Carry [pat, value]
-    [[?P, a, b], [?P, x, y]] => P [Carry [a, x], Carry [b, y]]
+    [[?VariableTerm, x], [?VariableTerm, x]] => Same
+    [[?WholePattern, x, _], [?VariableTerm, x]] => Same
+    [[?WholePattern, _, pat], value] => Carry [pat, value]
+    [[?PairTerm, a, b], [?PairTerm, x, y]] => PairTerm [Carry [a, x], Carry [b, y]]
     [_, value] => value
 
 ;; A pending row, even one whose head has no name yet, prevents joining
 ;; its consumer before the producer has supplied the demanded position.
 Closed
     ~ => Yes
-    [?V, _] => Yes
-    [?P, a, b] => BothClosed [Closed a, Closed b]
+    [?VariableTerm, _] => Yes
+    [?PairTerm, a, b] => BothClosed [Closed a, Closed b]
     _ => No
 BothClosed
     [?Yes, right] => right
@@ -41,8 +41,8 @@ BothClosed
 Supply
     [rows :: [[_, _] : _], cases :: [[first, _] : _]] => Supply [rows, cases, first]
     ;; Look through the label for demand, but match the original cases.
-    [rows, cases, [?Label, _, pat]] => Supply [rows, cases, pat]
-    [[[pat, value] : more], cases, [?P, _, _]]
+    [rows, cases, [?WholePattern, _, pat]] => Supply [rows, cases, pat]
+    [[[pat, value] : more], cases, [?PairTerm, _, _]]
         => [Closed value, pat, more : Select [cases, [value : Facts [value]]]]
     _ => ~
 
@@ -62,7 +62,7 @@ Fill
 ;; Only an unchanged argument can cross both calls. Work once on the
 ;; original definitions. Producers are stored backwards, consumers try in order.
 Rules
-    [rows :: [[[?V, x], [[?K, outer], [?K, inner], ?V, x]]], defs]
+    [rows :: [[[?VariableTerm, x], [[?AtomTerm, outer], [?AtomTerm, inner], ?VariableTerm, x]]], defs]
         => JoinRows [ItemsOf [Lookup [inner, defs]], Reverse ItemsOf [Lookup [outer, defs]], rows, ~]
     [rows, _] => [Reverse rows]
 

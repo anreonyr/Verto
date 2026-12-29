@@ -19,9 +19,9 @@ Reader
     [r, [_ : rest]] => Reader [r, rest]
 
 RetireCopy
-    [[d, s : rest], _, free] => Precede [[Addi [d, s, 0]], ScheduleCopies [rest, free]]
+    [[d, s : rest], _, free] => Precede [[CopyRegister [d, s]], ScheduleCopies [rest, free]]
     [~, moves :: [[r, _] : _], free :: [t : _]]
-        => Precede [[Addi [t, r, 0]], ScheduleCopies [Redirect [moves, r, t], free]]
+        => Precede [[CopyRegister [t, r]], ScheduleCopies [Redirect [moves, r, t], free]]
     [~, _, ~] => [5]
 
 Redirect

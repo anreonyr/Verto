@@ -10,22 +10,22 @@ MappingRule rules => Choose [
     Choose [Definition [LocationKey ~, rules], [LocationKey ~, No], ~]
 ]
 Mapped
-    [site, mode, target :: [_, ~, _]] => RVLocation [site, mode, target]
+    [site, mode, target :: [_, ~, _]] => BindLocation [site, mode, target]
     [site, mode, target :: [rules, [name, use], facts]]
-        => RVLocation [
-            RunTarget [Append [rules, [[P [K [name], Anon], ~]]], name, AccessInput [use, mode, site], facts],
+        => BindLocation [
+            RunTarget [Append [rules, [[PairTerm [AtomTerm [name], Anon], ~]]], name, AccessInput [use, mode, site], facts],
             mode,
             target
         ]
 AccessInput
     [?No, _, site] => site
-    [?Yes, ?Read, site] => P [K [[49, 49, 52]], P [site, ~]]
-    [?Yes, ?Output, site] => P [K [[49, 49, 57]], P [site, ~]]
+    [?Yes, ?Read, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
+    [?Yes, ?Output, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
 
 DigitOctet code => Rank [code, AsciiRange ~, (........)]
 MagnitudeText text => Decimal Map [DigitOctet, text]
 SmallNumber
-    [?K, text] => Branch [IsDecimal text, ByteNumber [MagnitudeText text], 255]
+    [?AtomTerm, text] => Branch [IsDecimal text, ByteNumber [MagnitudeText text], 255]
     _ => 255
 ByteNumber [bits] => ValidByte [Compare [bits, (........)], bits]
 ValidByte

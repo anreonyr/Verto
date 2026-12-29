@@ -11,7 +11,7 @@ Identity [name, names] => Found [Find [name, names], name]
 
 AsItem
     [[token], tail] => [token : tail]
-    [[[?C, kind], t], tail] => [C [kind], t : tail]
+    [[[?ProjectedTerm, kind], t], tail] => [ProjectedTerm [kind], t : tail]
     [[name, ?BindAs : rest], tail] => [name, BindAs : AsItem [rest, tail]]
     [tokens, tail] => [tokens : tail]
 
@@ -27,9 +27,9 @@ Scoped [ts, side, locals, names]
 ReadResolve
     [~, side, locals, names] => ~
     [[?MatchKey, [?Id, name : _] : rest], ?Left, locals, names]
-        => [K [Identity [name, names]] : ReadResolve [rest, Left, locals, names]]
+        => [AtomTerm [Identity [name, names]] : ReadResolve [rest, Left, locals, names]]
     [[?NewKey, [?Id, name : _] : rest], side, locals, names]
-        => [K [Identity [name, names]] : ReadResolve [rest, side, locals, names]]
+        => [AtomTerm [Identity [name, names]] : ReadResolve [rest, side, locals, names]]
     [[x : xs], side, locals, names]
         => [ResolveToken [x, side, locals, names] : ReadResolve [xs, side, locals, names]]
 
@@ -43,76 +43,76 @@ ExistingOwner [[_], _, replacement] => replacement
 ResolveToken
     [[?EditOwner, [?Id, name : _], [replacement]], ?Right, locals, names]
         => ExistingOwner [Find [name, locals], name, ResolveToken [replacement, Right, locals, names]]
-    [[?KeyRef, name], ?Right, _, names] => K [Identity [name, names]]
+    [[?KeyRef, name], ?Right, _, names] => AtomTerm [Identity [name, names]]
     [[?Application, head, args], ?Right, locals, names]
         => ReadResolve [[head : args], Right, locals, names]
-    [[?Id, name : _], ?Left, locals, names] => W [name]
+    [[?Id, name : _], ?Left, locals, names] => WordToken [name]
     [[?Id, name : _], ?Right, locals, names] => Find [name, locals]
-        ~ => K [Identity [name, names]]
-        [_] => W [name]
-    [[?G, ts], side, locals, names] => G [Scoped [ts, side, locals, names]]
-    [[?U, rows], side, locals, names] => U [UpdatedRows [rows, side, locals, names]]
+        ~ => AtomTerm [Identity [name, names]]
+        [_] => WordToken [name]
+    [[?TokenGroup, ts], side, locals, names] => TokenGroup [Scoped [ts, side, locals, names]]
+    [[?UpdateGroup, rows], side, locals, names] => UpdateGroup [UpdatedRows [rows, side, locals, names]]
     [[?Front, ts, tail], side, locals, names]
         => Front [Scoped [ts, side, locals, names], Scoped [tail, side, locals, names]]
     [ts :: [[_ : _], _ : _], ?Right, locals, names] => Scoped [ts, Right, locals, names]
     [ts :: [?NewKey : _], ?Right, locals, names] => Scoped [ts, Right, locals, names]
     [[?Vertical, rows], side, locals, names]
-        => G [Scoped [LinesAsItems Paths [Roots rows], side, locals, names]]
+        => TokenGroup [Scoped [LinesAsItems Paths [Roots rows], side, locals, names]]
     [value, side, locals, names] => value
 
-Single [?P, x, ~] => x
+Single [?PairTerm, x, ~] => x
 
-ReadAttach [label, [?P, item, more]] => P [Label [label, item], more]
+ReadAttach [label, [?PairTerm, item, more]] => PairTerm [WholePattern [label, item], more]
 
 Prepend
     [~, tail] => tail
-    [[?P, x, xs], tail] => P [x, Prepend [xs, tail]]
+    [[?PairTerm, x, xs], tail] => PairTerm [x, Prepend [xs, tail]]
 
 Template
     ~ => ~
     [?Front : tail] => Single Template tail
-    [[?W, label], ?BindAs : more] => ReadAttach [label, Template more]
-    [[?C, kind], t : rest] => P [C [kind, Argument [t]], Template rest]
-    [?MatchKey, [?W, name] : rest] => P [K [name], Template rest]
-    [?NewKey, [?W, name] : rest] => P [K [name], Template rest]
-    [token : rest] => P [Field token, Template rest]
+    [[?WordToken, label], ?BindAs : more] => ReadAttach [label, Template more]
+    [[?ProjectedTerm, kind], t : rest] => PairTerm [ProjectedTerm [kind, Argument [t]], Template rest]
+    [?MatchKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
+    [?NewKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
+    [token : rest] => PairTerm [Field token, Template rest]
 
 ;; Field patterns. A naked name marks one site. A shared name marks content.
 ;; Keep labels until all simultaneous replacements have been expanded.
 Field
     ?Hole => Anon
-    [?Num, octets] => K [octets]
-    [?Bit, b] => K [b]
-    [?W, name] => V [name]
-    [?K, name] => K [name]
-    [?G, ts] => Template ts
+    [?Num, octets] => AtomTerm [octets]
+    [?Bit, b] => AtomTerm [b]
+    [?WordToken, name] => VariableTerm [name]
+    [?AtomTerm, name] => AtomTerm [name]
+    [?TokenGroup, ts] => Template ts
     [?Front, ts, tail] => Prepend [Template ts, Single Template tail]
 
 Argument
-    [[?W, key]] => V [key]
+    [[?WordToken, key]] => VariableTerm [key]
     [?Hole] => Anon
     [g :: [?Num, _]] => Field g
-    [g :: [?K, _]] => Field g
+    [g :: [?AtomTerm, _]] => Field g
     [g :: [?Bit, _]] => Field g
-    [g :: [?G, _]] => Field g
+    [g :: [?TokenGroup, _]] => Field g
     [g :: [?Front, _, _]] => Field g
 
 ;; Each wildcard receives its own key in an unspellable namespace.
 Numbered
-    [[?P, a, b], path] => P [Numbered [a, [0 : path]], Numbered [b, [1 : path]]]
-    [[?Label, name, item], path] => Label [name, Inside [item, path]]
-    [[?C, kind, pat], path] => Label [[0 : path], C [kind, pat]]
-    [?Anon, path] => V [[0 : path]]
+    [[?PairTerm, a, b], path] => PairTerm [Numbered [a, [0 : path]], Numbered [b, [1 : path]]]
+    [[?WholePattern, name, item], path] => WholePattern [name, Inside [item, path]]
+    [[?ProjectedTerm, kind, pat], path] => WholePattern [[0 : path], ProjectedTerm [kind, pat]]
+    [?Anon, path] => VariableTerm [[0 : path]]
     [other, path] => other
 
 ;; An edit may leave an unnamed branch intact. Give each such product
 ;; its pattern path, stopping at the next label or projection.
 Inside
-    [[?P, a, b], path] => P [ReadPart [a, [0 : path]], ReadPart [b, [1 : path]]]
+    [[?PairTerm, a, b], path] => PairTerm [ReadPart [a, [0 : path]], ReadPart [b, [1 : path]]]
     [item, path] => Numbered [item, path]
 
 ReadPart
-    [item :: [?P, _, _], path] => Label [[0 : path], Inside [item, path]]
+    [item :: [?PairTerm, _, _], path] => WholePattern [[0 : path], Inside [item, path]]
     [item, path] => Numbered [item, path]
 
 MarkShared
@@ -123,25 +123,25 @@ MarkShared
 IndexArguments
     [_, ~, env] => env
     [_, ?Anon, env] => env
-    [_, [?K, _], env] => env
-    [kind, [?P, a, b], env] => IndexArguments [kind, b, IndexArguments [kind, a, env]]
-    [kind, [?V, key], env] => MarkShared [Find [key, env], key, kind, env]
+    [_, [?AtomTerm, _], env] => env
+    [kind, [?PairTerm, a, b], env] => IndexArguments [kind, b, IndexArguments [kind, a, env]]
+    [kind, [?VariableTerm, key], env] => MarkShared [Find [key, env], key, kind, env]
 
 Index
-    [[?P, a, b], env] => Index [b, Index [a, env]]
-    [[?Label, [0 : _], [?C, ?View, pat]], env] => Index [pat, env]
-    [[?Label, [0 : path], [?C, kind, pat]], env] => IndexArguments [kind, pat, env]
-    [[?Label, [0 : _], item], env] => Index [item, env]
-    [[?Label, key, item], env] => Index [item, Put [key, item, env]]
-    [[?V, [0 : path]], env] => env
-    [[?V, name], env] => IndexTree [Find [name, env], name, env]
+    [[?PairTerm, a, b], env] => Index [b, Index [a, env]]
+    [[?WholePattern, [0 : _], [?ProjectedTerm, ?View, pat]], env] => Index [pat, env]
+    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], env] => IndexArguments [kind, pat, env]
+    [[?WholePattern, [0 : _], item], env] => Index [item, env]
+    [[?WholePattern, key, item], env] => Index [item, Put [key, item, env]]
+    [[?VariableTerm, [0 : path]], env] => env
+    [[?VariableTerm, name], env] => IndexTree [Find [name, env], name, env]
     [other, env] => env
 
 ;; Each ordinary variable has one index entry. Keep every occurrence
 ;; in the pattern, so BindPosition emits the existing full-tree test.
 IndexTree
-    [~, name, env] => [[name, V [name]] : env]
-    [[[?V, name]], name, env] => env
+    [~, name, env] => [[name, VariableTerm [name]] : env]
+    [[[?VariableTerm, name]], name, env] => env
 
 Used [?Yes, more] => more
 
@@ -150,9 +150,9 @@ Also
     [?No, b] => b
 
 ReadReferences
-    [key, [?V, key]] => Yes
+    [key, [?VariableTerm, key]] => Yes
     [key, [head :: [_ : _] : tail]] => Also [ReadReferences [key, head], ReadReferences [key, tail]]
-    [key, [?P, a, b]] => Also [ReadReferences [key, a], ReadReferences [key, b]]
+    [key, [?PairTerm, a, b]] => Also [ReadReferences [key, a], ReadReferences [key, b]]
     [_, _] => No
 
 ;; Each projected name must be repeated or used on the right.

@@ -136,9 +136,9 @@ Description [[[owner, entry], units], files, alphabet]
 
 Unpack
     ~ => ~
-    [?K, [46]] => .
-    [?K, [42]] => *
-    [?P, x, xs] => [Unpack x : Unpack xs]
+    [?AtomTerm, [46]] => .
+    [?AtomTerm, [42]] => *
+    [?PairTerm, x, xs] => [Unpack x : Unpack xs]
 
 EvaluateProject [[text, files]]
     => Description [Unpack Interpret [text, ~, [77, 97, 105, 110], ~], files, Alphabet [CodeRange ~]]

@@ -1,4 +1,4 @@
-AtSign BindAs Bit Block Bound Bracket C Cell Comma Digit Front Fwd G Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight U Vertical W Word
+AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight UpdateGroup Vertical WordToken Word
 ;; Classify ASCII octets and preserve the original columns of tokens and source rows.
 
 ;; Inside quotes a slash is data. Only outside can it begin a comment.
@@ -12,7 +12,7 @@ Kind
     35 => Mark [Hash]
     64 => Mark [AtSign]
     36 => Mark [Cell]
-    126 => Mark [G [~]]
+    126 => Mark [TokenGroup [~]]
     46 => Mark [Bit [.]]
     42 => Mark [Bit [*]]
     32 => Space
@@ -111,8 +111,8 @@ DecimalToken
         ?Digit => DecimalToken [cs, text]
 
 Spell
-    [?Letter, text, _] => W [text]
-    [?Word, text, _] => W [text]
+    [?Letter, text, _] => WordToken [text]
+    [?Word, text, _] => WordToken [text]
     [?Digit, text, rest] => DecimalToken [rest, text]
 
 Spelling
@@ -147,7 +147,7 @@ Rank
 FirstKind [ch : _] => Kind ch
 
 Lex
-    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [Fwd : Flush [word, acc]], FirstKind rest]
+    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
     [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [Back : Flush [word, acc]], FirstKind rest]
     [[58, 58 : rest], word, acc, _] => Lex [rest, ~, [BindAs : Flush [word, acc]], FirstKind rest]
     ;; Parentheses always group a tree. Only field dimensions retain adjacency.

@@ -1,33 +1,33 @@
-Arg RefA RefB Open
+InputRoot HeadPath TailPath Open
 ;; A position carries a path and accumulated facts. Absence of a fact differs from known Nil.
 
-;; A value exposes its leaves. A position keeps its path and facts. Distinguish no fact from a known empty.
+;; A plain tree exposes its leaves in source order. A Cell can retain the whole Form.
 
 LeavesOf
     [~, tail] => tail
-    [[?K, k], tail] => P [K [k], tail]
-    [[?P, a, b], tail] => LeavesOf [a, LeavesOf [b, tail]]
+    [[?AtomTerm, k], tail] => PairTerm [AtomTerm [k], tail]
+    [[?PairTerm, a, b], tail] => LeavesOf [a, LeavesOf [b, tail]]
 
 Normal
-    [?P, x, ~] => x
+    [?PairTerm, x, ~] => x
     ;; Observing a Form needs the entire leaf sequence, even when the
     ;; caller subsequently discards the tail of that projection.
     xs :: #[_ : _] => xs
     ~ => ~
 
-;; The plain machine address is shared by all uses of a position.
+;; Uses of a position share its path even when they carry different facts.
 Bare
-    [?RefA, _, _, path] => path
-    [?RefB, _, _, path] => path
+    [?HeadPath, _, _, path] => path
+    [?TailPath, _, _, path] => path
     term => term
 
 ;; The tail is empty on the first visit, a singleton on later visits.
 ;; A known loss of information stops before any test on the new input.
 Slots
     [_, ~] => ~
-    [[?P : children :: [_, _]] : past] => [children : past]
+    [[?PairTerm : children :: [_, _]] : past] => [children : past]
     [~ : past] => [[~] : past]
-    [[?K : name :: [_]] : past] => [[name] : past]
+    [[?AtomTerm : name :: [_]] : past] => [[name] : past]
     _ => ~
 
 Agree

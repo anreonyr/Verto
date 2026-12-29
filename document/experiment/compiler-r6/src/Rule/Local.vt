@@ -33,10 +33,10 @@ RootResult [name, tree, locals, [rhs : extra]] => [CheckRule [name, tree, rhs, l
 ExtendCase [tree, locals, outer] => ExtendNames [locals, outer, PrivateSites [tree, outer]]
 
 PrivateSites
-    [[?P, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
-    [[?Label, key :: [0 : _], item], env] => PrivateSites [item, [[key, item] : env]]
-    [[?Label, _, item], env] => PrivateSites [item, env]
-    [[?V, key :: [0 : _]], env] => [[key, V [key]] : env]
+    [[?PairTerm, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
+    [[?WholePattern, key :: [0 : _], item], env] => PrivateSites [item, [[key, item] : env]]
+    [[?WholePattern, _, item], env] => PrivateSites [item, env]
+    [[?VariableTerm, key :: [0 : _]], env] => [[key, VariableTerm [key]] : env]
     [_, env] => env
 
 ExtendNames
@@ -90,15 +90,15 @@ NeedSlot
 
 AddSlot
     [?Yes, _, rest, arms, seen, slots] => NeededSlots [rest, arms, seen, slots]
-    [?No, name, rest, arms, seen, slots] => NeededSlots [rest, arms, [name : seen], P [V [name], slots]]
+    [?No, name, rest, arms, seen, slots] => NeededSlots [rest, arms, [name : seen], PairTerm [VariableTerm [name], slots]]
 
 ArmReads
     [_, ~] => No
     [name, [[_, _, rhs : _] : rest]] => Also [ReadReferences [name, rhs], ArmReads [name, rest]]
 
-TableSlots [key, value, arms, slots] => [[K [key] : P [value, slots]] : EmitArms [key, arms, slots]]
+TableSlots [key, value, arms, slots] => [[AtomTerm [key] : PairTerm [value, slots]] : EmitArms [key, arms, slots]]
 
 EmitArms
     [_, ~, _] => ~
     [key, [[tree, locals, rhs : extra] : rest], slots]
-        => [CheckRule [key, P [tree, slots], rhs, locals] : Append [extra, EmitArms [key, rest, slots]]]
+        => [CheckRule [key, PairTerm [tree, slots], rhs, locals] : Append [extra, EmitArms [key, rest, slots]]]

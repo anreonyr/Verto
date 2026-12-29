@@ -1,9 +1,9 @@
-P K V Anon Reject Label
+PairTerm AtomTerm VariableTerm Anon Reject WholePattern
 ;; Traverse children in source order. Retain only the tests required by the next position.
 
 ;; A mask and an input select each other's templates in Step.
 ;; Reduce those fixed paths here. Only the current pair can expose its children.
-;; The stopped endpoints are (~ : result). Never settle the payload itself.
+;; The stopped endpoints are [~ : result]. Never settle the payload itself.
 Meet pair :: [_ : x] => SettlePairs [pair, ~, x]
 
 SettlePairs
@@ -16,13 +16,13 @@ SettlePairs
 
 ;; Matching with an environment
 ;; Each open pair precedes its environment. After it settles, the row is
-;; (env,pattern,item,...). With no pair left the row is already the result.
+;; [env, pattern, item : more]. With no pair left the row is already the result.
 ;; A match keeps the remaining row. Only the next observer changes.
 Advance
     [_, done :: [_]] => done
     [match, [env, pat, item : rest]] => match [pat, item, env : rest]
 
-;; Extend the table without opening the item. The V row has already
+;; Extend the table without opening the item. The VariableTerm row has already
 ;; exposed the table to Find. Keep the same row until its answer arrives.
 BindName [[_, name], item, [links, table] : rest]
     => [[links, [[name, item] : table]] : rest]
@@ -44,24 +44,24 @@ BindPosition
 ;; A label puts the capture before its pattern. A pair puts the left
 ;; occurrence before the right. Only the current pattern opens its input.
 MatchValue
-    [[?P, a, b], [?P, x, y], env : rest] => MatchValue [a, x, env, b, y : rest]
+    [[?PairTerm, a, b], [?PairTerm, x, y], env : rest] => MatchValue [a, x, env, b, y : rest]
     [?Anon, _ : state] => Advance [MatchValue, state]
-    [[?Label, name, pat], arg, env : rest] => MatchValue [V [name], arg, env, pat, arg : rest]
-    [[?C, kind, pat], arg : state] => ProjectValue [kind, arg, pat : state]
-    row :: [[?V, name], _, [_, table] : _] => BindValue [Find [name, table] : row]
+    [[?WholePattern, name, pat], arg, env : rest] => MatchValue [VariableTerm [name], arg, env, pat, arg : rest]
+    [[?ProjectedTerm, kind, pat], arg : state] => ProjectValue [kind, arg, pat : state]
+    row :: [[?VariableTerm, name], _, [_, table] : _] => BindValue [Find [name, table] : row]
     [~, ~ : state] => Advance [MatchValue, state]
-    [[?K, name], [?K, other] : state] => IfSame [[name, other], Advance [MatchValue, state], ~]
+    [[?AtomTerm, name], [?AtomTerm, other] : state] => IfSame [[name, other], Advance [MatchValue, state], ~]
     _ => ~
 
 MatchPosition
-    [[?P, a, b] : row] => PairInput [a, b : row]
+    [[?PairTerm, a, b] : row] => PairInput [a, b : row]
     [?Anon, _ : state] => Advance [MatchPosition, state]
-    [[?Label, name, pat], arg, env : rest]
-        => MatchPosition [V [name], Proven [pat, arg], env, pat, arg : rest]
-    [[?C, kind, pat], arg : state] => ProjectPosition [kind, arg, pat : state]
-    row :: [[?V, name], _, [_, table] : _] => BindPosition [Find [name, table] : row]
+    [[?WholePattern, name, pat], arg, env : rest]
+        => MatchPosition [VariableTerm [name], Proven [pat, arg], env, pat, arg : rest]
+    [[?ProjectedTerm, kind, pat], arg : state] => ProjectPosition [kind, arg, pat : state]
+    row :: [[?VariableTerm, name], _, [_, table] : _] => BindPosition [Find [name, table] : row]
     [~ : row] => EmptyInput row
-    [[?K, name] : row] => AtomInput [name : row]
+    [[?AtomTerm, name] : row] => AtomInput [name : row]
     _ => ~
 
 ;; Only the selected body may use a label's successful pattern. The
@@ -70,22 +70,22 @@ Proven [pat, [p : facts]] => [p : Refine [pat, facts]]
 
 Refine
     [~, _] => [~]
-    [[?K, name], _] => [[name]]
-    [[?Label, _, pat], facts] => Refine [pat, facts]
-    [[?P, a, b], [x, y]] => [Refine [a, x], Refine [b, y]]
-    [[?P, a, b], _] => [Refine [a, ~], Refine [b, ~]]
+    [[?AtomTerm, name], _] => [[name]]
+    [[?WholePattern, _, pat], facts] => Refine [pat, facts]
+    [[?PairTerm, a, b], [x, y]] => [Refine [a, x], Refine [b, y]]
+    [[?PairTerm, a, b], _] => [Refine [a, ~], Refine [b, ~]]
     [_, facts] => facts
 
 ;; The run can leave the leaves suspended. The plan first needs an address.
 ;; A direct capture of that projection also blocks source substitution.
 ProjectValue
-    [?View, [?P, [?K, [249, 1]], [?P, _, f]], pat : state] => MatchValue [pat, f : state]
+    [?View, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, _, f]], pat : state] => MatchValue [pat, f : state]
     [_, item, pat : state] => MatchValue [pat, Normal LeavesOf [item, ~] : state]
 ProjectPosition
     [?Hash, [path : _], pat : state] => Projected [pat, [Jump [[254, 1], Bare path]] : state]
     [?View, [path : _], pat : state] => Projected [pat, [Jump [[254, 10], Bare path]] : state]
 Projected
-    [pat :: [?V, _], item, env : rest] => MatchPosition [pat, item, Keep [~, env] : rest]
+    [pat :: [?VariableTerm, _], item, env : rest] => MatchPosition [pat, item, Keep [~, env] : rest]
     row => MatchPosition row
 
 ;; A path without a fact needs a test. A known failure returns only
@@ -115,6 +115,6 @@ PairInput
 ;; A source position contains both children. A machine position keeps
 ;; its parent, the opposite pattern and the shared address expression.
 Children
-    [a, b, [?P, l, r], x, y, env : rest] => MatchPosition [a, [l : x], env, b, [r : y] : rest]
+    [a, b, [?PairTerm, l, r], x, y, env : rest] => MatchPosition [a, [l : x], env, b, [r : y] : rest]
     [a, b, p, x, y, env : rest]
-        => MatchPosition [a, [RefA [p, b, RefA [Bare p]] : x], env, b, [RefB [p, a, RefB [Bare p]] : y] : rest]
+        => MatchPosition [a, [HeadPath [p, b, HeadPath [Bare p]] : x], env, b, [TailPath [p, a, TailPath [Bare p]] : y] : rest]

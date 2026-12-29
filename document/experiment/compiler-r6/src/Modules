@@ -41,6 +41,7 @@ Target/ISA/RV64I/Indirect.vt
 Evaluation/Specialization.vt
 Compilation/Program.vt
 Target/ABI/Platform.vt
+Target/ABI/State.vt
 Machine/Version.vt
 Machine/Content.vt
 Machine/Access.vt
@@ -49,6 +50,7 @@ Target/ABI/Registers.vt
 Target/ABI/Lifetimes.vt
 Target/ABI/Entry.vt
 Target/System/Process.vt
+Target/System/State.vt
 Target/System/ByteService.vt
 Target/System/Memory.vt
 Target/System/Quota.vt
@@ -70,6 +72,7 @@ Runtime/Atom.vt
 Runtime/Stream.vt
 Runtime/Process.vt
 Compilation/Dependency.vt
+Target/Layout/Word.vt
 Target/Layout/Node.vt
 Target/Layout/Payload.vt
 Target/ISA/RV64I/Runtime.vt

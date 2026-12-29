@@ -1,7 +1,7 @@
 
 ;; Open only the dynamic callee. A constructor with no body keeps its argument.
 
-;; The ordinary suspension holds (head : input) in Subject. Only head is opened.
+;; The ordinary suspension holds [head : input] in Subject. Only head is opened.
 ;; A pair moves its tail under the next head. An atom with an entry borrows
 ;; the current return link. A plain constructor returns the original pair.
 Indirect [body] => Choose [Needs [9, body], Append [Gate ~, Regroup body], body]
@@ -30,4 +30,4 @@ GateCode ~ => [
 ;; The gate has already proved that the head is a pair. Materialize
 ;; exactly the residual row that a known pair would have left behind.
 Regroup body
-    => EndTerm [Encode [Unroll [P [V [RefA [RefA [Arg]]], RefB [RefA [Arg]]] : RefB [Arg]], ~], body]
+    => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]

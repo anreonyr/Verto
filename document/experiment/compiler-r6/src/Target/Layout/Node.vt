@@ -5,7 +5,6 @@
 SlotSize ~ => 32
 ;; A left shift preserving only the low five bits tests slot alignment.
 SlotAlignmentShift ~ => 59
-WordSize ~ => 8
 HighWord ~ => 32
 KindOffset ~ => 0
 TraceOffset ~ => 24

@@ -5,10 +5,10 @@ New
 ;; separate updates. Inner lists and nested edits already have delimiters.
 EditClauses
     [~, ~] => ~
-    [~, rev] => [Cut [Reverse rev, Fwd, ~]]
+    [~, rev] => [Cut [Reverse rev, ForwardArrow, ~]]
     [[?LineCut : ts], ~] => EditClauses [ts, ~]
-    [[?LineCut : ts], rev] => [Cut [Reverse rev, Fwd, ~] : EditClauses [ts, ~]]
-    [[?Comma, t : ts], rev :: [_ : _]] => [Cut [Reverse rev, Fwd, ~] : EditClauses [[t : ts], ~]]
+    [[?LineCut : ts], rev] => [Cut [Reverse rev, ForwardArrow, ~] : EditClauses [ts, ~]]
+    [[?Comma, t : ts], rev :: [_ : _]] => [Cut [Reverse rev, ForwardArrow, ~] : EditClauses [[t : ts], ~]]
     [[x : ts], rev] => EditClauses [ts, [x : rev]]
 
 ;; Every right side receives the original lexical context. Slot keys
@@ -26,21 +26,21 @@ PatchKey
     [?Hash] => [3]
 
 UpdateFields [fields, edits :: [_ : _], ctx]
-    => [G [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
+    => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
 
 NamedEdit [id :: [?Id, name : _], edits :: [_ : _], ctx :: [_, shapes, _]]
     => EditTarget [Find [name, shapes], id, edits, ctx]
 
 EditTarget
-    [[fields], _, edits, ctx] => [G [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
+    [[fields], _, edits, ctx] => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
     [~, id, clauses :: [[[?Hash], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
     [~, id, clauses :: [[[?Amp], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
-    [~, id, clauses, ctx] => [[id, U [AliasEdits [clauses, ctx]]]]
+    [~, id, clauses, ctx] => [[id, UpdateGroup [AliasEdits [clauses, ctx]]]]
 
 AliasEdits
     [~, _] => ~
     [[[[name :: [?Id : _]], rhs] : rest], ctx]
-        => [[~, [name, Fwd : TreeTerm [rhs, Right, ctx]]] : AliasEdits [rest, ctx]]
+        => [[~, [name, ForwardArrow : TreeTerm [rhs, Right, ctx]]] : AliasEdits [rest, ctx]]
 
 FillSlots
     [~, ~, _] => ~
@@ -67,6 +67,6 @@ PatchSite
 
 PatchForm
     [~, id, ~, edits] => [[id] : edits]
-    [~, id, site, edits] => [CellTokens [site, TreeCall [K [[249, 3]], [id]]] : edits]
-    [[form : edits], id, ~, _] => [CellTokens [TreeCall [K [[249, 2]], [id]], form] : edits]
+    [~, id, site, edits] => [CellTokens [site, TreeCall [AtomTerm [[249, 3]], [id]]] : edits]
+    [[form : edits], id, ~, _] => [CellTokens [TreeCall [AtomTerm [[249, 2]], [id]], form] : edits]
     [[form : edits], _, site, _] => [CellTokens [site, form] : edits]

@@ -29,13 +29,6 @@ ProgramStart ~ => [
 ;; One token per word keeps the original byte service compatible.
 ServiceWidth ~ => 8
 
-;; Leave a guard page before the interned atom region. The largest
-;; explicit frame and the complete local window fit in this margin.
-GuardFrame ~ => [
-    Lui [LeftSpare ~, Hex "2FFF"],
-    Bltu [LeftSpare ~, Stack, Label [Abort]]
-]
-
 SystemService
     [?StopProcess, success] => ProcessExit success
     request :: [?InputChunk, _, _] => ByteService request

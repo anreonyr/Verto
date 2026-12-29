@@ -6,7 +6,7 @@ Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish 
 ;; Consume a pending projection at its source if the base is still
 ;; available. The next word can overwrite the intermediate Result.
 TakeAt
-    [?Arg, rest] => AtBase [FromHead, FromTail, Arg, rest]
+    [?InputRoot, rest] => AtBase [FromHead, FromTail, InputRoot, rest]
     [i :: [0 : _], rest] => AtBase [BaseHead, BaseTail, i, rest]
     [i, rest] => TakeWord [i, rest]
 
@@ -24,15 +24,15 @@ TakeWord
 
 LoadValue
     [[?Local, i], rest] => TakeAt [i, rest]
-    [?Arg, rest] => TakeAt [Arg, rest]
+    [?InputRoot, rest] => TakeAt [InputRoot, rest]
     [?Nil, rest] => TakeWord [Nil, rest]
     [[?Constant, name], rest] => [Literal [name] : rest]
     ;; Guard observes only the parent. Its head may itself be Nil.
     [[?PairTest, x], [?WhenNil : rest]] => LoadValue [x, [CheckTag, WhenPair : rest]]
-    [[?RefA, [?RefB, x]], rest] => LoadValue [x, [HeadRef : rest]]
-    [[?RefB, [?RefB, x]], rest] => LoadValue [x, [TailRef : rest]]
-    [[?RefA, x], rest] => LoadValue [x, [LeftRef : rest]]
-    [[?RefB, x], rest] => LoadValue [x, [RightRef : rest]]
+    [[?HeadPath, [?TailPath, x]], rest] => LoadValue [x, [HeadRef : rest]]
+    [[?TailPath, [?TailPath, x]], rest] => LoadValue [x, [TailRef : rest]]
+    [[?HeadPath, x], rest] => LoadValue [x, [LeftRef : rest]]
+    [[?TailPath, x], rest] => LoadValue [x, [RightRef : rest]]
     ;; PairAt chooses when the head is written and where the tail returns.
     [[?Fork, x, y], rest] => PairAt [x, y, MakePair, rest]
     [[?Delay, name, x], rest] => LoadValue [x, [Suspend, Address [name] : rest]]
@@ -66,19 +66,19 @@ ReturnTo [name, rest] => [Invoke, Address [name] : rest]
 EndTerm
     [[?Fork, x, y], rest] => PairAt [x, y, Publish, rest]
     [[?LoopStart, v, where :: [k, _], term], rest]
-        => FirstValues [Transfers [v, Arg, ~], [Label [[254, 254 : k]] : LoopTerm [term, v, where, rest]]]
+        => FirstValues [Transfers [v, InputRoot, ~], [Label [[254, 254 : k]] : LoopTerm [term, v, where, rest]]]
     [[?LoopRow, v, k, term], rest] => LoopTerm [term, v, k, rest]
     ;; Reaching a rule in result position already demands its outer cell.
     [[?Delay, name, x], rest] => LoadValue [x, [Recur [name] : rest]]
     [?Reject, rest] => [Abort : rest]
     [[?Jump, name, x], rest] => LoadValue [x, [Recur [name] : rest]]
     [[?Decide, test, yes, ?Reject], rest] => LoadValue [test, [WhenNil, Reject : EndTerm [yes, rest]]]
-    [[?Decide, test, yes, [?Jump, name, ?Arg]], rest]
+    [[?Decide, test, yes, [?Jump, name, ?InputRoot]], rest]
         => LoadValue [test, [WhenNil, Reloc [name] : EndTerm [yes, rest]]]
     [[?Decide, test, ?Reject, no], rest] => LoadValue [test, [WhenNonempty, Reject : EndTerm [no, rest]]]
-    [[?Decide, test, [?Jump, name, ?Arg], no], rest]
+    [[?Decide, test, [?Jump, name, ?InputRoot], no], rest]
         => LoadValue [test, [WhenNonempty, Reloc [name] : EndTerm [no, rest]]]
-    [[?RefA, x], rest] => LoadValue [RefA [x], [Inspect, GiveBack : rest]]
-    [[?RefB, x], rest] => LoadValue [RefB [x], [Inspect, GiveBack : rest]]
-    [?Arg, rest] => TakeWord [Arg, [Inspect, GiveBack : rest]]
+    [[?HeadPath, x], rest] => LoadValue [HeadPath [x], [Inspect, GiveBack : rest]]
+    [[?TailPath, x], rest] => LoadValue [TailPath [x], [Inspect, GiveBack : rest]]
+    [?InputRoot, rest] => TakeWord [InputRoot, [Inspect, GiveBack : rest]]
     [x, rest] => LoadValue [x, [GiveBack : rest]]

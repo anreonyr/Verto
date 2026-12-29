@@ -42,3 +42,7 @@ sh tools/publish.sh ./guest history/r5/release/Verto.elf build/c。清单 src/Mo
 以 tools/Observe.h 独立遍历回收前的可达图并记录执行 PC、分配代号与同槽发布。E2 建立可替换的偏移、寄存器、指令选择、配额、方言和流服务。E3 的栈检查用了十六进制转换不接受的小写字母。修正为大写后，E4 仍在普通 Echo 生成阶段失败。减去栈检查或对齐运算仍失败。新增 9 条指令触发奇数尾部补齐，原 AlignState 直接用寄存器号 0，流式程序在绑定表中找不到对应角色。E5 改为共享 AlignPackets，两个入口各自传入 0 或 Zero。使用原 50 亿步预算，命令同 E1，将 build/e 换为 build/e5，见 logs/stages/e5.log。可用的 release 为 E5，698976 字节，G2 等于 G3。历史迁移快照的 bridge/check.sh 单独设置 60 亿步。
 
 先定 tests/impact.json 的允许范围，再运行 make observers 和 python3 tools/variants.py build/check-targets --jobs 4。四份完整配置分别进入固定点，另四份用于资源不足与回收。用小堆的 Sharing 观察到第 33 次领取的槽仅发布一次，扫描序号从 4 到 5 后重新观察了同一代。错误链头分别在 53、55 步退出 1，零输出。下一项是把动态对照、完整历史重放与独立构建接入统一复验。
+
+## E6–E7 · 依赖复核
+
+旧状态路径中还残留指令 Addi 和探针寄存器号。将物理指令、字宽、探针和状态退出分别移入 Target，模式、词法、生成跳转和版本改用独立身份。E6 对照 Copy、Access、Pointer、Swap 与 E5 产物完全一致。E7 同步注释并把栈边界交给镜像。见 logs/stages/e7.log。以 sh tools/bootstrap.sh build/chain-dev build/start/chain 从 A 已重建的种子重新走发布和四次编译，G2、G3、直接自编产物三者一致，见 release。python3 tools/account.py build/measure-dev build/chain-dev --seed build/start/chain/g3.elf --jobs 3 核对三代各 9 个程序、19 次独立执行。配置替换后运行 python3 tools/runtime.py build/runtime-dev2 build/config-dev，三类非法链头与两个观察器反例全部通过。下一阶段为 F 的干净构建、覆盖率与复验。

@@ -1,32 +1,32 @@
 
 ;; Lower old positional patterns only when requested. A retained projection preserves its original site.
 
-Triple [a, b, c] => P [a, P [b, P [c, ~]]]
+Triple [a, b, c] => PairTerm [a, PairTerm [b, PairTerm [c, ~]]]
 
 SitePart
-    [[?P, a, [?P, b, ~]]] => P [a, P [b, ~]]
-    [?Anon] => P [Anon, P [Anon, ~]]
-    [[?V, key]] => Label [key, P [Anon, P [Anon, ~]]]
+    [[?PairTerm, a, [?PairTerm, b, ~]]] => PairTerm [a, PairTerm [b, ~]]
+    [?Anon] => PairTerm [Anon, PairTerm [Anon, ~]]
+    [[?VariableTerm, key]] => WholePattern [key, PairTerm [Anon, PairTerm [Anon, ~]]]
 
 CellPart
-    [[?P, a, [?P, b, [?P, c, ~]]]] => Triple [a, b, c]
+    [[?PairTerm, a, [?PairTerm, b, [?PairTerm, c, ~]]]] => Triple [a, b, c]
     [?Anon] => Triple [Anon, Anon, Anon]
-    [[?V, key]] => Label [key, Triple [Anon, Anon, Anon]]
+    [[?VariableTerm, key]] => WholePattern [key, Triple [Anon, Anon, Anon]]
 
 Expand
-    [?View, pat] => C [View, pat]
+    [?View, pat] => ProjectedTerm [View, pat]
     [?AtSign, pat] => Triple [SitePart [pat], Anon, Anon]
     [?Cell, pat] => Triple [Anon, CellPart [pat], Anon]
-    [?Hash, pat] => C [Hash, pat]
+    [?Hash, pat] => ProjectedTerm [Hash, pat]
 
 Capture
-    [?Yes, key, item] => Label [key, item]
+    [?Yes, key, item] => WholePattern [key, item]
     [?No, _, item] => item
 
 ;; Capture only positions the result uses. The pattern under the label
 ;; still owns every test. A projection keeps its original site as before.
 Boundary
-    [[?P, a, b], rhs] => P [Boundary [a, rhs], Boundary [b, rhs]]
-    [[?Label, [0 : path], [?C, kind, pat]], _] => Label [[0 : path], Expand [kind, pat]]
-    [[?Label, key, item], rhs] => Capture [ReadReferences [key, rhs], key, Boundary [item, rhs]]
+    [[?PairTerm, a, b], rhs] => PairTerm [Boundary [a, rhs], Boundary [b, rhs]]
+    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], _] => WholePattern [[0 : path], Expand [kind, pat]]
+    [[?WholePattern, key, item], rhs] => Capture [ReadReferences [key, rhs], key, Boundary [item, rhs]]
     [x, _] => x

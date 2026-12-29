@@ -74,6 +74,13 @@ BranchOp
     ?EqualTo => Beq
     ?Smaller => Bltu
 
+;; Leave a guard page before the interned atom region. The largest
+;; explicit frame and the complete local window fit in this margin.
+GuardFrame ~ => [
+    Lui [LeftSpare ~, StackGuardPage ~],
+    Bltu [LeftSpare ~, Stack, Label [Abort]]
+]
+
 SaveFrame fields => Concat [
     GuardFrame ~,
     FrameWords [Sd, fields, FrameOffsets ~],

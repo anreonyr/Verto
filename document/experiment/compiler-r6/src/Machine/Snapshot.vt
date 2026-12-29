@@ -5,7 +5,7 @@
 ;; read of the incoming version crosses a possible physical overwrite.
 ;; Saving an address and reading the data behind it are distinct events.
 DrivePhases [batches, free]
-    => FinishPlatform [AcrossPhases [batches, free, ~], WithProbes [LastPhase batches, [28, 29], [30, 31]]]
+    => FinishPlatform [AcrossPhases [batches, free, ~], StateProbes LastPhase batches]
 
 LastPhase
     [rows] => rows
@@ -26,9 +26,9 @@ SavedReg [_, r] => r
 
 OldReads
     term :: [?Prior, loc] => [term : OldReads loc]
-    [?Lit64, _] => ~
-    [?RLoc, _] => ~
-    [?MLoc, _, _] => ~
+    [?WordLiteral, _] => ~
+    [?RegisterLocation, _] => ~
+    [?WindowLocation, _, _] => ~
     [a : b] => Append [OldReads a, OldReads b]
     _ => ~
 
@@ -44,8 +44,8 @@ RequireOld
     [_, _, _, rest, writes, state, next] => SaveAcross [rest, writes, state, next]
 
 KeepOld
-    [term :: [?Prior, [?RLoc, a]], [[r : free], cache, rev]]
-        => [0, r, [free, [[term, r] : cache], [Addi [r, a, 0] : rev]]]
+    [term :: [?Prior, [?RegisterLocation, a]], [[r : free], cache, rev]]
+        => [0, r, [free, [[term, r] : cache], [CopyRegister [r, a] : rev]]]
     [_, [~, _, _]] => [5]
     [term, state] => ObtainWord [term, state]
 
@@ -65,12 +65,18 @@ Threatened
     [loc, [[d, _] : more]] => Also [Intersects [loc, d], Threatened [loc, more]]
 
 Intersects
-    [[?RLoc, a], [?RLoc, b]] => SameTree [a, b]
-    [[?RLoc, _], _] => No
-    [_, [?RLoc, _]] => No
-    [[?MLoc, a, w], [?MLoc, b, n]]
+    [[?RegisterLocation, a], [?RegisterLocation, b]] => SameTree [a, b]
+    [[?RegisterLocation, _], _] => No
+    [_, [?RegisterLocation, _]] => No
+    [[?WindowLocation, a, w], [?WindowLocation, b, n]]
         => SameBlock [Branch [Wider [w, n], w, n], Reverse a, Reverse b]
     _ => Yes
 
 SameBlock [w, a, b] => BlockMatch [Region [w, a], Region [w, b]]
 BlockMatch [[a : _], [b : _]] => SameTree [a, b]
+
+;; A materialized value is keyed by its entire dependency tree.
+;; Sharing a register number alone is never evidence for a version.
+KnownValue
+    [_, ~] => ~
+    [term, [[prior, r] : more]] => IfSame [[term, prior], [r], KnownValue [term, more]]

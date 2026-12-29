@@ -45,7 +45,7 @@ Sum
     [[* : left], [* : right]] => [. : Successor Sum [left, right]]
 
 ;; bN names an existing field. uN and iN fit a magnitude into N bits.
-;; Example: u8 Decimal "11" gives (....*.**). i8 (Neg, Decimal "1") gives (********).
+;; u8 Decimal "11" gives (....*.**). i8 [Neg, Decimal "1"] gives (********).
 ;; Empty magnitudes and overflow fail. Leading zeroes may be discarded.
 u5 bits => Unsigned [(.....), bits]
 u6 bits => Unsigned [(......), bits]

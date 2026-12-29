@@ -46,7 +46,7 @@ IndexUnits
         => IndexUnits [more, Put [owner, DeclareUnit [owner, UnitRows [src, owner], atoms, imports, out], table]]
 
 LocateEntry
-    [key :: id, [[[?P, [?K, id], _], _] : _], rows] => [key, rows]
+    [key :: id, [[[?PairTerm, [?AtomTerm, id], _], _] : _], rows] => [key, rows]
     [key, [_ : rest], rows] => LocateEntry [key, rest, rows]
 
 ;; An exported Key is a valid value. Only a defined head can be run.

@@ -13,13 +13,13 @@ BitSequence
 
 OneItem
     [x] => [x]
-    item :: [[?C, _], _] => item
+    item :: [[?ProjectedTerm, _], _] => item
     [?MatchKey, name] => MatchKey [name]
     [?NewKey, name] => NewKey [name]
-    [[?W, key], [?U, edits]] => [W [key], U [edits]]
+    [[?WordToken, key], [?UpdateGroup, edits]] => [WordToken [key], UpdateGroup [edits]]
     [name, ?BindAs : rest] => [name, BindAs : OneItem rest]
-    [[?Bit, b] : bs] => [G [BitSequence [Bit [b] : bs]]]
-    ts :: [[?W, _], _ : _] => [ts]
+    [[?Bit, b] : bs] => [TokenGroup [BitSequence [Bit [b] : bs]]]
+    ts :: [[?WordToken, _], _ : _] => [ts]
 
 ReadItems
     [x, ?Comma : more] => [CheckedItem x : ReadItems more]
@@ -35,36 +35,36 @@ CollectItem
 ;; Name the rule when traversing the left side.
 Fragments
     [x] => x
-    [[?G, fixed] : more] => Front [fixed, TailTokens more]
+    [[?TokenGroup, fixed] : more] => Front [fixed, TailTokens more]
     [[?Bit, b] : more] => LeadingBits [more, [Bit [b]]]
 
 LeadingBits
-    [~, rev] => G [Reverse rev]
+    [~, rev] => TokenGroup [Reverse rev]
     [[[?Bit, b] : more], rev] => LeadingBits [more, [Bit [b] : rev]]
     [ts, rev] => Front [Reverse rev, TailTokens ts]
 
 TailTokens
-    ts :: [[?C, _] : _] => OneItem ts
+    ts :: [[?ProjectedTerm, _] : _] => OneItem ts
     [?MatchKey : xs] => OneItem [MatchKey : xs]
     [?NewKey : xs] => OneItem [NewKey : xs]
     [x, ?BindAs : xs] => OneItem [x, BindAs : xs]
-    [[?Bit, b]] => [G [[Bit [b]]]]
-    ts :: [[?W, _], _ : _] => OneItem ts
+    [[?Bit, b]] => [TokenGroup [[Bit [b]]]]
+    ts :: [[?WordToken, _], _ : _] => OneItem ts
     ts => [Fragments ts]
 
 Packed
-    [?Yes, ts] => G [ReadItems ts]
-    [?No, ts :: [[?C, _] : _]] => G [OneItem ts]
-    [?No, [?MatchKey : xs]] => G [OneItem [MatchKey : xs]]
-    [?No, [?NewKey : xs]] => G [OneItem [NewKey : xs]]
-    [?No, [x, ?BindAs : xs]] => G [OneItem [x, BindAs : xs]]
-    [?No, [x, [?U, rows]]] => G [OneItem [x, U [rows]]]
-    [?No, ts :: [[?W, _], _ : _]] => G [OneItem ts]
+    [?Yes, ts] => TokenGroup [ReadItems ts]
+    [?No, ts :: [[?ProjectedTerm, _] : _]] => TokenGroup [OneItem ts]
+    [?No, [?MatchKey : xs]] => TokenGroup [OneItem [MatchKey : xs]]
+    [?No, [?NewKey : xs]] => TokenGroup [OneItem [NewKey : xs]]
+    [?No, [x, ?BindAs : xs]] => TokenGroup [OneItem [x, BindAs : xs]]
+    [?No, [x, [?UpdateGroup, rows]]] => TokenGroup [OneItem [x, UpdateGroup [rows]]]
+    [?No, ts :: [[?WordToken, _], _ : _]] => TokenGroup [OneItem ts]
     [?No, ts] => Fragments ts
 
-;; Keep both sides under the same G until declarations have been resolved.
+;; Keep both sides under the same TokenGroup until declarations have been resolved.
 ;; A bare Front separates the tail from the items. It cannot occur in source.
-PairTokens [[prefix, tail]] => G [Append [ReadItems prefix, [Front : OneItem tail]]]
+PairTokens [[prefix, tail]] => TokenGroup [Append [ReadItems prefix, [Front : OneItem tail]]]
 
 Cut [[x : xs], k, rev] => SameTree [k, x]
     ?Yes => [Reverse rev, xs]
@@ -80,7 +80,7 @@ WithTail
 ;; A comma closes one item. A group without commas can join fragments.
 ;; Strip separators before stamping names so local scope is shared by all items.
 GroupTokens
-    [x] => G [[x]]
+    [x] => TokenGroup [[x]]
     ts => WithTail [ts, ts]
 
 ReadHeader [[[pad, header] : children]] => Block [header, children]
@@ -92,9 +92,9 @@ Extra
     [pad, rev, rows] => [[pad, Reverse rev] : rows]
 
 Round
-    [?G, _, _, ~, ~] => InvalidToken ~
-    [?G, outer, pad, [last : rev], ~] => GroupTokens Reverse [last : rev]
-    [?G, a, b, ~, rows] => HeaderAt [Compare [a, b], Reverse rows]
+    [?TokenGroup, _, _, ~, ~] => InvalidToken ~
+    [?TokenGroup, outer, pad, [last : rev], ~] => GroupTokens Reverse [last : rev]
+    [?TokenGroup, a, b, ~, rows] => HeaderAt [Compare [a, b], Reverse rows]
     [?Vertical, outer, pad, rev, rows] => Vertical [Reverse Extra [pad, rev, rows]]
 
 EditLine
@@ -113,16 +113,16 @@ BitTokens
     [* : bs] => [Bit [[42]] : BitTokens bs]
 
 LiteralGroups chars => Map [QuotedCode, chars]
-QuotedCode b8 => G [BitTokens b8]
+QuotedCode b8 => TokenGroup [BitTokens b8]
 
 ;; Only the representation used by the Core matcher changes here.
 CoreToken
-    ?Hash => C [Hash]
-    ?AtSign => C [AtSign]
-    ?Cell => C [Cell]
+    ?Hash => ProjectedTerm [Hash]
+    ?AtSign => ProjectedTerm [AtSign]
+    ?Cell => ProjectedTerm [Cell]
     [?Bit, .] => Bit [[46]]
     [?Bit, *] => Bit [[42]]
-    [?Literal, octets] => G [LiteralGroups octets]
+    [?Literal, octets] => TokenGroup [LiteralGroups octets]
     token => token
 
 Gather
@@ -133,12 +133,12 @@ Walk
     [pad, ~, rest, rev, rows, stack] => Gather [rest, [[pad, Reverse rev] : rows], stack]
     [pad, [40], rest, rev, rows, stack] => Gather [rest, ~, [Vertical [pad, rev, rows] : stack]]
     [pad, [40 : ts], rest, rev, rows, stack]
-        => Walk [pad, ts, rest, ~, ~, [G [pad, rev, rows] : stack]]
-    [pad, [123], rest, rev, rows, stack] => Gather [rest, ~, [U [pad, rev, rows] : stack]]
+        => Walk [pad, ts, rest, ~, ~, [TokenGroup [pad, rev, rows] : stack]]
+    [pad, [123], rest, rev, rows, stack] => Gather [rest, ~, [UpdateGroup [pad, rev, rows] : stack]]
     [pad, [123 : ts], rest, rev, rows, stack]
-        => Walk [pad, ts, rest, ~, ~, [U [pad, rev, rows] : stack]]
+        => Walk [pad, ts, rest, ~, ~, [UpdateGroup [pad, rev, rows] : stack]]
     [pad, [41 : ts], rest, rev, rows, [[kind, outer, saved, done] : stack]]
         => Walk [outer, ts, rest, [Round [kind, outer, pad, rev, rows] : saved], done, stack]
-    [pad, [125 : ts], rest, rev, rows, [[?U, outer, saved, done] : stack]]
-        => Walk [outer, ts, rest, [U [EditLines Reverse Extra [pad, rev, rows]] : saved], done, stack]
+    [pad, [125 : ts], rest, rev, rows, [[?UpdateGroup, outer, saved, done] : stack]]
+        => Walk [outer, ts, rest, [UpdateGroup [EditLines Reverse Extra [pad, rev, rows]] : saved], done, stack]
     [pad, [x : ts], rest, rev, rows, stack] => Walk [pad, ts, rest, [CoreToken x : rev], rows, stack]

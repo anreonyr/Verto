@@ -1,4 +1,4 @@
-Exit
+
 ;; Emit dynamic guards before any writes. Check only bytes common to both destinations.
 
 ;; A guard always precedes the first write of this phase. The address
@@ -14,9 +14,9 @@ CompareAll
     [row, [other : more]] => Append [GuardPair [row, other], CompareAll [row, more]]
 
 GuardPair
-    [[[?RLoc, d], a], [[?RLoc, d], b]] => IfSame [[a, b], ~, [Beq [a, b, 8], Jal [0, Label [Abort]]]]
-    [[[?RLoc, _], _], _] => ~
-    [_, [[?RLoc, _], _]] => ~
+    [[[?RegisterLocation, d], a], [[?RegisterLocation, d], b]] => IfSame [[a, b], ~, [Beq [a, b, 8], Jal [0, Label [IncompatibleWrites]]]]
+    [[[?RegisterLocation, _], _], _] => ~
+    [_, [[?RegisterLocation, _], _]] => ~
     [[p :: [_, _, w], a], [q :: [_, _, n], b]]
         => Branch [
             Intersects [p, q],
@@ -25,8 +25,8 @@ GuardPair
         ]
 
 IntoAddress
-    [r, [?MLoc, k, _]] => Addi [r, 8, IField [k]]
-    [r, [?PLoc, a, _]] => Addi [r, a, 0]
+    [r, [?WindowLocation, k, _]] => Addi [r, WindowBase ~, IField [k]]
+    [r, [?PointerLocation, a, _]] => Addi [r, a, 0]
 
 ;; Compare rounded base addresses. Unequal regions skip seven words.
 ;; The unrounded low bits select the byte lane inside the wider word.
@@ -41,22 +41,10 @@ CheckOverlap [p, w, a, q, n, b] => [
     Slli [28, 28, KeepLow n],
     Slli [29, b, KeepLow n],
     Beq [28, 29, 8],
-    Jal [0, Label [Abort]]
+    Jal [0, Label [IncompatibleWrites]]
 ]
 
 MayStop
-    [?Jal, _, [?Label, ?Inspect]] => Yes
-    [?Jal, _, [?Label, ?Abort]] => Yes
+    [?Jal, _, [?Label, ?InvalidAddress]] => Yes
+    [?Jal, _, [?Label, ?IncompatibleWrites]] => Yes
     _ => No
-
-StateErrors ~ => [
-    Label [Abort],
-    Addi [10, 0, 2],
-    Jal [0, Label [Exit]],
-    Label [Inspect],
-    Addi [10, 0, 3],
-    Label [Exit],
-    Addi [17, 0, 93],
-    Ecall,
-    Addi [0, 0, 0]
-]

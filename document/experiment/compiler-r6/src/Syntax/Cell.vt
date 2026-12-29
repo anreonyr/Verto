@@ -17,4 +17,4 @@ CellSlots
 TreeCell [[first, rest], side, ctx]
     => CellTokens [TreeTerm [first, side, ctx], TreeTerm [rest, side, ctx]]
 
-CellTokens [site, form] => [G [[K [[249, 1]] : Append [site, [Front : form]]]]]
+CellTokens [site, form] => [TokenGroup [[AtomTerm [[249, 1]] : Append [site, [Front : form]]]]]

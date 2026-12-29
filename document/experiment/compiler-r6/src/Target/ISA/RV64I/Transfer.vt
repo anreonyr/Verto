@@ -1,6 +1,17 @@
 
 ;; Materialize the selected value once and retain live sources until the final store.
 
+;; A single safe destination may hold its own result. For a general
+;; parallel copy finish all necessary observations before any overwrite.
+PlanPhase
+    [[[[?RegisterLocation, d], [?WordLiteral, bits]]], _] => [0 : LiteralWords [d, bits]]
+    [[[[?RegisterLocation, d], [?Prior, [?WindowLocation, k, w]]]], [_, ~, _]] => [0, LoadWidth [w, d, WindowBase ~, k]]
+    [[[[?RegisterLocation, d], [?PlusWord, [?Prior, [?RegisterLocation, a]], [?Prior, [?RegisterLocation, b]]]]], [_, ~, _]]
+        => [0, Add [d, a, b]]
+    [[row :: [[?RegisterLocation, d], [?PlusWord, [?Prior, [?RegisterLocation, a]], [?WordLiteral, bits]]]], state :: [_, ~, _]]
+        => PlusField [ShortField bits, d, a, row, state]
+    [rows, state] => DeferLiterals [rows, rows, state, ~, ~]
+
 PlusField
     [[k], d, a, _, _] => [0, Addi [d, a, IField [k]]]
     [~, _, _, row, state] => PrepareRows [[row], state, ~]
@@ -17,12 +28,12 @@ GuardDemand
     row => row
 RealWrite
     [_, [?Witness, _]] => No
-    [[?RLoc, r], r] => No
+    [[?RegisterLocation, r], r] => No
     _ => Yes
 
 PreparedSource
     [[0, r, state], [?Witness, d], rest, ready] => PreparedSource [[0, Witness [r], state], d, rest, ready]
-    [[0, r, state], [?DLoc, addr, w], rest, ready]
+    [[0, r, state], [?IndirectLocation, addr, w], rest, ready]
         => IndirectStore [ObtainWord [addr, state], w, r, rest, ready]
     [[0, r, state], d, rest, ready] => PrepareRows [rest, state, [[d, r] : ready]]
     [failure, _, _, _] => failure
@@ -31,25 +42,25 @@ ObtainWord [term, state :: [_, cache, _]]
     => KnownOrNew [KnownValue [term, cache], term, state]
 
 KnownOrNew
-    [_, [?Problem, n], _] => [n]
+    [_, [?PlatformIssue, n], _] => [n]
     [[r], _, state] => [0, r, state]
-    [~, term :: [?Lit64, bits], state] => Branch [All [IsZero, bits], [0, 0, state], NewValue [term, state]]
-    [~, [?Prior, [?RLoc, r]], state] => [0, r, state]
-    [~, [?Current, [?RLoc, r]], state] => [0, r, state]
-    [~, term :: [_, [?DLoc, addr, w]], state] => IndirectLoad [ObtainWord [addr, state], term, w]
+    [~, term :: [?WordLiteral, bits], state] => Branch [All [IsZero, bits], [0, 0, state], NewValue [term, state]]
+    [~, [?Prior, [?RegisterLocation, r]], state] => [0, r, state]
+    [~, [?Current, [?RegisterLocation, r]], state] => [0, r, state]
+    [~, term :: [_, [?IndirectLocation, addr, w]], state] => IndirectLoad [ObtainWord [addr, state], term, w]
     [~, term :: [?PlusWord, a, b], state] => PlusLeft [ObtainWord [a, state], b, term]
     [~, term, state] => NewValue [term, state]
 
 NewValue
     [_, [~, _, _]] => [5]
-    [term :: [?Lit64, bits], [[r : free], cache, rev]]
+    [term :: [?WordLiteral, bits], [[r : free], cache, rev]]
         => [0, r, [free, [[term, r] : cache], Turn [LiteralWords [r, bits], rev]]]
-    [term :: [_, [?MLoc, k, w]], [[r : free], cache, rev]]
-        => [0, r, [free, [[term, r] : cache], [LoadWidth [w, r, 8, k] : rev]]]
+    [term :: [_, [?WindowLocation, k, w]], [[r : free], cache, rev]]
+        => [0, r, [free, [[term, r] : cache], [LoadWidth [w, r, WindowBase ~, k] : rev]]]
     _ => [7]
 
 PlusLeft
-    [[0, a, state], b :: [?Lit64, bits], term] => PlusImmediate [ShortField bits, a, b, state, term]
+    [[0, a, state], b :: [?WordLiteral, bits], term] => PlusImmediate [ShortField bits, a, b, state, term]
     [[0, a, state], b, term] => PlusRight [ObtainWord [b, state], a, term]
     [failure, _, _] => failure
 
@@ -67,12 +78,12 @@ PlusRight
 
 EmitWrites
     [~, stores, copies, free] => Precede [Reverse stores, ScheduleCopies [Reverse copies, free]]
-    [[[[?RLoc, d], s] : rest], stores, copies, free]
+    [[[[?RegisterLocation, d], s] : rest], stores, copies, free]
         => EmitWrites [rest, stores, Choose [Find [d, copies], copies, [[d, s] : copies]], free]
-    [[[[?PLoc, a, w], s] : rest], stores, copies, free]
+    [[[[?PointerLocation, a, w], s] : rest], stores, copies, free]
         => EmitWrites [rest, [StoreAt [w, s, a, (............)] : stores], copies, free]
-    [[[[?MLoc, k, w], s] : rest], stores, copies, free]
-        => EmitWrites [rest, [StoreAt [w, s, 8, k] : stores], copies, free]
+    [[[[?WindowLocation, k, w], s] : rest], stores, copies, free]
+        => EmitWrites [rest, [StoreAt [w, s, WindowBase ~, k] : stores], copies, free]
 
 ;; Positive 11-bit digits always fit the signed ADDI field. A narrow
 ;; signed value instead uses its own field, including -2048 and -1.
@@ -109,13 +120,13 @@ StoreAt
 ;; Absolute constants within the platform window can use x8 directly.
 ;; x8 points at the middle of the 4096-byte, page-aligned RAM window.
 PointerSite
-    [[?Lit64, bits], w]
+    [[?WordLiteral, bits], w]
         => AbsoluteSite [SplitLow [(............), Reverse bits, ~], SplitLow [(............), Reverse u64 Hex "2000000", ~], w]
-    [addr, w] => Branch [ContainsFlat [w, [1, 2, 4, 8]], DLoc [addr, w], Problem [6]]
+    [addr, w] => Branch [ContainsFlat [w, [1, 2, 4, 8]], IndirectLocation [addr, w], PlatformIssue [6]]
 
 AbsoluteSite
     [[[s : rest], page], [_, page], w] => AlignedSite [[[Invert s : rest]], w]
-    _ => Problem [6]
+    _ => PlatformIssue [6]
 
 MaskByte
     1 => 0

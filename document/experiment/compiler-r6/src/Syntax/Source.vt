@@ -3,12 +3,12 @@
 
 SourcePaths [rows, public] => CompileAll [rows, Collect [rows, public]]
 
-;; Source-to-rules. The result is a sequence of (pattern, replacement) pairs.
+;; Source-to-rules. The result is a sequence of [pattern, replacement] pairs.
 Compile [input, public] => SourcePaths [ReadRows [input, ~], public]
 
 Exports
     ~ => ~
-    [[?W, name] : more] => [[name, Outside, name] : Exports more]
+    [[?WordToken, name] : more] => [[name, Outside, name] : Exports more]
 
 ReadImports rows => FlatMap [ExportLine, rows]
 ExportLine [_, tokens] => Exports tokens

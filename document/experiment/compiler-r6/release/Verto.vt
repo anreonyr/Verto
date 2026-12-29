@@ -1,4 +1,4 @@
-Yes No Deeper Less Same Neg Arg RefA RefB Open P K V Anon Reject Label AtSign BindAs Bit Block Bound Bracket C Cell Comma Digit Front Fwd G Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight U Vertical W Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner New Root InnerMode Outside Shared Read ProjectReady Targets Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty RLoc Problem MLoc Prior Current PlusWord Lit64 DLoc PLoc Passive Witness SpecMode Port Waiting PlannedPhases Output Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight Back Load FarSkip ReturnFar Boot Staging AtomPool ReadBytes WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree SlotRemainder BadReference SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail ConstructPair Scan TraceStack TraceObject FollowPair FollowCapture Sweep AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket AfterPacket Exit
+Yes No Deeper Less Same Neg InputRoot HeadPath TailPath Open PairTerm AtomTerm VariableTerm Anon Reject WholePattern AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space Tight UpdateGroup Vertical WordToken Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner New Root InnerMode Outside Shared Read ProjectReady Targets Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend TailRef WhenNil WhenNonempty Label RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality PlannedPhases Output Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity TraceLink Auxiliary VolatileLeft VolatileRight OperandRight Back Load FarSkip ReturnFar Boot Staging AtomPool Exit InvalidAddress IncompatibleWrites ReadBytes WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree SlotRemainder BadReference SlotTag FirstChild SecondChild OwnerHead CurrentValue ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension PairWithTail ConstructPair Scan TraceStack TraceObject FollowPair FollowCapture Sweep AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry At Go When NotEqual EqualTo Smaller BackTo CallBlock Commit FieldValue Sequence Quarter StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket AfterPacket
 
 ;; @source Core/Rewrite.vt
 ;; Cross the keys, then apply both templates to the same old endpoints.
@@ -211,7 +211,7 @@ Sum
     [[* : left], [* : right]] => [. : Successor Sum [left, right]]
 
 ;; bN names an existing field. uN and iN fit a magnitude into N bits.
-;; Example: u8 Decimal "11" gives (....*.**). i8 (Neg, Decimal "1") gives (********).
+;; u8 Decimal "11" gives (....*.**). i8 [Neg, Decimal "1"] gives (********).
 ;; Empty magnitudes and overflow fail. Leading zeroes may be discarded.
 u5 bits => Unsigned [(.....), bits]
 u6 bits => Unsigned [(......), bits]
@@ -342,33 +342,33 @@ Insert [key, value, buckets] => Seek [[Bucket key, key, value] : buckets]
 ;; @source Evaluation/Observation.vt
 ;; A position carries a path and accumulated facts. Absence of a fact differs from known Nil.
 
-;; A value exposes its leaves. A position keeps its path and facts. Distinguish no fact from a known empty.
+;; A plain tree exposes its leaves in source order. A Cell can retain the whole Form.
 
 LeavesOf
     [~, tail] => tail
-    [[?K, k], tail] => P [K [k], tail]
-    [[?P, a, b], tail] => LeavesOf [a, LeavesOf [b, tail]]
+    [[?AtomTerm, k], tail] => PairTerm [AtomTerm [k], tail]
+    [[?PairTerm, a, b], tail] => LeavesOf [a, LeavesOf [b, tail]]
 
 Normal
-    [?P, x, ~] => x
+    [?PairTerm, x, ~] => x
     ;; Observing a Form needs the entire leaf sequence, even when the
     ;; caller subsequently discards the tail of that projection.
     xs :: #[_ : _] => xs
     ~ => ~
 
-;; The plain machine address is shared by all uses of a position.
+;; Uses of a position share its path even when they carry different facts.
 Bare
-    [?RefA, _, _, path] => path
-    [?RefB, _, _, path] => path
+    [?HeadPath, _, _, path] => path
+    [?TailPath, _, _, path] => path
     term => term
 
 ;; The tail is empty on the first visit, a singleton on later visits.
 ;; A known loss of information stops before any test on the new input.
 Slots
     [_, ~] => ~
-    [[?P : children :: [_, _]] : past] => [children : past]
+    [[?PairTerm : children :: [_, _]] : past] => [children : past]
     [~ : past] => [[~] : past]
-    [[?K : name :: [_]] : past] => [[name] : past]
+    [[?AtomTerm : name :: [_]] : past] => [[name] : past]
     _ => ~
 
 Agree
@@ -415,7 +415,7 @@ PathOf [path : _] => path
 
 ;; A mask and an input select each other's templates in Step.
 ;; Reduce those fixed paths here. Only the current pair can expose its children.
-;; The stopped endpoints are (~ : result). Never settle the payload itself.
+;; The stopped endpoints are [~ : result]. Never settle the payload itself.
 Meet pair :: [_ : x] => SettlePairs [pair, ~, x]
 
 SettlePairs
@@ -428,13 +428,13 @@ SettlePairs
 
 ;; Matching with an environment
 ;; Each open pair precedes its environment. After it settles, the row is
-;; (env,pattern,item,...). With no pair left the row is already the result.
+;; [env, pattern, item : more]. With no pair left the row is already the result.
 ;; A match keeps the remaining row. Only the next observer changes.
 Advance
     [_, done :: [_]] => done
     [match, [env, pat, item : rest]] => match [pat, item, env : rest]
 
-;; Extend the table without opening the item. The V row has already
+;; Extend the table without opening the item. The VariableTerm row has already
 ;; exposed the table to Find. Keep the same row until its answer arrives.
 BindName [[_, name], item, [links, table] : rest]
     => [[links, [[name, item] : table]] : rest]
@@ -456,24 +456,24 @@ BindPosition
 ;; A label puts the capture before its pattern. A pair puts the left
 ;; occurrence before the right. Only the current pattern opens its input.
 MatchValue
-    [[?P, a, b], [?P, x, y], env : rest] => MatchValue [a, x, env, b, y : rest]
+    [[?PairTerm, a, b], [?PairTerm, x, y], env : rest] => MatchValue [a, x, env, b, y : rest]
     [?Anon, _ : state] => Advance [MatchValue, state]
-    [[?Label, name, pat], arg, env : rest] => MatchValue [V [name], arg, env, pat, arg : rest]
-    [[?C, kind, pat], arg : state] => ProjectValue [kind, arg, pat : state]
-    row :: [[?V, name], _, [_, table] : _] => BindValue [Find [name, table] : row]
+    [[?WholePattern, name, pat], arg, env : rest] => MatchValue [VariableTerm [name], arg, env, pat, arg : rest]
+    [[?ProjectedTerm, kind, pat], arg : state] => ProjectValue [kind, arg, pat : state]
+    row :: [[?VariableTerm, name], _, [_, table] : _] => BindValue [Find [name, table] : row]
     [~, ~ : state] => Advance [MatchValue, state]
-    [[?K, name], [?K, other] : state] => IfSame [[name, other], Advance [MatchValue, state], ~]
+    [[?AtomTerm, name], [?AtomTerm, other] : state] => IfSame [[name, other], Advance [MatchValue, state], ~]
     _ => ~
 
 MatchPosition
-    [[?P, a, b] : row] => PairInput [a, b : row]
+    [[?PairTerm, a, b] : row] => PairInput [a, b : row]
     [?Anon, _ : state] => Advance [MatchPosition, state]
-    [[?Label, name, pat], arg, env : rest]
-        => MatchPosition [V [name], Proven [pat, arg], env, pat, arg : rest]
-    [[?C, kind, pat], arg : state] => ProjectPosition [kind, arg, pat : state]
-    row :: [[?V, name], _, [_, table] : _] => BindPosition [Find [name, table] : row]
+    [[?WholePattern, name, pat], arg, env : rest]
+        => MatchPosition [VariableTerm [name], Proven [pat, arg], env, pat, arg : rest]
+    [[?ProjectedTerm, kind, pat], arg : state] => ProjectPosition [kind, arg, pat : state]
+    row :: [[?VariableTerm, name], _, [_, table] : _] => BindPosition [Find [name, table] : row]
     [~ : row] => EmptyInput row
-    [[?K, name] : row] => AtomInput [name : row]
+    [[?AtomTerm, name] : row] => AtomInput [name : row]
     _ => ~
 
 ;; Only the selected body may use a label's successful pattern. The
@@ -482,22 +482,22 @@ Proven [pat, [p : facts]] => [p : Refine [pat, facts]]
 
 Refine
     [~, _] => [~]
-    [[?K, name], _] => [[name]]
-    [[?Label, _, pat], facts] => Refine [pat, facts]
-    [[?P, a, b], [x, y]] => [Refine [a, x], Refine [b, y]]
-    [[?P, a, b], _] => [Refine [a, ~], Refine [b, ~]]
+    [[?AtomTerm, name], _] => [[name]]
+    [[?WholePattern, _, pat], facts] => Refine [pat, facts]
+    [[?PairTerm, a, b], [x, y]] => [Refine [a, x], Refine [b, y]]
+    [[?PairTerm, a, b], _] => [Refine [a, ~], Refine [b, ~]]
     [_, facts] => facts
 
 ;; The run can leave the leaves suspended. The plan first needs an address.
 ;; A direct capture of that projection also blocks source substitution.
 ProjectValue
-    [?View, [?P, [?K, [249, 1]], [?P, _, f]], pat : state] => MatchValue [pat, f : state]
+    [?View, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, _, f]], pat : state] => MatchValue [pat, f : state]
     [_, item, pat : state] => MatchValue [pat, Normal LeavesOf [item, ~] : state]
 ProjectPosition
     [?Hash, [path : _], pat : state] => Projected [pat, [Jump [[254, 1], Bare path]] : state]
     [?View, [path : _], pat : state] => Projected [pat, [Jump [[254, 10], Bare path]] : state]
 Projected
-    [pat :: [?V, _], item, env : rest] => MatchPosition [pat, item, Keep [~, env] : rest]
+    [pat :: [?VariableTerm, _], item, env : rest] => MatchPosition [pat, item, Keep [~, env] : rest]
     row => MatchPosition row
 
 ;; A path without a fact needs a test. A known failure returns only
@@ -527,9 +527,9 @@ PairInput
 ;; A source position contains both children. A machine position keeps
 ;; its parent, the opposite pattern and the shared address expression.
 Children
-    [a, b, [?P, l, r], x, y, env : rest] => MatchPosition [a, [l : x], env, b, [r : y] : rest]
+    [a, b, [?PairTerm, l, r], x, y, env : rest] => MatchPosition [a, [l : x], env, b, [r : y] : rest]
     [a, b, p, x, y, env : rest]
-        => MatchPosition [a, [RefA [p, b, RefA [Bare p]] : x], env, b, [RefB [p, a, RefB [Bare p]] : y] : rest]
+        => MatchPosition [a, [HeadPath [p, b, HeadPath [Bare p]] : x], env, b, [TailPath [p, a, TailPath [Bare p]] : y] : rest]
 
 ;; @source Rule/Candidate.vt
 ;; Carry a failed match to its next candidate. Once chosen, a body owns all later failures.
@@ -537,19 +537,19 @@ Children
 ;; A miss retains the next candidate. Only the chosen body owns its later failure. Compare TryValue and TryPosition.
 
 ;; An undefined name constructs a pair. Exhausting a defined name fails.
-Constructor [~, name, args] => P [K [name], args]
+Constructor [~, name, args] => PairTerm [AtomTerm [name], args]
 
 Definition
-    [name, [[[?P, [?P, key, _], pat], rhs] : more]]
-        => Definition [name, [[P [key, pat], rhs] : more]]
+    [name, [[[?PairTerm, [?PairTerm, key, _], pat], rhs] : more]]
+        => Definition [name, [[PairTerm [key, pat], rhs] : more]]
     ;; This lookup runs only after exhausting the ordered rows.
     [fields] => fields
     [_, ~] => ~
-    query :: [name, rows :: [[[?P, [?K, key], pat], rhs] : more]]
+    query :: [name, rows :: [[[?PairTerm, [?AtomTerm, key], pat], rhs] : more]]
         => Definition IfSame [[name, key], [[pat, rhs]], query { rows => more}]
 
 Neighbours
-    [[key :: [?K, _] : more], outer] => NextWord [P [key, outer], more]
+    [[key :: [?AtomTerm, _] : more], outer] => NextWord [PairTerm [key, outer], more]
     [focus, _] => focus
 
 NextWord [left, more] => [left : Neighbours [more, left]]
@@ -558,50 +558,50 @@ NextWord [left, more] => [left : Neighbours [more, left]]
 ;; supplies a value. A head with a tail owes that tail to the same value.
 ;; Private tables qualify a literal key with its neighbours before matching.
 Substitute
-    [ctx :: [[[[?P, [?P, _, _], _], _] : _], _], raw :: [[?K, _] : _], table]
+    [ctx :: [[[[?PairTerm, [?PairTerm, _, _], _], _] : _], _], raw :: [[?AtomTerm, _] : _], table]
         => Substitute [ctx, Neighbours [raw, ~], table]
     ;; This pair already denotes a qualified key of the private table.
-    [ctx, [key :: [?P, _, _] : tail], table]
+    [ctx, [key :: [?PairTerm, _, _] : tail], table]
         => FinishRow [ctx, [key : Substitute [ctx, tail, table]]]
     [ctx, [head :: [_ : _] : tail], table]
         => FinishRow [ctx, Unroll [HeadValue [ctx, head, table] : Substitute [ctx, tail, table]]]
     [_, ~, _] => ~
-    [_, atom :: [?K, _], _] => atom
-    [~, [?V, name], table] => PathOf BoundValue [Find [name, table]]
-    [_, [?V, name], table] => BoundValue [Find [name, table]]
-    [ctx, [?P, a, b], table] => P [Substitute [ctx, a, table], Substitute [ctx, b, table]]
+    [_, atom :: [?AtomTerm, _], _] => atom
+    [~, [?VariableTerm, name], table] => PathOf BoundValue [Find [name, table]]
+    [_, [?VariableTerm, name], table] => BoundValue [Find [name, table]]
+    [ctx, [?PairTerm, a, b], table] => PairTerm [Substitute [ctx, a, table], Substitute [ctx, b, table]]
 
 HeadValue
-    [~, [?V, name], table] => HeadView BoundValue [Find [name, table]]
+    [~, [?VariableTerm, name], table] => HeadView BoundValue [Find [name, table]]
     row => Substitute row
 
 ;; Facts are intersected over every incoming edge. Follow the left spine
 ;; only. A right child supplies its position without observing its value.
 HeadView
     [_, ~] => ~
-    [_, [name]] => K [name]
+    [_, [name]] => AtomTerm [name]
     ;; During composition the whole source pair is still available.
-    [source :: [?P, _, _], _, _] => source
-    [p, left, _] => P [HeadView [RefA [Bare p] : left], RefB [Bare p]]
-    [source :: [?V, _]] => source
-    [p] => V [p]
+    [source :: [?PairTerm, _, _], _, _] => source
+    [p, left, _] => PairTerm [HeadView [HeadPath [Bare p] : left], TailPath [Bare p]]
+    [source :: [?VariableTerm, _]] => source
+    [p] => VariableTerm [p]
 
 ;; One step for a saved input, at any depth. Neither child is forced.
 ;; This same rule also produces the residual machine code for an unknown pair.
 Unroll
-    [[?P, head, saved] : input] => Unroll [head : P [saved, P [input, ~]]]
+    [[?PairTerm, head, saved] : input] => Unroll [head : PairTerm [saved, PairTerm [input, ~]]]
     row => row
 
 FinishRow
-    [_, [~ : input]] => P [~, input]
+    [_, [~ : input]] => PairTerm [~, input]
     [~, row] => row
-    [ctx :: [program, [?SpecMode, _]], [head : input]] => TryTarget [ctx, program, P [head, input]]
-    [ctx :: [program, _], [head : input]] => TryValue [ctx, program, P [head, input]]
+    [ctx :: [program, [?Specializing, _]], [head : input]] => TryTarget [ctx, program, PairTerm [head, input]]
+    [ctx :: [program, _], [head : input]] => TryValue [ctx, program, PairTerm [head, input]]
 
 ;; Only an exhausted call needs to look up the bare name.
 Exhausted
-    [ctx, [?P, [?P, key, _], args]] => Exhausted [ctx, P [key, args]]
-    [[program, _], [?P, [?K, name], args]] => Constructor [Definition [name, program], name, args]
+    [ctx, [?PairTerm, [?PairTerm, key, _], args]] => Exhausted [ctx, PairTerm [key, args]]
+    [[program, _], [?PairTerm, [?AtomTerm, name], args]] => Constructor [Definition [name, program], name, args]
 
 ;; Both observers take the first matching row. The three callbacks say
 ;; how to match, consume the result, and finish an exhausted search.
@@ -632,7 +632,7 @@ PositionBody
 
 ;; Reading validates the whole, nonempty rule stream before a rule may
 ;; discard part of its argument. This observes source, never a rule result.
-Execute [program :: #[_ : _], name, args] => FinishRow [[program, ~], [K [name] : args]]
+Execute [program :: #[_ : _], name, args] => FinishRow [[program, ~], [AtomTerm [name] : args]]
 
 ;; A pending position can block source substitution without requiring a test.
 ;; A miss keeps only the checks reached before the conflict.
@@ -652,7 +652,7 @@ Kind
     35 => Mark [Hash]
     64 => Mark [AtSign]
     36 => Mark [Cell]
-    126 => Mark [G [~]]
+    126 => Mark [TokenGroup [~]]
     46 => Mark [Bit [.]]
     42 => Mark [Bit [*]]
     32 => Space
@@ -751,8 +751,8 @@ DecimalToken
         ?Digit => DecimalToken [cs, text]
 
 Spell
-    [?Letter, text, _] => W [text]
-    [?Word, text, _] => W [text]
+    [?Letter, text, _] => WordToken [text]
+    [?Word, text, _] => WordToken [text]
     [?Digit, text, rest] => DecimalToken [rest, text]
 
 Spelling
@@ -787,7 +787,7 @@ Rank
 FirstKind [ch : _] => Kind ch
 
 Lex
-    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [Fwd : Flush [word, acc]], FirstKind rest]
+    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
     [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [Back : Flush [word, acc]], FirstKind rest]
     [[58, 58 : rest], word, acc, _] => Lex [rest, ~, [BindAs : Flush [word, acc]], FirstKind rest]
     ;; Parentheses always group a tree. Only field dimensions retain adjacency.
@@ -929,13 +929,13 @@ BitSequence
 
 OneItem
     [x] => [x]
-    item :: [[?C, _], _] => item
+    item :: [[?ProjectedTerm, _], _] => item
     [?MatchKey, name] => MatchKey [name]
     [?NewKey, name] => NewKey [name]
-    [[?W, key], [?U, edits]] => [W [key], U [edits]]
+    [[?WordToken, key], [?UpdateGroup, edits]] => [WordToken [key], UpdateGroup [edits]]
     [name, ?BindAs : rest] => [name, BindAs : OneItem rest]
-    [[?Bit, b] : bs] => [G [BitSequence [Bit [b] : bs]]]
-    ts :: [[?W, _], _ : _] => [ts]
+    [[?Bit, b] : bs] => [TokenGroup [BitSequence [Bit [b] : bs]]]
+    ts :: [[?WordToken, _], _ : _] => [ts]
 
 ReadItems
     [x, ?Comma : more] => [CheckedItem x : ReadItems more]
@@ -951,36 +951,36 @@ CollectItem
 ;; Name the rule when traversing the left side.
 Fragments
     [x] => x
-    [[?G, fixed] : more] => Front [fixed, TailTokens more]
+    [[?TokenGroup, fixed] : more] => Front [fixed, TailTokens more]
     [[?Bit, b] : more] => LeadingBits [more, [Bit [b]]]
 
 LeadingBits
-    [~, rev] => G [Reverse rev]
+    [~, rev] => TokenGroup [Reverse rev]
     [[[?Bit, b] : more], rev] => LeadingBits [more, [Bit [b] : rev]]
     [ts, rev] => Front [Reverse rev, TailTokens ts]
 
 TailTokens
-    ts :: [[?C, _] : _] => OneItem ts
+    ts :: [[?ProjectedTerm, _] : _] => OneItem ts
     [?MatchKey : xs] => OneItem [MatchKey : xs]
     [?NewKey : xs] => OneItem [NewKey : xs]
     [x, ?BindAs : xs] => OneItem [x, BindAs : xs]
-    [[?Bit, b]] => [G [[Bit [b]]]]
-    ts :: [[?W, _], _ : _] => OneItem ts
+    [[?Bit, b]] => [TokenGroup [[Bit [b]]]]
+    ts :: [[?WordToken, _], _ : _] => OneItem ts
     ts => [Fragments ts]
 
 Packed
-    [?Yes, ts] => G [ReadItems ts]
-    [?No, ts :: [[?C, _] : _]] => G [OneItem ts]
-    [?No, [?MatchKey : xs]] => G [OneItem [MatchKey : xs]]
-    [?No, [?NewKey : xs]] => G [OneItem [NewKey : xs]]
-    [?No, [x, ?BindAs : xs]] => G [OneItem [x, BindAs : xs]]
-    [?No, [x, [?U, rows]]] => G [OneItem [x, U [rows]]]
-    [?No, ts :: [[?W, _], _ : _]] => G [OneItem ts]
+    [?Yes, ts] => TokenGroup [ReadItems ts]
+    [?No, ts :: [[?ProjectedTerm, _] : _]] => TokenGroup [OneItem ts]
+    [?No, [?MatchKey : xs]] => TokenGroup [OneItem [MatchKey : xs]]
+    [?No, [?NewKey : xs]] => TokenGroup [OneItem [NewKey : xs]]
+    [?No, [x, ?BindAs : xs]] => TokenGroup [OneItem [x, BindAs : xs]]
+    [?No, [x, [?UpdateGroup, rows]]] => TokenGroup [OneItem [x, UpdateGroup [rows]]]
+    [?No, ts :: [[?WordToken, _], _ : _]] => TokenGroup [OneItem ts]
     [?No, ts] => Fragments ts
 
-;; Keep both sides under the same G until declarations have been resolved.
+;; Keep both sides under the same TokenGroup until declarations have been resolved.
 ;; A bare Front separates the tail from the items. It cannot occur in source.
-PairTokens [[prefix, tail]] => G [Append [ReadItems prefix, [Front : OneItem tail]]]
+PairTokens [[prefix, tail]] => TokenGroup [Append [ReadItems prefix, [Front : OneItem tail]]]
 
 Cut [[x : xs], k, rev] => SameTree [k, x]
     ?Yes => [Reverse rev, xs]
@@ -996,7 +996,7 @@ WithTail
 ;; A comma closes one item. A group without commas can join fragments.
 ;; Strip separators before stamping names so local scope is shared by all items.
 GroupTokens
-    [x] => G [[x]]
+    [x] => TokenGroup [[x]]
     ts => WithTail [ts, ts]
 
 ReadHeader [[[pad, header] : children]] => Block [header, children]
@@ -1008,9 +1008,9 @@ Extra
     [pad, rev, rows] => [[pad, Reverse rev] : rows]
 
 Round
-    [?G, _, _, ~, ~] => InvalidToken ~
-    [?G, outer, pad, [last : rev], ~] => GroupTokens Reverse [last : rev]
-    [?G, a, b, ~, rows] => HeaderAt [Compare [a, b], Reverse rows]
+    [?TokenGroup, _, _, ~, ~] => InvalidToken ~
+    [?TokenGroup, outer, pad, [last : rev], ~] => GroupTokens Reverse [last : rev]
+    [?TokenGroup, a, b, ~, rows] => HeaderAt [Compare [a, b], Reverse rows]
     [?Vertical, outer, pad, rev, rows] => Vertical [Reverse Extra [pad, rev, rows]]
 
 EditLine
@@ -1029,16 +1029,16 @@ BitTokens
     [* : bs] => [Bit [[42]] : BitTokens bs]
 
 LiteralGroups chars => Map [QuotedCode, chars]
-QuotedCode b8 => G [BitTokens b8]
+QuotedCode b8 => TokenGroup [BitTokens b8]
 
 ;; Only the representation used by the Core matcher changes here.
 CoreToken
-    ?Hash => C [Hash]
-    ?AtSign => C [AtSign]
-    ?Cell => C [Cell]
+    ?Hash => ProjectedTerm [Hash]
+    ?AtSign => ProjectedTerm [AtSign]
+    ?Cell => ProjectedTerm [Cell]
     [?Bit, .] => Bit [[46]]
     [?Bit, *] => Bit [[42]]
-    [?Literal, octets] => G [LiteralGroups octets]
+    [?Literal, octets] => TokenGroup [LiteralGroups octets]
     token => token
 
 Gather
@@ -1049,14 +1049,14 @@ Walk
     [pad, ~, rest, rev, rows, stack] => Gather [rest, [[pad, Reverse rev] : rows], stack]
     [pad, [40], rest, rev, rows, stack] => Gather [rest, ~, [Vertical [pad, rev, rows] : stack]]
     [pad, [40 : ts], rest, rev, rows, stack]
-        => Walk [pad, ts, rest, ~, ~, [G [pad, rev, rows] : stack]]
-    [pad, [123], rest, rev, rows, stack] => Gather [rest, ~, [U [pad, rev, rows] : stack]]
+        => Walk [pad, ts, rest, ~, ~, [TokenGroup [pad, rev, rows] : stack]]
+    [pad, [123], rest, rev, rows, stack] => Gather [rest, ~, [UpdateGroup [pad, rev, rows] : stack]]
     [pad, [123 : ts], rest, rev, rows, stack]
-        => Walk [pad, ts, rest, ~, ~, [U [pad, rev, rows] : stack]]
+        => Walk [pad, ts, rest, ~, ~, [UpdateGroup [pad, rev, rows] : stack]]
     [pad, [41 : ts], rest, rev, rows, [[kind, outer, saved, done] : stack]]
         => Walk [outer, ts, rest, [Round [kind, outer, pad, rev, rows] : saved], done, stack]
-    [pad, [125 : ts], rest, rev, rows, [[?U, outer, saved, done] : stack]]
-        => Walk [outer, ts, rest, [U [EditLines Reverse Extra [pad, rev, rows]] : saved], done, stack]
+    [pad, [125 : ts], rest, rev, rows, [[?UpdateGroup, outer, saved, done] : stack]]
+        => Walk [outer, ts, rest, [UpdateGroup [EditLines Reverse Extra [pad, rev, rows]] : saved], done, stack]
     [pad, [x : ts], rest, rev, rows, stack] => Walk [pad, ts, rest, [CoreToken x : rev], rows, stack]
 
 ;; @source Syntax/Dialect.vt
@@ -1145,8 +1145,8 @@ TreeWalk
 ;; Pair of arbitrary trees. Neither child is matched to identify the tag.
 ;; These two ordinary rules give expression projections a lazy call site.
 TreeAccessors x => [
-    [[Id [[249, 2]], G [[K [[249, 1]], x, Front, Hole]]], [x]],
-    [[Id [[249, 3]], C [View], x], [x]]
+    [[Id [[249, 2]], TokenGroup [[AtomTerm [[249, 1]], x, Front, Hole]]], [x]],
+    [[Id [[249, 3]], ProjectedTerm [View], x], [x]]
 ]
 
 ;; @source Syntax/Declaration.vt
@@ -1206,9 +1206,9 @@ VerifiedTables [?Yes, groups, shapes, methods]
 ;; target. The spelling of an individual field never supplies a location.
 ImplicitEntry
     [~] => ~
-    [[fields]] => [[[Id [[249, 7]], G [~]], [G [Map [EmptySlot, fields]]]]]
+    [[fields]] => [[[Id [[249, 7]], TokenGroup [~]], [TokenGroup [Map [EmptySlot, fields]]]]]
 
-EmptySlot _ => G [~]
+EmptySlot _ => TokenGroup [~]
 
 LowerGroups
     [~, _, _] => ~
@@ -1222,9 +1222,9 @@ TreeRules
 
 Receiver
     [~, args, ~, ctx] => TreeTerm [args, Left, ctx]
-    [[_, fields], ~, [[_, ?No]], _] => [Id [[249, 0]], BindAs, G [fields]]
+    [[_, fields], ~, [[_, ?No]], _] => [Id [[249, 0]], BindAs, TokenGroup [fields]]
     [[_, fields], args, [[_, ?Yes]], ctx]
-        => [G [[Id [[249, 0]], BindAs, G [fields] : TreeTerm [args, Left, ctx]]]]
+        => [TokenGroup [[Id [[249, 0]], BindAs, TokenGroup [fields] : TreeTerm [args, Left, ctx]]]]
 
 ;; @source Syntax/Tree.vt
 ;; Parse one argument tree. A grouped expression preserves its shape, a square group constructs pairs.
@@ -1248,7 +1248,7 @@ Offer
 ProvideTree
     [[[_, ?No]], prior, [?Id, key : _], ~, _] => TreeCall [KeyRef [key], prior]
     [[[_, ?Yes]], prior, [?Id, key : _], args, ctx]
-        => TreeCall [KeyRef [key], [G [Append [prior, TreeBase [args, Right, ctx]]]]]
+        => TreeCall [KeyRef [key], [TokenGroup [Append [prior, TreeBase [args, Right, ctx]]]]]
 
 TreeBody
     [[[?Block, expr, arms]], ctx] => [Block [TreeTerm [expr, Right, ctx], TreeArms [arms, ctx]]]
@@ -1265,7 +1265,7 @@ TreeBase
     [[name :: [?Id : _], ?BindAs : ts], ?Left, ctx]
         => [name, BindAs : TreeTerm [ts, Left, ctx]]
     [[[?Grouped, ts]], side, ctx] => TreeTerm [ts, side, ctx]
-    [[[?Square, ts]], side, ctx] => [G [TreeSpine [ts, ~, side, ctx]]]
+    [[[?Square, ts]], side, ctx] => [TokenGroup [TreeSpine [ts, ~, side, ctx]]]
     [[[?Id, [67, 101, 108, 108] : _], [?Braces, fields]], side, ctx]
         => TreeCell [CellSlots SkipLines fields, side, ctx]
     [[?Cell], ?Right, [[_, _], _, _]] => [Id [[249, 0]]]
@@ -1274,18 +1274,18 @@ TreeBase
     [[name :: [?Id : _], [?Braces, edits]], ?Right, ctx]
         => NamedEdit [name, EditClauses [edits, ~], ctx]
     [[?Amp : ts], ?Left, ctx] => CellTokens [TreeTerm [ts, Left, ctx], [Hole]]
-    [[?Hash : ts], ?Left, ctx] => [C [View] : TreeTerm [ts, Left, ctx]]
-    [[?Amp : ts], ?Right, ctx] => TreeCall [K [[249, 2]], TreeTerm [ts, Right, ctx]]
-    [[?Hash : ts], ?Right, ctx] => TreeCall [K [[249, 3]], TreeTerm [ts, Right, ctx]]
+    [[?Hash : ts], ?Left, ctx] => [ProjectedTerm [View] : TreeTerm [ts, Left, ctx]]
+    [[?Amp : ts], ?Right, ctx] => TreeCall [AtomTerm [[249, 2]], TreeTerm [ts, Right, ctx]]
+    [[?Hash : ts], ?Right, ctx] => TreeCall [AtomTerm [[249, 3]], TreeTerm [ts, Right, ctx]]
     [[?NewKey, name :: [?Id : _]], _, _] => [NewKey, name]
     [[?MatchKey, [?Id, name : _]], ?Right, _] => [KeyRef [name]]
     [[?MatchKey, name :: [?Id : _]], ?Left, _] => [MatchKey, name]
     [[x :: [?Id : _]], _, _] => [x]
     [[x :: [?Num, _]], _, _] => [x]
     [[x :: [?Bit, _]], _, _] => [x]
-    [[x :: [?G, _]], _, _] => [x]
+    [[x :: [?TokenGroup, _]], _, _] => [x]
     [[?Hole], ?Left, _] => [Hole]
-    [ts :: [[?Bit, _] : _], _, _] => [G [BitSequence ts]]
+    [ts :: [[?Bit, _] : _], _, _] => [TokenGroup [BitSequence ts]]
     [[name :: [?Id : _], t : ts], ?Right, ctx]
         => TreeCall [name, TreeTerm [[t : ts], Right, ctx]]
 
@@ -1304,7 +1304,7 @@ TreeSpine
 TreeTail
     [[[?Grouped, ts]], side, ctx] => TreeTail [ts, side, ctx]
     [[[?Square, _]], _, _] => InvalidToken ~
-    [[[?G, ~]], _, _] => InvalidToken ~
+    [[[?TokenGroup, ~]], _, _] => InvalidToken ~
     [ts, side, ctx] => TreeTerm [ts, side, ctx]
 
 ;; @source Syntax/Cell.vt
@@ -1326,7 +1326,7 @@ CellSlots
 TreeCell [[first, rest], side, ctx]
     => CellTokens [TreeTerm [first, side, ctx], TreeTerm [rest, side, ctx]]
 
-CellTokens [site, form] => [G [[K [[249, 1]] : Append [site, [Front : form]]]]]
+CellTokens [site, form] => [TokenGroup [[AtomTerm [[249, 1]] : Append [site, [Front : form]]]]]
 
 ;; @source Syntax/Update.vt
 ;; Resolve each field once. All edits in one group read the incoming receiver.
@@ -1335,10 +1335,10 @@ CellTokens [site, form] => [G [[K [[249, 1]] : Append [site, [Front : form]]]]]
 ;; separate updates. Inner lists and nested edits already have delimiters.
 EditClauses
     [~, ~] => ~
-    [~, rev] => [Cut [Reverse rev, Fwd, ~]]
+    [~, rev] => [Cut [Reverse rev, ForwardArrow, ~]]
     [[?LineCut : ts], ~] => EditClauses [ts, ~]
-    [[?LineCut : ts], rev] => [Cut [Reverse rev, Fwd, ~] : EditClauses [ts, ~]]
-    [[?Comma, t : ts], rev :: [_ : _]] => [Cut [Reverse rev, Fwd, ~] : EditClauses [[t : ts], ~]]
+    [[?LineCut : ts], rev] => [Cut [Reverse rev, ForwardArrow, ~] : EditClauses [ts, ~]]
+    [[?Comma, t : ts], rev :: [_ : _]] => [Cut [Reverse rev, ForwardArrow, ~] : EditClauses [[t : ts], ~]]
     [[x : ts], rev] => EditClauses [ts, [x : rev]]
 
 ;; Every right side receives the original lexical context. Slot keys
@@ -1356,21 +1356,21 @@ PatchKey
     [?Hash] => [3]
 
 UpdateFields [fields, edits :: [_ : _], ctx]
-    => [G [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
+    => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
 
 NamedEdit [id :: [?Id, name : _], edits :: [_ : _], ctx :: [_, shapes, _]]
     => EditTarget [Find [name, shapes], id, edits, ctx]
 
 EditTarget
-    [[fields], _, edits, ctx] => [G [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
+    [[fields], _, edits, ctx] => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
     [~, id, clauses :: [[[?Hash], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
     [~, id, clauses :: [[[?Amp], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
-    [~, id, clauses, ctx] => [[id, U [AliasEdits [clauses, ctx]]]]
+    [~, id, clauses, ctx] => [[id, UpdateGroup [AliasEdits [clauses, ctx]]]]
 
 AliasEdits
     [~, _] => ~
     [[[[name :: [?Id : _]], rhs] : rest], ctx]
-        => [[~, [name, Fwd : TreeTerm [rhs, Right, ctx]]] : AliasEdits [rest, ctx]]
+        => [[~, [name, ForwardArrow : TreeTerm [rhs, Right, ctx]]] : AliasEdits [rest, ctx]]
 
 FillSlots
     [~, ~, _] => ~
@@ -1397,8 +1397,8 @@ PatchSite
 
 PatchForm
     [~, id, ~, edits] => [[id] : edits]
-    [~, id, site, edits] => [CellTokens [site, TreeCall [K [[249, 3]], [id]]] : edits]
-    [[form : edits], id, ~, _] => [CellTokens [TreeCall [K [[249, 2]], [id]], form] : edits]
+    [~, id, site, edits] => [CellTokens [site, TreeCall [AtomTerm [[249, 3]], [id]]] : edits]
+    [[form : edits], id, ~, _] => [CellTokens [TreeCall [AtomTerm [[249, 2]], [id]], form] : edits]
     [[form : edits], _, site, _] => [CellTokens [site, form] : edits]
 
 ;; @source Syntax/Scope.vt
@@ -1421,11 +1421,11 @@ StampOne
     [[?Grouped, ts], path] => Grouped [Stamp [ts, [0 : path]]]
     [[?Square, ts], path] => Square [Stamp [ts, [0 : path]]]
     [[?Braces, ts], path] => Braces [Stamp [ts, [0 : path]]]
-    [[?W, name], path] => Id [name : path]
-    [[?G, ts], path] => G [Stamp [ts, [0 : path]]]
+    [[?WordToken, name], path] => Id [name : path]
+    [[?TokenGroup, ts], path] => TokenGroup [Stamp [ts, [0 : path]]]
     [[?Block, header, rows], path] => Block [Stamp [header, [0, 0 : path]], StampRows [rows, [1, 0 : path]]]
     [[?Vertical, rows], path] => Vertical [StampRows [rows, [0 : path]]]
-    [[?U, rows], path] => U [StampRows [rows, [0 : path]]]
+    [[?UpdateGroup, rows], path] => UpdateGroup [StampRows [rows, [0 : path]]]
     [ts :: [[_ : _], _ : _], path] => Stamp [ts, [0 : path]]
     [[?Front, ts, tail], path] => Front [Stamp [ts, [0, 0 : path]], Stamp [tail, [1, 0 : path]]]
     [token, path] => token
@@ -1448,7 +1448,7 @@ Roots [[pad, row] : rest] => Finished [Forest [pad, [[pad, row] : rest], ~]]
 
 ;; The branch has already been stamped. Normalize its delimiters
 ;; with the same rules used for a horizontal group.
-ImplicitArm [ts] => G [ts]
+ImplicitArm [ts] => TokenGroup [ts]
 
 ExplicitArm [ts] => GroupTokens ts
 
@@ -1494,7 +1494,7 @@ Flatten
 
 ;; Reverse only the part from the row with the reverse arrow.
 Direct
-    [~, prefix] => Cut [prefix, Fwd, ~]
+    [~, prefix] => Cut [prefix, ForwardArrow, ~]
     [[row : rest], prefix] => Contains [Back, row]
         ?No => Direct [rest, Append [prefix, row]]
         ?Yes => Cut [row, Back, ~]
@@ -1521,19 +1521,19 @@ RuleForest
 ;; match. Never add the fallback to the outer table.
 RowScope [row, kids :: [[first, _] : _]] => Contains [Bound, first]
     ?No => RowChoices [row, kids]
-    ?Yes => BeginCapture [Cut [row, Fwd, ~], kids]
+    ?Yes => BeginCapture [Cut [row, ForwardArrow, ~], kids]
 
-RowChoices [row, kids] => RuleBranch [Contains [Fwd, row], row, kids]
+RowChoices [row, kids] => RuleBranch [Contains [ForwardArrow, row], row, kids]
 
 BeginCapture [[left, ~], [[binding, ~] : more]]
     => CaptureRow [left, Cut [binding, Bound, ~], more]
 
 CaptureRow [left, [pat :: [_ : _], value :: [_ : _]], more]
-    => RowChoices [Append [left, [Fwd : value]], [ContinueRow [pat, more], [[Hole, Fwd, G [~]], ~]]]
+    => RowChoices [Append [left, [ForwardArrow : value]], [ContinueRow [pat, more], [[Hole, ForwardArrow, TokenGroup [~]], ~]]]
 
 ContinueRow
-    [pat, [[last, children]]] => [Append [pat, [Fwd : last]], children]
-    [pat, rest :: [_, _ : _]] => [Append [pat, [Fwd]], rest]
+    [pat, [[last, children]]] => [Append [pat, [ForwardArrow : last]], children]
+    [pat, rest :: [_, _ : _]] => [Append [pat, [ForwardArrow]], rest]
 
 RuleBranch
     [?No, row, kids] => ReadExtend [row, RulePaths [kids]]
@@ -1541,15 +1541,15 @@ RuleBranch
 
 ;; A continuation without its own forward arrow is still part of the
 ;; original expression. Search only at the current delimiter depth.
-LookInside [row, paths :: [first : _]] => ScopeRow [Contains [Fwd, Concat first], row, paths]
+LookInside [row, paths :: [first : _]] => ScopeRow [Contains [ForwardArrow, Concat first], row, paths]
 
 ScopeRow
     [?No, row, paths] => ReadExtend [row, paths]
-    [?Yes, row, paths] => SplitScope [Cut [row, Fwd, ~], paths]
+    [?Yes, row, paths] => SplitScope [Cut [row, ForwardArrow, ~], paths]
 
 SplitScope
     [[_, ~], _] => MissingSubject ~
-    [[left, expr :: [_ : _]], paths] => [[Append [left, [Fwd, Block [expr, OrientPaths paths]]]]]
+    [[left, expr :: [_ : _]], paths] => [[Append [left, [ForwardArrow, Block [expr, OrientPaths paths]]]]]
 
 Repeated [?Yes, _, env] => env
 
@@ -1590,7 +1590,7 @@ Identity [name, names] => Found [Find [name, names], name]
 
 AsItem
     [[token], tail] => [token : tail]
-    [[[?C, kind], t], tail] => [C [kind], t : tail]
+    [[[?ProjectedTerm, kind], t], tail] => [ProjectedTerm [kind], t : tail]
     [[name, ?BindAs : rest], tail] => [name, BindAs : AsItem [rest, tail]]
     [tokens, tail] => [tokens : tail]
 
@@ -1606,9 +1606,9 @@ Scoped [ts, side, locals, names]
 ReadResolve
     [~, side, locals, names] => ~
     [[?MatchKey, [?Id, name : _] : rest], ?Left, locals, names]
-        => [K [Identity [name, names]] : ReadResolve [rest, Left, locals, names]]
+        => [AtomTerm [Identity [name, names]] : ReadResolve [rest, Left, locals, names]]
     [[?NewKey, [?Id, name : _] : rest], side, locals, names]
-        => [K [Identity [name, names]] : ReadResolve [rest, side, locals, names]]
+        => [AtomTerm [Identity [name, names]] : ReadResolve [rest, side, locals, names]]
     [[x : xs], side, locals, names]
         => [ResolveToken [x, side, locals, names] : ReadResolve [xs, side, locals, names]]
 
@@ -1622,76 +1622,76 @@ ExistingOwner [[_], _, replacement] => replacement
 ResolveToken
     [[?EditOwner, [?Id, name : _], [replacement]], ?Right, locals, names]
         => ExistingOwner [Find [name, locals], name, ResolveToken [replacement, Right, locals, names]]
-    [[?KeyRef, name], ?Right, _, names] => K [Identity [name, names]]
+    [[?KeyRef, name], ?Right, _, names] => AtomTerm [Identity [name, names]]
     [[?Application, head, args], ?Right, locals, names]
         => ReadResolve [[head : args], Right, locals, names]
-    [[?Id, name : _], ?Left, locals, names] => W [name]
+    [[?Id, name : _], ?Left, locals, names] => WordToken [name]
     [[?Id, name : _], ?Right, locals, names] => Find [name, locals]
-        ~ => K [Identity [name, names]]
-        [_] => W [name]
-    [[?G, ts], side, locals, names] => G [Scoped [ts, side, locals, names]]
-    [[?U, rows], side, locals, names] => U [UpdatedRows [rows, side, locals, names]]
+        ~ => AtomTerm [Identity [name, names]]
+        [_] => WordToken [name]
+    [[?TokenGroup, ts], side, locals, names] => TokenGroup [Scoped [ts, side, locals, names]]
+    [[?UpdateGroup, rows], side, locals, names] => UpdateGroup [UpdatedRows [rows, side, locals, names]]
     [[?Front, ts, tail], side, locals, names]
         => Front [Scoped [ts, side, locals, names], Scoped [tail, side, locals, names]]
     [ts :: [[_ : _], _ : _], ?Right, locals, names] => Scoped [ts, Right, locals, names]
     [ts :: [?NewKey : _], ?Right, locals, names] => Scoped [ts, Right, locals, names]
     [[?Vertical, rows], side, locals, names]
-        => G [Scoped [LinesAsItems Paths [Roots rows], side, locals, names]]
+        => TokenGroup [Scoped [LinesAsItems Paths [Roots rows], side, locals, names]]
     [value, side, locals, names] => value
 
-Single [?P, x, ~] => x
+Single [?PairTerm, x, ~] => x
 
-ReadAttach [label, [?P, item, more]] => P [Label [label, item], more]
+ReadAttach [label, [?PairTerm, item, more]] => PairTerm [WholePattern [label, item], more]
 
 Prepend
     [~, tail] => tail
-    [[?P, x, xs], tail] => P [x, Prepend [xs, tail]]
+    [[?PairTerm, x, xs], tail] => PairTerm [x, Prepend [xs, tail]]
 
 Template
     ~ => ~
     [?Front : tail] => Single Template tail
-    [[?W, label], ?BindAs : more] => ReadAttach [label, Template more]
-    [[?C, kind], t : rest] => P [C [kind, Argument [t]], Template rest]
-    [?MatchKey, [?W, name] : rest] => P [K [name], Template rest]
-    [?NewKey, [?W, name] : rest] => P [K [name], Template rest]
-    [token : rest] => P [Field token, Template rest]
+    [[?WordToken, label], ?BindAs : more] => ReadAttach [label, Template more]
+    [[?ProjectedTerm, kind], t : rest] => PairTerm [ProjectedTerm [kind, Argument [t]], Template rest]
+    [?MatchKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
+    [?NewKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
+    [token : rest] => PairTerm [Field token, Template rest]
 
 ;; Field patterns. A naked name marks one site. A shared name marks content.
 ;; Keep labels until all simultaneous replacements have been expanded.
 Field
     ?Hole => Anon
-    [?Num, octets] => K [octets]
-    [?Bit, b] => K [b]
-    [?W, name] => V [name]
-    [?K, name] => K [name]
-    [?G, ts] => Template ts
+    [?Num, octets] => AtomTerm [octets]
+    [?Bit, b] => AtomTerm [b]
+    [?WordToken, name] => VariableTerm [name]
+    [?AtomTerm, name] => AtomTerm [name]
+    [?TokenGroup, ts] => Template ts
     [?Front, ts, tail] => Prepend [Template ts, Single Template tail]
 
 Argument
-    [[?W, key]] => V [key]
+    [[?WordToken, key]] => VariableTerm [key]
     [?Hole] => Anon
     [g :: [?Num, _]] => Field g
-    [g :: [?K, _]] => Field g
+    [g :: [?AtomTerm, _]] => Field g
     [g :: [?Bit, _]] => Field g
-    [g :: [?G, _]] => Field g
+    [g :: [?TokenGroup, _]] => Field g
     [g :: [?Front, _, _]] => Field g
 
 ;; Each wildcard receives its own key in an unspellable namespace.
 Numbered
-    [[?P, a, b], path] => P [Numbered [a, [0 : path]], Numbered [b, [1 : path]]]
-    [[?Label, name, item], path] => Label [name, Inside [item, path]]
-    [[?C, kind, pat], path] => Label [[0 : path], C [kind, pat]]
-    [?Anon, path] => V [[0 : path]]
+    [[?PairTerm, a, b], path] => PairTerm [Numbered [a, [0 : path]], Numbered [b, [1 : path]]]
+    [[?WholePattern, name, item], path] => WholePattern [name, Inside [item, path]]
+    [[?ProjectedTerm, kind, pat], path] => WholePattern [[0 : path], ProjectedTerm [kind, pat]]
+    [?Anon, path] => VariableTerm [[0 : path]]
     [other, path] => other
 
 ;; An edit may leave an unnamed branch intact. Give each such product
 ;; its pattern path, stopping at the next label or projection.
 Inside
-    [[?P, a, b], path] => P [ReadPart [a, [0 : path]], ReadPart [b, [1 : path]]]
+    [[?PairTerm, a, b], path] => PairTerm [ReadPart [a, [0 : path]], ReadPart [b, [1 : path]]]
     [item, path] => Numbered [item, path]
 
 ReadPart
-    [item :: [?P, _, _], path] => Label [[0 : path], Inside [item, path]]
+    [item :: [?PairTerm, _, _], path] => WholePattern [[0 : path], Inside [item, path]]
     [item, path] => Numbered [item, path]
 
 MarkShared
@@ -1702,25 +1702,25 @@ MarkShared
 IndexArguments
     [_, ~, env] => env
     [_, ?Anon, env] => env
-    [_, [?K, _], env] => env
-    [kind, [?P, a, b], env] => IndexArguments [kind, b, IndexArguments [kind, a, env]]
-    [kind, [?V, key], env] => MarkShared [Find [key, env], key, kind, env]
+    [_, [?AtomTerm, _], env] => env
+    [kind, [?PairTerm, a, b], env] => IndexArguments [kind, b, IndexArguments [kind, a, env]]
+    [kind, [?VariableTerm, key], env] => MarkShared [Find [key, env], key, kind, env]
 
 Index
-    [[?P, a, b], env] => Index [b, Index [a, env]]
-    [[?Label, [0 : _], [?C, ?View, pat]], env] => Index [pat, env]
-    [[?Label, [0 : path], [?C, kind, pat]], env] => IndexArguments [kind, pat, env]
-    [[?Label, [0 : _], item], env] => Index [item, env]
-    [[?Label, key, item], env] => Index [item, Put [key, item, env]]
-    [[?V, [0 : path]], env] => env
-    [[?V, name], env] => IndexTree [Find [name, env], name, env]
+    [[?PairTerm, a, b], env] => Index [b, Index [a, env]]
+    [[?WholePattern, [0 : _], [?ProjectedTerm, ?View, pat]], env] => Index [pat, env]
+    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], env] => IndexArguments [kind, pat, env]
+    [[?WholePattern, [0 : _], item], env] => Index [item, env]
+    [[?WholePattern, key, item], env] => Index [item, Put [key, item, env]]
+    [[?VariableTerm, [0 : path]], env] => env
+    [[?VariableTerm, name], env] => IndexTree [Find [name, env], name, env]
     [other, env] => env
 
 ;; Each ordinary variable has one index entry. Keep every occurrence
 ;; in the pattern, so BindPosition emits the existing full-tree test.
 IndexTree
-    [~, name, env] => [[name, V [name]] : env]
-    [[[?V, name]], name, env] => env
+    [~, name, env] => [[name, VariableTerm [name]] : env]
+    [[[?VariableTerm, name]], name, env] => env
 
 Used [?Yes, more] => more
 
@@ -1729,9 +1729,9 @@ Also
     [?No, b] => b
 
 ReadReferences
-    [key, [?V, key]] => Yes
+    [key, [?VariableTerm, key]] => Yes
     [key, [head :: [_ : _] : tail]] => Also [ReadReferences [key, head], ReadReferences [key, tail]]
-    [key, [?P, a, b]] => Also [ReadReferences [key, a], ReadReferences [key, b]]
+    [key, [?PairTerm, a, b]] => Also [ReadReferences [key, a], ReadReferences [key, b]]
     [_, _] => No
 
 ;; Each projected name must be repeated or used on the right.
@@ -1748,34 +1748,34 @@ CheckBound
 ;; @source Rule/Projection.vt
 ;; Lower old positional patterns only when requested. A retained projection preserves its original site.
 
-Triple [a, b, c] => P [a, P [b, P [c, ~]]]
+Triple [a, b, c] => PairTerm [a, PairTerm [b, PairTerm [c, ~]]]
 
 SitePart
-    [[?P, a, [?P, b, ~]]] => P [a, P [b, ~]]
-    [?Anon] => P [Anon, P [Anon, ~]]
-    [[?V, key]] => Label [key, P [Anon, P [Anon, ~]]]
+    [[?PairTerm, a, [?PairTerm, b, ~]]] => PairTerm [a, PairTerm [b, ~]]
+    [?Anon] => PairTerm [Anon, PairTerm [Anon, ~]]
+    [[?VariableTerm, key]] => WholePattern [key, PairTerm [Anon, PairTerm [Anon, ~]]]
 
 CellPart
-    [[?P, a, [?P, b, [?P, c, ~]]]] => Triple [a, b, c]
+    [[?PairTerm, a, [?PairTerm, b, [?PairTerm, c, ~]]]] => Triple [a, b, c]
     [?Anon] => Triple [Anon, Anon, Anon]
-    [[?V, key]] => Label [key, Triple [Anon, Anon, Anon]]
+    [[?VariableTerm, key]] => WholePattern [key, Triple [Anon, Anon, Anon]]
 
 Expand
-    [?View, pat] => C [View, pat]
+    [?View, pat] => ProjectedTerm [View, pat]
     [?AtSign, pat] => Triple [SitePart [pat], Anon, Anon]
     [?Cell, pat] => Triple [Anon, CellPart [pat], Anon]
-    [?Hash, pat] => C [Hash, pat]
+    [?Hash, pat] => ProjectedTerm [Hash, pat]
 
 Capture
-    [?Yes, key, item] => Label [key, item]
+    [?Yes, key, item] => WholePattern [key, item]
     [?No, _, item] => item
 
 ;; Capture only positions the result uses. The pattern under the label
 ;; still owns every test. A projection keeps its original site as before.
 Boundary
-    [[?P, a, b], rhs] => P [Boundary [a, rhs], Boundary [b, rhs]]
-    [[?Label, [0 : path], [?C, kind, pat]], _] => Label [[0 : path], Expand [kind, pat]]
-    [[?Label, key, item], rhs] => Capture [ReadReferences [key, rhs], key, Boundary [item, rhs]]
+    [[?PairTerm, a, b], rhs] => PairTerm [Boundary [a, rhs], Boundary [b, rhs]]
+    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], _] => WholePattern [[0 : path], Expand [kind, pat]]
+    [[?WholePattern, key, item], rhs] => Capture [ReadReferences [key, rhs], key, Boundary [item, rhs]]
     [x, _] => x
 
 ;; @source Rule/Replacement.vt
@@ -1785,25 +1785,25 @@ Boundary
 
 EditedTail
     [~, _, miss] => miss
-    [[right : rest], left, _] => [P [left, right] : rest]
+    [[right : rest], left, _] => [PairTerm [left, right] : rest]
 
 Original
-    [?Label, _, item :: [?V, _]] => item
-    [?Label, key, _] => V [key]
+    [?WholePattern, _, item :: [?VariableTerm, _]] => item
+    [?WholePattern, key, _] => VariableTerm [key]
     item => item
 
 Edit
     [_, ~] => ~
-    [[?P, a, b], edits] => EditedHead [Edit [a, edits], a, b, edits]
+    [[?PairTerm, a, b], edits] => EditedHead [Edit [a, edits], a, b, edits]
     ;; Private paths cannot be targets.
-    [[?Label, [0 : _], part], edits] => Edit [part, edits]
-    [[?Label, name, old], edits] => Descend [Take [name, edits], old, edits]
-    [[?V, name], edits] => Take [name, edits]
+    [[?WholePattern, [0 : _], part], edits] => Edit [part, edits]
+    [[?WholePattern, name, old], edits] => Descend [Take [name, edits], old, edits]
+    [[?VariableTerm, name], edits] => Take [name, edits]
     _ => ~
 
 Descend
     ;; A variable alias exposes one target, the label.
-    [~, [?V, _], _] => ~
+    [~, [?VariableTerm, _], _] => ~
     [~, old, edits] => Edit [old, edits]
     [hit, _, _] => hit
 
@@ -1811,35 +1811,35 @@ Descend
 ;; result with the original right child, or a miss if neither changed.
 EditedHead
     [~, a, b, edits] => EditedTail [Edit [b, edits], Original a, ~]
-    [[left : rest], _, b, _] => EditedTail [Edit [b, rest], left, [P [left, Original b] : rest]]
+    [[left : rest], _, b, _] => EditedTail [Edit [b, rest], left, [PairTerm [left, Original b] : rest]]
 
-Checked [?Yes, name, pat, rhs] => [P [K [name], pat], rhs]
+Checked [?Yes, name, pat, rhs] => [PairTerm [AtomTerm [name], pat], rhs]
 
 CheckRule [name, pat, rhs, env] => Checked [CheckTies [env, env, rhs], name, Boundary [pat, rhs], rhs]
 
-ReadSymbol token :: [?K, _] => token
+ReadSymbol token :: [?AtomTerm, _] => token
 
 ReadRef [name, env] => Find [name, env]
-    ~ => K [name]
+    ~ => AtomTerm [name]
     ;; A second spelling for a variable already has a position.
-    [item :: [?V, _]] => item
-    [_] => V [name]
+    [item :: [?VariableTerm, _]] => item
+    [_] => VariableTerm [name]
 
 Rebuilt [value] => value
 
-;; A miss (~) consumes nothing. A hit returns (value : rest).
+;; A miss returns ~ without consuming input. A hit returns [value : rest].
 ;; Only a singleton has consumed every target, even when its value is ~.
-Update [[root :: [?P, _, _]], edits :: [_ : _]] => Rebuilt Edit [root, edits]
+Update [[root :: [?PairTerm, _, _]], edits :: [_ : _]] => Rebuilt Edit [root, edits]
 
 ;; A head is either a resolved name or the same binding used in a data slot.
 ;; The enclosing row supplies the demand. A singleton is still just a value.
 HeadAt
-    [[?W, name], table] => ReadRef [name, table]
+    [[?WordToken, name], table] => ReadRef [name, table]
     [token, _] => ReadSymbol token
 
 Item
     [~, _] => MissingValue ~
-    [[[?W, key], [?U, rows]], env] => Edited [key, rows, env]
+    [[[?WordToken, key], [?UpdateGroup, rows]], env] => Edited [key, rows, env]
     [[x], env] => ReadValue [x, env]
     [[x : xs], env] => [HeadAt [x, env] : Item [xs, env]]
 
@@ -1847,17 +1847,17 @@ Item
 Values
     [[?Front : tail], env] => Item [tail, env]
     [~, _] => ~
-    [[[?W, key], [?U, rows] : more], env] => P [Edited [key, rows, env], Values [more, env]]
-    [[x : xs], env] => P [ReadValue [x, env], Values [xs, env]]
+    [[[?WordToken, key], [?UpdateGroup, rows] : more], env] => PairTerm [Edited [key, rows, env], Values [more, env]]
+    [[x : xs], env] => PairTerm [ReadValue [x, env], Values [xs, env]]
 
 ReadValue
-    [[?W, name], env] => ReadRef [name, env]
-    [[?G, ts], env] => Values [ts, env]
+    [[?WordToken, name], env] => ReadRef [name, env]
+    [[?TokenGroup, ts], env] => Values [ts, env]
     [[?Front, ts, tail], env] => Prepend [Values [ts, env], Item [tail, env]]
-    [[?Bit, b], _] => K [b]
+    [[?Bit, b], _] => AtomTerm [b]
     ;; A grouped item in a product can itself be a row. Only source rows
     ;; re-enter Item. Values produced by replacement never pass through here.
-    [[?Num, text], _] => K [text]
+    [[?Num, text], _] => AtomTerm [text]
     [ts :: [[_ : _] : _], env] => Item [ts, env]
     [token, _] => ReadSymbol token
 
@@ -1867,7 +1867,7 @@ Changes
     [~, env, acc] => acc
     [[[pad, tokens] : rows], env, acc] => AddChange [Direct [[tokens], ~], rows, env, acc]
 
-AddChange [[[[?W, name]], rhs], rows, env, acc] => Changes [rows, env, Put [name, Item [rhs, env], acc]]
+AddChange [[[[?WordToken, name]], rhs], rows, env, acc] => Changes [rows, env, Put [name, Item [rhs, env], acc]]
 
 LocalRule [name, tree, body, env] => CheckRule [name, tree, Item [body, env], env]
 
@@ -1914,10 +1914,10 @@ RootResult [name, tree, locals, [rhs : extra]] => [CheckRule [name, tree, rhs, l
 ExtendCase [tree, locals, outer] => ExtendNames [locals, outer, PrivateSites [tree, outer]]
 
 PrivateSites
-    [[?P, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
-    [[?Label, key :: [0 : _], item], env] => PrivateSites [item, [[key, item] : env]]
-    [[?Label, _, item], env] => PrivateSites [item, env]
-    [[?V, key :: [0 : _]], env] => [[key, V [key]] : env]
+    [[?PairTerm, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
+    [[?WholePattern, key :: [0 : _], item], env] => PrivateSites [item, [[key, item] : env]]
+    [[?WholePattern, _, item], env] => PrivateSites [item, env]
+    [[?VariableTerm, key :: [0 : _]], env] => [[key, VariableTerm [key]] : env]
     [_, env] => env
 
 ExtendNames
@@ -1971,30 +1971,30 @@ NeedSlot
 
 AddSlot
     [?Yes, _, rest, arms, seen, slots] => NeededSlots [rest, arms, seen, slots]
-    [?No, name, rest, arms, seen, slots] => NeededSlots [rest, arms, [name : seen], P [V [name], slots]]
+    [?No, name, rest, arms, seen, slots] => NeededSlots [rest, arms, [name : seen], PairTerm [VariableTerm [name], slots]]
 
 ArmReads
     [_, ~] => No
     [name, [[_, _, rhs : _] : rest]] => Also [ReadReferences [name, rhs], ArmReads [name, rest]]
 
-TableSlots [key, value, arms, slots] => [[K [key] : P [value, slots]] : EmitArms [key, arms, slots]]
+TableSlots [key, value, arms, slots] => [[AtomTerm [key] : PairTerm [value, slots]] : EmitArms [key, arms, slots]]
 
 EmitArms
     [_, ~, _] => ~
     [key, [[tree, locals, rhs : extra] : rest], slots]
-        => [CheckRule [key, P [tree, slots], rhs, locals] : Append [extra, EmitArms [key, rest, slots]]]
+        => [CheckRule [key, PairTerm [tree, slots], rhs, locals] : Append [extra, EmitArms [key, rest, slots]]]
 
 ;; @source Syntax/Source.vt
 ;; Preserve the complete external-name row and its newline when opening a source.
 
 SourcePaths [rows, public] => CompileAll [rows, Collect [rows, public]]
 
-;; Source-to-rules. The result is a sequence of (pattern, replacement) pairs.
+;; Source-to-rules. The result is a sequence of [pattern, replacement] pairs.
 Compile [input, public] => SourcePaths [ReadRows [input, ~], public]
 
 Exports
     ~ => ~
-    [[?W, name] : more] => [[name, Outside, name] : Exports more]
+    [[?WordToken, name] : more] => [[name, Outside, name] : Exports more]
 
 ReadImports rows => FlatMap [ExportLine, rows]
 ExportLine [_, tokens] => Exports tokens
@@ -2257,9 +2257,9 @@ Description [[[owner, entry], units], files, alphabet]
 
 Unpack
     ~ => ~
-    [?K, [46]] => .
-    [?K, [42]] => *
-    [?P, x, xs] => [Unpack x : Unpack xs]
+    [?AtomTerm, [46]] => .
+    [?AtomTerm, [42]] => *
+    [?PairTerm, x, xs] => [Unpack x : Unpack xs]
 
 EvaluateProject [[text, files]]
     => Description [Unpack Interpret [text, ~, [77, 97, 105, 110], ~], files, Alphabet [CodeRange ~]]
@@ -2316,7 +2316,7 @@ IndexUnits
         => IndexUnits [more, Put [owner, DeclareUnit [owner, UnitRows [src, owner], atoms, imports, out], table]]
 
 LocateEntry
-    [key :: id, [[[?P, [?K, id], _], _] : _], rows] => [key, rows]
+    [key :: id, [[[?PairTerm, [?AtomTerm, id], _], _] : _], rows] => [key, rows]
     [key, [_ : rest], rows] => LocateEntry [key, rest, rows]
 
 ;; An exported Key is a valid value. Only a defined head can be run.
@@ -2554,17 +2554,17 @@ Demand [request] => StartBuild [Record [request]]
 ;; Two siblings can return their parent only while both addresses still carry the same origin.
 
 SamePath
-    [?Arg, ?Arg, p, _] => p
-    [[?RefA, a, _, _], [?RefA, b, _, _], p, other] => SamePath [a, b, p, other]
-    [[?RefB, a, _, _], [?RefB, b, _, _], p, other] => SamePath [a, b, p, other]
+    [?InputRoot, ?InputRoot, p, _] => p
+    [[?HeadPath, a, _, _], [?HeadPath, b, _, _], p, other] => SamePath [a, b, p, other]
+    [[?TailPath, a, _, _], [?TailPath, b, _, _], p, other] => SamePath [a, b, p, other]
     [_, _, _, other] => other
 
 ;; A selected literal proves its own spelling. A label preserves the
-;; position beneath it, but a projection has no Arg root.
+;; position beneath it, but a projection has no InputRoot root.
 Sibling
     [~, ?Nil, p, other] => SamePath [p, p, p, other]
-    [[?K, name], [?Constant, name], p, other] => SamePath [p, p, p, other]
-    [[?Label, _, pat], item, p, other] => Sibling [pat, item, p, other]
+    [[?AtomTerm, name], [?Constant, name], p, other] => SamePath [p, p, p, other]
+    [[?WholePattern, _, pat], item, p, other] => Sibling [pat, item, p, other]
     [_, _, _, other] => other
 
 Pair [l, r] => Fork [Bare l, Bare r]
@@ -2572,9 +2572,9 @@ Pair [l, r] => Fork [Bare l, Bare r]
 ;; Preserve the parent for outer reconstructions. Only the selected row
 ;; can justify a missing sibling. Never inspect the actual input here.
 Combine
-    [l :: [?RefA, p, _, _], r :: [?RefB, q, _, _]] => SamePath [p, q, p, Pair [l, r]]
-    [l :: [?RefA, p, b, _], r] => Sibling [b, r, p, Pair [l, r]]
-    [l, r :: [?RefB, p, a, _]] => Sibling [a, l, p, Pair [l, r]]
+    [l :: [?HeadPath, p, _, _], r :: [?TailPath, q, _, _]] => SamePath [p, q, p, Pair [l, r]]
+    [l :: [?HeadPath, p, b, _], r] => Sibling [b, r, p, Pair [l, r]]
+    [l, r :: [?TailPath, p, a, _]] => Sibling [a, l, p, Pair [l, r]]
     [l, r] => Pair [l, r]
 
 ;; Choose the jump only after substitution and all known captures.
@@ -2589,9 +2589,9 @@ Named
 
 Encode
     [~, _] => Nil
-    [[?K, name], _] => Constant [name]
-    [[?V, path], defs] => Encode [path, defs]
-    [[?P, a, b], defs] => Combine [Encode [a, defs], Encode [b, defs]]
+    [[?AtomTerm, name], _] => Constant [name]
+    [[?VariableTerm, path], defs] => Encode [path, defs]
+    [[?PairTerm, a, b], defs] => Combine [Encode [a, defs], Encode [b, defs]]
     [[head :: [_ : _] : input], defs]
         => Destination [Encode [head, defs], Encode [input, defs], defs]
     [[?Jump, [254, 1], path], _] => Delay [[254, 1], path]
@@ -2603,7 +2603,7 @@ Encode
 
 ;; A failed prefix can cover a later row. Keep checks encountered before the failure even with identical exits.
 
-;; A candidate is (payload,tests). Coverage can only shorten it.
+;; A candidate is [payload, tests]. Coverage can only shorten it.
 ;; A gap saves its singleton tail. A retry uses the full candidate.
 Cover
     [~ : row] => row
@@ -2626,7 +2626,7 @@ Guarded
     [key, tests, ~, next] => [key, Guard [tests, next, next], ~]
     [key, tests, [row, code], next] => [key, Guard [tests, code, next], row]
 
-Alternatives [rows, ctx :: [_, _, shape, _]] => ChooseClause [Select [rows, [Arg : shape]], ctx]
+Alternatives [rows, ctx :: [_, _, shape, _]] => ChooseClause [Select [rows, [InputRoot : shape]], ctx]
 
 ChooseClause
     [~, [_, key, _, _]] => [[key, Reject, ~]]
@@ -2650,7 +2650,7 @@ Clause
 GuardRows
     [~, [_, key, _, _], tests, payload] => [Guarded [key, tests, payload, Reject]]
     [rest, [defs, key, shape, failed], tests, payload]
-        => [Guarded [key, tests, payload, Jump [[255 : key], Arg]] : Alternatives [rest, [defs, [255 : key], shape, failed]]]
+        => [Guarded [key, tests, payload, Jump [[255 : key], InputRoot]] : Alternatives [rest, [defs, [255 : key], shape, failed]]]
 
 ;; @source Compilation/Reachability.vt
 ;; Follow reachable entry references. Preserve a call when substitution would change selection.
@@ -2661,11 +2661,11 @@ GuardRows
 ;; Never specialize that entry using only its direct callers. A variable
 ;; head contributes no invented target. Its input still contributes names.
 References
-    [[?K, name], _, rest] => [[name : Arg] : rest]
-    [[[?V, _] : tail], owner, rest] => References [tail, owner, rest]
-    [[[?K, name] : tail], owner, rest]
+    [[?AtomTerm, name], _, rest] => [[name : InputRoot] : rest]
+    [[[?VariableTerm, _] : tail], owner, rest] => References [tail, owner, rest]
+    [[[?AtomTerm, name] : tail], owner, rest]
         => [[name : Incoming [name, owner, tail]] : References [tail, owner, rest]]
-    [[?P, a, b], owner, rest] => References [a, owner, References [b, owner, rest]]
+    [[?PairTerm, a, b], owner, rest] => References [a, owner, References [b, owner, rest]]
     [_, _, rest] => rest
 
 ;; Only a self edge can prove identity by position within one rule.
@@ -2675,18 +2675,18 @@ Incoming
     [_, _, args] => args
 
 Carry
-    [[?V, x], [?V, x]] => Same
-    [[?Label, x, _], [?V, x]] => Same
-    [[?Label, _, pat], value] => Carry [pat, value]
-    [[?P, a, b], [?P, x, y]] => P [Carry [a, x], Carry [b, y]]
+    [[?VariableTerm, x], [?VariableTerm, x]] => Same
+    [[?WholePattern, x, _], [?VariableTerm, x]] => Same
+    [[?WholePattern, _, pat], value] => Carry [pat, value]
+    [[?PairTerm, a, b], [?PairTerm, x, y]] => PairTerm [Carry [a, x], Carry [b, y]]
     [_, value] => value
 
 ;; A pending row, even one whose head has no name yet, prevents joining
 ;; its consumer before the producer has supplied the demanded position.
 Closed
     ~ => Yes
-    [?V, _] => Yes
-    [?P, a, b] => BothClosed [Closed a, Closed b]
+    [?VariableTerm, _] => Yes
+    [?PairTerm, a, b] => BothClosed [Closed a, Closed b]
     _ => No
 BothClosed
     [?Yes, right] => right
@@ -2695,8 +2695,8 @@ BothClosed
 Supply
     [rows :: [[_, _] : _], cases :: [[first, _] : _]] => Supply [rows, cases, first]
     ;; Look through the label for demand, but match the original cases.
-    [rows, cases, [?Label, _, pat]] => Supply [rows, cases, pat]
-    [[[pat, value] : more], cases, [?P, _, _]]
+    [rows, cases, [?WholePattern, _, pat]] => Supply [rows, cases, pat]
+    [[[pat, value] : more], cases, [?PairTerm, _, _]]
         => [Closed value, pat, more : Select [cases, [value : Facts [value]]]]
     _ => ~
 
@@ -2716,7 +2716,7 @@ Fill
 ;; Only an unchanged argument can cross both calls. Work once on the
 ;; original definitions. Producers are stored backwards, consumers try in order.
 Rules
-    [rows :: [[[?V, x], [[?K, outer], [?K, inner], ?V, x]]], defs]
+    [rows :: [[[?VariableTerm, x], [[?AtomTerm, outer], [?AtomTerm, inner], ?VariableTerm, x]]], defs]
         => JoinRows [ItemsOf [Lookup [inner, defs]], Reverse ItemsOf [Lookup [outer, defs]], rows, ~]
     [rows, _] => [Reverse rows]
 
@@ -2745,23 +2745,23 @@ TailOf
 OnEdges
     [~, _, _, rows] => rows
     [edges, shape, key, rows]
-        => LoopRows [Assign [shape, Arg, edges, PacketIndex [CodeRange ~, (........)]], key, rows]
+        => LoopRows [Assign [shape, InputRoot, edges, PacketIndex [CodeRange ~, (........)]], key, rows]
 
 ;; The same projection applies to the old view, to each successor and to
 ;; the body. Selecting a child of a virtual fork needs no machine address.
 LeftOf
     [?Fork, left, _] => left
-    x => RefA [x]
+    x => HeadPath [x]
 
 RightOf
     [?Fork, _, right] => right
-    x => RefB [x]
+    x => TailPath [x]
 
 ;; A literal proved on every entry keeps its original site. At an unknown
 ;; leaf only the same path on every incoming edge can keep that site.
 Assign
     [[a, b], p, edges, free]
-        => AssignRight [Assign [a, RefA [p], Map [LeftOf, edges], free], b, p, Map [RightOf, edges]]
+        => AssignRight [Assign [a, HeadPath [p], Map [LeftOf, edges], free], b, p, Map [RightOf, edges]]
     [~, p, edges, free] => Unchanged [edges, p, free]
     [_, p, _, free] => [p, free]
 
@@ -2775,11 +2775,11 @@ Allocate
 
 AssignRight
     [~, _, _, _] => ~
-    [[left, free], b, p, edges] => Assigned [left, Assign [b, RefB [p], edges, free], p]
+    [[left, free], b, p, edges] => Assigned [left, Assign [b, TailPath [p], edges, free], p]
 
 Assigned
     [_, ~, _] => ~
-    [[?RefA, _], [[?RefB, _], free], p] => [p, free]
+    [[?HeadPath, _], [[?TailPath, _], free], p] => [p, free]
     [left, [right, free], _] => [Fork [left, right], free]
 
 ;; Each original clause retains its own failure site. If all positions
@@ -2847,7 +2847,7 @@ Reach
 GroupRows
     ;; The external entry starts unknown. A real call with empty input is known empty.
     [~, entry, defs] => Enter [Lookup [entry, defs], entry, ~, ~, defs, ~, entry]
-    [[[[?P, [?K, name], p], q] : rows], entry, defs]
+    [[[[?PairTerm, [?AtomTerm, name], p], q] : rows], entry, defs]
         => AddRow [Lookup [name, defs], name, [p, q], rows, entry, defs]
 
 AddRow
@@ -2867,7 +2867,7 @@ LowerRules [entry, program :: #[_ : _]] => GroupRows [program, entry, ~]
 ;; Consume a pending projection at its source if the base is still
 ;; available. The next word can overwrite the intermediate Result.
 TakeAt
-    [?Arg, rest] => AtBase [FromHead, FromTail, Arg, rest]
+    [?InputRoot, rest] => AtBase [FromHead, FromTail, InputRoot, rest]
     [i :: [0 : _], rest] => AtBase [BaseHead, BaseTail, i, rest]
     [i, rest] => TakeWord [i, rest]
 
@@ -2885,15 +2885,15 @@ TakeWord
 
 LoadValue
     [[?Local, i], rest] => TakeAt [i, rest]
-    [?Arg, rest] => TakeAt [Arg, rest]
+    [?InputRoot, rest] => TakeAt [InputRoot, rest]
     [?Nil, rest] => TakeWord [Nil, rest]
     [[?Constant, name], rest] => [Literal [name] : rest]
     ;; Guard observes only the parent. Its head may itself be Nil.
     [[?PairTest, x], [?WhenNil : rest]] => LoadValue [x, [CheckTag, WhenPair : rest]]
-    [[?RefA, [?RefB, x]], rest] => LoadValue [x, [HeadRef : rest]]
-    [[?RefB, [?RefB, x]], rest] => LoadValue [x, [TailRef : rest]]
-    [[?RefA, x], rest] => LoadValue [x, [LeftRef : rest]]
-    [[?RefB, x], rest] => LoadValue [x, [RightRef : rest]]
+    [[?HeadPath, [?TailPath, x]], rest] => LoadValue [x, [HeadRef : rest]]
+    [[?TailPath, [?TailPath, x]], rest] => LoadValue [x, [TailRef : rest]]
+    [[?HeadPath, x], rest] => LoadValue [x, [LeftRef : rest]]
+    [[?TailPath, x], rest] => LoadValue [x, [RightRef : rest]]
     ;; PairAt chooses when the head is written and where the tail returns.
     [[?Fork, x, y], rest] => PairAt [x, y, MakePair, rest]
     [[?Delay, name, x], rest] => LoadValue [x, [Suspend, Address [name] : rest]]
@@ -2927,21 +2927,21 @@ ReturnTo [name, rest] => [Invoke, Address [name] : rest]
 EndTerm
     [[?Fork, x, y], rest] => PairAt [x, y, Publish, rest]
     [[?LoopStart, v, where :: [k, _], term], rest]
-        => FirstValues [Transfers [v, Arg, ~], [Label [[254, 254 : k]] : LoopTerm [term, v, where, rest]]]
+        => FirstValues [Transfers [v, InputRoot, ~], [Label [[254, 254 : k]] : LoopTerm [term, v, where, rest]]]
     [[?LoopRow, v, k, term], rest] => LoopTerm [term, v, k, rest]
     ;; Reaching a rule in result position already demands its outer cell.
     [[?Delay, name, x], rest] => LoadValue [x, [Recur [name] : rest]]
     [?Reject, rest] => [Abort : rest]
     [[?Jump, name, x], rest] => LoadValue [x, [Recur [name] : rest]]
     [[?Decide, test, yes, ?Reject], rest] => LoadValue [test, [WhenNil, Reject : EndTerm [yes, rest]]]
-    [[?Decide, test, yes, [?Jump, name, ?Arg]], rest]
+    [[?Decide, test, yes, [?Jump, name, ?InputRoot]], rest]
         => LoadValue [test, [WhenNil, Reloc [name] : EndTerm [yes, rest]]]
     [[?Decide, test, ?Reject, no], rest] => LoadValue [test, [WhenNonempty, Reject : EndTerm [no, rest]]]
-    [[?Decide, test, [?Jump, name, ?Arg], no], rest]
+    [[?Decide, test, [?Jump, name, ?InputRoot], no], rest]
         => LoadValue [test, [WhenNonempty, Reloc [name] : EndTerm [no, rest]]]
-    [[?RefA, x], rest] => LoadValue [RefA [x], [Inspect, GiveBack : rest]]
-    [[?RefB, x], rest] => LoadValue [RefB [x], [Inspect, GiveBack : rest]]
-    [?Arg, rest] => TakeWord [Arg, [Inspect, GiveBack : rest]]
+    [[?HeadPath, x], rest] => LoadValue [HeadPath [x], [Inspect, GiveBack : rest]]
+    [[?TailPath, x], rest] => LoadValue [TailPath [x], [Inspect, GiveBack : rest]]
+    [?InputRoot, rest] => TakeWord [InputRoot, [Inspect, GiveBack : rest]]
     [x, rest] => LoadValue [x, [GiveBack : rest]]
 
 ;; @source Compilation/Lifetime.vt
@@ -2950,9 +2950,9 @@ EndTerm
 ;; Substitute positions in the value language before choosing packets.
 ;; Only LoadValue builds a Fork that survived all the projections.
 AtView
-    [?Arg, v] => v
-    [[?RefA, p], v] => LeftOf AtView [p, v]
-    [[?RefB, p], v] => RightOf AtView [p, v]
+    [?InputRoot, v] => v
+    [[?HeadPath, p], v] => LeftOf AtView [p, v]
+    [[?TailPath, p], v] => RightOf AtView [p, v]
     [[?Fork, a, b], v] => Fork [AtView [a, v], AtView [b, v]]
     [[?Delay, k, x], v] => Delay [k, AtView [x, v]]
     [[?Jump, k, x], v] => Jump [k, AtView [x, v]]
@@ -2983,13 +2983,13 @@ Initialize
 ;; new result, Inspect is a barrier. Suspend captures only its input.
 OriginOf
     [[?Local, i]] => [i]
-    [?Arg] => [Arg]
+    [?InputRoot] => [InputRoot]
     [?Nil] => [Nil]
-    [[?RefA, ?Arg]] => [FromHead]
-    [[?RefB, ?Arg]] => [FromTail]
+    [[?HeadPath, ?InputRoot]] => [FromHead]
+    [[?TailPath, ?InputRoot]] => [FromTail]
     [[?Constant, k]] => [Literal [k]]
-    [[?RefA, x]] => [LeftRef, x]
-    [[?RefB, x]] => [RightRef, x]
+    [[?HeadPath, x]] => [LeftRef, x]
+    [[?TailPath, x]] => [RightRef, x]
     [[?Open, x]] => [Inspect, x]
     [[?Leaves, x]] => [Inspect, x]
     [[?PairTest, x]] => [Inspect, x]
@@ -3023,7 +3023,7 @@ LaterRead
     [i, [[_, _, uses] : more], next] => Remaining [i, uses, LaterRead [i, more, next]]
 
 Transfer
-    [~, rest] => TakeWord [Arg, rest]
+    [~, rest] => TakeWord [InputRoot, rest]
     [[[i, x, _]], rest] => LoadValue [x, [Store [i] : rest]]
     [moves :: [[[a : _], _, _] : more], rest] => CommitAt [LaterRead [a, more, No], moves, rest]
 
@@ -3059,11 +3059,11 @@ CanWrite
 
 ;; Removing a whole cycle cannot make any other cycle writable.
 Circuits
-    [~, rest] => TakeWord [Arg, rest]
+    [~, rest] => TakeWord [InputRoot, rest]
     [[[i, x, [root]] : more], rest] => PlaceValue [Head, x, Vacant [root, i, more, ~, rest]]
 
-;; The saved result lives in First until the final reader frees its destination.
-;; Follow the newly vacant position. Reuse First for the next cycle.
+;; The saved result lives in Head until the final reader frees its destination.
+;; Follow the newly vacant position. Reuse Head for the next cycle.
 Vacant
     [[a : _], end :: [a : _], more, skipped, rest]
         => [Relay [Head, end] : Circuits [Turn [skipped, more], rest]]
@@ -3081,7 +3081,7 @@ LoopTerm
         => Transfer [Transfers [v, AtView [x, v], ~], [Recur [[254, 254 : k]] : rest]]
     [[?Delay, name, x], v, [_, drop], rest]
         => LoadValue [AtView [x, v], DropSites [drop, [Recur [name] : rest]]]
-    [[?Jump, name, ?Arg], _, _, rest] => TakeWord [Arg, [Recur [name] : rest]]
+    [[?Jump, name, ?InputRoot], _, _, rest] => TakeWord [InputRoot, [Recur [name] : rest]]
     [?Reject, _, _, rest] => [Abort : rest]
     [x, v, [_, drop], rest] => LoopReturn [AtView [x, v], drop, rest]
 
@@ -3161,23 +3161,23 @@ Reuse
 ;; Only construction of a demanded Form needs these private labels.
 Projection ~ => [
     ;; Complete the input left to right before forming its suffixes.
-    [[254, 1], Jump [[254, 4], Jump [[254, 1, 1], Leaves [Arg]]]],
+    [[254, 1], Jump [[254, 4], Jump [[254, 1, 1], Leaves [InputRoot]]]],
     ;; With no incoming suffix the tree alone is the entire argument.
     ;; An empty right branch forwards the left without a work pair.
-    [[254, 1, 1], Decide [Arg, Nil, Jump [[254, 1, 2], Arg]]],
-    [[254, 1, 2], Decide [PairTest [Arg], Jump [[254, 1, 3], Arg], Jump [[254, 1, 4], Arg]]],
-    [[254, 1, 3], Decide [RefB [Arg], Jump [[254, 1, 1], RefA [Arg]], Jump [[254, 1, 5], Arg]]],
-    [[254, 1, 4], Fork [Arg, Nil]],
-    [[254, 1, 5], Jump [[254, 2], Fork [RefA [Arg], Jump [[254, 1, 1], RefB [Arg]]]]],
+    [[254, 1, 1], Decide [InputRoot, Nil, Jump [[254, 1, 2], InputRoot]]],
+    [[254, 1, 2], Decide [PairTest [InputRoot], Jump [[254, 1, 3], InputRoot], Jump [[254, 1, 4], InputRoot]]],
+    [[254, 1, 3], Decide [TailPath [InputRoot], Jump [[254, 1, 1], HeadPath [InputRoot]], Jump [[254, 1, 5], InputRoot]]],
+    [[254, 1, 4], Fork [InputRoot, Nil]],
+    [[254, 1, 5], Jump [[254, 2], Fork [HeadPath [InputRoot], Jump [[254, 1, 1], TailPath [InputRoot]]]]],
     ;; With a suffix, an atom already occupies its final pair.
-    [[254, 2], Decide [RefA [Arg], RefB [Arg], Jump [[254, 3], Arg]]],
-    [[254, 3], Decide [PairTest [RefA [Arg]], Jump [[254, 7], Arg], Jump [[254, 6], Arg]]],
-    [[254, 7], Decide [RefB [RefA [Arg]], Jump [[254, 2], Fork [RefA [RefA [Arg]], RefB [Arg]]], Jump [[254, 8], Arg]]],
-    [[254, 8], Jump [[254, 2], Fork [RefA [RefA [Arg]], Jump [[254, 2], Fork [RefB [RefA [Arg]], RefB [Arg]]]]]],
+    [[254, 2], Decide [HeadPath [InputRoot], TailPath [InputRoot], Jump [[254, 3], InputRoot]]],
+    [[254, 3], Decide [PairTest [HeadPath [InputRoot]], Jump [[254, 7], InputRoot], Jump [[254, 6], InputRoot]]],
+    [[254, 7], Decide [TailPath [HeadPath [InputRoot]], Jump [[254, 2], Fork [HeadPath [HeadPath [InputRoot]], TailPath [InputRoot]]], Jump [[254, 8], InputRoot]]],
+    [[254, 8], Jump [[254, 2], Fork [HeadPath [HeadPath [InputRoot]], Jump [[254, 2], Fork [TailPath [HeadPath [InputRoot]], TailPath [InputRoot]]]]]],
     ;; Collapse the final singleton exactly once.
-    [[254, 4], Decide [Arg, Nil, Jump [[254, 5], Arg]]],
-    [[254, 5], Decide [RefB [Arg], RefA [Arg], Jump [[254, 6], Arg]]],
-    [[254, 6], Arg]
+    [[254, 4], Decide [InputRoot, Nil, Jump [[254, 5], InputRoot]]],
+    [[254, 5], Decide [TailPath [InputRoot], HeadPath [InputRoot], Jump [[254, 6], InputRoot]]],
+    [[254, 6], InputRoot]
 ]
 
 ;; A private entry is needed only if a surviving suspension can reach it.
@@ -3202,15 +3202,15 @@ Native [rows] => IncludeView [Indirect [Share [rows, ~, ~, ~]]]
 IncludeView [ops] => Choose [Needs [10, ops], Append [Blocks [Append [StoredForm ~, Projection ~], ~], ops], IncludeProjection [ops]]
 
 StoredForm ~ => [
-    [[254, 10], Decide [PairTest [Arg], Jump [[254, 11], Arg], Jump [[254, 1], Arg]]],
-    [[254, 11], Decide [CompareTree [Open [RefA [Arg]], Open [Constant [[249, 1]]]], Jump [[254, 12], Arg], Jump [[254, 1], Arg]]],
-    [[254, 12], RefB [RefB [Arg]]]
+    [[254, 10], Decide [PairTest [InputRoot], Jump [[254, 11], InputRoot], Jump [[254, 1], InputRoot]]],
+    [[254, 11], Decide [CompareTree [Open [HeadPath [InputRoot]], Open [Constant [[249, 1]]]], Jump [[254, 12], InputRoot], Jump [[254, 1], InputRoot]]],
+    [[254, 12], TailPath [TailPath [InputRoot]]]
 ]
 
 ;; @source Target/ISA/RV64I/Indirect.vt
 ;; Open only the dynamic callee. A constructor with no body keeps its argument.
 
-;; The ordinary suspension holds (head : input) in Subject. Only head is opened.
+;; The ordinary suspension holds [head : input] in Subject. Only head is opened.
 ;; A pair moves its tail under the next head. An atom with an entry borrows
 ;; the current return link. A plain constructor returns the original pair.
 Indirect [body] => Choose [Needs [9, body], Append [Gate ~, Regroup body], body]
@@ -3239,7 +3239,7 @@ GateCode ~ => [
 ;; The gate has already proved that the head is a pair. Materialize
 ;; exactly the residual row that a known pair would have left behind.
 Regroup body
-    => EndTerm [Encode [Unroll [P [V [RefA [RefA [Arg]]], RefB [RefA [Arg]]] : RefB [Arg]], ~], body]
+    => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]
 
 ;; @source Evaluation/Specialization.vt
 ;; Specialize known structure without reading an unobserved machine location.
@@ -3247,9 +3247,9 @@ Regroup body
 ;; During state specialization an incoming Form denotes the canonical
 ;; unsigned decimal Name of the corresponding machine word. It is atomic,
 ;; even though we do not yet know its spelling. No other value interpreter
-;; sees a Port. Keep the same ordered Search and lazy Substitute protocol.
+;; sees a IncomingForm. Keep the same ordered Search and lazy Substitute protocol.
 RunTarget [program :: #[_ : _], name, args, facts]
-    => FinishRow [[program, SpecMode [facts]], [K [name] : args]]
+    => FinishRow [[program, Specializing [facts]], [AtomTerm [name] : args]]
 TryTarget row => Search [TargetMatch, TargetSelection, TargetExhausted, row]
 TargetSelection
     [~, _ : rest] => TryTarget rest
@@ -3257,29 +3257,29 @@ TargetSelection
     [signal : _] => signal
 
 TargetExhausted
-    [ctx, [?P, [?P, key, _], args]] => TargetExhausted [ctx, P [key, args]]
-    [[program, _], [?P, [?K, name], args]] => Choose [Definition [name, program], Problem [8], P [K [name], args]]
-    _ => Problem [8]
+    [ctx, [?PairTerm, [?PairTerm, key, _], args]] => TargetExhausted [ctx, PairTerm [key, args]]
+    [[program, _], [?PairTerm, [?AtomTerm, name], args]] => Choose [Definition [name, program], PlatformIssue [8], PairTerm [AtomTerm [name], args]]
+    _ => PlatformIssue [8]
 
 ;; A capture is irrefutable and must never inspect its argument.
 ;; On a real test, a pending comparison suspends the whole decision,
 ;; including the suffix of the current pattern and later candidates.
 TargetMatch
     [?Anon, _ : state] => Advance [TargetMatch, state]
-    [[?Label, name, pat], arg, env : rest] => TargetMatch [V [name], arg, env, pat, arg : rest]
-    [[?C, kind, pat], arg : state] => TargetMatch [pat, TargetView [kind, arg] : state]
-    row :: [[?V, name], _, [_, table] : _] => BindTarget [Find [name, table] : row]
-    [_, stop :: [?Waiting, _, _] : _] => stop
-    [_, stop :: [?Problem, _] : _] => stop
-    [[?P, a, b], [?P, x, y], env : rest] => TargetMatch [a, x, env, b, y : rest]
+    [[?WholePattern, name, pat], arg, env : rest] => TargetMatch [VariableTerm [name], arg, env, pat, arg : rest]
+    [[?ProjectedTerm, kind, pat], arg : state] => TargetMatch [pat, TargetView [kind, arg] : state]
+    row :: [[?VariableTerm, name], _, [_, table] : _] => BindTarget [Find [name, table] : row]
+    [_, stop :: [?PendingEquality, _, _] : _] => stop
+    [_, stop :: [?PlatformIssue, _] : _] => stop
+    [[?PairTerm, a, b], [?PairTerm, x, y], env : rest] => TargetMatch [a, x, env, b, y : rest]
     [~, ~ : state] => Advance [TargetMatch, state]
-    [k :: [?K, _], x, env :: [[?SpecMode, facts], _] : rest]
+    [k :: [?AtomTerm, _], x, env :: [[?Specializing, facts], _] : rest]
         => ContinueTest [TargetEqual [k, x, facts], [env : rest]]
     _ => ~
 
 BindTarget
     [~ : row] => Advance [TargetMatch, BindName row]
-    [[old], _, item, env :: [[?SpecMode, facts], _] : rest]
+    [[old], _, item, env :: [[?Specializing, facts], _] : rest]
         => ContinueTest [TargetEqual [old, item, facts], [env : rest]]
 
 ContinueTest
@@ -3288,36 +3288,36 @@ ContinueTest
     [signal, _] => signal
 
 TargetView
-    [?View, [?P, [?K, [249, 1]], [?P, _, f]]] => f
+    [?View, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, _, f]]] => f
     [_, item] => TargetNormal TargetLeaves [item, ~]
 TargetLeaves
     [~, tail] => tail
-    [[?P, a, b], tail] => TargetLeaves [a, TargetLeaves [b, tail]]
-    [stop :: [?Waiting, _, _], _] => stop
-    [stop :: [?Problem, _], _] => stop
-    [atom, tail] => P [atom, tail]
+    [[?PairTerm, a, b], tail] => TargetLeaves [a, TargetLeaves [b, tail]]
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [atom, tail] => PairTerm [atom, tail]
 TargetNormal
-    [?P, x, ~] => x
-    xs :: [?P, _, tail] => ClosedLeaves [tail, xs]
+    [?PairTerm, x, ~] => x
+    xs :: [?PairTerm, _, tail] => ClosedLeaves [tail, xs]
     other => other
 ClosedLeaves
     [~, xs] => xs
-    [[?P, _, tail], xs] => ClosedLeaves [tail, xs]
+    [[?PairTerm, _, tail], xs] => ClosedLeaves [tail, xs]
     [stop, _] => stop
 
 ;; Repetition compares complete subtrees. Test the left child first.
 ;; A noncanonical decimal spelling remains a distinct ordinary Name.
 TargetEqual
-    [stop :: [?Waiting, _, _], _, _] => stop
-    [stop :: [?Problem, _], _, _] => stop
-    [_, stop :: [?Waiting, _, _], _] => stop
-    [_, stop :: [?Problem, _], _] => stop
-    [[?P, a, b], [?P, x, y], facts] => NextTest [TargetEqual [a, x, facts], TargetEqual [b, y, facts]]
-    [[?K, a], [?K, b], _] => SameTree [a, b]
+    [stop :: [?PendingEquality, _, _], _, _] => stop
+    [stop :: [?PlatformIssue, _], _, _] => stop
+    [_, stop :: [?PendingEquality, _, _], _] => stop
+    [_, stop :: [?PlatformIssue, _], _] => stop
+    [[?PairTerm, a, b], [?PairTerm, x, y], facts] => NextTest [TargetEqual [a, x, facts], TargetEqual [b, y, facts]]
+    [[?AtomTerm, a], [?AtomTerm, b], _] => SameTree [a, b]
     [~, ~, _] => Yes
-    [a :: [?Port, _], b :: [?Port, _], facts] => IfSame [[a, b], Yes, RecallTest [a, b, facts]]
-    [a :: [?Port, _], [?K, text], facts] => LiteralTest [a, text, facts]
-    [[?K, text], a :: [?Port, _], facts] => LiteralTest [a, text, facts]
+    [a :: [?IncomingForm, _], b :: [?IncomingForm, _], facts] => IfSame [[a, b], Yes, RecallTest [a, b, facts]]
+    [a :: [?IncomingForm, _], [?AtomTerm, text], facts] => LiteralTest [a, text, facts]
+    [[?AtomTerm, text], a :: [?IncomingForm, _], facts] => LiteralTest [a, text, facts]
     _ => No
 NextTest
     [?Yes, next] => next
@@ -3327,10 +3327,10 @@ LiteralTest
     [_, [45 : _], _] => No
     [a, text, facts] => ValidTest [WordNumber text, a, text, facts]
 ValidTest
-    [[?Lit64, _], a, text, facts] => RecallTest [a, K [text], facts]
+    [[?WordLiteral, _], a, text, facts] => RecallTest [a, AtomTerm [text], facts]
     _ => No
 RecallTest
-    [a, b, ~] => Waiting [a, b]
+    [a, b, ~] => PendingEquality [a, b]
     [a, b, [[x, y, answer] : rest]]
         => IfSame [[[a, b], [x, y]], answer, IfSame [[[b, a], [x, y]], answer, RecallTest [a, b, rest]]]
 
@@ -3342,7 +3342,7 @@ RecallTest
 ;; apply here. A private old-content term carries the exact incoming Site.
 ;; Constructing the term does not look up the Site or request a load.
 ProgramImage
-    [entry : rules :: [[[?P, [?K, [249, 2]], _], _] : _]]
+    [entry : rules :: [[[?PairTerm, [?AtomTerm, [249, 2]], _], _] : _]]
         => PlatformChoice [Definition [PlatformKey ~, rules], entry, rules]
     [entry : rules] => StreamImage [entry, rules]
 
@@ -3356,7 +3356,7 @@ LocationKey ~ => [76, 111, 99, 97, 116, 105, 111, 110]
 AccessKey ~ => [65, 99, 99, 101, 115, 115]
 
 PlatformChoice
-    [~, entry, rules :: [_, _, [[?P, [?K, [249, 7]], _], _] : _]]
+    [~, entry, rules :: [_, _, [[?PairTerm, [?AtomTerm, [249, 7]], _], _] : _]]
         => DefaultPlatform [entry, rules, Execute [rules, [249, 7], ~]]
     [~, entry, rules] => StreamImage [entry, rules]
     [_, entry, rules] => UserPlatform [entry, rules, Execute [rules, PlatformKey ~, ~]]
@@ -3368,32 +3368,32 @@ DefaultRegisters [entry, rules, arity, regs]
     => Branch [EnoughSlots [arity, regs], PlatformInput [entry, rules, DefaultSites [arity, regs], Pool ~, [7]], [1]]
 EnoughSlots
     [~, _] => Yes
-    [[?P, _, more], [_ : regs]] => EnoughSlots [more, regs]
+    [[?PairTerm, _, more], [_ : regs]] => EnoughSlots [more, regs]
     _ => No
 
 Pool ~ => [11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
 
-NumberKey n => K [ByteSpelling [n, CodeRange ~, [48]]]
+NumberKey n => AtomTerm [ByteSpelling [n, CodeRange ~, [48]]]
 DefaultSites
     [~, _] => ~
-    [[?P, _, rest], [r : regs]] => P [P [K [[56, 50]], P [NumberKey r, ~]], DefaultSites [rest, regs]]
+    [[?PairTerm, _, rest], [r : regs]] => PairTerm [PairTerm [AtomTerm [[56, 50]], PairTerm [NumberKey r, ~]], DefaultSites [rest, regs]]
 
 UserPlatform
     [entry, rules, ~] => StreamImage [entry, rules]
-    [entry, rules, [?P, sites, [?P, scratch, [?P, protected, ~]]]]
+    [entry, rules, [?PairTerm, sites, [?PairTerm, scratch, [?PairTerm, protected, ~]]]]
         => PlatformInput [entry, rules, sites, RegisterList scratch, RegisterList protected]
-    [entry, rules, [?P, sites, ~]] => PlatformInput [entry, rules, sites, Pool ~, [7]]
+    [entry, rules, [?PairTerm, sites, ~]] => PlatformInput [entry, rules, sites, Pool ~, [7]]
     _ => [1]
 
 RegisterList
     ~ => ~
-    [?P, n, rest] => [SmallNumber n : RegisterList rest]
+    [?PairTerm, n, rest] => [SmallNumber n : RegisterList rest]
     _ => [255]
 
-ValidRegister n => ContainsFlat [n, [0, 2, 8, 10, 17, 28, 29, 30, 31 : DataRegs ~]]
+ValidRegister n => ContainsFlat [n, [0, 2, 8, 10, 17, 28, 29, 30, 31 : DataRegisters ~]]
 ValidSites
     ~ => Yes
-    [?P, _, rest] => ValidSites rest
+    [?PairTerm, _, rest] => ValidSites rest
     _ => No
 
 PlatformInput row :: [_, _, sites, scratch, protected]
@@ -3404,12 +3404,26 @@ CallerSaved r => ContainsFlat [r, [10, 17, 28, 29, 30, 31]]
 StartMachine [entry, rules, sites, scratch, protected]
     => Realize [StateDecision [[entry, rules, IncomingCells sites], ~], scratch, protected]
 
+;; @source Target/ABI/State.vt
+;; The state ABI owns the public RAM base and the data register set.
+;; Its first two results report both a value and the physical Site.
+WindowBase ~ => 8
+DataRegisters ~ => [1, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+
+StateProbes rows => WithProbes [rows, [28, 29], [30, 31]]
+WithProbes
+    [~, _, _] => ~
+    [_, ~, _] => ~
+    [[[[?RegisterLocation, d], _] : rows], [p : ps], [n : ns]]
+        => [CopyRegister [p, d], RegisterNumber [n, d] : WithProbes [rows, ps, ns]]
+    [[_ : rows], [_ : ps], [_ : ns]] => WithProbes [rows, ps, ns]
+
 ;; @source Machine/Version.vt
 ;; Keep incoming Forms symbolic. A later phase may need the saved version after an overwrite.
 
 IncomingCells
     ~ => ~
-    [?P, site, rest] => P [P [K [[249, 1]], P [site, Port [site]]], IncomingCells rest]
+    [?PairTerm, site, rest] => PairTerm [PairTerm [AtomTerm [[249, 1]], PairTerm [site, IncomingForm [site]]], IncomingCells rest]
 
 ;; Each phase is an ordered list of simultaneous demands. A semicolon
 ;; tree is the platform's explicit publication boundary, not a language
@@ -3424,9 +3438,9 @@ TargetPhases [result, target, job] => DecidePhases [StatePhases [result, target]
 DecidePhases [phases, target, job] => PendingTest [StateIssue phases, phases, target, job]
 PendingTest
     [0, phases, _, _] => PlannedPhases [phases]
-    [[?Waiting, a, b], _, target, job]
+    [[?PendingEquality, a, b], _, target, job]
         => CompareOperands [[ContentSource [a, target], ContentSource [b, target]], [a, b], target, job]
-    [n, _, _, _] => Problem [n]
+    [n, _, _, _] => PlatformIssue [n]
 
 ;; Replay only when a previously unknown comparison really contributes
 ;; to the result. The two alternatives have disjoint continuation facts.
@@ -3436,35 +3450,35 @@ CompareOperands [values, test, target, job]
 KnownOperands
     [0, pair :: [x, y], [a, b], [_, _, facts], job]
         => DecideOperands [SameTree [x, y], pair, StateDecision [job, [[a, b, Yes] : facts]], StateDecision [job, [[a, b, No] : facts]]]
-    [signal :: [?Waiting, _, _], _, _, target, job] => PendingTest [signal, ~, target, job]
-    [n, _, _, _, _] => Problem [n]
+    [signal :: [?PendingEquality, _, _], _, _, target, job] => PendingTest [signal, ~, target, job]
+    [n, _, _, _, _] => PlatformIssue [n]
 DecideOperands
     [?Yes, _, same, _] => same
     [?No, pair, same, diff] => Fork [pair, same, diff]
 
 
 StatePhases
-    [[?P, [?K, [53, 57]], [?P, batch, [?P, next, ~]]], target]
+    [[?PairTerm, [?AtomTerm, [53, 57]], [?PairTerm, batch, [?PairTerm, next, ~]]], target]
         => [ResultCells [batch, target] : StatePhases [next, target]]
     [result, target] => [ResultCells [result, target]]
 
 ResultCells
     [~, _] => ~
-    [stop :: [?Waiting, _, _], _] => stop
-    [stop :: [?Problem, _], _] => stop
-    [[?P, stop :: [?Waiting, _, _], _], _] => stop
-    [[?P, stop :: [?Problem, _], _], _] => stop
-    [[?P, [?P, [?K, [249, 1]], [?P, site, form]], rest], target]
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [[?PairTerm, stop :: [?PendingEquality, _, _], _], _] => stop
+    [[?PairTerm, stop :: [?PlatformIssue, _], _], _] => stop
+    [[?PairTerm, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, site, form]], rest], target]
         => [ResultCell [site, form, target] : ResultCells [rest, target]]
-    [[?P, [?K, [249, 1]], [?P, site, form]], target]
+    [[?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, site, form]], target]
         => [ResultCell [site, form, target]]
-    _ => [[Problem [1], Problem [1]]]
+    _ => [[PlatformIssue [1], PlatformIssue [1]]]
 
 ;; Passing an unchanged read-only input to a probe does not request
 ;; a write. Restoring that input after a prior overwrite would do so.
 ResultCell [site, form, target] => StateDestination [Mapped [site, Output, target], site, form, target]
 StateDestination
-    [issue :: [?Problem, _], site, [?Port, original], target]
+    [issue :: [?PlatformIssue, _], site, [?IncomingForm, original], target]
         => IfSame [[site, original], ReadOnlyDemand [Mapped [site, Read, target]], [issue, issue]]
     [dest, _, form, target] => [dest, ContentSource [form, target]]
 ReadOnlyDemand [loc] => [loc, Passive [Prior [loc]]]
@@ -3473,50 +3487,35 @@ ReadOnlyDemand [loc] => [loc, Passive [Prior [loc]]]
 ;; Distinguish observed, computed and passive incoming contents before planning a write.
 
 ContentSource
-    [stop :: [?Waiting, _, _], _] => stop
-    [stop :: [?Problem, _], _] => stop
-    [[?Port, site], target] => Prior [Mapped [site, Read, target]]
-    [[?P, [?K, [54, 51]], [?P, site, ~]], target] => Current [Mapped [site, Read, target]]
-    [[?P, [?K, [52, 51]], [?P, x, [?P, y, ~]]], target]
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [[?IncomingForm, site], target] => Prior [Mapped [site, Read, target]]
+    [[?PairTerm, [?AtomTerm, [54, 51]], [?PairTerm, site, ~]], target] => Current [Mapped [site, Read, target]]
+    [[?PairTerm, [?AtomTerm, [52, 51]], [?PairTerm, x, [?PairTerm, y, ~]]], target]
         => AddWords [ContentSource [x, target], ContentSource [y, target]]
-    [[?K, text], _] => WordNumber text
-    [bits :: [?P, _, _], _] => WordBits [bits, ~]
-    _ => Problem [7]
+    [[?AtomTerm, text], _] => WordNumber text
+    [bits :: [?PairTerm, _, _], _] => WordBits [bits, ~]
+    _ => PlatformIssue [7]
 
 AddWords
-    [[?Lit64, a], [?Lit64, b]]
-        => WordSum SplitLow [(................................................................), Sum [Reverse a, Reverse b], ~]
-    [a :: [?Lit64, _], b :: [?Prior, [?RLoc, _]]] => PlusWord [b, a]
+    [[?WordLiteral, a], [?WordLiteral, b]]
+        => AddLiterals [a, b]
+    [a :: [?WordLiteral, _], b :: [?Prior, [?RegisterLocation, _]]] => PlusWord [b, a]
     [x, y] => PlusWord [x, y]
-WordSum [low, _] => Lit64 [low]
-
-WordNumber
-    [45 : digits] => ReadMagnitude [Neg, digits]
-    digits => ReadMagnitude [Yes, digits]
-
-ReadMagnitude [sign, digits] => Branch [IsDecimal digits, CheckedNumber [sign, MagnitudeText digits], Problem [7]]
 IsDecimal
     ~ => No
     digits => All [IsNumeral, digits]
 IsNumeral n => ContainsFlat [n, [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]]
 
-CheckedNumber [sign, bits] => FitsWord [Compare [bits, (................................................................)], sign, bits]
-FitsWord
-    [?Less, _, _] => Problem [7]
-    [_, ?Neg, bits] => SignedWord Twos Reverse u64 bits
-    [_, _, bits] => Lit64 [u64 bits]
-SignedWord
-    bits :: [* : _] => Lit64 [bits]
-    bits => Branch [All [IsZero, bits], Lit64 [bits], Problem [7]]
 WordBits
-    [stop :: [?Waiting, _, _], _] => stop
-    [stop :: [?Problem, _], _] => stop
-    [[?P, stop :: [?Waiting, _, _], _], _] => stop
-    [[?P, stop :: [?Problem, _], _], _] => stop
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [[?PairTerm, stop :: [?PendingEquality, _, _], _], _] => stop
+    [[?PairTerm, stop :: [?PlatformIssue, _], _], _] => stop
     [~, rev] => CheckedNumber [Yes, Reverse rev]
-    [[?P, [?K, [46]], tail], rev] => WordBits [tail, [. : rev]]
-    [[?P, [?K, [42]], tail], rev] => WordBits [tail, [* : rev]]
-    _ => Problem [7]
+    [[?PairTerm, [?AtomTerm, [46]], tail], rev] => WordBits [tail, [. : rev]]
+    [[?PairTerm, [?AtomTerm, [42]], tail], rev] => WordBits [tail, [* : rev]]
+    _ => PlatformIssue [7]
 
 ;; @source Machine/Access.vt
 ;; Request read and write permissions separately for the same logical site.
@@ -3530,22 +3529,22 @@ MappingRule rules => Choose [
     Choose [Definition [LocationKey ~, rules], [LocationKey ~, No], ~]
 ]
 Mapped
-    [site, mode, target :: [_, ~, _]] => RVLocation [site, mode, target]
+    [site, mode, target :: [_, ~, _]] => BindLocation [site, mode, target]
     [site, mode, target :: [rules, [name, use], facts]]
-        => RVLocation [
-            RunTarget [Append [rules, [[P [K [name], Anon], ~]]], name, AccessInput [use, mode, site], facts],
+        => BindLocation [
+            RunTarget [Append [rules, [[PairTerm [AtomTerm [name], Anon], ~]]], name, AccessInput [use, mode, site], facts],
             mode,
             target
         ]
 AccessInput
     [?No, _, site] => site
-    [?Yes, ?Read, site] => P [K [[49, 49, 52]], P [site, ~]]
-    [?Yes, ?Output, site] => P [K [[49, 49, 57]], P [site, ~]]
+    [?Yes, ?Read, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
+    [?Yes, ?Output, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
 
 DigitOctet code => Rank [code, AsciiRange ~, (........)]
 MagnitudeText text => Decimal Map [DigitOctet, text]
 SmallNumber
-    [?K, text] => Branch [IsDecimal text, ByteNumber [MagnitudeText text], 255]
+    [?AtomTerm, text] => Branch [IsDecimal text, ByteNumber [MagnitudeText text], 255]
     _ => 255
 ByteNumber [bits] => ValidByte [Compare [bits, (........)], bits]
 ValidByte
@@ -3728,13 +3727,6 @@ ProgramStart ~ => [
 ;; One token per word keeps the original byte service compatible.
 ServiceWidth ~ => 8
 
-;; Leave a guard page before the interned atom region. The largest
-;; explicit frame and the complete local window fit in this margin.
-GuardFrame ~ => [
-    Lui [LeftSpare ~, Hex "2FFF"],
-    Bltu [LeftSpare ~, Stack, Label [Abort]]
-]
-
 SystemService
     [?StopProcess, success] => ProcessExit success
     request :: [?InputChunk, _, _] => ByteService request
@@ -3745,6 +3737,29 @@ ProcessExit success => [
     Addi [Result, Zero, Branch [success, 0, 1]],
     Addi [System, Zero, 93],
     Ecall
+]
+
+;; @source Target/System/State.vt
+
+;; The state ABI has no byte services. A conflict exits 2 and an invalid
+;; window reference exits 3. A selected static fault exits with 10+n.
+StateExit status => [Addi [10, 0, status], Addi [17, 0, 93], Ecall]
+
+BranchFailure
+    4 => [0 : StateExit 2]
+    5 => [5]
+    n => [0, Addi [10, 0, n], Addi [10, 10, 10], Addi [17, 0, 93], Ecall]
+
+StateErrors ~ => [
+    Label [IncompatibleWrites],
+    Addi [10, 0, 2],
+    Jal [0, Label [Exit]],
+    Label [InvalidAddress],
+    Addi [10, 0, 3],
+    Label [Exit],
+    Addi [17, 0, 93],
+    Ecall,
+    Addi [0, 0, 0]
 ]
 
 ;; @source Target/System/ByteService.vt
@@ -3926,7 +3941,7 @@ BaseOffset
     [_, target, _, rest, d, opcode, fields] => TryBase [target, rest, d, opcode, fields]
 
 ;; Each row follows the printed operand order. Loads and stores both
-;; end in (base, offset). The store names its source first.
+;; end in [base, offset]. The store names its source first.
 ;; B and J omit bit zero. Their field patterns check it before packing.
 RV64I
     [[?Addi, d, [?Label : key]], fields] => Addressed [d, key, (..*..**), fields]
@@ -4159,7 +4174,7 @@ JoinWords [[a, b, c, d], tail] => [a, b, c, d : tail]
 ;; Choose the destination before assembly. Result holds a normal value.
 ;; First holds a pair head until the very next instruction.
 ReadsAt d => [
-    Arg [Addi [d, Subject, 0]],
+    InputRoot [Addi [d, Subject, 0]],
     Nil [Addi [d, Empty, 0]],
     FromHead [Ld [d, Subject, HeadOffset ~]],
     FromTail [Ld [d, Subject, TailOffset ~]],
@@ -4239,7 +4254,7 @@ Packet
     [[?Fetch, i, next], tail, _, _, _, [read, _, _], _, fixed]
         => WritePair [MoveWord [i, read], WordFor [next, fixed], tail]
     [[?Store, i], tail, _, _, _, [read, _, write], _, _]
-        => WritePair [MoveWord [i, write], MoveWord [Arg, read], tail]
+        => WritePair [MoveWord [i, write], MoveWord [InputRoot, read], tail]
     [[?PairFrom, ?GetCode, to], tail, _, _, _, _, [_, readers], fixed]
         => WritePair [WordFor [to, readers], WordFor [GetCode, fixed], tail]
     [[?PairFrom, ?GetSymbol, to], tail, _, _, _, _, [_, readers], fixed]
@@ -5010,6 +5025,67 @@ Mentions
     [site, [x : xs]] => Branch [Mentions [site, x], Yes, Mentions [site, xs]]
     _ => No
 
+;; @source Target/Layout/Word.vt
+;; Machine words are 64 bits. Arithmetic discards the carry beyond
+;; the upper bit. Compare overlapping lanes from low to high addresses.
+WordSize ~ => 8
+AddLiterals [a, b]
+    => WordSum SplitLow [(................................................................), Sum [Reverse a, Reverse b], ~]
+WordSum [low, _] => WordLiteral [low]
+
+WordNumber
+    [45 : digits] => ReadMagnitude [Neg, digits]
+    digits => ReadMagnitude [Yes, digits]
+
+ReadMagnitude [sign, digits] => Branch [IsDecimal digits, CheckedNumber [sign, MagnitudeText digits], PlatformIssue [7]]
+CheckedNumber [sign, bits] => FitsWord [Compare [bits, (................................................................)], sign, bits]
+FitsWord
+    [?Less, _, _] => PlatformIssue [7]
+    [_, ?Neg, bits] => SignedWord Twos Reverse u64 bits
+    [_, _, bits] => WordLiteral [u64 bits]
+SignedWord
+    bits :: [* : _] => WordLiteral [bits]
+    bits => Branch [All [IsZero, bits], WordLiteral [bits], PlatformIssue [7]]
+SplitLow
+    [~, more, low] => [low, more]
+    [[_ : count], [bit : more], low] => SplitLow [count, more, [bit : low]]
+
+;; A naturally aligned narrow interval fits in one enclosing word.
+Wider
+    [8, _] => Yes
+    [_, 8] => No
+    [4, _] => Yes
+    [_, 4] => No
+    [2, _] => Yes
+    [_, 2] => No
+    _ => Yes
+
+Region
+    [8, [x, y, z : upper]] => [upper, z, y, x]
+    [4, [x, y : upper]] => [upper, y, x]
+    [2, [x : upper]] => [upper, x]
+    [1, bits] => [bits]
+
+AtLane
+    [~, bits] => bits
+    [[. : lane], bits] => AtLane [lane, bits]
+    [[*, x, y], bits] => AtLane [[x, y], DropOctets [[., ., ., .], bits]]
+    [[*, x], bits] => AtLane [[x], DropOctets [[., .], bits]]
+    [[*], bits] => DropOctets [[.], bits]
+
+DropOctets
+    [~, bits] => bits
+    [[_ : n], [_, _, _, _, _, _, _, _ : bits]] => DropOctets [n, bits]
+
+WidthBits
+    [8, bits] => bits
+    [4, bits] => FirstBytes [[., ., ., .], bits]
+    [2, bits] => FirstBytes [[., .], bits]
+    [1, bits] => FirstBytes [[.], bits]
+FirstBytes
+    [~, _] => ~
+    [[_ : n], [a, b, c, d, e, f, g, h : bits]] => [a, b, c, d, e, f, g, h : FirstBytes [n, bits]]
+
 ;; @source Target/Layout/Node.vt
 ;; Each heap slot has a kind, two payload words and an independent
 ;; collector link. A free node owns the former kind word. A certificate
@@ -5017,7 +5093,6 @@ Mentions
 SlotSize ~ => 32
 ;; A left shift preserving only the low five bits tests slot alignment.
 SlotAlignmentShift ~ => 59
-WordSize ~ => 8
 HighWord ~ => 32
 KindOffset ~ => 0
 TraceOffset ~ => 24
@@ -5131,6 +5206,13 @@ BranchOp
     ?EqualTo => Beq
     ?Smaller => Bltu
 
+;; Leave a guard page before the interned atom region. The largest
+;; explicit frame and the complete local window fit in this margin.
+GuardFrame ~ => [
+    Lui [LeftSpare ~, StackGuardPage ~],
+    Bltu [LeftSpare ~, Stack, Label [Abort]]
+]
+
 SaveFrame fields => Concat [
     GuardFrame ~,
     FrameWords [Sd, fields, FrameOffsets ~],
@@ -5146,6 +5228,10 @@ FrameWords
 ;; @source Target/ISA/RV64I/Copy.vt
 ;; A scalar copy cannot destroy its source.
 TransferWord [to, from] => Addi [to, from, 0]
+
+;; State programs supply physical numbers instead of bound stream roles.
+CopyRegister [to, from] => Addi [to, from, 0]
+RegisterNumber [destination, index] => Addi [destination, 0, index]
 
 ;; @source Target/Image/ELF.vt
 ;; The RX image and zero-filled writable segment share a single process entry.
@@ -5172,6 +5258,8 @@ SegmentHeaders ~ => [
 ;; The three public probe entries retain their fixed offsets. Everything
 ;; after them is private to this stream target. Tag words name distinct
 ;; read-only sentinels, so a failed guard need not allocate a dummy tree.
+StackGuardPage ~ => Hex "2FFF"
+
 StreamConstants ~ => [
     Label [StackBase],
     Data [[0, 1, 0, 2, 0, 0, 0, 0]],
@@ -5344,47 +5432,47 @@ StreamTarget ~ => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps
 ;; Locations, permissions, lifetime and the register convention are
 ;; ordinary rules. x8 is the memory base. x10 and x17 supply exit.
 ;; x28/x29 observe the first two names and x30/x31 identify their Sites.
-RVLocation
-    [stop :: [?Waiting, _, _], _, _] => stop
-    [stop :: [?Problem, _], _, _] => stop
-    [[?P, [?K, [56, 50]], [?P, r, perm]], mode, _]
+BindLocation
+    [stop :: [?PendingEquality, _, _], _, _] => stop
+    [stop :: [?PlatformIssue, _], _, _] => stop
+    [[?PairTerm, [?AtomTerm, [56, 50]], [?PairTerm, r, perm]], mode, _]
         => Permit [perm, mode, DemandField [r, RegisterSite [SmallNumber r, mode]]]
-    [[?P, [?K, [55, 55]], [?P, offset, [?P, width, perm]]], mode, _]
+    [[?PairTerm, [?AtomTerm, [55, 55]], [?PairTerm, offset, [?PairTerm, width, perm]]], mode, _]
         => Permit [perm, mode, DemandField [offset, DemandField [width, StaticOffset [offset, SmallNumber width]]]]
-    [[?P, [?K, [54, 56]], [?P, addr, [?P, width, perm]]], mode, target]
+    [[?PairTerm, [?AtomTerm, [54, 56]], [?PairTerm, addr, [?PairTerm, width, perm]]], mode, target]
         => Permit [perm, mode, DemandField [width, PointerSite [ContentSource [addr, target], SmallNumber width]]]
-    [[?P, head, _], _, _] => DemandField [head, Problem [2]]
-    _ => Problem [2]
+    [[?PairTerm, head, _], _, _] => DemandField [head, PlatformIssue [2]]
+    _ => PlatformIssue [2]
 
 ;; Selection can occur inside an operand expression as well as in the
 ;; entire descriptor. Delay that choice until this field is required.
 DemandField
-    [stop :: [?Waiting, _, _], _] => stop
-    [stop :: [?Problem, _], _] => stop
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
     [_, value] => value
 StaticOffset
-    [[?K, text], width] => StaticSite [WordNumber text, width]
-    _ => Problem [6]
+    [[?AtomTerm, text], width] => StaticSite [WordNumber text, width]
+    _ => PlatformIssue [6]
 
 Permit
     [~, _, loc] => loc
-    [[?P, [?K, [49, 49, 52]], ~], ?Read, loc] => loc
-    [[?P, [?K, [49, 49, 57]], ~], ?Output, loc] => loc
-    [[?P, perm, _], _, _] => DemandField [perm, Problem [3]]
-    [item, _, _] => DemandField [item, Problem [3]]
+    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?Read, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?Output, loc] => loc
+    [[?PairTerm, perm, _], _, _] => DemandField [perm, PlatformIssue [3]]
+    [item, _, _] => DemandField [item, PlatformIssue [3]]
 
 RegisterSite
-    [0, ?Read] => RLoc [0]
-    [8, ?Read] => RLoc [8]
-    [n, _] => Branch [ContainsFlat [n, DataRegs ~], RLoc [n], Problem [3]]
+    [0, ?Read] => RegisterLocation [0]
+    [8, ?Read] => RegisterLocation [8]
+    [n, _] => Branch [ContainsFlat [n, DataRegisters ~], RegisterLocation [n], PlatformIssue [3]]
 
 StaticSite
-    [[?Lit64, bits], w] => AlignedSite [ShortField bits, w]
-    _ => Problem [6]
+    [[?WordLiteral, bits], w] => AlignedSite [ShortField bits, w]
+    _ => PlatformIssue [6]
 
 AlignedSite
-    [[k], w] => Branch [Natural [Reverse k, w], MLoc [k, w], Problem [6]]
-    _ => Problem [6]
+    [[k], w] => Branch [Natural [Reverse k, w], WindowLocation [k, w], PlatformIssue [6]]
+    _ => PlatformIssue [6]
 
 Natural
     [[., ., . : _], 8] => Yes
@@ -5395,9 +5483,6 @@ Natural
 
 ;; Only a sign-extended 12-bit field can be used in a single ADDI.
 ShortField bits => SignedLow SplitLow [(............), Reverse bits, ~]
-SplitLow
-    [~, more, low] => [low, more]
-    [[_ : count], [bit : more], low] => SplitLow [count, more, [bit : low]]
 SignedLow [k :: [s : _], high] => SignRun [s, high, k]
 SignRun
     [_, ~, k] => [k]
@@ -5408,12 +5493,10 @@ SignRun
 ;; @source Machine/Resources.vt
 ;; Exclude protected and live inputs from the scratch set before scheduling a phase.
 
-DataRegs ~ => [1, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
-
 Realize [tree, scratch, protected]
     => MachineImage CheckedPlan [
         tree,
-        FreeList [Filter [With [Usable, Append [protected, RegistersUsed tree]], scratch], ~],
+        FreeRegisters [Filter [With [Usable, Append [protected, RegistersUsed tree]], scratch], ~],
         ~
     ]
 MachineImage
@@ -5423,11 +5506,11 @@ MachineImage
 ;; Visit only the settled target expressions. No machine lookup has
 ;; been performed for a discarded binding or an unchosen alternative.
 StateIssue
-    pending :: [?Waiting, _, _] => pending
-    [?Problem, code] => code
-    [?Lit64, _] => 0
-    [?RLoc, _] => 0
-    [?MLoc, _, _] => 0
+    pending :: [?PendingEquality, _, _] => pending
+    [?PlatformIssue, code] => code
+    [?WordLiteral, _] => 0
+    [?RegisterLocation, _] => 0
+    [?WindowLocation, _, _] => 0
     [x : xs] => FirstIssue [StateIssue x, StateIssue xs]
     _ => 0
 FirstIssue
@@ -5435,17 +5518,17 @@ FirstIssue
     [n, _] => n
 
 RegistersUsed
-    [?RLoc, n] => [n]
-    [?Lit64, _] => ~
-    [?MLoc, _, _] => ~
+    [?RegisterLocation, n] => [n]
+    [?WordLiteral, _] => ~
+    [?WindowLocation, _, _] => ~
     [a : b] => Append [RegistersUsed a, RegistersUsed b]
     _ => ~
 
-Usable [live, n] => Branch [ContainsFlat [n, live], No, ContainsFlat [n, DataRegs ~]]
+Usable [live, n] => Branch [ContainsFlat [n, live], No, ContainsFlat [n, DataRegisters ~]]
 
-FreeList
+FreeRegisters
     [~, acc] => Reverse acc
-    [[n : rest], acc] => FreeList [rest, Branch [ContainsFlat [n, acc], acc, [n : acc]]]
+    [[n : rest], acc] => FreeRegisters [rest, Branch [ContainsFlat [n, acc], acc, [n : acc]]]
 
 ;; @source Target/ISA/RV64I/Condition.vt
 ;; Complete every required path test before publishing a state.
@@ -5455,8 +5538,8 @@ FreeList
 ;; equality skips one JAL, so arm size is independent of B-type reach.
 CheckedPlan
     [[?PlannedPhases, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
-    [[?Problem, n], _, ~] => [n]
-    [[?Problem, n], _, _] => BranchFailure n
+    [[?PlatformIssue, n], _, ~] => [n]
+    [[?PlatformIssue, n], _, _] => BranchFailure n
     [[?Fork, [a, b], left, right], free, path]
         => TestLeft [
             ObtainWord [a, [free, ~, ~]],
@@ -5474,7 +5557,7 @@ TestRight
     [issue, _, _, _, _] => issue
 EmitChoice
     [[0 : first], second, path]
-        => Precede [Append [first, [Addi [10, 0, 0], Addi [17, 0, 93], Ecall, Label [Fork : path]]], second]
+        => Precede [Concat [first, StateExit 0, [Label [Fork : path]]], second]
     [issue, _, _] => issue
 
 ;; An error in an arm selected at run time terminates that arm.
@@ -5484,10 +5567,6 @@ ConditionalPlan
     [out, ~] => out
     [out :: [0 : _], _] => out
     [[n], _] => BranchFailure n
-BranchFailure
-    4 => [0, Addi [10, 0, 2], Addi [17, 0, 93], Ecall]
-    5 => [5]
-    n => [0, Addi [10, 0, n], Addi [10, 10, 10], Addi [17, 0, 93], Ecall]
 
 ;; @source Machine/Snapshot.vt
 ;; Save a previous version only across a write that can change a later read.
@@ -5496,7 +5575,7 @@ BranchFailure
 ;; read of the incoming version crosses a possible physical overwrite.
 ;; Saving an address and reading the data behind it are distinct events.
 DrivePhases [batches, free]
-    => FinishPlatform [AcrossPhases [batches, free, ~], WithProbes [LastPhase batches, [28, 29], [30, 31]]]
+    => FinishPlatform [AcrossPhases [batches, free, ~], StateProbes LastPhase batches]
 
 LastPhase
     [rows] => rows
@@ -5517,9 +5596,9 @@ SavedReg [_, r] => r
 
 OldReads
     term :: [?Prior, loc] => [term : OldReads loc]
-    [?Lit64, _] => ~
-    [?RLoc, _] => ~
-    [?MLoc, _, _] => ~
+    [?WordLiteral, _] => ~
+    [?RegisterLocation, _] => ~
+    [?WindowLocation, _, _] => ~
     [a : b] => Append [OldReads a, OldReads b]
     _ => ~
 
@@ -5535,8 +5614,8 @@ RequireOld
     [_, _, _, rest, writes, state, next] => SaveAcross [rest, writes, state, next]
 
 KeepOld
-    [term :: [?Prior, [?RLoc, a]], [[r : free], cache, rev]]
-        => [0, r, [free, [[term, r] : cache], [Addi [r, a, 0] : rev]]]
+    [term :: [?Prior, [?RegisterLocation, a]], [[r : free], cache, rev]]
+        => [0, r, [free, [[term, r] : cache], [CopyRegister [r, a] : rev]]]
     [_, [~, _, _]] => [5]
     [term, state] => ObtainWord [term, state]
 
@@ -5556,25 +5635,24 @@ Threatened
     [loc, [[d, _] : more]] => Also [Intersects [loc, d], Threatened [loc, more]]
 
 Intersects
-    [[?RLoc, a], [?RLoc, b]] => SameTree [a, b]
-    [[?RLoc, _], _] => No
-    [_, [?RLoc, _]] => No
-    [[?MLoc, a, w], [?MLoc, b, n]]
+    [[?RegisterLocation, a], [?RegisterLocation, b]] => SameTree [a, b]
+    [[?RegisterLocation, _], _] => No
+    [_, [?RegisterLocation, _]] => No
+    [[?WindowLocation, a, w], [?WindowLocation, b, n]]
         => SameBlock [Branch [Wider [w, n], w, n], Reverse a, Reverse b]
     _ => Yes
 
 SameBlock [w, a, b] => BlockMatch [Region [w, a], Region [w, b]]
 BlockMatch [[a : _], [b : _]] => SameTree [a, b]
 
+;; A materialized value is keyed by its entire dependency tree.
+;; Sharing a register number alone is never evidence for a version.
+KnownValue
+    [_, ~] => ~
+    [term, [[prior, r] : more]] => IfSame [[term, prior], [r], KnownValue [term, more]]
+
 ;; @source Machine/Conflict.vt
 ;; Overlap is legal only where both writers agree on every intersecting byte.
-
-WithProbes
-    [~, _, _] => ~
-    [_, ~, _] => ~
-    [[[[?RLoc, d], _] : rows], [p : ps], [n : ns]]
-        => [Addi [p, d, 0], Addi [n, 0, d] : WithProbes [rows, ps, ns]]
-    [[_ : rows], [_ : ps], [_ : ns]] => WithProbes [rows, ps, ns]
 
 ;; Naturally aligned 1/2/4/8 byte writes are either disjoint or one
 ;; covers the other. Check the narrow bytes within the wider little-endian
@@ -5588,27 +5666,12 @@ Against
     [row, [next : more]] => FirstIssue [Compatible [row, next], Against [row, more]]
 
 Compatible
-    [[[?RLoc, r], x], [[?RLoc, r], y]] => ByteAgreement [~, 8, x, y]
-    [[[?MLoc, a, w], x], [[?MLoc, b, n], y]]
+    [[[?RegisterLocation, r], x], [[?RegisterLocation, r], y]] => ByteAgreement [~, WordSize ~, x, y]
+    [[[?WindowLocation, a, w], x], [[?WindowLocation, b, n], y]]
         => Branch [Wider [w, n], CompareRange [a, w, x, b, n, y], CompareRange [b, n, y, a, w, x]]
-    [[[?DLoc, a, w], x], [[?DLoc, b, n], y]]
+    [[[?IndirectLocation, a, w], x], [[?IndirectLocation, b, n], y]]
         => IfSame [[a, b], ByteAgreement [~, Branch [Wider [w, n], n, w], x, y], 0]
     _ => 0
-
-Wider
-    [8, _] => Yes
-    [_, 8] => No
-    [4, _] => Yes
-    [_, 4] => No
-    [2, _] => Yes
-    [_, 2] => No
-    _ => Yes
-
-Region
-    [8, [x, y, z : upper]] => [upper, z, y, x]
-    [4, [x, y : upper]] => [upper, y, x]
-    [2, [x : upper]] => [upper, x]
-    [1, bits] => [bits]
 
 CompareRange [a, w, x, b, n, y]
     => CompareRegion [Region [w, Reverse a], Region [w, Reverse b], n, x, y]
@@ -5617,35 +5680,9 @@ CompareRegion
     _ => 0
 
 ByteAgreement
-    [lane, n, [?Lit64, a], [?Lit64, b]]
+    [lane, n, [?WordLiteral, a], [?WordLiteral, b]]
         => IfSame [[WidthBits [n, AtLane [lane, Reverse a]], WidthBits [n, Reverse b]], 0, 4]
     _ => 0
-
-AtLane
-    [~, bits] => bits
-    [[. : lane], bits] => AtLane [lane, bits]
-    [[*, x, y], bits] => AtLane [[x, y], DropOctets [[., ., ., .], bits]]
-    [[*, x], bits] => AtLane [[x], DropOctets [[., .], bits]]
-    [[*], bits] => DropOctets [[.], bits]
-
-DropOctets
-    [~, bits] => bits
-    [[_ : n], [_, _, _, _, _, _, _, _ : bits]] => DropOctets [n, bits]
-
-WidthBits
-    [8, bits] => bits
-    [4, bits] => FirstBytes [[., ., ., .], bits]
-    [2, bits] => FirstBytes [[., .], bits]
-    [1, bits] => FirstBytes [[.], bits]
-FirstBytes
-    [~, _] => ~
-    [[_ : n], [a, b, c, d, e, f, g, h : bits]] => [a, b, c, d, e, f, g, h : FirstBytes [n, bits]]
-
-;; A materialized value is keyed by its entire dependency tree.
-;; Sharing a register number alone is never evidence for a version.
-KnownValue
-    [_, ~] => ~
-    [term, [[prior, r] : more]] => IfSame [[term, prior], [r], KnownValue [term, more]]
 
 ;; @source Machine/Phase.vt
 ;; Read required sources before publishing. Passive identities can disappear after validation.
@@ -5668,7 +5705,7 @@ RetainChecks
     [[row :: [d, v] : rest], cache, writes]
         => RetainDemand [NeedsWrite [cache, row], d, v, writes, RetainChecks [rest, cache, writes]]
 RetainDemand
-    [?Yes, d, [?Passive, _], _, rest] => [[d, Problem [3]] : rest]
+    [?Yes, d, [?Passive, _], _, rest] => [[d, PlatformIssue [3]] : rest]
     [?Yes, d, v, _, rest] => [[d, v] : rest]
     [?No, d, [?Passive, v], writes, rest] => RetainDemand [No, d, v, writes, rest]
     [?No, d, v, writes, rest] => Branch [Threatened [d, writes], [[Witness [d], v] : rest], rest]
@@ -5677,22 +5714,11 @@ CheckPhase
     [0, rows, state] => PlanPhase [rows, state]
     [n, _, _] => [n]
 
-;; A single safe destination may hold its own result. For a general
-;; parallel copy finish all necessary observations before any overwrite.
-PlanPhase
-    [[[[?RLoc, d], [?Lit64, bits]]], _] => [0 : LiteralWords [d, bits]]
-    [[[[?RLoc, d], [?Prior, [?MLoc, k, w]]]], [_, ~, _]] => [0, LoadWidth [w, d, 8, k]]
-    [[[[?RLoc, d], [?PlusWord, [?Prior, [?RLoc, a]], [?Prior, [?RLoc, b]]]]], [_, ~, _]]
-        => [0, Add [d, a, b]]
-    [[row :: [[?RLoc, d], [?PlusWord, [?Prior, [?RLoc, a]], [?Lit64, bits]]]], state :: [_, ~, _]]
-        => PlusField [ShortField bits, d, a, row, state]
-    [rows, state] => DeferLiterals [rows, rows, state, ~, ~]
-
 ;; An unshared immediate destination has no source lifetime. Write it
 ;; only after the old register content is dead and every check has passed.
 DeferLiterals
     [~, _, state, rev, late] => FinishPlatform [PrepareRows [Reverse rev, state, ~], Reverse late]
-    [[row :: [[?RLoc, d], [?Lit64, bits]] : rest], all, state, rev, late]
+    [[row :: [[?RegisterLocation, d], [?WordLiteral, bits]] : rest], all, state, rev, late]
         => Branch [
             SingleDestination [Filter [With [DestinationIs, d], all]],
             DeferLiterals [rest, all, state, rev, Turn [LiteralWords [d, bits], late]],
@@ -5703,12 +5729,23 @@ SingleDestination
     [_] => Yes
     _ => No
 DestinationIs
-    [n, [[?RLoc, n], _]] => Yes
-    [n, [[?Witness, [?RLoc, n]], _]] => Yes
+    [n, [[?RegisterLocation, n], _]] => Yes
+    [n, [[?Witness, [?RegisterLocation, n]], _]] => Yes
     _ => No
 
 ;; @source Target/ISA/RV64I/Transfer.vt
 ;; Materialize the selected value once and retain live sources until the final store.
+
+;; A single safe destination may hold its own result. For a general
+;; parallel copy finish all necessary observations before any overwrite.
+PlanPhase
+    [[[[?RegisterLocation, d], [?WordLiteral, bits]]], _] => [0 : LiteralWords [d, bits]]
+    [[[[?RegisterLocation, d], [?Prior, [?WindowLocation, k, w]]]], [_, ~, _]] => [0, LoadWidth [w, d, WindowBase ~, k]]
+    [[[[?RegisterLocation, d], [?PlusWord, [?Prior, [?RegisterLocation, a]], [?Prior, [?RegisterLocation, b]]]]], [_, ~, _]]
+        => [0, Add [d, a, b]]
+    [[row :: [[?RegisterLocation, d], [?PlusWord, [?Prior, [?RegisterLocation, a]], [?WordLiteral, bits]]]], state :: [_, ~, _]]
+        => PlusField [ShortField bits, d, a, row, state]
+    [rows, state] => DeferLiterals [rows, rows, state, ~, ~]
 
 PlusField
     [[k], d, a, _, _] => [0, Addi [d, a, IField [k]]]
@@ -5726,12 +5763,12 @@ GuardDemand
     row => row
 RealWrite
     [_, [?Witness, _]] => No
-    [[?RLoc, r], r] => No
+    [[?RegisterLocation, r], r] => No
     _ => Yes
 
 PreparedSource
     [[0, r, state], [?Witness, d], rest, ready] => PreparedSource [[0, Witness [r], state], d, rest, ready]
-    [[0, r, state], [?DLoc, addr, w], rest, ready]
+    [[0, r, state], [?IndirectLocation, addr, w], rest, ready]
         => IndirectStore [ObtainWord [addr, state], w, r, rest, ready]
     [[0, r, state], d, rest, ready] => PrepareRows [rest, state, [[d, r] : ready]]
     [failure, _, _, _] => failure
@@ -5740,25 +5777,25 @@ ObtainWord [term, state :: [_, cache, _]]
     => KnownOrNew [KnownValue [term, cache], term, state]
 
 KnownOrNew
-    [_, [?Problem, n], _] => [n]
+    [_, [?PlatformIssue, n], _] => [n]
     [[r], _, state] => [0, r, state]
-    [~, term :: [?Lit64, bits], state] => Branch [All [IsZero, bits], [0, 0, state], NewValue [term, state]]
-    [~, [?Prior, [?RLoc, r]], state] => [0, r, state]
-    [~, [?Current, [?RLoc, r]], state] => [0, r, state]
-    [~, term :: [_, [?DLoc, addr, w]], state] => IndirectLoad [ObtainWord [addr, state], term, w]
+    [~, term :: [?WordLiteral, bits], state] => Branch [All [IsZero, bits], [0, 0, state], NewValue [term, state]]
+    [~, [?Prior, [?RegisterLocation, r]], state] => [0, r, state]
+    [~, [?Current, [?RegisterLocation, r]], state] => [0, r, state]
+    [~, term :: [_, [?IndirectLocation, addr, w]], state] => IndirectLoad [ObtainWord [addr, state], term, w]
     [~, term :: [?PlusWord, a, b], state] => PlusLeft [ObtainWord [a, state], b, term]
     [~, term, state] => NewValue [term, state]
 
 NewValue
     [_, [~, _, _]] => [5]
-    [term :: [?Lit64, bits], [[r : free], cache, rev]]
+    [term :: [?WordLiteral, bits], [[r : free], cache, rev]]
         => [0, r, [free, [[term, r] : cache], Turn [LiteralWords [r, bits], rev]]]
-    [term :: [_, [?MLoc, k, w]], [[r : free], cache, rev]]
-        => [0, r, [free, [[term, r] : cache], [LoadWidth [w, r, 8, k] : rev]]]
+    [term :: [_, [?WindowLocation, k, w]], [[r : free], cache, rev]]
+        => [0, r, [free, [[term, r] : cache], [LoadWidth [w, r, WindowBase ~, k] : rev]]]
     _ => [7]
 
 PlusLeft
-    [[0, a, state], b :: [?Lit64, bits], term] => PlusImmediate [ShortField bits, a, b, state, term]
+    [[0, a, state], b :: [?WordLiteral, bits], term] => PlusImmediate [ShortField bits, a, b, state, term]
     [[0, a, state], b, term] => PlusRight [ObtainWord [b, state], a, term]
     [failure, _, _] => failure
 
@@ -5776,12 +5813,12 @@ PlusRight
 
 EmitWrites
     [~, stores, copies, free] => Precede [Reverse stores, ScheduleCopies [Reverse copies, free]]
-    [[[[?RLoc, d], s] : rest], stores, copies, free]
+    [[[[?RegisterLocation, d], s] : rest], stores, copies, free]
         => EmitWrites [rest, stores, Choose [Find [d, copies], copies, [[d, s] : copies]], free]
-    [[[[?PLoc, a, w], s] : rest], stores, copies, free]
+    [[[[?PointerLocation, a, w], s] : rest], stores, copies, free]
         => EmitWrites [rest, [StoreAt [w, s, a, (............)] : stores], copies, free]
-    [[[[?MLoc, k, w], s] : rest], stores, copies, free]
-        => EmitWrites [rest, [StoreAt [w, s, 8, k] : stores], copies, free]
+    [[[[?WindowLocation, k, w], s] : rest], stores, copies, free]
+        => EmitWrites [rest, [StoreAt [w, s, WindowBase ~, k] : stores], copies, free]
 
 ;; Positive 11-bit digits always fit the signed ADDI field. A narrow
 ;; signed value instead uses its own field, including -2048 and -1.
@@ -5818,13 +5855,13 @@ StoreAt
 ;; Absolute constants within the platform window can use x8 directly.
 ;; x8 points at the middle of the 4096-byte, page-aligned RAM window.
 PointerSite
-    [[?Lit64, bits], w]
+    [[?WordLiteral, bits], w]
         => AbsoluteSite [SplitLow [(............), Reverse bits, ~], SplitLow [(............), Reverse u64 Hex "2000000", ~], w]
-    [addr, w] => Branch [ContainsFlat [w, [1, 2, 4, 8]], DLoc [addr, w], Problem [6]]
+    [addr, w] => Branch [ContainsFlat [w, [1, 2, 4, 8]], IndirectLocation [addr, w], PlatformIssue [6]]
 
 AbsoluteSite
     [[[s : rest], page], [_, page], w] => AlignedSite [[[Invert s : rest]], w]
-    _ => Problem [6]
+    _ => PlatformIssue [6]
 
 MaskByte
     1 => 0
@@ -5844,15 +5881,15 @@ KeepLow
 ;; Alignment plus a bound on the first byte suffices because each
 ;; supported width divides the window size. Bad accesses exit with 3.
 CheckAddress [r, w] => [
-    Addi [10, 8, IField [(*...........)]],
+    Addi [10, WindowBase ~, IField [(*...........)]],
     Bgeu [r, 10, 8],
-    Jal [0, Label [Inspect]],
-    Addi [10, 8, IField [(.***********)]],
+    Jal [0, Label [InvalidAddress]],
+    Addi [10, WindowBase ~, IField [(.***********)]],
     Bgeu [10, r, 8],
-    Jal [0, Label [Inspect]],
+    Jal [0, Label [InvalidAddress]],
     Andi [10, r, MaskByte w],
     Beq [10, 0, 8],
-    Jal [0, Label [Inspect]]
+    Jal [0, Label [InvalidAddress]]
 ]
 
 IndirectLoad
@@ -5863,7 +5900,7 @@ IndirectLoad
 
 IndirectStore
     [[0, a, [free, cache, rev]], w, r, rest, ready]
-        => PrepareRows [rest, [free, cache, Turn [CheckAddress [a, w], rev]], [[PLoc [a, w], r] : ready]]
+        => PrepareRows [rest, [free, cache, Turn [CheckAddress [a, w], rev]], [[PointerLocation [a, w], r] : ready]]
     [failure, _, _, _, _] => failure
 
 ;; @source Target/ISA/RV64I/Overlap.vt
@@ -5882,9 +5919,9 @@ CompareAll
     [row, [other : more]] => Append [GuardPair [row, other], CompareAll [row, more]]
 
 GuardPair
-    [[[?RLoc, d], a], [[?RLoc, d], b]] => IfSame [[a, b], ~, [Beq [a, b, 8], Jal [0, Label [Abort]]]]
-    [[[?RLoc, _], _], _] => ~
-    [_, [[?RLoc, _], _]] => ~
+    [[[?RegisterLocation, d], a], [[?RegisterLocation, d], b]] => IfSame [[a, b], ~, [Beq [a, b, 8], Jal [0, Label [IncompatibleWrites]]]]
+    [[[?RegisterLocation, _], _], _] => ~
+    [_, [[?RegisterLocation, _], _]] => ~
     [[p :: [_, _, w], a], [q :: [_, _, n], b]]
         => Branch [
             Intersects [p, q],
@@ -5893,8 +5930,8 @@ GuardPair
         ]
 
 IntoAddress
-    [r, [?MLoc, k, _]] => Addi [r, 8, IField [k]]
-    [r, [?PLoc, a, _]] => Addi [r, a, 0]
+    [r, [?WindowLocation, k, _]] => Addi [r, WindowBase ~, IField [k]]
+    [r, [?PointerLocation, a, _]] => Addi [r, a, 0]
 
 ;; Compare rounded base addresses. Unequal regions skip seven words.
 ;; The unrounded low bits select the byte lane inside the wider word.
@@ -5909,25 +5946,13 @@ CheckOverlap [p, w, a, q, n, b] => [
     Slli [28, 28, KeepLow n],
     Slli [29, b, KeepLow n],
     Beq [28, 29, 8],
-    Jal [0, Label [Abort]]
+    Jal [0, Label [IncompatibleWrites]]
 ]
 
 MayStop
-    [?Jal, _, [?Label, ?Inspect]] => Yes
-    [?Jal, _, [?Label, ?Abort]] => Yes
+    [?Jal, _, [?Label, ?InvalidAddress]] => Yes
+    [?Jal, _, [?Label, ?IncompatibleWrites]] => Yes
     _ => No
-
-StateErrors ~ => [
-    Label [Abort],
-    Addi [10, 0, 2],
-    Jal [0, Label [Exit]],
-    Label [Inspect],
-    Addi [10, 0, 3],
-    Label [Exit],
-    Addi [17, 0, 93],
-    Ecall,
-    Addi [0, 0, 0]
-]
 
 ;; @source Machine/Copy.vt
 ;; Retire a destination without readers, or break a cycle with one free location.
@@ -5950,9 +5975,9 @@ Reader
     [r, [_ : rest]] => Reader [r, rest]
 
 RetireCopy
-    [[d, s : rest], _, free] => Precede [[Addi [d, s, 0]], ScheduleCopies [rest, free]]
+    [[d, s : rest], _, free] => Precede [[CopyRegister [d, s]], ScheduleCopies [rest, free]]
     [~, moves :: [[r, _] : _], free :: [t : _]]
-        => Precede [[Addi [t, r, 0]], ScheduleCopies [Redirect [moves, r, t], free]]
+        => Precede [[CopyRegister [t, r]], ScheduleCopies [Redirect [moves, r, t], free]]
     [~, _, ~] => [5]
 
 Redirect
@@ -5979,7 +6004,7 @@ StateHeader
     [item : more] => [item : StateHeader more]
 
 StateImage code => StateBytes Locate [
-    Append [StateHeader Header ~, Append [AlignCode Append [code, [Addi [10, 0, 0], Addi [17, 0, 93], Ecall]], Branch [Any [MayStop, code], StateErrors ~, ~]]],
+    Append [StateHeader Header ~, Append [AlignCode Append [code, StateExit 0], Branch [Any [MayStop, code], StateErrors ~, ~]]],
     .,
     Origin ~,
     ~,
@@ -6035,7 +6060,7 @@ Reply
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 
 ;; A leading NUL selects a project packet. Plain Core still takes its
-;; external names on the first line. Both produce (entry, rules).
+;; external names on the first line. Both produce [entry, rules].
 Main
     [2 : src] => Text [Explanation CompilePacket [Input [src]], Alphabet [CodeRange ~]]
     [1 : request] => Reply [Demand [request]]

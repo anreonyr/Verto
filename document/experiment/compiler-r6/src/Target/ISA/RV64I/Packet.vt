@@ -4,7 +4,7 @@
 ;; Choose the destination before assembly. Result holds a normal value.
 ;; First holds a pair head until the very next instruction.
 ReadsAt d => [
-    Arg [Addi [d, Subject, 0]],
+    InputRoot [Addi [d, Subject, 0]],
     Nil [Addi [d, Empty, 0]],
     FromHead [Ld [d, Subject, HeadOffset ~]],
     FromTail [Ld [d, Subject, TailOffset ~]],
@@ -84,7 +84,7 @@ Packet
     [[?Fetch, i, next], tail, _, _, _, [read, _, _], _, fixed]
         => WritePair [MoveWord [i, read], WordFor [next, fixed], tail]
     [[?Store, i], tail, _, _, _, [read, _, write], _, _]
-        => WritePair [MoveWord [i, write], MoveWord [Arg, read], tail]
+        => WritePair [MoveWord [i, write], MoveWord [InputRoot, read], tail]
     [[?PairFrom, ?GetCode, to], tail, _, _, _, _, [_, readers], fixed]
         => WritePair [WordFor [to, readers], WordFor [GetCode, fixed], tail]
     [[?PairFrom, ?GetSymbol, to], tail, _, _, _, _, [_, readers], fixed]
