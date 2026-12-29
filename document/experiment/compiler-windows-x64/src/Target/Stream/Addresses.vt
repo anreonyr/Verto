@@ -1,7 +1,6 @@
 
-;; Cursors carry the remaining octets and their low-first bits. The
-;; low octet advances in 8-byte units. Advancing a large user program
-;; neither sums all prior instruction lengths nor scans earlier labels.
+;; Local indices and logical state slots use a common order. User
+;; code itself is measured in bytes, independent of the word width.
 PacketIndex
     [~, _] => ~
     [[x : xs], n] => [[x : n] : PacketIndex [xs, Increment [n]]]
@@ -10,25 +9,6 @@ AlignedOffsets ~ => [
     0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120,
     128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248
 ]
-
-BeginAt position => FindCursor [
-    position, PacketIndex [AlignedOffsets ~, (.....)], PacketIndex [CodeRange ~, (........)]
-]
-FindCursor [[a, b, c, 0], low, full] => [
-    AtDigit [a, low], AtDigit [b, full], AtDigit [c, full], [low, full]
-]
-AtDigit
-    [n, rows :: [[n : _] : _]] => rows
-    [n, [_ : rest]] => AtDigit [n, rest]
-
-NextPC
-    [[[_ : xs :: [_ : _]], y, z, reset]] => [xs, y, z, reset]
-    [[[_], [_ : ys :: [_ : _]], z, reset :: [lo, _]]] => [lo, ys, z, reset]
-    [[[_], [_], [_ : zs :: [_ : _]], reset :: [lo, mid]]] => [lo, mid, zs, reset]
-
-NextOperation pc => NextPC [NextPC [pc]]
-CodeAddress [[[a : _] : _], [[b : _] : _], [[c : _] : _], _] => [a, b, c, 0]
-CursorBits [[[_ : a] : _], [[_ : b] : _], [[_ : c] : _], _] => [., ., . : Concat [a, b, c]]
 
 ;; Names occupy canonical atom slots in a separate page from octets.
 ;; A label is independent of the assigned atom. A forward name obtains
@@ -45,35 +25,59 @@ Located
     [~, key, scope :: [_, _ : names]] => SymbolCode [Lookup [key, names], key, scope]
     [n, _, scope] => [GetCode, 0, n, scope]
 
-;; A request occupies two words. An inline address occupies one. The
-;; return position of a literal, suspension or invocation points exactly
-;; at that word. ResumeAfter consumes it before resuming user code.
+;; Lay out exactly the bytes selected by the x64 encoder. The named
+;; entries, direct branches and eight-byte inline words share one cursor.
+;; Forward references keep their key until all labels have a position.
 Measure
-    [~, pc, labels, _, rev] => [CursorBits pc, labels, Reverse rev]
-    [[[?Label, key] : rest], pc, labels, scope, rev]
-        => Measure [rest, pc, Insert [key, CodeAddress pc, labels], scope, rev]
-    [[[?Address, key] : rest], pc, labels, scope, rev]
-        => Measure [rest, NextPC [pc], labels, scope, [Address [key] : rev]]
-    [[[?PairFrom, [?Literal, key], to] : rest], pc, labels, scope, rev]
-        => PlaceLiteral [rest, pc, labels, scope, rev, key, PairFrom [to]]
-    [[[?TestWord, key] : rest], pc, labels, scope, rev]
-        => PlaceLiteral [rest, pc, labels, scope, rev, key, TestWord]
-    [[[?Literal, key] : rest], pc, labels, scope, rev]
-        => PlaceLiteral [rest, pc, labels, scope, rev, key, No]
-    [[op : rest], pc, labels, scope, rev]
-        => Measure [rest, NextOperation pc, labels, scope, [op : rev]]
+    [~, pc, labels, _, rev, _] => [pc, labels, Reverse rev]
+    [[[?Label, key] : rest], pc, labels, scope, rev, tables]
+        => Measure [rest, pc, Insert [key, pc, labels], scope, rev, tables]
+    [[[?Address, key] : rest], pc, labels, scope, rev, tables]
+        => Measure [rest, AfterWord pc, labels, scope, [Address [key] : rev], tables]
+    [[[?PairFrom, [?Literal, key], to] : rest], pc, labels, scope, rev, tables]
+        => PlaceLiteral [rest, pc, labels, scope, rev, key, PairFrom [to], tables]
+    [[[?TestWord, key] : rest], pc, labels, scope, rev, tables]
+        => PlaceLiteral [rest, pc, labels, scope, rev, key, TestWord, tables]
+    [[[?Literal, key] : rest], pc, labels, scope, rev, tables]
+        => PlaceLiteral [rest, pc, labels, scope, rev, key, No, tables]
+    [[[?Recur, key] : rest], pc, labels, scope, rev, tables :: [_, _, _, _, prefix]]
+        => PlaceBranch [rest, pc, labels, scope, rev, key, prefix, tables]
+    [[[?Reloc, key] : rest], pc, labels, scope, rev, tables]
+        => PlaceBranch [rest, pc, labels, scope, rev, key, [233], tables]
+    [[?Reject : rest], pc, labels, scope, rev, tables]
+        => PlaceBranch [rest, pc, labels, scope, rev, [Abort], [233], tables]
+    [[?Abort : rest], pc, labels, scope, rev, tables]
+        => PlaceBranch [rest, pc, labels, scope, rev, [Abort], [233], tables]
+    [[op : rest], pc :: [_ : _], labels, scope, rev, tables]
+        => PlaceOperation [rest, pc, labels, scope, rev, SelectOperation [op, tables], tables]
 
-PlaceLiteral [rest, pc, labels, scope :: [levels : _], rev, key, mode]
+AfterWord [a, b, c : high :: [_ : _]] => [a, b, c : Successor high]
+PlaceOperation [rest, pc, labels, scope, rev, bytes, tables]
+    => Measure [rest, AdvanceBytes [bytes, pc], labels, scope, [RawOctets [bytes] : rev], tables]
+
+PlaceBranch [rest, pc, labels, scope, rev, target, prefix, tables]
+    => BranchAt [rest, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, scope, rev, target, prefix, tables]
+BranchAt [rest, next, labels, scope, rev, target, prefix, tables]
+    => Measure [rest, next, labels, scope, [Rel32 [prefix, target, next] : rev], tables]
+
+PlaceLiteral [rest, pc, labels, scope :: [levels : _], rev, key, mode, tables]
     => MeasuredLiteral [
-        rest, NextPC [NextOperation pc], labels, rev,
-        Located [NumericCode [key, levels], key, scope], mode, key
+        rest, pc, labels, rev,
+        Located [NumericCode [key, levels], key, scope], mode, key, tables
     ]
+MeasuredLiteral [rest, pc, labels, rev, [load, page, n, scope], mode, key, tables]
+    => InlineWord [
+        rest, pc, labels, scope, rev, tables, SelectOperation [LoadAt [load, mode], tables],
+        LiteralData [page, key, n]
+    ]
+LiteralData
+    [1, key, n] => Literal [key, n]
+    [page, _, n] => RawOctets [[0, n, page, 3, 0, 0, 0, 0]]
 
-MeasuredLiteral
-    [rest, pc, labels, rev, [load, 1, n, scope], mode, key]
-        => Measure [rest, pc, labels, scope, [Literal [key, n], LoadAt [load, mode] : rev]]
-    [rest, pc, labels, rev, [load, page, n, scope], mode, _]
-        => Measure [rest, pc, labels, scope, [Literal [[0, n, page, 3, 0, 0, 0, 0]], LoadAt [load, mode] : rev]]
+InlineWord [rest, pc, labels, scope, rev, tables, bytes, data]
+    => Measure [rest, AfterWord AdvanceBytes [bytes, pc], labels, scope,
+        [data, RawOctets [bytes] : rev], tables]
+
 LoadAt
     [load, [?PairFrom, to]] => PairFrom [load, to]
     [_, ?TestWord] => TestWord

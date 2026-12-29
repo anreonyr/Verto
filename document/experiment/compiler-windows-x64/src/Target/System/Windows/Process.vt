@@ -7,7 +7,7 @@ IoFailure
 
 WindowsStart ~ => [
     ;; mov r14,[rip + (0x1108 - 0x2007)] loads the relocated text base.
-    RawOctets [[76, 139, 53, 1, 241, 255, 255]],
+    LoadQ [R14, RipAt [[1, 241, 255, 255]]],
     SubtractDword [Rsp, [136, 1, 0, 0]],
     Effective [Rbp, DirectAt [Rsp, [0, 1, 0, 0]]],
     ImmediateD [Rcx, [246, 255, 255, 255]],

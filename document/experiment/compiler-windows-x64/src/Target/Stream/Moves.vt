@@ -1,7 +1,7 @@
 
-;; Register locals and the frame share one reader interface. Each
-;; side of a two-move operation occupies eight bytes. Frame offsets
-;; are a checked slot number times the machine word size.
+;; Register locals and the frame share one reader interface. Two moves
+;; concatenate their native encodings. A frame displacement is the
+;; checked slot number times the machine word size.
 ReadSites d => [
     [InputRoot, [MoveQ [d, Rbx]]],
     [Nil, [ImmediateD [d, NilOffset ~]]],
@@ -26,12 +26,11 @@ FollowSites ~ => [
     [GetSymbol, [TransferTo ReadNamedHead]]
 ]
 
-HalfEncoding [t, [name, code]] => [name, HalfPacket [t, code]]
-FrameSlot [[t, op, r], [n : low]] => [n, HalfPacket [
+FrameSlot [[t, op, r], [n : low]] => [n, InstructionBytes [
     t, [[op, r, IndexAt [R15, Rdi, LowDword [t, [., ., . : low]]]]]
 ]]
 MoveTable [t, op, r, fixed, indices] => [
-    Map [With [HalfEncoding, t], fixed],
+    Map [With [FixedEncoding, t], fixed],
     Map [With [FrameSlot, [t, op, r]], indices]
 ]
 MoveTables [t, indices] => [
@@ -54,4 +53,4 @@ PairTargets [t, labels] => Map [With [MakeReader, [t, labels]], [
     [PopHead, ContinueHead]
 ]]
 MakeReader [[t, labels], [op, key]]
-    => [op, HalfPacket [t, [ImmediateD [R10, LowDword [t, OffsetOf [[key], labels]]]]]]
+    => [op, InstructionBytes [t, [ImmediateD [R10, LowDword [t, OffsetOf [[key], labels]]]]]]

@@ -1,4 +1,4 @@
-MoveQ MoveD ImmediateD ImmediateQ AddQ SubtractQ CompareQ ClearQ AddByte SubtractByte CompareByte AndByte ShiftLeft ShiftRight ShiftByCount AddDword SubtractDword CompareDword AndDword JumpThrough CallThrough JumpMemory CallMemory PopRegister WindowsCall RawOctets
+MoveQ MoveD ImmediateD ImmediateQ AddQ SubtractQ CompareQ ClearQ AddByte SubtractByte CompareByte AndByte ShiftLeft ShiftRight ShiftByCount AddDword SubtractDword CompareDword AndDword JumpThrough JumpMemory CallMemory LinkThrough WindowsCall RawOctets
 ;; Intel destination-first order. A dword destination zero-extends.
 ;; Always emit REX for memory bytes so SIL, DIL, SPL and BPL stay addressable.
 
@@ -35,10 +35,10 @@ EncodeInstruction
     [t, [?Effective, r, address]] => MemoryEncoding [t, *, [141], r, address]
 
     [t, [?JumpThrough, r]] => GroupCode [t, 255, (*..), r, ~]
-    [t, [?CallThrough, r]] => GroupCode [t, 255, (.*.), r, ~]
     [t, [?JumpMemory, addr]] => MemoryEncoding [t, ., [255], Rsp, addr]
     [t, [?CallMemory, addr]] => MemoryEncoding [t, ., [255], Rdx, addr]
-    [t, [?PopRegister, r]] => PopCode [t, RegisterBits r]
+    [t, [?LinkThrough, addr]] => EncodeLink [t, EncodeInstruction [t, JumpMemory [addr]]]
+
     [t, [?WindowsCall, service]] => EncodeInstruction [t, CallMemory [ImportSlot service]]
     [_, [?RawOctets, bytes]] => bytes
 
@@ -50,6 +50,12 @@ DirectCode [t, width, op, r, base, rest]
 ImmediateCode [t, w, reg, bytes] => [
     Rex [t, w, (....), (....), reg], Octet [t, [*, ., *, *, * : LowIndex reg]] : bytes
 ]
-PopCode [t, reg] => [Rex [t, ., (....), (....), reg], Octet [t, [., *, ., *, * : LowIndex reg]]]
+
+;; A transfer with a link uses LEA on the instruction pointer. The
+;; four-byte jump reaches a dispatch slot in the native entry frame.
+;; Neither the normal nor the hardware shadow stack acquires a return.
+EncodeLink [t, jump :: [_, _, _, _]] => Append [
+    EncodeInstruction [t, Effective [Rax, RipAt [[4, 0, 0, 0]]]], jump
+]
 
 InstructionBytes [t, rows] => FlatMap [With [EncodeInstruction, t], rows]

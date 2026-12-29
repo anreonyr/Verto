@@ -1,11 +1,15 @@
-NearCall NearJump JumpIf IsEqual IsDifferent IsBelow IsAbove IsAtLeast IsAtMost BodyOffset ProgramOffset Rel32 InlineTarget ProgramField
+NearJump JumpIf IsEqual IsDifferent IsBelow IsAbove IsAtLeast IsAtMost BodyOffset ProgramOffset Rel32 InlineTarget ProgramField
 ;; The byte cursor is a little-endian bit string. Labels precede the
-;; first byte of their row. Both rel32 jumps and calls use the address
+;; first byte of their row. The origin of a rel32 jump is the address
 ;; immediately following the displacement. No instruction needs a host linker.
 
 AdvanceBytes
     [~, cursor] => cursor
-    [[_ : more], cursor] => AdvanceBytes [more, Successor cursor]
+    [[_, _, _, _, _, _, _, _ : more], [a, b, c : high :: [_ : _]]]
+        => AdvanceBytes [more, [a, b, c : Successor high]]
+    [[_, _, _, _ : more], [a, b : high :: [_ : _]]]
+        => AdvanceBytes [more, [a, b : Successor high]]
+    [[_ : more], cursor :: [_ : _]] => AdvanceBytes [more, Successor cursor]
 
 ConditionOpcode
     ?IsEqual => 132
@@ -21,8 +25,6 @@ PlaceRows
     [~, _, pc, labels, rev] => [pc, labels, Reverse rev]
     [[[?Label : name] : rest], t, pc, labels, rev]
         => PlaceRows [rest, t, pc, Insert [name, pc, labels], rev]
-    [[[?NearCall, name] : rest], t, pc, labels, rev]
-        => PlaceRelative [[232], name, rest, t, pc, labels, rev]
     [[[?NearJump, name] : rest], t, pc, labels, rev]
         => PlaceRelative [[233], name, rest, t, pc, labels, rev]
     [[[?JumpIf, condition, name] : rest], t, pc, labels, rev]

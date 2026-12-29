@@ -1,7 +1,7 @@
 DispatchHead ReturnSpine ReturnConstructor ContinueHead
-;; The short displacement is relative to RBP. An indirect call enters
+;; The short displacement is relative to RBP. A linked transfer enters
 ;; a link-capturing stub. A tail jump enters the body itself. Dispatch
-;; slots occupy the negative half of the frame and the word at zero.
+;; slots occupy the 128 bytes immediately below RBP.
 
 DispatchTable ~ => [
     [MakePair, 248, [ConstructPair]],
@@ -19,11 +19,10 @@ DispatchTable ~ => [
     [CompareTree, 152, [CompareValues]],
     [Invoke, 144, [InvokeWithArgument]],
     [GiveBack, 136, [ReturnValue]],
-    [Abort, 128, [ServiceFailure]],
-    [DispatchHead, 0, [DispatchHead]]
+    [DispatchHead, 128, [DispatchHead]]
 ]
 
-DirectTransfer op => ContainsFlat [op, [Publish, GiveBack, Abort]]
+DirectTransfer op => ContainsFlat [op, [Publish, GiveBack]]
 DispatchEntry [op, key] => Branch [DirectTransfer op, key, [CaptureLink, ReaderReturn : key]]
 InstallEntry [op, offset, key] => [
     BodyOffset [Rax, DispatchEntry [op, key]],
@@ -41,7 +40,7 @@ DispatchStubs slots => Concat [
 
 EntryOffset [offset, _] => offset
 TransferTo op => SlotTransfer [op, FrameAt [EntryOffset Find [op, DispatchTable ~]]]
-SlotTransfer [op, address] => Branch [DirectTransfer op, JumpMemory [address], CallMemory [address]]
+SlotTransfer [op, address] => Branch [DirectTransfer op, JumpMemory [address], LinkThrough [address]]
 
 ;; The existing indirect application rule passes [head : input]. Keep
 ;; the dynamic head suspended until its form is required. A pair resumes

@@ -18,13 +18,14 @@ StreamRuntime slots => Concat [
 ]
 
 RuntimeLayout [entry, ops, t, [size, labels, rows]] => PlacedStream [
-    entry, t, labels, rows, FillWith [144, FillCount [(...), size]],
-    Measure [ops, BeginAt LowDword [t, AlignSize [(...), size]], ~, Positions CodeRange ~, ~]
+    entry, t, labels, rows,
+    Measure [ops, size, Insert [[Abort], OffsetOf [[Abort], labels], ~],
+        Positions CodeRange ~, ~, StreamTables [t, labels]]
 ]
 
-PlacedStream [entry, t, labels, rows, gap, [size, names, ops]] => WindowsImage [
+PlacedStream [entry, t, labels, rows, [size, names, ops]] => WindowsImage [
     t, size, EmitInstructions [
-        rows, t, labels, OffsetOf [entry, names],
-        Append [gap, EmitProgram [ops, names, StreamTables [t, labels], FilePadding size]]
+        rows, t, labels, LowDword [t, OffsetOf [entry, names]],
+        EmitProgram [ops, t, names, FilePadding size]
     ]
 ]

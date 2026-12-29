@@ -1,12 +1,15 @@
 CaptureLink
-;; CallBlock captures the return PC at a tiny entry stub. Its first
-;; instruction removes the hardware return address. Language continuations
-;; are always explicit, including calls into the collector and the reader.
+;; Capture the PC after a five-byte near jump with a RIP-relative LEA.
+;; Enter on the same native stack and keep the logical link as an offset.
+;; Windows API calls are the only operations that use native CALL/RET.
 
 SelectTransfer
     [?At : key] => [[Label : key]]
     [?Go : key] => [NearJump [key]]
-    [?CallBlock, link, key] => [NearCall [[CaptureLink, link : key]]]
+    [?CallBlock, link, key] => [
+        Effective [Rax, RipAt [[5, 0, 0, 0]]],
+        NearJump [[CaptureLink, link : key]]
+    ]
     [?BackTo : link] => EnterCode [link, 0]
     [?ResumeAfter : link] => EnterCode [link, WordSize ~]
     [?ContinueAt : target] => EnterCode [target, 0]
@@ -32,7 +35,7 @@ ConditionFor
     ?Smaller => IsBelow
 
 LinkStub [link : key] => Concat [
-    [[Label, CaptureLink, link : key], PopRegister [Rax], SubtractQ [Rax, R14]],
+    [[Label, CaptureLink, link : key], SubtractQ [Rax, R14]],
     WriteRole [link, Rax],
     [NearJump [key]]
 ]
