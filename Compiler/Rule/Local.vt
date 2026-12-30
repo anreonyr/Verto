@@ -54,7 +54,7 @@ TableBody [key, expr, arms, names, env]
 ReadArms
     [~, _, _, _, _] => ~
     [[[pat, rhs] : rest], names, env, key, slot]
-        => [ReadArm [pat, rhs, Append [Decl [rhs, InnerKey, Decl [pat, InnerKey, ~]], names], env, CaseKey [key, slot]] : ReadArms [rest, names, env, key, [1 : slot]]]
+        => [ReadArm [pat, rhs, Enclose [Decl [rhs, InnerKey, Decl [pat, InnerKey, [~, ~]]], names], env, CaseKey [key, slot]] : ReadArms [rest, names, env, key, [1 : slot]]]
 
 ReadArm [pat, rhs, names, env, key]
     => ArmTree [CaseTree [pat, names, [2 : key]], rhs, names, env, key]

@@ -90,6 +90,42 @@ def bindings(work):
     expect([unit("A", "Run Run", "Run x => x")], ord("R"))
     expect([unit("A", "Run Missing", "Run x => x")], ord("M"))
     expect([app(("B", "Left", "Alias"), ("B", "Left", "Alias")), provider], ord("A"))
+
+    # Check local names against aliases from the last declaration back to the first.
+    # Here an imported alias conflicts with both a head and a private name.
+    aliases = [("B", "@Q", "Tag"), ("B", "@J", "Olive"), ("B", "Left", "Leaf")]
+    defs = ["Run x => x", "Leaf !Tag => ~", "Olive x => x"]
+    for lines, first in ((defs, "O"), (defs[::-1], "T")):
+        expect([unit("A", "Run", "\n".join(lines), aliases), provider], ord(first))
+
+    # The first row in an empty environment needs no local spelling.
+    # Closing it asks for the remote word. An export or a second declaration
+    # can instead force the export spelling or the alias first.
+    vocabulary = unit("B", "First Last", atoms="First Last")
+    for body, public, first in (("", "", "Q"), ("", "@V", "V"), ("Run x => x", "Run", "K")):
+        expect([unit("A", public, body, [("B", "@Q", "@K")]), vocabulary], ord(first), "@Z")
+    for words, first in (("First Last First Last", "L"), ("Last First Last First", "F")):
+        expect([app(("B", words)), vocabulary], ord(first))
+
+    # A shared prefix copied into two arms has one site. An imported
+    # name still conflicts even when its provider exports a shared word.
+    copied = "Main _ => First ?T\nFirst !T\n    => [89]\n    => [78]"
+    nested = ("Main x => Check [[!T,T],?T]\nCheck [[v,v],w] => [Same [v,w]]\n"
+              "Same [a,a] => 89\nSame _ => 78")
+    for body, result, imported in ((copied, b"Y", ord("T")), (nested, b"N", b"N")):
+        image = invoke("build/run", COMPILER, data=f"T0 T T0 T\n{body}".encode()).stdout
+        execute(work, image, result)
+        expect([unit("A", "Main", body, atoms="T T0")], result, "Main")
+        imports = [("B", "First", "T")]
+        expect([unit("A", "Main", body, imports), vocabulary], imported, "Main")
+
+    # Each terminal remains distinct from its extensions, including
+    # when the same rows become an interface and then local aliases.
+    words = "Read Read0 Read01"
+    reader = unit("B", words, "Read _ => 65\nRead0 _ => 66\nRead01 _ => 67")
+    expect([unit("A", "Run", "Run x => [Read01 x,Read x,Read0 x]", [("B", words)]),
+            reader], b"CAB")
+
     # External words and project spellings must survive ordinary punctuation
     # decoding. Even unused aliases and shared names are declarations.
     for word in ("|", "&", "a&b", "a|b", "x->y", "x<-y", "//Bad", "x//y"):

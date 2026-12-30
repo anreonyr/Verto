@@ -22,26 +22,48 @@ FollowPort
 ReadLink [[read : tree], scopes, link] => read [[scopes, ~, tree], link]
 OpenLink [args, [port, name]] => port [args, name]
 
-;; Walk the spine before inspecting collisions. Each scope supplies
-;; its own insertion rule, without opening the value of any binding.
+UnitBindings [local, shared, imports]
+    => CheckedScope [local, BindRows [shared, imports], imports]
+
+;; Walk the spines before checking collisions. The first row in an
+;; empty index can still have an unopened spelling.
 BindRows
-    [~, _, names] => names
-    [[row :: [name, _, _] : more], bind, names]
-        => BindRows [more, bind, bind [Find [name, names], name, row, names]]
+    [~, env] => env
+    [[row :: [_, _, _] : more], env] => BindRows [more, BindRow [env, row]]
 
-FreshName [~, _, row, names] => [row : names]
+BindRow [[rows, index], row :: [name : fields]]
+    => PutWord [name, fields, index]
+        next :: [_ : _] => [[row : rows], next]
 
-;; Install every value, including an unused reference, before compiling this scope.
+;; Collect already checked local sites. A local may shadow every
+;; shared word, but no alias, even one that will yield a shared word.
+CheckedScope [[keys, local], [rows, outer], [_, imported]]
+    => CheckAliases [keys, imported, [rows, local, outer]]
+
+CheckAliases
+    [_, ~, env] => env
+    [~, _, env] => env
+    [[name : more], imported, env]
+        => FreshLocal [FindWord [name, imported, ~], name, more, imported, env]
+
+FreshLocal [~, _, more, imported, env] => CheckAliases [more, imported, env]
+
+NamedIn [[_, local, outer], name] => FindWord [name, local, FindWord [name, outer, ~]]
+
+;; Local spellings are nonempty by construction. Check shared names
+;; and finish even unused imports, remote reader before local spelling.
 CloseNames
-    [~, args, rows, names] => [CompiledScope [rows, Reverse names], args]
-    [[[name, _, read] : more], args, rows, names]
-        => BoundName [read [args, ~], name, more, rows, names]
+    [env :: [~, _, _], args, rows] => [CompiledScope [rows, With [NamedIn, env]], args]
+    [[[[name, ~, read] : more], local, outer], args, rows]
+        => BoundName [read [args, ~], name, more, rows, local, outer]
+    [[[[name :: [_ : _], _, _] : more], local, outer], args, rows]
+        => CloseNames [[more, local, outer], args, rows]
 
-BoundName [[[origin, key :: [_ : _]] : args], name :: [_ : _], more, rows, names]
-    => CloseNames [more, args, rows, [[name, origin, key] : names]]
+BoundName [[binding :: [_, [_ : _]] : args], name :: [_ : _], more, rows, local, outer]
+    => CloseNames [[more, local, BindWord [name, binding, outer]], args, rows]
 
 ;; The same lookup as Identity, restricted to callable declarations.
-BoundHead [name, names] => HeadKey Find [name, names]
+BoundHead [name, names] => HeadKey names name
 HeadKey
     [?Head, key] => key
     _ => ~
@@ -52,11 +74,11 @@ Found [[_, value], _] => value
 
 ;; Keep the spelling next to the lookup that can reject it. Passing the
 ;; original argument does not request an additional projection.
-Identity [name, names] => Found [Find [name, names], name]
+Identity [name, names] => Found [names name, name]
 
 ;; Within a group, local declarations precede outer names.
 Scoped [ts, side, locals, names]
-    => ReadResolve [ts, side, locals, Append [Decl [ts, InnerKey, ~], names]]
+    => ReadResolve [ts, side, locals, Enclose [Decl [ts, InnerKey, [~, ~]], names]]
 
 ReadResolve
     [~, side, locals, names] => ~

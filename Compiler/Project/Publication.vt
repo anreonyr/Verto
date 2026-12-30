@@ -1,12 +1,12 @@
 OwnedKey [owner, name] => [253 : Append [owner, [0 : name]]]
 
 ;; Declaration sites come from the ordinary reader. The scope qualifies only their values.
-PrivateKey [owner, [_, name, origin]] => With [FixedKey, [origin, OwnedKey [owner, name]]]
-SharedRow name => [name, Outside, With [FixedKey, [Outside, name]]]
+PrivateKey [owner, [_, name, _]] => OwnedKey [owner, name]
+SharedRow name => [name, Outside, name]
 
 DeclareUnit [owner, pos, rows, atoms, imports, out]
-    => Interface [rows, BindRows [Collect [rows, With [PrivateKey, owner], ~], DeclareAs,
-        BindRows [Map [SharedRow, atoms], FreshName, BindRows [imports, FreshName, ~]]], out, pos]
+    => Interface [rows, UnitBindings [Collect [rows, With [PrivateKey, owner], ~],
+        Map [SharedRow, atoms], BindRows [imports, [~, ~]]], out, pos]
 
 Interface [rows, names, out, pos] => Visible [SelectNames [out, names, pos, ~, ~], rows, names]
 Visible
@@ -30,11 +30,15 @@ InstancePort [_, _, port] => port
 SelectNames
     [~, _, _, _, selected] => selected
     [[name : more], names, unit, pos, selected]
-        => SelectName [Find [name, names], name, more, names, unit, pos, selected]
+        => SelectName [NamedIn [names, name], name, more, names, unit, pos, selected]
 
-SelectName [[_, read], name, more, names, unit, pos, selected]
-    => PutWord [name, [read, AliasPath [pos, unit]], selected]
+SelectName [binding :: [_, _], name, more, names, unit, pos, selected]
+    => PutWord [name, [PublicReader binding, AliasPath [pos, unit]], selected]
         next :: [_ : _] => SelectNames [more, names, unit, AdvanceSlot pos, next]
+
+PublicReader
+    [~, read] => read
+    binding => With [FixedKey, binding]
 
 ;; Encode the local slot first. One terminator separates it from
 ;; the unit's bits. A single export needs only that terminator.
@@ -96,7 +100,7 @@ RequiredKey [read :: [_ : _], _] => read
 CompileScopes
     [~, _, _] => ~
     [[[rows, bindings, _] : rest], args, emit]
-        => emit [CloseNames [bindings, args, rows, ~], rest]
+        => emit [CloseNames [bindings, args, rows], rest]
 
 ClosedScope [[scope, args], rest] => [scope : CompileScopes [rest, args, ClosedScope]]
 

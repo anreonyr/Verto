@@ -3,7 +3,15 @@ ReadRows [text, path]
 
 CompiledScope [rows, names] => [CompileAll [rows, names], names]
 ScopeRows [rules, _] => rules
-SourcePaths [rows, public] => CompiledScope [rows, Collect [rows, RootKey, public]]
+ExternalNames [public, name] => Find [name, public]
+
+Enclose
+    [[~, _], outer] => outer
+    [[_, index], outer] => With [ScopeLookup, [index, outer]]
+ScopeLookup [[index, outer], name] => FindWord [name, index, outer name]
+
+SourcePaths [rows, public]
+    => CompiledScope [rows, Enclose [Collect [rows, RootKey, public], With [ExternalNames, public]]]
 
 ;; The rules and their entry share the completed lexical environment.
 Compile [input, public] => SourcePaths [ReadRows [input, ~], public]

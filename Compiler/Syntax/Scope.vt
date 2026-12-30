@@ -104,18 +104,20 @@ RootKey
 InnerKey [_, _, site] => [0 : site]
 
 ;; Only a declaration in the enclosing vocabulary can be shadowed.
-DeclareAs
-    [~, _, row, env] => [row : env]
-    [[?Outside, _], _, row, env] => [row : env]
-    [[prior, _], name, [_, site, _], env] => Repeated [SameTree [prior, site], name, env]
+Declared
+    args :: [~ : _] => AddBinding args
+    args :: [[?Outside, _] : _] => AddBinding args
+    [[prior, _], name, site, _, env] => Repeated [SameTree [prior, site], name, env]
 
-Declared [prior, name, origin, key, env]
-    => DeclareAs [prior, name, [name, origin, key [prior, name, origin]], env]
+;; Keep just the reverse declaration order for conflicts with imports.
+;; A repeated site reuses both the original index and that order.
+AddBinding [prior, name, site, key, [words, index]]
+    => [[name : words], BindWord [name, [site, key [prior, name, site]], index]]
 
 ;; Match every head before opening a body. The first item demanded
 ;; from the reversed list comes from the last body, then its arguments,
 ;; then its head. Keep the source identity, without looking it up yet.
-Collect [rows, key, env] => Declare [Reverse RowNames [rows, ~], key, env]
+Collect [rows, key, public] => Declare [Reverse RowNames [rows, ~], key, public, [~, ~]]
 RowNames
     [~, back] => back
     [[[[[?Id, head : _] : args], body] : rest], back]
@@ -123,7 +125,7 @@ RowNames
 
 ;; A block contributes only its expression. Finish the outer suffix
 ;; before inspecting an application argument, as in a nested lookup.
-Decl [tokens, key, env] => Declare [Reverse NamesIn [tokens, ~], key, env]
+Decl [tokens, key, env] => Declare [Reverse NamesIn [tokens, ~], key, ~, env]
 NamesIn
     [~, back] => back
     [[[?Block, expr, _]], back] => NamesIn [expr, back]
@@ -131,10 +133,8 @@ NamesIn
     [[?NewKey, [?Id, name : site] : more], back] => NamesIn [more, [[name, [0 : site]] : back]]
     [[_ : more], back] => NamesIn [more, back]
 
-;; Find needs the outer cell of the previous table before comparing
-;; keys. A successful declaration always leaves a row, even on repeat.
 Declare
-    [~, _, env] => env
-    [[[name, origin] : more], key, env]
-        => Declared [Find [name, env], name, origin, key, env]
-            next :: [_ : _] => Declare [more, key, next]
+    [~, _, _, env] => env
+    [[[name, origin] : more], key, public, env :: [_, index]]
+        => Declared [FindWord [name, index, Find [name, public]], name, origin, key, env]
+            next :: [_ : _] => Declare [more, key, public, next]
