@@ -94,7 +94,7 @@ Displace
 ;; A tail transfer moves Result into Subject before JAL. A guard skips the
 ;; entire following packet on success and jumps from its first word on failure.
 JumpTo [key, from, labels, table]
-    => JumpEncoding [Displace [TargetWord [BoundValue [Lookup [key, labels]]], from, .], table]
+    => JumpEncoding [Displace [PositionOf [key, labels], from, .], table]
 
 TargetWord [[_, word]] => word
 TargetAddress [octets, _] => octets

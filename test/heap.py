@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 from native import COMPILER, SUFFIX, run, save, metrics
 from runtime import variant
-from tool.bootstrap import execute, project, HOST
+from host import execute, project, HOST
 
 
 def check(root, drivers, source):

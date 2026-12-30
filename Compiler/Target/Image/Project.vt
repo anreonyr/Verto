@@ -6,12 +6,12 @@ Main ~ => [
         "State.vt",
         "Stream.vt"
     ],
-    "Addi AtomPool AtomTag Beq Bltu Bne Boot Data DelayTag Empty Entry Extent HeapBase InitialBytes InstructionPacket Jal Label Literal MaximumBytes Neg NilTag PairFrom PairTag Pointer Recur RelativeEdge Reloc StackBase Staging Store TestWord WriteJump Zero",
+    "Addi AtomPool AtomTag Beq Bltu Bne Boot Data DelayTag Empty Extent HeapBase InitialBytes InstructionPacket Jal Label Literal MaximumBytes Neg NilTag PairFrom PairTag Pointer Recur RelativeEdge Reloc StackBase Staging Store TestWord WriteJump Zero",
     [
         [[~, "/Sequence", ["Project.vt", "Main"]], "Any Append Branch Concat ContainsFlat Map No Pass Reverse With Yes ZipWith"],
         ["Compiler", "Alphabet BoundValue CodeAt CodeRange EncodeFields Hex IndexLabels InitialRegion Insert Located Lookup MaximumRegion NumericCode PacketIndex Positions"],
         ["ISA", "Assemble JumpOctets MayStop Numbers ResolveCode Widen Words"],
         ["Services", "StateErrors StateExit"]
     ],
-    "AlignStream Displace GatePackets Header Image JoinWords JumpTo LayoutCode Locate Origin PacketSize PlaceCode PointerAt PositionOf Splice StackGuardPage StateImage TargetAddress WritePair"
+    "AlignStream Displace GatePackets Header Image JoinWords JumpTo Locate Origin PacketSize StreamImage PointerAt PositionOf Splice StackGuardPage StateImage TargetAddress WritePair"
 ]

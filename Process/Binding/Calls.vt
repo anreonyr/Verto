@@ -1,0 +1,74 @@
+;; The caller passes one argument. A two-field service matches an ordinary
+;; pair and passes its two byte lists in observation order to the target.
+Services ~ => [
+    Row [[254,14], [At [Receive]]],
+    Bytes [[254,15], ValidateOutput],
+    Row [[254,16], [At [CommandLine]]],
+    Row [[254,17], [At [ReadSelf]]],
+    Bytes [[254,18], ReadFile],
+    Fields [[254,19], WriteFile, Path, Data],
+    Fields [[254,20], RunImage, Data, Path],
+    Bytes [[254,21], Report],
+    Row [[254,22], [At [ServiceFailure]]]
+]
+
+Bytes [name, target] => Row [name, [At [target] : VariableTerm [name]]]
+Fields [name, target, left, right] => [
+    PairTerm [AtomTerm [name], PairTerm [VariableTerm [left], PairTerm [VariableTerm [right], ~]]],
+    [At [target] : PairTerm [VariableTerm [Path], VariableTerm [Data]]]
+]
+
+;; Validation may enter another service. Keep the argument rooted and
+;; do not claim the port until all its fields have been observed.
+One [service] => [
+    At [service],
+    CallBlock [ReaderReturn, [CheckBytes]],
+    Request [BeginRequest],
+    CallBlock [ReaderReturn, [SendBytes]],
+    Request [service]
+]
+
+Two [service] => [
+    At [service],
+    Cell { CurrentValue FieldValue [ActiveArgument, FirstChild] },
+    CallBlock [ReaderReturn, [CheckBytes]],
+    Cell { CurrentValue FieldValue [ActiveArgument, SecondChild] },
+    CallBlock [ReaderReturn, [CheckBytes]],
+    Request [BeginRequest],
+    PushFrame [ActiveArgument],
+    Cell { ActiveArgument FieldValue [ActiveArgument, FirstChild] },
+    CallBlock [ReaderReturn, [SendBytes]],
+    PopFrame [ActiveArgument],
+    Request [NextField],
+    Cell { ActiveArgument FieldValue [ActiveArgument, SecondChild] },
+    CallBlock [ReaderReturn, [SendBytes]],
+    Request [service]
+]
+
+Calls root => [[Begin], [Finish], Concat [
+    [
+        At [Begin], Cell { CurrentValue ActiveArgument }, Go root,
+        At [CommandLine], Request [CommandLine, [Receive], [ReturnEmpty]],
+        At [ReadSelf], Request [BeginRequest], Request [ReadSelf]
+    ],
+    One [ReadFile], Two [WriteFile], Two [RunImage], One [Report],
+    [
+        At [Receive], Cell { ActiveArgument NilValue },
+        Cell { LocalValue NilValue }, Cell { LocalBase Nothing }
+    ],
+    ReceiveInput [Go [ReturnValue]],
+    [
+        At [ValidateOutput], CallBlock [ReaderReturn, [CheckBytes]],
+        CallBlock [ReaderReturn, [SendBytes]],
+        At [ReturnEmpty], Cell { CurrentValue NilValue }, Go [ReturnValue],
+        At [CheckBytes], PushFrame [ReaderReturn]
+    ],
+    ValidateBytes [Verified],
+    [
+        At [Verified], PopFrame [ReaderReturn], BackTo ReaderReturn,
+        At [SendBytes], PushFrame [ReaderReturn]
+    ],
+    SendOutput [PopFrame [ReaderReturn], BackTo ReaderReturn],
+    [Request [HostServices, [Receive]], At [Finish]],
+    Termination ~
+]]

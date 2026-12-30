@@ -1,0 +1,86 @@
+;; The memory transport has the same read/write contract as process I/O.
+Port ~ => PointerAt [Rsp, 72]
+Mode ~ => PointerAt [Rsp, 80]
+Standard ~ => [
+    ClearQ [Rax], StoreQ [Rax, Mode ~]
+]
+
+;; The process prologue jumps over this second entry. A caller supplies
+;; a fresh native frame, an isolated arena and a memory port. No OS loader
+;; or executable header is needed by the procedure itself.
+ProcedureEntry ~ => [
+    NearJump [[OpenProcess]],
+    RawOctets [[86,84,1,0]],
+    ImmediateD [Rax, [2,0,0,0]], StoreQ [Rax, Mode ~],
+    StoreQ [Rcx, Port ~],
+    Effective [Rbp, DirectAt [Rsp, [0,1,0,0]]],
+    NearJump [[StartInstance]],
+    Label [OpenProcess]
+]
+
+;; A memory completion uses exactly the same token staging area as the
+;; system adapters. The port holds input cursor/end and output cursor/end.
+PortRead [ok, failed] => Concat [
+    [LoadQ [Rax, Mode ~], CompareByte [Rax, 0], JumpIf [IsEqual, [OrdinaryRead]],
+     LoadQ [R11, Port ~], LoadQ [Rdx, PointerAt [R11, 0]],
+     LoadQ [R13, PointerAt [R11, 8]], SubtractQ [R13, Rdx], JumpIf [IsEqual, ok]],
+    ReadRole [Rcx, Offered],
+    [CompareQ [R13, Rcx], JumpIf [IsAtMost, [ReadLimit]], MoveQ [R13, Rcx],
+     Label [ReadLimit], MoveQ [Rcx, R13]],
+    ReadRole [R10, StreamCursor],
+    [
+        AddQ [R10, R15], Label [ReceiveByte],
+        LoadB [Rax, PointerAt [Rdx, 0]], ShiftLeft [Rax, 8], AddDword [Rax, AtomOffset ~],
+        StoreQ [Rax, PointerAt [R10, 0]], AddByte [Rdx, 1], AddByte [R10, 8],
+        SubtractByte [Rcx, 1], JumpIf [IsDifferent, [ReceiveByte]],
+        StoreQ [Rdx, PointerAt [R11, 0]], NearJump [ok], Label [OrdinaryRead]
+    ],
+    SelectService [InputChunk, ok, failed]
+]
+
+PortWrite [ok, failed] => Concat [
+    [LoadQ [Rax, Mode ~], CompareByte [Rax, 2], JumpIf [IsBelow, [OrdinaryWrite]],
+     LoadQ [R11, Port ~], LoadQ [Rdx, PointerAt [R11, 16]]],
+    ReadRole [R13, Offered], ReadRole [R10, StreamCursor],
+    [
+        AddQ [R10, R15], MoveQ [Rcx, R13], AddQ [Rcx, Rdx],
+        LoadQ [Rax, PointerAt [R11, 24]], CompareQ [Rcx, Rax], JumpIf [IsAbove, failed],
+        StoreQ [Rcx, PointerAt [R11, 16]], Label [SendByte],
+        LoadB [Rax, PointerAt [R10, 1]], StoreB [Rax, PointerAt [Rdx, 0]],
+        AddByte [R10, 8], AddByte [Rdx, 1], CompareQ [Rdx, Rcx],
+        JumpIf [IsDifferent, [SendByte]], NearJump [ok], Label [OrdinaryWrite]
+    ],
+    SelectService [OutputChunk, ok, failed]
+]
+
+StreamService
+    [?ReadArguments] => ArgumentBuffer ~
+    [?CloseStream] => [
+        LoadQ [Rax, Mode ~], CompareByte [Rax, 2], JumpIf [IsDifferent, [ProcessDone]],
+        LoadQ [Rax, Port ~], JumpMemory [PointerAt [Rax, 32]], Label [ProcessDone]
+    ]
+    [?InputChunk, ok, failed] => PortRead [ok, failed]
+    [?OutputChunk, ok, failed] => PortWrite [ok, failed]
+    [?CommandLine, present, absent] => [
+        LoadQ [Rax, Mode ~], CompareByte [Rax, 1],
+        JumpIf [IsEqual, present], NearJump [absent]
+    ]
+    [?BeginRequest] => [
+        LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsDifferent, [IoFailure]],
+        ImmediateD [Rax, [3,0,0,0]], StoreQ [Rax, Mode ~]
+    ]
+    [?NextField] => [
+        LoadQ [R11, Port ~], LoadQ [Rdx, PointerAt [R11, 16]],
+        LoadQ [Rax, PointerAt [R11, 24]], CompareQ [Rdx, Rax], JumpIf [IsAtLeast, [IoFailure]],
+        StoreQ [Rdx, PointerAt [R11, 48]], ClearQ [Rax], StoreB [Rax, PointerAt [Rdx, 0]],
+        AddByte [Rdx, 1], StoreQ [Rdx, PointerAt [R11, 16]]
+    ]
+    [?ReadSelf] => HostCall [0, SelfFile]
+    [?ReadFile] => HostCall [0, PathStart]
+    [?WriteFile] => HostCall [1, PathStart]
+    [?RunImage] => HostCall [0, ApplyImage]
+    [?Report] => HostCall [0, Message]
+    [?HostServices, reply] => Concat [
+        LinkStub [ReaderReturn, CheckBytes], LinkStub [ReaderReturn, SendBytes], SystemRequests reply
+    ]
+    service => SelectService service

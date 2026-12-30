@@ -8,9 +8,10 @@ from tempfile import TemporaryDirectory
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tool import bootstrap
+import host
 from runtime import variant
 import compatibility
+import definitions
 import examples
 import fixedpoint
 import heap
@@ -26,7 +27,8 @@ def main():
     if not __debug__:
         sys.exit("Assertions are required")
     tests = dict(smoke=examples.main, language=language.main, projects=project.main,
-                 layout=layout.main, service=service.main, heap=heap.main)
+                 layout=layout.main, service=service.main, heap=heap.main,
+                 definitions=definitions.main)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", nargs="?", default="verify",
                         choices=[*tests, "verify", "fixedpoint", "reproduce", "matrix"])
@@ -36,15 +38,14 @@ def main():
     if suite == "fixedpoint":
         return
     if suite == "reproduce":
+        host.build("--reproduce")
         reproduce.reproduce()
         return
     if suite in ("verify", "matrix"):
-        transcript = bootstrap.selfhost()
-        if suite == "verify":
-            reproduce.reproduce(transcript)
+        host.build("--verify")
     else:
-        bootstrap.build()
-    if suite not in ("smoke", "service"):
+        host.build()
+    if suite not in ("smoke", "service", "definitions"):
         with TemporaryDirectory() as tmp:
             variant.observe(Path(tmp))
     for name, test in tests.items():
@@ -52,11 +53,13 @@ def main():
             print("Running", name, flush=True)
             test()
     if suite in ("verify", "matrix"):
-        builds = targets.matrix()
+        builds, transcript = targets.matrix()
+        if suite == "verify":
+            reproduce.reproduce(transcript)
         packets = compatibility.main()
         if "GITHUB_OUTPUT" in os.environ:
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as out:
-                print(bootstrap.HOST + "=" + builds + packets, file=out)
+                print(host.HOST + "=" + builds + packets, file=out)
 
 
 if __name__ == "__main__":

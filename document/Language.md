@@ -9,15 +9,21 @@ Reverse [~, acc] => acc
 Reverse [[x : xs], acc] => Reverse [xs, [x : acc]]
 ```
 
-用[本机种子](Targets.md)构建好编译器后，在仓库根目录运行以下 Python 示例。
+在 Linux x86-64 上从仓库根目录运行下列命令。第一步用[本机种子](Targets.md)构建编译器。第二步将独立源码作为原始字节交给编译器。
 
-```python
-from pathlib import Path
-from tool.bootstrap import COMPILER, OUT, SUFFIX, execute, save
+```sh
+./tool/seed-linux-x64 --build
+build/LinuxX64/verto < Main.vt > build/reverse
+chmod +x build/reverse
+printf abcd | build/reverse
+```
 
-image = execute(COMPILER, Path("Main.vt").read_bytes())
-reverse = save(OUT / ("reverse" + SUFFIX), image)
-print(execute(reverse, b"abcd").decode())
+Windows x86-64 上直接运行种子。下面用 `cmd.exe` 演示后两条命令的二进制重定向。
+
+```bat
+.\tool\seed-windows-x64.exe --build
+cmd /c "build\WindowsX64\Verto.exe < Main.vt > build\reverse.exe"
+cmd /c "<nul set /p =abcd| build\reverse.exe"
 ```
 
 标准输出为 `dcba`。独立源文件的第一行列出用空格分隔的外部名称，空行表示没有外部名称。工程中的源码从正文开始，所用外部名称和导入由该工程的 `Project.vt` 描述。

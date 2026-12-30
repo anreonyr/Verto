@@ -1,8 +1,7 @@
 
-;; Nothing in this graph allocates an argument tree on entry. These are
-;; ordinary rules producing transitions. Choices on runtime data survive
-;; as branches. A service is the only source of platform-specific effects.
-ColdStart ~ => [
+;; Set up the common roots and enter the selected boundary after the
+;; first allocation grant. No input has been requested yet.
+ColdStart begin => [
     At [RuntimeEntry],
     Cell { ActiveArgument NilValue },
     Cell { LocalValue NilValue },
@@ -11,13 +10,15 @@ ColdStart ~ => [
     Cell { Frontier ArenaBase },
     Cell { [NilValue, SlotTag] NilTag },
     Cell { [NilValue, ProofCounter] Confirmed },
-    Request [OpenRegion, [Refill], [AllocationFailure]]
+    Request [OpenRegion, begin, [AllocationFailure]]
 ]
 
-RunStream ~ => Concat [
-    ColdStart ~,
-    Stream ~,
-    ProcedureCalls ~,
+;; The entry contract supplies both ends of the outermost call.
+;; Ordinary and suspended callers still use their own return links.
+Process [begin, returned, transfers] => Concat [
+    ColdStart begin,
+    transfers,
+    ProcedureCalls returned,
     Sharing ~,
     Constructors ~,
     AllocateSlot ~,

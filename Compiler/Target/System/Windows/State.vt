@@ -47,7 +47,7 @@ WriteStatePacket ~ => Concat [
         MoveQ [Rdx, Rsi],
         MoveQ [R8, R12]
     ],
-    TransferFile [WriteFile, 56],
+    TransferFile [WriteFile, 104],
     [
         JumpIf [IsEqual, [IoFailure]],
         LoadD [Rax, PointerAt [Rsp, 40]],

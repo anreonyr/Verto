@@ -1,0 +1,22 @@
+;; Scripted responses run in the language, so no test needs to inspect
+;; or serialize the pending continuation. Letters stand for whole images.
+Main
+    ['X' : body] => RequestHead Decode [~, body, ~]
+    [drift : images] => Feed [Drive [~, 'L','-','-','v','e','r','i','f','y',0], images, drift, 'A', 'a']
+
+RequestHead
+    [[op :: 'X', program, input] : _] => [op : Frame [input, program]]
+    [bytes : _] => bytes
+Feed
+    [[['S'] : next], rest, d, current, script] => Feed [next [current], rest, d, current, script]
+    [[['R','B','u','i','l','d','.','v','t'] : next], rest, d, current, script]
+        => Feed [next [script], rest, d, current, script]
+    [[['X', [current], data] : next], [image : rest], d, current, script]
+        => CheckRun [data, [1 : Frame [Linux ~, Frame [[script], ~]]],
+            next, image, rest, d]
+    [[['L','G' : _] : next], rest, d, current, script] => Feed [next ~, rest, d, current, script]
+    [[['P', path, bytes] : next], ~, _, current, _] => CheckPublished [[path, bytes], next, current]
+    [[['E' : reason] : _], ~, _, _, _] => reason
+
+CheckRun [data, data, next, image, rest, d] => Feed [next [0, image], rest, d, image, d]
+CheckPublished [[_, [image]], next, image] => [image : RequestHead next ~]

@@ -31,12 +31,16 @@ ReadConstants ~ => [
 
 ;; The canonical one-element suffix belongs to the static atom pool.
 ;; It cannot point back into the heap, even when requested by a force.
-StaticLeaf ~ => [
-    At [MakeLeaf],
-    Cell { OwnerHead CurrentValue },
-    Cell { CurrentValue SingletonSlot OwnerHead },
-    Sequence AttachPair [CurrentValue, OwnerHead, NilValue],
-    BackTo ReaderReturn
+StaticLeaf ~ => Concat [
+    [
+        At [MakeLeaf],
+        Cell { OwnerHead CurrentValue },
+        Cell { CurrentValue SingletonSlot OwnerHead }
+    ],
+    AttachPair [CurrentValue, OwnerHead, NilValue],
+    [
+        BackTo ReaderReturn
+    ]
 ]
 
 ;; On a pending value the saved literal remains the very same reader.

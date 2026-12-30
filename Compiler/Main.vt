@@ -42,6 +42,9 @@ RunProducer [[key, data], program] => [2 : Append [key, [0 : Escape [data, Build
 ImageReply program => [0 : Build program]
 Explain program => Text [Explanation CompilePacket program, Alphabet [CodeRange ~]]
 
+Platform ~ => Start
+Start services => RunProcess [Drive, services]
+
 Main
     [2, 1 : request] => Demand [request, Explain]
     [2 : src] => Explain Standalone ReadProgram src

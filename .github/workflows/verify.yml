@@ -36,16 +36,8 @@ jobs:
             /*
             !/tool/seed-*
             /tool/${{ matrix.seed }}
-      - name: Check seed isolation
-        shell: bash
-        run: test "$(echo tool/seed-*)" = "tool/${{ matrix.seed }}"
-      - name: Cross-build Reverse directly from the native seed
-        shell: bash
-        run: |
-          python tool/bootstrap.py --target RV64I --goal Reverse
-          test ! -e build/LinuxX64/verto
-          test ! -e build/WindowsX64/Verto.exe
-          test -s build/*/RV64I/Reverse.elf
+      - name: Run the isolated seed with empty PATH and no child processes
+        run: python -Bu test/ports.py
       - name: Native fixed point, seed reproduction, regressions and cross-compilation
         id: verify
         run: python -Bu test/verify.py

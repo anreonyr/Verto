@@ -2,8 +2,8 @@
 
 ;; A two-source guard can observe two independent old fields. Both
 ;; scratch homes must be volatile, physically distinct and available.
-BuildStream [entry, ops] =>
-    Branch [CanMaterialize OperandPool ~, [0 : LinkImage [entry, ops, Alphabet [CodeRange ~]]], [5]]
+BuildStream [ops, _, steps] =>
+    Branch [CanMaterialize OperandPool ~, [0 : LinkImage [ops, steps, Alphabet [CodeRange ~]]], [5]]
 
 CanMaterialize
     [a, b : _] => Branch [All [VolatileRole, [a, b]], DistinctOperands [a, b, Pinned ~], No]
@@ -13,17 +13,7 @@ VolatileRole role => ContainsFlat [role, [VolatileLeft, VolatileRight, OperandRi
 DistinctOperands [a, b, bindings] =>
     IfSame [[Physical [a, bindings], Physical [b, bindings]], No, Yes]
 
-LinkImage [entry, ops, table] => AssembleImage [entry, ops, Machine [table, StreamTarget ~]]
+LinkImage [ops, steps, table]
+    => StreamImage [ops, table, Pinned ~, Append [Header ~, StreamTarget steps]]
 
-Machine [table, rows]
-    => Prepared [table, Pinned ~, Locate [Append [Header ~, rows], ., Origin ~, ~, ~]]
-
-Prepared [table, bindings, [start, labels, runtime]]
-    => [[table, [Numbers ~, bindings, labels]], start, runtime]
-
-AssembleImage [entry, ops, [kit, start, runtime]]
-    => Image [entry, kit, runtime, LayoutCode [PlaceCode [ops, start], ops, start]]
-
-;; The same lowered runtime is linked into every stream image. State
-;; images use the common encoder and do not need this graph.
-StreamTarget ~ => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
+StreamTarget steps => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps steps]

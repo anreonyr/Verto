@@ -1,0 +1,26 @@
+;; Ordinary filters use the same byte transfers without allocating a
+;; wrapper or exposing any host operations to a filter.
+Connect
+    [program :: [entry, _, _], ~] => TreeImage [program, ~,
+        [[Refill], [ValidateOutput], Concat [
+            ReceiveInput [Go entry], [At [ValidateOutput], Cell { ActiveArgument CurrentValue }],
+            ValidateBytes [StartOutput], SendOutput ~, Termination ~
+        ]]]
+    [[entry, rules, _], driver :: [?AtomTerm, key]]
+        => Choose [Definition [key, rules], Wrap [entry, rules, driver, [254,13], Services ~], [1]]
+    _ => [1]
+
+;; Derive the driver's arguments from the same rows we give to GroupRows.
+;; Only the selected driver sees these names. The result is never unpacked.
+Wrap [entry, rules, driver, root, rows] => TreeImage [
+    [root, [
+        Row [root, [driver : PairTerm [AtomTerm [entry], NamesOf rows]]] : Append [rows, rules]
+    ], ~],
+    [Request [ReadArguments]], Calls root
+]
+
+Row [name, body] => [PairTerm [AtomTerm [name], VariableTerm [name]], body]
+
+NamesOf
+    ~ => ~
+    [[[?PairTerm, name, _], _] : rest] => PairTerm [name, NamesOf rest]

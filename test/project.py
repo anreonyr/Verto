@@ -6,7 +6,7 @@ import tempfile
 
 from machine.packet import initial
 from native import COMPILER, MAGIC, SUFFIX, marker, run, save
-from tool.bootstrap import HOST, WINDOWS, component, generate, project as supply
+from host import HOST, WINDOWS, component, generate, project as supply
 
 
 def invoke(image, data=b"", status=0):

@@ -1,31 +1,31 @@
 ;; Lay out the runtime first. The native code follows it immediately,
 ;; and the image supplies any trailing file alignment.
-BuildStream [entry, ops] => [0 : LinkStream [entry, ops, Alphabet [CodeRange ~]]]
+BuildStream [ops, setup, steps] => [0 : LinkStream [ops, setup, steps, Alphabet [CodeRange ~]]]
 
-LinkStream [entry, ops, t] => RuntimeLayout [
-    entry, ops, t, AssembleRows [t, StreamRuntime DispatchTable ~]
+LinkStream [ops, setup, steps, t] => RuntimeLayout [
+    ops, t, AssembleRows [t, StreamRuntime [setup, steps, DispatchTable ~]]
 ]
 
-StreamRuntime slots => Concat [
-    StreamEntry ~,
+StreamRuntime [setup, steps, slots] => Concat [
+    StreamEntry ~, ProcedureEntry ~, ProcessFrame ~, Standard ~,
+    RuntimeSteps setup, [Label [StartInstance]],
     ReserveStorage ~,
     FlatMap [InstallEntry, slots],
     InstallOverflow ~,
-    RuntimeSteps RunStream ~,
+    RuntimeSteps steps,
     RuntimeSteps DispatchSteps ~,
     DispatchStubs slots,
     ServiceError ~
 ]
 
-RuntimeLayout [entry, ops, t, [size, labels, rows]] => PlacedStream [
-    entry, t, labels, rows,
-    Measure [ops, size, Insert [[Abort], OffsetOf [[Abort], labels], ~],
-        Positions CodeRange ~, ~, StreamTables [t, labels]]
+RuntimeLayout [ops, t, [size, labels, rows]] => PlacedStream [
+    t, rows,
+    Measure [ops, size, labels, Positions CodeRange ~, ~, StreamTables [t, IndexLabels labels]]
 ]
 
-PlacedStream [entry, t, labels, rows, [size, names, ops]] => Executable [
+PlacedStream [t, rows, [size, names, ops]] => Executable [
     t, size, EmitInstructions [
-        rows, t, labels, LowDword [t, OffsetOf [entry, names]],
+        rows, t, names,
         EmitProgram [ops, t, names, FilePadding size]
     ]
 ]

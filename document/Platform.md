@@ -17,12 +17,12 @@ Compare [#x, #x] => 7
 Compare _ => 13
 ```
 
-运行 `python tool/bootstrap.py` 后，在仓库根目录执行以下 Python 示例。
+在 Linux 上运行 `./tool/seed-linux-x64 --build` 或在 Windows 上运行 `.\tool\seed-windows-x64.exe --build`。以下 Python 示例借用测试工具构造并读取二进制状态包。
 
 ```python
 from pathlib import Path
 from struct import Struct
-from tool.bootstrap import COMPILER, OUT, SUFFIX, execute, save
+from test.host import COMPILER, OUT, SUFFIX, execute, save
 
 def compile_state(path):
     return save(OUT / ("state" + SUFFIX), execute(COMPILER, Path(path).read_bytes()))
@@ -49,9 +49,12 @@ for regs[5], regs[6] in [(12, 12), (12, 24)]:
 | `Platform ~` 的结果 | 入口 |
 |---|---|
 | `~` | 字节流 |
+| 已定义的规则名，如 `Start` | 将工程入口与可调用的服务传给[该规则](Targets.md#服务边界)，由它决定观察顺序 |
 | `[~]` | 无入站 Cell 的状态程序 |
 | `[[site1, site2]]` | 两个入站位置，使用默认临时寄存器与保护表 |
 | `[[site1, site2], [11, 12], [7]]` | 两个入站位置，允许借用 x11、x12，保护 x7 |
+
+入口返回值没有请求格式。旧的二元列表 `[~, ~]` 不是有效的平台声明，诊断为 `E01`。
 
 只有入口环境没有 `Platform` 规则时，才使用该环境内 `@Registers [a, b]` 模板的字段个数来选择默认入站寄存器。显式返回 `~` 就选定字节流，显式平台求值失败也不会转用模板。默认寄存器依次为 x5、x6、x7、x9、x12 至 x16、x18 至 x27、x11、x1、x3、x4，共 23 个。字段名称不影响映射。两种声明都没有时进入字节流模式。入口选择见 [Platform.vt](../Compiler/Target/ABI/Platform.vt)。
 
@@ -156,7 +159,7 @@ print(result[7], result[9])
 普通编译成功时返回 0 并输出目标镜像。语言或平台拒绝时返回 1。要单独检查平台规划，可在源码前放一个值为 2 的二进制字节。下面的两个结果对同一个寄存器要求不同的值。
 
 ```python
-from tool.bootstrap import COMPILER, execute
+from test.host import COMPILER, execute
 
 source = b"\x02\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', 5] 1 }, Cell { ['R', 5] 2 }]\n"
 print(execute(COMPILER, source).decode())

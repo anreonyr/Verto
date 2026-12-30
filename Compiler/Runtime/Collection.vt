@@ -3,25 +3,31 @@
 ;; are both empty. MarkLink is unused by the mutator. Link the work list
 ;; through the objects themselves, including its nonzero end sentinel.
 ;; The only live construction operands are the current value and head.
-CollectRoots ~ => [
-    At [Scan],
-    Cell { PendingChain NilValue },
+CollectRoots ~ => Concat [
+    [
+        At [Scan],
+        Cell { PendingChain NilValue }
+    ],
     TraceRoot ActiveArgument,
     TraceRoot LocalValue,
     TraceRoot CurrentValue,
     TraceRoot OwnerHead,
-    Cell { StackCursor StackOrigin },
+    [
+        Cell { StackCursor StackOrigin },
 
-    At [TraceStack],
-    When [EqualTo [StackCursor, StackTop], [TraceObject]],
+        At [TraceStack],
+        When [EqualTo [StackCursor, StackTop], [TraceObject]]
+    ],
     TraceRoot FieldValue [StackCursor, SavedValue],
-    Cell { StackCursor FollowingWord StackCursor },
-    Go [TraceStack]
+    [
+        Cell { StackCursor FollowingWord StackCursor },
+        Go [TraceStack]
+    ]
 ]
 
 ;; Frame links and continuations are outside the arena. A repeated root
 ;; or a back edge cannot enqueue a second copy, even before the first pop.
-TraceRoot root => Sequence [
+TraceRoot root => [
     Cell { PendingRoot root },
     CallBlock [RootReturn, [PushRoot]]
 ]
@@ -40,25 +46,31 @@ EnqueueRoot ~ => [
 
 ;; The stack may contain code or a value. On the heap only pairs have
 ;; two edges. A suspension's entry belongs to code, never to the heap.
-TraceEdges ~ => [
-    At [TraceObject],
-    When [EqualTo [PendingChain, NilValue], [Sweep]],
-    Commit [
-        Cell { TracedNode PendingChain },
-        Cell { PendingChain FieldValue [PendingChain, MarkLink] }
-    ],
-    When [EqualTo [FieldValue [TracedNode, SlotTag], PairTag], [FollowPair]],
-    When [EqualTo [FieldValue [TracedNode, SlotTag], DelayTag], [FollowCapture]],
-    Go [TraceObject],
+TraceEdges ~ => Concat [
+    [
+        At [TraceObject],
+        When [EqualTo [PendingChain, NilValue], [Sweep]],
+        Commit [
+            Cell { TracedNode PendingChain },
+            Cell { PendingChain FieldValue [PendingChain, MarkLink] }
+        ],
+        When [EqualTo [FieldValue [TracedNode, SlotTag], PairTag], [FollowPair]],
+        When [EqualTo [FieldValue [TracedNode, SlotTag], DelayTag], [FollowCapture]],
+        Go [TraceObject],
 
-    At [FollowPair],
+        At [FollowPair]
+    ],
     TraceRoot FieldValue [TracedNode, SecondChild],
     TraceRoot FieldValue [TracedNode, FirstChild],
-    Go [TraceObject],
+    [
+        Go [TraceObject],
 
-    At [FollowCapture],
+        At [FollowCapture]
+    ],
     TraceRoot FieldValue [TracedNode, DelayArgument],
-    Go [TraceObject]
+    [
+        Go [TraceObject]
+    ]
 ]
 
 ;; All live references have been traced before the first reuse. Linear

@@ -22,20 +22,20 @@ SkipPackets
     [[~ : count], points] => SkipPackets [count, points]
     [[. : count], [_ : more]] => SkipPackets [count, more]
 
-Locate [rows, bit, pc, labels, rev] => MarkRows [rows, bit, Addresses pc, ~, labels, rev]
+Locate [rows, bit, pc, labels, rev] => Indexed MarkRows [rows, bit, Addresses pc, ~, labels, rev]
+
+Indexed [start, labels, rows] => [start, IndexLabels labels, rows]
 
 MarkRows
-    [~, ., points, count, labels, rev] => [[count : points], IndexLabels labels, Reverse rev]
+    [~, ., points, count, labels, rev] => [[count : points], labels, Reverse rev]
     [[[?Label : key] : rest], bit, points, count, labels, rev]
-        => MarkRows [rest, bit, points, count, Insert [key, WordAt [AdvanceData [count : points], bit], labels], rev]
+        => MarkRows [rest, bit, points, count, Insert [key, [~, WordAt [AdvanceData [count : points], bit]], labels], rev]
     [[row :: [?Data, raw] : rest], ., points, count, labels, rev]
         => MarkRows [rest, ., points, DataPackets [raw, count], labels, [row : rev]]
     [[row :: [?Pointer : _] : rest], ., [_ : more], count, labels, rev]
         => MarkRows [rest, ., more, count, labels, [row : rev]]
     [[?Extent : rest], ., [_ : more], count, labels, rev]
         => MarkRows [rest, ., more, count, labels, [Extent : rev]]
-    [[?Entry : rest], ., [_ : more], count, labels, rev]
-        => MarkRows [rest, ., more, count, labels, [Entry : rev]]
     [[word : rest], ., points, count, labels, rev]
         => MarkRows [rest, *, points, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], .]] : rev]]
     [[word : rest], *, points :: [_ : more], count, labels, rev]
@@ -48,7 +48,7 @@ AtWord
     [[?Bltu, a, b, [?Label : key]], pc] => [RelativeEdge, Bltu, a, b, pc, key]
     [word, _] => word
 
-PositionOf [key, labels] => BoundValue [Lookup [key, labels]]
+PositionOf [key, labels] => TargetWord [BoundValue [Lookup [key, labels]]]
 
 RelativeWord [target, origin]
     => SignedDelta [Reverse Displace [target, origin, .], target, origin]

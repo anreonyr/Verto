@@ -38,6 +38,7 @@ Substitute
     [ctx, [?PairTerm, a, b], table] => PairTerm [Substitute [ctx, a, table], Substitute [ctx, b, table]]
 
 HeadValue
+    [~, position :: [?At : _], _] => position
     [~, [?VariableTerm, name], table] => HeadView BoundValue [Find [name, table]]
     row => Substitute row
 

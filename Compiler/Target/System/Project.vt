@@ -5,11 +5,11 @@ Main ~ => [
         "Process.vt",
         "State.vt"
     ],
-    "Add Addi ArenaStart AtomPool AtomTag Beq Bltu Boot Buffer Capacity Count DelayTag Ecall Empty Entry Exit First GrowRegion Heap HeapBase ImageBase IncompatibleWrites InitialBytes InputChunk InvalidAddress Jal Jalr KeepSize Label Ld Limit Lui MaximumBytes Neg NilTag OpenRegion OutputChunk PairTag ReadBytes ReadReply ResizeArena Result RuntimeEntry Sd Stack StackBase StopProcess Subject System WriteBytes WriteReply Zero",
+    "CommandLine CloseStream HostServices ServiceFailure Add Addi ArenaStart AtomPool AtomTag Beq Bltu Boot Buffer Capacity Count DelayTag Ecall Empty Exit First GrowRegion Heap HeapBase ImageBase IncompatibleWrites InitialBytes InputChunk InvalidAddress Jal Jalr KeepSize Label Ld Limit Lui MaximumBytes Neg NilTag OpenRegion OutputChunk PairTag ReadBytes ReadReply ResizeArena Result RuntimeEntry Sd Stack StackBase StopProcess Subject System WriteBytes WriteReply Zero",
     [
         [[~, "/Sequence", ["Project.vt", "Main"]], "Branch"],
         ["Compiler", "Hex WordSize"],
         ["ISA", "LeftSpare TransferWord"]
     ],
-    "BranchFailure ProcessStart ProgramStart ServiceWidth StateErrors StateExit SystemService"
+    "BranchFailure ProcessStart ServiceWidth StateErrors StateExit SystemService"
 ]

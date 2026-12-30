@@ -20,8 +20,7 @@ SelectTransfer
     [?PushFrame : fields] => SaveFrame fields
     [?PopFrame : fields] => RestoreFrame fields
     [?DropFrame : fields] => [SubtractByte [R12, FrameSpace fields]]
-    [?Request : service] => SelectService service
-    ?StartProgram => [MoveQ [R13, Rbx], ProgramOffset [Rax], AddQ [Rax, R14], JumpThrough [Rax]]
+    [?Request : service] => StreamService service
 
 EnterCode [target, skip] => Append [
     ReadExpression [Rax, target],

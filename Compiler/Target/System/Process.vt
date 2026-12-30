@@ -16,18 +16,16 @@ ProcessStart ~ => [
     Jal [Zero, Label [RuntimeEntry]]
 ]
 
-;; Pass the input root to the entry rule.
-ProgramStart ~ => [
-    TransferWord [Result, Subject],
-    Ld [First, ImageBase, Label [Entry]],
-    Jalr [Zero, First, 0]
-]
-
 ;; A block occupies the eight scratch words preceding the Nil value.
 ;; One token per word keeps the original byte service compatible.
 ServiceWidth ~ => 8
 
+;; This target provides the byte stream only. There is no host command line.
 SystemService
+    [?CommandLine, _, missing] => [Jal [Zero, [Label : missing]]]
+    [?CloseStream] => ~
+    [?HostServices, _] => ~
+    [_] => [Jal [Zero, Label [ServiceFailure]]]
     [?StopProcess, success] => ProcessExit success
     request :: [?InputChunk, _, _] => ByteService request
     request :: [?OutputChunk, _, _] => ByteService request
