@@ -1,9 +1,8 @@
-;; A stream instance uses the process handles, a duplex service port or
-;; a bounded memory stream. Only the duplex port exposes a continuation.
+;; The memory transport has the same read/write contract as process I/O.
 Port ~ => PointerAt [Rsp, 72]
 Mode ~ => PointerAt [Rsp, 80]
 Standard ~ => [
-    ClearQ [Rax], StoreQ [Rax, Mode ~], NearJump [[StartInstance]]
+    ClearQ [Rax], StoreQ [Rax, Mode ~]
 ]
 
 ;; The process prologue jumps over this second entry. A caller supplies
@@ -17,33 +16,6 @@ ProcedureEntry ~ => [
     Effective [Rbp, DirectAt [Rsp, [0,1,0,0]]],
     NearJump [[StartInstance]],
     Label [OpenProcess]
-]
-
-;; Only the service request is forced. Push its pending tail as a normal
-;; GC root before validating the head. The reply reuses ReceiveInput.
-YieldRequest ~ => Concat [
-    [Label [ValidateOutput], LoadQ [Rax, Mode ~], CompareByte [Rax, 1],
-     JumpIf [IsDifferent, [PlainOutput]]],
-    RuntimeSteps [
-        When [NotEqual [FieldValue [CurrentValue, SlotTag], PairTag], [Abort]],
-        Cell { OwnerHead FieldValue [CurrentValue, SecondChild] },
-        PushFrame [OwnerHead],
-        Cell { CurrentValue FieldValue [CurrentValue, FirstChild] },
-        Sequence ObserveValue ~
-    ],
-    [Label [PlainOutput]]
-]
-
-ResumeRequest ~ => Concat [
-    [Label [InputEnd], LoadQ [Rax, Mode ~], CompareByte [Rax, 1],
-     JumpIf [IsDifferent, [PlainInput]]],
-    RuntimeSteps [
-        PopFrame [OwnerHead],
-        CallBlock [AfterClaim, [ClaimSlot]],
-        Sequence AttachPair [ClaimedSlot, OwnerHead, ActiveArgument],
-        Cell { ActiveArgument ClaimedSlot }
-    ],
-    [Label [PlainInput]]
 ]
 
 ;; A memory completion uses exactly the same token staging area as the
@@ -81,9 +53,22 @@ PortWrite [ok, failed] => Concat [
     SelectService [OutputChunk, ok, failed]
 ]
 
-PortDone ~ => [
-    Label [Done], LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsEqual, [Serve]],
-    CompareByte [Rax, 2], JumpIf [IsDifferent, [ProcessDone]],
-    LoadQ [Rax, Port ~], JumpMemory [PointerAt [Rax, 32]],
-    Label [ProcessDone]
-]
+StreamService
+    [?ReadArguments] => ArgumentBuffer ~
+    [?CloseStream] => [
+        LoadQ [Rax, Mode ~], CompareByte [Rax, 2], JumpIf [IsDifferent, [ProcessDone]],
+        LoadQ [Rax, Port ~], JumpMemory [PointerAt [Rax, 32]], Label [ProcessDone]
+    ]
+    [?InputChunk, ok, failed] => PortRead [ok, failed]
+    [?OutputChunk, ok, failed] => PortWrite [ok, failed]
+    [?CommandLine, present, absent] => [
+        LoadQ [Rax, Mode ~], CompareByte [Rax, 1],
+        JumpIf [IsEqual, present], NearJump [absent]
+    ]
+    [?ReadSelf] => HostCall [0, SelfFile]
+    [?ReadFile] => HostCall [0, PathStart]
+    [?WriteFile] => HostCall [1, PathStart]
+    [?RunImage] => HostCall [0, ApplyImage]
+    [?Report] => HostCall [0, Message]
+    [?HostServices, reply] => SystemRequests reply
+    service => SelectService service

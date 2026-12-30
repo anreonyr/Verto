@@ -7,7 +7,6 @@ ProcessFrame ~ => Concat [
     BlockPipeSignal ~
 ]
 Arguments ~ => Concat [
-    ProcessFrame ~,
     [
         LoadQ [Rax, DirectAt [Rsp, [128,1,0,0]]], CompareByte [Rax, 1],
         JumpIf [IsAtMost, [NoArguments]], ImmediateD [Rdi, [132,3,0,0]]
@@ -51,7 +50,7 @@ CheckCharacter ~ => ~
 CheckDirectory ~ => Concat [
     [
         StoreQ [Rdi, PointerAt [Rbx, 104]], MoveQ [Rdi, Rsi],
-        CompareByte [R13, 80], JumpIf [IsDifferent, [DirectoryInfo]],
+        CompareByte [R13, 1], JumpIf [IsDifferent, [DirectoryInfo]],
         ImmediateD [Rsi, [237,1,0,0]]
     ],
     Kernel 83,

@@ -27,7 +27,7 @@ inspect = {LINUX: elf.inspect, WINDOWS: pe.inspect, RV: riscv}
 
 def bindings(inputs):
     # Provide every file. Missing input must not masquerade as a rejected binding.
-    files = {p.as_posix() for folder in ("Compiler", "Sequence") for p in Path(folder).rglob("*.vt")}
+    files = {p.as_posix() for folder in ("Compiler", "Sequence", "Process") for p in Path(folder).rglob("*.vt")}
     assert set.union(*inputs.values()) == files
     for os_name, fmt, target, other in (("Linux", "ELF", LINUX, WINDOWS), ("Windows", "PE", WINDOWS, LINUX)):
         expected = {f for f in files if f.startswith(("Compiler/Target/System/" + os_name + "/",

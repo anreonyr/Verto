@@ -1,0 +1,24 @@
+;; Ordinary filters use the same byte transfers without allocating a
+;; wrapper or exposing any host operations to a filter.
+Connect
+    [program, ~] => TreeImage [program, ~,
+        [[Refill], [ValidateOutput], Concat [
+            ReceiveInput [StartProgram], ValidateBytes ~, SendOutput ~, Termination ~
+        ]], ~]
+    [[entry, rules, _], driver :: [?AtomTerm, key]]
+        => Choose [Definition [key, rules], Wrap [entry, rules, driver, [254,13], [
+            [254,14], [254,15], [254,16], [254,17], [254,18],
+            [254,19], [254,20], [254,21], [254,22]
+        ]], [1]]
+    _ => [1]
+
+;; The wrapper only passes names. How the driver uses them is its own
+;; definition, including whether the original entry is ever demanded.
+Wrap [entry, rules, driver, root, links] => TreeImage [
+    [root, [[PairTerm [AtomTerm [root], VariableTerm [root]],
+        [driver : NamesOf [entry : links]]] : rules], ~],
+    [Request [ReadArguments]], Calls links, links
+]
+NamesOf
+    ~ => ~
+    [key : rest] => PairTerm [AtomTerm [key], NamesOf rest]

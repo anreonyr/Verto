@@ -1,7 +1,7 @@
 
 ;; A completion grants a prefix. No input byte is committed until its
 ;; whole node exists. The input head and tail remain roots over a claim.
-ReceiveInput ~ => [
+ReceiveInput finish => [
     At [Refill],
     Cell { StreamCursor BufferStart },
     Cell { Offered BatchSize },
@@ -33,8 +33,7 @@ ReceiveInput ~ => [
 
     At [InputEnd],
     Cell { LocalValue NilValue },
-    Cell { CurrentValue ActiveArgument },
-    StartProgram
+    Cell { CurrentValue ActiveArgument } : finish
 ]
 
 ;; Validate and force the result before the first external write. The
@@ -63,7 +62,7 @@ ValidateBytes ~ => [
 ;; Already validated atoms can be batched without further observations.
 ;; Offered counts the unacknowledged suffix. Only a successful, positive
 ;; completion advances its cursor. Retry belongs to the service adapter.
-SendOutput ~ => [
+SendOutput finish => [
     At [StartOutput],
     Cell { StreamCursor BufferStart },
     Cell { Offered Nothing },
@@ -95,10 +94,12 @@ SendOutput ~ => [
     When [NotEqual [Offered, Nothing], [SendRemainder]],
     Go [StartOutput],
 
-    At [Done],
+    At [Done] : finish
+]
+
+Termination ~ => [
+    Request [CloseStream],
     Request [StopProcess, Yes],
     At [ServiceFailure],
     Request [StopProcess, No]
 ]
-
-Stream ~ => Concat [ReceiveInput ~, ValidateBytes ~, SendOutput ~]

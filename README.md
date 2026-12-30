@@ -140,7 +140,7 @@ In ASCII, 61 is `=` and 62 is `>`.
 
 ### Native x86-64
 
-From a trusted checkout, run the native seed directly. Its [Verto driver](Compiler/Driver/Build.vt) keeps each pending application alive across file reads and calls the next compiler in the same process. No shell, Python, Make or external compiler is required. With no arguments, the seed still reads a compiler packet from standard input.
+From a trusted checkout, run the native seed directly. Its [Verto driver](Compiler/Driver/Build.vt) uses [ordinary rules](Process/Adapter.vt) to keep each pending application alive across file reads and calls the next compiler in the same process. No shell, Python, Make or external compiler is required. With no arguments, the seed still reads a compiler packet from standard input.
 
 | Purpose | Linux | Windows |
 |---|---|---|

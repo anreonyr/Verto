@@ -5,7 +5,6 @@ CheckedApi api => [WindowsCall [api] : RequireSuccess ~]
 ;; command line to UTF-8, removing argument separators outside quotes.
 ProcessFrame ~ => WindowsHandles ~
 Arguments ~ => Concat [
-    ProcessFrame ~,
     [
         WindowsCall [GetCommandLineW], MoveQ [Rsi, Rax], ClearQ [Rdi],
         Label [SkipName], LoadW [Rax, PointerAt [Rsi, 0]],
@@ -105,7 +104,7 @@ Attributes kind => [
 CheckDirectory ~ => Concat [
     CheckComponent ~, ConvertName ~,
     [
-        CompareByte [R13, 80], JumpIf [IsDifferent, [DirectoryInfo]],
+        CompareByte [R13, 1], JumpIf [IsDifferent, [DirectoryInfo]],
         Effective [Rcx, WidePath ~], ClearQ [Rdx], WindowsCall [CreateDirectoryW],
         Label [DirectoryInfo]
     ], Attributes 16

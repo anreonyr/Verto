@@ -140,7 +140,7 @@ Lex
 
 ### 原生 x86-64
 
-在可信的仓库根目录直接运行本机种子。[Verto 构建规则](Compiler/Driver/Build.vt) 在读取文件期间保留尚未完成的替换，并在同一进程内调用下一代编译器。构建无需 Shell、Python、Make 或外部编译器。无参数时，种子仍从标准输入接收编译请求。
+在可信的仓库根目录直接运行本机种子。[Verto 构建规则](Compiler/Driver/Build.vt) 通过[普通工程规则](Process/Adapter.vt)在读取文件期间保留尚未完成的替换，并在同一进程内调用下一代编译器。构建无需 Shell、Python、Make 或外部编译器。无参数时，种子仍从标准输入接收编译请求。
 
 | 用途 | Linux | Windows |
 |---|---|---|

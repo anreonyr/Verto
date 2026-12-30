@@ -42,13 +42,10 @@ RunProducer [[key, data], program] => [2 : Append [key, [0 : Escape [data, Build
 ImageReply program => [0 : Build program]
 Explain program => Text [Explanation CompilePacket program, Alphabet [CodeRange ~]]
 
-;; A command line opens a duplex port. Without arguments the same
-;; program accepts a single packet on its ordinary byte stream.
-Platform ~ => [~, ~]
+Platform ~ => Start
+Start services => RunProcess [Drive, services]
 
 Main
-    input :: [~ : _] => Drive input
-    input :: [[_ : _] : _] => Drive input
     [2, 1 : request] => Demand [request, Explain]
     [2 : src] => Explain Standalone ReadProgram src
     [1 : request] => Demand [request, ImageReply]

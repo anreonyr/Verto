@@ -90,6 +90,8 @@ Reachable
         => Needed [Lookup [name, done], Lookup [name, defs], name, more, defs, inputs, done]
 
 Needed
+    ;; A linked definition has no source rows to emit.
+    [~, [~], _, more, defs, inputs, done] => Reachable [more, defs, inputs, done]
     [~, [rows], name, more, defs, inputs, done]
         => RetainedRows [Specialize [name, Rules [rows, defs], defs, ItemsOf [Lookup [name, inputs]]], more, defs, inputs, BindKey [[name, ~], done]]
     [_, _, _, more, defs, inputs, done] => Reachable [more, defs, inputs, done]
@@ -133,4 +135,8 @@ AddRow
 
 ;; Reject empty input here. GroupRows starts reachability only at the end.
 ;; The original dictionary always decides whether a call has a definition.
-LowerRules [entry, program :: [_ : _]] => GroupRows [program, entry, ~]
+LowerRules [entry, program :: [_ : _], links] => GroupRows [program, entry, LinkedRules links]
+
+LinkedRules
+    ~ => ~
+    [key : rest] => BindKey [[key, ~], LinkedRules rest]

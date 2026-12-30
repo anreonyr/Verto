@@ -1,0 +1,35 @@
+;; A driver chooses which observations to make. Without arguments this
+;; adapter is the complete-input filter, including an ignored input.
+Run [command, [main, input, output, args : services]]
+    => Start [args ~, command, main, input, output, services]
+Start
+    [~, _, main, input, output, _] => Filter [input ~, main, output]
+    [args, command, _, _, output, services] => Offer [command [~ : args], command, output, services]
+Filter
+    [~, main, output] => output main ~
+    [bytes, main, output] => output main bytes
+
+;; Select the operation from the request alone. Do not open the saved
+;; replacement before the whole payload has been accepted and the
+;; service has returned, even when the next rule ignores its argument.
+Offer
+    [[['S'] : saved], command, out, ops :: [self : _]]
+        => Reply [self ~, saved, command, out, ops]
+    [[['R' : path] : saved], command, out, ops :: [_, read : _]]
+        => Sent [out path, read, saved, command, out, ops]
+    [[['P' : data] : saved], command, out, ops :: [_, _, publish : _]]
+        => Sent [out data, publish, saved, command, out, ops]
+    [[['X' : data] : saved], command, out, ops :: [_, _, _, run : _]]
+        => Sent [out data, run, saved, command, out, ops]
+    [[['L' : text] : saved], command, out, ops :: [_, _, _, _, log, _]]
+        => Sent [out text, log, saved, command, out, ops]
+    [[['D'] : _], _, _, _] => ~
+    [[['D' : text] : _], _, out, [_, _, _, _, log, _]] => Print [out text, log]
+    [[['E' : text] : _], _, out, [_, _, _, _, log, fail]] => Failed [Print [out text, log], fail]
+
+Sent [~, service, saved, command, out, ops] => Reply [service ~, saved, command, out, ops]
+Reply
+    [~, saved, command, out, ops] => Offer [command [saved], command, out, ops]
+    [bytes, saved, command, out, ops] => Offer [command [saved : bytes], command, out, ops]
+Print [~, log] => log ~
+Failed [~, fail] => fail ~

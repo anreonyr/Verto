@@ -53,7 +53,7 @@ Requested [job, seen, packet, [key :: [_ : _], pending]]
     => Read [Fresh [key, seen], [Received, job, seen, packet, key, pending]]
 ```
 
-`[Received, job, seen, packet, key, pending]` 与 [With](../Sequence/Tree.vt) 构造的部分应用具有同一形状。系统只读取头部的 `R` 和路径。[运行时](Runtime.md)把尾部留在根栈上。文件返回后，`Drive [pending : bytes] => pending bytes` 将字节交给原来的规则。即使输入引发回收，尚未观察的参数也可以保留原先的共享关系。整个过程无需给每一种后续工作编号、复制参数或重新启动驱动。
+`[Received, job, seen, packet, key, pending]` 与 [With](../Sequence/Tree.vt) 构造的部分应用具有同一形状。[适配规则](../Process/Adapter.vt)匹配头部的 `R`，将路径交给输出服务，再调用读取服务。尾部作为 `Sent` 和 `Reply` 的普通参数存活。文件返回后，`Drive [pending : bytes] => pending bytes` 将字节交给原来的规则。即使输入引发回收，尚未观察的参数也可以保留原先的共享关系。整个过程无需给每一种后续工作编号、复制参数或重新启动驱动。
 
 | 需要决定的事 | 所在位置 |
 |---|---|
@@ -65,9 +65,28 @@ Requested [job, seen, packet, [key :: [_ : _], pending]]
 
 ### 服务边界
 
-[编译器](../Compiler/Main.vt) 用 `Platform ~ => [~, ~]` 选择双向服务。x64 有参数时第一次收到 `[~ : args]`，其中 `args` 以 `L` 或 `W` 开头，后接以零字节结束的各个参数。以后每次收到 `[pending : bytes]`。无参数时仍可通过标准输入输出一次编译独立源文件或一份[工程请求](Project.md)。普通流式程序不装入文件请求分派代码。
+[编译器入口](../Compiler/Main.vt)只选择一个已定义的规则。工程将 [Process](../Process/Project.vt) 的 `Run` 导入为 `RunProcess`。
 
-| 请求头部 | 系统交付的结果 |
+```verto
+Platform ~ => Start
+Start services => RunProcess [Drive, services]
+```
+
+[入口绑定](../Process/Binding/Connect.vt)给该规则传入 `[main, input, output, args, self, read, publish, run, log, fail]`。第一项是工程指定的入口，其余是[可调用的名称](../Process/Binding/Calls.vt)。可以只匹配其中几项。下面的独立程序无参数运行时读完标准输入并写回。它没有导入任何请求协议。
+
+```verto
+Platform ~ => Copy
+Copy [main, input, output : _] => output main input ~
+Main bytes => bytes
+```
+
+[Process.Run](../Process/Adapter.vt) 决定怎样使用这些名称。
+
+- `args ~` 为空时，先读取完整输入，再把结果交给 `main`，最后验证并写出完整结果。无参数的进程使用标准流，进程内调用使用内存。RV64I 只提供字节流。
+- x64 有参数时，`args ~` 返回宿主标记 `L` 或 `W` 和以零字节结束的参数。此时 `output` 将字节放进请求区。相应服务消费已提交的字节并返回回复，随后请求区可供下次使用。
+- 只有适配规则约定首次调用 `command [~ : args]`，把返回值拆成 `[request : saved]`，再用 `command [saved : bytes]` 继续。下表中的首字节由 `Offer` 匹配，系统收到的是所选调用及其数据。规则可直接调用服务，完全跳过这张表。
+
+| 驱动给出的请求 | 适配规则执行的操作 |
 |---|---|
 | `S` | 当前进程的可执行文件字节。Linux 通过 `/proc/self/exe` 取得，Windows 通过 `GetModuleFileNameW` 定位 |
 | `R` 和相对路径 | 文件原始内容 |

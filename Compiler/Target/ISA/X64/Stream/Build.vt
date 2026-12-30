@@ -1,29 +1,26 @@
 ;; Lay out the runtime first. The native code follows it immediately,
 ;; and the image supplies any trailing file alignment.
-BuildStream [entry, ops, port] => [0 : LinkStream [entry, ops, port, Alphabet [CodeRange ~]]]
+BuildStream [entry, ops, setup, steps, links] => [0 : LinkStream [entry, ops, setup, steps, links, Alphabet [CodeRange ~]]]
 
-LinkStream [entry, ops, port, t] => RuntimeLayout [
-    entry, ops, t, AssembleRows [t, StreamRuntime [DispatchTable ~, port]]
+LinkStream [entry, ops, setup, steps, links, t] => RuntimeLayout [
+    entry, ops, links, t, AssembleRows [t, StreamRuntime [setup, steps, DispatchTable ~]]
 ]
 
-StreamRuntime [slots, port] => Concat [
-    StreamEntry ~,
-    Branch [port, BeginPort ~, Concat [ProcedureEntry ~, ProcessFrame ~, Standard ~]],
-    [Label [StartInstance]],
+StreamRuntime [setup, steps, slots] => Concat [
+    StreamEntry ~, ProcedureEntry ~, ProcessFrame ~, Standard ~,
+    RuntimeSteps setup, [Label [StartInstance]],
     ReserveStorage ~,
-    InitialRoot ~,
     FlatMap [InstallEntry, slots],
     InstallOverflow ~,
-    RuntimeSteps RunStream ~,
+    RuntimeSteps steps,
     RuntimeSteps DispatchSteps ~,
     DispatchStubs slots,
-    Branch [port, SystemRequests ~, [Label [Serve], NearJump [[IoFailure]]]],
     ServiceError ~
 ]
 
-RuntimeLayout [entry, ops, t, [size, labels, rows]] => PlacedStream [
+RuntimeLayout [entry, ops, links, t, [size, labels, rows]] => PlacedStream [
     entry, t, labels, rows,
-    Measure [ops, size, Insert [[Abort], OffsetOf [[Abort], labels], ~],
+    Measure [ops, size, LinkedEntries [links, labels, Insert [[Abort], OffsetOf [[Abort], labels], ~]],
         Positions CodeRange ~, ~, StreamTables [t, labels]]
 ]
 
@@ -33,3 +30,8 @@ PlacedStream [entry, t, labels, rows, [size, names, ops]] => Executable [
         EmitProgram [ops, t, names, FilePadding size]
     ]
 ]
+
+LinkedEntries
+    [~, _, names] => names
+    [[key : rest], labels, names]
+        => LinkedEntries [rest, labels, Insert [key, OffsetOf [[key], labels], names]]

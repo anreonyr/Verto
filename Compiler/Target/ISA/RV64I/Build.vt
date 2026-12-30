@@ -2,8 +2,8 @@
 
 ;; A two-source guard can observe two independent old fields. Both
 ;; scratch homes must be volatile, physically distinct and available.
-BuildStream [entry, ops, _] =>
-    Branch [CanMaterialize OperandPool ~, [0 : LinkImage [entry, ops, Alphabet [CodeRange ~]]], [5]]
+BuildStream [entry, ops, _, steps, links] =>
+    Branch [CanMaterialize OperandPool ~, [0 : LinkImage [entry, ops, steps, links, Alphabet [CodeRange ~]]], [5]]
 
 CanMaterialize
     [a, b : _] => Branch [All [VolatileRole, [a, b]], DistinctOperands [a, b, Pinned ~], No]
@@ -13,7 +13,7 @@ VolatileRole role => ContainsFlat [role, [VolatileLeft, VolatileRight, OperandRi
 DistinctOperands [a, b, bindings] =>
     IfSame [[Physical [a, bindings], Physical [b, bindings]], No, Yes]
 
-LinkImage [entry, ops, table] => AssembleImage [entry, ops, Machine [table, StreamTarget ~]]
+LinkImage [entry, ops, steps, links, table] => AssembleImage [entry, ops, links, Machine [table, StreamTarget steps]]
 
 Machine [table, rows]
     => Prepared [table, Pinned ~, Locate [Append [Header ~, rows], ., Origin ~, ~, ~]]
@@ -21,9 +21,16 @@ Machine [table, rows]
 Prepared [table, bindings, [start, labels, runtime]]
     => [[table, [Numbers ~, bindings, labels]], start, runtime]
 
-AssembleImage [entry, ops, [kit, start, runtime]]
-    => Image [entry, kit, runtime, LayoutCode [PlaceCode [ops, start], ops, start]]
+AssembleImage [entry, ops, links, [kit, start, runtime]]
+    => Image [entry, kit, runtime, LinkedEntries [links, kit, LayoutCode [PlaceCode [ops, start], ops, start]]]
 
-;; The same lowered runtime is linked into every stream image. State
-;; images use the common encoder and do not need this graph.
-StreamTarget ~ => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps RunStream ~]
+StreamTarget steps => AlignStream Concat [ProcessStart ~, EntryTable ~, RuntimeSteps steps]
+
+;; After the short/wide choice, add each runtime word position in both
+;; forms used by an ordinary name: absolute address and branch target.
+LinkedEntries
+    [~, _, placed] => placed
+    [[key : rest], kit :: [table, [_, _, labels]], [pc, names, rev]]
+        => LinkedEntries [rest, kit, [pc, BindKey [[key, LinkedPosition [PositionOf [[key], labels], table]], names], rev]]
+
+LinkedPosition [word, table] => [PointerAt [word, table], word]

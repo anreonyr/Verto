@@ -1,0 +1,25 @@
+;; Every name has the ordinary argument and return convention. The root
+;; returns directly to Finish. No part of its result is a service request.
+Calls [input, output, args, self, read, publish, run, log, fail] => [[Begin], [Finish], Concat [
+    [
+        At [Begin], StartProgram,
+        At [args], Request [CommandLine, [input], [ReturnEmpty]],
+        At [input], Cell { ActiveArgument NilValue },
+        Cell { LocalValue NilValue }, Cell { LocalBase Nothing }
+    ],
+    ReceiveInput [Go [ReturnValue]],
+    [At [output], Cell { CurrentValue ActiveArgument }],
+    ValidateBytes ~,
+    SendOutput [At [ReturnEmpty], Cell { CurrentValue NilValue }, Go [ReturnValue]],
+    [
+        At [self], Request [ReadSelf],
+        At [read], Request [ReadFile],
+        At [publish], Request [WriteFile],
+        At [run], Request [RunImage],
+        At [log], Request [Report],
+        At [fail], Go [ServiceFailure],
+        Request [HostServices, [input]],
+        At [Finish]
+    ],
+    Termination ~
+]]

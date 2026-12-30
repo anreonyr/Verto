@@ -1,5 +1,4 @@
-;; Only the head crosses the service boundary. The tail is an ordinary
-;; Verto value, still reachable while the service supplies its answer.
+;; Process.Run consumes the request and holds the tail until the reply.
 Drive
     [~, 'L' : args] => Configure [Linux ~, args]
     [~, 'W' : args] => Configure [Windows ~, args]

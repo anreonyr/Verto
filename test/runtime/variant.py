@@ -12,7 +12,7 @@ SYSTEM = "System/Windows" if HOST == WINDOWS else "System/Linux"
 
 def prepare(root):
     shutil.copy("Build.vt", root)
-    for folder in ("Compiler", "Sequence"):
+    for folder in ("Compiler", "Sequence", "Process"):
         shutil.copytree(folder, root / folder)
 
 

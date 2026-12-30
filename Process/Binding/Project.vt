@@ -1,0 +1,9 @@
+Main ~ => [
+    ["Connect.vt", "Calls.vt"],
+    "Begin Finish AtomTerm VariableTerm PairTerm Refill StartProgram ValidateOutput At Cell CurrentValue LocalValue NilValue ActiveArgument LocalBase Nothing Go ReturnEmpty ReturnValue Request ReadArguments CommandLine ReadSelf ReadFile WriteFile RunImage Report HostServices ServiceFailure",
+    [
+        ["/Compiler", "TreeImage Definition ReceiveInput ValidateBytes SendOutput Termination"],
+        [[~, "/Sequence", ["Project.vt", "Main"]], "Choose Concat"]
+    ],
+    "Connect"
+]

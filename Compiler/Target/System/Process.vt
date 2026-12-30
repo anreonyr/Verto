@@ -27,7 +27,12 @@ ProgramStart ~ => [
 ;; One token per word keeps the original byte service compatible.
 ServiceWidth ~ => 8
 
+;; This target provides the byte stream only. There is no host command line.
 SystemService
+    [?CommandLine, _, missing] => [Jal [Zero, [Label : missing]]]
+    [?CloseStream] => ~
+    [?HostServices, _] => ~
+    [_] => [Jal [Zero, Label [ServiceFailure]]]
     [?StopProcess, success] => ProcessExit success
     request :: [?InputChunk, _, _] => ByteService request
     request :: [?OutputChunk, _, _] => ByteService request

@@ -3,11 +3,6 @@
 ;; Windows API calls are the only operations that use native CALL/RET.
 
 SelectTransfer
-    [?At, ?InputEnd] => ResumeRequest ~
-    [?At, ?ValidateOutput] => YieldRequest ~
-    [?At, ?Done] => PortDone ~
-    [?Request, ?InputChunk, ok, denied] => PortRead [ok, denied]
-    [?Request, ?OutputChunk, ok, denied] => PortWrite [ok, denied]
     [?At : key] => [[Label : key]]
     [?Go : key] => [NearJump [key]]
     [?CallBlock, link, key] => [
@@ -25,7 +20,7 @@ SelectTransfer
     [?PushFrame : fields] => SaveFrame fields
     [?PopFrame : fields] => RestoreFrame fields
     [?DropFrame : fields] => [SubtractByte [R12, FrameSpace fields]]
-    [?Request : service] => SelectService service
+    [?Request : service] => StreamService service
     ?StartProgram => [MoveQ [R13, Rbx], ProgramOffset [Rax], AddQ [Rax, R14], JumpThrough [Rax]]
 
 EnterCode [target, skip] => Append [

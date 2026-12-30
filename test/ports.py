@@ -1,5 +1,6 @@
 """Process boundary test. No external command may participate in a build."""
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -28,16 +29,58 @@ def restrict_children():
     return {}
 
 
+def protocol(restrictions):
+    """Exercise named roots without importing the build driver's protocol."""
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / ("custom" + host.SUFFIX)
+
+        def check(body, expected=b"", status=0, args=(), error=b""):
+            source = b"\nPlatform ~ => Step\nMain bytes => bytes\nStep " + body + b"\n"
+            host.save(path, host.execute(host.SEED, source))
+            result = subprocess.run([path, *args], cwd=tmp, input=b"\0AB", capture_output=True,
+                                    timeout=30, **restrictions)
+            assert (result.returncode, result.stdout, result.stderr) == (status, expected, error), (body, result)
+
+        for choice in (b"[~, ~]", b"'x'"):
+            source = b"\nPlatform ~ => " + choice + b"\nMain bytes => bytes\n"
+            assert host.execute(host.SEED, b"\x02" + source).startswith(b"E01 ")
+        check(b"[main, get, put : _] => put main get ~", b"\0AB")
+        check(b"[_, _, put : _] => [put ['P']]")
+        check(b"_ => [['R','x'] : Missing ~]\nMissing [_] => ~", args=("test",))
+        after = b"\nAfter [~, next] => next\nMissing [_] => ~"
+        step = b"[_, _, put : _] => "
+        check(step + b"After [put ['A'], put ['B']]" + after, b"AB")
+        check(step + b"Twice [put ['Q']]\nTwice [x] => After [x, x]" + after, b"Q")
+        check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")
+        check(step + b"put ['A' : Missing ~]" + after, status=1)
+        check(step + b"After [put ['A'], Missing ~]" + after, b"A", 1)
+        check(b"[_, _, put, _, _, _, _, _, log, _] => After [put ['K'], log ~]" + after,
+              args=("test",), error=b"K\n")
+    print("PASS named roots, ordinary return trees, sharing and service observation order")
+
+
 def exchange(restrictions):
     source = Path("test/runtime/Exchange.vt").read_bytes()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
-        program = host.save(root / ("exchange" + host.SUFFIX), host.execute(host.SEED, source))
+        shutil.copytree("Process", root / "Process")
+        (root / "Client").mkdir()
+        (root / "Client/Main.vt").write_bytes(source)
+        (root / "Build.vt").write_bytes(b"""
+Exercise ~ => ["Client", "Main", [
+    ["Client", "Client", [["Main.vt"], ~, [
+        [[~, "/Process", ["Project.vt", "Main"]], "Run"]
+    ], "Main"], ~]
+]]
+""")
+        program = host.save(root / ("exchange" + host.SUFFIX),
+                            host.project(host.SEED, "Exercise", root)[0])
 
         def call(arg, expect=0):
             result = subprocess.run([program, arg], cwd=root, capture_output=True,
                                     env=dict(os.environ, PATH=""), timeout=30, **restrictions)
             assert result.returncode == expect and not result.stdout, (arg, result)
+            return result.stderr
 
         assert host.execute(program, b"data") == b"data"
         data = bytes(range(256)) * 256
@@ -45,7 +88,10 @@ def exchange(restrictions):
         (root / "b").write_bytes(b"!" * 524288)
         call("r")
         assert (root / "o").read_bytes() == b"!" + data
+        assert call("t", 1) == b"T\n"  # Log first, then observe the failing continuation.
+        assert call("d") == b"D\n"  # A terminal message never needs its continuation.
         call("f", 1)
+        call("s", 1)
         assert (root / "o").read_bytes() == b"!" + data
         call("n", 1)
         call("./a", 1)
@@ -62,6 +108,7 @@ def exchange(restrictions):
 def main():
     assert list(Path("tool").glob("seed-*")) == [host.SEED.relative_to(host.ROOT)]
     restrictions = restrict_children()
+    protocol(restrictions)
     exchange(restrictions)
 
     def run(*args):

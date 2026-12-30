@@ -4,52 +4,40 @@ Response ~ => DirectAt [Rbx, [0,16,0,0]]
 RequestBase ~ => DirectAt [Rbx, [0,32,0,2]]
 CodeBase ~ => DirectAt [Rbx, [0,48,0,4]]
 
-BeginPort ~ => Concat [
-    ProcedureEntry ~, Arguments ~,
+ArgumentBuffer ~ => Concat [
+    Arguments ~,
     [
         ;; Arguments returns the end of the initial response in Rax.
         StoreQ [Rbx, Port ~], ImmediateD [Rcx, [1,0,0,0]], StoreQ [Rcx, Mode ~],
         StoreQ [Rax, PointerAt [Rbx, 8]], Effective [Rdx, Response ~],
         StoreQ [Rdx, PointerAt [Rbx, 0]], Effective [Rdx, RequestBase ~],
         StoreQ [Rdx, PointerAt [Rbx, 16]], AddDword [Rdx, [0,0,0,2]],
-        StoreQ [Rdx, PointerAt [Rbx, 24]], NearJump [[StartInstance]],
+        StoreQ [Rdx, PointerAt [Rbx, 24]],
         Label [NoArguments]
-    ], Standard ~
+    ]
 ]
 
-InitialRoot ~ => [
-    LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsDifferent, [ReadyPort]],
-    ImmediateD [Rax, NilOffset ~], StoreQ [Rax, HeapAt [R12, 0]], AddByte [R12, 8],
-    Label [ReadyPort]
+;; Each operation has its own entry. A complete staged argument is
+;; consumed before the result cursor is reset for the next call.
+HostCall [create, target] => [
+    LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsDifferent, [IoFailure]],
+    LoadQ [Rbx, Port ~], Effective [Rsi, RequestBase ~],
+    LoadQ [Rdi, PointerAt [Rbx, 16]], ClearQ [Rax], StoreB [Rax, PointerAt [Rdi, 0]],
+    ImmediateD [R13, [create,0,0,0]], NearJump [[target]]
 ]
 
-SystemRequests ~ => Concat [
+SystemRequests reply => Concat [
     [
-        Label [Serve], LoadQ [Rbx, Port ~], Effective [Rsi, RequestBase ~],
-        LoadQ [Rdi, PointerAt [Rbx, 16]], CompareQ [Rdi, Rsi], JumpIf [IsAtMost, [IoFailure]],
-        ClearQ [Rax], StoreB [Rax, PointerAt [Rdi, 0]],
-        LoadB [R13, PointerAt [Rsi, 0]], AddByte [Rsi, 1],
-        CompareByte [R13, 88], JumpIf [IsEqual, [ApplyImage]],
-        CompareByte [R13, 83], JumpIf [IsEqual, [SelfFile]],
-        CompareByte [R13, 82], JumpIf [IsEqual, [PathStart]],
-        CompareByte [R13, 80], JumpIf [IsEqual, [PathStart]],
-        CompareByte [R13, 76], JumpIf [IsEqual, [Message]],
-        CompareByte [R13, 69], JumpIf [IsEqual, [Message]],
-        CompareByte [R13, 68], JumpIf [IsDifferent, [IoFailure]],
-        CompareQ [Rdi, Rsi], JumpIf [IsEqual, [ProcessDone]],
         Label [Message], ImmediateD [Rax, [10,0,0,0]], StoreB [Rax, PointerAt [Rdi, 0]],
         AddByte [Rdi, 1], SubtractQ [Rdi, Rsi]
     ],
     WriteMessage ~,
     [
-        CompareByte [R13, 69], JumpIf [IsEqual, [IoFailure]],
-        CompareByte [R13, 68], JumpIf [IsEqual, [ProcessDone]],
         Label [EmptyResponse], Effective [Rax, Response ~],
         Label [CompleteResponse], StoreQ [Rax, PointerAt [Rbx, 8]],
         Effective [Rax, Response ~], StoreQ [Rax, PointerAt [Rbx, 0]],
         Effective [Rax, RequestBase ~], StoreQ [Rax, PointerAt [Rbx, 16]],
-        ImmediateD [Rbx, NilOffset ~], MoveQ [Rsi, Rbx], MoveQ [R13, Rbx],
-        ClearQ [Rdi], ClearQ [R8], NearJump [[Refill]]
+        ClearQ [R8], NearJump [reply]
     ],
     CheckPath ~, FileRequests ~, ApplyProcedure ~
 ]
@@ -82,7 +70,7 @@ CheckPath ~ => Concat [
         ImmediateD [Rax, [47,0,0,0]], StoreB [Rax, PointerAt [Rdi, 0]],
         AddByte [Rdi, 1], NearJump [[ComponentStart]],
         Label [PathEnd], LoadQ [Rax, PointerAt [Rbx, 112]],
-        CompareByte [R13, 80], JumpIf [IsEqual, [PublicationData]],
+        CompareByte [R13, 1], JumpIf [IsEqual, [PublicationData]],
         CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]], NearJump [[ReadSource]],
         Label [PublicationData], AddByte [Rdi, 1], SubtractQ [Rax, Rdi],
         JumpIf [IsAtMost, [IoFailure]], StoreQ [Rax, PointerAt [Rbx, 120]],

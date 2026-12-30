@@ -1,8 +1,8 @@
 
 ;; A call saves a continuation and transfers a single argument. A tail
 ;; call owes the same return as its parent. At the bottom of the stack
-;; the absent continuation selects output validation.
-ProcedureCalls ~ => [
+;; the entry contract receives the result.
+ProcedureCalls returned => [
     At [InvokeWithArgument],
     PushFrame [ReaderReturn],
     At [TailInvoke],
@@ -11,7 +11,7 @@ ProcedureCalls ~ => [
 
     At [ReturnValue],
     Cell { DestinationNode FieldValue [StackTop, LastSaved] },
-    When [EqualTo [DestinationNode, Nothing], [ValidateOutput]],
+    When [EqualTo [DestinationNode, Nothing], returned],
     When [Smaller [DestinationNode, ArenaBase], [ResumeCaller]],
     Go [PublishValue],
 

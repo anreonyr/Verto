@@ -55,7 +55,7 @@
 
 ## 从逻辑关系到目标指令
 
-[Process.vt](../Compiler/Runtime/Process.vt) 的 `RunStream` 组合读写、调用、共享、构造、分配、回收和比较等步骤。[Build.vt](../Compiler/Target/ISA/X64/Stream/Build.vt) 把它们与进程启动、调用入口和用户程序共同装入流式镜像。编译器自身也走这条路径。
+[Process.vt](../Compiler/Runtime/Process.vt) 的 `Process` 接收启动位置、最外层返回位置和传输步骤，组合调用、共享、构造、分配、回收和比较。[Build.vt](../Compiler/Target/ISA/X64/Stream/Build.vt) 把它们与进程启动、调用入口和用户程序共同装入流式镜像。编译器自身也走这条路径。
 
 | 需要改变的内容 | 查阅位置 |
 |---|---|
@@ -64,14 +64,19 @@
 | 读写字段、调用、跳转、保存帧 | [ISA/X64/Stream/Control.vt](../Compiler/Target/ISA/X64/Stream/Control.vt) |
 | 输入输出、开放堆区间、退出 | [Linux](../Compiler/Target/System/Linux)、[Windows](../Compiler/Target/System/Windows) |
 
-[Stream.vt](../Compiler/Runtime/Stream.vt) 读取输入直到文件末尾，然后启动用户规则。返回时先验证整个输出串，最后才发送字节。因此末尾的求值错误不会留下成功前缀。设备写入一旦部分完成，已经交付的字节无法撤回。发送游标只按实际完成数推进，写入零字节或完成数超过请求量都导致失败。
+[Stream.vt](../Compiler/Runtime/Stream.vt) 为默认字节流入口读取完整输入，然后启动用户规则。返回时先验证整个输出串，最后才发送字节。因此末尾的求值错误不会留下成功前缀。设备写入一旦部分完成，已经交付的字节无法撤回。发送游标只按实际完成数推进，写入零字节或完成数超过请求量都导致失败。
 
 两个 x64 服务最多传输 128 字节。[Linux](../Compiler/Target/System/Linux/Stream.vt) 通过系统调用读写，[Windows](../Compiler/Target/System/Windows/Stream.vt) 使用同步文件接口。另一种[状态程序](Platform.md)直接进入用户计算，使用固定大小的状态包，无需字节流运行时。
 
 ## 一次服务调用期间保留什么
 
-在 [x64 双向入口](../Compiler/Target/ISA/X64/Stream/Exchange.vt) 中，输入结束后，`ResumeRequest` 取回保存的尾部，将它与刚读到的字节接成一对。创建这一个节点时，两个操作数都在已有的回收根中。首次进入时，保存的尾部为空。
+[入口绑定](../Process/Binding/Connect.vt)复用普通规则的调用、返回和共享。默认过滤器直接从 `Refill` 进入，返回后验证输出。具名规则从 `Begin` 进入，返回到 `Finish`，不会自动展开返回的树。服务调用经 `ReturnValue` 交付结果，保存的参数与其他调用一样由 [CollectRoots](../Compiler/Runtime/Collection.vt) 跟踪。x64 的[进程内调用入口](../Compiler/Target/ISA/X64/Stream/Exchange.vt)只负责建立独立的堆、栈帧和内存端口。
 
-入口返回 `[request : pending]` 后，`YieldRequest` 先把 `pending` 压在语言栈上，再观察并校验 `request`。只有请求需要展开成字节。后续读取回复可能分配很多节点，栈上的尾部由 [CollectRoots](../Compiler/Runtime/Collection.vt) 跟踪。回复就绪时，原来的尾部与新的字节成为下一次输入。它可以包含规则、捕获的参数以及任意尚未观察的子树。
+以[构建驱动](../Compiler/Driver/Build.vt)请求读文件为例，[适配规则](../Process/Adapter.vt)决定哪一次匹配必须先完成。
 
-[构建驱动](../Compiler/Driver/Build.vt) 把这个尾部用作部分应用。系统服务只见到请求和回复的字节。作为编译器或生成器被调用的流式程序则直接读写内存区，返回时释放自己的堆。调用者的栈和堆始终独立。
+1. `Offer` 只匹配操作与参数，未完成的替换作为 `saved` 传递。
+2. `Sent` 要求 `out path` 返回空串。整个路径验证并写入请求区后，才调用 `read ~`。
+3. `Reply` 先区分回复是否为空。即便后续规则完全忽略文件内容，读取也已发生。此时才把 `saved` 和回复交给 `Drive`。
+4. 结束请求直接丢弃尾部。失败请求先完成消息输出，再调用失败服务。
+
+[独立入口测试](../test/ports.py)还检查两次不同的写入、同一次写入的共享、输出尾部求值失败与嵌套写入。若外层准备写出 `AC`，而观察尾部时必须先写出 `B`，结果为 `BAC`。已经完成的独立写入会保留。
