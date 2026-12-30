@@ -3,14 +3,18 @@ ReadRows [text, path]
 
 CompiledScope [rows, names] => [CompileAll [rows, names], names]
 ScopeRows [rules, _] => rules
-SourcePaths [rows, public] => CompiledScope [rows, Collect [rows, public]]
+SourcePaths [rows, public] => CompiledScope [rows, Collect [rows, RootKey, public]]
 
 ;; The rules and their entry share the completed lexical environment.
 Compile [input, public] => SourcePaths [ReadRows [input, ~], public]
 
 Exports
     ~ => ~
-    [[?WordToken, name] : more] => [[name, Outside, name] : Exports more]
+    [[?WordToken, name] : more] => ExportWord [name, TreeText name, more]
+
+;; Require one unchanged source word. Decode punctuation only when
+;; this token is reached, so a later bad word cannot mask an earlier one.
+ExportWord [name, name, more] => [[name, Outside, name] : Exports more]
 
 ReadImports rows => FlatMap [ExportLine, rows]
 ExportLine [_, tokens] => Exports tokens

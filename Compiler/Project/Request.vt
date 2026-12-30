@@ -62,7 +62,7 @@ UnitRoot
         [goal, env :: [_, _, a], active :: [_ : _], [root, entry, settings], finish]
 
 Discover [goal, env :: [_, files, a], active, [prefix, owner], entry, bindings, finish]
-    => Gathered [[goal, env, active, owner, entry, bindings, finish], UnitVisit [[prefix, owner, ~], [files, a, bindings], [~, ~, ~]]]
+    => Gathered [[goal, env, active, owner, entry, bindings, finish], UnitVisit [[owner, [prefix, ~]], [files, a, bindings], [~, ~, ~]]]
 
 Gathered
     [ctx :: [goal, [_, files, a], _, _, _, bindings, _], [seen, units, ~]]

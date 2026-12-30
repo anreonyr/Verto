@@ -1,12 +1,12 @@
 OwnedKey [owner, name] => [253 : Append [owner, [0 : name]]]
 
 ;; Declaration sites come from the ordinary reader. The scope qualifies only their values.
-PrivateRow [owner, [name, origin, _]] => TargetRow [name, origin, OwnedKey [owner, name]]
-SharedRow name => TargetRow [name, Outside, name]
+PrivateKey [owner, [_, name, origin]] => With [FixedKey, [origin, OwnedKey [owner, name]]]
+SharedRow name => [name, Outside, With [FixedKey, [Outside, name]]]
 
 DeclareUnit [owner, rows, atoms, imports, out]
-    => Interface [rows, Declare [Map [With [PrivateRow, owner], Collect [rows, ~]], Root,
-        Declare [Map [SharedRow, atoms], Root, Declare [imports, Root, ~]]], out]
+    => Interface [rows, BindRows [Collect [rows, With [PrivateKey, owner], ~], DeclareAs,
+        BindRows [Map [SharedRow, atoms], FreshName, BindRows [imports, FreshName, ~]]], out]
 
 Interface [rows, names, out] => Visible [SelectNames [out, names, ~], rows, names]
 Visible

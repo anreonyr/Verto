@@ -100,15 +100,39 @@ Parent [name] => LastPart [Reverse name, ~]
 
 ;; A bare reference selects a sibling, ./ a child, / a root project.
 ;; The caller chooses whether this is an instance or a physical address.
-Relative
-    [[46, 47 : path], base] => UnitPath [base, UnitAddress [path]]
-    [[47 : path], _] => UnitAddress [path]
-    [path, base] => UnitSibling [Parent [base], UnitAddress [path]]
+Relative [path, base] => PortAddress [PortName [path], base]
+
+PortAddress
+    [[46, 47 : path], base] => UnitPath [base, path]
+    [[47 : path], _] => path
+    [path, base] => UnitSibling [Parent [base], path]
 
 Target
-    [[key], _, _, _] => [~, key, ~]
-    [~, port, [prefix, source], ref :: [_, owner]]
-        => [GroupOf [prefix, port, ref], Relative [port, owner], source]
+    [[route], _, _, _] => route
+    [~, port, [prefix, source, _], ref :: [_, owner]]
+        => [PortAddress [port, owner], [GroupOf [prefix, port, ref], source]]
+
+;; An explicit binding takes precedence. Otherwise reference a direct
+;; provider of this unit. Keep displaced sources and selectors suspended.
+PortTarget [[bindings, defaults], [port, key]]
+    => [port, [key, PortRoute [Find [key, bindings], Find [key, defaults]]]]
+
+;; A miss still goes through Location, including validation of the key.
+PortRoute
+    [~, [route]] => route
+    [_, _] => [~, ~]
+
+;; Compare the original spelling with the requested canonical key.
+;; Validating an unrelated suffix here would reorder path failures.
+;; UnitReach still visits every actual edge with its checked port.
+DefaultTargets
+    [~, _, _] => ~
+    [[[port, address :: [_, _, raw], _] : rest], ref, ports]
+        => DefaultTarget [Find [port, ports], Target [~, raw, address, ref], DefaultTargets [rest, ref, ports]]
+
+DefaultTarget
+    [[_], _, rest] => rest
+    [~, row, rest] => [row : rest]
 
 SameNames
     [port, [key : rest], tail] => MoreNames [port, rest, [ImportName [key, port, key] : tail]]

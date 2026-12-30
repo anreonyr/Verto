@@ -45,7 +45,7 @@ CheckPorts
     [~, imports] => imports
     [[[key, _] : rest], imports] => CheckPorts [rest, PortUsed [key, imports, imports]]
 
-Edge [[prefix, port], source, names, rest] => [[PortName [port], [prefix, source], names] : rest]
+Edge [[prefix, port], source, names, rest] => [[PortName [port], [prefix, source, port], names] : rest]
 
 CheckedPrefix [name :: valid, valid, port] => [name, port]
 
@@ -66,8 +66,13 @@ Edges
 
 UnitAttach [provider, names, a, [tail, state]] => [[[provider, names, a] : tail], state]
 
-UnitVisit [[prefix, owner, source], env :: [_, _, bindings], state :: [seen, _, _]]
-    => Known [Find [owner, seen], owner, env, state, ChosenRoute [Location [owner, prefix, bindings], source]]
+;; UnitFollow needs only the owner. Open the route when Known needs
+;; its location, after the remaining dependency names have been read.
+UnitVisit [[owner, route], env :: [_, _, bindings], state :: [seen, _, _]]
+    => Known [Find [owner, seen], owner, env, state, LocateRoute [owner, route, bindings]]
+
+LocateRoute [owner, [prefix, source], bindings]
+    => ChosenRoute [Location [owner, prefix, bindings], source]
 
 ;; An explicit binding is unique per owner. Do not evaluate displaced defaults.
 ChosenRoute
@@ -97,12 +102,15 @@ OpenUnit
         => Unit [ref, env, state, folder, ports, Unpack Interpret [text, ~, selector, ~], a]
 
 Unit [ref :: [_, owner], env, state, folder, ports, [paths, shared, imports, out], a]
-    => FinishedUnit [[owner, folder, paths, Names [Text [shared, a]], Names [Text [out, a]]], UnitReach [CheckPorts [ports, Edges [imports, a]], ref, ports, env, state]]
+    => FinishedUnit [[owner, folder, paths, Names [Text [shared, a]], Names [Text [out, a]]], UnitDependencies [CheckPorts [ports, Edges [imports, a]], ref, ports, env, state]]
+
+UnitDependencies [edges, ref, ports, env :: [_, _, bindings], state]
+    => UnitReach [edges, ref, Map [With [PortTarget, [bindings, DefaultTargets [edges, ref, ports]]], ports], env, state]
 
 UnitReach
     [~, _, _, _, state] => [~, state]
     [[[port, address, names] : rest], ref, ports, env, state]
         => UnitFollow [Target [Find [port, ports], port, address, ref], names, rest, ref, ports, env, state]
 
-UnitFollow [next :: [_, provider, _], names, rest, ref, ports, env :: [_, a, _], state]
+UnitFollow [next :: [provider, _], names, rest, ref, ports, env :: [_, a, _], state]
     => UnitAttach [provider, names, a, UnitReach [rest, ref, ports, env, UnitVisit [next, env, state]]]

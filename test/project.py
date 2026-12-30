@@ -90,6 +90,51 @@ def bindings(work):
     expect([unit("A", "Run Run", "Run x => x")], ord("R"))
     expect([unit("A", "Run Missing", "Run x => x")], ord("M"))
     expect([app(("B", "Left", "Alias"), ("B", "Left", "Alias")), provider], ord("A"))
+    # External words and project spellings must survive ordinary punctuation
+    # decoding. Even unused aliases and shared names are declarations.
+    for word in ("|", "&", "a&b", "a|b", "x->y", "x<-y", "//Bad", "x//y"):
+        for source in (f"\nMain x => x\n{word} x => x", f"{word}\nMain x => x"):
+            invoke("build/run", COMPILER, data=source.encode(), status=1)
+        expect([app(("B", "Left", word)), provider], None)
+        expect([unit("A", "Run", "Run x => x", atoms=word)], None)
+    for word in ("A/B", "A+B", "-Z"):
+        expect([unit("A", word, imports=[("B", "Left", word)]), provider], b"AB", word)
+    bad = invoke("build/run", COMPILER, data=b"9abc Q|Y\nMain x => x", status=1)
+    assert json.loads(bad.stderr)["marker"] == ord("b")
+    for first in ("Run", "Missing"):
+        expect([unit("A", f"Run {first} Q|Y", "Run x => x")], ord(first[0]))
+
+    # A local definition shadows the outer word in either form of source.
+    # Repeating a word in the standalone vocabulary still denotes that word.
+    for name, body, output in (
+        ("Head", "Main x => Head x\nHead ~ => ~\nHead x => x", b"AB"),
+        ("Tag", "Main _ => Read ?Tag\nRead !Tag => [89]", b"Y"),
+    ):
+        image = invoke("build/run", COMPILER, data=f"{name} {name}\n{body}".encode()).stdout
+        execute(work, image, output)
+        expect([unit("A", "Main", body, atoms=name)], output, "Main")
+
+    # A shadowing ! declaration keeps the private identity of its instance.
+    # Removing it exposes the same external word in both instances.
+    same = "Run _ => Same [X ~,Y ~]\nSame [a,a] => [89]\nSame _ => [78]"
+    for origin, expected in (("!Tag", b"N"), ("?Tag", b"Y")):
+        workers = [unit(w, "Get", "Get _ => " + origin, atoms="Tag") for w in "BC"]
+        root = unit("A", "Run", same, [("B", "Get", "X"), ("C", "Get", "Y")])
+        expect([root, *workers], expected)
+        expect([root, workers[0], unit("C", "Get", imports=[("B", "Get")])], b"Y")
+
+    # Finish local declarations before importing, and the import group
+    # before duplicate checks. A separate alias delays the remote spelling.
+    twice = [("B", "Left", "Other")] * 2
+    local = "Run _ => Missing ~\nOne !Tag => ~"
+    for body, imports, first in ((local + "\nTwo !Tag => ~", twice, "T"),
+                                 (local, twice, "O"), (local, [], "A")):
+        expect([unit("A", "Run", body, imports, "Apple Apple"),
+                *([provider] if imports else [])], ord(first))
+    for edge, first in ((("B", "@Q"), "Q"), (("B", "@Q", "Alias"), "O")):
+        expect([app(*twice, edge), provider], ord(first))
+    expect([unit("A", "Run", "Run x => x", [("B", "Left")], "Left"), provider], ord("L"))
+
     # A reaches B first. B's first real head demands the entry, or its
     # invalid export fails before any conflicting binding in A.
     private = app(("B", "Hidden", "Unused"))
@@ -299,12 +344,15 @@ def projects(work):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text if isinstance(text, bytes) else text.encode())
 
-    def build(expected, requests=None):
+    def build(expected, requests=None, marker=None):
         p = invoke("build/supply", COMPILER, *controls, status=int(expected is None))
         if requests is not None:
             lines = p.stderr.decode().splitlines()
             keys = [line for line in lines if line.startswith(("read ", "run "))]
             assert keys == requests, keys
+        if marker is not None:
+            states = [json.loads(row) for row in p.stderr.splitlines() if row.startswith(b"{")]
+            assert states[-1]["marker"] == marker, states[-1]
         if expected is not None:
             execute(work, p.stdout, expected)
         return p.stdout
@@ -350,6 +398,46 @@ def projects(work):
         write("Build.vt", 'Build ~ => ["A","Run",[' + ",".join(owners) + ']]')
         build(b"Y" if shared else b"N",
               ["read A/App.vt", "read Shared/API.vt", "read Shared/Body.vt", "read A/Run.vt"])
+
+    # A replacement can use B's direct route even when C comes first.
+    # Neither C's invalid default nor an unrelated instance supplies B.
+    def redirect(edges, target="B", extra=""):
+        binding = start.replace(",~]", f',[["C",{literal(target)}]]]')
+        write("Build.vt", script.replace(start, binding + extra) + "KFault ~ => ~")
+        write("A/App.vt", 'Expose ~ => [["Run.vt"],~,[' + ",".join(edges) +
+              '],"Run"]\nZFault ~ => ~\nPart [x,y] => [x,y,ZFault *]')
+
+    c = '[[~,"C",[ZFault *, ZFault *]],"Q","Y"]'
+    b = '[[~,"B",["API.vt","Use"]],"Q","X"]'
+    for prefix, ref in (("", '"B"'), ("Lib/", '["Lib","B"]')):
+        write(prefix + "B/API.vt", 'Use ~ => [["Body.vt"],~,~,"Q"]')
+        write(prefix + "B/Body.vt", "Q x => [!Token, ?Token]")
+        direct = b.replace('"B"', ref)
+        for edges in ([direct, c], [c, direct]):
+            redirect(edges)
+            build(b"Y", ["read A/App.vt", f"read {prefix}B/API.vt",
+                         f"read {prefix}B/Body.vt", "read A/Run.vt"])
+    redirect([c], extra=',["B","Shared",["API.vt","Use"],~]')
+    write("A/Run.vt", "Run x => x")
+    build(b"AB", ["read A/App.vt", "read Shared/API.vt", "read Shared/Body.vt", "read A/Run.vt"])
+    redirect([c])
+    build(None, ["read A/App.vt"])
+    redirect([c, b.replace('"B"', '"B!"')], "BB")
+    build(None, ["read A/App.vt"], marker=0)
+    redirect([c, b.replace('["API.vt","Use"]', '[ZFault *, ZFault *]')])
+    build(None, ["read A/App.vt"], marker=ord("Z"))
+
+    # Read the edge names before looking up the replacement. Only a
+    # matching prefix requires the next byte of a computed candidate.
+    redirect([c, b.replace('"B"', 'ZFault *')], "@K")
+    build(None, ["read A/App.vt"], marker=ord("Z"))
+    for key, marker in (("D/X", 0), ("B/X", ord("Z"))):
+        redirect([c, b.replace('"B"', 'Part "B/"')], key)
+        build(None, ["read A/App.vt"], marker=marker)
+
+    # Two actual declarations must still agree even if one served a redirect.
+    redirect([c, b, b.replace('"B"', '["Lib","B"]').replace('"X"', '"Z"')])
+    build(None, ["read A/App.vt"])
 
     # The same worker file is instantiated twice. Only its Backend
     # port differs. The root sees neither of the worker's private names.
