@@ -1,52 +1,191 @@
-# Verto
+<h1 align="center"><code>(.*)</code> Verto</h1>
 
-Verto 用模式描述要观察的结构，用替换规则构造结果。编译器用 Verto 编写，生成 RV64I Linux ELF。编译器和示例都由同一个 [Build.vt](Build.vt) 构建。
+<p align="center">
+  A self-hosting programming language built on pattern matching and rewriting.
+</p>
 
-## 运行两个程序
+<p align="center">
+  <a href="#build">Build</a> · <a href="#read">Read the source</a> · <a href="#verify">Verify</a>
+</p>
 
-需要小端 64 位 Linux、GCC、GNU Make、常用 GNU 命令行工具和可用的 `/proc/self/fd`。测试另需 Python 3 和标准库。仓库包含 RV64I 执行器和一份自举种子，可以离线构建。
+---
 
-```sh
-make -j2
-printf abcd | build/run build/Reverse.elf
-printf AAB  | build/run build/Position.elf
+### Ⅰ · Bits
+
+*It begins with a sequence of bits.*
+
+```text
+00111101 00111110
 ```
 
-标准输出分别为 `dcba` 和 `BA`，执行统计写到标准错误。
+Keep those two bytes.
 
-[Reverse](Examples/Reverse/Main.vt) 只有一条规则。
+### Ⅱ · Pattern
+
+Take the first item off one list. Put it at the front of another.
 
 ```verto
-Run xs => Flip xs
+[[x : xs], tail] => Turn [xs, [x : tail]]
 ```
 
-它的 [Project.vt](Examples/Reverse/Project.vt) 把 [Sequence](Sequence/Tree.vt) 的 `Reverse` 绑定为本地的 `Flip`。编译器也直接使用 `Sequence`。[Position](Examples/Position/Main.vt) 没有依赖，它要求前两个字节相同，再用第三个字节替换第一个位置。给它 `ACB` 会匹配失败，不产生输出。
+To the left of `=>`, the pattern `[x : xs]` names the first item `x` and the rest `xs`. To the right, `[x : tail]` puts that same item at the front of `tail`.
 
-## 从哪里读起
+What happens if we keep going?
 
-| 想了解什么 | 入口 |
-|---|---|
-| 构建哪个目标、从哪条规则开始 | [Build.vt](Build.vt) |
-| 编译器包含哪些文件、直接使用哪些规则 | [Compiler/Project.vt](Compiler/Project.vt) |
-| 如何从规则得到机器码 | [Compiler/Main.vt](Compiler/Main.vt) 中的 `Build`、[Core/Rewrite.vt](Compiler/Core/Rewrite.vt) 和 [Target/Build.vt](Compiler/Target/Build.vt) |
-| 一条规则怎样匹配、绑定和替换 | [语言与实例](document/Language.md) |
-| 工程如何组合、依赖如何替换 | [工程与自举](document/Project.md) |
-| 何时观察旧内容、何时保留地址 | [机器状态](document/Platform.md) |
-| 未完成的替换如何共享和回收 | [运行时](document/Runtime.md) |
+### Ⅲ · Recursion
 
-`Core` 是编译器内部的一组规则。名称表、位串编码和 Cell 的实现也留在编译器内。独立工程 [Sequence](Sequence/Project.vt) 提供串操作、选择和比较，使用者显式导入所需的名称。没有隐式加载的标准库。
+```verto
+Turn
+    [~, tail] => tail
+    [[x : xs], tail] => Turn [xs, [x : tail]]
 
-## 构建与验证
+Reverse xs => Turn [xs, ~]
+```
 
-| 命令 | 结果 |
-|---|---|
-| `make build/Verto.elf` | 用 [种子](tool/seed.elf) 构建编译器 |
-| `make build/Reverse.elf` | 用构建出的编译器生成一个目标 |
-| `make test` | 运行示例、语言、工程、机器状态、排布、堆和服务回归 |
-| `make heap` | 检查跨回收共享、扩容、槽复用和耗尽失败 |
-| `make selfhost` | 重新构建三代，逐字节比较镜像和输入记录 |
-| `make reproduce` | 在空目录中用独立的请求驱动复现编译器并编译一个交换程序 |
-| `make -j2 verify` | 全量验证，另要求第三代与仓库种子一致 |
-| `make clean` | 删除本地的 `build/` |
+When the first list is empty (`~`), return the second.
 
-正常构建会核对上次实际读取的输入和工具，再决定能否复用结果。修改编译器后可以先用 `make selfhost` 检查新镜像是否稳定。若镜像改变，核对变更后以稳定的第三代更新 `tool/seed.elf`，再执行完整验证。
+```text
+Turn ["otreV", ~]
+Turn ["treV", "o"]
+Turn ["reV", "to"]
+Turn ["eV", "rto"]
+Turn ["V", "erto"]
+Turn [~, "Verto"]
+"Verto"
+```
+
+That is the entire [implementation of `Reverse`](Sequence/Tree.vt#L35-L39). Try it on the logo. In Verto, [`(.*)`](document/Language.md#L92-L97) is a list of two bits, `[., *]`. `Reverse (.*)` gives `(*.)`.
+
+Now look at the [compiler’s lexer](Compiler/Syntax/Token.vt#L154-L157). It collects tokens by putting each new one at the front of a list. When it reaches a line feed, it has a whole line backwards.
+
+```verto
+[[10 : _], word, acc, _] => Reverse Flush [word, acc]
+```
+
+There’s `Reverse` again.
+
+### Ⅳ · Verto
+
+The lexer is written in Verto.
+
+So when Verto compiles itself, the lexer reads the line you just read. It collects the tokens in reverse order, reaches the end of the line, and calls `Reverse` on a list containing the word `Reverse`.
+
+### Ⅲ · Recursion
+
+Give the [seed compiler](tool/seed.elf) the [source of Verto](Compiler/Project.vt). Give the resulting compiler that same source. Do it once more.
+
+```sh
+make selfhost
+```
+
+[Three generations, identical byte for byte.](https://github.com/anreonyr/Verto/actions/runs/52780492383)
+
+Each generation has to read the rules that tell it how to read rules.
+
+### Ⅱ · Pattern
+
+What does a machine instruction look like in Verto?
+
+```verto
+Addi [Second, First, 1]
+```
+
+Take the value in `First`, add one, and put the result in `Second`.
+
+The [RISC-V encoder](Compiler/Target/ISA/RV64I/Encode.vt#L68) reads this instruction the way `Turn` reads a list. It matches a pattern and rearranges the pieces.
+
+```verto
+[[?Addi, d, a, k], fields]
+    => IFormat [d, a, Displacement [k, fields], (...), (..*..**), fields]
+
+IFormat [d, a, b12, kind, opcode, fields]
+    => LittleEndian [[b12, Register [a, fields], kind, Register [d, fields], opcode]]
+```
+
+Follow the `1`. It comes **last** in `Addi`. Its twelve bits come **first** in the word passed to [`LittleEndian`](Compiler/Target/ISA/RV64I/Fields.vt#L5-L10).
+
+| `b12` | [`First`](Compiler/Target/ABI/Registers.vt#L7) | `kind` | [`Second`](Compiler/Target/ABI/Registers.vt#L7) | `opcode` |
+| --- | --- | --- | --- | --- |
+| `...........*` | `..*.*` | `...` | `..**.` | `..*..**` |
+| `000000000001` | `00101` | `000` | `00110` | `0010011` |
+
+Start with `61` in `First`. After the instruction, `First` still holds `61` and `Second` holds `62`.
+
+Back in the [lexer](Compiler/Syntax/Token.vt#L145-L146), those two numbers appear side by side.
+
+```verto
+Lex
+    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
+```
+
+In ASCII, 61 is `=` and 62 is `>`.
+
+**The rule that recognizes `=>` contains the very arrow it recognizes.**
+
+### Ⅰ · Bits
+
+```text
+00111101 00111110
+```
+
+```verto
+=>
+```
+
+*It begins with a sequence of bits.*
+
+---
+
+## Build
+
+Use little-endian 64-bit Linux with GCC, GNU Make, standard GNU utilities and `/proc/self/fd`. The repository includes the seed and an [RV64I interpreter](tool/Guest.c). Once cloned, it builds offline.
+
+```sh
+git clone https://github.com/anreonyr/Verto.git
+cd Verto
+make -j2
+printf otreV | build/run build/Reverse.elf
+```
+
+Standard output is `Verto`. Execution statistics go to standard error.
+
+The [example](Examples/Reverse/Main.vt) is a single rule, `Run xs => Flip xs`. Its [project](Examples/Reverse/Project.vt) imports `Reverse` from [Sequence](Sequence/Project.vt) as `Flip`. The compiler imports the same rule by its original name.
+
+Try [Position](Examples/Position/Main.vt) next. It requires the first two bytes to match and replaces the first with the third.
+
+```sh
+printf AAB | build/run build/Position.elf
+```
+
+This prints `BA`. With `ACB`, the match fails and the program exits with status 1 without writing any bytes.
+
+## Read
+
+| Start with a question | Follow the source |
+| --- | --- |
+| How do I write my first rule? | [Language and examples](document/Language.md) |
+| How does a project choose its entry point? | [Projects and bootstrapping](document/Project.md) · [Build.vt](Build.vt) |
+| How does Verto compile a rule? | [Compiler](Compiler/Main.vt) · [Core](Compiler/Core/Rewrite.vt) · [Target](Compiler/Target/Build.vt) |
+| When does a read need the old value? | [Machine state](document/Platform.md) |
+| How does unfinished work get shared? | [Runtime](document/Runtime.md) |
+| How does an instruction become bits? | [Instruction selection](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [Encoding](Compiler/Target/ISA/RV64I/Encode.vt#L91-L92) |
+| How does Verto read its own source? | [Lexer](Compiler/Syntax/Token.vt) · [Source](Compiler/Syntax/Source.vt) |
+
+`Core` belongs to the compiler, along with name tables, bit encoding and `Cell`. Projects import the operations they need from `Sequence` explicitly. Verto loads no standard library implicitly.
+
+## Verify
+
+Tests also require Python 3 and its standard library.
+
+| Command | What it does |
+| --- | --- |
+| `make build/Verto.elf` | Build the compiler from the seed |
+| `make build/Reverse.elf` | Compile the example with the new compiler |
+| `make test` | Examples, language, projects, machine state, layout, heap and services |
+| `make heap` | Sharing across collections, growth, slot reuse and exhaustion |
+| `make selfhost` | Three fresh builds, comparing both executables and input records |
+| `make reproduce` | An independent build in an empty directory, followed by a swap program |
+| `make -j2 verify` | All of the above, plus a byte comparison of the third generation against the seed |
+| `make clean` | Remove the local `build/` directory |
+
+Normal builds check the tools and inputs read by the last build before reusing its output. After changing the compiler, run `make selfhost` first. If the image changes, review the differences before replacing `tool/seed.elf` with the stable third generation and running `make -j2 verify`.
