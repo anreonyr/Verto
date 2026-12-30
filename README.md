@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="#build">Build</a> · <a href="#read">Read the source</a> · <a href="#verify">Verify</a>
+  <a href="#build">Build</a> · <a href="#read">Read the source</a> · <a href="#verify">Verify</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 ---
