@@ -9,14 +9,18 @@ Reverse [~, acc] => acc
 Reverse [[x : xs], acc] => Reverse [xs, [x : acc]]
 ```
 
-在仓库根目录构建好编译器后，执行以下命令。
+用[本机种子](Targets.md)构建好编译器后，在仓库根目录运行以下 Python 示例。
 
-```sh
-build/run build/Verto.elf < Main.vt > build/reverse.elf
-printf abcd | build/run build/reverse.elf
+```python
+from pathlib import Path
+from tool.bootstrap import COMPILER, OUT, SUFFIX, execute, save
+
+image = execute(COMPILER, Path("Main.vt").read_bytes())
+reverse = save(OUT / ("reverse" + SUFFIX), image)
+print(execute(reverse, b"abcd").decode())
 ```
 
-标准输出为 `dcba`。统计信息写入标准错误。独立源文件的第一行列出用空格分隔的外部名称，空行表示没有外部名称。工程中的源码从正文开始，所用外部名称和导入由该工程的 `Project.vt` 描述。
+标准输出为 `dcba`。独立源文件的第一行列出用空格分隔的外部名称，空行表示没有外部名称。工程中的源码从正文开始，所用外部名称和导入由该工程的 `Project.vt` 描述。
 
 外部名称和规则头使用相同的单词。比如 `A+B` 可以是一个名称，`A&B` 中的 `&` 是独立的标点。首行重复列出同一外部名称仍指向同一身份。正文中的同名规则或顶层 `!` 声明会遮蔽这个外部名称。工程的共享名称也遵循相同的遮蔽规则。
 

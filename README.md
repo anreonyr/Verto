@@ -72,13 +72,13 @@ So when Verto compiles itself, the lexer reads the line you just read. It collec
 
 ### Ⅲ · Recursion
 
-Give the [seed compiler](tool/seed.elf) the [source of Verto](Compiler/Project.vt). Give the resulting compiler that same source. Do it once more.
+Give the [Linux](tool/seed-linux-x64) or [Windows](tool/seed-windows-x64.exe) seed compiler the [source of Verto](Compiler/Project.vt). Give the resulting compiler that same source. Do it once more.
 
 ```sh
-make selfhost
+python tool/bootstrap.py --verify
 ```
 
-[Three generations, identical byte for byte.](https://github.com/anreonyr/Verto/actions/runs/52780492383)
+[Three generations, identical byte for byte.](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
 
 Each generation has to read the rules that tell it how to read rules.
 
@@ -142,32 +142,20 @@ In ASCII, 61 is `=` and 62 is `>`.
 
 In a trusted checkout with Python 3.9 or later, run `python3 tool/bootstrap.py --verify` on Linux or `python tool/bootstrap.py --verify` on Windows. Each generation requests its own sources starting at [Build.vt](Build.vt). The third compiler builds the Reverse example and the host runs it.
 
-[Native bootstrapping](document/Targets.md) uses the host seed and the Python standard library. It produces `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe` without the RV64I interpreter, GCC or Make.
+[Native bootstrapping](document/Targets.md) uses the host seed and the Python standard library. It produces `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe` without a C compiler or Make.
 
-### RV64I and cross-compilation
+### Build a project or cross-compile
 
-Use little-endian 64-bit Linux with GCC, GNU Make, standard GNU utilities and `/proc/self/fd`. The repository includes the seed and an [RV64I interpreter](tool/Guest.c). Once cloned, it builds offline.
-
-```sh
-git clone https://github.com/anreonyr/Verto.git
-cd Verto
-make -j2
-printf otreV | build/run build/Reverse.elf
-```
-
-Standard output is `Verto`. Execution statistics go to standard error.
-
-The [example](Examples/Reverse/Main.vt) is a single rule, `Run xs => Flip xs`. Its [project](Examples/Reverse/Project.vt) imports `Reverse` from [Sequence](Sequence/Project.vt) as `Flip`. The compiler imports the same rule by its original name.
-
-Try [Position](Examples/Position/Main.vt) next. It requires the first two bytes to match and replaces the first with the third.
+Use `python3` on Linux and `python` on Windows. The target defaults to the host.
 
 ```sh
-printf AAB | build/run build/Position.elf
+python tool/bootstrap.py --goal Reverse
+python tool/bootstrap.py --target RV64I --goal Reverse
 ```
 
-This prints `BA`. With `ACB`, the match fails and the program exits with status 1 without writing any bytes.
+The first command builds `build/LinuxX64/LinuxX64/Reverse` or `build/WindowsX64/WindowsX64/Reverse.exe`. Feed it `otreV` to get `Verto`. The [example](Examples/Reverse/Main.vt) has one rule, `Run xs => Flip xs`. Its [project](Examples/Reverse/Project.vt) imports `Reverse` from [Sequence](Sequence/Project.vt) under the local name `Flip`.
 
-To build [all three compilers](document/Targets.md), run `make -j2 targets` with Python 3 on Linux x86-64. The same seed produces `build/Verto.elf` (RV64I), `build/verto` (Linux x86-64) and `build/Verto.exe` (Windows x86-64). The [build rules](Build.vt) bind the instruction set, calling convention, services and image writer.
+The second command produces `build/<host>/RV64I/Reverse.elf`. You can also select `LinuxX64` or `WindowsX64`. The [build rules](Build.vt) bind the ISA, ABI, system services and image writer. The cross-compiler runs on the current host.
 
 ## Read
 
@@ -185,17 +173,6 @@ To build [all three compilers](document/Targets.md), run `make -j2 targets` with
 
 ## Verify
 
-Tests also require Python 3 and its standard library.
+Run `python -Bu test/verify.py` for the [full suite](document/Targets.md). Both native hosts bootstrap three generations, independently rebuild, test the language, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
 
-| Command | What it does |
-| --- | --- |
-| `make build/Verto.elf` | Build the compiler from the seed |
-| `make build/Reverse.elf` | Compile the example with the new compiler |
-| `make test` | Examples, language, projects, machine state, layout, heap and services |
-| `make heap` | Sharing across collections, growth, slot reuse and exhaustion |
-| `make selfhost` | Three fresh builds, comparing both executables and input records |
-| `make reproduce` | An independent build in an empty directory, followed by a swap program |
-| `make -j2 verify` | All of the above, plus a byte comparison of the third generation against the seed |
-| `make clean` | Remove the local `build/` directory |
-
-Normal builds check the tools and inputs read by the last build before reusing its output. After changing the compiler, run `make selfhost` first. If the image changes, review the differences before replacing `tool/seed.elf` with the stable third generation and running `make -j2 verify`.
+Append `smoke`, `language`, `projects`, `layout`, `service`, `heap`, `reproduce` or `matrix` to select a suite. After changing the compiler, bootstrap without `--verify` first. Review any image differences and compare hosts before updating a seed.

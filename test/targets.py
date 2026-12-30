@@ -5,6 +5,7 @@ from struct import unpack_from
 
 from tool.bootstrap import (COMPILER, GOALS, HOST, LINUX, WINDOWS, RV,
                             execute, hosted, project, save, record)
+from native import run
 from x64 import elf, pe
 
 
@@ -26,7 +27,6 @@ inspect = {LINUX: elf.inspect, WINDOWS: pe.inspect, RV: riscv}
 
 def bindings(inputs):
     # Provide every file. Missing input must not masquerade as a rejected binding.
-
     files = {p.as_posix() for folder in ("Compiler", "Sequence") for p in Path(folder).rglob("*.vt")}
     assert set.union(*inputs.values()) == files
     for os_name, fmt, target, other in (("Linux", "ELF", LINUX, WINDOWS), ("Windows", "PE", WINDOWS, LINUX)):
@@ -42,7 +42,6 @@ WrongABI ~ => Target ["ISA/X64", "ABI", "System/Linux", "Image/ELF"]
 WrongSystem ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/ELF"]
 WrongImage ~ => Target ["ISA/X64", "ABI/X64", "System/Linux", "Image/PE"]
 """
-    from native import run
     for goal in (b"Control", b"WrongISA", b"WrongABI", b"WrongSystem", b"WrongImage"):
         p = run(COMPILER, b"\1" + record(goal) + record(script) + tail)
         expected = (0, b"\0" + hosted(LINUX).read_bytes()) if goal == b"Control" else (1, b"")

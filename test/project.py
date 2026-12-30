@@ -615,6 +615,12 @@ def projects(work):
     for fragment in (outer, inner + "," + inner, '[~,"Build","Loop.vt",~]'):
         write("A/App.vt", f'Expose ~ => [[{fragment}],~,~,"Run"]')
         if fragment == outer:
+            try:
+                supply(COMPILER, "Build", root)
+            except ValueError as error:
+                assert "opt-in" in str(error)
+            else:
+                raise AssertionError("generator ran without permission")
             build(b"O", ["read A/App.vt", "read A/First", "read A/Last", "read Copy/Exec.vt",
                          "run @/Build/A/Inner.vt", "run @/Build/A/Outer.vt"])
             assert trace.read_bytes().count(b"Run x => [79]\n;; \0\xff\n") == 2

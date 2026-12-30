@@ -36,6 +36,9 @@ jobs:
             /*
             !/tool/seed-*
             /tool/${{ matrix.seed }}
+      - name: Check seed isolation
+        shell: bash
+        run: test "$(echo tool/seed-*)" = "tool/${{ matrix.seed }}"
       - name: Native bootstrap, regressions and cross-compilation
         id: verify
         run: python -Bu test/verify.py

@@ -2,35 +2,13 @@
 
 [Sharing.vt](../test/runtime/Sharing.vt) 让两个位置引用同一个 `Later input`。第一次匹配取出 `L`、`R`，随后重建输入列表，最后再检查一次原来的结果。输入足够长时，两次观察之间会经过一次回收。如何确认第二次仍然读到了同一次替换的结果？
 
-## 在实际生成的 ELF 上验证
+## 在原生进程中验证
 
-先在仓库根目录构建好编译器，再执行以下命令。程序输出 `LRLR`，统计信息写到标准错误。逐次事件写入 CSV，汇总数据写入 JSON。
+在仓库根目录执行 `python -Bu test/verify.py heap`。[堆测试](../test/heap.py) 在同一宿主上编译两份程序。普通程序和带[观察规则](../test/runtime/Observe.vt)的程序都必须输出 `LRLR`。测试版本在进程退出时另将一组固定长度的计数与槽内容写入标准错误。观察规则只在[临时工程](../test/runtime/variant.py)里绑定，不进入发布的编译器或用户镜像。
 
-```sh
-make build/observe
-build/run build/Verto.elf < test/runtime/Sharing.vt > build/sharing.elf
-python3 -c 'import sys; sys.stdout.buffer.write(bytes(range(256))*256)' |
-    VERTO_AUDIT=build/sharing.csv VERTO_REPORT=build/sharing.json \
-    build/observe build/sharing.elf
-printf '\n'
-awk -F, '$2=="force" || $2=="published" || $2=="reobserve" {print $2, $4, $5, $7, $8}' build/sharing.csv
-```
+在 Linux 上输入 65,536 字节，第一次发布完成时已经发生两轮回收。再次观察同一个槽时已经发生三轮回收。两个子节点的位置在两次观察中分别为 50351104 和 50352672。测试还要求跟踪的槽在初次领取后没有再次分配，避免把复用同一个地址误判为共享。
 
-`awk` 依次打印事件、槽的领取序号、回收轮次和两个载荷字。下表是一组实测结果。具体地址和计数可能随代码布局而变。检查同一领取序号的事件时，先看该槽的用途。
-
-| 事件 | 领取序号 | 回收轮次 | 第一个字 | 第二个字 |
-|---|---:|---:|---:|---:|
-| force | 65,537 | 2 | 268435456 | 69096 |
-| published | 65,537 | 2 | 50351104 | 50352672 |
-| force | 65,543 | 2 | 270532768 | 68912 |
-| published | 65,543 | 3 | 50396928 | 272629952 |
-| reobserve | 65,537 | 3 | 50351104 | 50352672 |
-
-第一行的两个字是待执行规则捕获的参数和入口。第二行的同一槽已经保存结果的两个子节点。第二次 `force` 发生在另一个槽上。到最后一行，第一份结果经历了回收，两个子节点地址仍然相同。按领取序号跟踪可以区分同一地址的多次复用。
-
-观察器通过 [Directory.vt](../Compiler/Target/Image/Directory.vt) 写入镜像的只读目录取得事件地址及寄存器分配。`VERTO_REPORT` 中的 `allocated` 是累计领取字节数，包含回收后再利用的槽。`peak` 是同时占用过的最大槽空间，`heap` 是分配前沿相对堆起点的距离，`stack` 为显式栈峰值。比较各次执行时应使用同一输入。
-
-运行 `make heap` 会[自动核对](../test/heap.py)两次观察的领取序号、槽地址和两个子节点地址，并要求两次观察之间确实发生了回收。同一测试还在临时工程中将堆限制为初始 2 槽、最多 32 槽。保留 32 个输入字节时可以原样返回，第 33 个字节要求新的活槽时应失败且不输出前缀。允许中间结果消失的 `Walk` 则可以复用已释放的槽。
+另一项测试把堆限制为初始 2 槽、最多 32 槽。保留 32 个输入字节时可以原样返回，第 33 个字节要求新的活槽时应失败且不输出前缀。允许中间结果消失的 `Walk` 则可以复用已释放的槽。
 
 ## 待求值的替换如何完成
 
@@ -51,7 +29,7 @@ awk -F, '$2=="force" || $2=="published" || $2=="reobserve" {print $2, $4, $5, $7
 
 ## 空闲槽与回收
 
-流式目标的堆从 `0x10000000` 起。默认先开放 1 MiB，保留区间上界为 `0x200000000`，实际可用容量还受执行器限制。显式栈从 `0x02000100` 起，独立于进程栈 x2。详见 [ELF.vt](../Compiler/Target/Image/ELF.vt)、[Quota.vt](../Compiler/Target/System/Quota.vt) 和 [Memory.vt](../Compiler/Target/System/Memory.vt)。
+两个 x64 目标都使用[相同的偏移约定](../Compiler/Target/ABI/X64/Homes.vt)。显式栈从 `0x02002000` 起，堆从 `0x04000000` 起，默认先开放 1 MiB。[Quota.vt](../Compiler/Target/System/Quota.vt) 给出容量上下限。[Linux](../Compiler/Target/System/Linux/Memory.vt) 扩展映射时允许移动基址，[Windows](../Compiler/Target/System/Windows/Memory.vt) 预留空间后逐段提交。
 
 每个堆槽 32 字节。[Node.vt](../Compiler/Target/Layout/Node.vt) 和 [Payload.vt](../Compiler/Target/Layout/Payload.vt) 给出了字段的物理偏移。
 
@@ -77,15 +55,15 @@ awk -F, '$2=="force" || $2=="published" || $2=="reobserve" {print $2, $4, $5, $7
 
 ## 从逻辑关系到目标指令
 
-[Process.vt](../Compiler/Runtime/Process.vt) 的 `RunStream` 组合读写、调用、共享、构造、分配、回收和比较等步骤。[Build.vt](../Compiler/Target/ISA/RV64I/Build.vt) 把它们与进程启动、调用入口和用户程序共同装入流式镜像。编译器自身也走这条路径。
+[Process.vt](../Compiler/Runtime/Process.vt) 的 `RunStream` 组合读写、调用、共享、构造、分配、回收和比较等步骤。[Build.vt](../Compiler/Target/ISA/X64/Stream/Build.vt) 把它们与进程启动、调用入口和用户程序共同装入流式镜像。编译器自身也走这条路径。
 
 | 需要改变的内容 | 查阅位置 |
 |---|---|
 | 步骤展开、联合更新顺序 | [Compilation/Dependency.vt](../Compiler/Compilation/Dependency.vt) |
-| 逻辑角色的存放位置、寄存器号 | [ABI/Lifetimes.vt](../Compiler/Target/ABI/Lifetimes.vt)、[ABI/Registers.vt](../Compiler/Target/ABI/Registers.vt) |
-| 读写字段、调用、跳转、保存帧 | [ISA/RV64I/Runtime.vt](../Compiler/Target/ISA/RV64I/Runtime.vt) |
-| 输入输出、开放堆区间、退出 | [System/Process.vt](../Compiler/Target/System/Process.vt) |
+| 逻辑角色的存放位置、寄存器号 | [ABI/Lifetimes.vt](../Compiler/Target/ABI/Lifetimes.vt)、[ABI/X64/Homes.vt](../Compiler/Target/ABI/X64/Homes.vt) |
+| 读写字段、调用、跳转、保存帧 | [ISA/X64/Stream/Control.vt](../Compiler/Target/ISA/X64/Stream/Control.vt) |
+| 输入输出、开放堆区间、退出 | [Linux](../Compiler/Target/System/Linux)、[Windows](../Compiler/Target/System/Windows) |
 
 [Stream.vt](../Compiler/Runtime/Stream.vt) 读取输入直到文件末尾，然后启动用户规则。返回时先验证整个输出串，最后才发送字节。因此末尾的求值错误不会留下成功前缀。设备写入一旦部分完成，已经交付的字节无法撤回。发送游标只按实际完成数推进，写入零字节或完成数超过请求量都导致失败。
 
-[ByteService.vt](../Compiler/Target/System/ByteService.vt) 的 Linux 实现每次读写一个字节，使用系统调用 63 和 64，发生 EINTR 时重试。进程退出使用 93。另一种[状态程序](Platform.md)直接进入用户计算，只借用共同的机器编码和镜像排布，无需字节流运行时。
+两个 x64 服务最多传输 128 字节。[Linux](../Compiler/Target/System/Linux/Stream.vt) 通过系统调用读写，[Windows](../Compiler/Target/System/Windows/Stream.vt) 使用同步文件接口。另一种[状态程序](Platform.md)直接进入用户计算，使用固定大小的状态包，无需字节流运行时。

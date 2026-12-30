@@ -3,7 +3,7 @@
 同一个 [Compiler](../Compiler/Project.vt) 可以生成三种编译器。[Build.vt](../Build.vt) 用普通规则为四个实例绑定目录。每个目录通过自己的 `Project.vt` 选择源码、声明词汇、导入和导出。
 
 ```verto
-Compiler ~ => Target ["ISA/RV64I", "ABI", "System", "Image"]
+RV64I ~ => Target ["ISA/RV64I", "ABI", "System", "Image"]
 LinuxX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Linux", "Image/ELF"]
 WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 ```
@@ -29,9 +29,9 @@ WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 
 表中的点表示引用来源。源码仍按普通导入使用规则名。循环引用沿用[工程绑定](Project.md)的前向引用机制。另一个例子是 x64 的 `ReadRole` 和 `WriteRole`，它们需要 x64 的寄存器与栈槽约定，不能用 RV64I 的 `Pinned` 表替代。
 
-[绑定测试](../test/cross.py) 提供所有源码，在 Linux x64 的四项选择中每次只替换一项。对照组必须重建相同的编译器，四种不相容组合都必须失败且无输出。缺文件会返回文件请求，也会使测试失败。工程装配能发现缺少导出的情况。两个同名实现若对寄存器保存或内存布局有不同假设，仍需运行测试。
+[绑定测试](../test/targets.py) 提供所有源码，在 Linux x64 的四项选择中每次只替换一项。对照组必须重建相同的编译器，四种不相容组合都必须失败且无输出。缺文件会返回文件请求，也会使测试失败。工程装配能发现缺少导出的情况。两个同名实现若对寄存器保存或内存布局有不同假设，仍需运行测试。
 
-[内存服务测试](../test/runtime/Memory/Project.vt) 展示了只换一项的可行情况。它沿用 RV64I 的进程、内存和状态规则，把字节读写换成内存窗口，沿用原有的 ISA、ABI 和镜像工程。
+[服务测试](../test/service.py) 只替换本机的系统服务绑定。它沿用系统的进程、内存和状态规则，用[两份脚本](../test/runtime/Memory/Bytes.vt)限制实际读写的长度，检查重试、短传输和部分提交之后的失败。
 
 ## x86-64 原生自举
 
@@ -46,44 +46,26 @@ WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 2. 用第一代从头请求文件并构建第二代，再由第二代构建第三代。三次的完整输入和可执行文件都必须逐字节一致。各代保存在不同目录，验证结束后只留下第三代。第三代还要编译并实际运行 `Reverse`，检查包含全部 256 种字节的跨批次输入。
 3. `--verify` 额外比较本机种子和第三代。修改编译器时可先省略该开关检查三代是否稳定。脚本不会替换仓库中的种子。
 
-这两个工程只请求文件。脚本拒绝生成器请求，避免把工程提供的生成器当作宿主程序执行。编译器和示例本身以当前用户权限运行。原生 CI 每个任务只检出一个种子、脚本、构建入口和源码，完全不需要 RV64I 执行器、C 工具链或已有的 `.in`。
+两个自举工程只请求文件。脚本缺省拒绝生成器请求。只有可信的本机工程才可以通过 `--generators` 显式允许执行生成器。生成器、编译器和示例都以当前用户权限运行。
 
-## 独立复现种子与互编
+## 宿主与输出目标
 
-两份 x64 种子来自 [#40 合入时的源码](https://github.com/anreonyr/Verto/commit/880cc6917c2118f613dd78abd9f0eb5323a68e53)。可在下述 Linux 环境执行 `make -j2 reproduce-seeds`，从 RV64I 种子交叉构建并逐字节核对这两份文件。这个检查独立于日常原生自举。更新种子前应核对两条路径的结果。
-
-### 从 RV64I 种子构建
-
-在 Linux x86-64 上，先满足 [README](../README.zh-CN.md) 的构建要求，另需 Python 3。
+从这两个问题就能确定每个编译器的用途。哪个系统负责加载它？它把收到的程序编成哪种镜像？例如，Linux 上的 `verto` 编译 `WindowsX64` 工程，得到一个能在 Linux 上运行、输出 PE 的编译器。把 `RV64I` 工程交给它，得到的 PE 就是在 Windows 上生成 RV64I 代码的编译器。
 
 ```sh
-make -j2 targets
-printf '\nMain [a, b] => [b, a]\n' | build/verto > build/swap
-chmod +x build/swap
-printf AB | build/swap
+python tool/bootstrap.py --target RV64I --goal Reverse
 ```
 
-应输出 `BA`。初始种子和三个交叉编译入口都运行在仓库的 RV64I 执行器内。
-
-| 工程目标 | 运行在 RV64I 的编译器 | 完整工程请求 | 同平台编译器 |
-|---|---|---|---|
-| Compiler | build/Verto.elf | build/Verto.in | build/Verto.elf |
-| LinuxX64 | build/LinuxX64.elf | build/LinuxX64.in | build/verto |
-| WindowsX64 | build/WindowsX64.elf | build/WindowsX64.in | build/Verto.exe |
-
-[供给程序](../tool/supply.c) 逐轮响应文件请求，留下这次构建的完整输入。[replay.py](../tool/replay.py) 把同一份输入交给相应的交叉编译器，检查成功回复并取出镜像。没有额外的源码发布步骤。完整输入由构建生成，不随仓库存放。通用供给程序中的生成器仍在 RV64I 执行器内运行，这三个编译器工程都只请求文件。
+这里宿主自动选择。脚本用第三代编译器构建 `RV64I` 工程，得到本机的 `to-RV64I` 或 `to-RV64I.exe`。然后用它构建 `Reverse`，将镜像写到 `build/<宿主>/RV64I/Reverse.elf`。选择 `LinuxX64` 或 `WindowsX64` 时流程相同。交叉产物不会被当成本机程序执行。
 
 ## 验证
 
-```sh
-make -j2 verify
-python3 -m pip install unicorn==2.1.4
-make cross
-JOBS=3 make matrix
-```
+`python -Bu test/verify.py` 在任一宿主运行全套验证。CI 的两个任务分别只检出自己的种子。仓库仅保存本机 ELF 和 PE 两个种子。
 
-- `verify` 覆盖默认 RV64I 自举、种子对比、独立构建以及语言、工程、布局、服务和堆回归。它不依赖 Unicorn。
-- `cross` 比较实际请求的文件，检查平台绑定、流式错误和状态程序。x64 状态输入为 32 个小端 64 位逻辑寄存器和 4096 字节内存，要求 x0 为零、x8 为 `0x02000800`。逐例对照 RV64I 的全部寄存器、全部内存和退出码，包含保存旧值后修改指针的情况。
-- [matrix](../test/targets.py) 取三个同平台编译器作为第一代。每个编译全部三份工程请求，得到九个编译器，对角线为第二代。然后九个编译器各编译三份请求，每次核对完整镜像。例如在 Windows 上运行生成 Linux x64 代码的编译器，输入 RV64I 工程，结果应与 Linux x64 上运行的 RV64I 交叉编译器逐字节相同。共 27 次比较，对角线再次自编得到第三代。随后用三个运行在 Linux x64 上的编译器跑[机器状态套件](../test/compatibility.py)，检查三端的诊断和完整状态。
+1. [独立复现](../test/reproduce.py) 在空目录中运行第一代的副本，单独编码请求，按实际访问顺序供给文件。核对完整请求和编译器镜像后，现场编译并执行交换规则。
+2. [原生测试](../test/verify.py) 直接启动本机程序。首错、堆和访问顺序由临时编译器加入[运行时观察](../test/runtime/Observe.vt)与[状态事件](../test/machine/Trace.vt)。普通编译器不含探针。状态测试逐次核对普通版与带探针版本的完整状态和退出码，随机样本直接检查普通版本。
+3. [互编](../test/targets.py) 在每台宿主上构建三个本机编译器，再让每个编译器分别编译三份工程请求。每台生成九个镜像，共十八次生成。其中六个镜像可在两种 x64 宿主上运行，另外三个是 RV64I 输出。每台都逐字节核对自己的那一行，并独立检查 ELF、PE、段、入口和目标架构。
+4. [机器状态](../test/compatibility.py) 将同一组源码交给三个本机编译器。检查拒绝行为、诊断、RV64I 指令宽度和 ADDI 立即数编码。在本机执行状态程序，与独立的预期值比较。
+5. [CI](../.github/workflows/verify.yml) 按固定顺序对工程请求和九个镜像、机器程序和诊断、完整输入输出状态与退出码分别计算 SHA-256，比较两台宿主产生的三组摘要。任何一组缺失或不同均失败。比较只传递摘要。
 
-Linux x64 在宿主内核上运行。默认 Windows 测试用 [Unicorn](../test/x64/windows.py) 执行实际指令、重定位镜像并模拟六个系统函数。它不能验证 Windows 加载器与真实系统调用。已有 Wine 的环境还可以运行 `WINE=wine64 make matrix`。仅运行自己信任的源码生成的程序。
+RV64I 仅作为交叉目标。两台主机产出相同字节可以确认编译结果可复现。执行语义仍需在真正的 RV64I 环境中检验。
