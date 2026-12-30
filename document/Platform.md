@@ -31,7 +31,11 @@ python3 test/machine/rvstate.py build/compare.elf build/different.json --trace
 
 ## 入口
 
-编译器在编译时用空树求出 `Platform` 定义的结果。`Main` 获得按位置顺序构造的 Cell 列表。每个 Cell 的 `&x` 是入站位置，`#x` 是该位置的入站内容版本。
+独立源码的入口是 `Main`。[工程](Project.md)的入口由构建目标指定。两者都在**实际定义入口规则的环境**中查找 `Platform`、`Access` 和 `Location`。这些名称可以指向私有规则，也可以通过导入改名取得。共享原子和 `!` 声明的身份不能充当规则。
+
+例如，工程 A 将工程 B 的 `Run` 改名为 `Start` 再导出。选择 `Start` 时使用 B 的平台和映射。B 可以将依赖中的 `Sites` 绑定为 `Platform`，将 `Map` 绑定为 `Access`。A 中的同名规则对这次选择没有影响。
+
+编译器在编译时用空树求出 `Platform` 规则的结果。状态入口获得按位置顺序构造的 Cell 列表。每个 Cell 的 `&x` 是入站位置，`#x` 是该位置的入站内容版本。
 
 | `Platform ~` 的结果 | 入口 |
 |---|---|
@@ -40,7 +44,7 @@ python3 test/machine/rvstate.py build/compare.elf build/different.json --trace
 | `[[site1, site2]]` | 两个入站位置，使用默认临时寄存器与保护表 |
 | `[[site1, site2], [11, 12], [7]]` | 两个入站位置，允许借用 x11、x12，保护 x7 |
 
-未显式定义 `Platform` 时，独立程序中的 `@Registers [a, b]` 模板可按字段顺序选择默认入站寄存器。依次为 x5、x6、x7、x9、x12 至 x16、x18 至 x27、x11、x1、x3、x4，共 23 个。字段名称不影响映射。两种声明都没有时进入字节流模式。入口选择见 [Platform.vt](../Compiler/Target/ABI/Platform.vt)。
+只有入口环境没有 `Platform` 规则时，才使用该环境内 `@Registers [a, b]` 模板的字段个数来选择默认入站寄存器。显式返回 `~` 就选定字节流，显式平台求值失败也不会转用模板。默认寄存器依次为 x5、x6、x7、x9、x12 至 x16、x18 至 x27、x11、x1、x3、x4，共 23 个。字段名称不影响映射。两种声明都没有时进入字节流模式。入口选择见 [Platform.vt](../Compiler/Target/ABI/Platform.vt)。
 
 状态入口可返回一个 Cell、一串 Cell、空结果 `~` 或多阶段结果。返回的 Cell 指定要满足的最终内容。只保留位置、丢弃内容或覆盖不会再使用的旧值，都不要求读取原来的数据。
 
@@ -52,7 +56,7 @@ python3 test/machine/rvstate.py build/compare.elf build/different.json --trace
 2. 只声明了 `Location` 时，传入 Site 本身。
 3. 两者都没有时，直接解释 Site 的树结构。
 
-选定映射规则后，未命中和显式返回 `~` 都表示缺少映射。需要保留其余默认映射时，可以在末尾添加 `Location s => s`。逻辑 Site 仍按完整树匹配。两个不同的 Site 可以映射到同一个机器位置。
+只在需要解释位置时求值选中的映射。选定 `Access` 后，即使未命中也不会再尝试 `Location`。未命中和显式返回 `~` 都表示缺少映射。需要保留其余默认映射时，可以在末尾添加 `Location s => s`。逻辑 Site 仍按完整树匹配。两个不同的 Site 可以映射到同一个机器位置。
 
 [Access.vt](../test/machine/Access.vt) 把空树作为一个位置。从这里读取四字节旧内容，零扩展后交给 x6。同时把 x5 的八字节内容写回原地址。
 

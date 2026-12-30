@@ -53,9 +53,10 @@ VerifiedTables [?Yes, groups, shapes, methods]
 
 ;; @Registers declares a platform receiver. Pass only its arity to the
 ;; target. The spelling of an individual field never supplies a location.
+RegisterArityName ~ => [249, 7]
 ImplicitEntry
     [~] => ~
-    [[fields]] => [[[Id [[249, 7]], TokenGroup [~]], [TokenGroup [Map [EmptySlot, fields]]]]]
+    [[fields]] => [[[Id [RegisterArityName ~], TokenGroup [~]], [TokenGroup [Map [EmptySlot, fields]]]]]
 
 EmptySlot _ => TokenGroup [~]
 

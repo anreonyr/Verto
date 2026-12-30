@@ -83,15 +83,18 @@ OtherHalf
     ~ => ~
     [_ : rest] => EveryOther rest
 
-LocateEntry
-    [key :: id, [[[?PairTerm, [?AtomTerm, id], _], _] : _], rows] => [key, rows]
-    [key, [_ : rest], rows] => LocateEntry [key, rest, rows]
+;; Append exposes a group's local arms before its first head. Observe
+;; that same stream. The local tail tells us when to change environments.
+SelectEntry [entry : scopes] => EntryRules [entry, FlatMap [ScopeRows, scopes], scopes]
+EntryRules [key, rules, scopes] => LocateEntry [key, rules, rules, ~, ~, scopes]
 
-;; An exported Key is a valid value. Only a defined head can be run.
-;; Compare the selected flat key with each head before either backend.
-SelectEntry
-    ~ => LocateEntry [~, ~, ~]
-    [entry : rows] => LocateEntry [entry, rows, rows]
+LocateEntry
+    [key, rows, all, ~, _, [[front, names] : scopes]]
+        => LocateEntry [key, rows, all, front, names, scopes]
+    [key :: id, [[[?PairTerm, [?AtomTerm, id], _], _] : _], all, [_ : _], names, _]
+        => EntryProgram [key, all, names]
+    [key, [_ : rest], all, [_ : more], names, scopes]
+        => LocateEntry [key, rest, all, more, names, scopes]
 
 InScope [[answer : tree], [prefix, [name, pos], args]]
     => PublicName [ReadSlot [pos, tree, answer, name], prefix, args]
@@ -127,15 +130,15 @@ CompileScopes
     [[[_, [rows, bindings, _]] : rest], args, emit]
         => emit [CloseNames [bindings, args, rows, ~], rest]
 
-ClosedScope [[front, args], rest] => Append [front, CompileScopes [rest, args, ClosedScope]]
+ClosedScope [[scope, args], rest] => [scope : CompileScopes [rest, args, ClosedScope]]
 
 ;; Pass the pending entry over empty units. Keep the result suspended
 ;; until LocateEntry compares the first real head. Share it with the tail.
 FirstScope
-    [read, [[~, args], rest]] => CompileScopes [rest, args, With [FirstScope, read]]
+    [read, [[[~, _], args], rest]] => CompileScopes [rest, args, With [FirstScope, read]]
     [read, [[front, args], rest]] => EntryRows [read [args, ~], front, rest]
 
-EntryKey [key : _] => key
+EntryKey [[_, key] : _] => key
 EntryScopes [_ : args] => args
 EntryRows [result, front, rest]
     => [EntryKey result : ClosedScope [[front, EntryScopes result], rest]]

@@ -1,6 +1,8 @@
 """Check machine observations, address alignment, resource limits and diagnostics."""
 from pathlib import Path
 import random
+import subprocess
+import tempfile
 from textwrap import dedent
 
 from .rvstate import BASE, RW, WINDOW, MASK, execute
@@ -60,6 +62,25 @@ class Tests:
         if error:
             self.rejected += 1
 
+    def fixture(self, name, filename):
+        source = (Path(__file__).parent / filename).read_bytes()
+        self.build(name, source)
+        # Only Main is exported. Keep the platform and mapping rules private.
+        header, body = source.split(b'\n', 1)
+        check(not header, name, 'expected empty external-name row')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'App').mkdir()
+            (root / 'Build.vt').write_text(
+                'Test ~ => ["App", "Main", [["App", "App", ["Project.vt", "Main"], ~]]]')
+            (root / 'App/Project.vt').write_text(f'Main ~ => [["{filename}"], ~, ~, "Main"]')
+            (root / 'App' / filename).write_bytes(body)
+            project = subprocess.run(['build/supply', 'build/Verto.elf', root, 'Build.vt', 'Test',
+                                      root / 'input'], capture_output=True, timeout=120)
+        check(project.returncode == 0, name, project.stderr)
+        check(project.stdout == self.code, name, 'different standalone and project images')
+        self.code = project.stdout
+
     def state(self):
         return ([0]+[self.rng.getrandbits(64) if i!=8 else BASE for i in range(1,32)],
                 bytearray(self.rng.randbytes(WINDOW)))
@@ -92,7 +113,7 @@ class Tests:
         return out
 
     def pointers(self):
-        self.build('preserve-pointer', (Path(__file__).parent/'Pointer.vt').read_bytes())
+        self.fixture('preserve-pointer', 'Pointer.vt')
         for i in range(self.rounds):
             r, m = self.state()
             old = RW + 8*self.rng.randrange(512) if i else RW
@@ -111,7 +132,7 @@ class Tests:
             r, m = self.state()
             r[9], r[15] = old, new
             self.verify(r,m,changed={9:new},scratch={11,12,13,14},status=3)
-        self.build('example-dynamic',(Path(__file__).parent/'Dynamic.vt').read_bytes())
+        self.fixture('example-dynamic', 'Dynamic.vt')
         self.overlap_cases(8,4,True,False)
         for w in [1,2,4,8]:
             for n in [1,2,4,8]:
@@ -245,7 +266,7 @@ class Tests:
         print('PASS retained aliases, partial overwrites, fresh versus prior, three phases',self.count)
 
     def allocation(self):
-        self.build('remap',(Path(__file__).parent/'Remap.vt').read_bytes())
+        self.fixture('remap', 'Remap.vt')
         r,m=self.state()
         out=self.verify(r,m,scratch={13,14},changed={9:r[12],12:r[9]},probes=[9,12],accesses=[])
         check(out.regs[13] in [r[9],r[12]],'expected x13 scratch')
@@ -291,7 +312,7 @@ Main incoming => incoming -> Rotate
             out=self.verify(r,m,changed={5:x},scratch=set(),probes=[5],accesses=[])
             if -2048<=x<=2047:
                 check(out.trace[0]['asm']==f'addi x5,x0,{x}', x, out.trace[:2])
-        self.build('user-word-form',(Path(__file__).parent/'Numbers.vt').read_bytes())
+        self.fixture('user-word-form', 'Numbers.vt')
         r,m=self.state()
         self.verify(r,m,changed={5:114514,6:0xFEDCBA9876543210},probes=[5,6],accesses=[])
         self.build('addition',program(f"{R}, {S}, ['M', 0, 4]",
@@ -309,7 +330,7 @@ Main incoming => incoming -> Rotate
         print('PASS immediates, user Decimal/Hex rules, addition and wrapping',self.count)
 
     def branches(self):
-        self.build('branch-repeat',(Path(__file__).parent/'Compare.vt').read_bytes())
+        self.fixture('branch-repeat', 'Compare.vt')
         for i in range(self.rounds):
             r,m=self.state()
             if not i: r[5]=0
@@ -467,7 +488,7 @@ Location 'D' => ['R', 9]
         print('PASS arbitrary sites, independent mappings, unobserved operations',self.count)
 
     def constraints(self):
-        self.build('operation-specific',(Path(__file__).parent/'Access.vt').read_bytes())
+        self.fixture('operation-specific', 'Access.vt')
         for _ in range(self.rounds):
             r,m=self.state()
             dest=bytearray(m)

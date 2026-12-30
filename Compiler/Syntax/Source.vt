@@ -1,11 +1,11 @@
 ReadRows [text, path]
     => TreeModule [TreeGroups Roots StampRows [TreeRows [Rows TreeText text, ~, ~, ~, ~], path], path]
 
-;; Preserve the complete external-name row and its newline when opening a source.
+CompiledScope [rows, names] => [CompileAll [rows, names], names]
+ScopeRows [rules, _] => rules
+SourcePaths [rows, public] => CompiledScope [rows, Collect [rows, public]]
 
-SourcePaths [rows, public] => CompileAll [rows, Collect [rows, public]]
-
-;; Source-to-rules. The result is a sequence of [pattern, replacement] pairs.
+;; The rules and their entry share the completed lexical environment.
 Compile [input, public] => SourcePaths [ReadRows [input, ~], public]
 
 Exports
@@ -36,4 +36,4 @@ HeaderEnd
 ReadProgram input => HeaderLine [input, ~]
 
 ;; The input to this entry is the original file, with no host-side tokenization.
-Interpret [input, externs, name, args] => Execute [Compile [input, Public [externs]], name, args]
+Interpret [input, externs, name, args] => Execute [ScopeRows Compile [input, Public [externs]], name, args]

@@ -1,9 +1,11 @@
 ;; Resolve a local occurrence before an outer name. Repeated variables compare the whole tree.
 
-TargetRow [name, origin, key] => [name, origin, With [FixedKey, key]]
+;; A completed reference preserves the declaration kind as well as its
+;; identity. A re-export of a head is callable, a shared atom is not.
+TargetRow [name, origin, key] => [name, origin, With [FixedKey, [origin, key]]]
 FixedKey
-    [key, [args, ~]] => [key : args]
-    [key, [args, _]] => [key : SupplyScopes [With [FixedKey, key], args]]
+    [binding, [args, ~]] => [binding : args]
+    [binding, [args, _]] => [binding : SupplyScopes [With [FixedKey, binding], args]]
 
 ImportName [alias, port, name] => [alias, Outside, LinkName [port, name]]
 LinkName [port, name] => With [FollowPort, BindPort [port, name]]
@@ -51,12 +53,18 @@ BindSelected [selected :: [_ : _], more, names] => SelectNames [more, names, sel
 
 ;; Install every value, including an unused reference, before compiling this scope.
 CloseNames
-    [~, args, rows, names] => [CompileAll [rows, Reverse names], args]
-    [[[name, origin, read] : more], args, rows, names]
-        => BoundName [read [args, ~], name, origin, more, rows, names]
+    [~, args, rows, names] => [CompiledScope [rows, Reverse names], args]
+    [[[name, _, read] : more], args, rows, names]
+        => BoundName [read [args, ~], name, more, rows, names]
 
-BoundName [[key :: [_ : _] : args], name :: [_ : _], origin, more, rows, names]
+BoundName [[[origin, key :: [_ : _]] : args], name :: [_ : _], more, rows, names]
     => CloseNames [more, args, rows, [[name, origin, key] : names]]
+
+;; The same lookup as Identity, restricted to callable declarations.
+BoundHead [name, names] => HeadKey Find [name, names]
+HeadKey
+    [?Head, key] => key
+    _ => ~
 
 ;; The left side binds a position. A repeated name tests it. Keep a projection check even if its label dies.
 

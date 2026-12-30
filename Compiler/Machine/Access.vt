@@ -3,11 +3,14 @@
 ;; The optional Access rule receives one tree [operation, site]. A
 ;; site-only Location rule is a shorter alternative. If the chosen
 ;; table has no matching row, the supplied final arm returns unmapped.
-MappingRule rules => Choose [
-    Definition [AccessKey ~, rules],
-    [AccessKey ~, Yes],
-    Choose [Definition [LocationKey ~, rules], [LocationKey ~, No], ~]
-]
+MappingRule names => AccessRule [BoundHead [[65, 99, 99, 101, 115, 115], names], names]
+AccessRule
+    [key :: [_ : _], _] => [key, Yes]
+    [~, names] => LocationRule BoundHead [[76, 111, 99, 97, 116, 105, 111, 110], names]
+LocationRule
+    ~ => ~
+    key :: [_ : _] => [key, No]
+
 Mapped
     [site, mode, target :: [_, ~, _]] => BindLocation [site, mode, target]
     [site, mode, target :: [rules, [name, use], facts]]

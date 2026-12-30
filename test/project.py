@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from machine import rvstate
+
 
 COMPILER = "build/Verto.elf"
 
@@ -85,6 +87,22 @@ def bindings(work):
     expect([app(("Z", "@Q", "Unused"))], 0)
     expect([unit("A", "Run", "Run x => Missing x")], ord("Z"), "@Z")
 
+    # Local arms are expanded for the entire group before comparing
+    # its first head. A missing entry must not hide that earlier fault.
+    bad_arm = "Run x => x\nOther a => a\n    [q, q :: x] => x"
+    expect([unit("A", "Run", bad_arm)], ord("q"), "@Z")
+
+    # Standalone selection has always observed heads as far as Platform
+    # (or the end). A project first selects its exported entry instead.
+    first = "Main x => Zulu x\n"
+    bad_head = "Other [a :: y, a :: z] => [a]\n"
+    platform = "Platform ~ => ~\n"
+    for body, marker in ((first + bad_head, "a"), (first + bad_head + platform, "a"),
+                         (first + platform + bad_head, "Z"), (platform + first + bad_head, "Z")):
+        p = invoke("build/run", COMPILER, data=("\n" + body).encode(), status=1)
+        assert json.loads(p.stderr)["marker"] == ord(marker), (body, p.stderr)
+    expect([unit("A", "Main", first + bad_head)], ord("Z"), "Main")
+
     # Project-local projection rules must carry the source instance.
     # Read both fields and preserve each one through an edit to its sibling.
     cell = ("Run [s, f] => Inspect Cell { s f }\n"
@@ -137,6 +155,52 @@ def bindings(work):
         # Imports close right to left, including unused ones, before the entry.
         expect([app(bad, first, probe), *chain(edge)], 253, "@Z")
         expect([app(first, bad, probe), *chain(edge)], ord("J"), "@Z")
+
+
+def writes(image, register):
+    state = rvstate.execute(image, *rvstate.parse_state({})[:2])
+    assert state.status == 0, state.status
+    for r in (5, 6, 9):
+        assert state.regs[r] == (37 if r == register else 0), (register, state.regs)
+
+
+def platforms(work):
+    # The root re-exports a renamed entry. Its own platform must never
+    # affect the implementation, even when the entry is a stream.
+    root = unit("A", "Start", "Platform ~ => 99\n@Registers [a,b]", [("B", "Go", "Start")])
+    relay = unit("B", "Go", imports=[("C", "Run", "Go")])
+
+    def image(body, imports=(), providers=(), error=None):
+        worker = unit("C", "Run", body, imports)
+        data = packet([root, relay, worker, *providers], "Start")
+        p = invoke("build/run", COMPILER, data=data, status=int(error is not None))
+        if error:
+            reason = invoke("build/run", COMPILER, data=b"\x02" + data).stdout
+            assert reason.startswith(error.encode() + b" "), (body, reason)
+        return p.stdout
+
+    write = "Run [x] => x { # => 37 }\n"
+    sites = "Platform ~ => [['x']]\n"
+    location = "Location _ => ['R', 6]\n"
+    fault = "Fault [_] => ~\n"
+    many = "@Registers [" + ", ".join(f"r{i}" for i in range(24)) + "]\n"
+    execute(work, image("Run x => x"), b"AB")
+    execute(work, image(many + "Platform ~ => ~\nRun x => x"), b"AB")
+    writes(image(write + "@Registers [x]"), 5)
+    writes(image(many + write + sites + location), 6)
+    # A spelling can denote an imported atom or a local identity. Only
+    # a rule is callable. A renamed Location is an ordinary rule.
+    provider = unit("D", "Token Place", "Place _ => ['R', 9]", atoms="Token")
+    writes(image(write + sites, [("D", "Token", "Access"), ("D", "Place", "Location")],
+                 [provider]), 9)
+    writes(image(write + "@Registers [x]\nTag _ => !Platform"), 5)
+    image(many + write, error="E01")
+    image("Platform ~ => 99\nRun _ => Fault ~\n" + fault, error="E01")
+    image("Platform ~ => [['x'], ~, [10]]\n" + write, error="E03")
+    for rule, error in (("Access ['r', 'x'] => ['R', 5]", "E02"),
+                        ("Access _ => ~", "E02"), ("Access _ => Fault ~", "E08")):
+        image(sites + write + location + fault + rule, error=error)
+    image(sites + "Run _ => ~\nAccess _ => Fault ~\n" + fault)
 
 
 def projects(work):
@@ -201,6 +265,21 @@ def projects(work):
         build(b"Y" if shared else b"N",
               ["read A/App.vt", "read Shared/API.vt", "read Shared/Body.vt", "read A/Run.vt"])
 
+    # The same worker file is instantiated twice. Only its Backend
+    # port differs. The root sees neither of the worker's private names.
+    write("A/App.vt", 'Expose ~ => [~,~,[["Left","Run","L"],["Right","Run","R"]],"L R"]')
+    write("Shared/API.vt", 'Use ~ => [["Body.vt"],~,'
+          '[["Backend","Sites","Platform"],["Backend","Map","Access"]],"Run"]')
+    write("Shared/Body.vt", "Run [x] => x { # => 37 }\nLocation _ => Fault ~\nFault [_] => ~")
+    owners = [start]
+    for owner, backend, reg in (("Left", "Six", 6), ("Right", "Nine", 9)):
+        write(backend + "/Map.vt", f"Sites ~ => [['x']]\nMap ['w','x'] => ['R',{reg}]")
+        owners += [f'["{owner}","Shared",["API.vt","Use"],[["Backend","{backend}"]]]',
+                   f'["{backend}","{backend}",[["Map.vt"],~,~,"Sites Map"],~]']
+    for entry, reg in (("L", 6), ("R", 9)):
+        write("Build.vt", f'Build ~ => ["A","{entry}",[' + ",".join(owners) + ']]')
+        writes(invoke("build/supply", COMPILER, *controls).stdout, reg)
+
     # An inner generator consumes raw bytes before its caller runs.
     write("Build.vt", script + 'Copy ~ => ["Copy","Main",[["Copy","Copy",[["Exec.vt"],~,~,"Main"],~]]]')
     write("Copy/Exec.vt", "Main x => x")
@@ -237,5 +316,6 @@ if __name__ == "__main__":
         raise SystemExit("Assertions are required")
     with tempfile.TemporaryDirectory() as directory:
         bindings(Path(directory))
+        platforms(Path(directory))
         projects(Path(directory))
     print("Project bindings, observation order, direct dependencies and file requests passed")

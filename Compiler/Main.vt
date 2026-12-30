@@ -4,14 +4,20 @@
 
 Input
     [[0 : octets]] => Project [octets]
-    [src] => [[77, 97, 105, 110], ReadProgram src]
+    [src] => Standalone ReadProgram src
+
+;; Independent input observes heads up to its explicit platform, or
+;; through the end when absent. An empty key cannot name a rule.
+Standalone [rules, names] => SourceEntry EntryProgram [[77, 97, 105, 110], rules, names]
+SourceEntry [entry, rules, names, key]
+    => [entry, rules, names, Choose [Definition [key, rules], key, ~]]
 
 ;; Cross two endpoints using the unchanged Core. The path in each key
 ;; picks the opposite template. Both templates select the payload under
 ;; left, right, right. The entry starts with an octet, so settlement stops.
 Endpoint payload => [[[~]], [[~, [~], [~]]] : payload]
 Build request => Accepted CompilePacket request
-CompilePacket [[entry, rules]] => ProgramImage Settle [Endpoint entry : Endpoint rules]
+CompilePacket [[entry : program]] => ProgramImage Settle [Endpoint entry : Endpoint program]
 Accepted [0 : code] => code
 
 Explanation
@@ -43,7 +49,7 @@ Reply
     [[?Invoke, key, data, result]] => [2 : Append [key, [0 : Escape [data, Build [result]]]]]
 
 ;; A leading NUL selects a project packet. Plain Core still takes its
-;; external names on the first line. Both produce [entry, rules].
+;; external names on the first line. Both retain the selected entry's scope.
 Main
     [2 : src] => Text [Explanation CompilePacket [Input [src]], Alphabet [CodeRange ~]]
     [1 : request] => Reply [Demand [request]]

@@ -7,10 +7,10 @@ IncomingCells
 ;; Each phase is an ordered list of simultaneous demands. A semicolon
 ;; tree is the platform's explicit publication boundary, not a language
 ;; assignment. A question tree refers to the state at this phase.
-StateDecision [job :: [entry, rules, cells], facts]
+StateDecision [job :: [entry, rules, cells, mapping], facts]
     => TargetPhases [
         RunTarget [rules, entry, cells, facts],
-        [rules, MappingRule rules, facts],
+        [rules, mapping, facts],
         job
     ]
 TargetPhases [result, target, job] => DecidePhases [StatePhases [result, target], target, job]
