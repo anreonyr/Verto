@@ -168,6 +168,7 @@ python tool/bootstrap.py --target RV64I --goal Reverse
 | 想了解什么 | 从哪里读起 |
 | --- | --- |
 | 怎样写出第一条规则？ | [语言与实例](document/Language.md) |
+| Verto 1.0 拟承诺哪些行为？ | [语言规范草案](document/Specification.md) · [待裁定语义](document/Decisions.md) |
 | 工程如何选择入口？ | [工程与自举](document/Project.md) · [Build.vt](Build.vt) |
 | Verto 怎样编译一条规则？ | [编译器入口](Compiler/Main.vt) · [核心替换](Compiler/Core/Rewrite.vt) · [目标代码生成](Compiler/Target/ISA/RV64I/Build.vt) |
 | 什么时候需要读取旧值？ | [机器状态](document/Platform.md) |

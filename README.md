@@ -168,6 +168,7 @@ The second command produces `build/<host>/RV64I/Reverse.elf`. You can also selec
 | Start with a question | Follow the source |
 | --- | --- |
 | How do I write my first rule? | [Language and examples](document/Language.md) |
+| What does Verto 1.0 propose to guarantee? | [Draft specification](document/Specification.md) · [Open decisions](document/Decisions.md) (in Chinese) |
 | How does a project choose its entry point? | [Projects and bootstrapping](document/Project.md) · [Build.vt](Build.vt) |
 | How does Verto compile a rule? | [Compiler](Compiler/Main.vt) · [Core](Compiler/Core/Rewrite.vt) · [Target](Compiler/Target/ISA/RV64I/Build.vt) |
 | When does a read need the old value? | [Machine state](document/Platform.md) |
