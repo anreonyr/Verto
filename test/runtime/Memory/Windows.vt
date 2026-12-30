@@ -1,0 +1,16 @@
+Script ~ => Concat [
+    [
+        LoadQ [Rax, Control 40], CompareByte [Rax, 0], JumpIf [IsDifferent, [Loaded]],
+        Effective [Rdx, Control 0], ImmediateD [R8, [16, 0, 0, 0]]
+    ], TransferFile [ReadFile, 48], [
+        JumpIf [IsEqual, [IoFailure]], LoadD [Rax, PointerAt [Rsp, 40]],
+        CompareByte [Rax, 16], JumpIf [IsDifferent, [IoFailure]],
+        StoreQ [Rax, Control 40], Label [Loaded]
+    ]
+]
+Report ~ => [
+    ImmediateD [Rcx, [244, 255, 255, 255]], WindowsCall [GetStdHandle],
+    MoveQ [Rcx, Rax], Effective [Rdx, Control 0],
+    LoadQ [R8, Control 32], AddByte [R8, 64], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, 32]],
+    Effective [R9, PointerAt [Rsp, 40]], WindowsCall [WriteFile]
+]

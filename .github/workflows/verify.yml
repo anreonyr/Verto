@@ -13,20 +13,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Bootstrap, run regression suites and independently reproduce
-        run: make -j2 verify
-      - name: Verify clean checkout
-        run: |
-          make clean
-          test -z "$(git status --porcelain --untracked-files=all --ignored)"
-
   native:
     strategy:
       fail-fast: false
@@ -37,19 +23,36 @@ jobs:
           - os: windows-2022
             seed: seed-windows-x64.exe
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 45
+    outputs:
+      linux: ${{ steps.verify.outputs.LinuxX64 }}
+      windows: ${{ steps.verify.outputs.WindowsX64 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.gitattributes
-            /Build.vt
-            /Compiler/
-            /Sequence/
-            /Examples/Reverse/
-            /tool/bootstrap.py
+            /*
+            !/tool/seed-*
             /tool/${{ matrix.seed }}
-      - name: Rebuild three generations and run a native binary stream test
-        run: python tool/bootstrap.py --verify
+      - name: Native bootstrap, regressions and cross-compilation
+        id: verify
+        run: python -Bu test/verify.py
+      - name: Verify clean checkout
+        shell: bash
+        run: |
+          rm -rf build
+          test -z "$(git status --porcelain --untracked-files=all --ignored)"
+
+  compare:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Compare nine compiler images, requests, machine images, diagnostics and complete states
+        env:
+          LINUX: ${{ needs.native.outputs.linux }}
+          WINDOWS: ${{ needs.native.outputs.windows }}
+        run: |
+          test "${#LINUX}" = 192
+          test "$LINUX" = "$WINDOWS"

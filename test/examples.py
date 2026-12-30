@@ -1,19 +1,21 @@
-"""Run each example and verify its declared input paths."""
+"""Compile and run the examples directly on this host."""
 from pathlib import Path
-import subprocess
+from tempfile import TemporaryDirectory
+
+from native import SUFFIX, run, save
+from tool.bootstrap import COMPILER, project
 
 
-def check(goal, data, output, status=0):
-    image = Path("build", goal + ".elf")
-    proc = subprocess.run(["build/run", image], input=data, capture_output=True, timeout=60)
-    if (proc.returncode, proc.stdout) != (status, output):
-        raise AssertionError((goal, data[:20], proc.stdout[:20], proc.stderr))
-    subprocess.run(["build/supply", "--check", ".", "Build.vt", goal, image.with_suffix(".in")],
-                   check=True)
-
-
-check("Reverse", b"", b"")
-check("Reverse", bytes(range(256)), bytes(reversed(range(256))))
-check("Position", b"AAB", b"BA")
-check("Position", b"ACB", b"", 1)
-print("Examples passed")
+def main():
+    with TemporaryDirectory() as tmp:
+        for goal, cases in [
+            ("Reverse", [(b"", b""), (bytes(range(256)), bytes(reversed(range(256))))]),
+            ("Position", [(b"AAB", b"BA"), (b"ACB", None)]),
+        ]:
+            image, packet, _ = project(COMPILER, goal)
+            assert ("Examples/" + goal + "/Main.vt").encode() in packet
+            path = save(Path(tmp) / (goal + SUFFIX), image)
+            for data, expected in cases:
+                p = run(path, data)
+                assert (p.returncode, p.stdout) == (int(expected is None), expected or b"")
+    print("PASS native examples")

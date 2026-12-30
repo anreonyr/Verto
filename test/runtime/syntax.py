@@ -422,11 +422,12 @@ def characters(image, compiler, run):
 
 
 def verify(image, compiler, run):
+    from native import MAGIC
     characters(image, compiler, run)
     executions = 0
     for name, (program, runs) in positive.items():
         status, code, marker = run(compiler, program)
-        if status or not code.startswith(b'\x7fELF'):
+        if status or not code.startswith(MAGIC):
             raise ValueError('compile', name, marker)
         image.write_bytes(code)
         for inp, expected in runs.items():
