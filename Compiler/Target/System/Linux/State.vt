@@ -1,0 +1,30 @@
+;; StateEntry provides a packet buffer in RBX. RDX holds the remaining count.
+ReadStatePacket ~ => Concat [
+    WaitingBytes Rdx,
+    ReadBytes [IoFailure],
+    [
+        JumpIf [IsEqual, [StateEof]],
+        AddQ [Rsi, Rax],
+        SubtractQ [Rdx, Rax],
+        JumpIf [IsDifferent, [ReceiveState]],
+        NearJump [[IoFailure]]
+    ],
+    AcceptState Rdx
+]
+
+FinalStatus status => [ImmediateD [R12, [status, 0, 0, 0]], NearJump [[ReturnState]]]
+
+;; x17 is a logical ABI word. The x86-64 exit syscall gets the actual
+;; process status in RDI after every byte has been acknowledged.
+WriteStatePacket ~ => Concat [
+    PublishState [R12, Rdx],
+    WriteBytes [IoFailure],
+    [
+        JumpIf [IsEqual, [IoFailure]],
+        AddQ [Rsi, Rax],
+        SubtractQ [Rdx, Rax],
+        JumpIf [IsDifferent, [SendState]],
+        MoveQ [Rdi, R12]
+    ],
+    ExitStatus ~
+]

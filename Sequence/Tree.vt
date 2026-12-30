@@ -1,0 +1,67 @@
+;; These folds retain spine order and never inspect an unselected branch.
+
+;; Compare two lengths by consuming their slots together.
+Compare
+    [~, ~] => Same
+    [~, [x : xs]] => Deeper
+    [[x : xs], ~] => Less
+    [[x : xs], [y : ys]] => Compare [xs, ys]
+
+;; A prefix locates the next item without inspecting any skipped element.
+AtPosition
+    [~, [item : _]] => item
+    [[_ : more], [_ : rest]] => AtPosition [more, rest]
+
+;; A function is a head. Saving a left operand only constructs a pair.
+Pass x => x
+With [f, left] => [f : left]
+Through [x, f] => f x
+Branch
+    [?Yes, yes, _] => yes
+    [?No, _, no] => no
+
+Not x => Branch [x, No, Yes]
+
+FoldLeft
+    [_, state, ~] => state
+    [step, state, [x : xs]] => FoldLeft [step, step [state, x], xs]
+
+FoldRight
+    [_, end, ~] => end
+    [step, end, [x : xs]] => step [x, FoldRight [step, end, xs]]
+
+
+;; The reverse accumulator stays in tail position on long source streams.
+Turn
+    [~, tail] => tail
+    [[x : xs], tail] => Turn [xs, [x : tail]]
+
+Reverse xs => Turn [xs, ~]
+Append [xs, ys] => Turn [Reverse xs, ys]
+Concat rows => FoldRight [Append, ~, rows]
+
+Map
+    [_, ~] => ~
+    [f, [x : xs]] => [f x : Map [f, xs]]
+
+ZipWith
+    [_, ~, _] => ~
+    [_, _, ~] => ~
+    [f, [x : xs], [y : ys]] => [f [x, y] : ZipWith [f, xs, ys]]
+
+FlatMap [f, xs] => Concat Map [f, xs]
+
+Filter [test, xs] => FoldRight [[Retain : test], ~, xs]
+Retain [test, [x, rest]] => Branch [test x, [x : rest], rest]
+
+Any [test, xs] => FoldRight [[Either : test], No, xs]
+Either [test, [x, rest]] => Branch [test x, Yes, rest]
+
+All [test, xs] => FoldRight [[Both : test], Yes, xs]
+Both [test, [x, rest]] => Branch [test x, rest, No]
+
+;; ContainsFlat compares flat names, numeric codes and register bits.
+ContainsFlat
+    [key, ~] => No
+    [key, [key : more]] => Yes
+    [key, [x : more]] => ContainsFlat [key, more]

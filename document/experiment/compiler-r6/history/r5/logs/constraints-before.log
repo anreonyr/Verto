@@ -1,8 +1,0 @@
-Platform ~ => [[['R', 5]], ~, [10]] Main _ => ~ => 192 0 [12, 24] 0000000000000000 0
-Platform ~ => [[['R', 5],['R',6]], ~, ~] Main [a,b] => [a { # => 42 }, b { # => 16 }] => b'E05 no free temporary register'
-Platform ~ => [[['R', 5],['R',6]], ~, ~] Main [a,b] => a { # => ['+',#a,#b] } => b'E05 no free temporary register'
-Platform ~ => [[['M', 0, 8]], ~, ~] Main [x] => x { # => 0 } => b'E05 no free temporary register'
-Platform ~ => [['a','b']] Main [a,b] => a { # => #b } Access ['w','a'] => ['R',5] Access ['r','b'] => ['R',6] => b'E02 unmapped site or undefined read'
-Platform ~ => [[['R',5],['R',6]]] Main [a,b] => a { # => ['?', ['M', Offset (#b), 8]] } Offset 0 => -8 Offset _ => 8 => b'E02 unmapped site or undefined read'
-Platform ~ => [[['R',5],['R',6]]] Main [a :: #0, b] => [b { # => 1 }, b { # => 2 }] Main [a,b] => [a,b] => b'E04 overlapping writes conflict'
-Platform ~ => [[['R',5], ['R',6], ['R',9]]] Main [a,b,p] => [Cell { ['D', #p, 8] #a }, Cell { ['D', #p, 8] #b }, Cell {  => b'OK'

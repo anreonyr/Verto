@@ -1,51 +1,87 @@
-.DEFAULT_GOAL := smoke
+.DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
-export LC_ALL=C
-export PYTHONDONTWRITEBYTECODE=1
-# At -j2 Make overlaps the two independent batches. Each has its own bound.
-BUILD_JOBS ?= 1
-TEST_JOBS ?= 1
-policy = reuse
-bootstrap = reuse
+export LC_ALL := C
+export PYTHONDONTWRITEBYTECODE := 1
+RUN_FLAGS := -O3 -std=gnu11 -fno-crossjumping -fno-gcse -fno-tree-tail-merge -Wall -Wextra -Werror
+policy := reuse
 
-.PHONY: FORCE all selfhost smoke replay suites verify check ci affected test clean
+.PHONY: all FORCE examples test smoke selfhost verify check clean language projects layout service heap reproduce
+all: build/Verto.elf examples
+examples: build/Reverse.elf build/Position.elf
+
 build:
 	mkdir -p $@
-build/run: tool/run.c | build
-	$(CC) -O3 -std=c11 -Wall -Wextra -Werror $< -o $@
+
+build/run: tool/Guest.c | build
+	$(CC) $(RUN_FLAGS) $< -o $@
+
+build/observe: tool/Guest.c tool/Observe.h | build
+	$(CC) $(RUN_FLAGS) -DOBSERVER $< -o $@
+
 build/supply: tool/supply.c | build
 	$(CC) -O2 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror $< -o $@
 
-build/%.elf: FORCE build/run build/supply
-	sh tool/build.sh tool/seed.elf "$*" "$(@:.elf=)" $(if $(filter core,$*),$(bootstrap),$(policy))
+# The compiler and every other goal use the same host and project protocol.
+build/Verto.elf: tool/seed.elf build/run build/supply FORCE
+	sh tool/build.sh $< Compiler $@ $(policy)
 
-all: build/core.elf
-	sh tool/series.sh $< '' $(policy) $(BUILD_JOBS)
-selfhost replay verify ci: bootstrap = fresh
-selfhost: build/core.elf
-	sh tool/build.sh $< core build/g2 fresh
-	sh tool/build.sh build/g2.elf core build/g3 fresh
-	cmp tool/seed.elf $<
+build/%.elf: build/Verto.elf FORCE
+	sh tool/build.sh $< "$*" "$@" $(policy)
+
+selfhost verify: policy := fresh
+selfhost: build/Verto.elf
+	sh tool/build.sh $< Compiler build/g2.elf fresh
+	sh tool/build.sh build/g2.elf Compiler build/g3.elf fresh
 	cmp $< build/g2.elf
 	cmp build/g2.elf build/g3.elf
-	cmp build/core.src build/g2.src
-	cmp build/g2.src build/g3.src
+	cmp build/Verto.in build/g2.in
+	cmp build/g2.in build/g3.in
+	sha256sum tool/seed.elf $< build/g2.elf build/g3.elf
 
-test: build/run build/supply
-	python3 -u test/run.py -j $(TEST_JOBS) "$(or $(SCOPE),.)"
-test-%: build/run build/supply
-	python3 -u test/run.py -j $(TEST_JOBS) "$*"
-smoke: build/run build/supply
-	python3 -u test/run.py -j $(TEST_JOBS) smoke
-ci affected: selection = --affected
-suites affected: all
-	python3 -u test/run.py -j $(TEST_JOBS) --built $(selection) .
-replay: selfhost all
-	sh tool/series.sh build/g3.elf replay- fresh $(BUILD_JOBS)
-	python3 -u test/replay.py
-verify: policy = refresh
-verify ci: replay suites
-	@for m in test/proof/*.sha256; do sha256sum --quiet -c "$$m" || exit 1; done
+smoke: examples
+	python3 test/examples.py
+
+language: build/Verto.elf
+	python3 test/language.py
+
+projects: build/Verto.elf
+	python3 test/project.py
+
+layout: build/Verto.elf
+	python3 test/layout.py
+
+service: build/Verto.elf
+	python3 test/service.py
+
+heap: build/Verto.elf build/observe
+	python3 test/heap.py
+
+test: smoke language projects layout service heap
+reproduce: build/Verto.elf
+	python3 test/reproduce.py
+
+verify: selfhost test reproduce
+	cmp tool/seed.elf build/g3.elf
+
 check: verify
+
 clean:
 	rm -rf build
+
+# These are ordinary compiler projects. The .elf files run on RV64I
+# and select the output target. Replay their own requests for native G1.
+.PHONY: targets matrix cross
+targets: build/Verto.elf build/verto build/Verto.exe
+.SECONDARY: build/LinuxX64.elf build/WindowsX64.elf
+
+build/verto: build/LinuxX64.elf tool/native.py
+	python3 tool/native.py $< $@
+
+build/Verto.exe: build/WindowsX64.elf tool/native.py
+	python3 tool/native.py $< $@
+
+cross: targets
+	python3 test/cross.py
+
+matrix: targets
+	python3 test/targets.py

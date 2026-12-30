@@ -1,7 +1,0 @@
-Bit :: .
-Bit :: *
-
-Set s :: (flag :: Bit) => s{flag => Last f32 "-4.4444"}
-Last
-    (b) => b
-    ((_) rest) => Last rest

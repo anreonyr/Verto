@@ -1,7 +1,0 @@
-
-;; A scalar copy cannot destroy its source.
-TransferWord [to, from] => Add [to, from, Zero]
-
-;; Physical zero is x0 when the caller supplies numbers directly.
-CopyRegister [to, from] => Add [to, from, 0]
-RegisterNumber [destination, index] => Addi [destination, 0, index]

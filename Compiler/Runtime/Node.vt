@@ -1,0 +1,32 @@
+
+;; During construction the new slot is reachable only by its owner.
+;; The final change of kind publishes a pair with both edges installed.
+AttachPair [slot, head, tail] => [
+    Cell { [slot, FirstChild] head },
+    Cell { [slot, SecondChild] tail },
+    Cell { [slot, SlotTag] PairTag }
+]
+
+NewPair [head, tail] => Concat [
+    [CallBlock [AfterClaim, [ClaimSlot]]],
+    AttachPair [ClaimedSlot, head, tail],
+    [Cell { CurrentValue ClaimedSlot }, BackTo ReaderReturn]
+]
+
+Constructors ~ => Concat [
+    [At [ConstructPair]],
+    NewPair [OwnerHead, CurrentValue],
+    [At [PairWithTail]],
+    NewPair [CurrentValue, OwnerHead],
+    [
+        At [MakeSuspension],
+        Cell { OwnerHead NilValue },
+        CallBlock [AfterClaim, [ClaimSlot]],
+        At [NewSuspension],
+        Cell { [ClaimedSlot, DelayArgument] CurrentValue },
+        Cell { [ClaimedSlot, DeferredRule] FieldValue [ReaderReturn, LinkTarget] },
+        Cell { [ClaimedSlot, SlotTag] DelayTag },
+        Cell { CurrentValue ClaimedSlot },
+        ResumeAfter ReaderReturn
+    ]
+]

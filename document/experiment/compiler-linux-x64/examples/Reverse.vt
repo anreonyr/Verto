@@ -1,9 +1,0 @@
-
-;; Deliberately keep each recursive caller live until the suffix returns.
-Main input => Reverse input
-
-Reverse ~ => ~
-Reverse [x : rest] => Append [Reverse rest, [x]]
-
-Append [~, suffix] => suffix
-Append [[x : rest], suffix] => [x : Append [rest, suffix]]

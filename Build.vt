@@ -1,0 +1,24 @@
+Compiler ~ => Target ["ISA/RV64I", "ABI", "System", "Image"]
+LinuxX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Linux", "Image/ELF"]
+WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
+
+Target [isa, abi, services, image] => ["Compiler", "Main", [
+    ["Compiler", "Compiler", ["Project.vt", "Main"], ~],
+    Bind ["ISA", isa],
+    Bind ["ABI", abi],
+    Bind ["Services", services],
+    Bind ["Image", image]
+]]
+
+Bind [name, path] => [name, Prefix ["Compiler/Target/", path], ["Project.vt", "Main"], ~]
+Prefix
+    [~, path] => path
+    [[c : rest], path] => [c : Prefix [rest, path]]
+
+Reverse ~ => ["Reverse", "Run", [
+    ["Reverse", "Examples/Reverse", ["Project.vt", "Main"], ~]
+]]
+
+Position ~ => ["Position", "Run", [
+    ["Position", "Examples/Position", ["Project.vt", "Main"], ~]
+]]

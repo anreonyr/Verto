@@ -1,0 +1,106 @@
+;; Measure before placing forward references. A label consumes no packet.
+
+Aligned ~ => Concat [
+    [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120],
+    [128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248]
+]
+
+;; Each cursor shares its octet and its packet-index bits. The reset
+;; lists are built once. No jump forces a chain of prior PC increments.
+;; A tail is a shared successor. At the last packet, keep the same
+;; unobserved failing position for every remaining request.
+Addresses pc => [pc : MorePC pc]
+
+MorePC
+    pc :: [[_], [_], [_], _] => RepeatPC NextPC [pc]
+    pc => Addresses NextPC [pc]
+
+RepeatPC pc => [pc : RepeatPC pc]
+
+NextPC
+    [[[_ : xs :: [_ : _]], y, z, reset]] => [xs, y, z, reset]
+    [[[_], [_ : ys :: [_ : _]], z, reset :: [lo, _]]] => [lo, ys, z, reset]
+    [[[_], [_], [_ : zs :: [_ : _]], reset :: [lo, mid]]] => [lo, mid, zs, reset]
+
+WordAt [[[[_, a, b, c, d, e] : _], [[_, f, g, h, i, j, k, l, m] : _], [[_ : hi] : _], _], bit]
+    => [bit, a, b, c, d, e, f, g, h, i, j, k, l, m : hi]
+
+Virtual [pc :: [[[a : _] : _], [[b : _] : _], [[[_, c] : _] : _], _]]
+    => [[a, b, c, 0, 0, 0, 0, 0], WordAt [pc, .]]
+
+;; Lead with the unresolved data widths. An edge can retain its
+;; address and a literal can skip two packets without reading either.
+Measure [ops, [count : points], labels, scope, rev]
+    => MeasureRows [ops, OffsetPC [count, points], labels, scope, rev]
+
+OffsetPC [count, points :: [_ : more]]
+    => [SkipPackets [count, points] : OffsetPC [count, more]]
+
+MeasureRows
+    [~, [pc : _], labels, _, rev] => [pc, IndexLabels labels, rev]
+    [[[?Label, key] : rest], points :: [pc : _], labels, scope, rev]
+        => MeasureRows [rest, points, Insert [key, Virtual [pc], labels], scope, rev]
+    ;; At a loop edge Subject is still live, Result dies at the write. The transfer
+    ;; and the jump share one packet. A wide edge retains the two old packets.
+    [[[?Store, i], [?Recur, key] : rest], [pc : more], labels, scope, rev]
+        => MeasureRows [rest, more, labels, scope, [WriteJump [i, key, WordAt [pc, *]] : rev]]
+    [[[?PairFrom, [?Literal, key], to] : rest], [_, _ : more], labels, scope, rev]
+        => Place [rest, more, labels, scope, rev, key, PairFrom [to]]
+    [[[?TestWord, key] : rest], [_, _ : more], labels, scope, rev]
+        => Place [rest, more, labels, scope, rev, key, TestWord]
+    [[[?Literal, key] : rest], [_, _ : more], labels, scope, rev]
+        => Place [rest, more, labels, scope, rev, key, No]
+    [[[?Recur, key] : rest], [pc : more], labels, scope, rev]
+        => MeasureRows [rest, more, labels, scope, [Recur [key, WordAt [pc, *]] : rev]]
+    [[[?Reloc, key] : rest], [pc : more], labels, scope, rev]
+        => MeasureRows [rest, more, labels, scope, [Reloc [key, WordAt [pc, .]] : rev]]
+    ;; Only this branch needs the current address. Resume there, so a
+    ;; saved edge or a wide-layout retry cannot retain the whole tail.
+    [[op : rest], [pc :: [_ : _] : _], labels, scope, rev]
+        => MeasureRows [rest, MorePC pc, labels, scope, [op : rev]]
+
+Place [rest, points, labels, scope :: [levels : _], rev, key, save]
+    => Placed [rest, points, labels, rev, Located [NumericCode [key, levels], key, scope], save, key]
+
+;; The low word preserves interned identity. Only a defined name has a
+;; nonzero upper word. The linker resolves it after the last label is placed.
+Placed
+    [rest, points, labels, rev, [load, 1, n, scope], save, key]
+        => MeasureRows [rest, points, labels, scope, [Literal [key, n], LoadAt [load, save] : rev]]
+    [rest, points, labels, rev, [load, page, n, scope], save, _]
+        => MeasureRows [rest, points, labels, scope, [Literal [[0, n, page, 3, 0, 0, 0, 0]], LoadAt [load, save] : rev]]
+
+LoadAt
+    [load, [?PairFrom, to]] => PairFrom [load, to]
+    [_, ?TestWord] => TestWord
+    [load, ?No] => load
+
+Splice [[a, b, c, d, e, f, g, h], rest] => [a, b, c, d, e, f, g, h : rest]
+
+;; Subtract word positions modulo 2^19. The short layout is accepted
+;; only if every target is within the signed JAL range.
+Displace
+    [~, ~, _] => ~
+    [[. : xs], [. : ys], .] => [. : Displace [xs, ys, .]]
+    [[. : xs], [. : ys], *] => [* : Displace [xs, ys, *]]
+    [[. : xs], [* : ys], .] => [* : Displace [xs, ys, *]]
+    [[. : xs], [* : ys], *] => [. : Displace [xs, ys, *]]
+    [[* : xs], [. : ys], .] => [* : Displace [xs, ys, .]]
+    [[* : xs], [. : ys], *] => [. : Displace [xs, ys, .]]
+    [[* : xs], [* : ys], .] => [. : Displace [xs, ys, .]]
+    [[* : xs], [* : ys], *] => [* : Displace [xs, ys, *]]
+
+;; The low two address bits are zero. Scatter J[20|10:1|11|19:12].
+;; A tail transfer moves Result into Subject before JAL. A guard skips the
+;; entire following packet on success and jumps from its first word on failure.
+JumpTo [key, from, labels, table]
+    => JumpEncoding [Displace [TargetWord [BoundValue [Lookup [key, labels]]], from, .], table]
+
+TargetWord [[_, word]] => word
+TargetAddress [octets, _] => octets
+
+JumpEncoding [low, table] => EncodeFields [JumpOctets [(.....), [., . : low]], table]
+
+;; Reuse the two words. Only their final output spine needs a tail.
+WritePair [[a, b, c, d], [e, f, g, h], tail] => [a, b, c, d, e, f, g, h : tail]
+JoinWords [[a, b, c, d], tail] => [a, b, c, d : tail]

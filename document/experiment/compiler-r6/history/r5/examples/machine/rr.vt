@@ -1,4 +1,0 @@
-
-Main machine => machine -> MoveRight
-@Registers [a, b]
-    MoveRight => $ { #a => #b }

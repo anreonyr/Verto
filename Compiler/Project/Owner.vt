@@ -1,0 +1,160 @@
+;; Each exported symbol has one owner. Qualify local references in that scope.
+
+;; Resolve the same spelling relative to the requesting instance. Its folder may be different.
+
+OneWord [[[key, _, _]], name :: key, ?No] => name
+
+;; The equality against the original lexeme also rejects extra tokens,
+;; comments and whitespace. NUL is reserved for the identity separator.
+UnitSymbol [octets] => OneWord [Public [octets], octets, ContainsFlat [0, octets]]
+
+WordsIn
+    [~, ~] => ~
+    [~, rev] => [UnitSymbol [Reverse rev]]
+    [[32 : more], ~] => WordsIn [more, ~]
+    [[32 : more], rev] => [UnitSymbol [Reverse rev] : WordsIn [more, ~]]
+    [[x : more], rev] => WordsIn [more, [x : rev]]
+
+Names [octets] => WordsIn [octets, ~]
+
+InvalidPart [c : _] => c
+
+Initial
+    [c, ?Letter] => c
+    [45, _] => 45
+    [95, _] => 95
+
+Following
+    [c, ?Digit] => c
+    [c, kind] => Initial [c, kind]
+
+Continuation
+    ~ => ~
+    [c : rest] => [Following [c, Kind c] : Continuation rest]
+
+;; A path component has a smaller alphabet than a source word.
+;; A dash here belongs to the path. Only a source number can have a sign.
+Component
+    [[95]] => InvalidPart ~
+    [[first : rest]] => [Initial [first, Kind first] : Continuation rest]
+
+UnitPath [folder, name] => Append [folder, [47 : name]]
+
+Components
+    [~, rev] => Component [Reverse rev]
+    [[47 : tail], rev] => UnitPath [Component [Reverse rev], Components [tail, ~]]
+    [[c : tail], rev] => Components [tail, [c : rev]]
+
+;; A project key is a nonempty list of names, separated by slash octets.
+;; Preserve separators in the key: Form alone forgets tuple boundaries.
+UnitAddress [text] => Components [text, ~]
+
+UnitSibling
+    [[~, _], path] => path
+    [[scope, _], path] => UnitPath [scope, path]
+
+Under
+    [~, leaf] => leaf
+    [group, leaf] => UnitPath [group, leaf]
+
+CleanSegment [name :: [_ : _], ?No, ?No] => name
+
+Segment [name] => CleanSegment [name, ContainsFlat [47, name], ContainsFlat [0, name]]
+
+Instance [name, a] => Segment [UnitSymbol [Text [name, a]]]
+
+PortName
+    [[46, 47 : rest]] => [46, 47 : UnitAddress [rest]]
+    [[47 : rest]] => [47 : UnitAddress [rest]]
+    [name] => UnitAddress [name]
+
+Ports
+    [~, table, _] => table
+    [[[port, owner] : rest], table, a]
+        => Ports [rest, Put [PortName [Text [port, a]], UnitAddress [Text [owner, a]], table], a]
+
+;; Keep the keys in reverse input order for the unused binding check.
+;; Looking up a route never has to traverse that list.
+Bindings
+    [~, table, _] => table
+    [[[owner, folder, selector, ports] : rest], table, a]
+        => Bindings [rest, InsertRoute [table, UnitAddress [Text [owner, a]],
+            [UnitAddress [Text [folder, a]], [selector], Ports [ports, ~, a]]], a]
+
+InsertRoute [[keys, table], key, route] => [[key : keys], PutWord [key, [route], table]]
+
+RouteKeys [keys, _] => keys
+RouteFor [owner, [_, table]] => FindWord [owner, table, ~]
+
+NestedGroup
+    [?No, _] => ~
+    [?Yes, group] => group
+
+;; A local child or a nested sibling stays under the same logical root.
+;; An absolute reference or a peer at the top level starts a new root.
+GroupOf
+    [prefix :: [_ : _], _, _] => prefix
+    [~, [47 : _], _] => ~
+    [~, [46, 47 : _], [group, _]] => group
+    [~, _, [group, owner]] => NestedGroup [ContainsFlat [47, owner], group]
+
+LastPart
+    [~, leaf] => [~, leaf]
+    [[47 : prefix], leaf] => [Reverse prefix, leaf]
+    [[c : rest], leaf] => LastPart [rest, [c : leaf]]
+
+Parent [name] => LastPart [Reverse name, ~]
+
+;; A bare reference selects a sibling, ./ a child, / a root project.
+;; The caller chooses whether this is an instance or a physical address.
+Relative [path, base] => PortAddress [PortName [path], base]
+
+PortAddress
+    [[46, 47 : path], base] => UnitPath [base, path]
+    [[47 : path], _] => path
+    [path, base] => UnitSibling [Parent [base], path]
+
+Target
+    [[route], _, _, _] => route
+    [~, port, [prefix, source, _], ref :: [_, owner]]
+        => [PortAddress [port, owner], [GroupOf [prefix, port, ref], source]]
+
+;; An explicit binding takes precedence. Otherwise reference a direct
+;; provider of this unit. Keep displaced sources and selectors suspended.
+PortTarget [[bindings, defaults], [port, key]]
+    => [port, [key, PortRoute [RouteFor [key, bindings], Find [key, defaults]]]]
+
+;; A miss still goes through Location, including validation of the key.
+PortRoute
+    [~, [route]] => route
+    [_, _] => [~, ~]
+
+;; Compare the original spelling with the requested canonical key.
+;; Validating an unrelated suffix here would reorder path failures.
+;; UnitReach still visits every actual edge with its checked port.
+DefaultTargets
+    [~, _, _] => ~
+    [[[port, address :: [_, _, raw], _] : rest], ref, ports]
+        => DefaultTarget [Find [port, ports], Target [~, raw, address, ref], DefaultTargets [rest, ref, ports]]
+
+DefaultTarget
+    [[_], _, rest] => rest
+    [~, row, rest] => [row : rest]
+
+SameNames
+    [port, [key : rest], tail] => MoreNames [port, rest, [ImportName [key, port, key] : tail]]
+
+MoreNames
+    [_, ~, tail] => tail
+    [port, names, tail] => SameNames [port, names, tail]
+
+Imported
+    [port, [words], a, tail] => SameNames [port, Names [Text [words, a]], tail]
+    [port, [key, alias], a, tail]
+        => [ImportName [UnitSymbol [Text [alias, a]], port, UnitSymbol [Text [key, a]]] : tail]
+
+Unpack
+    ~ => ~
+    [?AtomTerm, [46]] => .
+    [?AtomTerm, [42]] => *
+    [?PairTerm, x, xs] => [Unpack x : Unpack xs]

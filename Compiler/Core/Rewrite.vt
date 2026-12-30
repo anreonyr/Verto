@@ -1,0 +1,25 @@
+;; Cross the keys, then apply both templates to the same old endpoints.
+Step
+    pair :: [[[p] : x], [q] : y]
+        => Apply [Connect [[q], x], Connect [[p], y], pair]
+    _ => ~
+Apply
+    [[l], [r], [a : b]] => Join [Connect [l, [a : b]], Connect [r, [b : a]]]
+    _ => ~
+
+;; A singleton must be a valid path. A fork owns both result positions.
+Connect
+    [[~], x] => [x]
+    [[[~ : p]], [x : _]] => Connect [[p], x]
+    [[[[~] : p]], [_ : y]] => Connect [[p], y]
+    [[_], _] => ~
+    [[l : r], w] => Join [Connect [l, w], Connect [r, w]]
+    _ => ~
+Join
+    [[x], [y]] => [[x : y]]
+    _ => ~
+
+Settle pair => Next [Step pair, pair]
+Next
+    [~, pair] => pair
+    [[next], _] => Settle next

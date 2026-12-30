@@ -1,0 +1,16 @@
+;; Public projection of two adjacent values. A pair keeps the first
+;; position even when its head is empty. No branch is evaluated here.
+Choose
+    [[_ : _], value, _] => value
+    [~, _, value] => value
+
+After [_, after, _] => after
+
+Before [_, _, request] => request
+
+;; Both fields describe the same position. Demand only the selected one.
+IfSame
+    row :: [[x, x], _, _] => After row
+    [[_, _], _, before] => before
+
+SameTree pair => IfSame [pair, Yes, No]

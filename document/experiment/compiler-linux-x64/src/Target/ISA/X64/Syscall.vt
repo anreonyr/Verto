@@ -1,4 +1,0 @@
-
-;; SYSCALL saves the return PC in RCX and the flags in R11. The
-;; system adapter owns the argument convention and service numbers.
-SystemCall ~ => RawOctets [[15, 5]]

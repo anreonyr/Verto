@@ -1,4 +1,0 @@
-
-Platform ~ => [[['R', 5], ['R', 6], ['M', 8, 8]]]
-Main [a, b, target] => [a, b, Copy [target, a]]
-Copy [dst, src] => Cell { &dst #src }
