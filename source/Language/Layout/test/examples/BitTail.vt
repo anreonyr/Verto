@@ -1,4 +1,0 @@
-Bit :: .
-Bit :: *
-Three :: (Bit, Bit, Bit)
-Tail ((x :: Three) xs) => xs

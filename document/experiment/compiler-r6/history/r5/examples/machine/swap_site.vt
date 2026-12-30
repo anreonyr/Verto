@@ -1,4 +1,0 @@
-
-Main file => file -> Migrate
-@Registers [a, b]
-    Migrate => $ { &a => &b, &b => &a }

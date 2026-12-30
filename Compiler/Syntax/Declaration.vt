@@ -1,0 +1,76 @@
+;; Gather template signatures before resolving uses. A method has one receiver.
+
+;; Collect signatures before lowering calls, including forward references.
+;; A method gets exactly one receiver. The optional explicit input is one
+;; tree, packed outside the receiver pattern. Field order never moves.
+TreeGroups
+    ~ => ~
+    [[[?AtSign, [?Id, key : _], [?Square, fields]], kids] : rest]
+        => [[[key, FieldNames [fields, ~]], OrientPaths RuleForest kids] : TreeGroups rest]
+    [row : rest] => [[~, OrientPaths RuleForest [row]] : TreeGroups rest]
+
+FieldNames
+    [[id :: [?Id, key : _]], seen] => FreshField [Find [key, seen], id, ~]
+    [[id :: [?Id, key : _], ?Comma : rest], seen]
+        => FreshField [Find [key, seen], id, FieldNames [rest, [[key, ~] : seen]]]
+
+FreshField [~, id, rest] => [id : rest]
+
+TreeModule [groups, path] => ModuleTables [groups, ~, ~]
+    [shapes, methods] => VerifiedTables [CheckTables [~, shapes, methods, path], groups, shapes, methods]
+
+ModuleTables
+    [~, shapes, methods] => [shapes, methods]
+    [[[~, _] : rest], shapes, methods] => ModuleTables [rest, shapes, methods]
+    [[[[key, fields], rows] : rest], shapes, methods]
+        => ModuleTables [rest, Put [key, fields, shapes], Signatures [rows, key, methods]]
+
+Signatures
+    [~, _, methods] => methods
+    [[[[[?Id, name : _] : args], _] : rows], key, methods]
+        => Signatures [rows, key, Signature [Find [name, methods], name, [key, HasArgument args], methods]]
+
+Signature
+    [~, name, proto, methods] => [[name, proto] : methods]
+    [[prior], name, proto, methods] => Used [SameTree [prior, proto], methods]
+
+HasArgument
+    ~ => No
+    [_ : _] => Yes
+
+;; Each field has passed FieldNames. Its path adds only 0/1 to the
+;; common source path. Demand that suffix on the first field, then drop it.
+CheckTables
+    [~, ~, ~, _] => Yes
+    [~, ~, #[_ : _], _] => Yes
+    [~, [[_, fields] : more], methods, path] => CheckTables [fields, more, methods, path]
+    CheckTables [rest, shapes, methods, ~] <=
+        [[_ : rest], shapes, methods, ~]
+        [[_ : rest], shapes, methods, #[_ : _]]
+
+VerifiedTables [?Yes, groups, shapes, methods]
+    => Append [TreeAccessors Id [[249, 4]], Append [ImplicitEntry [Find [[82, 101, 103, 105, 115, 116, 101, 114, 115], shapes]], LowerGroups [groups, shapes, methods]]]
+
+;; @Registers declares a platform receiver. Pass only its arity to the
+;; target. The spelling of an individual field never supplies a location.
+ImplicitEntry
+    [~] => ~
+    [[fields]] => [[[Id [[249, 7]], TokenGroup [~]], [TokenGroup [Map [EmptySlot, fields]]]]]
+
+EmptySlot _ => TokenGroup [~]
+
+LowerGroups
+    [~, _, _] => ~
+    [[[owner, paths] : rest], shapes, methods]
+        => Append [TreeRules [paths, [owner, shapes, methods]], LowerGroups [rest, shapes, methods]]
+
+TreeRules
+    [~, _] => ~
+    [[[[head :: [?Id, name : _] : args], body] : more], ctx :: [owner, _, methods]]
+        => [[[head : Receiver [owner, args, Find [name, methods], ctx]], TreeBody [body, ctx]] : TreeRules [more, ctx]]
+
+Receiver
+    [~, args, ~, ctx] => TreeTerm [args, Left, ctx]
+    [[_, fields], ~, [[_, ?No]], _] => [Id [[249, 0]], BindAs, TokenGroup [fields]]
+    [[_, fields], args, [[_, ?Yes]], ctx]
+        => [TokenGroup [[Id [[249, 0]], BindAs, TokenGroup [fields] : TreeTerm [args, Left, ctx]]]]

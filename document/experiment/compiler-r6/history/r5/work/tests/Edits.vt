@@ -1,8 +1,0 @@
-
-Main xs => F ((65, 66), xs)
-F state :: ((x, y), zs) => zs
-    ~ => G state{x => 67}
-    (a : rest) => rest
-        ~ => G state{x => y, y => a}
-        _ => G state{y => x}
-G ((x, y), _) => (x, y)

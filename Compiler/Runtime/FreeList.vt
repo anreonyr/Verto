@@ -1,0 +1,18 @@
+
+;; A detached node owns its successor field. Only the nonempty arm
+;; observes that field. Both right sides see the original head.
+FreeSlots ~ => FreeChain { first => Cell { FirstFree FirstFree } }
+
+@FreeChain [first]
+    TakeFirst =>
+        oldHead <- #first
+        Commit [
+            first { # => FieldValue [oldHead, NextFree] },
+            Cell { ClaimedSlot oldHead }
+        ]
+
+    ReturnSlot detached =>
+        Commit [
+            Cell { [detached, NextFree] #first },
+            first { # => detached }
+        ]

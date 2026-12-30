@@ -1,0 +1,11 @@
+Compiler ~ => ["Compiler", "Main", [
+    ["Compiler", "Compiler", ["Project.vt", "Main"], ~]
+]]
+
+Reverse ~ => ["Reverse", "Run", [
+    ["Reverse", "Examples/Reverse", ["Project.vt", "Main"], ~]
+]]
+
+Position ~ => ["Position", "Run", [
+    ["Position", "Examples/Position", ["Project.vt", "Main"], ~]
+]]

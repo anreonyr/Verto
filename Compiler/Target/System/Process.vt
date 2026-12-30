@@ -1,0 +1,41 @@
+
+;; Establish the register file from the two read-only segment descriptors
+;; and the constant pool. The process stack pointer is left untouched.
+ProcessStart ~ => [
+    Label [Boot],
+    Lui [ImageBase, Hex "10"],
+    Ld [Stack, ImageBase, Label [StackBase]],
+    Ld [Heap, ImageBase, Label [HeapBase]],
+    TransferWord [ArenaStart, Heap],
+    Sd [Zero, Stack, Neg [WordSize ~]],
+    Ld [Empty, ImageBase, Label [Empty]],
+    Ld [PairTag, ImageBase, Label [PairTag]],
+    Ld [AtomTag, ImageBase, Label [AtomTag]],
+    Ld [NilTag, ImageBase, Label [NilTag]],
+    Ld [DelayTag, ImageBase, Label [DelayTag]],
+    Jal [Zero, Label [RuntimeEntry]]
+]
+
+;; The last transfer before loading the program entry identifies its
+;; argument to the offline observer as well as to the first rule.
+ProgramStart ~ => [
+    TransferWord [Result, Subject],
+    Ld [First, ImageBase, Label [Entry]],
+    Jalr [Zero, First, 0]
+]
+
+;; A block occupies the eight scratch words preceding the Nil value.
+;; One token per word keeps the original byte service compatible.
+ServiceWidth ~ => 8
+
+SystemService
+    [?StopProcess, success] => ProcessExit success
+    request :: [?InputChunk, _, _] => ByteService request
+    request :: [?OutputChunk, _, _] => ByteService request
+    request => RegionService request
+
+ProcessExit success => [
+    Addi [Result, Zero, Branch [success, 0, 1]],
+    Addi [System, Zero, 93],
+    Ecall
+]

@@ -1,9 +1,0 @@
---- src/Target/Layout/Payload.vt
-+++ variants/layout/Target/Layout/Payload.vt
-@@ -1,4 +1,4 @@
- 
- ;; The two child roles follow this order in every node and packet.
--HeadOffset ~ => 8
--TailOffset ~ => 16
-+HeadOffset ~ => 16
-+TailOffset ~ => 8

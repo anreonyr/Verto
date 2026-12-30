@@ -1,0 +1,3 @@
+;; Committed prefix and reservation ceiling in little-endian octets.
+InitialRegion ~ => [0, 0, 16, 0, 0, 0, 0, 0]
+MaximumRegion ~ => [0, 0, 0, 240, 1, 0, 0, 0]

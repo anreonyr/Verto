@@ -1,5 +1,0 @@
-
-Main xs => xs
-    ~ => LocalCase1 (77)
-    _ => LocalCase1 xs
-LocalCase1 ys => (65 : ys)

@@ -1,0 +1,49 @@
+;; Intern octets and wider names in distinct pages of the atom pool.
+
+;; A label occupies no packet. A literal takes two. Resolve a forward address only after measuring the stream.
+
+DigitAt
+    [~, ~, xs] => xs
+    [d, [d : _], [x : _]] => x
+    [d, [_ : ds], [_ : xs]] => DigitAt [d, ds, xs]
+    _ => ~
+
+;; A digit takes the corresponding position. The end of the digit row
+;; takes the suffix that starts the next group.
+Pick [d, xs] => DigitAt [d, [48, 49, 50, 51, 52, 53, 54, 55, 56, 57], xs]
+
+Tens
+    ~ => ~
+    xs => [xs : Tens Pick [~, xs]]
+
+;; Keep a view of the same positions at each decimal scale. A single
+;; remaining group has no nonzero leading digit, so it adds no level.
+Levels
+    xs :: [_, _ : _] => [xs : Levels Tens xs]
+    _ => ~
+
+;; Page zero holds the 256 octet atoms. A non-octet atom keeps its
+;; existing 256-byte stride and header. Traverse the remaining identity
+;; pages on demand, maintaining the original first 256 addresses.
+Positions octets => [Levels octets, [NamePool [octets, octets, octets]]]
+
+NamePool
+    [xs, [0 : pages], full] => NamePool [xs, pages, full]
+    [_, ~, _] => ~
+    [~, [_ : pages], full] => NamePool [full, pages, full]
+    [[n : xs], pages :: [p : _], full] => [[n, p] : NamePool [xs, pages, full]]
+
+DescendDigits
+    [~, n] => n
+    [[d : ds], xs] => DescendDigits [ds, Pick [d, xs]]
+
+DecimalLevel
+    [[_], key, [xs : _]] => DescendDigits [key, xs]
+    [[_ : ds], key, [_ : more]] => DecimalLevel [ds, key, more]
+    _ => ~
+
+;; The length selects the starting level. Reject leading zeroes before
+;; descent. The last step returns the octet itself, including octet zero.
+NumericCode
+    [[48, _ : _], _] => ~
+    [key, levels] => DecimalLevel [key, key, levels]

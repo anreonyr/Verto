@@ -48,57 +48,24 @@ static int segment(const char *name) {
     const char *alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.";
     return *name && *name != '.' && !name[strspn(name, alphabet)];
 }
-// The compiler has already selected the physical address. Only a real
-// Project.vt introduces an owner and the extra source/ step. A directory
-// without a marker can hold fragments only below a real source/ root.
-static int descend(int base, const char *part, const char *key, int *owner) {
-    if (!segment(part) || strchr(part, '.') || (*part >= '0' && *part <= '9')
-        || !strcmp(part, "_")) fail(key);
-    int fd = openat(base, part, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
-    if (fd < 0) fail(key);
-    struct stat st;
-    if (!fstatat(fd, "Project.vt", &st, AT_SYMLINK_NOFOLLOW)) {
-        if (!S_ISREG(st.st_mode)) fail(key);
-        *owner = 1;
-    } else {
-        // Never enter an orphaned implementation or a test fixture as a group.
-        if (errno != ENOENT || !strcmp(part, "source") || !strcmp(part, "test")) fail(key);
-        *owner = 0;
-    }
-    return fd;
-}
+// Resolve explicit project keys below the supplied directory, without following symlinks.
+static const char *entry;
 static Bytes load(const char *key) {
     char *path = strdup(key);
     if (!path) fail("memory");
     int base = directory;
-    int in_source = 0;
     char *leaf = path, *next;
     while ((next = strchr(leaf, '/'))) {
         *next++ = 0;
-        int marked;
-        int owner = descend(base, leaf, key, &marked);
+        if (!segment(leaf) || strchr(leaf, '.') || (*leaf >= '0' && *leaf <= '9')
+            || !strcmp(leaf, "_")) fail(key);
+        int child = openat(base, leaf, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+        if (child < 0) fail(key);
         if (base != directory) close(base);
+        base = child;
         leaf = next;
-        if (!marked) {
-            if (!strcmp(leaf, "Project.vt") || (!in_source && !strchr(leaf, '/'))) fail(key);
-            base = owner;
-            continue;
-        }
-        if (!strcmp(leaf, "Project.vt")) {
-            base = owner;
-            break;
-        }
-        base = openat(owner, "source", O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
-        // Old flat projects can supply local files, never nested projects.
-        if (base < 0) {
-            if (errno != ENOENT || strchr(leaf, '/')) fail(key);
-            base = owner;
-        } else {
-            close(owner);
-            in_source = 1;
-        }
     }
-    if (!segment(leaf) || (base == directory && strcmp(leaf, "Build.vt"))) fail(key);
+    if (!segment(leaf) || (base == directory && strcmp(leaf, entry))) fail(key);
     int fd = openat(base, leaf, O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC);
     if (base != directory) close(base);
     FILE *f = fd < 0 ? NULL : fdopen(fd, "rb");
@@ -188,7 +155,7 @@ static int current(const char *name) {
     fclose(file);
     if (data.n == 0 || data.p[0] != 1) fail("bad transcript");
     Bytes packet = {data.p+1, data.n-1};
-    Bytes script = load("Build.vt");
+    Bytes script = load(entry);
     int ok = equal(take(&packet), string(target)) && equal(take(&packet), script);
     free(script.p);
     while (ok && packet.n) {
@@ -205,20 +172,22 @@ static int current(const char *name) {
     return ok;
 }
 int main(int argc, char **argv) {
-    if (argc != 5) {
-        fprintf(stderr, "usage: supply compiler.elf|--check source target transcript > output\n");
+    if (argc != 6) {
+        fprintf(stderr, "usage: supply compiler.elf|--check source entry target transcript > output\n");
         return 2;
     }
-    target = argv[3];
+    entry = argv[3];
+    target = argv[4];
+    if (!segment(entry)) fail("invalid entry");
     if (!segment(target)) fail("invalid target");
     directory = open(argv[2], O_DIRECTORY|O_RDONLY|O_CLOEXEC);
     if (directory < 0) fail(argv[2]);
-    if (!strcmp(argv[1], "--check")) return !current(argv[4]);
-    FILE *request = fopen(argv[4], "w+b");
-    if (!request) fail(argv[4]);
+    if (!strcmp(argv[1], "--check")) return !current(argv[5]);
+    FILE *request = fopen(argv[5], "w+b");
+    if (!request) fail(argv[5]);
     fputc(1, request);
     record(request, string(target));
-    Bytes script = load("Build.vt");
+    Bytes script = load(entry);
     record(request, script);
     free(script.p);
     for (;;) {

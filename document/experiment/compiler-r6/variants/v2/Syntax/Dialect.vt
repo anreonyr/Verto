@@ -1,4 +1,0 @@
-
-;; No opt-in dispatch, even for a legacy source.
-ReadRows
-    [text, path] => TreeModule [TreeGroups Roots StampRows [TreeRows [Rows TreeText text, ~, ~, ~, ~], path], path]

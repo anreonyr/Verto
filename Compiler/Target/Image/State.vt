@@ -1,0 +1,19 @@
+;; A state image enters direct code and has no stream heap or stack.
+
+;; Retain the standard two load segments. The platform starts directly
+;; at Boot, without the stream runtime. Locate and RV64I remain the
+;; single source of label placement, relative fields and instruction bits.
+StateHeader
+    [[?Label, ?StackBase] : _] => [Label [Boot]]
+    [item : more] => [item : StateHeader more]
+
+StateImage code => StateBytes Locate [
+    Append [StateHeader Header ~, Append [AlignCode Append [code, StateExit 0], Branch [Any [MayStop, code], StateErrors ~, ~]]],
+    .,
+    Origin ~,
+    ~,
+    ~
+]
+
+StateBytes [points, labels, rows]
+    => ImageWords [rows, FileSize [AdvanceData points], ~, [Alphabet [CodeRange ~], [Numbers ~, ~, labels]]]

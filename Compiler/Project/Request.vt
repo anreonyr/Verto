@@ -1,0 +1,92 @@
+;; Report missing inputs before the innermost unresolved generator.
+
+;; A pending producer still owes an output. Read missing files first. Reject an active generator cycle.
+
+Claimed [claimed :: [_ : _], key, missing, jobs] => [[key], [missing, jobs, claimed]]
+
+Pending
+    [[_], _, _, _, jobs] => jobs
+    [~, key, tool, inputs, jobs] => [[key, tool, inputs] : jobs]
+
+Producer [key, tool, files, [inputs, [missing, jobs, claimed]]]
+    => Claimed [Put [key, ~, claimed], key, missing, Pending [Find [key, files], key, tool, inputs, jobs]]
+
+Supplied
+    [[_], key, state] => [[key], state]
+    [~, key, [missing, jobs, claimed]] => [[key], [Include [key, missing], jobs, claimed]]
+
+SourceKey [key, files, state] => Supplied [Find [key, files], key, state]
+
+MergeKeys [front, [keys, state]] => [Append [front, keys], state]
+
+Parts
+    [~, _, state] => [~, state]
+    [[part : rest], env, state] => ContinueParts [rest, env, UnitPart [part, env, state]]
+
+UnitPart
+    [~, [_, _, _, files, _], state] => SourceKey [~, files, state]
+    [[~, group], env, state] => Parts [group, env, state]
+    [[~, from, file], [folder, _, _, files, a], state]
+        => SourceKey [UnitPath [Relative [Text [from, a], folder], Segment [Text [file, a]]], files, state]
+    [[~, tool, slot, args], env :: [_, owner, goal, files, a], state]
+        => Producer [[64, 47 : UnitPath [goal, UnitPath [owner, Segment [Text [slot, a]]]]], Instance [tool, a], files, Parts [args, env, state]]
+    [name, [folder, _, _, files, a], state]
+        => SourceKey [UnitPath [folder, Segment [Text [name, a]]], files, state]
+
+ContinueParts [rest, env, [keys, state]] => MergeKeys [keys, Parts [rest, env, state]]
+
+PrependUnit [[owner, atoms, imports, out], keys, [rest, state]]
+    => [[[owner, keys, atoms, imports, out] : rest], state]
+
+CollectParts
+    [~, _, state] => [~, state]
+    [[[owner, folder, paths, atoms, imports, out] : rest], env :: [goal, files, a], state]
+        => UnitKeys [[owner, atoms, imports, out], rest, env, Parts [paths, [folder, owner, goal, files, a], state]]
+
+UnitKeys [head, rest, env, [keys, state]] => PrependUnit [head, keys, CollectParts [rest, env, state]]
+
+Materialize
+    [~, _] => ~
+    [[[owner, keys, atoms, imports, out] : rest], files]
+        => [[owner, FragmentsOf [keys, files], atoms, imports, out] : Materialize [rest, files]]
+
+Canonical [[prefix, root]] => [prefix, UnitAddress [root]]
+
+Resume
+    [key, inputs, files, [?ProjectReady, rules]] => Invoke [key, ArgumentsOf [inputs, files], rules]
+    [_, _, _, pending] => pending
+
+Goal [goal, env :: [script, _, a], active]
+    => UnitRoot [goal, env, Put [goal, ~, active], Unpack Interpret [script, ~, goal, ~], a]
+
+UnitRoot
+    [_, _, [_ : _], [~, names], a] => Targets [Text [names, a]]
+    [goal, env :: [_, files, a], active :: [_ : _], [root, entry, settings], _]
+        => Discover [goal, env, active, Canonical [Reference [root, a]], UnitSymbol [Text [entry, a]], Bindings [settings, ~, a]]
+
+Discover [goal, env :: [_, files, a], active, [prefix, owner], entry, bindings]
+    => Gathered [[goal, env, active, owner, entry, bindings], UnitVisit [[prefix, owner, ~], [files, a, bindings], [~, ~, ~]]]
+
+Gathered
+    [ctx :: [goal, [_, files, a], _, _, _, bindings], [seen, units, ~]]
+        => NextStep [ctx, CollectParts [CheckOwners [bindings, seen, units], [goal, files, a], [~, ~, ~]]]
+    [_, [_, _, missing]] => ProjectRead [Reverse missing]
+
+;; The first unfulfilled job is innermost. Resolve its own project by the
+;; same rules. Active targets reject producer cycles independently of imports.
+NextStep
+    [[_, [_, files, _], _, owner, entry, _], [units, [~, ~, _]]]
+        => ProjectReady [Arrange [[owner, entry, Materialize [units, files]]]]
+    [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
+    [_, [_, [missing, _, _]]] => ProjectRead [Reverse missing]
+
+Generate [[_, env :: [_, files, _], active, _, _, _], [[key, tool, inputs] : _]]
+    => Resume [key, inputs, files, Goal [tool, env, active]]
+
+BeginBuild [goal, [script, files]] => Goal [goal, [script, [[~, script] : files], Alphabet [CodeRange ~]], ~]
+
+StartBuild [[goal, rest]] => BeginBuild [UnitSymbol [goal], PacketFiles [rest]]
+
+;; Demand consumes the target, Build.vt and the answers accumulated so far.
+;; Every descriptor runs in an independent Core environment.
+Demand [request] => StartBuild [Record [request]]

@@ -1,6 +1,0 @@
-
-Platform ~ => [[['R', 5], ['R', 6]]]
-Main [a, b] =>
-    left <- a { & => ['M', 0, 8] }
-    right <- b { & => ['M', 8, 8] }
-    [a, b, left, right]

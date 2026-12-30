@@ -1,0 +1,156 @@
+OwnedKey [owner, name] => [253 : Append [owner, [0 : name]]]
+
+;; Declaration sites come from the ordinary reader. The scope qualifies only their values.
+PrivateRow [owner, [name, origin, _]] => TargetRow [name, origin, OwnedKey [owner, name]]
+SharedRow name => TargetRow [name, Outside, name]
+
+DeclareUnit [owner, rows, atoms, imports, out]
+    => Interface [rows, Declare [Map [With [PrivateRow, owner], Collect [rows, ~]], Root,
+        Declare [Map [SharedRow, atoms], Root, Declare [imports, Root, ~]]], out]
+
+Interface [rows, names, out] => Visible [SelectNames [out, names, ~], rows, names]
+Visible
+    [~, rows, names] => [rows, names, ~]
+    [out :: [_ : _], rows, names] => [rows, names, out]
+
+;; Re-exporting an interface requires no placeholder definition.
+UnitRows
+    [~, _] => ~
+    [src, owner] => ReadRows [src, [252 : owner]]
+
+;; The whole import group shares one suspended binding.
+;; Leave a missing provider suspended until its binding is actually needed.
+PortBinding [owner, vars] => ScopeBinding Find [owner, vars]
+ScopeBinding [[port, _]] => port
+
+BindImports
+    [~, _] => ~
+    [[[provider, names, a] : rest], vars]
+        => Imported [PortBinding [provider, vars], names, a, BindImports [rest, vars]]
+
+BoundUnit [vars, [owner, [_, [src, atoms, imports, out]]]]
+    => [owner, DeclareUnit [owner, UnitRows [src, owner], atoms, BindImports [imports, vars], out]]
+
+;; Form the whole spine before checking owner uniqueness.
+;; The earlier owners already supply the exact prefix of this scope.
+IndexUnits
+    [~, back] => Reverse back
+    [[[owner : unit :: [_, _, _, out]] : more], back]
+        => IndexUnits [more, Put [owner, [[back, NameIndex Reverse out], unit], back]]
+
+PublicScope [_, [_, _, visible]] => [InScope, ~ : SlotTree visible]
+
+;; SelectNames prepends each validated export. The same order gives each
+;; spelling a unique position. Children are the odd and even subsequences.
+NameIndex names => NameBranch NameSlots [names, ~]
+NameSlots
+    [~, _] => ~
+    [[name : rest], pos] => [[name, pos] : NameSlots [rest, AdvanceSlot pos]]
+AdvanceSlot
+    ~ => [.]
+    [. : more] => [* : more]
+    [* : more] => [. : AdvanceSlot more]
+
+;; Split only the demanded prefixes. A complete word and an extension
+;; have distinct edges. Only the final edge supplies the position.
+NameBranch
+    ~ => ~
+    [[~, pos] : rest] => [[~, pos] : NameBranch rest]
+    [[[b : word], pos] : rest]
+        => [[b, NameBranch [[word, pos] : SameRows [b, rest]]] : NameBranch OtherRows [b, rest]]
+SameRows
+    [_, ~] => ~
+    [b, [[[b : word], pos] : rest]] => [[word, pos] : SameRows [b, rest]]
+    [b, [_ : rest]] => SameRows [b, rest]
+OtherRows
+    [_, ~] => ~
+    [b, [[[b : _], _] : rest]] => OtherRows [b, rest]
+    [b, [row : rest]] => [row : OtherRows [b, rest]]
+
+LocateName
+    [_, ~, name] => Found [~, name]
+    [~, [[~, pos] : _], _] => pos
+    [[b : word], [[b, branch] : _], name] => LocateName [word, branch, name]
+    [word, [_ : rest], name] => LocateName [word, rest, name]
+
+SlotTree
+    ~ => ~
+    [[_, _, read] : rest] => [read, [~ : SlotTree EveryOther rest], [~ : SlotTree OtherHalf rest]]
+EveryOther
+    ~ => ~
+    [row : rest] => [row : OtherHalf rest]
+OtherHalf
+    ~ => ~
+    [_ : rest] => EveryOther rest
+
+LocateEntry
+    [key :: id, [[[?PairTerm, [?AtomTerm, id], _], _] : _], rows] => [key, rows]
+    [key, [_ : rest], rows] => LocateEntry [key, rest, rows]
+
+;; An exported Key is a valid value. Only a defined head can be run.
+;; Compare the selected flat key with each head before either backend.
+SelectEntry
+    ~ => LocateEntry [~, ~, ~]
+    [entry : rows] => LocateEntry [entry, rows, rows]
+
+InScope [[answer : tree], [prefix, [name, pos], args]]
+    => PublicName [ReadSlot [pos, tree, answer, name], prefix, args]
+
+PublicName [[read : rows], prefix, args] => read [args, [prefix, rows]]
+
+;; A successful read offers just its own position to the new argument.
+;; Freeze off-path links with their old argument without opening their trees.
+ReadSlot
+    [~, [read, left, right], answer, name]
+        => [Choose [read, read, RequiredKey [answer, [253 : name]]], ~, HeldSlot [answer, left], HeldSlot [answer, right]]
+    [[. : pos], [read, [bound : child], right], answer, name]
+        => ToLeft [ReadSlot [pos, child, Choose [bound, bound, answer], name],
+            KeepReader [answer, read], HeldSlot [answer, right]]
+    [[* : pos], [read, left, [bound : child]], answer, name]
+        => ToRight [ReadSlot [pos, child, Choose [bound, bound, answer], name],
+            KeepReader [answer, read], HeldSlot [answer, left]]
+
+ToLeft [[read : child], here, right] => [read, here, [~ : child], right]
+ToRight [[read : child], here, left] => [read, here, left, [~ : child]]
+
+KeepReader
+    [~, read] => read
+    [answer, read] => Choose [read, read, answer]
+HeldSlot
+    [~, link] => link
+    [answer, [bound : child]] => [Choose [bound, bound, answer] : child]
+
+RequiredKey [read :: [_ : _], _] => read
+
+CompileScopes
+    [~, _, _] => ~
+    [[[_, [rows, bindings, _]] : rest], args, emit]
+        => emit [CloseNames [bindings, args, rows, ~], rest]
+
+ClosedScope [[front, args], rest] => Append [front, CompileScopes [rest, args, ClosedScope]]
+
+;; Pass the pending entry over empty units. Keep the result suspended
+;; until LocateEntry compares the first real head. Share it with the tail.
+FirstScope
+    [read, [[~, args], rest]] => CompileScopes [rest, args, With [FirstScope, read]]
+    [read, [[front, args], rest]] => EntryRows [read [args, ~], front, rest]
+
+EntryKey [key : _] => key
+EntryScopes [_ : args] => args
+EntryRows [result, front, rest]
+    => [EntryKey result : ClosedScope [[front, EntryScopes result], rest]]
+
+CloseProject [port, name, units, args]
+    => SelectEntry CompileScopes [units, args, With [FirstScope, LinkName [port, name]]]
+
+BindProject [port, name, units]
+    => CloseProject [port, name, units, Map [PublicScope, units]]
+
+OpenProject [owner, name, vars]
+    => BindProject [PortBinding [owner, vars], name, Map [With [BoundUnit, vars], vars]]
+
+Arrange [[owner, entry, units]] => OpenProject [owner, entry, IndexUnits [units, ~]]
+
+;; First publish every declaration. No provider needs to precede its
+;; consumer, and mutually recursive heads keep their original identity.
+Project [src] => Arrange [DescribeProject [src]]

@@ -1,0 +1,3 @@
+;; The two child roles follow this order in every node and packet.
+HeadOffset ~ => 8
+TailOffset ~ => 16

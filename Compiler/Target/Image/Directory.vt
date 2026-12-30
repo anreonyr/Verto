@@ -1,0 +1,48 @@
+;; This read-only directory has no executable probes. The linker emits
+;; the same relocated addresses used by real branches. The observer can
+;; validate their instructions before opening an execution trace.
+ObservationDirectory ~ => [
+    Data [[86, 82, 54, 1, SlotSize ~, HeadOffset ~, TailOffset ~, TraceOffset ~]],
+    Data [Map [ObservedRegister, [
+        FirstFree, ClaimedSlot, CandidateSlot, Frontier, CurrentLimit, AfterClaim, ArenaBase, StackTop,
+        CurrentValue, OwnerHead, DestinationNode, ActiveArgument, StreamCursor, Offered, Delivered, ReaderReturn
+    ]]],
+    Pointer [ClaimSlot],
+    Pointer [FromFree],
+    Pointer [FromFrontier],
+    Pointer [SlotReady],
+    Pointer [Scan],
+    Pointer [TraceObject],
+    Pointer [Sweep],
+    Pointer [Release],
+    Pointer [LivingSlot],
+    Pointer [AllocationFailure],
+    Pointer [GrowRegion],
+    Pointer [ConstructPair],
+    Pointer [PairWithTail],
+    Pointer [NewSuspension],
+    Pointer [OpenDelay],
+    Pointer [PublishPair],
+    Pointer [PublishValue],
+    Pointer [RestoreDelay],
+    Pointer [InspectValue],
+    Pointer [CompareValues],
+    Pointer [CompareNodes],
+    Pointer [WalkTree],
+    Pointer [ReturnValue],
+    Pointer [InputNext],
+    Pointer [ValidateOutput],
+    Pointer [ReadBytes],
+    Pointer [ReadReply],
+    Pointer [WriteBytes],
+    Pointer [WriteReply],
+    Pointer [Done],
+    Pointer [ServiceFailure],
+    Pointer [RuntimeEntry],
+    Pointer [AdvanceSweep],
+    Pointer [PushRoot],
+    Pointer [ReturnPair],
+    Pointer [InputEnd]
+]
+
+ObservedRegister role => Physical [Home role, Pinned ~]

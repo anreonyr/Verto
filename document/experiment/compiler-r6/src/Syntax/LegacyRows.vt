@@ -1,5 +1,0 @@
-
-;; Finish opt-in v1 rows without translating them on the host.
-
-SeedRows [input, path]
-    => Pipe [StampRows [Gather [Rows input, ~, ~], path], [Roots, GatherPaths, OrientPaths]]

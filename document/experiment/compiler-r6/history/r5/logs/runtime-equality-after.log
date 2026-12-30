@@ -1,4 +1,0 @@
-b'{"status":0,"marker":-1,"steps":2634803,"heap":532160,"stack":288,"size":232}\n'
-12 12 x9 7 ['beq x5,x6,8', 'addi x9,x0,7', 'addi x28,x9,0', 'addi x30,x0,9', 'addi x10,x0,0', 'addi x17,x0,93', 'ecall']
-12 24 x9 13 ['beq x5,x6,8', 'jal x0,28', 'addi x9,x0,13', 'addi x28,x9,0', 'addi x30,x0,9', 'addi x10,x0,0', 'addi x17,x0,93', 'ecall']
-0 0 x9 7 ['beq x5,x6,8', 'addi x9,x0,7', 'addi x28,x9,0', 'addi x30,x0,9', 'addi x10,x0,0', 'addi x17,x0,93', 'ecall']

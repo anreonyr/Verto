@@ -1,0 +1,82 @@
+;; Count actual instruction words before rebasing labels. A payload pointer uses a full packet.
+
+;; The cursor names one word within a packet. Labels consume no words.
+;; WordAt and NextPC also drive user-code relocation. Data contributes its
+;; actual length. A fixed-size pointer or header field occupies one packet.
+Origin ~ => FirstPage [PacketIndex [Aligned ~, (.....)], PacketIndex [CodeRange ~, (........)]]
+FirstPage [lo, mid] => [lo, mid, PacketIndex [PagePairs [CodeRange ~], (.....)], [lo, mid]]
+PagePairs [pages :: [_ : rest]] => ZipWith [Pass, pages, rest]
+
+PacketSize bit => Reverse [., . : WordAt [NextPC [Origin ~], bit]]
+
+;; Count complete packets newest row first, only on address demand.
+;; End each row with an explicit zero step so even an empty row
+;; returns a cell without having to read the previous width.
+DataPackets
+    [~, prior] => [~ : prior]
+    [[_, _, _, _, _, _, _, _ : rest], prior] => [. : DataPackets [rest, prior]]
+
+AdvanceData [count : points] => SkipPackets [count, points]
+SkipPackets
+    [~, [pc : _]] => pc
+    [[~ : count], points] => SkipPackets [count, points]
+    [[. : count], [_ : more]] => SkipPackets [count, more]
+
+Locate [rows, bit, pc, labels, rev] => MarkRows [rows, bit, Addresses pc, ~, labels, rev]
+
+MarkRows
+    [~, ., points, count, labels, rev] => [[count : points], IndexLabels labels, Reverse rev]
+    [[[?Label : key] : rest], bit, points, count, labels, rev]
+        => MarkRows [rest, bit, points, count, Insert [key, WordAt [AdvanceData [count : points], bit], labels], rev]
+    [[row :: [?Data, raw] : rest], ., points, count, labels, rev]
+        => MarkRows [rest, ., points, DataPackets [raw, count], labels, [row : rev]]
+    [[row :: [?Pointer : _] : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [row : rev]]
+    [[?Extent : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [Extent : rev]]
+    [[?Entry : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [Entry : rev]]
+    [[word : rest], ., points, count, labels, rev]
+        => MarkRows [rest, *, points, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], .]] : rev]]
+    [[word : rest], *, points :: [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], *]] : rev]]
+
+AtWord
+    [[?Jal, r, [?Label : key]], pc] => [RelativeEdge, Jal, r, pc, key]
+    [[?Beq, a, b, [?Label : key]], pc] => [RelativeEdge, Beq, a, b, pc, key]
+    [[?Bne, a, b, [?Label : key]], pc] => [RelativeEdge, Bne, a, b, pc, key]
+    [[?Bltu, a, b, [?Label : key]], pc] => [RelativeEdge, Bltu, a, b, pc, key]
+    [word, _] => word
+
+PositionOf [key, labels] => BoundValue [Lookup [key, labels]]
+
+RelativeWord [target, origin]
+    => SignedDelta [Reverse Displace [target, origin, .], target, origin]
+
+SignedDelta
+    [bits :: [. : _], _, _] => Append [bits, (..)]
+    [[* : _], target, origin] => Neg [Reverse [., . : Displace [origin, target, .]]]
+
+Rebase
+    [labels, [?RelativeEdge, op, d, pc, key]] => [op, d, RelativeWord [PositionOf [key, labels], pc]]
+    [labels, [?RelativeEdge, op, a, b, pc, key]] => [op, a, b, RelativeWord [PositionOf [key, labels], pc]]
+    [_, word] => word
+
+;; Use the very same two passes for branches inside the indirect entry.
+GatePackets [_, labels, rows] => PackWords Map [With [Rebase, labels], rows]
+
+PackWords
+    ~ => ~
+    [a, b : rest] => [InstructionPacket [a, b] : PackWords rest]
+
+;; Labels consume no instruction slot. Padding uses a symbolic register
+;; in a bound image and a physical zero in a direct state program.
+AlignCode words => AlignPackets [words, ., 0]
+AlignStream words => AlignPackets [words, ., Zero]
+AlignPackets
+    [~, ., _] => ~
+    [~, *, zero] => [Addi [zero, zero, 0]]
+    [[item :: [?Label : _] : more], parity, zero]
+        => [item : AlignPackets [more, parity, zero]]
+    [[word : more], ., zero] => [word : AlignPackets [more, *, zero]]
+    [[word : more], *, zero] => [word : AlignPackets [more, ., zero]]

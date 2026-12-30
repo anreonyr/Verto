@@ -1,0 +1,103 @@
+;; A local arm retains only the names its body reads. Shape mismatch returns Nil locally.
+
+;; The existing compiler handles rows without an indented RHS unchanged.
+;; 251 cannot start a source name. Keep the owner-qualified head as the
+;; suffix. Only local tables advance the current ordinal.
+CompileAll [rows, names] => EmitRows [rows, names, ~]
+
+EmitRows
+    [~, _, _] => ~
+    [[[[[?Id, head : _] : args], [[?Block, expr, arms]]] : rest], names, ordinal]
+        => Append [RootTable [Identity [head, names], args, expr, arms, names, ordinal], EmitRows [rest, names, [1 : ordinal]]]
+    [[row : rest], names, ordinal] => [Define [row, names] : EmitRows [rest, names, ordinal]]
+
+CaseKey [name, ordinal] => [251 : Append [ordinal, [0 : name]]]
+
+CaseTree [args, names, start] => Numbered [Single Template ReadResolve [args, Left, ~, names], start]
+
+RootTable [name, args, expr, arms, names, ordinal]
+    => RootPattern [name, CaseTree [args, names, ~], expr, arms, names, CaseKey [name, ordinal]]
+
+RootPattern [name, tree, expr, arms, names, key]
+    => RootBindings [name, tree, expr, arms, names, key, Index [tree, ~]]
+
+RootBindings [name, tree, expr, arms, names, key, locals]
+    => RootResult [name, tree, locals, TableBody [key, expr, arms, names, ExtendCase [tree, locals, ~]]]
+
+RootResult [name, tree, locals, [rhs : extra]] => [CheckRule [name, tree, rhs, locals] : extra]
+
+;; The visible bindings serve both resolution and capture. A fresh number
+;; path keeps anonymous occurrences of a nested pattern separate from outer
+;; ones. Also retain private positions that a field update can refer to.
+ExtendCase [tree, locals, outer] => ExtendNames [locals, outer, PrivateSites [tree, outer]]
+
+PrivateSites
+    [[?PairTerm, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
+    [[?WholePattern, key :: [0 : _], item], env] => PrivateSites [item, [[key, item] : env]]
+    [[?WholePattern, _, item], env] => PrivateSites [item, env]
+    [[?VariableTerm, key :: [0 : _]], env] => [[key, VariableTerm [key]] : env]
+    [_, env] => env
+
+ExtendNames
+    [~, _, env] => env
+    [[entry :: [key, _] : more], outer, env]
+        => NewBinding [Find [key, outer], more, outer, [entry : env]]
+
+;; Like an ordinary duplicate binder, a shadowing arm is rejected.
+NewBinding [~, more, outer, env] => ExtendNames [more, outer, env]
+
+;; Lower nested branches before inspecting their free references. Only
+;; the RHS of an immediate arm can refer directly to this outer scope.
+TableBody [key, expr, arms, names, env]
+    => TableArms [key, Item [ReadResolve [expr, Right, env, names], env], env, ReadArms [arms, names, env, key, ~]]
+
+ReadArms
+    [~, _, _, _, _] => ~
+    [[[pat, rhs] : rest], names, env, key, slot]
+        => [ReadArm [pat, rhs, Append [Decl [rhs, InnerMode, Decl [pat, InnerMode, ~]], names], env, CaseKey [key, slot]] : ReadArms [rest, names, env, key, [1 : slot]]]
+
+ReadArm [pat, rhs, names, env, key]
+    => ArmTree [CaseTree [pat, names, [2 : key]], rhs, names, env, key]
+
+ArmTree [tree, rhs, names, env, key] => ArmNames [tree, Index [tree, ~], rhs, names, env, key]
+ArmNames [tree, locals, rhs, names, env, key]
+    => ValidArm [ExtendCase [tree, locals, env], tree, locals, rhs, names, key]
+
+;; Demand the completed index even for constant results. Without this
+;; check an unused shadowing binder could escape the duplicate test.
+ValidArm
+    [~, tree, locals, rhs, names, key] => [tree, locals : ArmValue [rhs, names, ~, key]]
+    [env :: [_ : _], tree, locals, rhs, names, key] => [tree, locals : ArmValue [rhs, names, env, key]]
+
+ArmValue
+    [[[?Block, expr, arms]], names, env, key] => TableBody [key, expr, arms, names, env]
+    [rhs, names, env, _] => [Item [ReadResolve [rhs, Right, env, names], env]]
+
+;; Prepending slots reverses the walk. Restore pattern order so a failed
+;; match observes the same context as its explicit helper.
+TableArms [key, value, env, arms] => TableSlots [key, value, arms, NeededSlots [Reverse env, arms, ~, ~]]
+
+NeededSlots
+    [~, _, _, slots] => slots
+    [[[name, _] : rest], arms, seen, slots]
+        => NeedSlot [ArmReads [name, arms], name, rest, arms, seen, slots]
+
+NeedSlot
+    [?No, _, rest, arms, seen, slots] => NeededSlots [rest, arms, seen, slots]
+    [?Yes, name, rest, arms, seen, slots]
+        => AddSlot [ContainsFlat [name, seen], name, rest, arms, seen, slots]
+
+AddSlot
+    [?Yes, _, rest, arms, seen, slots] => NeededSlots [rest, arms, seen, slots]
+    [?No, name, rest, arms, seen, slots] => NeededSlots [rest, arms, [name : seen], PairTerm [VariableTerm [name], slots]]
+
+ArmReads
+    [_, ~] => No
+    [name, [[_, _, rhs : _] : rest]] => Also [ReadReferences [name, rhs], ArmReads [name, rest]]
+
+TableSlots [key, value, arms, slots] => [[AtomTerm [key] : PairTerm [value, slots]] : EmitArms [key, arms, slots]]
+
+EmitArms
+    [_, ~, _] => ~
+    [key, [[tree, locals, rhs : extra] : rest], slots]
+        => [CheckRule [key, PairTerm [tree, slots], rhs, locals] : Append [extra, EmitArms [key, rest, slots]]]

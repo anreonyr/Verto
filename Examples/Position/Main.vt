@@ -1,0 +1,2 @@
+Run [a, b, y] => Replace [[a, b], y]
+Replace [pair :: [left :: #x, #x], y] => pair { left => y }

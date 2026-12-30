@@ -1,0 +1,5 @@
+Main ~ => [
+    ["Main.vt"], ~,
+    [[[~, "/Sequence", ["Project.vt", "Main"]], "Reverse", "Flip"]],
+    "Run"
+]
