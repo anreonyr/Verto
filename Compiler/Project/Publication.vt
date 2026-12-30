@@ -18,49 +18,59 @@ UnitRows
     [~, _] => ~
     [src, owner] => ReadRows [src, [252 : owner]]
 
-;; The whole import group shares one suspended binding.
-;; Leave a missing provider suspended until its binding is actually needed.
-PortBinding [owner, vars] => ScopeBinding Find [owner, vars]
-ScopeBinding [[port, _]] => port
+;; Each group captures its provider once. An edge to an enclosing
+;; unit has a parameter until that unit publishes its declarations.
+PortBinding [owner, [back, forward]]
+    => ScopeBinding [Find [owner, back], owner, forward]
+ScopeBinding
+    [[[port, _]], _, _] => port
+    [~, owner, forward] => With [ForwardPort, LocateName [owner, forward, owner]]
 
 BindImports
     [~, _] => ~
     [[[provider, names, a] : rest], vars]
         => Imported [PortBinding [provider, vars], names, a, BindImports [rest, vars]]
 
-BoundUnit [vars, [owner, [_, [src, atoms, imports, out]]]]
-    => [owner, DeclareUnit [owner, UnitRows [src, owner], atoms, BindImports [imports, vars], out]]
+BoundUnit [vars, [owner, src, atoms, imports, out]]
+    => DeclareUnit [owner, UnitRows [src, owner], atoms, BindImports [imports, vars], out]
 
-;; Form the whole spine before checking owner uniqueness.
-;; The earlier owners already supply the exact prefix of this scope.
+;; Close over the declarations themselves. Neither indexing the units
+;; nor capturing a port opens a body, an interface or a source name.
 IndexUnits
-    [~, back] => Reverse back
-    [[[owner : unit :: [_, _, _, out]] : more], back]
-        => IndexUnits [more, Put [owner, [[back, NameIndex Reverse out], unit], back]]
+    [~, back, _, _] => Reverse back
+    [[unit :: [owner, _, _, _, _] : more], back, pos, forward]
+        => IndexUnits [more, Put [owner, Publication [pos, BoundUnit [[back, forward], unit]], back],
+            AdvanceSlot pos, forward]
 
-PublicScope [_, [_, _, visible]] => [InScope, ~ : SlotTree visible]
+Publication [pos, decl] => [With [InScope, PublicIndex [pos, decl]], decl]
+PublicIndex [pos, [_, _, visible]] => NameBranch NameSlots [visible, pos, ~]
 
-;; SelectNames prepends each validated export. The same order gives each
-;; spelling a unique position. Children are the odd and even subsequences.
-NameIndex names => NameBranch NameSlots [names, ~]
+;; Encode the local slot first. One terminator separates it from
+;; the unit's bits. A single export needs only that terminator.
+AliasPath
+    [~, unit] => [* : unit]
+    [[bit : more], unit] => [., bit : AliasPath [more, unit]]
+
 NameSlots
-    [~, _] => ~
-    [[name : rest], pos] => [[name, pos] : NameSlots [rest, AdvanceSlot pos]]
+    [~, _, _] => ~
+    [[[name, _, read] : rest], unit, pos]
+        => [[name, [read, AliasPath [pos, unit]]] : NameSlots [rest, unit, AdvanceSlot pos]]
+
 AdvanceSlot
     ~ => [.]
     [. : more] => [* : more]
     [* : more] => [. : AdvanceSlot more]
 
 ;; Split only the demanded prefixes. A complete word and an extension
-;; have distinct edges. Only the final edge supplies the position.
+;; have distinct edges. Only the final edge supplies the reader.
 NameBranch
     ~ => ~
-    [[~, pos] : rest] => [[~, pos] : NameBranch rest]
-    [[[b : word], pos] : rest]
-        => [[b, NameBranch [[word, pos] : SameRows [b, rest]]] : NameBranch OtherRows [b, rest]]
+    [[~, value] : rest] => [[~, value] : NameBranch rest]
+    [[[b : word], value] : rest]
+        => [[b, NameBranch [[word, value] : SameRows [b, rest]]] : NameBranch OtherRows [b, rest]]
 SameRows
     [_, ~] => ~
-    [b, [[[b : word], pos] : rest]] => [[word, pos] : SameRows [b, rest]]
+    [b, [[[b : word], value] : rest]] => [[word, value] : SameRows [b, rest]]
     [b, [_ : rest]] => SameRows [b, rest]
 OtherRows
     [_, ~] => ~
@@ -69,13 +79,26 @@ OtherRows
 
 LocateName
     [_, ~, name] => Found [~, name]
-    [~, [[~, pos] : _], _] => pos
+    [~, [[~, value] : _], _] => value
     [[b : word], [[b, branch] : _], name] => LocateName [word, branch, name]
     [word, [_ : rest], name] => LocateName [word, rest, name]
 
-SlotTree
-    ~ => ~
-    [[_, _, read] : rest] => [read, [~ : SlotTree EveryOther rest], [~ : SlotTree OtherHalf rest]]
+;; Only forward edges demand these projections. Split the shared
+;; declaration stream without inspecting a skipped interface.
+UnitSlots
+    [~, _] => ~
+    [[[owner : _] : rest], pos] => [[owner, pos] : UnitSlots [rest, AdvanceSlot pos]]
+
+ScopeTree [[_, [port, _]] : rest]
+    => [port, ScopeTree EveryOther rest, ScopeTree OtherHalf rest]
+
+ForwardPort [pos, request :: [[scopes : _], _]]
+    => Through [request, ProjectScope [pos, scopes]]
+ProjectScope
+    [~, [port, _, _]] => port
+    [[. : rest], [_, left, _]] => ProjectScope [rest, left]
+    [[* : rest], [_, _, right]] => ProjectScope [rest, right]
+
 EveryOther
     ~ => ~
     [row : rest] => [row : OtherHalf rest]
@@ -96,29 +119,33 @@ LocateEntry
     [key, [_ : rest], all, [_ : more], names, scopes]
         => LocateEntry [key, rest, all, more, names, scopes]
 
-InScope [[answer : tree], [prefix, [name, pos], args]]
-    => PublicName [ReadSlot [pos, tree, answer, name], prefix, args]
+InScope [index, [args, name]] => PublicName [LocateName [name, index, name], name, args]
+PublicName [[read, pos], name, args] => read [args, [pos, name]]
 
-PublicName [[read : rows], prefix, args] => read [args, [prefix, rows]]
+;; An untouched position continues with its own binding. Only a
+;; re-export needs a position in this substitution.
+OpenSlot
+    ~ => [OpenLink, [~], [~]]
+    tree => tree
 
-;; A successful read offers just its own position to the new argument.
+;; At the selected position leave a hole for the terminal reader.
 ;; Freeze off-path links with their old argument without opening their trees.
 ReadSlot
     [~, [read, left, right], answer, name]
-        => [Choose [read, read, RequiredKey [answer, [253 : name]]], ~, HeldSlot [answer, left], HeldSlot [answer, right]]
+        => [KeepReader [RequiredKey [answer, [253 : name]], read], ~, HeldSlot [answer, left], HeldSlot [answer, right]]
     [[. : pos], [read, [bound : child], right], answer, name]
-        => ToLeft [ReadSlot [pos, child, Choose [bound, bound, answer], name],
+        => ToLeft [ReadSlot [pos, OpenSlot child, Choose [bound, bound, answer], name],
             KeepReader [answer, read], HeldSlot [answer, right]]
     [[* : pos], [read, left, [bound : child]], answer, name]
-        => ToRight [ReadSlot [pos, child, Choose [bound, bound, answer], name],
+        => ToRight [ReadSlot [pos, OpenSlot child, Choose [bound, bound, answer], name],
             KeepReader [answer, read], HeldSlot [answer, left]]
 
 ToLeft [[read : child], here, right] => [read, here, [~ : child], right]
 ToRight [[read : child], here, left] => [read, here, left, [~ : child]]
 
 KeepReader
-    [~, read] => read
-    [answer, read] => Choose [read, read, answer]
+    [answer, ~] => answer
+    [_, read] => read
 HeldSlot
     [~, link] => link
     [answer, [bound : child]] => [Choose [bound, bound, answer] : child]
@@ -127,7 +154,7 @@ RequiredKey [read :: [_ : _], _] => read
 
 CompileScopes
     [~, _, _] => ~
-    [[[_, [rows, bindings, _]] : rest], args, emit]
+    [[[_, [_, [rows, bindings, _]]] : rest], args, emit]
         => emit [CloseNames [bindings, args, rows, ~], rest]
 
 ClosedScope [[scope, args], rest] => [scope : CompileScopes [rest, args, ClosedScope]]
@@ -143,14 +170,9 @@ EntryScopes [_ : args] => args
 EntryRows [result, front, rest]
     => [EntryKey result : ClosedScope [[front, EntryScopes result], rest]]
 
-CloseProject [port, name, units, args]
-    => SelectEntry CompileScopes [units, args, With [FirstScope, LinkName [port, name]]]
-
-BindProject [port, name, units]
-    => CloseProject [port, name, units, Map [PublicScope, units]]
-
 OpenProject [owner, name, vars]
-    => BindProject [PortBinding [owner, vars], name, Map [With [BoundUnit, vars], vars]]
+    => SelectEntry CompileScopes [vars, [ScopeTree vars, ~, ~],
+        With [FirstScope, LinkName [PortBinding [owner, [vars, ~]], name]]]
 
-;; Publish the complete set of declarations before following a binding.
-Arrange [owner, entry, units] => OpenProject [owner, entry, IndexUnits [units, ~]]
+Arrange [owner, entry, units]
+    => OpenProject [owner, entry, IndexUnits [units, ~, ~, NameBranch UnitSlots [units, ~]]]

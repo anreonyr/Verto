@@ -227,6 +227,45 @@ def bindings(work):
         expect(conflict, 253, "@Z", root="A")
         expect(conflict, ord("J"), "@Z", root="C")
 
+    # A second visit to an instance may enter a different slot. Only a
+    # repeated pair of instance and slot closes the alias cycle.
+    source = ("Run _ => [Same [X,Y], Same [X ~,Y ~], Same [X ~,Z ~]]\n"
+              "Same [a,a] => 89\nSame _ => 78")
+    a = unit("A", "Run", source, [("B", "Get", "X"), ("B", "Make", "Y"), ("F", "Make", "Z")])
+    for stop, expected in ((("B", "Make"), b"YYN"), (("F", "Make"), b"NNY"), (("D", "Get"), 253)):
+        graph = [a]
+        for here, child in zip("BCDEF", "CDEFB"):
+            get = "Step" if here == "F" else "Get"
+            step = stop if here == "F" else (child, "Step")
+            graph.append(unit(here, "Get Step Make", "Make _ => !Tag",
+                              [(*step, "Step"), (child, get, "Get")]))
+        expect(graph, expected)
+
+    # Capturing a provider must not open an unrelated interface.
+    imports = [("B", "Get", "Run"), ("D", "Get", "X"), ("E", "Get", "Y"), ("C", "@Q", "Unused")]
+    workers = [unit(owner, "Get", "Get x => x") for owner in "BDE"]
+    for edges, first in ((imports, "Z"), (imports[::-1], "V")):
+        expect([unit("A", "Run", imports=edges), *workers, unit("C", "@V")], ord(first), "@Z")
+
+    # The same group has one provider and a stable interface on either
+    # side of a power-of-two boundary in the publication order.
+    exports = [f"Get{i}" for i in range(9)]
+    words = " ".join(exports)
+    calls = ", ".join(f"{key} x" for key in exports)
+    getters = "\n".join(f"{key} _ => {65 + i}" for i, key in enumerate(exports))
+    worker = unit("B", words, getters)
+    others = [unit(f"D{i}", f"F{i}", atoms=f"F{i}") for i in range(16)]
+    rest = [(owner, name) for owner, name, *_ in others]
+    group = [("B", words)]
+    relay = f"Run x => [{calls}]"
+    for edges in (group + rest, rest + group):
+        expect([unit("A", "Run", relay, edges), worker, *others], b"ABCDEFGHI")
+
+    # B needs A before A has been published. All nine names must be
+    # read from A even when the entry itself is supplied by B.
+    root = unit("A", "Run " + words, getters, rest + [("B", "Run")])
+    expect([root, *others, unit("B", "Run", relay, [("A", words)])], b"ABCDEFGHI")
+
 
 def writes(image, register):
     state = rvstate.execute(image, *rvstate.parse_state({})[:2])

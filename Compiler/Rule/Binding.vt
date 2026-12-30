@@ -4,39 +4,23 @@
 ;; identity. A re-export of a head is callable, a shared atom is not.
 FixedKey
     [binding, [args, ~]] => [binding : args]
-    [binding, [args, _]] => [binding : SupplyScopes [With [FixedKey, binding], args]]
+    [binding, [[scopes, ~, tree :: [_ : _]], _]]
+        => [binding, scopes, With [FixedKey, binding], tree]
+    [binding, [args, _]] => [binding : args]
 
-;; An alias has no local origin. Its reader supplies the original one.
+;; A declaration does not need a position. A public alias opens just
+;; its own position before entering the next scope. Resolve the current
+;; reader first, so a completed alias never needs the next port.
 ImportName [alias, port, name] => [alias, ~, LinkName [port, name]]
-LinkName [port, name] => With [FollowPort, BindPort [port, name]]
-
-;; Only force the provider here. Its spelling is needed inside the selected scope.
-BindPort [[prefix, index], name] => [prefix, [name, LocateName [name, index, name]]]
+LinkName [port, name] => With [FollowPort, [port, name]]
 
 FollowPort
-    [[prefix, place], [args, ~]] => ReadScope [prefix, place, [~ : args]]
-    [[prefix, place], [args, [at, rows]]] => ReadScope [prefix, place, BindAt [at, rows, args]]
+    [link, [args, ~]] => OpenLink [args, link]
+    [link, [[scopes, answer, tree], [pos, name]]]
+        => ReadLink [ReadSlot [pos, OpenSlot tree, answer, name], scopes, link]
 
-ReadScope [prefix, place, args] => Through [[prefix, place, args], ScopeAt [prefix, args]]
-
-;; The empty item starts the untouched tail. Skipped scopes stay suspended.
-ScopeAt
-    [prefix, [~ : args]] => AtPosition [prefix, args]
-    [~, [[scope] : _]] => scope
-    [~, [[~, rows] : _]] => [InScope, ~ : rows]
-    [[_ : more], [_ : rest]] => ScopeAt [more, rest]
-
-BindAt
-    [p, rows, [~, scope : rest]] => BindAt [p, rows, [[scope], ~ : rest]]
-    [~, rows, [_ : rest]] => [[~, rows] : rest]
-    [[_ : more], rows, [slot : rest]] => [slot : BindAt [more, rows, rest]]
-
-;; Ordinary partial application. The supplied argument is shared by
-;; every open position in the scope. No row is visited here.
-SupplyScopes
-    [_, [~ : args]] => args
-    [answer, [[scope] : rest]] => [scope : SupplyScopes [answer, rest]]
-    [answer, [[~, rows] : rest]] => [[InScope, answer : rows] : SupplyScopes [answer, rest]]
+ReadLink [[read : tree], scopes, link] => read [[scopes, ~, tree], link]
+OpenLink [args, [port, name]] => port [args, name]
 
 ;; Walk the spine before inspecting collisions. Each scope supplies
 ;; its own insertion rule, without opening the value of any binding.
