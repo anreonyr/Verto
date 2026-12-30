@@ -152,8 +152,5 @@ BindProject [port, name, units]
 OpenProject [owner, name, vars]
     => BindProject [PortBinding [owner, vars], name, Map [With [BoundUnit, vars], vars]]
 
-Arrange [[owner, entry, units]] => OpenProject [owner, entry, IndexUnits [units, ~]]
-
-;; First publish every declaration. No provider needs to precede its
-;; consumer, and mutually recursive heads keep their original identity.
-Project [src] => Arrange [DescribeProject [src]]
+;; Publish the complete set of declarations before following a binding.
+Arrange [owner, entry, units] => OpenProject [owner, entry, IndexUnits [units, ~]]

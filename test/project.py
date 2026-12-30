@@ -42,25 +42,33 @@ def unit(owner, exports, body="", imports=(), atoms=""):
     return owner, exports, body, imports, atoms
 
 
-def packet(units, entry):
-    rows, files = [], []
-    for i, (owner, exports, body, imports, atoms) in enumerate(units):
-        file = f"U{i}.vt"
-        rows.append([owner, [file] if body else [], atoms, imports, exports])
+def packet(units, entry, root="A"):
+    # Supply the inputs up front. Build still discovers the reachable
+    # instances and their order through each descriptor's direct imports.
+    settings, files = [], []
+    for owner, exports, body, imports, atoms in units:
+        descriptor = [["Body.vt"] if body else [], atoms, imports, exports]
+        settings.append([owner, owner, descriptor, []])
         if body:
-            files.extend([file, body])
-    script = "Main ~ => " + literal([["A", entry], rows]) + "\n"
+            files.extend([owner + "/Body.vt", body])
+    script = "Build ~ => " + literal([root, entry, settings]) + "\n"
     for name in "JKMQVZ":
         if name + "Fault" in script:
             script += f"{name}Fault ~ => ~\n"
-    return b"\0" + record(script) + b"".join(map(record, files))
+    return b"\x01" + record("Build") + record(script) + b"".join(map(record, files))
+
+
+def project_image(data):
+    reply = invoke("build/run", COMPILER, data=data).stdout
+    assert reply.startswith(b"\0\x7fELF"), reply[:80]
+    return reply[1:]
 
 
 def bindings(work):
-    def expect(units, result, entry="Run"):
-        data = packet(units, entry)
+    def expect(units, result, entry="Run", root="A"):
+        data = packet(units, entry, root)
         if isinstance(result, bytes):
-            execute(work, invoke("build/run", COMPILER, data=data).stdout, result)
+            execute(work, project_image(data), result)
             return
         p = invoke("build/run", COMPILER, data=data, status=1)
         marker = json.loads(p.stderr)["marker"]
@@ -71,17 +79,28 @@ def bindings(work):
     def app(*imports):
         return unit("A", "Run", "Run x => x", imports)
 
-    provider = unit("B", "Left", "Hidden x => ~\nLeft x => x")
+    definitions = "Hidden x => ~\nLeft x => x"
+    provider = unit("B", "Left", definitions)
     expect([unit("A", "Run", imports=[("B", "Left", "Run")]), provider], b"AB")
     expect([unit("A", "Run", "Run ~ => [89]\nRun x => Next ~", [("B", "Next")]),
             unit("B", "Next", "Next ~ => Run ~", [("A", "Run")])], b"Y")
+    expect([unit("A", "")], None)
     expect([unit("A", "", "Run x => x")], None)
     expect([unit("A", "Run Atom", "Run x => x", atoms="Atom")], None, "Atom")
     expect([unit("A", "Run Run", "Run x => x")], ord("R"))
     expect([unit("A", "Run Missing", "Run x => x")], ord("M"))
     expect([app(("B", "Left", "Alias"), ("B", "Left", "Alias")), provider], ord("A"))
-    expect([app(("B", "Hidden", "Unused")), provider], ord("H"), "@Z")
-    expect([app(("B", "Left", "Run")), unit("B", "@V")], ord("R"))
+    # A reaches B first. B's first real head demands the entry, or its
+    # invalid export fails before any conflicting binding in A.
+    private = app(("B", "Hidden", "Unused"))
+    conflict = app(("B", "Left", "Run"))
+    expect([private, provider], ord("Z"), "@Z")
+    expect([conflict, unit("B", "@V")], ord("V"))
+    # With mutual imports, changing just the root reverses the order.
+    back = [("A", "Run")]
+    for root, hidden, duplicate in (("A", "Z", "V"), ("B", "H", "R")):
+        expect([private, unit("B", "Left", definitions, back)], ord(hidden), "@Z", root)
+        expect([conflict, unit("B", "@V", imports=back)], ord(duplicate), root=root)
     expect([app(("B", "@Q", "Unused")), unit("B", "@V")], ord("V"))
     expect([app(("@K", "@Q", "Unused"))], ord("K"))
     expect([app(("Z", "@Q", "Unused"))], 0)
@@ -137,10 +156,10 @@ def bindings(work):
 
     # B.A -> B.A0 -> C.A0 -> C.A00 -> B.A00. Only revisiting a binding
     # closes a loop. Completing the neighbouring Stop must leave it open.
-    def chain(target):
+    def chain(target, extra=()):
         head = "Stop x => [!Token, ?Token]"
         return [unit("B", "A A0 A00 Stop", head,
-                     [("B", "A0", "A"), ("C", "A0"), (*target, "A00")]),
+                     [("B", "A0", "A"), ("C", "A0"), (*target, "A00"), *extra]),
                 unit("C", "A00 A0 Stop", head, [("C", "A00", "A0"), ("B", "A00")])]
 
     first, second, probe = ("B", "A", "First"), ("C", "A00", "Second"), ("B", "Stop", "Probe")
@@ -152,9 +171,16 @@ def bindings(work):
         expect(graph[::-1], expected)
     bad = ("C", "@J", "Unused")
     for edge in (("B", "A"), ("B", "A0"), ("C", "A0"), ("C", "A00"), ("B", "A00")):
-        # Imports close right to left, including unused ones, before the entry.
+        # With A as root, the provider cycle fails before either import
+        # order in A can demand the invalid spelling.
         expect([app(bad, first, probe), *chain(edge)], 253, "@Z")
-        expect([app(first, bad, probe), *chain(edge)], ord("J"), "@Z")
+        expect([app(first, bad, probe), *chain(edge)], 253, "@Z")
+        # C reaches B, then B reaches A. A closes its imports right to
+        # left, including unused ones, before observing the entry.
+        expect([app(bad, first, probe), *chain(edge, back)], 253, "@Z", root="C")
+        conflict = [app(first, bad, probe), *chain(edge, back)]
+        expect(conflict, 253, "@Z", root="A")
+        expect(conflict, ord("J"), "@Z", root="C")
 
 
 def writes(image, register):
@@ -173,11 +199,11 @@ def platforms(work):
     def image(body, imports=(), providers=(), error=None):
         worker = unit("C", "Run", body, imports)
         data = packet([root, relay, worker, *providers], "Start")
-        p = invoke("build/run", COMPILER, data=data, status=int(error is not None))
-        if error:
-            reason = invoke("build/run", COMPILER, data=b"\x02" + data).stdout
-            assert reason.startswith(error.encode() + b" "), (body, reason)
-        return p.stdout
+        if not error:
+            return project_image(data)
+        invoke("build/run", COMPILER, data=data, status=1)
+        reason = invoke("build/run", COMPILER, data=b"\x02" + data).stdout
+        assert reason.startswith(error.encode() + b" "), (body, reason)
 
     write = "Run [x] => x { # => 37 }\n"
     sites = "Platform ~ => [['x']]\n"
@@ -201,6 +227,66 @@ def platforms(work):
                         ("Access _ => ~", "E02"), ("Access _ => Fault ~", "E08")):
         image(sites + write + location + fault + rule, error=error)
     image(sites + "Run _ => ~\nAccess _ => Fault ~\n" + fault)
+
+
+def replies(work):
+    def request(script, goal="Build"):
+        return b"\x01" + record(goal) + record(script)
+
+    def reply(data, status=0):
+        return invoke("build/run", COMPILER, data=data, status=status)
+
+    # Check the outer constructor of the root before the tuple tail.
+    # The root's spelling and the entry are still suspended.
+    faults = "\nQFault ~ => ~\nKFault ~ => ~\n"
+    for shape, first in (("[QFault * : KFault *]", "Q"), ("[[QFault *] : KFault *]", "K"),
+                         ("[~ : KFault *]", "K"), ("[QFault *, KFault *]", "Q")):
+        result = reply(request("Build ~ => " + shape + faults), 1)
+        assert json.loads(result.stderr)["marker"] == ord(first), (shape, result.stderr)
+
+    # Pending reads and the innermost producer have identical replies
+    # for an image and a diagnostic. Only the final observation differs.
+    build = 'Build ~ => ["A","Run",[["A","App",[[[~,"Copy","Slot",["Part"]]],~,~,"Run"],~]]]\n'
+    copy = 'Copy ~ => ["B","Main",[["B","Lib",[["Copy.vt"],~,~,"Main"],~]]]'
+    data = request(build + copy)
+    source = "Run x => x"
+    for expected, key, value in ((b"\1App/Part\0", "App/Part", source),
+                                 (b"\1Lib/Copy.vt\0", "Lib/Copy.vt", "Main x => x")):
+        assert reply(data).stdout == reply(b"\2" + data).stdout == expected
+        data += record(key) + record(value)
+    message = reply(data).stdout
+    assert reply(b"\2" + data).stdout == message
+    prefix = b"\2@/Build/A/Slot\0" + source.encode() + b"\0\0"
+    assert message.startswith(prefix + b"\x7fELF")
+    generator = work / "copy.elf"
+    generator.write_bytes(message[len(prefix):])
+    output = invoke("build/run", generator, data=source.encode()).stdout
+    data += record("@/Build/A/Slot") + record(output.decode())
+    execute(work, project_image(data), b"AB")
+    assert reply(b"\2" + data).stdout == b"OK"
+
+    # The missing input takes priority over the absent producer.
+    data = request(build.replace("Copy", "Absent"))
+    assert reply(data).stdout == b"\1App/Part\0"
+    result = reply(data + record("App/Part") + record(source), 1)
+    assert json.loads(result.stderr)["marker"] == ord("A")
+
+    # A target must yield a project even when it is used as a producer.
+    catalog = 'Copy ~ => [~, "Reverse Position"]'
+    reply(request(catalog, "Copy"), 1)
+    reply(request(build + catalog) + record("App/Part") + record(source), 1)
+    # An obsolete response must not be mistaken for a completed build.
+    fake = work / "reply.elf"
+    fake.write_bytes(reply(b"\nMain _ => [3, 65]\n").stdout)
+    (work / "Build.vt").write_text(build + catalog)
+    refused = invoke("build/supply", fake, work, "Build.vt", "Build", work / "reply.in", status=1)
+    assert b"invalid response" in refused.stderr
+
+    # No input path accepts a preassembled project, including diagnostics.
+    script = 'Main ~ => [["A","Run"],[["A",["r"],~,~,"Run"]]]\n'
+    old = b"\0" + record(script) + record("r") + record(source)
+    reply(old, 1)
+    reply(b"\2" + old, 1)
 
 
 def projects(work):
@@ -317,5 +403,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as directory:
         bindings(Path(directory))
         platforms(Path(directory))
+        replies(Path(directory))
         projects(Path(directory))
-    print("Project bindings, observation order, direct dependencies and file requests passed")
+    print("Project bindings, observation order, dependencies, diagnostics and generator requests passed")

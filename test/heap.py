@@ -48,7 +48,7 @@ def sharing(root):
 
 def limited(root):
     # Two slots initially, at most 32. Force growth, then refuse a 33rd live slot.
-    compiler = variant.compiler(root, "Quota.vt", b"""InitialRegion ~ => [64,0,0,0,0,0,0,0]
+    compiler = variant.compiler(root, "Compiler/Target/System/Quota.vt", b"""InitialRegion ~ => [64,0,0,0,0,0,0,0]
 MaximumRegion ~ => [0,4,0,0,0,0,0,0]
 """)
     echo = program(root, compiler, b"\nMain input => input\n")

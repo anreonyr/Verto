@@ -79,8 +79,6 @@ Symbols ~ => Words [
     "New Root",
     ;; Rule
     "PairTerm AtomTerm VariableTerm Anon Reject WholePattern InnerMode Outside Shared",
-    ;; Project
-    "ProjectRead ProjectReady Targets",
     ;; Evaluation
     "InputRoot HeadPath TailPath Open Leaf BaseHead BaseTail Reserve KeepArg KeepSites",
     "ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay",

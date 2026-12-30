@@ -35,58 +35,54 @@ UnitPart
 
 ContinueParts [rest, env, [keys, state]] => MergeKeys [keys, Parts [rest, env, state]]
 
-PrependUnit [[owner, atoms, imports, out], keys, [rest, state]]
-    => [[[owner, keys, atoms, imports, out] : rest], state]
+;; Attach each suspended source to its own unit. Only Arrange needs
+;; the bytes, after all missing files and producer slots are supplied.
+PrependUnit [unit, [rest, state]] => [[unit : rest], state]
 
 CollectParts
     [~, _, state] => [~, state]
     [[[owner, folder, paths, atoms, imports, out] : rest], env :: [goal, files, a], state]
         => UnitKeys [[owner, atoms, imports, out], rest, env, Parts [paths, [folder, owner, goal, files, a], state]]
 
-UnitKeys [head, rest, env, [keys, state]] => PrependUnit [head, keys, CollectParts [rest, env, state]]
-
-Materialize
-    [~, _] => ~
-    [[[owner, keys, atoms, imports, out] : rest], files]
-        => [[owner, FragmentsOf [keys, files], atoms, imports, out] : Materialize [rest, files]]
+UnitKeys [[owner, atoms, imports, out], rest, env :: [_, files, _], [keys, state]]
+    => PrependUnit [[owner, FragmentsOf [keys, files], atoms, imports, out], CollectParts [rest, env, state]]
 
 Canonical [[prefix, root]] => [prefix, UnitAddress [root]]
 
-Resume
-    [key, inputs, files, [?ProjectReady, rules]] => Invoke [key, ArgumentsOf [inputs, files], rules]
-    [_, _, _, pending] => pending
+;; The caller binds the use of the finished program. A request for
+;; missing inputs does not inspect the entry or invoke that caller.
+Goal [goal, env :: [script, _, _], active, finish]
+    => UnitRoot [goal, env, Put [goal, ~, active], Unpack Interpret [script, ~, goal, ~], finish]
 
-Goal [goal, env :: [script, _, a], active]
-    => UnitRoot [goal, env, Put [goal, ~, active], Unpack Interpret [script, ~, goal, ~], a]
-
+;; Inspect the root before the rest of the result, without opening its
+;; spelling. A malformed root still owes the same tuple and path checks.
 UnitRoot
-    [_, _, [_ : _], [~, names], a] => Targets [Text [names, a]]
-    [goal, env :: [_, files, a], active :: [_ : _], [root, entry, settings], _]
-        => Discover [goal, env, active, Canonical [Reference [root, a]], UnitSymbol [Text [entry, a]], Bindings [settings, ~, a]]
+    Discover [goal, env, active, Canonical [Reference [root, a]], UnitSymbol [Text [entry, a]], Bindings [settings, ~, a], finish] <=
+        [goal, env :: [_, _, a], active :: [_ : _], [root :: [_ : _], entry, settings], finish]
+        [goal, env :: [_, _, a], active :: [_ : _], [root, entry, settings], finish]
 
-Discover [goal, env :: [_, files, a], active, [prefix, owner], entry, bindings]
-    => Gathered [[goal, env, active, owner, entry, bindings], UnitVisit [[prefix, owner, ~], [files, a, bindings], [~, ~, ~]]]
+Discover [goal, env :: [_, files, a], active, [prefix, owner], entry, bindings, finish]
+    => Gathered [[goal, env, active, owner, entry, bindings, finish], UnitVisit [[prefix, owner, ~], [files, a, bindings], [~, ~, ~]]]
 
 Gathered
-    [ctx :: [goal, [_, files, a], _, _, _, bindings], [seen, units, ~]]
+    [ctx :: [goal, [_, files, a], _, _, _, bindings, _], [seen, units, ~]]
         => NextStep [ctx, CollectParts [CheckOwners [bindings, seen, units], [goal, files, a], [~, ~, ~]]]
-    [_, [_, _, missing]] => ProjectRead [Reverse missing]
+    [_, [_, _, missing]] => RequestFiles missing
 
-;; The first unfulfilled job is innermost. Resolve its own project by the
-;; same rules. Active targets reject producer cycles independently of imports.
 NextStep
-    [[_, [_, files, _], _, owner, entry, _], [units, [~, ~, _]]]
-        => ProjectReady [Arrange [[owner, entry, Materialize [units, files]]]]
+    [[_, _, _, owner, entry, _, finish], [units, [~, ~, _]]] => finish Arrange [owner, entry, units]
     [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
-    [_, [_, [missing, _, _]]] => ProjectRead [Reverse missing]
+    [_, [_, [missing, _, _]]] => RequestFiles missing
 
-Generate [[_, env :: [_, files, _], active, _, _, _], [[key, tool, inputs] : _]]
-    => Resume [key, inputs, files, Goal [tool, env, active]]
+;; A nested goal can itself demand a file or an inner generator.
+;; Only its completed program belongs to this slot.
+Generate [[_, env :: [_, files, _], active, _, _, _, _], [[key, tool, inputs] : _]]
+    => Goal [tool, env, active, With [RunProducer, [key, ArgumentsOf [inputs, files]]]]
 
-BeginBuild [goal, [script, files]] => Goal [goal, [script, [[~, script] : files], Alphabet [CodeRange ~]], ~]
+BeginBuild [goal, [script, files], finish]
+    => Goal [goal, [script, [[~, script] : files], Alphabet [CodeRange ~]], ~, finish]
 
-StartBuild [[goal, rest]] => BeginBuild [UnitSymbol [goal], PacketFiles [rest]]
+StartBuild [[goal, rest], finish] => BeginBuild [UnitSymbol [goal], PacketFiles [rest], finish]
 
-;; Demand consumes the target, Build.vt and the answers accumulated so far.
-;; Every descriptor runs in an independent Core environment.
-Demand [request] => StartBuild [Record [request]]
+;; Every descriptor runs in an independent environment.
+Demand [request, finish] => StartBuild [Record [request], finish]

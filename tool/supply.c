@@ -195,7 +195,7 @@ int main(int argc, char **argv) {
         if (!result.n) fail("empty response");
         int mode = *result.p;
         Bytes body = {result.p + 1, result.n - 1};
-        if (mode == 0 || mode == 3) {
+        if (mode == 0) {
             if (fclose(request)) fail("transcript");
             put(stdout, body);
             if (fflush(stdout)) fail("output");

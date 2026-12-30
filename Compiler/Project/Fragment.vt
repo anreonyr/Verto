@@ -79,12 +79,6 @@ PacketFiles [octets] => Sources [Record [octets], ~]
 
 ;; An ordered group of source fragments shares one lexical scope.
 ;; A missing final newline must never let a comment consume the next file.
-SourcesOf
-    [~, _, _] => ~
-    [[path], files, a] => BoundValue [Find [Text [path, a], files]]
-    [[path : rest], files, a]
-        => Append [BoundValue [Find [Text [path, a], files]], [10 : SourcesOf [rest, files, a]]]
-
 FragmentsOf
     [~, _] => ~
     [[key], files] => BoundValue [Find [key, files]]

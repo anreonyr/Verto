@@ -7,7 +7,7 @@ def compiler(root, file, body, extra_names=""):
     shutil.copy("Build.vt", root)
     for folder in ("Compiler", "Sequence"):
         shutil.copytree(folder, root / folder)
-    target = root / "Compiler/Target/System" / file
+    target = root / file
     if not target.is_file():
         raise ValueError("missing target", target)
     target.write_bytes(body)

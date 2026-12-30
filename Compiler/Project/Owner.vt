@@ -122,27 +122,8 @@ Imported
     [port, [key, alias], a, tail]
         => [ImportName [UnitSymbol [Text [alias, a]], port, UnitSymbol [Text [key, a]]] : tail]
 
-Links
-    [~, _] => ~
-    [[[provider : names] : rest], a] => [[PortName [Text [provider, a]], names, a] : Links [rest, a]]
-
-Descriptions
-    [~, _, _] => ~
-    [[[owner, paths, shared, imports, out] : rest], files, a]
-        => [[UnitAddress [Text [owner, a]], SourcesOf [paths, files, a], Names [Text [shared, a]], Links [imports, a], Names [Text [out, a]]] : Descriptions [rest, files, a]]
-
-Description [[[owner, entry], units], files, alphabet]
-    => [UnitAddress [Text [owner, alphabet]], UnitSymbol [Text [entry, alphabet]], Descriptions [units, files, alphabet]]
-
 Unpack
     ~ => ~
     [?AtomTerm, [46]] => .
     [?AtomTerm, [42]] => *
     [?PairTerm, x, xs] => [Unpack x : Unpack xs]
-
-EvaluateProject [[text, files]]
-    => Description [Unpack Interpret [text, ~, [77, 97, 105, 110], ~], files, Alphabet [CodeRange ~]]
-
-;; Evaluate the project as ordinary Core. Its result contains only
-;; tuples, empty strings and ASCII literals. No project lexer.
-DescribeProject [octets] => EvaluateProject [PacketFiles [octets]]

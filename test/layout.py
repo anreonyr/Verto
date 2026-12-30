@@ -8,6 +8,9 @@ import struct
 import subprocess
 import tempfile
 
+from project import packet, unit
+from runtime import variant
+
 
 COMPILER = Path("build/Verto.elf")
 
@@ -194,36 +197,52 @@ def layout(work, probe):
     print("PASS", len(tests), "layout observations and 126 label/word permutations")
 
 
-def fields(probe):
-    def reject(owner, fragment, root="Main x => x\n", reverse=False):
-        units = ['["Root",["r"],~,~,"Main"]', f'["{owner}",["s"],~,~,~]']
-        if reverse:
-            units.reverse()
-        script = 'Main ~ => [["Root","Main"],[' + ",".join(units) + ']]\n'
-        records = (script, "r", root, "s", fragment)
-        packet = b"\0" + "".join(f"{len(s)}:{s}," for s in records).encode("ascii")
-        return failure(probe, COMPILER, packet)[-1]
+def fields(work, probe):
+    # Discovery checks instance paths before reading either source. Two
+    # extra candidates defer the same path errors until the ordinary
+    # reader inspects a field, independently of how the files were found.
+    publication = Path("Compiler/Project/Publication.vt")
+    candidates = b"""UnitRows
+    [src, ['C']] => UnitRows [src, UnitAddress [['C', '!']]]
+    [src, ['A']] => UnitRows [src, UnitAddress [['A', '/', '1']]]
+"""
+    compiler = variant.compiler(work, publication, candidates + publication.read_bytes())
 
-    image = COMPILER.read_bytes()
+    def reject(owner, fragment, root="Main x => x\n", reverse=False, image=compiler):
+        imports = [("Root", "Main"), (owner, "Aux")]
+        if reverse:
+            imports.reverse()
+        units = [unit("Start", "Main", imports=imports), unit("Root", "Main", root),
+                 unit(owner, "Aux", fragment, atoms="Aux")]
+        return failure(probe, image, packet(units, "Main", root="Start"))[-1]
+
+    image = compiler.read_bytes()
     heap = struct.unpack_from("<Q", image, 184)[0]
     pool = struct.unpack_from("<Q", image, 216)[0]
     field = "@T [a]\n"
     pear = "Main x => Pear\n"
-    assert reject("C", field, pear) == pool + ord("P") * 256
-    # Invalid continuation and invalid initial. Calibrate separately.
-    owners = {owner: reject(owner, field) for owner in ("C!", "A/1")}
+    assert reject("X", field, pear) == pool + ord("P") * 256
+    # Calibrate invalid continuation and invalid initial independently
+    # in each image. Internal symbol addresses may differ across builds.
+    paths = {"C": "C!", "A": "A/1"}
+    early = {name: reject(name, field, image=COMPILER) for name in paths.values()}
+    assert len(set(early.values())) == 2
+    for name, address in early.items():
+        assert reject(name, field + "@T [b]\n", pear, image=COMPILER) == address
+    owners = {owner: reject(name, field) for owner, name in paths.items()}
     assert len(set(owners.values())) == 2
     bodies = ("", "Unused _ => Apple\n", "    Foo => Apple\n", "Unused x => x -> Foo\n",
               "Unused x => $\n", "Unused x =>\n", "@U [b,b]\n", "Other _ => !Pear\nSome !Pear => ~\n")
     for owner, address in owners.items():
         assert pool + 65536 <= address < heap and (address - pool) % 256 == 0
+        assert reject(owner, field) == address
         assert reject(owner, field + "@T [b]\n") == pool + ord("T") * 256
         assert reject(owner, field + "@U []\n") == 0
         assert reject(owner, "@T [a,a]\n") == address
         for reverse, body, root in product((False, True), bodies, (pear, "Main x => x\n")):
             expected = pool + ord("P") * 256 if not reverse and root == pear else address
             assert reject(owner, field + body, root, reverse) == expected, (owner, body, root, reverse)
-    print("PASS 64 field order cases and 9 controls")
+    print("PASS 64 field order cases and 15 controls")
 
 
 if __name__ == "__main__":
@@ -235,4 +254,4 @@ if __name__ == "__main__":
         subprocess.run([*shlex.split(os.environ.get("CC", "cc")), "-O2", "-std=gnu11",
                         "-DMARKER_PATH", "tool/Guest.c", "-o", probe], check=True)
         layout(work, probe)
-        fields(probe)
+        fields(work, probe)
