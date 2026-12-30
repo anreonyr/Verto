@@ -6,7 +6,7 @@ Measure
     [[[?Label, key] : rest], pc, labels, scope, rev, tables]
         => Measure [rest, pc, Insert [key, pc, labels], scope, rev, tables]
     [[[?Address, key] : rest], pc, labels, scope, rev, tables]
-        => Measure [rest, AfterWord pc, labels, scope, [Address [key] : rev], tables]
+        => Measure [rest, AfterWord pc, labels, scope, [With [WriteAddress, key] : rev], tables]
     [[[?PairFrom, [?Literal, key], to] : rest], pc, labels, scope, rev, tables]
         => PlaceLiteral [rest, pc, labels, scope, rev, key, PairFrom [to], tables]
     [[[?TestWord, key] : rest], pc, labels, scope, rev, tables]
@@ -26,12 +26,12 @@ Measure
 
 AfterWord [a, b, c : high :: [_ : _]] => [a, b, c : Successor high]
 PlaceOperation [rest, pc, labels, scope, rev, bytes, tables]
-    => Measure [rest, AdvanceBytes [bytes, pc], labels, scope, [RawOctets [bytes] : rev], tables]
+    => Measure [rest, AdvanceBytes [bytes, pc], labels, scope, [With [CopyBytes, bytes] : rev], tables]
 
 PlaceBranch [rest, pc, labels, scope, rev, target, prefix, tables]
     => BranchAt [rest, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, scope, rev, target, prefix, tables]
 BranchAt [rest, next, labels, scope, rev, target, prefix, tables]
-    => Measure [rest, next, labels, scope, [Rel32 [prefix, target, next] : rev], tables]
+    => Measure [rest, next, labels, scope, [With [Rel32, [prefix, target, next]] : rev], tables]
 
 PlaceLiteral [rest, pc, labels, scope :: [levels : _], rev, key, mode, tables]
     => MeasuredLiteral [
@@ -44,12 +44,12 @@ MeasuredLiteral [rest, pc, labels, rev, [load, page, n, scope], mode, key, table
         LiteralData [page, key, n]
     ]
 LiteralData
-    [1, key, n] => Literal [key, n]
-    [page, _, n] => RawOctets [[0, n, page, AtomRegion ~, 0, 0, 0, 0]]
+    [1, key, n] => With [WriteLiteral, [key, n]]
+    [page, _, n] => With [CopyBytes, [0, n, page, AtomRegion ~, 0, 0, 0, 0]]
 
 InlineWord [rest, pc, labels, scope, rev, tables, bytes, data]
     => Measure [rest, AfterWord AdvanceBytes [bytes, pc], labels, scope,
-        [data, RawOctets [bytes] : rev], tables]
+        [data, With [CopyBytes, bytes] : rev], tables]
 
 LoadAt
     [load, [?PairFrom, to]] => PairFrom [load, to]

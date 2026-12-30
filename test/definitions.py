@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from host import SUFFIX, execute, save
+from host import COMPILER, SUFFIX, execute, save
 from native import run
 from runtime import variant
 
@@ -56,7 +56,36 @@ def unused(root):
     print("PASS nine unused service definitions emit no entries", len(kept))
 
 
+def identity(root):
+    # A shared body may serve two distinct names. Interleaved clauses
+    # retain their first match, even when the call precedes both clauses.
+    sources = (
+        (b"""
+Main _ => Both [Left, Right]
+Both [f, f] => ['X']
+Both [f, g] => [f ~, g ~]
+Left _ => 'A'
+Right _ => 'A'
+""", [(b"", b"AA")]),
+        (b"""
+Main x => Choose x
+Choose ~ => ['E']
+Other _ => ['O']
+Choose _ => ['N']
+""", [(b"", b"E"), (b"Z", b"N")]),
+        (b"""Box
+Main x => Unbox Box x
+Unbox [?Box : xs] => xs
+""", [(b"hi", b"hi")]),
+    )
+    for source, cases in sources:
+        program = save(root / ("identity" + SUFFIX), execute(COMPILER, source))
+        for data, expected in cases:
+            assert execute(program, data) == expected
+    print("PASS distinct names, forward references, ordered alternatives and constructors")
+
+
 def main():
-    for test in (mixed, unused):
+    for test in (identity, mixed, unused):
         with TemporaryDirectory() as tmp:
             test(Path(tmp))

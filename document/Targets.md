@@ -18,6 +18,12 @@ WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 4. **系统服务**负责进程入口、与操作系统交互时的调用约定、输入输出和内存扩展。以读入为例，[RV64I](../Compiler/Target/System/ByteService.vt) 用 `ecall`，[Linux x64](../Compiler/Target/System/Linux/Process.vt) 用 `syscall`，[Windows](../Compiler/Target/System/Windows/Process.vt) 用 Win64 调用导入的函数，维护栈对齐和影子空间。外部 ABI 随服务实现变化。共享的[进程绑定](../Process/Binding/Stream.vt) 只处理请求和完成的前缀。
 5. **镜像格式**决定入口、段、重定位和补齐。x64 的[流式](../Compiler/Target/ISA/X64/Stream/Build.vt)和[状态](../Compiler/Target/ISA/X64/State/Build.vt)入口都调用 `Executable` 和 `FilePadding`。[ELF64 PIE](../Compiler/Target/Image/ELF/Headers.vt) 不需要末尾填充，[PE32+](../Compiler/Target/Image/PE/Headers.vt) 需要文件对齐、导入表及展开信息。RV64I 的 [ELF](../Compiler/Target/Image/ELF.vt) 还用固定地址、数据段和指令包位置参与放置，单换 ELF 文件头无法得到另一个架构的程序。
 
+## 名称、位置与重定位
+
+[GroupRows](../Compiler/Compilation/Loop.vt) 先完整检查每一条规则，再按名称查找定义。它和标签放置共用 [Insert、IndexBy 与 Lookup](../Compiler/Structure/Name.vt)。查询时只展开选中的桶，完整的键决定是否同名。定义用 `AddRow` 收集同名分支，`Rules` 恢复匹配顺序。位置用 `Put` 拒绝重复标签。不同名称仍可[共享同一段代码](../Compiler/Evaluation/Sharing.vt)，名称的同一性由名称本身决定。
+
+x64 放置相对跳转时已知前缀、目标名称和下一条指令的位置，可以先写出 `With [Rel32, [prefix, key, next]]`。等位置表确定后，[EmitInstructions](../Compiler/Target/ISA/X64/Assembly.vt) 将表和剩余输出交给每个尚未完成的调用。直接跳转必须找到位置，作为数据传递的[名称](../Compiler/Target/ISA/X64/Stream/Emission.vt)可以保留零偏移。运行时用 `Append` 先读完当前字节串的外层结构，用户代码用 `PrefixBytes` 先交付已知前缀。[布局测试](../test/layout.py) 用在尾部失败的字节串区分这两种顺序。
+
 ## 哪些绑定可以替换
 
 从 Linux x64 换到 Windows x64 时，ISA 和内部 ABI 都不动。只替换系统和镜像，编译器的其他输入保持相同。单独替换其中一项则会遇到两条相反方向的引用。

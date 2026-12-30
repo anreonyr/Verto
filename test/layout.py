@@ -27,6 +27,8 @@ def source():
         "CheckNil Reject Far Addi Zero\n",
         rules("Sequence/Tree"),
         rules("Compiler/Structure/Name"),
+        rules("Compiler/Target/ISA/X64/Assembly", "EmitInstructions\n", "Rel32 ["),
+        rules("Compiler/Target/ISA/X64/Stream/Emission", "PrefixBytes\n"),
         rules("Compiler/Target/Layout/Atoms"),
         rules("Compiler/Project/Fragment", "CodeRange ", "Text\n"),
         rules("Compiler/Syntax/Token", "Increment\n", "Rank\n"),
@@ -131,6 +133,35 @@ def cases():
 
     # An integer denotes a rejecting observation. The singleton overflow
     # has a Nil tail. A and B inject distinguishable competing failures.
+    # K and L identify keys, A and B identify failing values.
+    # Visiting a bucket observes duplicate keys but leaves all values suspended.
+    old = "Insert [[75], A ~, ~]"
+    bad = f"Insert [[75], B ~, {old}]"
+    good = f"Insert [[76], [89], {bad}]"
+    collision = f"Insert [[75, 1], [88], {old}]"
+    yield f"Present Lookup [[75], IndexLabels {old}]", b"Y"
+    yield f"BoundValue [Lookup [[75], IndexLabels {old}]]", 65
+    yield f"Present Lookup [[75], IndexLabels {bad}]", 75
+    yield f"BoundValue [Lookup [[76], IndexLabels {good}]]", b"Y"
+    yield f"BoundValue [Lookup [[75, 1], IndexLabels {collision}]]", b"X"
+    yield f"Lookup [[75, 1], IndexLabels {old}]", b""
+    yield "Present Lookup [[75], IndexLabels Insert [[75], ~, ~]]", b"Y"
+    yield "BoundValue [Lookup [[75], IndexLabels Insert [[75], ~, ~]]]", b""
+    yield f"BoundValue [Lookup [[76], IndexLabels {old}]]", 0
+    yield f"Present Lookup [[75,1], IndexLabels Insert [[75,1], [88], {bad}]]", 75
+    for key, marker in ((75, 65), (76, 66)):
+        yield f"BoundValue [Lookup [[{key}], IndexLabels Insert [[75], A ~, Insert [[76], B ~, ~]]]]", marker
+
+    # The runtime observes a complete byte spine. The stream may emit a
+    # four-byte prefix without inspecting its suffix or either unused table.
+    rows = "[With [CopyBytes, [1, 2, 3, 4 : A ~]] : B ~]"
+    yield f"Present EmitInstructions [{rows}, [Append, B ~, B ~], B ~]", 65
+    yield f"Present EmitInstructions [{rows}, [PrefixBytes, B ~, B ~], B ~]", b"Y"
+    for join in ("Append", "PrefixBytes"):
+        kit = f"[{join}, B ~, B ~]"
+        yield f"EmitInstructions [[With [CopyBytes, [75]], With [CopyBytes, [76]]], {kit}, [77]]", b"KLM"
+        yield f"Present EmitInstructions [[With [CopyBytes, [75]] : B ~], {kit}, A ~]", b"Y"
+        yield f"Tail EmitInstructions [[With [CopyBytes, [75]] : B ~], {kit}, A ~]", 66
     yield "A ~", 65
     yield "B ~", 66
     yield "Bits WordAt [AtOffset [248, 255, 31], *]", word(0x1ffffc)
