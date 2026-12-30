@@ -38,9 +38,10 @@ def main():
     if suite == "reproduce":
         reproduce.reproduce()
         return
-    if suite == "verify":
+    if suite in ("verify", "matrix"):
         transcript = bootstrap.selfhost()
-        reproduce.reproduce(transcript)
+        if suite == "verify":
+            reproduce.reproduce(transcript)
     else:
         bootstrap.build()
     if suite not in ("smoke", "service"):

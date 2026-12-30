@@ -6,7 +6,7 @@ import tempfile
 
 from machine.packet import initial
 from native import COMPILER, MAGIC, SUFFIX, marker, run, save
-from tool.bootstrap import project as supply
+from tool.bootstrap import HOST, WINDOWS, component, generate, project as supply
 
 
 def invoke(image, data=b"", status=0):
@@ -357,10 +357,11 @@ def platforms(work):
     image(sites + "Run _ => ~\nAccess _ => Fault ~\n" + fault)
 
 
-def replies(work):
-    def request(script, goal="Build"):
-        return b"\x01" + record(goal) + record(script)
+def request(script, goal="Build"):
+    return b"\x01" + record(goal) + record(script)
 
+
+def replies(work):
     def reply(data, status=0):
         return invoke(COMPILER, data=data, status=status)
 
@@ -445,6 +446,14 @@ def replies(work):
     prefix = b"\2@/Build/A/Slot\0" + source.encode() + b"\0\0"
     assert message.startswith(prefix + MAGIC)
     generator = save(work / ("copy" + SUFFIX), message[len(prefix):])
+    payload = b"\0" * 65536 + bytes(range(256)) + b"\0"
+    assert generate(payload.replace(b"\0", b"\0\1") + b"\0\0" + generator.read_bytes()) == payload
+    for malformed in (b"text", b"x\0", b"\0\2", b"\0\1", b"\0\0"):
+        try:
+            generate(malformed)
+        except ValueError:
+            continue
+        raise AssertionError("invalid generator frame accepted")
     output = invoke(generator, data=source.encode()).stdout
     data += record("@/Build/A/Slot") + record(output.decode())
     execute(work, project_image(data), b"AB")
@@ -510,6 +519,26 @@ def projects(work):
         # truncated transcripts without trusting a cached producer reply.
         current = supply(COMPILER, "Build", root, generators=True)[1]
         assert (current != trace.read_bytes()) == bool(status)
+
+    # Compare the native filesystem transport with direct packet supply.
+    for folder, leaf in (("MyLib", "Main.vt"), ("my-lib", "Main.vt"), ("MyLib", "_"),
+                         ("my-lib", ".source file")):
+        key = folder + "/" + leaf
+        script = f'Build ~ => ["A","Run",[["A","{folder}",[["{leaf}"],~,~,"Run"],~]]]'
+        write("Build.vt", script)
+        write(key, "Run x => x")
+        packet = request(script) + record(key) + record("Run x => x")
+        assert build(b"AB", ["read " + key]) == project_image(packet)
+
+    forbidden = ["", ".", "..", "/absolute", "a/b", "a\0b"]
+    if HOST == WINDOWS:
+        forbidden += ["C:drive", "a:r", "a\\b", "con.vt", "AUX ", "LPT1", "NUL .vt", "x.", "x "]
+    for name in forbidden:
+        try:
+            component(name)
+        except ValueError:
+            continue
+        raise AssertionError(("unsafe component", name))
 
     start = '["A","A",["App.vt","Expose"],~]'
     script = 'Build ~ => ["A","Run",[' + start + ']]\n'

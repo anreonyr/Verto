@@ -1,9 +1,9 @@
 """Native Verto bootstrap and project transport for trusted source trees."""
 import argparse
 from hashlib import sha256
+from os import fsdecode, fsencode
 from pathlib import Path
 import platform
-import re
 import stat
 import subprocess
 import sys
@@ -26,17 +26,26 @@ def record(data):
     return str(len(data)).encode("ascii") + b":" + data + b","
 
 
+DEVICES = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
+    p + i for p in ("COM", "LPT") for i in "0123456789¹²³"
+}
+
+
+def component(name):
+    """Require one filesystem component. Verto checks project spelling."""
+    if name in ("", ".", "..") or "/" in name or "\0" in name:
+        raise ValueError("invalid path component", name)
+    if HOST == WINDOWS and (name.endswith((" ", ".")) or
+                            any(c in '\\:<>"|?*' or ord(c) < 32 for c in name) or
+                            name.partition(".")[0].rstrip(" ").upper() in DEVICES):
+        raise ValueError("invalid Windows path component", name)
+    return name
+
+
 def source(root, key):
-    name = key.decode("ascii")
-    pattern = r"(?:[A-Za-z_][A-Za-z0-9_]*/)+[A-Za-z0-9_-][A-Za-z0-9_.-]*"
-    if name != "Build.vt" and not re.fullmatch(pattern, name):
-        raise ValueError("invalid source key", name)
     path = root
-    for part in name.split("/"):
-        if part == "_" or part.endswith(".") or (sys.platform == "win32" and
-                part.split(".")[0].upper() in DEVICES):
-            raise ValueError("invalid component", part)
-        path /= part
+    for part in fsdecode(key).split("/"):
+        path /= component(part)
         info = path.lstat()
         attrs = getattr(info, "st_file_attributes", 0)
         if stat.S_ISLNK(info.st_mode) or attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT:
@@ -46,46 +55,57 @@ def source(root, key):
     return path.read_bytes()
 
 
-DEVICES = {"CON", "PRN", "AUX", "NUL"} | {p + str(i) for p in ("COM", "LPT") for i in range(10)}
+def remaining(deadline):
+    if deadline is None:
+        return 900
+    seconds = deadline - monotonic()
+    if seconds <= 0:
+        raise TimeoutError("bootstrap time budget exhausted")
+    return seconds
 
 
-def execute(program, data):
+def execute(program, data, *, deadline=None):
     return subprocess.run([str(program.resolve())], input=data, stdout=subprocess.PIPE,
-                          check=True, timeout=900).stdout
+                          check=True, timeout=remaining(deadline)).stdout
 
 
-def save(path, image):
+def save(path, image, *, deadline=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent) as tmp:
         staged = Path(tmp) / path.name
         staged.write_bytes(image)
         staged.chmod(0o755)
+        remaining(deadline)
         staged.replace(path)
     return path
 
 
-def generate(body):
+def generate(body, *, deadline=None):
     data = bytearray()
+    start = 0
     while True:
-        chunk, sep, body = body.partition(b"\0")
-        data.extend(chunk)
-        if not sep or not body or body[0] > 1:
+        end = body.find(b"\0", start)
+        if end < 0 or end + 1 >= len(body) or body[end + 1] > 1:
             raise ValueError("invalid generator input")
-        escape, body = body[0], body[1:]
-        if not escape:
+        data.extend(body[start:end])
+        start = end + 2
+        if not body[end + 1]:
             break
         data.append(0)
+    if start == len(body):
+        raise ValueError("missing generator image")
     with TemporaryDirectory() as tmp:
-        return execute(save(Path(tmp) / ("generator" + SUFFIX), body), data)
+        program = save(Path(tmp) / ("generator" + SUFFIX), body[start:], deadline=deadline)
+        return execute(program, data, deadline=deadline)
 
 
-def project(compiler, goal, root=ROOT, *, generators=False, log=None):
-    request = bytearray(b"\x01" + record(goal.encode("ascii")) + record(source(root, b"Build.vt")))
+def project(compiler, goal, root=ROOT, *, generators=False, log=None, deadline=None):
+    request = bytearray(b"\x01" + record(fsencode(goal)) + record(source(root, b"Build.vt")))
     seen = set()
     batches = []
     while True:
         try:
-            reply = execute(compiler, request)
+            reply = execute(compiler, request, deadline=deadline)
         except subprocess.CalledProcessError as error:
             error.packet = bytes(request)
             raise
@@ -105,12 +125,13 @@ def project(compiler, goal, root=ROOT, *, generators=False, log=None):
             raise ValueError("invalid response", reply[:32])
         batches.append(len(keys))
         for key in keys:
+            remaining(deadline)
             if not key or key in seen:
                 raise ValueError("empty or repeated request", key)
             seen.add(key)
             if log is not None:
-                log.append(("read " if mode == b"\1" else "run ") + key.decode("ascii"))
-            value = source(root, key) if mode == b"\1" else generate(body)
+                log.append(("read " if mode == b"\1" else "run ") + fsdecode(key))
+            value = source(root, key) if mode == b"\1" else generate(body, deadline=deadline)
             request.extend(record(key) + record(value))
 
 
@@ -126,16 +147,16 @@ def build(target=HOST):
 
 def selfhost():
     """Stop at the first compiler that rebuilds itself on the same input."""
+    deadline = monotonic() + 900
     current = SEED.read_bytes()
     driver = SEED
     transcript = None
     seen = {sha256(current).digest(): 0}
-    deadline = monotonic() + 900
     with TemporaryDirectory() as tmp:
         while True:
-            if monotonic() >= deadline:
-                raise TimeoutError("bootstrap has not reached a fixed point")
-            image, packet, batches = project(driver, HOST)
+            remaining(deadline)
+            image, packet, batches = project(driver, HOST, deadline=deadline)
+            remaining(deadline)
             if transcript is None:
                 transcript = packet
             elif packet != transcript:
@@ -145,14 +166,14 @@ def selfhost():
             digest = sha256(image).digest()
             print(f"{HOST} G{step} {batches} {len(image)} B {digest.hex()}", flush=True)
             if image == current:
-                save(COMPILER, image)
+                save(COMPILER, image, deadline=deadline)
                 print(f"PASS fixed point G{step - 1} = G{step}")
                 return packet
             if digest in seen:
                 raise ValueError(f"bootstrap cycle G{seen[digest]} -> G{step}")
             seen[digest] = step
             current = image
-            driver = save(Path(tmp) / COMPILER.name, current)
+            driver = save(Path(tmp) / COMPILER.name, current, deadline=deadline)
 
 
 def main():
@@ -163,8 +184,6 @@ def main():
     parser.add_argument("--generators", action="store_true", help="allow trusted native project generators")
     args = parser.parse_args()
     target = args.target
-    if args.goal is not None and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", args.goal):
-        parser.error("invalid goal")
     if args.generators and target != HOST:
         parser.error("generators must run on the local platform")
     if args.verify:
@@ -174,10 +193,10 @@ def main():
             print(save(hosted(target), project(COMPILER, target)[0]))
     else:
         print(build(target))
-    if args.goal:
+    if args.goal is not None:
         image = project(hosted(target), args.goal, generators=args.generators)[0]
         suffix = {WINDOWS: ".exe", LINUX: "", RV: ".elf"}[target]
-        print(save(OUT / target / (args.goal + suffix), image))
+        print(save(OUT / target / component(args.goal + suffix), image))
 
 
 if __name__ == "__main__":
