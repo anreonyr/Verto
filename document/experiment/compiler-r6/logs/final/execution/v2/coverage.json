@@ -1,32 +1,32 @@
 {
   "map": {
     "collector": {
-      "compiler": "e27752cd7ed55b346cd8867880b53179cc7061382f5ee699562cbb2aa6b2fc08",
-      "source": "7e98aee57f6eb3704fab90dcddc1982bf2103cae6be269e45594decd092da228",
-      "elf": "7a52e9c2e60e9f8bef9f0c63cb807002f52b0f8514c0887c256fc3d25314b34c",
-      "seconds": 24.422,
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "13aa7c1d07be928cc7d1d3dc7154a59385caa99ba6b77743bb72aa7588dcf77f",
+      "elf": "8d06320d937a47088edcd9a42fb7368526c8694e8a3205c09dd1b17988376695",
+      "seconds": 22.737,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2409366063,
+        "steps": 2452151668,
         "heap": 33554432,
-        "stack": 13928,
-        "size": 696872
+        "stack": 8000,
+        "size": 698736
       }
     },
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2505451434,
-      "heap": 100531392,
-      "stack": 13928,
-      "size": 750463
+      "steps": 2521937385,
+      "heap": 101449376,
+      "stack": 8000,
+      "size": 752582
     },
-    "prefix_bytes": 696008,
-    "prefix_sha256": "e27752cd7ed55b346cd8867880b53179cc7061382f5ee699562cbb2aa6b2fc08",
-    "suffix_sha256": "f5e24462506effa1b714b3b8fa5e6914c04d68333efd5a2df11eb2c4b5d9acf3",
-    "names": 2564,
-    "addresses": 2517
+    "prefix_bytes": 697872,
+    "prefix_sha256": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+    "suffix_sha256": "96d71abc4a84ca3f659e529530ea6950ac5b2e7cc4147f15de5ee08c528960ad",
+    "names": 2575,
+    "addresses": 2528
   },
   "traces": {
     "targets/Copy.vt": {
@@ -35,155 +35,155 @@
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 27143871,
+        "steps": 27886165,
         "heap": 2097152,
-        "stack": 13928,
+        "stack": 3328,
         "size": 3992
       },
-      "total": 27143871,
+      "total": 27886165,
       "entries": {
         "Step": {
-          "pc": 526744,
+          "pc": 528608,
           "visits": 2,
           "aliases": [
             "Step"
           ]
         },
         "Apply": {
-          "pc": 527184,
+          "pc": 529048,
           "visits": 1,
           "aliases": [
             "Apply"
           ]
         },
         "Connect": {
-          "pc": 527808,
+          "pc": 529672,
           "visits": 4,
           "aliases": [
             "Connect"
           ]
         },
         "Join": {
-          "pc": 527592,
+          "pc": 529456,
           "visits": 1,
           "aliases": [
             "Join"
           ]
         },
         "Settle": {
-          "pc": 526536,
+          "pc": 528400,
           "visits": 2,
           "aliases": [
             "Settle"
           ]
         },
         "Next": {
-          "pc": 526608,
+          "pc": 528472,
           "visits": 2,
           "aliases": [
             "Next"
           ]
         },
         "SitePart": {
-          "pc": 538032,
+          "pc": 539896,
           "visits": 0,
           "aliases": [
             "SitePart"
           ]
         },
         "CellPart": {
-          "pc": 536672,
+          "pc": 538536,
           "visits": 0,
           "aliases": [
             "CellPart"
           ]
         },
         "Triple": {
-          "pc": 536512,
+          "pc": 538376,
           "visits": 0,
           "aliases": [
             "Triple"
           ]
         },
         "RunStream": {
-          "pc": 232304,
+          "pc": 234152,
           "visits": 1,
           "aliases": [
             "RunStream"
           ]
         },
         "RuntimeSteps": {
-          "pc": 212152,
+          "pc": 214000,
           "visits": 19,
           "aliases": [
             "RuntimeSteps"
           ]
         },
         "LowerStep": {
-          "pc": 212192,
+          "pc": 214040,
           "visits": 437,
           "aliases": [
             "LowerStep"
           ]
         },
         "OrderChanges": {
-          "pc": 230800,
+          "pc": 232648,
           "visits": 4,
           "aliases": [
             "OrderChanges"
           ]
         },
         "SelectChange": {
-          "pc": 229480,
+          "pc": 231328,
           "visits": 153,
           "aliases": [
             "SelectChange"
           ]
         },
         "SelectTransfer": {
-          "pc": 212664,
+          "pc": 214512,
           "visits": 266,
           "aliases": [
             "SelectTransfer"
           ]
         },
         "AllocateSlot": {
-          "pc": 247104,
+          "pc": 248952,
           "visits": 1,
           "aliases": [
             "AllocateSlot"
           ]
         },
         "ForceDelay": {
-          "pc": 242432,
+          "pc": 244280,
           "visits": 1,
           "aliases": [
             "ForceDelay"
           ]
         },
         "SweepArena": {
-          "pc": 253768,
+          "pc": 255616,
           "visits": 1,
           "aliases": [
             "SweepArena"
           ]
         },
         "AttachPair": {
-          "pc": 236208,
+          "pc": 238056,
           "visits": 5,
           "aliases": [
             "AttachPair"
           ]
         },
         "ColdStart": {
-          "pc": 232776,
+          "pc": 234624,
           "visits": 1,
           "aliases": [
             "ColdStart"
           ]
         },
         "EntryTable": {
-          "pc": 208704,
+          "pc": 210552,
           "visits": 1,
           "aliases": [
             "EntryTable"
@@ -197,7 +197,7 @@
           ]
         },
         "Endpoint": {
-          "pc": 528784,
+          "pc": 530648,
           "visits": 2,
           "aliases": [
             "Endpoint"
@@ -211,49 +211,49 @@
           ]
         },
         "HeaderLine": {
-          "pc": 529176,
+          "pc": 531040,
           "visits": 1,
           "aliases": [
             "HeaderLine"
           ]
         },
         "ReadRows": {
-          "pc": 592096,
+          "pc": 593960,
           "visits": 1,
           "aliases": [
             "ReadRows"
           ]
         },
         "TreeText": {
-          "pc": 653888,
+          "pc": 655752,
           "visits": 172,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631232,
+          "pc": 633096,
           "visits": 8,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 596600,
+          "pc": 598464,
           "visits": 39,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 612488,
+          "pc": 614352,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 612752,
+          "pc": 614616,
           "visits": 3,
           "aliases": [
             "TreeCell"
@@ -274,7 +274,7 @@
           ]
         },
         "StateImage": {
-          "pc": 417168,
+          "pc": 419016,
           "visits": 0,
           "aliases": [
             "StateImage"
@@ -288,7 +288,7 @@
           ]
         },
         "Locate": {
-          "pc": 182576,
+          "pc": 184024,
           "visits": 1,
           "aliases": [
             "Locate"
@@ -309,7 +309,7 @@
           ]
         },
         "Alphabet": {
-          "pc": 272280,
+          "pc": 274128,
           "visits": 1,
           "aliases": [
             "Alphabet"
@@ -323,56 +323,56 @@
           ]
         },
         "Mapped": {
-          "pc": 500248,
+          "pc": 502112,
           "visits": 0,
           "aliases": [
             "Mapped"
           ]
         },
         "ContentSource": {
-          "pc": 491944,
+          "pc": 493808,
           "visits": 0,
           "aliases": [
             "ContentSource"
           ]
         },
         "Realize": {
-          "pc": 416720,
+          "pc": 418568,
           "visits": 0,
           "aliases": [
             "Realize"
           ]
         },
         "GuardWrites": {
-          "pc": 462280,
+          "pc": 464144,
           "visits": 0,
           "aliases": [
             "GuardWrites"
           ]
         },
         "ScheduleCopies": {
-          "pc": 470944,
+          "pc": 472808,
           "visits": 0,
           "aliases": [
             "ScheduleCopies"
           ]
         },
         "RetireCopy": {
-          "pc": 471064,
+          "pc": 472928,
           "visits": 0,
           "aliases": [
             "RetireCopy"
           ]
         },
         "Redirect": {
-          "pc": 471968,
+          "pc": 473832,
           "visits": 0,
           "aliases": [
             "Redirect"
           ]
         },
         "LowerRules": {
-          "pc": 328624,
+          "pc": 330472,
           "visits": 1,
           "aliases": [
             "LowerRules"
@@ -386,21 +386,21 @@
           ]
         },
         "AlignCode": {
-          "pc": 418440,
+          "pc": 420304,
           "visits": 0,
           "aliases": [
             "AlignCode"
           ]
         },
         "AlignStream": {
-          "pc": 198856,
+          "pc": 200704,
           "visits": 1,
           "aliases": [
             "AlignStream"
           ]
         }
       },
-      "pc_sha256": "d116553e6492349c9b011b62f067c9f2010c6e7f89f8c2e03b0ec6948b431fb4",
+      "pc_sha256": "cacaacb98f99445183d0d118b74432e19fbd59448d2540897bd855a104e892fe",
       "dialect": "v2",
       "target": "stream"
     },
@@ -410,155 +410,155 @@
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 1317726,
-        "heap": 921152,
+        "steps": 1324086,
+        "heap": 924320,
         "stack": 3144,
         "size": 216
       },
-      "total": 1317726,
+      "total": 1324086,
       "entries": {
         "Step": {
-          "pc": 526744,
+          "pc": 528608,
           "visits": 2,
           "aliases": [
             "Step"
           ]
         },
         "Apply": {
-          "pc": 527184,
+          "pc": 529048,
           "visits": 1,
           "aliases": [
             "Apply"
           ]
         },
         "Connect": {
-          "pc": 527808,
+          "pc": 529672,
           "visits": 4,
           "aliases": [
             "Connect"
           ]
         },
         "Join": {
-          "pc": 527592,
+          "pc": 529456,
           "visits": 1,
           "aliases": [
             "Join"
           ]
         },
         "Settle": {
-          "pc": 526536,
+          "pc": 528400,
           "visits": 2,
           "aliases": [
             "Settle"
           ]
         },
         "Next": {
-          "pc": 526608,
+          "pc": 528472,
           "visits": 2,
           "aliases": [
             "Next"
           ]
         },
         "SitePart": {
-          "pc": 538032,
+          "pc": 539896,
           "visits": 0,
           "aliases": [
             "SitePart"
           ]
         },
         "CellPart": {
-          "pc": 536672,
+          "pc": 538536,
           "visits": 0,
           "aliases": [
             "CellPart"
           ]
         },
         "Triple": {
-          "pc": 536512,
+          "pc": 538376,
           "visits": 0,
           "aliases": [
             "Triple"
           ]
         },
         "RunStream": {
-          "pc": 232304,
+          "pc": 234152,
           "visits": 0,
           "aliases": [
             "RunStream"
           ]
         },
         "RuntimeSteps": {
-          "pc": 212152,
+          "pc": 214000,
           "visits": 0,
           "aliases": [
             "RuntimeSteps"
           ]
         },
         "LowerStep": {
-          "pc": 212192,
+          "pc": 214040,
           "visits": 0,
           "aliases": [
             "LowerStep"
           ]
         },
         "OrderChanges": {
-          "pc": 230800,
+          "pc": 232648,
           "visits": 0,
           "aliases": [
             "OrderChanges"
           ]
         },
         "SelectChange": {
-          "pc": 229480,
+          "pc": 231328,
           "visits": 0,
           "aliases": [
             "SelectChange"
           ]
         },
         "SelectTransfer": {
-          "pc": 212664,
+          "pc": 214512,
           "visits": 0,
           "aliases": [
             "SelectTransfer"
           ]
         },
         "AllocateSlot": {
-          "pc": 247104,
+          "pc": 248952,
           "visits": 0,
           "aliases": [
             "AllocateSlot"
           ]
         },
         "ForceDelay": {
-          "pc": 242432,
+          "pc": 244280,
           "visits": 0,
           "aliases": [
             "ForceDelay"
           ]
         },
         "SweepArena": {
-          "pc": 253768,
+          "pc": 255616,
           "visits": 0,
           "aliases": [
             "SweepArena"
           ]
         },
         "AttachPair": {
-          "pc": 236208,
+          "pc": 238056,
           "visits": 0,
           "aliases": [
             "AttachPair"
           ]
         },
         "ColdStart": {
-          "pc": 232776,
+          "pc": 234624,
           "visits": 0,
           "aliases": [
             "ColdStart"
           ]
         },
         "EntryTable": {
-          "pc": 208704,
+          "pc": 210552,
           "visits": 0,
           "aliases": [
             "EntryTable"
@@ -572,7 +572,7 @@
           ]
         },
         "Endpoint": {
-          "pc": 528784,
+          "pc": 530648,
           "visits": 2,
           "aliases": [
             "Endpoint"
@@ -586,49 +586,49 @@
           ]
         },
         "HeaderLine": {
-          "pc": 529176,
+          "pc": 531040,
           "visits": 1,
           "aliases": [
             "HeaderLine"
           ]
         },
         "ReadRows": {
-          "pc": 592096,
+          "pc": 593960,
           "visits": 1,
           "aliases": [
             "ReadRows"
           ]
         },
         "TreeText": {
-          "pc": 653888,
+          "pc": 655752,
           "visits": 108,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631232,
+          "pc": 633096,
           "visits": 7,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 596600,
+          "pc": 598464,
           "visits": 7,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 612488,
+          "pc": 614352,
           "visits": 1,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 612752,
+          "pc": 614616,
           "visits": 0,
           "aliases": [
             "TreeCell"
@@ -649,7 +649,7 @@
           ]
         },
         "StateImage": {
-          "pc": 417168,
+          "pc": 419016,
           "visits": 1,
           "aliases": [
             "StateImage"
@@ -663,7 +663,7 @@
           ]
         },
         "Locate": {
-          "pc": 182576,
+          "pc": 184024,
           "visits": 1,
           "aliases": [
             "Locate"
@@ -684,7 +684,7 @@
           ]
         },
         "Alphabet": {
-          "pc": 272280,
+          "pc": 274128,
           "visits": 5,
           "aliases": [
             "Alphabet"
@@ -698,56 +698,56 @@
           ]
         },
         "Mapped": {
-          "pc": 500248,
+          "pc": 502112,
           "visits": 4,
           "aliases": [
             "Mapped"
           ]
         },
         "ContentSource": {
-          "pc": 491944,
+          "pc": 493808,
           "visits": 2,
           "aliases": [
             "ContentSource"
           ]
         },
         "Realize": {
-          "pc": 416720,
+          "pc": 418568,
           "visits": 1,
           "aliases": [
             "Realize"
           ]
         },
         "GuardWrites": {
-          "pc": 462280,
+          "pc": 464144,
           "visits": 1,
           "aliases": [
             "GuardWrites"
           ]
         },
         "ScheduleCopies": {
-          "pc": 470944,
+          "pc": 472808,
           "visits": 4,
           "aliases": [
             "ScheduleCopies"
           ]
         },
         "RetireCopy": {
-          "pc": 471064,
+          "pc": 472928,
           "visits": 3,
           "aliases": [
             "RetireCopy"
           ]
         },
         "Redirect": {
-          "pc": 471968,
+          "pc": 473832,
           "visits": 3,
           "aliases": [
             "Redirect"
           ]
         },
         "LowerRules": {
-          "pc": 328624,
+          "pc": 330472,
           "visits": 0,
           "aliases": [
             "LowerRules"
@@ -761,179 +761,179 @@
           ]
         },
         "AlignCode": {
-          "pc": 418440,
+          "pc": 420304,
           "visits": 1,
           "aliases": [
             "AlignCode"
           ]
         },
         "AlignStream": {
-          "pc": 198856,
+          "pc": 200704,
           "visits": 0,
           "aliases": [
             "AlignStream"
           ]
         }
       },
-      "pc_sha256": "7ad472e223250e4e02c578014c9a700df6a467a8e1faca024d956de8d3981314",
+      "pc_sha256": "e62ad2f164b8b10444aa662c190138dac37ca0b418f64b43813ef7f4bb22bd8e",
       "dialect": "v2",
       "target": "state"
     },
     "release/Verto.vt": {
-      "source": "f8dd875485f6b249a12175ec824579e6d8ca03d88f33ac3cef8ba688a0aef52e",
-      "output": "e27752cd7ed55b346cd8867880b53179cc7061382f5ee699562cbb2aa6b2fc08",
+      "source": "c2efaf09445852b790f513078d10cc2c8ece58f1d498a24fe5e0acc4695bf93a",
+      "output": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2405559675,
+        "steps": 2448267816,
         "heap": 33554432,
-        "stack": 13928,
-        "size": 696008
+        "stack": 8000,
+        "size": 697872
       },
-      "total": 2405559675,
+      "total": 2448267816,
       "entries": {
         "Step": {
-          "pc": 526744,
+          "pc": 528608,
           "visits": 2,
           "aliases": [
             "Step"
           ]
         },
         "Apply": {
-          "pc": 527184,
+          "pc": 529048,
           "visits": 1,
           "aliases": [
             "Apply"
           ]
         },
         "Connect": {
-          "pc": 527808,
+          "pc": 529672,
           "visits": 4,
           "aliases": [
             "Connect"
           ]
         },
         "Join": {
-          "pc": 527592,
+          "pc": 529456,
           "visits": 1,
           "aliases": [
             "Join"
           ]
         },
         "Settle": {
-          "pc": 526536,
+          "pc": 528400,
           "visits": 2,
           "aliases": [
             "Settle"
           ]
         },
         "Next": {
-          "pc": 526608,
+          "pc": 528472,
           "visits": 2,
           "aliases": [
             "Next"
           ]
         },
         "SitePart": {
-          "pc": 538032,
+          "pc": 539896,
           "visits": 0,
           "aliases": [
             "SitePart"
           ]
         },
         "CellPart": {
-          "pc": 536672,
+          "pc": 538536,
           "visits": 0,
           "aliases": [
             "CellPart"
           ]
         },
         "Triple": {
-          "pc": 536512,
+          "pc": 538376,
           "visits": 0,
           "aliases": [
             "Triple"
           ]
         },
         "RunStream": {
-          "pc": 232304,
+          "pc": 234152,
           "visits": 1,
           "aliases": [
             "RunStream"
           ]
         },
         "RuntimeSteps": {
-          "pc": 212152,
+          "pc": 214000,
           "visits": 19,
           "aliases": [
             "RuntimeSteps"
           ]
         },
         "LowerStep": {
-          "pc": 212192,
+          "pc": 214040,
           "visits": 437,
           "aliases": [
             "LowerStep"
           ]
         },
         "OrderChanges": {
-          "pc": 230800,
+          "pc": 232648,
           "visits": 4,
           "aliases": [
             "OrderChanges"
           ]
         },
         "SelectChange": {
-          "pc": 229480,
+          "pc": 231328,
           "visits": 153,
           "aliases": [
             "SelectChange"
           ]
         },
         "SelectTransfer": {
-          "pc": 212664,
+          "pc": 214512,
           "visits": 266,
           "aliases": [
             "SelectTransfer"
           ]
         },
         "AllocateSlot": {
-          "pc": 247104,
+          "pc": 248952,
           "visits": 1,
           "aliases": [
             "AllocateSlot"
           ]
         },
         "ForceDelay": {
-          "pc": 242432,
+          "pc": 244280,
           "visits": 1,
           "aliases": [
             "ForceDelay"
           ]
         },
         "SweepArena": {
-          "pc": 253768,
+          "pc": 255616,
           "visits": 1,
           "aliases": [
             "SweepArena"
           ]
         },
         "AttachPair": {
-          "pc": 236208,
+          "pc": 238056,
           "visits": 5,
           "aliases": [
             "AttachPair"
           ]
         },
         "ColdStart": {
-          "pc": 232776,
+          "pc": 234624,
           "visits": 1,
           "aliases": [
             "ColdStart"
           ]
         },
         "EntryTable": {
-          "pc": 208704,
+          "pc": 210552,
           "visits": 1,
           "aliases": [
             "EntryTable"
@@ -947,7 +947,7 @@
           ]
         },
         "Endpoint": {
-          "pc": 528784,
+          "pc": 530648,
           "visits": 2,
           "aliases": [
             "Endpoint"
@@ -961,49 +961,49 @@
           ]
         },
         "HeaderLine": {
-          "pc": 529176,
+          "pc": 531040,
           "visits": 1,
           "aliases": [
             "HeaderLine"
           ]
         },
         "ReadRows": {
-          "pc": 592096,
+          "pc": 593960,
           "visits": 1,
           "aliases": [
             "ReadRows"
           ]
         },
         "TreeText": {
-          "pc": 653888,
-          "visits": 193255,
+          "pc": 655752,
+          "visits": 194329,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631232,
-          "visits": 4238,
+          "pc": 633096,
+          "visits": 4253,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 596600,
-          "visits": 32170,
+          "pc": 598464,
+          "visits": 32312,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 612488,
+          "pc": 614352,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 612752,
+          "pc": 614616,
           "visits": 130,
           "aliases": [
             "TreeCell"
@@ -1024,7 +1024,7 @@
           ]
         },
         "StateImage": {
-          "pc": 417168,
+          "pc": 419016,
           "visits": 0,
           "aliases": [
             "StateImage"
@@ -1032,13 +1032,13 @@
         },
         "RV64I": {
           "pc": 81320,
-          "visits": 615,
+          "visits": 618,
           "aliases": [
             "RV64I"
           ]
         },
         "Locate": {
-          "pc": 182576,
+          "pc": 184024,
           "visits": 2,
           "aliases": [
             "Locate"
@@ -1046,7 +1046,7 @@
         },
         "Physical": {
           "pc": 73400,
-          "visits": 1160,
+          "visits": 1166,
           "aliases": [
             "Physical"
           ]
@@ -1059,7 +1059,7 @@
           ]
         },
         "Alphabet": {
-          "pc": 272280,
+          "pc": 274128,
           "visits": 1,
           "aliases": [
             "Alphabet"
@@ -1073,56 +1073,56 @@
           ]
         },
         "Mapped": {
-          "pc": 500248,
+          "pc": 502112,
           "visits": 0,
           "aliases": [
             "Mapped"
           ]
         },
         "ContentSource": {
-          "pc": 491944,
+          "pc": 493808,
           "visits": 0,
           "aliases": [
             "ContentSource"
           ]
         },
         "Realize": {
-          "pc": 416720,
+          "pc": 418568,
           "visits": 0,
           "aliases": [
             "Realize"
           ]
         },
         "GuardWrites": {
-          "pc": 462280,
+          "pc": 464144,
           "visits": 0,
           "aliases": [
             "GuardWrites"
           ]
         },
         "ScheduleCopies": {
-          "pc": 470944,
+          "pc": 472808,
           "visits": 0,
           "aliases": [
             "ScheduleCopies"
           ]
         },
         "RetireCopy": {
-          "pc": 471064,
+          "pc": 472928,
           "visits": 0,
           "aliases": [
             "RetireCopy"
           ]
         },
         "Redirect": {
-          "pc": 471968,
+          "pc": 473832,
           "visits": 0,
           "aliases": [
             "Redirect"
           ]
         },
         "LowerRules": {
-          "pc": 328624,
+          "pc": 330472,
           "visits": 1,
           "aliases": [
             "LowerRules"
@@ -1130,27 +1130,27 @@
         },
         "Assemble": {
           "pc": 79392,
-          "visits": 693,
+          "visits": 699,
           "aliases": [
             "Assemble"
           ]
         },
         "AlignCode": {
-          "pc": 418440,
+          "pc": 420304,
           "visits": 0,
           "aliases": [
             "AlignCode"
           ]
         },
         "AlignStream": {
-          "pc": 198856,
+          "pc": 200704,
           "visits": 1,
           "aliases": [
             "AlignStream"
           ]
         }
       },
-      "pc_sha256": "ba4aa6d05fcb6053ce36b02273beddf3d50953c32268b0fc6996c3ccdfe37355",
+      "pc_sha256": "8eea64cea590115235485a507cb5dc422406ea9e9c3b9bb84788d9209d416614",
       "dialect": "v2",
       "target": "stream"
     }

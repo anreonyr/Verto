@@ -9,143 +9,143 @@
     "kernel_sha256": "63dd37987853058d0bde661dffbc45754c39bafe3fd4218683a6682283e9f479",
     "locations_sha256": "a08fa2f500a7c562a48113bcae9451df7e26b16e05ef0e95c6deecbb1686063f",
     "reference": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
-    "bridge": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+    "bridge": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
     "observer": "8f3f7972c2d3972d8971a463d2a045cac3be8785078ae0be5d75a042f0f23c87"
   },
   "stages": {
     "g1": {
-      "steps": 2527867862,
-      "allocated": 416168256,
-      "peak": 25418656,
-      "heap": 25418656,
+      "steps": 2539692776,
+      "allocated": 417639296,
+      "peak": 25467136,
+      "heap": 25467136,
       "stack": 200,
-      "size": 665696,
-      "collections": 1109,
-      "peakAt": 2513253563,
+      "size": 667480,
+      "collections": 1046,
+      "peakAt": 2524649906,
       "imagePrints": 0,
       "ramPrints": 0,
       "elf_sha256": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
-      "input_sha256": "2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d",
-      "input_bytes": 253661,
-      "output_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+      "input_sha256": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "input_bytes": 255176,
+      "output_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
       "image_bytes": 766456,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2527867862,
-        "heap": 25418656,
+        "steps": 2539692776,
+        "heap": 25467136,
         "stack": 200,
-        "size": 665696
+        "size": 667480
       },
       "status": 0,
-      "claims": 13005258,
-      "live": 789298,
-      "released": 12215960,
-      "fresh": 794333,
-      "reused": 12210925,
-      "normal_seconds": 43.865125867,
-      "observer_seconds": 87.8279,
-      "raw_sha256": "c472868ef94667100a620a845fb01d847dfbe58e5f5284bb493947ca9ac246b9",
+      "claims": 13051228,
+      "live": 795002,
+      "released": 12256226,
+      "fresh": 795848,
+      "reused": 12255380,
+      "normal_seconds": 19.928708962,
+      "observer_seconds": 75.1576,
+      "raw_sha256": "bb00261ec3b71fd5a9dfb6f1c671a62b19e10992e90053934d46b5e38ce30657",
       "kernel": "r5",
       "totals": {
-        "slots": 13005258,
-        "fresh": 794333,
-        "reused": 12210925,
-        "freed": 12215960,
-        "liveAtExit": 789298,
-        "atPeak": 794333,
-        "printed": 665696
+        "slots": 13051228,
+        "fresh": 795848,
+        "reused": 12255380,
+        "freed": 12256226,
+        "liveAtExit": 795002,
+        "atPeak": 795848,
+        "printed": 667480
       },
       "compiler": "r5",
       "result_kernel": "r5"
     },
     "g2": {
-      "steps": 3879587376,
-      "allocated": 406586784,
-      "peak": 26467232,
-      "heap": 26467232,
+      "steps": 3911598385,
+      "allocated": 412881216,
+      "peak": 26515712,
+      "heap": 26515712,
       "stack": 216,
-      "size": 702560,
-      "collections": 1215,
-      "peakAt": 3867642515,
+      "size": 704424,
+      "collections": 1202,
+      "peakAt": 3898268284,
       "imagePrints": 0,
       "ramPrints": 0,
-      "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
-      "input_sha256": "2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d",
-      "input_bytes": 253661,
-      "output_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-      "image_bytes": 665696,
+      "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
+      "input_sha256": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "input_bytes": 255176,
+      "output_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "image_bytes": 667480,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 3879587376,
-        "heap": 26467232,
+        "steps": 3911598385,
+        "heap": 26515712,
         "stack": 216,
-        "size": 702560
+        "size": 704424
       },
       "status": 0,
-      "claims": 12705837,
-      "live": 818801,
-      "released": 11887036,
-      "fresh": 827101,
-      "reused": 11878736,
-      "normal_seconds": 32.551451916,
-      "observer_seconds": 146.7844,
-      "raw_sha256": "99d631678d29413b6e8c9221aaeebc00e495f87a943c1b6b20cebed119ea5352",
+      "claims": 12902538,
+      "live": 820006,
+      "released": 12082532,
+      "fresh": 828616,
+      "reused": 12073922,
+      "normal_seconds": 30.445713628,
+      "observer_seconds": 72.4652,
+      "raw_sha256": "ed8692322b2850c0a382b60fd2851769c7a587e5730064e918e1d00c5064bfc8",
       "kernel": "r5",
       "totals": {
-        "slots": 12705837,
-        "fresh": 827101,
-        "reused": 11878736,
-        "freed": 11887036,
-        "liveAtExit": 818801,
-        "atPeak": 827101,
-        "printed": 702560
+        "slots": 12902538,
+        "fresh": 828616,
+        "reused": 12073922,
+        "freed": 12082532,
+        "liveAtExit": 820006,
+        "atPeak": 828616,
+        "printed": 704424
       },
       "compiler": "g1",
       "result_kernel": "r6"
     },
     "g3": {
       "trace_start": 1,
-      "steps": 2440752124,
-      "size": 702560,
+      "steps": 2458441707,
+      "size": 704424,
       "status": 0,
-      "stack": 13928,
-      "stack_at_pc": 77448,
-      "stack_at_step": 1691212995,
-      "allocated": 406586784,
+      "stack": 8720,
+      "stack_at_pc": 338992,
+      "stack_at_step": 1427592753,
+      "allocated": 412881216,
       "peak": 33554432,
       "heap": 33554432,
-      "peak_step": 226476535,
-      "claims": 12705837,
+      "peak_step": 226541972,
+      "claims": 12902538,
       "fresh": 1048576,
-      "reused": 11657261,
-      "released": 11879450,
-      "live": 826387,
-      "input_nodes": 253661,
+      "reused": 11853962,
+      "released": 11971734,
+      "live": 930804,
+      "input_nodes": 255176,
       "collections": 26,
-      "survivors": 11156454,
-      "reachable_independent": 11156454,
-      "pair_nodes": 10032387,
-      "delays": 2673450,
-      "published": 2615302,
-      "pair_results": 1983519,
-      "reads_after_publish": 104912570,
-      "generations_read_after_gc": 522744,
-      "heap_loads": 476517543,
-      "heap_stores": 93382446,
-      "payload_stores": 30895938,
-      "read_calls": 253662,
-      "write_calls": 702560,
+      "survivors": 11064170,
+      "reachable_independent": 11064170,
+      "pair_nodes": 10069830,
+      "delays": 2832708,
+      "published": 2713256,
+      "pair_results": 2078997,
+      "reads_after_publish": 106019598,
+      "generations_read_after_gc": 520207,
+      "heap_loads": 479329057,
+      "heap_stores": 94373313,
+      "payload_stores": 31486763,
+      "read_calls": 255177,
+      "write_calls": 704424,
       "exit_calls": 1,
       "events": {
         "ClaimSlot": {
           "pc": 66984,
-          "visits": 12705837
+          "visits": 12902538
         },
         "FromFree": {
           "pc": 67016,
-          "visits": 11657261
+          "visits": 11853962
         },
         "FromFrontier": {
           "pc": 67036,
@@ -153,7 +153,7 @@
         },
         "SlotReady": {
           "pc": 67028,
-          "visits": 12705837
+          "visits": 12902538
         },
         "Scan": {
           "pc": 67064,
@@ -161,7 +161,7 @@
         },
         "TraceObject": {
           "pc": 67156,
-          "visits": 11156480
+          "visits": 11064196
         },
         "Sweep": {
           "pc": 67220,
@@ -169,11 +169,11 @@
         },
         "Release": {
           "pc": 67240,
-          "visits": 11879450
+          "visits": 11971734
         },
         "LivingSlot": {
           "pc": 67256,
-          "visits": 11156454
+          "visits": 11064170
         },
         "AllocationFailure": {
           "pc": 67056,
@@ -185,55 +185,55 @@
         },
         "ConstructPair": {
           "pc": 66904,
-          "visits": 6378952
+          "visits": 6409897
         },
         "PairWithTail": {
           "pc": 66928,
-          "visits": 3399774
+          "visits": 3404757
         },
         "NewSuspension": {
           "pc": 66960,
-          "visits": 2673450
+          "visits": 2832708
         },
         "OpenDelay": {
           "pc": 66748,
-          "visits": 2615302
+          "visits": 2713256
         },
         "PublishPair": {
           "pc": 66804,
-          "visits": 1248831
+          "visits": 1341219
         },
         "PublishValue": {
           "pc": 66828,
-          "visits": 1366471
+          "visits": 1372037
         },
         "RestoreDelay": {
           "pc": 66872,
-          "visits": 2615302
+          "visits": 2713256
         },
         "InspectValue": {
           "pc": 66740,
-          "visits": 35746552
+          "visits": 36047541
         },
         "CompareValues": {
           "pc": 67636,
-          "visits": 21121431
+          "visits": 21240647
         },
         "CompareNodes": {
           "pc": 67780,
-          "visits": 184904
+          "visits": 185158
         },
         "WalkTree": {
           "pc": 67468,
-          "visits": 2509
+          "visits": 2520
         },
         "ReturnValue": {
           "pc": 66716,
-          "visits": 1564143
+          "visits": 1570766
         },
         "InputNext": {
           "pc": 66392,
-          "visits": 253661
+          "visits": 255176
         },
         "ValidateOutput": {
           "pc": 66476,
@@ -241,19 +241,19 @@
         },
         "ReadBytes": {
           "pc": 66332,
-          "visits": 253662
+          "visits": 255177
         },
         "ReadReply": {
           "pc": 66364,
-          "visits": 253662
+          "visits": 255177
         },
         "WriteBytes": {
           "pc": 66592,
-          "visits": 702560
+          "visits": 704424
         },
         "WriteReply": {
           "pc": 66616,
-          "visits": 702560
+          "visits": 704424
         },
         "Done": {
           "pc": 66664,
@@ -273,86 +273,86 @@
         },
         "PushRoot": {
           "pc": 67124,
-          "visits": 21263302
+          "visits": 21086808
         },
         "ReturnPair": {
           "pc": 66820,
-          "visits": 790
+          "visits": 793
         },
         "InputEnd": {
           "pc": 66456,
           "visits": 1
         }
       },
-      "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-      "input_sha256": "2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d",
-      "output_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-      "input_bytes": 253661,
-      "image_bytes": 702560,
+      "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input_sha256": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input_bytes": 255176,
+      "image_bytes": 704424,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2440752124,
+        "steps": 2458441707,
         "heap": 33554432,
-        "stack": 13928,
-        "size": 702560
+        "stack": 8720,
+        "size": 704424
       },
       "observed_guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2440752124,
+        "steps": 2458441707,
         "heap": 33554432,
-        "stack": 13928,
-        "size": 702560
+        "stack": 8720,
+        "size": 704424
       },
-      "normal_seconds": 17.995503535,
-      "observer_seconds": 71.5786,
-      "pc_sha256": "fbab4327f7ec92e1c10db06841da9b37e010b6e4848cabe82b2e651fe1db974a",
+      "normal_seconds": 18.445165117,
+      "observer_seconds": 45.4875,
+      "pc_sha256": "4d9ff221c3c0ce34c7b0e66529c254ce69e3818d905b048c1e7023b49af929f7",
       "kernel": "r6",
       "compiler": "g2",
       "result_kernel": "r6"
     },
     "direct": {
       "trace_start": 1,
-      "steps": 2440752124,
-      "size": 702560,
+      "steps": 2458441707,
+      "size": 704424,
       "status": 0,
-      "stack": 13928,
-      "stack_at_pc": 77448,
-      "stack_at_step": 1691212995,
-      "allocated": 406586784,
+      "stack": 8720,
+      "stack_at_pc": 338992,
+      "stack_at_step": 1427592753,
+      "allocated": 412881216,
       "peak": 33554432,
       "heap": 33554432,
-      "peak_step": 226476535,
-      "claims": 12705837,
+      "peak_step": 226541972,
+      "claims": 12902538,
       "fresh": 1048576,
-      "reused": 11657261,
-      "released": 11879450,
-      "live": 826387,
-      "input_nodes": 253661,
+      "reused": 11853962,
+      "released": 11971734,
+      "live": 930804,
+      "input_nodes": 255176,
       "collections": 26,
-      "survivors": 11156454,
-      "reachable_independent": 11156454,
-      "pair_nodes": 10032387,
-      "delays": 2673450,
-      "published": 2615302,
-      "pair_results": 1983519,
-      "reads_after_publish": 104912570,
-      "generations_read_after_gc": 522744,
-      "heap_loads": 476517543,
-      "heap_stores": 93382446,
-      "payload_stores": 30895938,
-      "read_calls": 253662,
-      "write_calls": 702560,
+      "survivors": 11064170,
+      "reachable_independent": 11064170,
+      "pair_nodes": 10069830,
+      "delays": 2832708,
+      "published": 2713256,
+      "pair_results": 2078997,
+      "reads_after_publish": 106019598,
+      "generations_read_after_gc": 520207,
+      "heap_loads": 479329057,
+      "heap_stores": 94373313,
+      "payload_stores": 31486763,
+      "read_calls": 255177,
+      "write_calls": 704424,
       "exit_calls": 1,
       "events": {
         "ClaimSlot": {
           "pc": 66984,
-          "visits": 12705837
+          "visits": 12902538
         },
         "FromFree": {
           "pc": 67016,
-          "visits": 11657261
+          "visits": 11853962
         },
         "FromFrontier": {
           "pc": 67036,
@@ -360,7 +360,7 @@
         },
         "SlotReady": {
           "pc": 67028,
-          "visits": 12705837
+          "visits": 12902538
         },
         "Scan": {
           "pc": 67064,
@@ -368,7 +368,7 @@
         },
         "TraceObject": {
           "pc": 67156,
-          "visits": 11156480
+          "visits": 11064196
         },
         "Sweep": {
           "pc": 67220,
@@ -376,11 +376,11 @@
         },
         "Release": {
           "pc": 67240,
-          "visits": 11879450
+          "visits": 11971734
         },
         "LivingSlot": {
           "pc": 67256,
-          "visits": 11156454
+          "visits": 11064170
         },
         "AllocationFailure": {
           "pc": 67056,
@@ -392,55 +392,55 @@
         },
         "ConstructPair": {
           "pc": 66904,
-          "visits": 6378952
+          "visits": 6409897
         },
         "PairWithTail": {
           "pc": 66928,
-          "visits": 3399774
+          "visits": 3404757
         },
         "NewSuspension": {
           "pc": 66960,
-          "visits": 2673450
+          "visits": 2832708
         },
         "OpenDelay": {
           "pc": 66748,
-          "visits": 2615302
+          "visits": 2713256
         },
         "PublishPair": {
           "pc": 66804,
-          "visits": 1248831
+          "visits": 1341219
         },
         "PublishValue": {
           "pc": 66828,
-          "visits": 1366471
+          "visits": 1372037
         },
         "RestoreDelay": {
           "pc": 66872,
-          "visits": 2615302
+          "visits": 2713256
         },
         "InspectValue": {
           "pc": 66740,
-          "visits": 35746552
+          "visits": 36047541
         },
         "CompareValues": {
           "pc": 67636,
-          "visits": 21121431
+          "visits": 21240647
         },
         "CompareNodes": {
           "pc": 67780,
-          "visits": 184904
+          "visits": 185158
         },
         "WalkTree": {
           "pc": 67468,
-          "visits": 2509
+          "visits": 2520
         },
         "ReturnValue": {
           "pc": 66716,
-          "visits": 1564143
+          "visits": 1570766
         },
         "InputNext": {
           "pc": 66392,
-          "visits": 253661
+          "visits": 255176
         },
         "ValidateOutput": {
           "pc": 66476,
@@ -448,19 +448,19 @@
         },
         "ReadBytes": {
           "pc": 66332,
-          "visits": 253662
+          "visits": 255177
         },
         "ReadReply": {
           "pc": 66364,
-          "visits": 253662
+          "visits": 255177
         },
         "WriteBytes": {
           "pc": 66592,
-          "visits": 702560
+          "visits": 704424
         },
         "WriteReply": {
           "pc": 66616,
-          "visits": 702560
+          "visits": 704424
         },
         "Done": {
           "pc": 66664,
@@ -480,40 +480,40 @@
         },
         "PushRoot": {
           "pc": 67124,
-          "visits": 21263302
+          "visits": 21086808
         },
         "ReturnPair": {
           "pc": 66820,
-          "visits": 790
+          "visits": 793
         },
         "InputEnd": {
           "pc": 66456,
           "visits": 1
         }
       },
-      "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-      "input_sha256": "2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d",
-      "output_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-      "input_bytes": 253661,
-      "image_bytes": 702560,
+      "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input_sha256": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input_bytes": 255176,
+      "image_bytes": 704424,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2440752124,
+        "steps": 2458441707,
         "heap": 33554432,
-        "stack": 13928,
-        "size": 702560
+        "stack": 8720,
+        "size": 704424
       },
       "observed_guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2440752124,
+        "steps": 2458441707,
         "heap": 33554432,
-        "stack": 13928,
-        "size": 702560
+        "stack": 8720,
+        "size": 704424
       },
-      "normal_seconds": 16.327305604,
-      "observer_seconds": 96.2717,
+      "normal_seconds": 18.57543359,
+      "observer_seconds": 63.7316,
       "kernel": "r6",
       "compiler": "release",
       "result_kernel": "r6"
@@ -524,26 +524,26 @@
       "examples/Echo.vt": {
         "program": "examples/Echo.vt",
         "compile": {
-          "steps": 21826707,
-          "allocated": 7829792,
-          "peak": 1439840,
-          "heap": 1439840,
-          "stack": 192,
-          "collections": 114,
+          "steps": 23771823,
+          "allocated": 7901376,
+          "peak": 1574976,
+          "heap": 1574976,
+          "stack": 200,
+          "collections": 95,
           "size": 2608,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
           "input_bytes": 66,
           "output_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 244681,
-          "fresh": 44995,
-          "released": 199686,
-          "live": 44995,
-          "reused": 199686,
-          "normal_seconds": 1.0435,
-          "observer_seconds": 1.5399
+          "claims": 246918,
+          "fresh": 49218,
+          "released": 233566,
+          "live": 13352,
+          "reused": 197700,
+          "normal_seconds": 0.1869,
+          "observer_seconds": 0.8125
         },
         "kernel": "r5",
         "runs": [
@@ -570,8 +570,8 @@
             "released": 0,
             "live": 256,
             "reused": 0,
-            "normal_seconds": 0.0031,
-            "observer_seconds": 0.0043
+            "normal_seconds": 0.0043,
+            "observer_seconds": 0.0059
           },
           {
             "kind": "stream",
@@ -596,8 +596,8 @@
             "released": 0,
             "live": 0,
             "reused": 0,
-            "normal_seconds": 0.0194,
-            "observer_seconds": 0.0091
+            "normal_seconds": 0.0013,
+            "observer_seconds": 0.0018
           },
           {
             "kind": "stream",
@@ -622,34 +622,34 @@
             "released": 0,
             "live": 3,
             "reused": 0,
-            "normal_seconds": 0.0043,
-            "observer_seconds": 0.006
+            "normal_seconds": 0.0016,
+            "observer_seconds": 0.0021
           }
         ]
       },
       "targets/Copy.vt": {
         "program": "targets/Copy.vt",
         "compile": {
-          "steps": 26566294,
-          "allocated": 9200320,
+          "steps": 27608472,
+          "allocated": 9282240,
           "peak": 1580416,
           "heap": 1580416,
           "stack": 280,
-          "collections": 113,
+          "collections": 134,
           "size": 3992,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
           "input_bytes": 236,
           "output_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 287510,
+          "claims": 290070,
           "fresh": 49388,
-          "released": 249761,
-          "live": 37749,
-          "reused": 238122,
-          "normal_seconds": 0.1468,
-          "observer_seconds": 1.1567
+          "released": 261331,
+          "live": 28739,
+          "reused": 240682,
+          "normal_seconds": 0.1765,
+          "observer_seconds": 1.0823
         },
         "kernel": "r5",
         "runs": [
@@ -676,8 +676,8 @@
             "released": 0,
             "live": 21,
             "reused": 0,
-            "normal_seconds": 0.0098,
-            "observer_seconds": 0.0057
+            "normal_seconds": 0.0049,
+            "observer_seconds": 0.0183
           },
           {
             "kind": "stream",
@@ -702,34 +702,34 @@
             "released": 0,
             "live": 21,
             "reused": 0,
-            "normal_seconds": 0.0109,
-            "observer_seconds": 0.0093
+            "normal_seconds": 0.0074,
+            "observer_seconds": 0.0073
           }
         ]
       },
       "targets/Indirect.vt": {
         "program": "targets/Indirect.vt",
         "compile": {
-          "steps": 27170560,
-          "allocated": 9423488,
+          "steps": 28221974,
+          "allocated": 9506272,
           "peak": 1581568,
           "heap": 1581568,
           "stack": 312,
-          "collections": 112,
+          "collections": 115,
           "size": 4120,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "1739c8a73067d40be08393c701e9301dafbf7e2ae67af022b387249c26873be2",
           "input_bytes": 272,
           "output_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 294484,
+          "claims": 297071,
           "fresh": 49424,
-          "released": 254158,
-          "live": 40326,
-          "reused": 245060,
-          "normal_seconds": 0.7714,
-          "observer_seconds": 2.2786
+          "released": 263004,
+          "live": 34067,
+          "reused": 247647,
+          "normal_seconds": 0.189,
+          "observer_seconds": 0.896
         },
         "kernel": "r5",
         "runs": [
@@ -756,8 +756,8 @@
             "released": 0,
             "live": 19,
             "reused": 0,
-            "normal_seconds": 0.0021,
-            "observer_seconds": 0.0063
+            "normal_seconds": 0.0262,
+            "observer_seconds": 0.01
           },
           {
             "kind": "stream",
@@ -782,34 +782,34 @@
             "released": 0,
             "live": 19,
             "reused": 0,
-            "normal_seconds": 0.005,
-            "observer_seconds": 0.0035
+            "normal_seconds": 0.01,
+            "observer_seconds": 0.0106
           }
         ]
       },
       "examples/Cells.vt": {
         "program": "examples/Cells.vt",
         "compile": {
-          "steps": 37227855,
-          "allocated": 12390272,
+          "steps": 37831926,
+          "allocated": 12500992,
           "peak": 1609824,
           "heap": 1609824,
           "stack": 248,
-          "collections": 103,
+          "collections": 125,
           "size": 8032,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
           "input_bytes": 1155,
           "output_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 387196,
+          "claims": 390656,
           "fresh": 50307,
-          "released": 360014,
-          "live": 27182,
-          "reused": 336889,
-          "normal_seconds": 0.3975,
-          "observer_seconds": 3.2626
+          "released": 356972,
+          "live": 33684,
+          "reused": 340349,
+          "normal_seconds": 0.1982,
+          "observer_seconds": 2.0196
         },
         "kernel": "r5",
         "runs": [
@@ -836,8 +836,8 @@
             "released": 0,
             "live": 57,
             "reused": 0,
-            "normal_seconds": 0.0079,
-            "observer_seconds": 0.0221
+            "normal_seconds": 0.0074,
+            "observer_seconds": 0.0398
           },
           {
             "kind": "stream",
@@ -862,34 +862,34 @@
             "released": 0,
             "live": 22,
             "reused": 0,
-            "normal_seconds": 0.0578,
-            "observer_seconds": 0.1723
+            "normal_seconds": 0.0023,
+            "observer_seconds": 0.0037
           }
         ]
       },
       "examples/Methods.vt": {
         "program": "examples/Methods.vt",
         "compile": {
-          "steps": 25170627,
-          "allocated": 8600928,
+          "steps": 25740236,
+          "allocated": 8677024,
           "peak": 1579808,
           "heap": 1579808,
           "stack": 232,
-          "collections": 123,
+          "collections": 100,
           "size": 3152,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
           "input_bytes": 217,
           "output_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 268779,
+          "claims": 271157,
           "fresh": 49369,
-          "released": 247288,
-          "live": 21491,
-          "reused": 219410,
-          "normal_seconds": 0.1818,
-          "observer_seconds": 2.6692
+          "released": 244570,
+          "live": 26587,
+          "reused": 221788,
+          "normal_seconds": 0.1705,
+          "observer_seconds": 0.8877
         },
         "kernel": "r5",
         "runs": [
@@ -916,8 +916,8 @@
             "released": 0,
             "live": 8,
             "reused": 0,
-            "normal_seconds": 0.0116,
-            "observer_seconds": 0.0082
+            "normal_seconds": 0.0021,
+            "observer_seconds": 0.0065
           },
           {
             "kind": "stream",
@@ -942,34 +942,34 @@
             "released": 0,
             "live": 8,
             "reused": 0,
-            "normal_seconds": 0.0073,
-            "observer_seconds": 0.0084
+            "normal_seconds": 0.002,
+            "observer_seconds": 0.0024
           }
         ]
       },
       "tree/Maze.vt": {
         "program": "tree/Maze.vt",
         "compile": {
-          "steps": 38911896,
-          "allocated": 12711456,
+          "steps": 39551129,
+          "allocated": 12830464,
           "peak": 1625664,
           "heap": 1625664,
           "stack": 280,
-          "collections": 114,
+          "collections": 116,
           "size": 8816,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "7304cc0676b7d26ca0456485112b2628d15dfe20686e30ab1d41b879a8694f3a",
           "input_bytes": 1650,
           "output_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 397233,
+          "claims": 400952,
           "fresh": 50802,
-          "released": 376101,
-          "live": 21132,
-          "reused": 346431,
-          "normal_seconds": 0.2912,
-          "observer_seconds": 2.4151
+          "released": 372728,
+          "live": 28224,
+          "reused": 350150,
+          "normal_seconds": 0.1512,
+          "observer_seconds": 0.9978
         },
         "kernel": "r5",
         "runs": [
@@ -996,8 +996,8 @@
             "released": 0,
             "live": 4300,
             "reused": 0,
-            "normal_seconds": 0.0167,
-            "observer_seconds": 0.0392
+            "normal_seconds": 0.0048,
+            "observer_seconds": 0.0183
           },
           {
             "kind": "stream",
@@ -1022,34 +1022,34 @@
             "released": 0,
             "live": 387,
             "reused": 0,
-            "normal_seconds": 0.0321,
-            "observer_seconds": 0.0143
+            "normal_seconds": 0.0029,
+            "observer_seconds": 0.0029
           }
         ]
       },
       "targets/Maze.vt": {
         "program": "targets/Maze.vt",
         "compile": {
-          "steps": 37893987,
-          "allocated": 12567136,
+          "steps": 39196475,
+          "allocated": 12685600,
           "peak": 1629792,
           "heap": 1629792,
           "stack": 248,
-          "collections": 125,
+          "collections": 149,
           "size": 8696,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "c423e4cda0272e2b64f0ab560e7d6f84e46a4397257601ed38d4ce629f5c291e",
           "input_bytes": 1779,
           "output_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 392723,
+          "claims": 396425,
           "fresh": 50931,
-          "released": 364184,
-          "live": 28539,
-          "reused": 341792,
-          "normal_seconds": 0.3114,
-          "observer_seconds": 1.4064
+          "released": 373756,
+          "live": 22669,
+          "reused": 345494,
+          "normal_seconds": 0.1835,
+          "observer_seconds": 0.8546
         },
         "kernel": "r5",
         "runs": [
@@ -1076,8 +1076,8 @@
             "released": 0,
             "live": 4404,
             "reused": 0,
-            "normal_seconds": 0.0096,
-            "observer_seconds": 0.0056
+            "normal_seconds": 0.0039,
+            "observer_seconds": 0.0061
           },
           {
             "kind": "stream",
@@ -1102,34 +1102,34 @@
             "released": 0,
             "live": 400,
             "reused": 0,
-            "normal_seconds": 0.0025,
-            "observer_seconds": 0.0028
+            "normal_seconds": 0.0026,
+            "observer_seconds": 0.0033
           }
         ]
       },
       "targets/Swap.vt": {
         "program": "targets/Swap.vt",
         "compile": {
-          "steps": 1646452,
-          "allocated": 921408,
+          "steps": 1653793,
+          "allocated": 924576,
           "peak": 530400,
           "heap": 530400,
-          "stack": 280,
+          "stack": 288,
           "collections": 2,
           "size": 216,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
           "input_bytes": 191,
           "output_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 28794,
+          "claims": 28893,
           "fresh": 16575,
           "released": 15628,
-          "live": 13166,
-          "reused": 12219,
-          "normal_seconds": 0.0986,
-          "observer_seconds": 0.2794
+          "live": 13265,
+          "reused": 12318,
+          "normal_seconds": 0.0114,
+          "observer_seconds": 0.2283
         },
         "kernel": "r5",
         "runs": [
@@ -1444,26 +1444,26 @@
       "examples/Pointer.vt": {
         "program": "examples/Pointer.vt",
         "compile": {
-          "steps": 7418352,
-          "allocated": 3531648,
+          "steps": 7728166,
+          "allocated": 3537824,
           "peak": 542048,
           "heap": 542048,
-          "stack": 288,
-          "collections": 7,
+          "stack": 296,
+          "collections": 8,
           "size": 328,
-          "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+          "elf_sha256": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
           "input_sha256": "967eeb223314988ff774b6035b4db9e2c88af1ab41f22ea1ab6dc1d66249d4d6",
           "input_bytes": 555,
           "output_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
-          "image_bytes": 665696,
+          "image_bytes": 667480,
           "status": 0,
-          "claims": 110364,
+          "claims": 110557,
           "fresh": 16939,
-          "released": 93713,
-          "live": 16651,
-          "reused": 93425,
-          "normal_seconds": 0.0383,
-          "observer_seconds": 0.5676
+          "released": 106808,
+          "live": 3749,
+          "reused": 93618,
+          "normal_seconds": 0.0353,
+          "observer_seconds": 0.2524
         },
         "kernel": "r5",
         "runs": [
@@ -1984,26 +1984,26 @@
       "examples/Echo.vt": {
         "program": "examples/Echo.vt",
         "compile": {
-          "steps": 23357003,
-          "allocated": 7829792,
+          "steps": 23697166,
+          "allocated": 7901376,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
-          "collections": 12,
+          "stack": 2640,
+          "collections": 11,
           "size": 2608,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
           "input_bytes": 66,
           "output_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 244681,
+          "claims": 246918,
           "fresh": 65536,
-          "released": 232185,
-          "live": 12496,
-          "reused": 179145,
-          "normal_seconds": 0.3094,
-          "observer_seconds": 1.2164
+          "released": 198583,
+          "live": 48335,
+          "reused": 181382,
+          "normal_seconds": 0.1358,
+          "observer_seconds": 0.5171
         },
         "kernel": "r6",
         "runs": [
@@ -2030,8 +2030,8 @@
             "released": 0,
             "live": 256,
             "reused": 0,
-            "normal_seconds": 0.0064,
-            "observer_seconds": 0.0046
+            "normal_seconds": 0.0117,
+            "observer_seconds": 0.0223
           },
           {
             "kind": "stream",
@@ -2056,8 +2056,8 @@
             "released": 0,
             "live": 0,
             "reused": 0,
-            "normal_seconds": 0.0081,
-            "observer_seconds": 0.0206
+            "normal_seconds": 0.0022,
+            "observer_seconds": 0.0095
           },
           {
             "kind": "stream",
@@ -2082,34 +2082,34 @@
             "released": 0,
             "live": 3,
             "reused": 0,
-            "normal_seconds": 0.0047,
-            "observer_seconds": 0.0044
+            "normal_seconds": 0.0113,
+            "observer_seconds": 0.0099
           }
         ]
       },
       "targets/Copy.vt": {
         "program": "targets/Copy.vt",
         "compile": {
-          "steps": 27146021,
-          "allocated": 9200320,
+          "steps": 27887978,
+          "allocated": 9282240,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
+          "stack": 3328,
           "collections": 13,
           "size": 3992,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
           "input_bytes": 236,
           "output_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 287510,
+          "claims": 290070,
           "fresh": 65536,
-          "released": 268442,
-          "live": 19068,
-          "reused": 221974,
-          "normal_seconds": 0.727,
-          "observer_seconds": 1.2153
+          "released": 263243,
+          "live": 26827,
+          "reused": 224534,
+          "normal_seconds": 0.1953,
+          "observer_seconds": 0.4068
         },
         "kernel": "r6",
         "runs": [
@@ -2136,8 +2136,8 @@
             "released": 0,
             "live": 21,
             "reused": 0,
-            "normal_seconds": 0.007,
-            "observer_seconds": 0.0077
+            "normal_seconds": 0.005,
+            "observer_seconds": 0.0053
           },
           {
             "kind": "stream",
@@ -2162,34 +2162,34 @@
             "released": 0,
             "live": 21,
             "reused": 0,
-            "normal_seconds": 0.0258,
-            "observer_seconds": 0.0119
+            "normal_seconds": 0.0132,
+            "observer_seconds": 0.0068
           }
         ]
       },
       "targets/Indirect.vt": {
         "program": "targets/Indirect.vt",
         "compile": {
-          "steps": 27544670,
-          "allocated": 9423488,
+          "steps": 28284188,
+          "allocated": 9506272,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
+          "stack": 3904,
           "collections": 13,
           "size": 4120,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "1739c8a73067d40be08393c701e9301dafbf7e2ae67af022b387249c26873be2",
           "input_bytes": 272,
           "output_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 294484,
+          "claims": 297071,
           "fresh": 65536,
-          "released": 271085,
-          "live": 23399,
-          "reused": 228948,
-          "normal_seconds": 0.8398,
-          "observer_seconds": 1.3837
+          "released": 266090,
+          "live": 30981,
+          "reused": 231535,
+          "normal_seconds": 0.1949,
+          "observer_seconds": 0.4236
         },
         "kernel": "r6",
         "runs": [
@@ -2216,1467 +2216,7 @@
             "released": 0,
             "live": 19,
             "reused": 0,
-            "normal_seconds": 0.0654,
-            "observer_seconds": 0.0411
-          },
-          {
-            "kind": "stream",
-            "input_hex": "7051",
-            "expected_hex": "7051",
-            "actual_hex": "7051",
-            "steps": 878,
-            "allocated": 608,
-            "peak": 608,
-            "heap": 608,
-            "stack": 80,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
-            "input_sha256": "b729e2ffeaa24ed7110bc75345d2475fb8b3d4eeff9005ff6a6fae01436c56fb",
-            "input_bytes": 2,
-            "output_sha256": "b729e2ffeaa24ed7110bc75345d2475fb8b3d4eeff9005ff6a6fae01436c56fb",
-            "image_bytes": 4120,
-            "status": 0,
-            "claims": 19,
-            "fresh": 19,
-            "released": 0,
-            "live": 19,
-            "reused": 0,
-            "normal_seconds": 0.0989,
-            "observer_seconds": 0.0375
-          }
-        ]
-      },
-      "examples/Cells.vt": {
-        "program": "examples/Cells.vt",
-        "compile": {
-          "steps": 36675358,
-          "allocated": 12390272,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 16,
-          "size": 8032,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
-          "input_bytes": 1155,
-          "output_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 387196,
-          "fresh": 65536,
-          "released": 347916,
-          "live": 39280,
-          "reused": 321660,
-          "normal_seconds": 1.0709,
-          "observer_seconds": 2.0117
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "54616263",
-            "expected_hex": "4e4e5959",
-            "actual_hex": "4e4e5959",
-            "steps": 3600,
-            "allocated": 1824,
-            "peak": 1824,
-            "heap": 1824,
-            "stack": 152,
-            "collections": 0,
-            "size": 4,
-            "elf_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
-            "input_sha256": "1ded1d0155ccbfe4c5701db4c874675baf4ec4d8b224c1eb0689e19337fbe578",
-            "input_bytes": 4,
-            "output_sha256": "b4b2350609b3f973f071fc013650b009c51221ca7b12cc02be9fbae06c232f43",
-            "image_bytes": 8032,
-            "status": 0,
-            "claims": 57,
-            "fresh": 57,
-            "released": 0,
-            "live": 57,
-            "reused": 0,
-            "normal_seconds": 0.0602,
-            "observer_seconds": 0.1479
-          },
-          {
-            "kind": "stream",
-            "input_hex": "507170",
-            "expected_hex": "71707071",
-            "actual_hex": "71707071",
-            "steps": 1075,
-            "allocated": 704,
-            "peak": 704,
-            "heap": 704,
-            "stack": 80,
-            "collections": 0,
-            "size": 4,
-            "elf_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
-            "input_sha256": "403f99c1cce301e64f311715484cbb18e3fe8ca9f717898037236e57bb9e0e46",
-            "input_bytes": 3,
-            "output_sha256": "08590e351d538dca3fc845af3b746eb18cea63de704d41ae445cd3fc0f1aeebc",
-            "image_bytes": 8032,
-            "status": 0,
-            "claims": 22,
-            "fresh": 22,
-            "released": 0,
-            "live": 22,
-            "reused": 0,
-            "normal_seconds": 0.0269,
-            "observer_seconds": 0.0168
-          }
-        ]
-      },
-      "examples/Methods.vt": {
-        "program": "examples/Methods.vt",
-        "compile": {
-          "steps": 25116382,
-          "allocated": 8600928,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 12,
-          "size": 3152,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
-          "input_bytes": 217,
-          "output_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 268779,
-          "fresh": 65536,
-          "released": 219365,
-          "live": 49414,
-          "reused": 203243,
-          "normal_seconds": 0.4729,
-          "observer_seconds": 2.0854
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "4142",
-            "expected_hex": "4244",
-            "actual_hex": "4244",
-            "steps": 571,
-            "allocated": 256,
-            "peak": 256,
-            "heap": 256,
-            "stack": 128,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-            "input_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
-            "input_bytes": 2,
-            "output_sha256": "24349c8054862cb8cbd4d857d096943e21434041ea744799074e2e28e753c14c",
-            "image_bytes": 3152,
-            "status": 0,
-            "claims": 8,
-            "fresh": 8,
-            "released": 0,
-            "live": 8,
-            "reused": 0,
-            "normal_seconds": 0.0164,
-            "observer_seconds": 0.0464
-          },
-          {
-            "kind": "stream",
-            "input_hex": "735a",
-            "expected_hex": "5a44",
-            "actual_hex": "5a44",
-            "steps": 571,
-            "allocated": 256,
-            "peak": 256,
-            "heap": 256,
-            "stack": 128,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-            "input_sha256": "62a53698cd554b013c614b36d82c9a60362bbc30523b2564785e454f47bb0c81",
-            "input_bytes": 2,
-            "output_sha256": "a8f5feed41a03000ce4048608db1795219ee7f544968a481c97c449b34fc0710",
-            "image_bytes": 3152,
-            "status": 0,
-            "claims": 8,
-            "fresh": 8,
-            "released": 0,
-            "live": 8,
-            "reused": 0,
-            "normal_seconds": 0.0397,
-            "observer_seconds": 0.0103
-          }
-        ]
-      },
-      "tree/Maze.vt": {
-        "program": "tree/Maze.vt",
-        "compile": {
-          "steps": 37012375,
-          "allocated": 12711456,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 16,
-          "size": 8816,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "7304cc0676b7d26ca0456485112b2628d15dfe20686e30ab1d41b879a8694f3a",
-          "input_bytes": 1650,
-          "output_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 397233,
-          "fresh": 65536,
-          "released": 333237,
-          "live": 63996,
-          "reused": 331697,
-          "normal_seconds": 0.8986,
-          "observer_seconds": 2.0387
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "232323232323232323232323230a23532e2e232e2e2e232e2e45230a232e232e232e232e232e232e230a232e232e2e2e232e2e2e232e230a232e23232323232e2323232e230a232e2e2e2e2e2e2e232e2e2e230a232323232323232323232323230a",
-            "expected_hex": "525244445252555552524444525255555252",
-            "actual_hex": "525244445252555552524444525255555252",
-            "steps": 327813,
-            "allocated": 137600,
-            "peak": 137600,
-            "heap": 137600,
-            "stack": 528,
-            "collections": 0,
-            "size": 18,
-            "elf_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
-            "input_sha256": "7003176a9e7b5e0f3d7d411723a297adf7afdddf9cdc9408010eaf4da6b2fc0d",
-            "input_bytes": 98,
-            "output_sha256": "58b956cfc68dd09a6bf8b6c4db087084a74f37e20b603539bdab6851eb79cd31",
-            "image_bytes": 8816,
-            "status": 0,
-            "claims": 4300,
-            "fresh": 4300,
-            "released": 0,
-            "live": 4300,
-            "reused": 0,
-            "normal_seconds": 0.0219,
-            "observer_seconds": 0.0232
-          },
-          {
-            "kind": "stream",
-            "input_hex": "23232323230a23532e45230a23232323230a",
-            "expected_hex": "5252",
-            "actual_hex": "5252",
-            "steps": 16362,
-            "allocated": 12384,
-            "peak": 12384,
-            "heap": 12384,
-            "stack": 336,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
-            "input_sha256": "58e27392cfb0bf1ac35ad2b0bca837303ef07cea8a504f91d1b8b361d48efcdd",
-            "input_bytes": 18,
-            "output_sha256": "e6c5af58dda1be3d2123e9274eac9111265d7619cb9f70f5d545704d56eb1996",
-            "image_bytes": 8816,
-            "status": 0,
-            "claims": 387,
-            "fresh": 387,
-            "released": 0,
-            "live": 387,
-            "reused": 0,
-            "normal_seconds": 0.0139,
-            "observer_seconds": 0.0064
-          }
-        ]
-      },
-      "targets/Maze.vt": {
-        "program": "targets/Maze.vt",
-        "compile": {
-          "steps": 36661068,
-          "allocated": 12567136,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 16,
-          "size": 8696,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "c423e4cda0272e2b64f0ab560e7d6f84e46a4397257601ed38d4ce629f5c291e",
-          "input_bytes": 1779,
-          "output_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 392723,
-          "fresh": 65536,
-          "released": 332732,
-          "live": 59991,
-          "reused": 327187,
-          "normal_seconds": 0.7166,
-          "observer_seconds": 1.2362
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "232323232323232323232323230a23532e2e232e2e2e232e2e45230a232e232e232e232e232e232e230a232e232e2e2e232e2e2e232e230a232e23232323232e2323232e230a232e2e2e2e2e2e2e232e2e2e230a232323232323232323232323230a",
-            "expected_hex": "525244445252555552524444525255555252",
-            "actual_hex": "525244445252555552524444525255555252",
-            "steps": 331072,
-            "allocated": 140928,
-            "peak": 140928,
-            "heap": 140928,
-            "stack": 528,
-            "collections": 0,
-            "size": 18,
-            "elf_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
-            "input_sha256": "7003176a9e7b5e0f3d7d411723a297adf7afdddf9cdc9408010eaf4da6b2fc0d",
-            "input_bytes": 98,
-            "output_sha256": "58b956cfc68dd09a6bf8b6c4db087084a74f37e20b603539bdab6851eb79cd31",
-            "image_bytes": 8696,
-            "status": 0,
-            "claims": 4404,
-            "fresh": 4404,
-            "released": 0,
-            "live": 4404,
-            "reused": 0,
-            "normal_seconds": 0.0127,
-            "observer_seconds": 0.0127
-          },
-          {
-            "kind": "stream",
-            "input_hex": "23232323230a23532e45230a23232323230a",
-            "expected_hex": "5252",
-            "actual_hex": "5252",
-            "steps": 16706,
-            "allocated": 12800,
-            "peak": 12800,
-            "heap": 12800,
-            "stack": 336,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
-            "input_sha256": "58e27392cfb0bf1ac35ad2b0bca837303ef07cea8a504f91d1b8b361d48efcdd",
-            "input_bytes": 18,
-            "output_sha256": "e6c5af58dda1be3d2123e9274eac9111265d7619cb9f70f5d545704d56eb1996",
-            "image_bytes": 8696,
-            "status": 0,
-            "claims": 400,
-            "fresh": 400,
-            "released": 0,
-            "live": 400,
-            "reused": 0,
-            "normal_seconds": 0.0062,
-            "observer_seconds": 0.012
-          }
-        ]
-      },
-      "targets/Swap.vt": {
-        "program": "targets/Swap.vt",
-        "compile": {
-          "steps": 1318026,
-          "allocated": 921408,
-          "peak": 921408,
-          "heap": 921408,
-          "stack": 3144,
-          "collections": 0,
-          "size": 216,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
-          "input_bytes": 191,
-          "output_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 28794,
-          "fresh": 28794,
-          "released": 0,
-          "live": 28794,
-          "reused": 0,
-          "normal_seconds": 0.0254,
-          "observer_seconds": 0.0176
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "state",
-            "image_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
-            "image_bytes": 216,
-            "initial": "examples/state.json",
-            "initial_file_sha256": "998a2c12f37e81f41c7a5876142e09df96065468fbeed7ca1921e60ccac21855",
-            "modified": false,
-            "initial_registers": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              81985529216486895,
-              18364758544493064720,
-              6149008516801377075,
-              33556480,
-              1234605616436508552,
-              0,
-              0,
-              82023059213381445,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "initial_ram_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
-            "expected_registers": {
-              "5": 18364758544493064720,
-              "6": 81985529216486895,
-              "28": 18364758544493064720,
-              "29": 81985529216486895,
-              "30": 5,
-              "31": 6
-            },
-            "expected_reads": [],
-            "memory_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
-            "accounting": "no stream heap or stack in state ABI",
-            "status": 0,
-            "steps": 10,
-            "registers": {
-              "x0": "0x0000000000000000",
-              "x1": "0x0000000000000000",
-              "x2": "0x0000000000000000",
-              "x3": "0x0000000000000000",
-              "x4": "0x0000000000000000",
-              "x5": "0xfedcba9876543210",
-              "x6": "0x0123456789abcdef",
-              "x7": "0x5555aaaacccc3333",
-              "x8": "0x0000000002000800",
-              "x9": "0x1122334455667788",
-              "x10": "0x0000000000000000",
-              "x11": "0x0123456789abcdef",
-              "x12": "0x01236789abcdef45",
-              "x13": "0x0000000000000000",
-              "x14": "0x0000000000000000",
-              "x15": "0x0000000000000000",
-              "x16": "0x0000000000000000",
-              "x17": "0x000000000000005d",
-              "x18": "0x0000000000000000",
-              "x19": "0x0000000000000000",
-              "x20": "0x0000000000000000",
-              "x21": "0x0000000000000000",
-              "x22": "0x0000000000000000",
-              "x23": "0x0000000000000000",
-              "x24": "0x0000000000000000",
-              "x25": "0x0000000000000000",
-              "x26": "0x0000000000000000",
-              "x27": "0x0000000000000000",
-              "x28": "0xfedcba9876543210",
-              "x29": "0x0123456789abcdef",
-              "x30": "0x0000000000000005",
-              "x31": "0x0000000000000006"
-            },
-            "memory": "00112233445566778899aabbccddeeff0001020304050607",
-            "trace": [
-              {
-                "pc": "0x100b0",
-                "word": "00028593",
-                "asm": "addi x11,x5,0",
-                "result": "0x0123456789abcdef"
-              },
-              {
-                "pc": "0x100b4",
-                "word": "00030293",
-                "asm": "addi x5,x6,0",
-                "result": "0xfedcba9876543210"
-              },
-              {
-                "pc": "0x100b8",
-                "word": "00058313",
-                "asm": "addi x6,x11,0",
-                "result": "0x0123456789abcdef"
-              },
-              {
-                "pc": "0x100bc",
-                "word": "00028e13",
-                "asm": "addi x28,x5,0",
-                "result": "0xfedcba9876543210"
-              },
-              {
-                "pc": "0x100c0",
-                "word": "00500f13",
-                "asm": "addi x30,x0,5",
-                "result": "0x0000000000000005"
-              },
-              {
-                "pc": "0x100c4",
-                "word": "00030e93",
-                "asm": "addi x29,x6,0",
-                "result": "0x0123456789abcdef"
-              },
-              {
-                "pc": "0x100c8",
-                "word": "00600f93",
-                "asm": "addi x31,x0,6",
-                "result": "0x0000000000000006"
-              },
-              {
-                "pc": "0x100cc",
-                "word": "00000513",
-                "asm": "addi x10,x0,0",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x100d0",
-                "word": "05d00893",
-                "asm": "addi x17,x0,93",
-                "result": "0x000000000000005d"
-              },
-              {
-                "pc": "0x100d4",
-                "word": "00000073",
-                "asm": "ecall",
-                "status": 0
-              }
-            ]
-          },
-          {
-            "kind": "state",
-            "image_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
-            "image_bytes": 216,
-            "initial": "examples/state.json",
-            "initial_file_sha256": "998a2c12f37e81f41c7a5876142e09df96065468fbeed7ca1921e60ccac21855",
-            "modified": true,
-            "initial_registers": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              1393753992385309920,
-              18072625123130680133,
-              6149008516801377075,
-              33556480,
-              1234605616436508552,
-              0,
-              0,
-              82023059213381445,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "initial_ram_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
-            "expected_registers": {
-              "5": 18072625123130680133,
-              "6": 1393753992385309920,
-              "28": 18072625123130680133,
-              "29": 1393753992385309920,
-              "30": 5,
-              "31": 6
-            },
-            "expected_reads": [],
-            "memory_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
-            "accounting": "no stream heap or stack in state ABI",
-            "status": 0,
-            "steps": 10,
-            "registers": {
-              "x0": "0x0000000000000000",
-              "x1": "0x0000000000000000",
-              "x2": "0x0000000000000000",
-              "x3": "0x0000000000000000",
-              "x4": "0x0000000000000000",
-              "x5": "0xfacedccbef012345",
-              "x6": "0x13579bdf2468ace0",
-              "x7": "0x5555aaaacccc3333",
-              "x8": "0x0000000002000800",
-              "x9": "0x1122334455667788",
-              "x10": "0x0000000000000000",
-              "x11": "0x13579bdf2468ace0",
-              "x12": "0x01236789abcdef45",
-              "x13": "0x0000000000000000",
-              "x14": "0x0000000000000000",
-              "x15": "0x0000000000000000",
-              "x16": "0x0000000000000000",
-              "x17": "0x000000000000005d",
-              "x18": "0x0000000000000000",
-              "x19": "0x0000000000000000",
-              "x20": "0x0000000000000000",
-              "x21": "0x0000000000000000",
-              "x22": "0x0000000000000000",
-              "x23": "0x0000000000000000",
-              "x24": "0x0000000000000000",
-              "x25": "0x0000000000000000",
-              "x26": "0x0000000000000000",
-              "x27": "0x0000000000000000",
-              "x28": "0xfacedccbef012345",
-              "x29": "0x13579bdf2468ace0",
-              "x30": "0x0000000000000005",
-              "x31": "0x0000000000000006"
-            },
-            "memory": "00112233445566778899aabbccddeeff0001020304050607",
-            "trace": [
-              {
-                "pc": "0x100b0",
-                "word": "00028593",
-                "asm": "addi x11,x5,0",
-                "result": "0x13579bdf2468ace0"
-              },
-              {
-                "pc": "0x100b4",
-                "word": "00030293",
-                "asm": "addi x5,x6,0",
-                "result": "0xfacedccbef012345"
-              },
-              {
-                "pc": "0x100b8",
-                "word": "00058313",
-                "asm": "addi x6,x11,0",
-                "result": "0x13579bdf2468ace0"
-              },
-              {
-                "pc": "0x100bc",
-                "word": "00028e13",
-                "asm": "addi x28,x5,0",
-                "result": "0xfacedccbef012345"
-              },
-              {
-                "pc": "0x100c0",
-                "word": "00500f13",
-                "asm": "addi x30,x0,5",
-                "result": "0x0000000000000005"
-              },
-              {
-                "pc": "0x100c4",
-                "word": "00030e93",
-                "asm": "addi x29,x6,0",
-                "result": "0x13579bdf2468ace0"
-              },
-              {
-                "pc": "0x100c8",
-                "word": "00600f93",
-                "asm": "addi x31,x0,6",
-                "result": "0x0000000000000006"
-              },
-              {
-                "pc": "0x100cc",
-                "word": "00000513",
-                "asm": "addi x10,x0,0",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x100d0",
-                "word": "05d00893",
-                "asm": "addi x17,x0,93",
-                "result": "0x000000000000005d"
-              },
-              {
-                "pc": "0x100d4",
-                "word": "00000073",
-                "asm": "ecall",
-                "status": 0
-              }
-            ]
-          }
-        ]
-      },
-      "examples/Pointer.vt": {
-        "program": "examples/Pointer.vt",
-        "compile": {
-          "steps": 6813072,
-          "allocated": 3531648,
-          "peak": 1048576,
-          "heap": 1048576,
-          "stack": 4936,
-          "collections": 3,
-          "size": 328,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "967eeb223314988ff774b6035b4db9e2c88af1ab41f22ea1ab6dc1d66249d4d6",
-          "input_bytes": 555,
-          "output_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 110364,
-          "fresh": 32768,
-          "released": 93848,
-          "live": 16516,
-          "reused": 77596,
-          "normal_seconds": 0.0235,
-          "observer_seconds": 0.058
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "state",
-            "image_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
-            "image_bytes": 328,
-            "initial": "examples/pointers.json",
-            "initial_file_sha256": "6c678d6a7104d9abb8177099b10db5de57172353ffc071c1aa7442710a81988c",
-            "modified": false,
-            "initial_registers": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              1234605616436508552,
-              287454020,
-              6149008516801377075,
-              33556480,
-              33556480,
-              0,
-              0,
-              33556484,
-              0,
-              0,
-              33556488,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "initial_ram_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
-            "expected_registers": {
-              "5": 8603657889541918976,
-              "6": 18441921395520346504,
-              "9": 33556488,
-              "28": 8603657889541918976,
-              "29": 18441921395520346504,
-              "30": 5,
-              "31": 6
-            },
-            "expected_reads": [
-              33556480,
-              33556488
-            ],
-            "memory_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
-            "accounting": "no stream heap or stack in state ABI",
-            "status": 0,
-            "steps": 25,
-            "registers": {
-              "x0": "0x0000000000000000",
-              "x1": "0x0000000000000000",
-              "x2": "0x0000000000000000",
-              "x3": "0x0000000000000000",
-              "x4": "0x0000000000000000",
-              "x5": "0x7766554433221100",
-              "x6": "0xffeeddccbbaa9988",
-              "x7": "0x5555aaaacccc3333",
-              "x8": "0x0000000002000800",
-              "x9": "0x0000000002000808",
-              "x10": "0x0000000000000000",
-              "x11": "0x0000000002000800",
-              "x12": "0x7766554433221100",
-              "x13": "0xffeeddccbbaa9988",
-              "x14": "0x0000000000000000",
-              "x15": "0x0000000002000808",
-              "x16": "0x0000000000000000",
-              "x17": "0x000000000000005d",
-              "x18": "0x0000000000000000",
-              "x19": "0x0000000000000000",
-              "x20": "0x0000000000000000",
-              "x21": "0x0000000000000000",
-              "x22": "0x0000000000000000",
-              "x23": "0x0000000000000000",
-              "x24": "0x0000000000000000",
-              "x25": "0x0000000000000000",
-              "x26": "0x0000000000000000",
-              "x27": "0x0000000000000000",
-              "x28": "0x7766554433221100",
-              "x29": "0xffeeddccbbaa9988",
-              "x30": "0x0000000000000005",
-              "x31": "0x0000000000000006"
-            },
-            "memory": "00112233445566778899aabbccddeeff0001020304050607",
-            "trace": [
-              {
-                "pc": "0x100b0",
-                "word": "00048593",
-                "asm": "addi x11,x9,0",
-                "result": "0x0000000002000800"
-              },
-              {
-                "pc": "0x100b4",
-                "word": "00078493",
-                "asm": "addi x9,x15,0",
-                "result": "0x0000000002000808"
-              },
-              {
-                "pc": "0x100b8",
-                "word": "80040513",
-                "asm": "addi x10,x8,-2048",
-                "result": "0x0000000002000000"
-              },
-              {
-                "pc": "0x100bc",
-                "word": "00a5f463",
-                "asm": "bgeu x11,x10,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100c4",
-                "word": "7ff40513",
-                "asm": "addi x10,x8,2047",
-                "result": "0x0000000002000fff"
-              },
-              {
-                "pc": "0x100c8",
-                "word": "00b57463",
-                "asm": "bgeu x10,x11,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100d0",
-                "word": "0075f513",
-                "asm": "andi x10,x11,7",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x100d4",
-                "word": "00050463",
-                "asm": "beq x10,x0,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100dc",
-                "word": "0005b603",
-                "asm": "ld x12,0(x11)",
-                "access": "read",
-                "address": 33556480,
-                "width": 8,
-                "value": "0x7766554433221100",
-                "result": "0x7766554433221100"
-              },
-              {
-                "pc": "0x100e0",
-                "word": "80040513",
-                "asm": "addi x10,x8,-2048",
-                "result": "0x0000000002000000"
-              },
-              {
-                "pc": "0x100e4",
-                "word": "00a4f463",
-                "asm": "bgeu x9,x10,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100ec",
-                "word": "7ff40513",
-                "asm": "addi x10,x8,2047",
-                "result": "0x0000000002000fff"
-              },
-              {
-                "pc": "0x100f0",
-                "word": "00957463",
-                "asm": "bgeu x10,x9,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100f8",
-                "word": "0074f513",
-                "asm": "andi x10,x9,7",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x100fc",
-                "word": "00050463",
-                "asm": "beq x10,x0,8",
-                "taken": true
-              },
-              {
-                "pc": "0x10104",
-                "word": "0004b683",
-                "asm": "ld x13,0(x9)",
-                "access": "read",
-                "address": 33556488,
-                "width": 8,
-                "value": "0xffeeddccbbaa9988",
-                "result": "0xffeeddccbbaa9988"
-              },
-              {
-                "pc": "0x10108",
-                "word": "00060293",
-                "asm": "addi x5,x12,0",
-                "result": "0x7766554433221100"
-              },
-              {
-                "pc": "0x1010c",
-                "word": "00068313",
-                "asm": "addi x6,x13,0",
-                "result": "0xffeeddccbbaa9988"
-              },
-              {
-                "pc": "0x10110",
-                "word": "00028e13",
-                "asm": "addi x28,x5,0",
-                "result": "0x7766554433221100"
-              },
-              {
-                "pc": "0x10114",
-                "word": "00500f13",
-                "asm": "addi x30,x0,5",
-                "result": "0x0000000000000005"
-              },
-              {
-                "pc": "0x10118",
-                "word": "00030e93",
-                "asm": "addi x29,x6,0",
-                "result": "0xffeeddccbbaa9988"
-              },
-              {
-                "pc": "0x1011c",
-                "word": "00600f93",
-                "asm": "addi x31,x0,6",
-                "result": "0x0000000000000006"
-              },
-              {
-                "pc": "0x10120",
-                "word": "00000513",
-                "asm": "addi x10,x0,0",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x10124",
-                "word": "05d00893",
-                "asm": "addi x17,x0,93",
-                "result": "0x000000000000005d"
-              },
-              {
-                "pc": "0x10128",
-                "word": "00000073",
-                "asm": "ecall",
-                "status": 0
-              }
-            ]
-          },
-          {
-            "kind": "state",
-            "image_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
-            "image_bytes": 328,
-            "initial": "examples/pointers.json",
-            "initial_file_sha256": "6c678d6a7104d9abb8177099b10db5de57172353ffc071c1aa7442710a81988c",
-            "modified": true,
-            "initial_registers": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              1393753992385309920,
-              18072625123130680133,
-              6149008516801377075,
-              33556480,
-              33556496,
-              0,
-              0,
-              33556484,
-              0,
-              0,
-              33556480,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "initial_ram_sha256": "9f58168ae6dde53349baff1b32606449ade9ef64d41a3e4ef88efc6effa51421",
-            "expected_registers": {
-              "5": 4481402785597616355,
-              "6": 7953731081808453651,
-              "9": 33556480,
-              "28": 4481402785597616355,
-              "29": 7953731081808453651,
-              "30": 5,
-              "31": 6
-            },
-            "expected_reads": [
-              33556496,
-              33556480
-            ],
-            "memory_sha256": "9f58168ae6dde53349baff1b32606449ade9ef64d41a3e4ef88efc6effa51421",
-            "accounting": "no stream heap or stack in state ABI",
-            "status": 0,
-            "steps": 25,
-            "registers": {
-              "x0": "0x0000000000000000",
-              "x1": "0x0000000000000000",
-              "x2": "0x0000000000000000",
-              "x3": "0x0000000000000000",
-              "x4": "0x0000000000000000",
-              "x5": "0x3e3124170afdf0e3",
-              "x6": "0x6e6154473a2d2013",
-              "x7": "0x5555aaaacccc3333",
-              "x8": "0x0000000002000800",
-              "x9": "0x0000000002000800",
-              "x10": "0x0000000000000000",
-              "x11": "0x0000000002000810",
-              "x12": "0x3e3124170afdf0e3",
-              "x13": "0x6e6154473a2d2013",
-              "x14": "0x0000000000000000",
-              "x15": "0x0000000002000800",
-              "x16": "0x0000000000000000",
-              "x17": "0x000000000000005d",
-              "x18": "0x0000000000000000",
-              "x19": "0x0000000000000000",
-              "x20": "0x0000000000000000",
-              "x21": "0x0000000000000000",
-              "x22": "0x0000000000000000",
-              "x23": "0x0000000000000000",
-              "x24": "0x0000000000000000",
-              "x25": "0x0000000000000000",
-              "x26": "0x0000000000000000",
-              "x27": "0x0000000000000000",
-              "x28": "0x3e3124170afdf0e3",
-              "x29": "0x6e6154473a2d2013",
-              "x30": "0x0000000000000005",
-              "x31": "0x0000000000000006"
-            },
-            "memory": "13202d3a4754616e7b8895a2afbcc9d6e3f0fd0a1724313e",
-            "trace": [
-              {
-                "pc": "0x100b0",
-                "word": "00048593",
-                "asm": "addi x11,x9,0",
-                "result": "0x0000000002000810"
-              },
-              {
-                "pc": "0x100b4",
-                "word": "00078493",
-                "asm": "addi x9,x15,0",
-                "result": "0x0000000002000800"
-              },
-              {
-                "pc": "0x100b8",
-                "word": "80040513",
-                "asm": "addi x10,x8,-2048",
-                "result": "0x0000000002000000"
-              },
-              {
-                "pc": "0x100bc",
-                "word": "00a5f463",
-                "asm": "bgeu x11,x10,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100c4",
-                "word": "7ff40513",
-                "asm": "addi x10,x8,2047",
-                "result": "0x0000000002000fff"
-              },
-              {
-                "pc": "0x100c8",
-                "word": "00b57463",
-                "asm": "bgeu x10,x11,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100d0",
-                "word": "0075f513",
-                "asm": "andi x10,x11,7",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x100d4",
-                "word": "00050463",
-                "asm": "beq x10,x0,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100dc",
-                "word": "0005b603",
-                "asm": "ld x12,0(x11)",
-                "access": "read",
-                "address": 33556496,
-                "width": 8,
-                "value": "0x3e3124170afdf0e3",
-                "result": "0x3e3124170afdf0e3"
-              },
-              {
-                "pc": "0x100e0",
-                "word": "80040513",
-                "asm": "addi x10,x8,-2048",
-                "result": "0x0000000002000000"
-              },
-              {
-                "pc": "0x100e4",
-                "word": "00a4f463",
-                "asm": "bgeu x9,x10,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100ec",
-                "word": "7ff40513",
-                "asm": "addi x10,x8,2047",
-                "result": "0x0000000002000fff"
-              },
-              {
-                "pc": "0x100f0",
-                "word": "00957463",
-                "asm": "bgeu x10,x9,8",
-                "taken": true
-              },
-              {
-                "pc": "0x100f8",
-                "word": "0074f513",
-                "asm": "andi x10,x9,7",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x100fc",
-                "word": "00050463",
-                "asm": "beq x10,x0,8",
-                "taken": true
-              },
-              {
-                "pc": "0x10104",
-                "word": "0004b683",
-                "asm": "ld x13,0(x9)",
-                "access": "read",
-                "address": 33556480,
-                "width": 8,
-                "value": "0x6e6154473a2d2013",
-                "result": "0x6e6154473a2d2013"
-              },
-              {
-                "pc": "0x10108",
-                "word": "00060293",
-                "asm": "addi x5,x12,0",
-                "result": "0x3e3124170afdf0e3"
-              },
-              {
-                "pc": "0x1010c",
-                "word": "00068313",
-                "asm": "addi x6,x13,0",
-                "result": "0x6e6154473a2d2013"
-              },
-              {
-                "pc": "0x10110",
-                "word": "00028e13",
-                "asm": "addi x28,x5,0",
-                "result": "0x3e3124170afdf0e3"
-              },
-              {
-                "pc": "0x10114",
-                "word": "00500f13",
-                "asm": "addi x30,x0,5",
-                "result": "0x0000000000000005"
-              },
-              {
-                "pc": "0x10118",
-                "word": "00030e93",
-                "asm": "addi x29,x6,0",
-                "result": "0x6e6154473a2d2013"
-              },
-              {
-                "pc": "0x1011c",
-                "word": "00600f93",
-                "asm": "addi x31,x0,6",
-                "result": "0x0000000000000006"
-              },
-              {
-                "pc": "0x10120",
-                "word": "00000513",
-                "asm": "addi x10,x0,0",
-                "result": "0x0000000000000000"
-              },
-              {
-                "pc": "0x10124",
-                "word": "05d00893",
-                "asm": "addi x17,x0,93",
-                "result": "0x000000000000005d"
-              },
-              {
-                "pc": "0x10128",
-                "word": "00000073",
-                "asm": "ecall",
-                "status": 0
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "g3": {
-      "examples/Echo.vt": {
-        "program": "examples/Echo.vt",
-        "compile": {
-          "steps": 23357003,
-          "allocated": 7829792,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 12,
-          "size": 2608,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
-          "input_bytes": 66,
-          "output_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 244681,
-          "fresh": 65536,
-          "released": 232185,
-          "live": 12496,
-          "reused": 179145,
-          "normal_seconds": 0.4807,
-          "observer_seconds": 0.7168
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
-            "expected_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
-            "actual_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
-            "steps": 21733,
-            "allocated": 8192,
-            "peak": 8192,
-            "heap": 8192,
-            "stack": 0,
-            "collections": 0,
-            "size": 256,
-            "elf_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-            "input_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
-            "input_bytes": 256,
-            "output_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
-            "image_bytes": 2608,
-            "status": 0,
-            "claims": 256,
-            "fresh": 256,
-            "released": 0,
-            "live": 256,
-            "reused": 0,
-            "normal_seconds": 0.0142,
-            "observer_seconds": 0.0208
-          },
-          {
-            "kind": "stream",
-            "input_hex": "",
-            "expected_hex": "",
-            "actual_hex": "",
-            "steps": 70,
-            "allocated": 0,
-            "peak": 0,
-            "heap": 0,
-            "stack": 0,
-            "collections": 0,
-            "size": 0,
-            "elf_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-            "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-            "input_bytes": 0,
-            "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-            "image_bytes": 2608,
-            "status": 0,
-            "claims": 0,
-            "fresh": 0,
-            "released": 0,
-            "live": 0,
-            "reused": 0,
-            "normal_seconds": 0.0244,
-            "observer_seconds": 0.0364
-          },
-          {
-            "kind": "stream",
-            "input_hex": "ff5600",
-            "expected_hex": "ff5600",
-            "actual_hex": "ff5600",
-            "steps": 328,
-            "allocated": 96,
-            "peak": 96,
-            "heap": 96,
-            "stack": 0,
-            "collections": 0,
-            "size": 3,
-            "elf_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-            "input_sha256": "2a98817efa9a12d8f70dbd286dcbdcfda28c8a1bb7437b5a1e0bb0dcb436245f",
-            "input_bytes": 3,
-            "output_sha256": "2a98817efa9a12d8f70dbd286dcbdcfda28c8a1bb7437b5a1e0bb0dcb436245f",
-            "image_bytes": 2608,
-            "status": 0,
-            "claims": 3,
-            "fresh": 3,
-            "released": 0,
-            "live": 3,
-            "reused": 0,
-            "normal_seconds": 0.0116,
-            "observer_seconds": 0.0119
-          }
-        ]
-      },
-      "targets/Copy.vt": {
-        "program": "targets/Copy.vt",
-        "compile": {
-          "steps": 27146021,
-          "allocated": 9200320,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 13,
-          "size": 3992,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
-          "input_bytes": 236,
-          "output_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 287510,
-          "fresh": 65536,
-          "released": 268442,
-          "live": 19068,
-          "reused": 221974,
-          "normal_seconds": 0.4218,
-          "observer_seconds": 1.1744
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "00ff",
-            "expected_hex": "41ff",
-            "actual_hex": "41ff",
-            "steps": 956,
-            "allocated": 672,
-            "peak": 672,
-            "heap": 672,
-            "stack": 88,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
-            "input_sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
-            "input_bytes": 2,
-            "output_sha256": "f3c43500fa3e97e6f10f2e580a90102a3e2075a27f278727430c9a50e101b422",
-            "image_bytes": 3992,
-            "status": 0,
-            "claims": 21,
-            "fresh": 21,
-            "released": 0,
-            "live": 21,
-            "reused": 0,
-            "normal_seconds": 0.038,
-            "observer_seconds": 0.0262
-          },
-          {
-            "kind": "stream",
-            "input_hex": "4142",
-            "expected_hex": "4142",
-            "actual_hex": "4142",
-            "steps": 956,
-            "allocated": 672,
-            "peak": 672,
-            "heap": 672,
-            "stack": 88,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
-            "input_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
-            "input_bytes": 2,
-            "output_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
-            "image_bytes": 3992,
-            "status": 0,
-            "claims": 21,
-            "fresh": 21,
-            "released": 0,
-            "live": 21,
-            "reused": 0,
-            "normal_seconds": 0.0082,
-            "observer_seconds": 0.0508
-          }
-        ]
-      },
-      "targets/Indirect.vt": {
-        "program": "targets/Indirect.vt",
-        "compile": {
-          "steps": 27544670,
-          "allocated": 9423488,
-          "peak": 2097152,
-          "heap": 2097152,
-          "stack": 13928,
-          "collections": 13,
-          "size": 4120,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-          "input_sha256": "1739c8a73067d40be08393c701e9301dafbf7e2ae67af022b387249c26873be2",
-          "input_bytes": 272,
-          "output_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
-          "image_bytes": 702560,
-          "status": 0,
-          "claims": 294484,
-          "fresh": 65536,
-          "released": 271085,
-          "live": 23399,
-          "reused": 228948,
-          "normal_seconds": 0.7882,
-          "observer_seconds": 0.8458
-        },
-        "kernel": "r6",
-        "runs": [
-          {
-            "kind": "stream",
-            "input_hex": "fe00",
-            "expected_hex": "fe00",
-            "actual_hex": "fe00",
-            "steps": 878,
-            "allocated": 608,
-            "peak": 608,
-            "heap": 608,
-            "stack": 80,
-            "collections": 0,
-            "size": 2,
-            "elf_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
-            "input_sha256": "59316c1a765f0c95af8be7f3f75371aa38612e5ceffc4785ef22f5541635413a",
-            "input_bytes": 2,
-            "output_sha256": "59316c1a765f0c95af8be7f3f75371aa38612e5ceffc4785ef22f5541635413a",
-            "image_bytes": 4120,
-            "status": 0,
-            "claims": 19,
-            "fresh": 19,
-            "released": 0,
-            "live": 19,
-            "reused": 0,
-            "normal_seconds": 0.0089,
+            "normal_seconds": 0.0043,
             "observer_seconds": 0.0038
           },
           {
@@ -3702,34 +2242,34 @@
             "released": 0,
             "live": 19,
             "reused": 0,
-            "normal_seconds": 0.0166,
-            "observer_seconds": 0.0135
+            "normal_seconds": 0.0033,
+            "observer_seconds": 0.0032
           }
         ]
       },
       "examples/Cells.vt": {
         "program": "examples/Cells.vt",
         "compile": {
-          "steps": 36675358,
-          "allocated": 12390272,
+          "steps": 37541152,
+          "allocated": 12500992,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
+          "stack": 5624,
           "collections": 16,
           "size": 8032,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
           "input_bytes": 1155,
           "output_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 387196,
+          "claims": 390656,
           "fresh": 65536,
-          "released": 347916,
-          "live": 39280,
-          "reused": 321660,
-          "normal_seconds": 0.6887,
-          "observer_seconds": 1.8463
+          "released": 339355,
+          "live": 51301,
+          "reused": 325120,
+          "normal_seconds": 0.3897,
+          "observer_seconds": 0.4378
         },
         "kernel": "r6",
         "runs": [
@@ -3756,8 +2296,8 @@
             "released": 0,
             "live": 57,
             "reused": 0,
-            "normal_seconds": 0.0167,
-            "observer_seconds": 0.0555
+            "normal_seconds": 0.0034,
+            "observer_seconds": 0.0035
           },
           {
             "kind": "stream",
@@ -3782,34 +2322,34 @@
             "released": 0,
             "live": 22,
             "reused": 0,
-            "normal_seconds": 0.0098,
-            "observer_seconds": 0.0168
+            "normal_seconds": 0.0023,
+            "observer_seconds": 0.0163
           }
         ]
       },
       "examples/Methods.vt": {
         "program": "examples/Methods.vt",
         "compile": {
-          "steps": 25116382,
-          "allocated": 8600928,
+          "steps": 25896189,
+          "allocated": 8677024,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
+          "stack": 4240,
           "collections": 12,
           "size": 3152,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
           "input_bytes": 217,
           "output_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 268779,
+          "claims": 271157,
           "fresh": 65536,
-          "released": 219365,
-          "live": 49414,
-          "reused": 203243,
-          "normal_seconds": 0.4653,
-          "observer_seconds": 0.7987
+          "released": 211166,
+          "live": 59991,
+          "reused": 205621,
+          "normal_seconds": 0.0982,
+          "observer_seconds": 0.2981
         },
         "kernel": "r6",
         "runs": [
@@ -3836,8 +2376,8 @@
             "released": 0,
             "live": 8,
             "reused": 0,
-            "normal_seconds": 0.0057,
-            "observer_seconds": 0.016
+            "normal_seconds": 0.0061,
+            "observer_seconds": 0.034
           },
           {
             "kind": "stream",
@@ -3862,34 +2402,34 @@
             "released": 0,
             "live": 8,
             "reused": 0,
-            "normal_seconds": 0.0135,
-            "observer_seconds": 0.1208
+            "normal_seconds": 0.0044,
+            "observer_seconds": 0.0261
           }
         ]
       },
       "tree/Maze.vt": {
         "program": "tree/Maze.vt",
         "compile": {
-          "steps": 37012375,
-          "allocated": 12711456,
+          "steps": 38331312,
+          "allocated": 12830464,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
+          "stack": 4152,
           "collections": 16,
           "size": 8816,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "7304cc0676b7d26ca0456485112b2628d15dfe20686e30ab1d41b879a8694f3a",
           "input_bytes": 1650,
           "output_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 397233,
+          "claims": 400952,
           "fresh": 65536,
-          "released": 333237,
-          "live": 63996,
-          "reused": 331697,
-          "normal_seconds": 0.3945,
-          "observer_seconds": 1.5356
+          "released": 348740,
+          "live": 52212,
+          "reused": 335416,
+          "normal_seconds": 0.3598,
+          "observer_seconds": 1.3829
         },
         "kernel": "r6",
         "runs": [
@@ -3916,8 +2456,8 @@
             "released": 0,
             "live": 4300,
             "reused": 0,
-            "normal_seconds": 0.0045,
-            "observer_seconds": 0.0068
+            "normal_seconds": 0.0161,
+            "observer_seconds": 0.0167
           },
           {
             "kind": "stream",
@@ -3942,34 +2482,34 @@
             "released": 0,
             "live": 387,
             "reused": 0,
-            "normal_seconds": 0.0066,
-            "observer_seconds": 0.0042
+            "normal_seconds": 0.0094,
+            "observer_seconds": 0.0083
           }
         ]
       },
       "targets/Maze.vt": {
         "program": "targets/Maze.vt",
         "compile": {
-          "steps": 36661068,
-          "allocated": 12567136,
+          "steps": 38757489,
+          "allocated": 12685600,
           "peak": 2097152,
           "heap": 2097152,
-          "stack": 13928,
-          "collections": 16,
+          "stack": 4176,
+          "collections": 17,
           "size": 8696,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "c423e4cda0272e2b64f0ab560e7d6f84e46a4397257601ed38d4ce629f5c291e",
           "input_bytes": 1779,
           "output_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 392723,
+          "claims": 396425,
           "fresh": 65536,
-          "released": 332732,
-          "live": 59991,
-          "reused": 327187,
-          "normal_seconds": 0.1938,
-          "observer_seconds": 1.3601
+          "released": 353046,
+          "live": 43379,
+          "reused": 330889,
+          "normal_seconds": 0.3478,
+          "observer_seconds": 0.521
         },
         "kernel": "r6",
         "runs": [
@@ -3996,8 +2536,8 @@
             "released": 0,
             "live": 4404,
             "reused": 0,
-            "normal_seconds": 0.0089,
-            "observer_seconds": 0.0079
+            "normal_seconds": 0.0222,
+            "observer_seconds": 0.0169
           },
           {
             "kind": "stream",
@@ -4022,34 +2562,34 @@
             "released": 0,
             "live": 400,
             "reused": 0,
-            "normal_seconds": 0.0051,
-            "observer_seconds": 0.0039
+            "normal_seconds": 0.0061,
+            "observer_seconds": 0.0038
           }
         ]
       },
       "targets/Swap.vt": {
         "program": "targets/Swap.vt",
         "compile": {
-          "steps": 1318026,
-          "allocated": 921408,
-          "peak": 921408,
-          "heap": 921408,
+          "steps": 1324386,
+          "allocated": 924576,
+          "peak": 924576,
+          "heap": 924576,
           "stack": 3144,
           "collections": 0,
           "size": 216,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
           "input_bytes": 191,
           "output_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 28794,
-          "fresh": 28794,
+          "claims": 28893,
+          "fresh": 28893,
           "released": 0,
-          "live": 28794,
+          "live": 28893,
           "reused": 0,
-          "normal_seconds": 0.0167,
-          "observer_seconds": 0.1279
+          "normal_seconds": 0.0125,
+          "observer_seconds": 0.0714
         },
         "kernel": "r6",
         "runs": [
@@ -4364,26 +2904,1486 @@
       "examples/Pointer.vt": {
         "program": "examples/Pointer.vt",
         "compile": {
-          "steps": 6813072,
-          "allocated": 3531648,
+          "steps": 6835778,
+          "allocated": 3537824,
           "peak": 1048576,
           "heap": 1048576,
           "stack": 4936,
           "collections": 3,
           "size": 328,
-          "elf_sha256": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
           "input_sha256": "967eeb223314988ff774b6035b4db9e2c88af1ab41f22ea1ab6dc1d66249d4d6",
           "input_bytes": 555,
           "output_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
-          "image_bytes": 702560,
+          "image_bytes": 704424,
           "status": 0,
-          "claims": 110364,
+          "claims": 110557,
           "fresh": 32768,
-          "released": 93848,
-          "live": 16516,
-          "reused": 77596,
-          "normal_seconds": 0.0973,
-          "observer_seconds": 0.4024
+          "released": 93739,
+          "live": 16818,
+          "reused": 77789,
+          "normal_seconds": 0.0322,
+          "observer_seconds": 0.0672
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "state",
+            "image_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
+            "image_bytes": 328,
+            "initial": "examples/pointers.json",
+            "initial_file_sha256": "6c678d6a7104d9abb8177099b10db5de57172353ffc071c1aa7442710a81988c",
+            "modified": false,
+            "initial_registers": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1234605616436508552,
+              287454020,
+              6149008516801377075,
+              33556480,
+              33556480,
+              0,
+              0,
+              33556484,
+              0,
+              0,
+              33556488,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "initial_ram_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
+            "expected_registers": {
+              "5": 8603657889541918976,
+              "6": 18441921395520346504,
+              "9": 33556488,
+              "28": 8603657889541918976,
+              "29": 18441921395520346504,
+              "30": 5,
+              "31": 6
+            },
+            "expected_reads": [
+              33556480,
+              33556488
+            ],
+            "memory_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
+            "accounting": "no stream heap or stack in state ABI",
+            "status": 0,
+            "steps": 25,
+            "registers": {
+              "x0": "0x0000000000000000",
+              "x1": "0x0000000000000000",
+              "x2": "0x0000000000000000",
+              "x3": "0x0000000000000000",
+              "x4": "0x0000000000000000",
+              "x5": "0x7766554433221100",
+              "x6": "0xffeeddccbbaa9988",
+              "x7": "0x5555aaaacccc3333",
+              "x8": "0x0000000002000800",
+              "x9": "0x0000000002000808",
+              "x10": "0x0000000000000000",
+              "x11": "0x0000000002000800",
+              "x12": "0x7766554433221100",
+              "x13": "0xffeeddccbbaa9988",
+              "x14": "0x0000000000000000",
+              "x15": "0x0000000002000808",
+              "x16": "0x0000000000000000",
+              "x17": "0x000000000000005d",
+              "x18": "0x0000000000000000",
+              "x19": "0x0000000000000000",
+              "x20": "0x0000000000000000",
+              "x21": "0x0000000000000000",
+              "x22": "0x0000000000000000",
+              "x23": "0x0000000000000000",
+              "x24": "0x0000000000000000",
+              "x25": "0x0000000000000000",
+              "x26": "0x0000000000000000",
+              "x27": "0x0000000000000000",
+              "x28": "0x7766554433221100",
+              "x29": "0xffeeddccbbaa9988",
+              "x30": "0x0000000000000005",
+              "x31": "0x0000000000000006"
+            },
+            "memory": "00112233445566778899aabbccddeeff0001020304050607",
+            "trace": [
+              {
+                "pc": "0x100b0",
+                "word": "00048593",
+                "asm": "addi x11,x9,0",
+                "result": "0x0000000002000800"
+              },
+              {
+                "pc": "0x100b4",
+                "word": "00078493",
+                "asm": "addi x9,x15,0",
+                "result": "0x0000000002000808"
+              },
+              {
+                "pc": "0x100b8",
+                "word": "80040513",
+                "asm": "addi x10,x8,-2048",
+                "result": "0x0000000002000000"
+              },
+              {
+                "pc": "0x100bc",
+                "word": "00a5f463",
+                "asm": "bgeu x11,x10,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100c4",
+                "word": "7ff40513",
+                "asm": "addi x10,x8,2047",
+                "result": "0x0000000002000fff"
+              },
+              {
+                "pc": "0x100c8",
+                "word": "00b57463",
+                "asm": "bgeu x10,x11,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100d0",
+                "word": "0075f513",
+                "asm": "andi x10,x11,7",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x100d4",
+                "word": "00050463",
+                "asm": "beq x10,x0,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100dc",
+                "word": "0005b603",
+                "asm": "ld x12,0(x11)",
+                "access": "read",
+                "address": 33556480,
+                "width": 8,
+                "value": "0x7766554433221100",
+                "result": "0x7766554433221100"
+              },
+              {
+                "pc": "0x100e0",
+                "word": "80040513",
+                "asm": "addi x10,x8,-2048",
+                "result": "0x0000000002000000"
+              },
+              {
+                "pc": "0x100e4",
+                "word": "00a4f463",
+                "asm": "bgeu x9,x10,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100ec",
+                "word": "7ff40513",
+                "asm": "addi x10,x8,2047",
+                "result": "0x0000000002000fff"
+              },
+              {
+                "pc": "0x100f0",
+                "word": "00957463",
+                "asm": "bgeu x10,x9,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100f8",
+                "word": "0074f513",
+                "asm": "andi x10,x9,7",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x100fc",
+                "word": "00050463",
+                "asm": "beq x10,x0,8",
+                "taken": true
+              },
+              {
+                "pc": "0x10104",
+                "word": "0004b683",
+                "asm": "ld x13,0(x9)",
+                "access": "read",
+                "address": 33556488,
+                "width": 8,
+                "value": "0xffeeddccbbaa9988",
+                "result": "0xffeeddccbbaa9988"
+              },
+              {
+                "pc": "0x10108",
+                "word": "00060293",
+                "asm": "addi x5,x12,0",
+                "result": "0x7766554433221100"
+              },
+              {
+                "pc": "0x1010c",
+                "word": "00068313",
+                "asm": "addi x6,x13,0",
+                "result": "0xffeeddccbbaa9988"
+              },
+              {
+                "pc": "0x10110",
+                "word": "00028e13",
+                "asm": "addi x28,x5,0",
+                "result": "0x7766554433221100"
+              },
+              {
+                "pc": "0x10114",
+                "word": "00500f13",
+                "asm": "addi x30,x0,5",
+                "result": "0x0000000000000005"
+              },
+              {
+                "pc": "0x10118",
+                "word": "00030e93",
+                "asm": "addi x29,x6,0",
+                "result": "0xffeeddccbbaa9988"
+              },
+              {
+                "pc": "0x1011c",
+                "word": "00600f93",
+                "asm": "addi x31,x0,6",
+                "result": "0x0000000000000006"
+              },
+              {
+                "pc": "0x10120",
+                "word": "00000513",
+                "asm": "addi x10,x0,0",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x10124",
+                "word": "05d00893",
+                "asm": "addi x17,x0,93",
+                "result": "0x000000000000005d"
+              },
+              {
+                "pc": "0x10128",
+                "word": "00000073",
+                "asm": "ecall",
+                "status": 0
+              }
+            ]
+          },
+          {
+            "kind": "state",
+            "image_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
+            "image_bytes": 328,
+            "initial": "examples/pointers.json",
+            "initial_file_sha256": "6c678d6a7104d9abb8177099b10db5de57172353ffc071c1aa7442710a81988c",
+            "modified": true,
+            "initial_registers": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1393753992385309920,
+              18072625123130680133,
+              6149008516801377075,
+              33556480,
+              33556496,
+              0,
+              0,
+              33556484,
+              0,
+              0,
+              33556480,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "initial_ram_sha256": "9f58168ae6dde53349baff1b32606449ade9ef64d41a3e4ef88efc6effa51421",
+            "expected_registers": {
+              "5": 4481402785597616355,
+              "6": 7953731081808453651,
+              "9": 33556480,
+              "28": 4481402785597616355,
+              "29": 7953731081808453651,
+              "30": 5,
+              "31": 6
+            },
+            "expected_reads": [
+              33556496,
+              33556480
+            ],
+            "memory_sha256": "9f58168ae6dde53349baff1b32606449ade9ef64d41a3e4ef88efc6effa51421",
+            "accounting": "no stream heap or stack in state ABI",
+            "status": 0,
+            "steps": 25,
+            "registers": {
+              "x0": "0x0000000000000000",
+              "x1": "0x0000000000000000",
+              "x2": "0x0000000000000000",
+              "x3": "0x0000000000000000",
+              "x4": "0x0000000000000000",
+              "x5": "0x3e3124170afdf0e3",
+              "x6": "0x6e6154473a2d2013",
+              "x7": "0x5555aaaacccc3333",
+              "x8": "0x0000000002000800",
+              "x9": "0x0000000002000800",
+              "x10": "0x0000000000000000",
+              "x11": "0x0000000002000810",
+              "x12": "0x3e3124170afdf0e3",
+              "x13": "0x6e6154473a2d2013",
+              "x14": "0x0000000000000000",
+              "x15": "0x0000000002000800",
+              "x16": "0x0000000000000000",
+              "x17": "0x000000000000005d",
+              "x18": "0x0000000000000000",
+              "x19": "0x0000000000000000",
+              "x20": "0x0000000000000000",
+              "x21": "0x0000000000000000",
+              "x22": "0x0000000000000000",
+              "x23": "0x0000000000000000",
+              "x24": "0x0000000000000000",
+              "x25": "0x0000000000000000",
+              "x26": "0x0000000000000000",
+              "x27": "0x0000000000000000",
+              "x28": "0x3e3124170afdf0e3",
+              "x29": "0x6e6154473a2d2013",
+              "x30": "0x0000000000000005",
+              "x31": "0x0000000000000006"
+            },
+            "memory": "13202d3a4754616e7b8895a2afbcc9d6e3f0fd0a1724313e",
+            "trace": [
+              {
+                "pc": "0x100b0",
+                "word": "00048593",
+                "asm": "addi x11,x9,0",
+                "result": "0x0000000002000810"
+              },
+              {
+                "pc": "0x100b4",
+                "word": "00078493",
+                "asm": "addi x9,x15,0",
+                "result": "0x0000000002000800"
+              },
+              {
+                "pc": "0x100b8",
+                "word": "80040513",
+                "asm": "addi x10,x8,-2048",
+                "result": "0x0000000002000000"
+              },
+              {
+                "pc": "0x100bc",
+                "word": "00a5f463",
+                "asm": "bgeu x11,x10,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100c4",
+                "word": "7ff40513",
+                "asm": "addi x10,x8,2047",
+                "result": "0x0000000002000fff"
+              },
+              {
+                "pc": "0x100c8",
+                "word": "00b57463",
+                "asm": "bgeu x10,x11,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100d0",
+                "word": "0075f513",
+                "asm": "andi x10,x11,7",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x100d4",
+                "word": "00050463",
+                "asm": "beq x10,x0,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100dc",
+                "word": "0005b603",
+                "asm": "ld x12,0(x11)",
+                "access": "read",
+                "address": 33556496,
+                "width": 8,
+                "value": "0x3e3124170afdf0e3",
+                "result": "0x3e3124170afdf0e3"
+              },
+              {
+                "pc": "0x100e0",
+                "word": "80040513",
+                "asm": "addi x10,x8,-2048",
+                "result": "0x0000000002000000"
+              },
+              {
+                "pc": "0x100e4",
+                "word": "00a4f463",
+                "asm": "bgeu x9,x10,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100ec",
+                "word": "7ff40513",
+                "asm": "addi x10,x8,2047",
+                "result": "0x0000000002000fff"
+              },
+              {
+                "pc": "0x100f0",
+                "word": "00957463",
+                "asm": "bgeu x10,x9,8",
+                "taken": true
+              },
+              {
+                "pc": "0x100f8",
+                "word": "0074f513",
+                "asm": "andi x10,x9,7",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x100fc",
+                "word": "00050463",
+                "asm": "beq x10,x0,8",
+                "taken": true
+              },
+              {
+                "pc": "0x10104",
+                "word": "0004b683",
+                "asm": "ld x13,0(x9)",
+                "access": "read",
+                "address": 33556480,
+                "width": 8,
+                "value": "0x6e6154473a2d2013",
+                "result": "0x6e6154473a2d2013"
+              },
+              {
+                "pc": "0x10108",
+                "word": "00060293",
+                "asm": "addi x5,x12,0",
+                "result": "0x3e3124170afdf0e3"
+              },
+              {
+                "pc": "0x1010c",
+                "word": "00068313",
+                "asm": "addi x6,x13,0",
+                "result": "0x6e6154473a2d2013"
+              },
+              {
+                "pc": "0x10110",
+                "word": "00028e13",
+                "asm": "addi x28,x5,0",
+                "result": "0x3e3124170afdf0e3"
+              },
+              {
+                "pc": "0x10114",
+                "word": "00500f13",
+                "asm": "addi x30,x0,5",
+                "result": "0x0000000000000005"
+              },
+              {
+                "pc": "0x10118",
+                "word": "00030e93",
+                "asm": "addi x29,x6,0",
+                "result": "0x6e6154473a2d2013"
+              },
+              {
+                "pc": "0x1011c",
+                "word": "00600f93",
+                "asm": "addi x31,x0,6",
+                "result": "0x0000000000000006"
+              },
+              {
+                "pc": "0x10120",
+                "word": "00000513",
+                "asm": "addi x10,x0,0",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x10124",
+                "word": "05d00893",
+                "asm": "addi x17,x0,93",
+                "result": "0x000000000000005d"
+              },
+              {
+                "pc": "0x10128",
+                "word": "00000073",
+                "asm": "ecall",
+                "status": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "g3": {
+      "examples/Echo.vt": {
+        "program": "examples/Echo.vt",
+        "compile": {
+          "steps": 23697166,
+          "allocated": 7901376,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 2640,
+          "collections": 11,
+          "size": 2608,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+          "input_bytes": 66,
+          "output_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 246918,
+          "fresh": 65536,
+          "released": 198583,
+          "live": 48335,
+          "reused": 181382,
+          "normal_seconds": 0.2192,
+          "observer_seconds": 0.3891
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+            "expected_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+            "actual_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+            "steps": 21733,
+            "allocated": 8192,
+            "peak": 8192,
+            "heap": 8192,
+            "stack": 0,
+            "collections": 0,
+            "size": 256,
+            "elf_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+            "input_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+            "input_bytes": 256,
+            "output_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+            "image_bytes": 2608,
+            "status": 0,
+            "claims": 256,
+            "fresh": 256,
+            "released": 0,
+            "live": 256,
+            "reused": 0,
+            "normal_seconds": 0.004,
+            "observer_seconds": 0.0208
+          },
+          {
+            "kind": "stream",
+            "input_hex": "",
+            "expected_hex": "",
+            "actual_hex": "",
+            "steps": 70,
+            "allocated": 0,
+            "peak": 0,
+            "heap": 0,
+            "stack": 0,
+            "collections": 0,
+            "size": 0,
+            "elf_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+            "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "input_bytes": 0,
+            "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "image_bytes": 2608,
+            "status": 0,
+            "claims": 0,
+            "fresh": 0,
+            "released": 0,
+            "live": 0,
+            "reused": 0,
+            "normal_seconds": 0.0047,
+            "observer_seconds": 0.0037
+          },
+          {
+            "kind": "stream",
+            "input_hex": "ff5600",
+            "expected_hex": "ff5600",
+            "actual_hex": "ff5600",
+            "steps": 328,
+            "allocated": 96,
+            "peak": 96,
+            "heap": 96,
+            "stack": 0,
+            "collections": 0,
+            "size": 3,
+            "elf_sha256": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+            "input_sha256": "2a98817efa9a12d8f70dbd286dcbdcfda28c8a1bb7437b5a1e0bb0dcb436245f",
+            "input_bytes": 3,
+            "output_sha256": "2a98817efa9a12d8f70dbd286dcbdcfda28c8a1bb7437b5a1e0bb0dcb436245f",
+            "image_bytes": 2608,
+            "status": 0,
+            "claims": 3,
+            "fresh": 3,
+            "released": 0,
+            "live": 3,
+            "reused": 0,
+            "normal_seconds": 0.0039,
+            "observer_seconds": 0.0147
+          }
+        ]
+      },
+      "targets/Copy.vt": {
+        "program": "targets/Copy.vt",
+        "compile": {
+          "steps": 27887978,
+          "allocated": 9282240,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 3328,
+          "collections": 13,
+          "size": 3992,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
+          "input_bytes": 236,
+          "output_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 290070,
+          "fresh": 65536,
+          "released": 263243,
+          "live": 26827,
+          "reused": 224534,
+          "normal_seconds": 0.2404,
+          "observer_seconds": 0.5011
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "00ff",
+            "expected_hex": "41ff",
+            "actual_hex": "41ff",
+            "steps": 956,
+            "allocated": 672,
+            "peak": 672,
+            "heap": 672,
+            "stack": 88,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
+            "input_sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
+            "input_bytes": 2,
+            "output_sha256": "f3c43500fa3e97e6f10f2e580a90102a3e2075a27f278727430c9a50e101b422",
+            "image_bytes": 3992,
+            "status": 0,
+            "claims": 21,
+            "fresh": 21,
+            "released": 0,
+            "live": 21,
+            "reused": 0,
+            "normal_seconds": 0.0017,
+            "observer_seconds": 0.0018
+          },
+          {
+            "kind": "stream",
+            "input_hex": "4142",
+            "expected_hex": "4142",
+            "actual_hex": "4142",
+            "steps": 956,
+            "allocated": 672,
+            "peak": 672,
+            "heap": 672,
+            "stack": 88,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
+            "input_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+            "input_bytes": 2,
+            "output_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+            "image_bytes": 3992,
+            "status": 0,
+            "claims": 21,
+            "fresh": 21,
+            "released": 0,
+            "live": 21,
+            "reused": 0,
+            "normal_seconds": 0.0014,
+            "observer_seconds": 0.0017
+          }
+        ]
+      },
+      "targets/Indirect.vt": {
+        "program": "targets/Indirect.vt",
+        "compile": {
+          "steps": 28284188,
+          "allocated": 9506272,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 3904,
+          "collections": 13,
+          "size": 4120,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "1739c8a73067d40be08393c701e9301dafbf7e2ae67af022b387249c26873be2",
+          "input_bytes": 272,
+          "output_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 297071,
+          "fresh": 65536,
+          "released": 266090,
+          "live": 30981,
+          "reused": 231535,
+          "normal_seconds": 0.1898,
+          "observer_seconds": 0.61
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "fe00",
+            "expected_hex": "fe00",
+            "actual_hex": "fe00",
+            "steps": 878,
+            "allocated": 608,
+            "peak": 608,
+            "heap": 608,
+            "stack": 80,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
+            "input_sha256": "59316c1a765f0c95af8be7f3f75371aa38612e5ceffc4785ef22f5541635413a",
+            "input_bytes": 2,
+            "output_sha256": "59316c1a765f0c95af8be7f3f75371aa38612e5ceffc4785ef22f5541635413a",
+            "image_bytes": 4120,
+            "status": 0,
+            "claims": 19,
+            "fresh": 19,
+            "released": 0,
+            "live": 19,
+            "reused": 0,
+            "normal_seconds": 0.0032,
+            "observer_seconds": 0.0131
+          },
+          {
+            "kind": "stream",
+            "input_hex": "7051",
+            "expected_hex": "7051",
+            "actual_hex": "7051",
+            "steps": 878,
+            "allocated": 608,
+            "peak": 608,
+            "heap": 608,
+            "stack": 80,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
+            "input_sha256": "b729e2ffeaa24ed7110bc75345d2475fb8b3d4eeff9005ff6a6fae01436c56fb",
+            "input_bytes": 2,
+            "output_sha256": "b729e2ffeaa24ed7110bc75345d2475fb8b3d4eeff9005ff6a6fae01436c56fb",
+            "image_bytes": 4120,
+            "status": 0,
+            "claims": 19,
+            "fresh": 19,
+            "released": 0,
+            "live": 19,
+            "reused": 0,
+            "normal_seconds": 0.003,
+            "observer_seconds": 0.0031
+          }
+        ]
+      },
+      "examples/Cells.vt": {
+        "program": "examples/Cells.vt",
+        "compile": {
+          "steps": 37541152,
+          "allocated": 12500992,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 5624,
+          "collections": 16,
+          "size": 8032,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
+          "input_bytes": 1155,
+          "output_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 390656,
+          "fresh": 65536,
+          "released": 339355,
+          "live": 51301,
+          "reused": 325120,
+          "normal_seconds": 0.1267,
+          "observer_seconds": 0.716
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "54616263",
+            "expected_hex": "4e4e5959",
+            "actual_hex": "4e4e5959",
+            "steps": 3600,
+            "allocated": 1824,
+            "peak": 1824,
+            "heap": 1824,
+            "stack": 152,
+            "collections": 0,
+            "size": 4,
+            "elf_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
+            "input_sha256": "1ded1d0155ccbfe4c5701db4c874675baf4ec4d8b224c1eb0689e19337fbe578",
+            "input_bytes": 4,
+            "output_sha256": "b4b2350609b3f973f071fc013650b009c51221ca7b12cc02be9fbae06c232f43",
+            "image_bytes": 8032,
+            "status": 0,
+            "claims": 57,
+            "fresh": 57,
+            "released": 0,
+            "live": 57,
+            "reused": 0,
+            "normal_seconds": 0.1539,
+            "observer_seconds": 0.0203
+          },
+          {
+            "kind": "stream",
+            "input_hex": "507170",
+            "expected_hex": "71707071",
+            "actual_hex": "71707071",
+            "steps": 1075,
+            "allocated": 704,
+            "peak": 704,
+            "heap": 704,
+            "stack": 80,
+            "collections": 0,
+            "size": 4,
+            "elf_sha256": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
+            "input_sha256": "403f99c1cce301e64f311715484cbb18e3fe8ca9f717898037236e57bb9e0e46",
+            "input_bytes": 3,
+            "output_sha256": "08590e351d538dca3fc845af3b746eb18cea63de704d41ae445cd3fc0f1aeebc",
+            "image_bytes": 8032,
+            "status": 0,
+            "claims": 22,
+            "fresh": 22,
+            "released": 0,
+            "live": 22,
+            "reused": 0,
+            "normal_seconds": 0.0389,
+            "observer_seconds": 0.0438
+          }
+        ]
+      },
+      "examples/Methods.vt": {
+        "program": "examples/Methods.vt",
+        "compile": {
+          "steps": 25896189,
+          "allocated": 8677024,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 4240,
+          "collections": 12,
+          "size": 3152,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
+          "input_bytes": 217,
+          "output_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 271157,
+          "fresh": 65536,
+          "released": 211166,
+          "live": 59991,
+          "reused": 205621,
+          "normal_seconds": 0.1204,
+          "observer_seconds": 0.2878
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "4142",
+            "expected_hex": "4244",
+            "actual_hex": "4244",
+            "steps": 571,
+            "allocated": 256,
+            "peak": 256,
+            "heap": 256,
+            "stack": 128,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
+            "input_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+            "input_bytes": 2,
+            "output_sha256": "24349c8054862cb8cbd4d857d096943e21434041ea744799074e2e28e753c14c",
+            "image_bytes": 3152,
+            "status": 0,
+            "claims": 8,
+            "fresh": 8,
+            "released": 0,
+            "live": 8,
+            "reused": 0,
+            "normal_seconds": 0.0083,
+            "observer_seconds": 0.0079
+          },
+          {
+            "kind": "stream",
+            "input_hex": "735a",
+            "expected_hex": "5a44",
+            "actual_hex": "5a44",
+            "steps": 571,
+            "allocated": 256,
+            "peak": 256,
+            "heap": 256,
+            "stack": 128,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
+            "input_sha256": "62a53698cd554b013c614b36d82c9a60362bbc30523b2564785e454f47bb0c81",
+            "input_bytes": 2,
+            "output_sha256": "a8f5feed41a03000ce4048608db1795219ee7f544968a481c97c449b34fc0710",
+            "image_bytes": 3152,
+            "status": 0,
+            "claims": 8,
+            "fresh": 8,
+            "released": 0,
+            "live": 8,
+            "reused": 0,
+            "normal_seconds": 0.0033,
+            "observer_seconds": 0.0021
+          }
+        ]
+      },
+      "tree/Maze.vt": {
+        "program": "tree/Maze.vt",
+        "compile": {
+          "steps": 38331312,
+          "allocated": 12830464,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 4152,
+          "collections": 16,
+          "size": 8816,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "7304cc0676b7d26ca0456485112b2628d15dfe20686e30ab1d41b879a8694f3a",
+          "input_bytes": 1650,
+          "output_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 400952,
+          "fresh": 65536,
+          "released": 348740,
+          "live": 52212,
+          "reused": 335416,
+          "normal_seconds": 0.1582,
+          "observer_seconds": 0.3925
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "232323232323232323232323230a23532e2e232e2e2e232e2e45230a232e232e232e232e232e232e230a232e232e2e2e232e2e2e232e230a232e23232323232e2323232e230a232e2e2e2e2e2e2e232e2e2e230a232323232323232323232323230a",
+            "expected_hex": "525244445252555552524444525255555252",
+            "actual_hex": "525244445252555552524444525255555252",
+            "steps": 327813,
+            "allocated": 137600,
+            "peak": 137600,
+            "heap": 137600,
+            "stack": 528,
+            "collections": 0,
+            "size": 18,
+            "elf_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
+            "input_sha256": "7003176a9e7b5e0f3d7d411723a297adf7afdddf9cdc9408010eaf4da6b2fc0d",
+            "input_bytes": 98,
+            "output_sha256": "58b956cfc68dd09a6bf8b6c4db087084a74f37e20b603539bdab6851eb79cd31",
+            "image_bytes": 8816,
+            "status": 0,
+            "claims": 4300,
+            "fresh": 4300,
+            "released": 0,
+            "live": 4300,
+            "reused": 0,
+            "normal_seconds": 0.0033,
+            "observer_seconds": 0.0074
+          },
+          {
+            "kind": "stream",
+            "input_hex": "23232323230a23532e45230a23232323230a",
+            "expected_hex": "5252",
+            "actual_hex": "5252",
+            "steps": 16362,
+            "allocated": 12384,
+            "peak": 12384,
+            "heap": 12384,
+            "stack": 336,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
+            "input_sha256": "58e27392cfb0bf1ac35ad2b0bca837303ef07cea8a504f91d1b8b361d48efcdd",
+            "input_bytes": 18,
+            "output_sha256": "e6c5af58dda1be3d2123e9274eac9111265d7619cb9f70f5d545704d56eb1996",
+            "image_bytes": 8816,
+            "status": 0,
+            "claims": 387,
+            "fresh": 387,
+            "released": 0,
+            "live": 387,
+            "reused": 0,
+            "normal_seconds": 0.004,
+            "observer_seconds": 0.0026
+          }
+        ]
+      },
+      "targets/Maze.vt": {
+        "program": "targets/Maze.vt",
+        "compile": {
+          "steps": 38757489,
+          "allocated": 12685600,
+          "peak": 2097152,
+          "heap": 2097152,
+          "stack": 4176,
+          "collections": 17,
+          "size": 8696,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "c423e4cda0272e2b64f0ab560e7d6f84e46a4397257601ed38d4ce629f5c291e",
+          "input_bytes": 1779,
+          "output_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 396425,
+          "fresh": 65536,
+          "released": 353046,
+          "live": 43379,
+          "reused": 330889,
+          "normal_seconds": 0.2199,
+          "observer_seconds": 0.7527
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "stream",
+            "input_hex": "232323232323232323232323230a23532e2e232e2e2e232e2e45230a232e232e232e232e232e232e230a232e232e2e2e232e2e2e232e230a232e23232323232e2323232e230a232e2e2e2e2e2e2e232e2e2e230a232323232323232323232323230a",
+            "expected_hex": "525244445252555552524444525255555252",
+            "actual_hex": "525244445252555552524444525255555252",
+            "steps": 331072,
+            "allocated": 140928,
+            "peak": 140928,
+            "heap": 140928,
+            "stack": 528,
+            "collections": 0,
+            "size": 18,
+            "elf_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
+            "input_sha256": "7003176a9e7b5e0f3d7d411723a297adf7afdddf9cdc9408010eaf4da6b2fc0d",
+            "input_bytes": 98,
+            "output_sha256": "58b956cfc68dd09a6bf8b6c4db087084a74f37e20b603539bdab6851eb79cd31",
+            "image_bytes": 8696,
+            "status": 0,
+            "claims": 4404,
+            "fresh": 4404,
+            "released": 0,
+            "live": 4404,
+            "reused": 0,
+            "normal_seconds": 0.0079,
+            "observer_seconds": 0.011
+          },
+          {
+            "kind": "stream",
+            "input_hex": "23232323230a23532e45230a23232323230a",
+            "expected_hex": "5252",
+            "actual_hex": "5252",
+            "steps": 16706,
+            "allocated": 12800,
+            "peak": 12800,
+            "heap": 12800,
+            "stack": 336,
+            "collections": 0,
+            "size": 2,
+            "elf_sha256": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
+            "input_sha256": "58e27392cfb0bf1ac35ad2b0bca837303ef07cea8a504f91d1b8b361d48efcdd",
+            "input_bytes": 18,
+            "output_sha256": "e6c5af58dda1be3d2123e9274eac9111265d7619cb9f70f5d545704d56eb1996",
+            "image_bytes": 8696,
+            "status": 0,
+            "claims": 400,
+            "fresh": 400,
+            "released": 0,
+            "live": 400,
+            "reused": 0,
+            "normal_seconds": 0.0051,
+            "observer_seconds": 0.0104
+          }
+        ]
+      },
+      "targets/Swap.vt": {
+        "program": "targets/Swap.vt",
+        "compile": {
+          "steps": 1324386,
+          "allocated": 924576,
+          "peak": 924576,
+          "heap": 924576,
+          "stack": 3144,
+          "collections": 0,
+          "size": 216,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
+          "input_bytes": 191,
+          "output_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 28893,
+          "fresh": 28893,
+          "released": 0,
+          "live": 28893,
+          "reused": 0,
+          "normal_seconds": 0.1242,
+          "observer_seconds": 0.0989
+        },
+        "kernel": "r6",
+        "runs": [
+          {
+            "kind": "state",
+            "image_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
+            "image_bytes": 216,
+            "initial": "examples/state.json",
+            "initial_file_sha256": "998a2c12f37e81f41c7a5876142e09df96065468fbeed7ca1921e60ccac21855",
+            "modified": false,
+            "initial_registers": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              81985529216486895,
+              18364758544493064720,
+              6149008516801377075,
+              33556480,
+              1234605616436508552,
+              0,
+              0,
+              82023059213381445,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "initial_ram_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
+            "expected_registers": {
+              "5": 18364758544493064720,
+              "6": 81985529216486895,
+              "28": 18364758544493064720,
+              "29": 81985529216486895,
+              "30": 5,
+              "31": 6
+            },
+            "expected_reads": [],
+            "memory_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
+            "accounting": "no stream heap or stack in state ABI",
+            "status": 0,
+            "steps": 10,
+            "registers": {
+              "x0": "0x0000000000000000",
+              "x1": "0x0000000000000000",
+              "x2": "0x0000000000000000",
+              "x3": "0x0000000000000000",
+              "x4": "0x0000000000000000",
+              "x5": "0xfedcba9876543210",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x5555aaaacccc3333",
+              "x8": "0x0000000002000800",
+              "x9": "0x1122334455667788",
+              "x10": "0x0000000000000000",
+              "x11": "0x0123456789abcdef",
+              "x12": "0x01236789abcdef45",
+              "x13": "0x0000000000000000",
+              "x14": "0x0000000000000000",
+              "x15": "0x0000000000000000",
+              "x16": "0x0000000000000000",
+              "x17": "0x000000000000005d",
+              "x18": "0x0000000000000000",
+              "x19": "0x0000000000000000",
+              "x20": "0x0000000000000000",
+              "x21": "0x0000000000000000",
+              "x22": "0x0000000000000000",
+              "x23": "0x0000000000000000",
+              "x24": "0x0000000000000000",
+              "x25": "0x0000000000000000",
+              "x26": "0x0000000000000000",
+              "x27": "0x0000000000000000",
+              "x28": "0xfedcba9876543210",
+              "x29": "0x0123456789abcdef",
+              "x30": "0x0000000000000005",
+              "x31": "0x0000000000000006"
+            },
+            "memory": "00112233445566778899aabbccddeeff0001020304050607",
+            "trace": [
+              {
+                "pc": "0x100b0",
+                "word": "00028593",
+                "asm": "addi x11,x5,0",
+                "result": "0x0123456789abcdef"
+              },
+              {
+                "pc": "0x100b4",
+                "word": "00030293",
+                "asm": "addi x5,x6,0",
+                "result": "0xfedcba9876543210"
+              },
+              {
+                "pc": "0x100b8",
+                "word": "00058313",
+                "asm": "addi x6,x11,0",
+                "result": "0x0123456789abcdef"
+              },
+              {
+                "pc": "0x100bc",
+                "word": "00028e13",
+                "asm": "addi x28,x5,0",
+                "result": "0xfedcba9876543210"
+              },
+              {
+                "pc": "0x100c0",
+                "word": "00500f13",
+                "asm": "addi x30,x0,5",
+                "result": "0x0000000000000005"
+              },
+              {
+                "pc": "0x100c4",
+                "word": "00030e93",
+                "asm": "addi x29,x6,0",
+                "result": "0x0123456789abcdef"
+              },
+              {
+                "pc": "0x100c8",
+                "word": "00600f93",
+                "asm": "addi x31,x0,6",
+                "result": "0x0000000000000006"
+              },
+              {
+                "pc": "0x100cc",
+                "word": "00000513",
+                "asm": "addi x10,x0,0",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x100d0",
+                "word": "05d00893",
+                "asm": "addi x17,x0,93",
+                "result": "0x000000000000005d"
+              },
+              {
+                "pc": "0x100d4",
+                "word": "00000073",
+                "asm": "ecall",
+                "status": 0
+              }
+            ]
+          },
+          {
+            "kind": "state",
+            "image_sha256": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
+            "image_bytes": 216,
+            "initial": "examples/state.json",
+            "initial_file_sha256": "998a2c12f37e81f41c7a5876142e09df96065468fbeed7ca1921e60ccac21855",
+            "modified": true,
+            "initial_registers": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1393753992385309920,
+              18072625123130680133,
+              6149008516801377075,
+              33556480,
+              1234605616436508552,
+              0,
+              0,
+              82023059213381445,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "initial_ram_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
+            "expected_registers": {
+              "5": 18072625123130680133,
+              "6": 1393753992385309920,
+              "28": 18072625123130680133,
+              "29": 1393753992385309920,
+              "30": 5,
+              "31": 6
+            },
+            "expected_reads": [],
+            "memory_sha256": "446bbab7cecc735df88eaf338b45c7049807dc7cecc6371addae858533f93de5",
+            "accounting": "no stream heap or stack in state ABI",
+            "status": 0,
+            "steps": 10,
+            "registers": {
+              "x0": "0x0000000000000000",
+              "x1": "0x0000000000000000",
+              "x2": "0x0000000000000000",
+              "x3": "0x0000000000000000",
+              "x4": "0x0000000000000000",
+              "x5": "0xfacedccbef012345",
+              "x6": "0x13579bdf2468ace0",
+              "x7": "0x5555aaaacccc3333",
+              "x8": "0x0000000002000800",
+              "x9": "0x1122334455667788",
+              "x10": "0x0000000000000000",
+              "x11": "0x13579bdf2468ace0",
+              "x12": "0x01236789abcdef45",
+              "x13": "0x0000000000000000",
+              "x14": "0x0000000000000000",
+              "x15": "0x0000000000000000",
+              "x16": "0x0000000000000000",
+              "x17": "0x000000000000005d",
+              "x18": "0x0000000000000000",
+              "x19": "0x0000000000000000",
+              "x20": "0x0000000000000000",
+              "x21": "0x0000000000000000",
+              "x22": "0x0000000000000000",
+              "x23": "0x0000000000000000",
+              "x24": "0x0000000000000000",
+              "x25": "0x0000000000000000",
+              "x26": "0x0000000000000000",
+              "x27": "0x0000000000000000",
+              "x28": "0xfacedccbef012345",
+              "x29": "0x13579bdf2468ace0",
+              "x30": "0x0000000000000005",
+              "x31": "0x0000000000000006"
+            },
+            "memory": "00112233445566778899aabbccddeeff0001020304050607",
+            "trace": [
+              {
+                "pc": "0x100b0",
+                "word": "00028593",
+                "asm": "addi x11,x5,0",
+                "result": "0x13579bdf2468ace0"
+              },
+              {
+                "pc": "0x100b4",
+                "word": "00030293",
+                "asm": "addi x5,x6,0",
+                "result": "0xfacedccbef012345"
+              },
+              {
+                "pc": "0x100b8",
+                "word": "00058313",
+                "asm": "addi x6,x11,0",
+                "result": "0x13579bdf2468ace0"
+              },
+              {
+                "pc": "0x100bc",
+                "word": "00028e13",
+                "asm": "addi x28,x5,0",
+                "result": "0xfacedccbef012345"
+              },
+              {
+                "pc": "0x100c0",
+                "word": "00500f13",
+                "asm": "addi x30,x0,5",
+                "result": "0x0000000000000005"
+              },
+              {
+                "pc": "0x100c4",
+                "word": "00030e93",
+                "asm": "addi x29,x6,0",
+                "result": "0x13579bdf2468ace0"
+              },
+              {
+                "pc": "0x100c8",
+                "word": "00600f93",
+                "asm": "addi x31,x0,6",
+                "result": "0x0000000000000006"
+              },
+              {
+                "pc": "0x100cc",
+                "word": "00000513",
+                "asm": "addi x10,x0,0",
+                "result": "0x0000000000000000"
+              },
+              {
+                "pc": "0x100d0",
+                "word": "05d00893",
+                "asm": "addi x17,x0,93",
+                "result": "0x000000000000005d"
+              },
+              {
+                "pc": "0x100d4",
+                "word": "00000073",
+                "asm": "ecall",
+                "status": 0
+              }
+            ]
+          }
+        ]
+      },
+      "examples/Pointer.vt": {
+        "program": "examples/Pointer.vt",
+        "compile": {
+          "steps": 6835778,
+          "allocated": 3537824,
+          "peak": 1048576,
+          "heap": 1048576,
+          "stack": 4936,
+          "collections": 3,
+          "size": 328,
+          "elf_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+          "input_sha256": "967eeb223314988ff774b6035b4db9e2c88af1ab41f22ea1ab6dc1d66249d4d6",
+          "input_bytes": 555,
+          "output_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
+          "image_bytes": 704424,
+          "status": 0,
+          "claims": 110557,
+          "fresh": 32768,
+          "released": 93739,
+          "live": 16818,
+          "reused": 77789,
+          "normal_seconds": 0.0653,
+          "observer_seconds": 0.1482
         },
         "kernel": "r6",
         "runs": [
@@ -4904,15 +4904,15 @@
   "delta": {
     "steps": {
       "before": 3008511143,
-      "after": 2440752124,
-      "delta": -567759019,
-      "percent": -18.872
+      "after": 2458441707,
+      "delta": -550069436,
+      "percent": -18.284
     },
     "allocated": {
       "before": 456723616,
-      "after": 406586784,
-      "delta": -50136832,
-      "percent": -10.977
+      "after": 412881216,
+      "delta": -43842400,
+      "percent": -9.599
     },
     "peak": {
       "before": 28459648,
@@ -4928,9 +4928,9 @@
     },
     "stack": {
       "before": 208,
-      "after": 13928,
-      "delta": 13720,
-      "percent": 6596.154
+      "after": 8720,
+      "delta": 8512,
+      "percent": 4092.308
     },
     "collections": {
       "before": 1138,
@@ -4940,9 +4940,9 @@
     },
     "size": {
       "before": 766456,
-      "after": 702560,
-      "delta": -63896,
-      "percent": -8.337
+      "after": 704424,
+      "delta": -62032,
+      "percent": -8.093
     }
   }
 }

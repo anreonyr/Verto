@@ -1,15 +1,15 @@
 {
-  "module": "567eaaaa424ffe1e28389b31a1ec84be21c7f3466dcbd6d5eadbec6497fffcee",
+  "module": "7bbe115dc8b6b09267509540946eae14d25d0fea5b2b4261875dae3ecc78804f",
   "build": {
-    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+    "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
     "source": "d28a81bd62036d27e002120485c28aabe23ebf0bef4bf40ad4058e9ccb62ff1a",
     "elf": "72a5123d320bc58355e90ddf161b8f13a76b5e039fd5035aab6cc5a1c3235a8a",
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 43236159,
+      "steps": 44402980,
       "heap": 2097152,
-      "stack": 13928,
+      "stack": 3392,
       "size": 11768
     }
   },

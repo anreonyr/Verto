@@ -128,8 +128,16 @@ cmp build/frames.json logs/r1/frames.json
 
 ## R5 · 在普通指令分支直接翻转奇偶位
 
-以 [9cd3c2a](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L66-L72) 为基准。从 499 个 Invert 的保存位置回到最外层 AlignPackets，按实际进入顺序确认 500 个等待位置。两个调用者都从 `.` 开始，标签只传递，普通指令只在两种确定位之间转换。变更范围为 [AlignPackets](src/Target/Image/Relocation.vt#L66-L72) 的最后两个分支。修改没有涉及地址递增、Core、Runtime 和寄存器绑定。
+以 [9cd3c2a](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L66-L72) 为基准。从 499 个 Invert 的保存位置回到最外层 AlignPackets，按实际进入顺序确认 500 个等待位置。两个调用者都从 `.` 开始，标签只传递，普通指令只在两种确定位之间转换。变更范围为 [AlignPackets](https://github.com/anreonyr/Verto/blob/93876bf78ecf08065ed742084dfd3acc44f8c3bb/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L66-L72) 的最后两个分支。修改没有涉及地址递增、Core、Runtime 和寄存器绑定。
 
 [回归](docs/Verification.md#指令对齐复验) 纳入 T1。两个入口的 126 种排列、20 组观察、14 组长串与三种破坏性对照分别核对补齐、失败顺序和栈增长。[实际轨迹](logs/r5/trace.json) 区分了对齐内外的 Invert。[成本表](docs/Costs.md#指令对齐的同输入对照) 对两份源码分别固定输入，并记录新峰值所在位置。
 
-采用 R4 的记录种子。冻结的 r5 检查先独立启动，核对执行命令、种子、日志、清单和 28 个检查的退出状态后，与当前版四任务复验一起汇总。开始时间分别见[本轮记录](logs/final/summary.json)的 `history_started_utc` 和 `started_utc`。直接复验使用 `sh verify.sh --replay logs/final/summary.json`。
+采用 R4 的记录种子。冻结的 r5 检查先独立启动，核对执行命令、种子、日志、清单和 28 个检查的退出状态后，与当前版四任务复验一起汇总。开始时间分别见[本轮记录](https://github.com/anreonyr/Verto/blob/93876bf78ecf08065ed742084dfd3acc44f8c3bb/document/experiment/compiler-r6/logs/final/summary.json)的 `history_started_utc` 和 `started_utc`。直接复验使用 `sh verify.sh --replay logs/final/summary.json`。
+
+## R6 · 在排布时推进位置
+
+以 [93876bf](https://github.com/anreonyr/Verto/blob/93876bf78ecf08065ed742084dfd3acc44f8c3bb/document/experiment/compiler-r6/README.md) 为基准。旧峰值 347 个读者中，323 个等待 NextPC，18 个等待 AdvanceData，其余 6 个仍有独立工作。[按生成者和读者追踪](logs/r6/trace.json) 确认这些位置都来自 Machine。固定包沿共享地址串前进，块长和越界仍在原来的读取位置观察。普通操作从已经读出的 PC 接续，避免早先保存的起点持有后面的全部地址。详见[推导](docs/Architecture.md#位置推进何时可以完成)和[两份输入的实测](docs/Costs.md#位置推进的同输入对照)。
+
+[114 个用例和 36 组增长样本](docs/Verification.md#位置推进复验) 纳入 T1，另做 4 种单点破坏、前端和项目差分、三代程序对照及两组初态重放。保留固定头之外的合成混排样本。它揭示了读取许多带不同 Data 前缀的旧位置时反复走块长的代价。
+
+重放 R5 的种子。冻结的 r5 检查先独立启动，核对命令、日志摘要、种子、清单和 28 个退出状态后与本轮四任务检查汇总。两次开始时间记在[本轮记录](logs/final/summary.json)的 `history_started_utc` 和 `started_utc` 中。全量重放用 `sh verify.sh --replay logs/final/summary.json`。

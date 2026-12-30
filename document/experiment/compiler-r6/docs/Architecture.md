@@ -104,8 +104,8 @@ Left x =>
 | 写入者 | 中间表的读者 | 保留到哪一步 |
 |---|---|---|
 | [BindKey](../src/Structure/Name.vt#L59) | [GroupRows](../src/Compilation/Loop.vt#L121) 的下一组规则就可能查询此前的定义。可达性、共享和名字分配也交错读写 | [Seek](../src/Structure/Name.vt#L61) 保留跳过的桶。命中后把整行放在已有行前，尾部原样交回，旧值无需先读 |
-| [Measure](../src/Target/Image/Address.vt#L45) | [PlaceCode](../src/Target/Image/Stream.vt#L25) 从空表开始。排布期间读的是另一张符号表。短跳布局可能整次被舍弃，最终由 [Image](../src/Target/Image/Stream.vt#L19) 取用标签 | [Insert](../src/Structure/Name.vt#L68) 只把桶键和原行放到逆序串的头部。地址表达式 Virtual 仍可悬挂 |
-| [Locate](../src/Target/Image/Relocation.vt#L17) | 机器字排布完毕后才有位置查询，例如 [GatePackets](../src/Target/Image/Relocation.vt#L56) 和 [StateBytes](../src/Target/Image/State.vt#L19) | 复用相同的标签串和 [IndexLabels](../src/Structure/Name.vt#L72)。只保留 WordAt 所需的位置和半包选择 |
+| [Measure](../src/Target/Image/Address.vt#L55) | [PlaceCode](../src/Target/Image/Stream.vt#L25) 从空表开始。排布期间读的是另一张符号表。短跳布局可能整次被舍弃，最终由 [Image](../src/Target/Image/Stream.vt#L19) 取用标签 | [Insert](../src/Structure/Name.vt#L68) 只把桶键和原行放到逆序串的头部。地址表达式 Virtual 仍可悬挂 |
+| [Locate](../src/Target/Image/Relocation.vt#L26) | 机器字排布完毕后才有位置查询，例如 [GatePackets](../src/Target/Image/Relocation.vt#L67) 和 [StateBytes](../src/Target/Image/State.vt#L19) | 复用相同的标签串和 [IndexLabels](../src/Structure/Name.vt#L72)。只保留 WordAt 所需的位置和半包选择 |
 
 两种写入现在共享同一个形状 `[桶键 : 行]`，其中行就是 `[键, 值]`。第一种随时可能在已存在的表上遮蔽。第二种只从空串开始，直到排布结束才交给查询者。原来根据参数个数选择操作的 PrependRow 已移除。
 
@@ -167,8 +167,8 @@ Main _ => Pear
 
 每包有两个指令槽。读完一个前缀后，`.` 表示已用整包，`*` 表示最后一包还差一字。只有两处产生初值。
 
-- [StreamTarget](../src/Target/Build.vt#L30) 把进程入口、入口表和运行时指令交给 [AlignStream](../src/Target/Image/Relocation.vt#L65)。它传入 `.` 和符号寄存器 Zero。镜像头在对齐范围之外。
-- [StateImage](../src/Target/Image/State.vt#L11) 把直接代码和 [StateExit](../src/Target/System/State.vt#L5) 的三条指令一起交给 [AlignCode](../src/Target/Image/Relocation.vt#L64)。它传入 `.` 和物理寄存器 0。可选的 [StateErrors](../src/Target/System/State.vt#L12) 后接，另有六条指令。[Gate](../src/Target/ISA/RV64I/Indirect.vt#L9) 直接使用 Locate，不经过这两处对齐。
+- [StreamTarget](../src/Target/Build.vt#L30) 把进程入口、入口表和运行时指令交给 [AlignStream](../src/Target/Image/Relocation.vt#L76)。它传入 `.` 和符号寄存器 Zero。镜像头在对齐范围之外。
+- [StateImage](../src/Target/Image/State.vt#L11) 把直接代码和 [StateExit](../src/Target/System/State.vt#L5) 的三条指令一起交给 [AlignCode](../src/Target/Image/Relocation.vt#L75)。它传入 `.` 和物理寄存器 0。可选的 [StateErrors](../src/Target/System/State.vt#L12) 后接，另有六条指令。[Gate](../src/Target/ISA/RV64I/Indirect.vt#L9) 直接使用 Locate，不经过这两处对齐。
 
 [R4 的普通指令分支](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L66-L72) 交出原字，把 `Invert parity` 放进下一次调用。下一个输入头只区分标签和指令，直到空尾才要求这一位。若前缀中有 n 条指令，旧位就是在初值上连续应用 n 次 [Invert](../src/Structure/Bits.vt#L100)，中间不读标签名、指令操作数和寄存器。这两个位的翻转都能成功。于是每一步都可以把下一位写进尾部，后续输入仍由下一次匹配读取。
 
@@ -178,9 +178,43 @@ Main _ => Pear
 | 普通指令 | 交出原字，传 `*` | 交出原字，传 `.` | 操作数、余串、补齐寄存器 |
 | 空尾 | 结束 | 补一条 `Addi [zero, zero, 0]` | 偶数时不用寄存器，奇数时构造指令也不强制操作数 |
 
-[AlignPackets](../src/Target/Image/Relocation.vt#L66) 仍先区分空尾，再尝试标签，最后才处理普通指令。标签原样保留，所以 [Locate](../src/Target/Image/Relocation.vt#L17) 能把连续或尾随的标签绑定在原地址。标签键和普通操作数维持各自原来的读取点。只要下一个输入头不能产生，先前的翻转都没有引入可能失败的新观察。按前缀长度归纳，两版在下一步面对相同的输入、相同的奇偶值，交出相同的头，或遇到同一处失败。这里说的是对齐规则能交出的前缀。[Append](../src/Structure/Tree.vt#L51) 仍可先反转完整左串，别的消费者也仍可选择只看一个头。
+[AlignPackets](../src/Target/Image/Relocation.vt#L77) 仍先区分空尾，再尝试标签，最后才处理普通指令。标签原样保留，所以 [Locate](../src/Target/Image/Relocation.vt#L26) 能把连续或尾随的标签绑定在原地址。标签键和普通操作数维持各自原来的读取点。只要下一个输入头不能产生，先前的翻转都没有引入可能失败的新观察。按前缀长度归纳，两版在下一步面对相同的输入、相同的奇偶值，交出相同的头，或遇到同一处失败。这里说的是对齐规则能交出的前缀。[Append](../src/Structure/Tree.vt#L51) 仍可先反转完整左串，别的消费者也仍可选择只看一个头。
 
 这个推导只覆盖两个实际入口能产生的位。绕过入口，把能失败的计算当作初始奇偶位，并只取普通指令的首项，旧规则可以先交出首项，新规则则会先读这个非法初值。同样不能改为完整观察当前元素。若先舍弃第一条指令再读余串，指令载荷里的失败就应保持未观察。见[竞争失败的实测](Verification.md#指令对齐复验)。[Negate](../src/Structure/Bits.vt#L95) 和 [AbsoluteSite](../src/Target/ISA/RV64I/Transfer.vt#L127) 操作的位由输入决定，继续使用 Invert。
+
+### 位置推进何时可以完成
+
+[R5 的 Locate](https://github.com/anreonyr/Verto/blob/93876bf78ecf08065ed742084dfd3acc44f8c3bb/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L13-L32) 把当前位置交给下一行。每个固定包留下一次 NextPC，每块 Data 留下一次 AdvanceData。读取最终地址时，后者先检查当前块是否恰好分成八字节一组，再把推进包数加到更早的地址上。于是有两种相反的顺序。行从前向后读，尚未检查的块长从后向前读。把每一行的终点立刻展开会改变首错。
+
+从三个实际入口出发，[Machine](../src/Target/Build.vt#L19)、StateImage 和 Gate 都用 [Origin](../src/Target/Image/Relocation.vt#L7)。此处可以利用三个有限序列的结构。低位是 0、8 到 248，中位是 0 到 255，高位是相邻页对的首项 0 到 254。后者还为虚拟地址提供加一后的页号。每一项的八位组和包序号的各个位继续共享，推进只看序列外形。
+
+| 当前位置 | 如何得到下一包 | 观察边界 |
+|---|---|---|
+| 低位有后继 | 取低位尾串 | 共享中、高位和两条复位串 |
+| 低位到末尾，中位有后继 | 复用低位起点，取中位尾串 | `0x00f8 → 0x0100` |
+| 低、中位到末尾，高位有后继 | 两条复位串同时复用，取高位尾串 | `0xfff8 → 0x10000` |
+| 三者都到末尾 | [RepeatPC](../src/Target/Image/Address.vt#L23) 的每个头都指向同一个未求值的末次 NextPC | `0xfefff8` 仍可用。读取后继才失败，跳过后继无需成功读它 |
+
+[Addresses](../src/Target/Image/Address.vt#L17) 交出当前值和共享尾串。需要下一项时，[MorePC](../src/Target/Image/Address.vt#L19) 先识别末包，其他情况沿用 [NextPC](../src/Target/Image/Address.vt#L25) 三个分支。即使隔着许多未读地址，取一次尾串只需处理相邻的一次推进。包号位串可能比页序列先用尽。[WordAt](../src/Target/Image/Address.vt#L30) 要求 19 位字位置，[FileSize](../src/Target/Image/Stream.vt#L17) 只要三个八位组。页号 32 仍能给出长度和虚拟地址的字节部分，不能提前要求 WordAt 成功。
+
+[MarkRows](../src/Target/Image/Relocation.vt#L28) 保存半包位、固定包推进后的地址串和待检查的块长。设前缀已越过 f 个固定包、每块有效长度为 8dᵢ 字节。在原来读取地址的位置，[SkipPackets](../src/Target/Image/Relocation.vt#L21) 从第 f 项起再走 Σdᵢ 步。固定步和块长的次序只在地址值上可交换。任何超出末包的步都指向同一失败。读完块长之前不取那次失败，因此即使先有越界、后有坏块，也仍先报坏块。
+
+| 输入 | 消费的位置 | 仍留给读者的工作 |
+|---|---|---|
+| Label | 不推进 | 保存当前位置与半包位。查到标签后才取字地址 |
+| 第一个字、第二个字 | 第一个只换半包位，第二个才取尾串 | [AtWord](../src/Target/Image/Relocation.vt#L45) 只给相对边留下原字位置，其他字丢弃它 |
+| Pointer、Extent、Entry | 各取一个尾串 | 不读取指针键、文件大小或入口地址 |
+| Data | 不立即读取原串 | [DataPackets](../src/Target/Image/Relocation.vt#L16) 从最近一块起，每八项给一步，块尾给零步。零步让空块交出一个头，不递归索要前块的结果。只检查长度，不读字节 |
+| 结束 | 仍只接受整包 | GatePackets 丢弃终点，StateBytes 在取文件大小时才用 [AdvanceData](../src/Target/Image/Relocation.vt#L20)。流程序把同一份起点交给两种布局 |
+
+[R5 的 Measure](https://github.com/anreonyr/Verto/blob/93876bf78ecf08065ed742084dfd3acc44f8c3bb/document/experiment/compiler-r6/src/Target/Image/Address.vt#L45-L64) 只有普通包分支要求当前 PC 非空。[OffsetPC](../src/Target/Image/Address.vt#L58) 先把同一组块长挂在各候选位置的头部，跳过位置只需尾串。[MeasureRows](../src/Target/Image/Address.vt#L61) 依旧先看操作，再按原分支决定是否读头。
+
+- Label 保存当前 Virtual，不推进。Recur 和融合的 Store、Recur 保存第二个字，Reloc 保存第一个字，均前进一包。保存位置时不读字地址。
+- PairFrom 的字面量、TestWord 和 Literal 跳过两包。名字解析和后续操作的失败仍可先于地址越界。
+- 普通包读当前头。此时块长和地址已确定，可以直接用 MorePC 从这个值继续。若用原串的尾部继续，保留的标签或重排起点会使整段后继仍可达。空尾仅交出终点，读取留给消费者。
+- [LayoutCode](../src/Target/Image/Stream.vt#L29) 先看终点的高位。超出短跳范围时，用原起点重新放置 Widen 的输出。两次都没有修改标签已保存的位置。
+
+这个推导以 Origin 及其合法尾串为前提。任意注入一个自身会失败的复位串，不能据此保证推进外形时也安全。[回归与反例](Verification.md#位置推进复验) 还覆盖未被读取的越界、损坏的 Data 和宽跳重排。[资源实测](Costs.md#位置推进的同输入对照) 区分了共享同一位置和重复走块长所需的成本。
 
 ### 错误应归谁
 
@@ -200,7 +234,7 @@ Main _ => Pear
 
 首行是外部名字行，可为空。源码使用 ASCII、LF、四空格层级与 `;;` 注释。简短的树关系直接写出。需要位置时才引入 Cell。引入 `<-` 时要核对局部失败和求值时机，不能把带有失败次序的候选按字母排序。[TakeFirst](../src/Runtime/FreeList.vt#L8) 就地命名 oldHead，把是否能读取后继的判断留给 [AllocateSlot](../src/Runtime/Heap.vt#L5)。
 
-检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,430 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
+检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,438 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
 
 ## 再生和独立修改
 

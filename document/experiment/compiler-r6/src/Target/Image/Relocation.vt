@@ -10,26 +10,37 @@ PagePairs [pages :: [_ : rest]] => ZipWith [Pass, pages, rest]
 
 PacketSize bit => Reverse [., . : WordAt [NextPC [Origin ~], bit]]
 
-AdvanceData
-    [~, pc] => pc
-    [[_, _, _, _, _, _, _, _ : rest], pc] => AdvanceData [rest, NextPC [pc]]
+;; Count complete packets newest row first, only on address demand.
+;; End each row with an explicit zero step so even an empty row
+;; returns a cell without having to read the previous width.
+DataPackets
+    [~, prior] => [~ : prior]
+    [[_, _, _, _, _, _, _, _ : rest], prior] => [. : DataPackets [rest, prior]]
 
-Locate
-    [~, ., pc, labels, rev] => [pc, IndexLabels labels, Reverse rev]
-    [[[?Label : key] : rest], bit, pc, labels, rev]
-        => Locate [rest, bit, pc, Insert [key, WordAt [pc, bit], labels], rev]
-    [[row :: [?Data, raw] : rest], ., pc, labels, rev]
-        => Locate [rest, ., AdvanceData [raw, pc], labels, [row : rev]]
-    [[row :: [?Pointer : _] : rest], ., pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [row : rev]]
-    [[?Extent : rest], ., pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [Extent : rev]]
-    [[?Entry : rest], ., pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [Entry : rev]]
-    [[word : rest], ., pc, labels, rev]
-        => Locate [rest, *, pc, labels, [AtWord [word, WordAt [pc, .]] : rev]]
-    [[word : rest], *, pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [AtWord [word, WordAt [pc, *]] : rev]]
+AdvanceData [count : points] => SkipPackets [count, points]
+SkipPackets
+    [~, [pc : _]] => pc
+    [[~ : count], points] => SkipPackets [count, points]
+    [[. : count], [_ : more]] => SkipPackets [count, more]
+
+Locate [rows, bit, pc, labels, rev] => MarkRows [rows, bit, Addresses pc, ~, labels, rev]
+
+MarkRows
+    [~, ., points, count, labels, rev] => [[count : points], IndexLabels labels, Reverse rev]
+    [[[?Label : key] : rest], bit, points, count, labels, rev]
+        => MarkRows [rest, bit, points, count, Insert [key, WordAt [AdvanceData [count : points], bit], labels], rev]
+    [[row :: [?Data, raw] : rest], ., points, count, labels, rev]
+        => MarkRows [rest, ., points, DataPackets [raw, count], labels, [row : rev]]
+    [[row :: [?Pointer : _] : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [row : rev]]
+    [[?Extent : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [Extent : rev]]
+    [[?Entry : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [Entry : rev]]
+    [[word : rest], ., points, count, labels, rev]
+        => MarkRows [rest, *, points, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], .]] : rev]]
+    [[word : rest], *, points :: [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], *]] : rev]]
 
 AtWord
     [[?Jal, r, [?Label : key]], pc] => [RelativeEdge, Jal, r, pc, key]

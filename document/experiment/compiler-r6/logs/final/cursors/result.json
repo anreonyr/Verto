@@ -1,0 +1,1793 @@
+{
+  "build": {
+    "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+    "source": "0c0cb10dd9cc4c13e7c1eb397ff7e42ea09efb3941ba8925ac76f74aa9965803",
+    "elf": "7915769e3f7c736fa550c238774c18c4ff2e321b8d75fe6a52e1d778afdc746d",
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 239679897,
+      "heap": 4194304,
+      "stack": 6640,
+      "size": 77352
+    }
+  },
+  "cases": {
+    "origin": {
+      "selector": 0,
+      "result": "0000000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 19806,
+        "heap": 23936,
+        "stack": 240,
+        "size": 8
+      }
+    },
+    "empty-data": {
+      "selector": 1,
+      "result": "f8fffe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 244316,
+        "heap": 210432,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "virtual-last": {
+      "selector": 2,
+      "result": "f8ffff0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 243460,
+        "heap": 209600,
+        "stack": 320,
+        "size": 8
+      }
+    },
+    "next-0": {
+      "selector": 3,
+      "result": "0800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 20907,
+        "heap": 24736,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "data-0": {
+      "selector": 4,
+      "result": "0800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22426,
+        "heap": 26016,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "pair-0": {
+      "selector": 5,
+      "result": "0800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22384,
+        "heap": 26048,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "next-240": {
+      "selector": 6,
+      "result": "f800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28561,
+        "heap": 30880,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "data-240": {
+      "selector": 7,
+      "result": "f800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30080,
+        "heap": 32160,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "pair-240": {
+      "selector": 8,
+      "result": "f800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30038,
+        "heap": 32192,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "next-248": {
+      "selector": 9,
+      "result": "0001000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 29007,
+        "heap": 31072,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "data-248": {
+      "selector": 10,
+      "result": "0001000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30543,
+        "heap": 32352,
+        "stack": 328,
+        "size": 8
+      }
+    },
+    "pair-248": {
+      "selector": 11,
+      "result": "0001000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30501,
+        "heap": 32384,
+        "stack": 328,
+        "size": 8
+      }
+    },
+    "next-65528": {
+      "selector": 12,
+      "result": "0000010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 104399,
+        "heap": 92288,
+        "stack": 320,
+        "size": 8
+      }
+    },
+    "data-65528": {
+      "selector": 13,
+      "result": "0000010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 105956,
+        "heap": 93568,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "pair-65528": {
+      "selector": 14,
+      "result": "0000010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 105914,
+        "heap": 93600,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "next-2097144": {
+      "selector": 15,
+      "result": "0000200000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 121814,
+        "heap": 106880,
+        "stack": 320,
+        "size": 8
+      }
+    },
+    "data-2097144": {
+      "selector": 16,
+      "result": "0000200000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 123371,
+        "heap": 108160,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "pair-2097144": {
+      "selector": 17,
+      "result": "0000200000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 123329,
+        "heap": 108192,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "next-16646136": {
+      "selector": 18,
+      "result": "0000fe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 244050,
+        "heap": 209600,
+        "stack": 320,
+        "size": 8
+      }
+    },
+    "data-16646136": {
+      "selector": 19,
+      "result": "0000fe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245607,
+        "heap": 210880,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "pair-16646136": {
+      "selector": 20,
+      "result": "0000fe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245565,
+        "heap": 210912,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "next-16711664": {
+      "selector": 21,
+      "result": "f8fffe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 243759,
+        "heap": 209536,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "data-16711664": {
+      "selector": 22,
+      "result": "f8fffe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245278,
+        "heap": 210816,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "pair-16711664": {
+      "selector": 23,
+      "result": "f8fffe0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245236,
+        "heap": 210848,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "reset-again": {
+      "selector": 24,
+      "result": "1000010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 106373,
+        "heap": 93472,
+        "stack": 440,
+        "size": 8
+      }
+    },
+    "shared-after-carry": {
+      "selector": 25,
+      "result": "000001000000000000010101010101010101010101010000000000010101010101010101010101010100000000000000000000000000000000000000010000000000010101010101010101010101010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 184406,
+        "heap": 128064,
+        "stack": 10416,
+        "size": 84
+      }
+    },
+    "consecutive-labels": {
+      "selector": 26,
+      "result": "000100000000000000010101010100000000000000000000000000000101010101000000000000000000000000000000000000000100000000000000000000000000010101010100000000000000000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 64240,
+        "heap": 50976,
+        "stack": 1456,
+        "size": 84
+      }
+    },
+    "two-packet-literal": {
+      "selector": 27,
+      "result": "0800010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 116811,
+        "heap": 105920,
+        "stack": 424,
+        "size": 8
+      }
+    },
+    "saved-edge": {
+      "selector": 28,
+      "result": "01010101010101010101010101010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 157968,
+        "heap": 111776,
+        "stack": 10240,
+        "size": 19
+      }
+    },
+    "saved-fused": {
+      "selector": 29,
+      "result": "01010101010101010101010101010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 158026,
+        "heap": 111872,
+        "stack": 10240,
+        "size": 19
+      }
+    },
+    "saved-reloc": {
+      "selector": 30,
+      "result": "00010101010101010101010101010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 158013,
+        "heap": 111776,
+        "stack": 10240,
+        "size": 19
+      }
+    },
+    "edge-after-literal": {
+      "selector": 31,
+      "result": "01010000000000000000000000000100000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 119077,
+        "heap": 106688,
+        "stack": 424,
+        "size": 19
+      }
+    },
+    "skipped-then-word": {
+      "selector": 32,
+      "result": "0800010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 106526,
+        "heap": 93728,
+        "stack": 424,
+        "size": 8
+      }
+    },
+    "old-virtual": {
+      "selector": 33,
+      "result": "f8ffff0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 247415,
+        "heap": 212256,
+        "stack": 384,
+        "size": 8
+      }
+    },
+    "old-word": {
+      "selector": 34,
+      "result": "00010101010101010101010101010101010101",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 182179,
+        "heap": 129376,
+        "stack": 10280,
+        "size": 19
+      }
+    },
+    "early-label-final-packet": {
+      "selector": 35,
+      "result": "01",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 296406,
+        "heap": 229664,
+        "stack": 10280,
+        "size": 1
+      }
+    },
+    "early-label-bad-data": {
+      "selector": 36,
+      "result": "00000000000000000000000000000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25889,
+        "heap": 27488,
+        "stack": 320,
+        "size": 19
+      }
+    },
+    "raw-across-page": {
+      "selector": 37,
+      "result": "0800010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 107925,
+        "heap": 94688,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "last-word": {
+      "selector": 38,
+      "result": "01010101010101010101010101010101010101",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 178608,
+        "heap": 126368,
+        "stack": 10240,
+        "size": 19
+      }
+    },
+    "unread-high-bits": {
+      "selector": 39,
+      "result": "0000210000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 39316,
+        "heap": 39616,
+        "stack": 320,
+        "size": 8
+      }
+    },
+    "skip-high-bits": {
+      "selector": 40,
+      "result": "0800200000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 40685,
+        "heap": 40864,
+        "stack": 280,
+        "size": 8
+      }
+    },
+    "unused-key": {
+      "selector": 41,
+      "result": "0800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22122,
+        "heap": 25344,
+        "stack": 240,
+        "size": 8
+      }
+    },
+    "unused-pointer": {
+      "selector": 42,
+      "result": "0800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 21906,
+        "heap": 25056,
+        "stack": 240,
+        "size": 8
+      }
+    },
+    "unused-octet": {
+      "selector": 43,
+      "result": "0800000000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22413,
+        "heap": 25472,
+        "stack": 240,
+        "size": 8
+      }
+    },
+    "unused-data": {
+      "selector": 44,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1908,
+        "heap": 992,
+        "stack": 136,
+        "size": 1
+      }
+    },
+    "unused-next": {
+      "selector": 45,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245198,
+        "heap": 210208,
+        "stack": 440,
+        "size": 1
+      }
+    },
+    "unused-measured": {
+      "selector": 46,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 244963,
+        "heap": 210272,
+        "stack": 384,
+        "size": 1
+      }
+    },
+    "over-edge-unused": {
+      "selector": 47,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245428,
+        "heap": 210592,
+        "stack": 384,
+        "size": 1
+      }
+    },
+    "over-literal-unused": {
+      "selector": 48,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 254862,
+        "heap": 222240,
+        "stack": 384,
+        "size": 1
+      }
+    },
+    "late-edge-unused": {
+      "selector": 49,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 245937,
+        "heap": 211072,
+        "stack": 424,
+        "size": 1
+      }
+    },
+    "late-literal-unused": {
+      "selector": 50,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 255485,
+        "heap": 222848,
+        "stack": 424,
+        "size": 1
+      }
+    },
+    "fault-a": {
+      "selector": 51,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 1202,
+        "heap": 96,
+        "stack": 0,
+        "size": 0
+      },
+      "path": [
+        268435520,
+        268435488,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "fault-b": {
+      "selector": 52,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 1222,
+        "heap": 96,
+        "stack": 0,
+        "size": 0
+      },
+      "path": [
+        268435520,
+        268435488,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "word-overflow": {
+      "selector": 53,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 46931,
+        "heap": 42336,
+        "stack": 1320,
+        "size": 0
+      },
+      "path": [
+        268477696,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "next-overflow": {
+      "selector": 54,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 244163,
+        "heap": 209312,
+        "stack": 320,
+        "size": 0
+      },
+      "path": [
+        268435520,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "data-overflow": {
+      "selector": 55,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 245710,
+        "heap": 210592,
+        "stack": 368,
+        "size": 0
+      },
+      "path": [
+        268645952,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "word-pair-overflow": {
+      "selector": 56,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 245668,
+        "heap": 210624,
+        "stack": 368,
+        "size": 0
+      },
+      "path": [
+        268645984,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "row-before-next": {
+      "selector": 57,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 1949,
+        "heap": 704,
+        "stack": 160,
+        "size": 0
+      },
+      "path": [
+        268436128,
+        268436096,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "row-before-data": {
+      "selector": 58,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 2010,
+        "heap": 864,
+        "stack": 160,
+        "size": 0
+      },
+      "path": [
+        268436288,
+        268436256,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "data-before-next": {
+      "selector": 59,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 2549,
+        "heap": 1216,
+        "stack": 160,
+        "size": 0
+      },
+      "path": [
+        268436640,
+        268436608,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "later-data-first": {
+      "selector": 60,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 2610,
+        "heap": 1376,
+        "stack": 136,
+        "size": 0
+      },
+      "path": [
+        268436800,
+        268436768,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "later-data-reversed": {
+      "selector": 61,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 2630,
+        "heap": 1376,
+        "stack": 136,
+        "size": 0
+      },
+      "path": [
+        268436800,
+        268436768,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "raw-tail-first": {
+      "selector": 62,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 2818,
+        "heap": 1472,
+        "stack": 136,
+        "size": 0
+      },
+      "path": [
+        268436896,
+        268436864,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "data-after-overflow": {
+      "selector": 63,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 245928,
+        "heap": 210784,
+        "stack": 368,
+        "size": 0
+      },
+      "path": [
+        268646208,
+        268646176,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "measured-before-tail": {
+      "selector": 64,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 245416,
+        "heap": 210240,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268645600,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "edge-tail-first": {
+      "selector": 65,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 245928,
+        "heap": 210816,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268646240,
+        268646208,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-label": {
+      "selector": 66,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 245536,
+        "heap": 210560,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268645984,
+        268645952,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-label": {
+      "selector": 67,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 245911,
+        "heap": 210912,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268646336,
+        268646304,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-edge": {
+      "selector": 68,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 245717,
+        "heap": 210528,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268645952,
+        268645920,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-edge": {
+      "selector": 69,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 246092,
+        "heap": 210880,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268646304,
+        268646272,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-reloc": {
+      "selector": 70,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 245782,
+        "heap": 210528,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268645952,
+        268645920,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-reloc": {
+      "selector": 71,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 246157,
+        "heap": 210880,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268646304,
+        268646272,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-fused": {
+      "selector": 72,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 245822,
+        "heap": 210624,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268646048,
+        268646016,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-fused": {
+      "selector": 73,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 246197,
+        "heap": 210976,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268646400,
+        268646368,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-test": {
+      "selector": 74,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 255226,
+        "heap": 222176,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268657600,
+        268657568,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-test": {
+      "selector": 75,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 255715,
+        "heap": 222656,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268658080,
+        268658048,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-literal": {
+      "selector": 76,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 255291,
+        "heap": 222176,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268657600,
+        268657568,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-literal": {
+      "selector": 77,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 255780,
+        "heap": 222656,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268658080,
+        268658048,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-pair": {
+      "selector": 78,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 255420,
+        "heap": 222304,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268657728,
+        268657696,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-pair": {
+      "selector": 79,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 255909,
+        "heap": 222784,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268658208,
+        268658176,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-lookahead": {
+      "selector": 80,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 4069,
+        "heap": 2752,
+        "stack": 200,
+        "size": 0
+      },
+      "path": [
+        268438176,
+        268438144,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "late-lookahead": {
+      "selector": 81,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 3036,
+        "heap": 1312,
+        "stack": 200,
+        "size": 0
+      },
+      "path": [
+        268436736,
+        268436704,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-literal-key": {
+      "selector": 82,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 246530,
+        "heap": 211264,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268646688,
+        268646656,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "over-to-word": {
+      "selector": 83,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 246239,
+        "heap": 210528,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268645664,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "over-to-literal": {
+      "selector": 84,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 255673,
+        "heap": 222176,
+        "stack": 384,
+        "size": 0
+      },
+      "path": [
+        268645696,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "late-word": {
+      "selector": 85,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 246229,
+        "heap": 210592,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268645824,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "late-to-word": {
+      "selector": 86,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 246806,
+        "heap": 211008,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268645888,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "late-read": {
+      "selector": 87,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 246818,
+        "heap": 211072,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268645824,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "fault-edge": {
+      "selector": 88,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 2964,
+        "heap": 1120,
+        "stack": 144,
+        "size": 0
+      },
+      "path": [
+        268436544,
+        268436512,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "fault-word": {
+      "selector": 89,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 2749,
+        "heap": 896,
+        "stack": 144,
+        "size": 0
+      },
+      "path": [
+        268436320,
+        268436288,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "fault-literal": {
+      "selector": 90,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 3651,
+        "heap": 1984,
+        "stack": 160,
+        "size": 0
+      },
+      "path": [
+        268437408,
+        268437376,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "bad-data-edge": {
+      "selector": 91,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 3708,
+        "heap": 1856,
+        "stack": 176,
+        "size": 0
+      },
+      "path": [
+        268437280,
+        268437248,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "bad-data-label": {
+      "selector": 92,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 3587,
+        "heap": 1888,
+        "stack": 176,
+        "size": 0
+      },
+      "path": [
+        268437312,
+        268437280,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "bad-data-literal": {
+      "selector": 93,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 7944,
+        "heap": 6656,
+        "stack": 288,
+        "size": 0
+      },
+      "path": [
+        268442080,
+        268442048,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "bad-data-word": {
+      "selector": 94,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 3541,
+        "heap": 1632,
+        "stack": 192,
+        "size": 0
+      },
+      "path": [
+        268437056,
+        268437024,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "bad-data-unused": {
+      "selector": 95,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 7582,
+        "heap": 5984,
+        "stack": 288,
+        "size": 1
+      }
+    },
+    "last-data-literal": {
+      "selector": 96,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 247322,
+        "heap": 211936,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268647360,
+        268647328,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "last-data-label": {
+      "selector": 97,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 3687,
+        "heap": 1888,
+        "stack": 176,
+        "size": 0
+      },
+      "path": [
+        268437312,
+        268437280,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "last-data-edge": {
+      "selector": 98,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 3848,
+        "heap": 1856,
+        "stack": 176,
+        "size": 0
+      },
+      "path": [
+        268437280,
+        268437248,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "prefix-enter": {
+      "selector": 99,
+      "result": "0800010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 108494,
+        "heap": 94272,
+        "stack": 432,
+        "size": 8
+      }
+    },
+    "prefix-skip-then-enter": {
+      "selector": 100,
+      "result": "1000010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 109211,
+        "heap": 94752,
+        "stack": 424,
+        "size": 8
+      }
+    },
+    "prefix-literal-enter": {
+      "selector": 101,
+      "result": "1800010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 118899,
+        "heap": 106592,
+        "stack": 424,
+        "size": 8
+      }
+    },
+    "prefix-label": {
+      "selector": 102,
+      "result": "0000020000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 110553,
+        "heap": 96032,
+        "stack": 432,
+        "size": 8
+      }
+    },
+    "prefix-edge": {
+      "selector": 103,
+      "result": "01000000000000000000000000000100000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 111285,
+        "heap": 95296,
+        "stack": 424,
+        "size": 19
+      }
+    },
+    "prefix-shared": {
+      "selector": 104,
+      "result": "0800010000000000010000000000000000000000000001000000001000010000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 128905,
+        "heap": 113088,
+        "stack": 528,
+        "size": 35
+      }
+    },
+    "short-end": {
+      "selector": 105,
+      "result": "f8ff0f0000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 118349,
+        "heap": 102304,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "short-label": {
+      "selector": 106,
+      "result": "f8ff100000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 120204,
+        "heap": 103776,
+        "stack": 368,
+        "size": 8
+      }
+    },
+    "wide-end": {
+      "selector": 107,
+      "result": "1000100000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 122103,
+        "heap": 104320,
+        "stack": 408,
+        "size": 8
+      }
+    },
+    "wide-label": {
+      "selector": 108,
+      "result": "1000110000000000",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 123958,
+        "heap": 105792,
+        "stack": 408,
+        "size": 8
+      }
+    },
+    "last-data-word": {
+      "selector": 109,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 247253,
+        "heap": 211072,
+        "stack": 432,
+        "size": 0
+      },
+      "path": [
+        268646432,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "last-data-edge-word": {
+      "selector": 110,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 247830,
+        "heap": 211488,
+        "stack": 424,
+        "size": 0
+      },
+      "path": [
+        268646432,
+        33554496,
+        0,
+        0,
+        0
+      ],
+      "expected": 0
+    },
+    "bad-data-edge-word": {
+      "selector": 111,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 7987,
+        "heap": 5984,
+        "stack": 288,
+        "size": 0
+      },
+      "path": [
+        268441408,
+        268441376,
+        50348320,
+        50348288,
+        50348288
+      ],
+      "expected": 65
+    },
+    "bad-data-edge-label": {
+      "selector": 112,
+      "result": "",
+      "guest": {
+        "status": 1,
+        "marker": 66,
+        "steps": 8093,
+        "heap": 6240,
+        "stack": 288,
+        "size": 0
+      },
+      "path": [
+        268441664,
+        268441632,
+        50348576,
+        50348544,
+        50348544
+      ],
+      "expected": 66
+    },
+    "bad-data-before-early": {
+      "selector": 113,
+      "result": "59",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 9628,
+        "heap": 7264,
+        "stack": 288,
+        "size": 1
+      }
+    }
+  }
+}

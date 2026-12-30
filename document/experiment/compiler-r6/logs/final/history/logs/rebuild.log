@@ -1,27 +1,27 @@
-rebuilding in /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain
+rebuilding in /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain
 baseline/Verto.elf < work/Bridge.vt -> bridge
 {"status":0,"marker":-1,"steps":1999738629,"heap":19835392,"stack":240,"size":533872}
-235b9d581109fb3f54b44baa4732a2a42373143ce40087475b02c4ce431118cc  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/bridge.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/bridge.elf < work/Verto.vt -> work
+235b9d581109fb3f54b44baa4732a2a42373143ce40087475b02c4ce431118cc  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/bridge.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/bridge.elf < work/Verto.vt -> work
 {"status":0,"marker":-1,"steps":2030584230,"heap":20126144,"stack":240,"size":538048}
-1d15042deb590c4961843221dda0f44323adb1030476ce642e73d3a95ede4da1  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/work.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/work.elf < tree/Verto.vt -> tree
+1d15042deb590c4961843221dda0f44323adb1030476ce642e73d3a95ede4da1  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/work.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/work.elf < tree/Verto.vt -> tree
 {"status":0,"marker":-1,"steps":2088707901,"heap":20525728,"stack":240,"size":547856}
-27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/tree.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/tree.elf < bridge/Pages.vt -> pages
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/tree.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/tree.elf < bridge/Pages.vt -> pages
 {"status":0,"marker":-1,"steps":2092621443,"heap":20545344,"stack":224,"size":548904}
-8c89c3a773501db050041817bfea32df7aea31e0566ce0b7921965782a53666b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/pages.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/pages.elf < tree/Verto.vt -> r3-again
+8c89c3a773501db050041817bfea32df7aea31e0566ce0b7921965782a53666b  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/pages.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/pages.elf < tree/Verto.vt -> r3-again
 {"status":0,"marker":-1,"steps":2089891727,"heap":20525728,"stack":224,"size":547856}
-27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/r3-again.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/pages.elf < release/Verto.vt -> g1
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/r3-again.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/pages.elf < release/Verto.vt -> g1
 {"status":0,"marker":-1,"steps":3002315707,"heap":28459648,"stack":224,"size":766456}
-ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/g1.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/g1.elf < release/Verto.vt -> g2
+ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/g1.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/g1.elf < release/Verto.vt -> g2
 {"status":0,"marker":-1,"steps":3008511143,"heap":28459648,"stack":208,"size":766456}
-ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/g2.elf
-/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/g2.elf < release/Verto.vt -> g3
+ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/g2.elf
+/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/g2.elf < release/Verto.vt -> g3
 {"status":0,"marker":-1,"steps":3008511143,"heap":28459648,"stack":208,"size":766456}
-ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/g3.elf
+ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270  /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/g3.elf
 PASS v15 -> bridge -> work -> r3 -> pages -> g1 = g2 = g3 and template maze
-rebuilt compiler /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r5/frozen/history/chain/g3.elf
+rebuilt compiler /workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r6/frozen/history/chain/g3.elf

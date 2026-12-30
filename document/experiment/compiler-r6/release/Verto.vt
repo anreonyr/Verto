@@ -4102,6 +4102,16 @@ PacketIndex
     [~, _] => ~
     [[x : xs], n] => [[x : n] : PacketIndex [xs, Increment [n]]]
 
+;; A tail is a shared successor. At the last packet, keep the same
+;; unobserved failing position for every remaining request.
+Addresses pc => [pc : MorePC pc]
+
+MorePC
+    pc :: [[_], [_], [_], _] => RepeatPC NextPC [pc]
+    pc => Addresses NextPC [pc]
+
+RepeatPC pc => [pc : RepeatPC pc]
+
 NextPC
     [[[_ : xs :: [_ : _]], y, z, reset]] => [xs, y, z, reset]
     [[[_], [_ : ys :: [_ : _]], z, reset :: [lo, _]]] => [lo, ys, z, reset]
@@ -4130,39 +4140,47 @@ Located
 Virtual [pc :: [[[a : _] : _], [[b : _] : _], [[[_, c] : _] : _], _]]
     => [[a, b, c, 0, 0, 0, 0, 0], WordAt [pc, .]]
 
-;; Accumulate packets in reverse order as we advance the PC. Labels
-;; disappear here. A literal carries its position, never its spelling.
-Measure
-    [~, pc, labels, _, rev] => [pc, IndexLabels labels, rev]
-    [[[?Label, key] : rest], pc, labels, scope, rev]
-        => Measure [rest, pc, Insert [key, Virtual [pc], labels], scope, rev]
+;; Lead with the unresolved data widths. An edge can retain its
+;; address and a literal can skip two packets without reading either.
+Measure [ops, [count : points], labels, scope, rev]
+    => MeasureRows [ops, OffsetPC [count, points], labels, scope, rev]
+
+OffsetPC [count, points :: [_ : more]]
+    => [SkipPackets [count, points] : OffsetPC [count, more]]
+
+MeasureRows
+    [~, [pc : _], labels, _, rev] => [pc, IndexLabels labels, rev]
+    [[[?Label, key] : rest], points :: [pc : _], labels, scope, rev]
+        => MeasureRows [rest, points, Insert [key, Virtual [pc], labels], scope, rev]
     ;; At a loop edge Subject is still live, Result dies at the write. The transfer
     ;; and the jump share one packet. A wide edge retains the two old packets.
-    [[[?Store, i], [?Recur, key] : rest], pc, labels, scope, rev]
-        => Measure [rest, NextPC [pc], labels, scope, [WriteJump [i, key, WordAt [pc, *]] : rev]]
-    [[[?PairFrom, [?Literal, key], to] : rest], pc, labels, scope, rev]
-        => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, PairFrom [to]]
-    [[[?TestWord, key] : rest], pc, labels, scope, rev]
-        => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, TestWord]
-    [[[?Literal, key] : rest], pc, labels, scope, rev]
-        => Place [rest, NextPC [NextPC [pc]], labels, scope, rev, key, No]
-    [[[?Recur, key] : rest], pc, labels, scope, rev]
-        => Measure [rest, NextPC [pc], labels, scope, [Recur [key, WordAt [pc, *]] : rev]]
-    [[[?Reloc, key] : rest], pc, labels, scope, rev]
-        => Measure [rest, NextPC [pc], labels, scope, [Reloc [key, WordAt [pc, .]] : rev]]
-    [[op : rest], pc :: [_ : _], labels, scope, rev]
-        => Measure [rest, NextPC [pc], labels, scope, [op : rev]]
+    [[[?Store, i], [?Recur, key] : rest], [pc : more], labels, scope, rev]
+        => MeasureRows [rest, more, labels, scope, [WriteJump [i, key, WordAt [pc, *]] : rev]]
+    [[[?PairFrom, [?Literal, key], to] : rest], [_, _ : more], labels, scope, rev]
+        => Place [rest, more, labels, scope, rev, key, PairFrom [to]]
+    [[[?TestWord, key] : rest], [_, _ : more], labels, scope, rev]
+        => Place [rest, more, labels, scope, rev, key, TestWord]
+    [[[?Literal, key] : rest], [_, _ : more], labels, scope, rev]
+        => Place [rest, more, labels, scope, rev, key, No]
+    [[[?Recur, key] : rest], [pc : more], labels, scope, rev]
+        => MeasureRows [rest, more, labels, scope, [Recur [key, WordAt [pc, *]] : rev]]
+    [[[?Reloc, key] : rest], [pc : more], labels, scope, rev]
+        => MeasureRows [rest, more, labels, scope, [Reloc [key, WordAt [pc, .]] : rev]]
+    ;; Only this branch needs the current address. Resume there, so a
+    ;; saved edge or a wide-layout retry cannot retain the whole tail.
+    [[op : rest], [pc :: [_ : _] : _], labels, scope, rev]
+        => MeasureRows [rest, MorePC pc, labels, scope, [op : rev]]
 
-Place [rest, pc, labels, scope :: [levels : _], rev, key, save]
-    => Placed [rest, pc, labels, rev, Located [NumericCode [key, levels], key, scope], save, key]
+Place [rest, points, labels, scope :: [levels : _], rev, key, save]
+    => Placed [rest, points, labels, rev, Located [NumericCode [key, levels], key, scope], save, key]
 
 ;; The low word preserves interned identity. Only a defined name has a
 ;; nonzero upper word. The linker resolves it after the last label is placed.
 Placed
-    [rest, pc, labels, rev, [load, 1, n, scope], save, key]
-        => Measure [rest, pc, labels, scope, [Literal [key, n], LoadAt [load, save] : rev]]
-    [rest, pc, labels, rev, [load, page, n, scope], save, _]
-        => Measure [rest, pc, labels, scope, [Literal [[0, n, page, 3, 0, 0, 0, 0]], LoadAt [load, save] : rev]]
+    [rest, points, labels, rev, [load, 1, n, scope], save, key]
+        => MeasureRows [rest, points, labels, scope, [Literal [key, n], LoadAt [load, save] : rev]]
+    [rest, points, labels, rev, [load, page, n, scope], save, _]
+        => MeasureRows [rest, points, labels, scope, [Literal [[0, n, page, 3, 0, 0, 0, 0]], LoadAt [load, save] : rev]]
 
 LoadAt
     [load, [?PairFrom, to]] => PairFrom [load, to]
@@ -5337,26 +5355,37 @@ PagePairs [pages :: [_ : rest]] => ZipWith [Pass, pages, rest]
 
 PacketSize bit => Reverse [., . : WordAt [NextPC [Origin ~], bit]]
 
-AdvanceData
-    [~, pc] => pc
-    [[_, _, _, _, _, _, _, _ : rest], pc] => AdvanceData [rest, NextPC [pc]]
+;; Count complete packets newest row first, only on address demand.
+;; End each row with an explicit zero step so even an empty row
+;; returns a cell without having to read the previous width.
+DataPackets
+    [~, prior] => [~ : prior]
+    [[_, _, _, _, _, _, _, _ : rest], prior] => [. : DataPackets [rest, prior]]
 
-Locate
-    [~, ., pc, labels, rev] => [pc, IndexLabels labels, Reverse rev]
-    [[[?Label : key] : rest], bit, pc, labels, rev]
-        => Locate [rest, bit, pc, Insert [key, WordAt [pc, bit], labels], rev]
-    [[row :: [?Data, raw] : rest], ., pc, labels, rev]
-        => Locate [rest, ., AdvanceData [raw, pc], labels, [row : rev]]
-    [[row :: [?Pointer : _] : rest], ., pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [row : rev]]
-    [[?Extent : rest], ., pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [Extent : rev]]
-    [[?Entry : rest], ., pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [Entry : rev]]
-    [[word : rest], ., pc, labels, rev]
-        => Locate [rest, *, pc, labels, [AtWord [word, WordAt [pc, .]] : rev]]
-    [[word : rest], *, pc, labels, rev]
-        => Locate [rest, ., NextPC [pc], labels, [AtWord [word, WordAt [pc, *]] : rev]]
+AdvanceData [count : points] => SkipPackets [count, points]
+SkipPackets
+    [~, [pc : _]] => pc
+    [[~ : count], points] => SkipPackets [count, points]
+    [[. : count], [_ : more]] => SkipPackets [count, more]
+
+Locate [rows, bit, pc, labels, rev] => MarkRows [rows, bit, Addresses pc, ~, labels, rev]
+
+MarkRows
+    [~, ., points, count, labels, rev] => [[count : points], IndexLabels labels, Reverse rev]
+    [[[?Label : key] : rest], bit, points, count, labels, rev]
+        => MarkRows [rest, bit, points, count, Insert [key, WordAt [AdvanceData [count : points], bit], labels], rev]
+    [[row :: [?Data, raw] : rest], ., points, count, labels, rev]
+        => MarkRows [rest, ., points, DataPackets [raw, count], labels, [row : rev]]
+    [[row :: [?Pointer : _] : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [row : rev]]
+    [[?Extent : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [Extent : rev]]
+    [[?Entry : rest], ., [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [Entry : rev]]
+    [[word : rest], ., points, count, labels, rev]
+        => MarkRows [rest, *, points, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], .]] : rev]]
+    [[word : rest], *, points :: [_ : more], count, labels, rev]
+        => MarkRows [rest, ., more, count, labels, [AtWord [word, WordAt [AdvanceData [count : points], *]] : rev]]
 
 AtWord
     [[?Jal, r, [?Label : key]], pc] => [RelativeEdge, Jal, r, pc, key]
@@ -6063,8 +6092,8 @@ StateImage code => StateBytes Locate [
     ~
 ]
 
-StateBytes [pc, labels, rows]
-    => ImageWords [rows, FileSize [pc], ~, [Alphabet [CodeRange ~], [Numbers ~, ~, labels]]]
+StateBytes [points, labels, rows]
+    => ImageWords [rows, FileSize [AdvanceData points], ~, [Alphabet [CodeRange ~], [Numbers ~, ~, labels]]]
 
 ;; @source Main.vt
 ;; Read one source or project, settle its endpoints and either emit an image or report a requested diagnostic.

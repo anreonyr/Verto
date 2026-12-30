@@ -1,0 +1,395 @@
+{
+  "build": {
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+    "source": "218a3b60bee5c707bc42a1e9c085a636cd708b956bad5758c627ff44cb5e38de",
+    "elf": "ee1e5c7da5f6a8f9c158e02872064b40aafda0963cbd938a1b8ddfb5e5ca0135",
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 119101608,
+      "heap": 4194304,
+      "stack": 13928,
+      "size": 40104
+    }
+  },
+  "samples": {
+    "words": {
+      "32": {
+        "packets": 32,
+        "output": "2e22fd435060cd5d3cf5e3ef39f79e198b35bd2c4af31974db36601b3a2f4c91",
+        "status": 0,
+        "marker": -1,
+        "steps": 51419,
+        "heap": 48256,
+        "stack": 1424,
+        "size": 8
+      },
+      "256": {
+        "packets": 256,
+        "output": "8191cd68605104a22123bf9c69bf764bd7afb3053626cdb1eec15185dc20f1d8",
+        "status": 0,
+        "marker": -1,
+        "steps": 226496,
+        "heap": 171456,
+        "stack": 10384,
+        "size": 8
+      },
+      "1024": {
+        "packets": 1024,
+        "output": "4c6d7e0c6891e6a9fa287ec16b85caf8bc7b4cf40e3d750591fb47e7e0403a9b",
+        "status": 0,
+        "marker": -1,
+        "steps": 829948,
+        "heap": 596544,
+        "stack": 41104,
+        "size": 8
+      },
+      "8193": {
+        "packets": 8193,
+        "output": "f76c6429200ee5e02c13b162202bef1ac5984a7a5797e1c03dbe0e0ca07b17da",
+        "status": 0,
+        "marker": -1,
+        "steps": 12289354,
+        "heap": 4304064,
+        "stack": 327864,
+        "size": 8
+      }
+    },
+    "blocks": {
+      "32": {
+        "packets": 32,
+        "output": "2e22fd435060cd5d3cf5e3ef39f79e198b35bd2c4af31974db36601b3a2f4c91",
+        "status": 0,
+        "marker": -1,
+        "steps": 51919,
+        "heap": 48256,
+        "stack": 2704,
+        "size": 8
+      },
+      "256": {
+        "packets": 256,
+        "output": "8191cd68605104a22123bf9c69bf764bd7afb3053626cdb1eec15185dc20f1d8",
+        "status": 0,
+        "marker": -1,
+        "steps": 230356,
+        "heap": 171456,
+        "stack": 20624,
+        "size": 8
+      },
+      "1024": {
+        "packets": 1024,
+        "output": "4c6d7e0c6891e6a9fa287ec16b85caf8bc7b4cf40e3d750591fb47e7e0403a9b",
+        "status": 0,
+        "marker": -1,
+        "steps": 845328,
+        "heap": 596544,
+        "stack": 82064,
+        "size": 8
+      },
+      "8193": {
+        "packets": 8193,
+        "output": "f76c6429200ee5e02c13b162202bef1ac5984a7a5797e1c03dbe0e0ca07b17da",
+        "status": 0,
+        "marker": -1,
+        "steps": 12597052,
+        "heap": 4194304,
+        "stack": 655584,
+        "size": 8
+      }
+    },
+    "raw": {
+      "32": {
+        "packets": 32,
+        "output": "2e22fd435060cd5d3cf5e3ef39f79e198b35bd2c4af31974db36601b3a2f4c91",
+        "status": 0,
+        "marker": -1,
+        "steps": 43248,
+        "heap": 41280,
+        "stack": 1464,
+        "size": 8
+      },
+      "256": {
+        "packets": 256,
+        "output": "8191cd68605104a22123bf9c69bf764bd7afb3053626cdb1eec15185dc20f1d8",
+        "status": 0,
+        "marker": -1,
+        "steps": 159189,
+        "heap": 114304,
+        "stack": 10424,
+        "size": 8
+      },
+      "1024": {
+        "packets": 1024,
+        "output": "4c6d7e0c6891e6a9fa287ec16b85caf8bc7b4cf40e3d750591fb47e7e0403a9b",
+        "status": 0,
+        "marker": -1,
+        "steps": 559889,
+        "heap": 367360,
+        "stack": 41144,
+        "size": 8
+      },
+      "8193": {
+        "packets": 8193,
+        "output": "f76c6429200ee5e02c13b162202bef1ac5984a7a5797e1c03dbe0e0ca07b17da",
+        "status": 0,
+        "marker": -1,
+        "steps": 6847592,
+        "heap": 2722176,
+        "stack": 327904,
+        "size": 8
+      }
+    },
+    "edges": {
+      "64": {
+        "packets": 64,
+        "output": "7742fdd489d9bb5d06c7b0226404e771ed4a3eee55f9d4ef21a289aae9fc7781",
+        "status": 0,
+        "marker": -1,
+        "steps": 195892,
+        "heap": 135904,
+        "stack": 2800,
+        "size": 72
+      },
+      "128": {
+        "packets": 128,
+        "output": "96b1fe8ce19e94a269c7f7b11bb7f2ee35913b1f10e53f4938fca71e461fa62d",
+        "status": 0,
+        "marker": -1,
+        "steps": 359538,
+        "heap": 238752,
+        "stack": 5360,
+        "size": 136
+      },
+      "256": {
+        "packets": 256,
+        "output": "834191d68c99a90cda33f435eb9013e7f80754b0024b5156fa65bb514fd7cb77",
+        "status": 0,
+        "marker": -1,
+        "steps": 686946,
+        "heap": 444512,
+        "stack": 10480,
+        "size": 264
+      },
+      "512": {
+        "packets": 512,
+        "output": "09e8069aecbd33ce5a2fb75008d88d59e330b51cecf71a88fb0359ce917169b1",
+        "status": 0,
+        "marker": -1,
+        "steps": 1343472,
+        "heap": 857440,
+        "stack": 20720,
+        "size": 520
+      }
+    },
+    "recur": {
+      "32": {
+        "packets": 32,
+        "output": "2e22fd435060cd5d3cf5e3ef39f79e198b35bd2c4af31974db36601b3a2f4c91",
+        "status": 0,
+        "marker": -1,
+        "steps": 45458,
+        "heap": 42144,
+        "stack": 1424,
+        "size": 8
+      },
+      "256": {
+        "packets": 256,
+        "output": "8191cd68605104a22123bf9c69bf764bd7afb3053626cdb1eec15185dc20f1d8",
+        "status": 0,
+        "marker": -1,
+        "steps": 178199,
+        "heap": 122336,
+        "stack": 10384,
+        "size": 8
+      },
+      "1024": {
+        "packets": 1024,
+        "output": "4c6d7e0c6891e6a9fa287ec16b85caf8bc7b4cf40e3d750591fb47e7e0403a9b",
+        "status": 0,
+        "marker": -1,
+        "steps": 636499,
+        "heap": 399968,
+        "stack": 41104,
+        "size": 8
+      },
+      "8193": {
+        "packets": 8193,
+        "output": "f76c6429200ee5e02c13b162202bef1ac5984a7a5797e1c03dbe0e0ca07b17da",
+        "status": 0,
+        "marker": -1,
+        "steps": 7384298,
+        "heap": 2792832,
+        "stack": 327864,
+        "size": 8
+      }
+    },
+    "literal": {
+      "32": {
+        "packets": 64,
+        "output": "01f629f0807a547c90252f658557d888852aec7555ccbdf041134e56a6755ede",
+        "status": 0,
+        "marker": -1,
+        "steps": 108249,
+        "heap": 108576,
+        "stack": 2704,
+        "size": 8
+      },
+      "256": {
+        "packets": 512,
+        "output": "a02ae51509464de11084e34346a86574191b861de2cb5cf064661b459c9bc9e4",
+        "status": 0,
+        "marker": -1,
+        "steps": 627773,
+        "heap": 585696,
+        "stack": 20624,
+        "size": 8
+      },
+      "1024": {
+        "packets": 2048,
+        "output": "46386ff0eccd7a7871daa3122b418bbf8e0d0180eca74808a53b2c3ed970f50e",
+        "status": 0,
+        "marker": -1,
+        "steps": 4089803,
+        "heap": 1048576,
+        "stack": 82064,
+        "size": 8
+      },
+      "8193": {
+        "packets": 16386,
+        "output": "20a0badb4abab386c9344d8ae01d9bdd373ca9230b5fce39baf4fe2cd5fd33ae",
+        "status": 0,
+        "marker": -1,
+        "steps": 39194447,
+        "heap": 8388608,
+        "stack": 655584,
+        "size": 8
+      }
+    },
+    "empty": {
+      "32": {
+        "packets": 0,
+        "output": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "status": 0,
+        "marker": -1,
+        "steps": 32703,
+        "heap": 32544,
+        "stack": 1336,
+        "size": 8
+      },
+      "256": {
+        "packets": 0,
+        "output": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "status": 0,
+        "marker": -1,
+        "steps": 119391,
+        "heap": 89888,
+        "stack": 10296,
+        "size": 8
+      },
+      "1024": {
+        "packets": 0,
+        "output": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "status": 0,
+        "marker": -1,
+        "steps": 416607,
+        "heap": 286496,
+        "stack": 41016,
+        "size": 8
+      },
+      "8193": {
+        "packets": 0,
+        "output": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "status": 0,
+        "marker": -1,
+        "steps": 4004525,
+        "heap": 2009440,
+        "stack": 327776,
+        "size": 8
+      }
+    },
+    "mixed": {
+      "64": {
+        "packets": 128,
+        "output": "e20893c880aba099680b5e92a46a771d82b88f275be4460c64845cf5799ba678",
+        "status": 0,
+        "marker": -1,
+        "steps": 251546,
+        "heap": 171168,
+        "stack": 7920,
+        "size": 72
+      },
+      "128": {
+        "packets": 256,
+        "output": "0aa11e8ea12cac54c265ad7e956aef657a918f68f08b4c8f582fefff7a7a2935",
+        "status": 0,
+        "marker": -1,
+        "steps": 470882,
+        "heap": 309344,
+        "stack": 15600,
+        "size": 136
+      },
+      "256": {
+        "packets": 512,
+        "output": "094248c3f5ff0b1c05a58ed80748afdfc726a7b78cd0f6ee9554c74f5e209908",
+        "status": 0,
+        "marker": -1,
+        "steps": 911264,
+        "heap": 587104,
+        "stack": 30960,
+        "size": 264
+      },
+      "512": {
+        "packets": 1024,
+        "output": "c45423b1e7c2acd8f1b71f612fe41f664296602faebccaa0e870536280158ed3",
+        "status": 0,
+        "marker": -1,
+        "steps": 2194961,
+        "heap": 1048576,
+        "stack": 61680,
+        "size": 520
+      }
+    },
+    "recur-read": {
+      "64": {
+        "packets": 64,
+        "output": "082436087aa9dac4bb458b8f6d5062ef9c300759acbcff130e45bc7288baff4d",
+        "status": 0,
+        "marker": -1,
+        "steps": 136799,
+        "heap": 84672,
+        "stack": 2800,
+        "size": 72
+      },
+      "128": {
+        "packets": 128,
+        "output": "9a33ce2375a8266f1ee39811a2bd8183ca5f560f230e911a746b6b0d71503fb0",
+        "status": 0,
+        "marker": -1,
+        "steps": 241341,
+        "heap": 136320,
+        "stack": 5360,
+        "size": 136
+      },
+      "256": {
+        "packets": 256,
+        "output": "8656ee116095c0757d4ecbd12b3eac9ef6411a4e99e3f0488200b4b429ff4332",
+        "status": 0,
+        "marker": -1,
+        "steps": 450541,
+        "heap": 239680,
+        "stack": 10480,
+        "size": 264
+      },
+      "512": {
+        "packets": 512,
+        "output": "02bbc1340ff54c248923c6181f6f52a4e38b2bbd8d4b099866f109d9e8f9746a",
+        "status": 0,
+        "marker": -1,
+        "steps": 870651,
+        "heap": 447808,
+        "stack": 20720,
+        "size": 520
+      }
+    }
+  }
+}

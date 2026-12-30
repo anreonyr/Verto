@@ -1,11 +1,11 @@
 {
   "passed": true,
   "documents": {
-    "Architecture": "89d08eaaada6c029417b0b840faa1cad05c5be1148fba3f2a452e1e4403502f1",
+    "Architecture": "3a857766e23e93efbbb1f446ffa7bb8dc1b4e1acba5b5d965da38002b900e76c",
     "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
-    "Bootstrap": "00ed39983a516f4272f5a69a66b8bba4774752f5e5b2eb944593787768264d0b",
-    "Verification": "ba8c6484d8eb67cb0e6199cc7d31648c557aa809247695e399a10bc20a146bd5",
-    "Costs": "3ff2cbbe8a5b6db0548dc17fc1b24e6e434636b8c7bd8465fecc4517833523ab"
+    "Bootstrap": "eb09e4dee618650da4b46edd3ad110058fcf7abd4b3eb82de57daa7a25d7f4b7",
+    "Verification": "a57cee1421a460a5991c88d737d1e43a696322bd98034445b87f6309077adf69",
+    "Costs": "d3f7dae2d4da35b2d3a7d9734c542ce815cae22ebace19b202eec29acecbe08c"
   },
   "linked_names": {
     "SaveAcross": [
@@ -389,6 +389,54 @@
     "AbsoluteSite": [
       "Architecture"
     ],
+    "Machine": [
+      "Architecture"
+    ],
+    "Origin": [
+      "Architecture"
+    ],
+    "RepeatPC": [
+      "Architecture"
+    ],
+    "Addresses": [
+      "Architecture"
+    ],
+    "MorePC": [
+      "Architecture"
+    ],
+    "NextPC": [
+      "Architecture"
+    ],
+    "WordAt": [
+      "Architecture"
+    ],
+    "FileSize": [
+      "Architecture"
+    ],
+    "MarkRows": [
+      "Architecture"
+    ],
+    "SkipPackets": [
+      "Architecture"
+    ],
+    "AtWord": [
+      "Architecture"
+    ],
+    "DataPackets": [
+      "Architecture"
+    ],
+    "AdvanceData": [
+      "Architecture"
+    ],
+    "OffsetPC": [
+      "Architecture"
+    ],
+    "MeasureRows": [
+      "Architecture"
+    ],
+    "LayoutCode": [
+      "Architecture"
+    ],
     "Explanation": [
       "Architecture"
     ],
@@ -533,24 +581,33 @@
     "NewPair": [
       "Bootstrap"
     ],
-    "Turn": [
+    "Incoming": [
+      "Costs"
+    ],
+    "SegmentHeaders": [
+      "Costs"
+    ],
+    "StreamConstants": [
+      "Costs"
+    ],
+    "ObservationDirectory": [
       "Costs",
+      "Costs"
+    ],
+    "Facts": [
+      "Costs"
+    ],
+    "Slots": [
       "Costs"
     ],
     "TestLiteral": [
       "Costs",
       "Costs"
     ],
-    "NextPC": [
-      "Costs"
-    ],
-    "AdvanceData": [
+    "Turn": [
       "Costs"
     ],
     "Increment": [
-      "Costs"
-    ],
-    "ObservationDirectory": [
       "Costs"
     ]
   },
@@ -625,10 +682,10 @@
   ],
   "measured": {
     "hashes": [
-      "2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d",
-      "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
-      "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
-      "e27752cd7ed55b346cd8867880b53179cc7061382f5ee699562cbb2aa6b2fc08"
+      "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
+      "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58"
     ],
     "generations": [
       "direct",

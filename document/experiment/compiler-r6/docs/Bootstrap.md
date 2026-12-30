@@ -16,15 +16,15 @@ v15 → Bridge → work → tree → Pages → r5
    发行版编译 S → direct
 ```
 
-历史链由 [原始脚本](../history/r5/release/rebuild.sh) 执行，保留 tree 与 r3-again、历史 g1 至 g3 的比较。当前链由 [bootstrap.sh](../tools/bootstrap.sh) 执行。S 共 6,119 行，253,661 字节。下表是当前版本的校验值。
+历史链由 [原始脚本](../history/r5/release/rebuild.sh) 执行，保留 tree 与 r3-again、历史 g1 至 g3 的比较。当前链由 [bootstrap.sh](../tools/bootstrap.sh) 执行。S 共 6,148 行，255,176 字节。下表是当前版本的校验值。
 
 | 对象 | SHA-256 | 解释 |
 |---|---|---|
 | 历史 r5 | `ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270` | 能直接解析 S，无新增种子 |
-| S | `2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d` | 与 release/Verto.vt 逐字节相同 |
-| G1 | `e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10` | 自己运行于 r5 内核，已经知道怎样生成新 Runtime |
-| G2、G3、direct、发行 ELF | `9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa` | 自己和所生成的流程序都用新 Runtime |
-| 关闭旧分派的稳定代 | `e27752cd7ed55b346cd8867880b53179cc7061382f5ee699562cbb2aa6b2fc08` | 独立配置，比较本配置内的连续自编 |
+| S | `eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b` | 与 release/Verto.vt 逐字节相同 |
+| G1 | `7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5` | 自己运行于 r5 内核，已经知道怎样生成新 Runtime |
+| G2、G3、direct、发行 ELF | `ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293` | 自己和所生成的流程序都用新 Runtime |
+| 关闭旧分派的稳定代 | `90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58` | 独立配置，比较本配置内的连续自编 |
 
 [独立驱动](../tools/independent.py) 另编原始 v15 Guest.c，从重建过的 r5 比对每代。再向只有 guest、G2 及源码的目录送入输入，清空环境，在客体只可用字节读写和退出服务的条件下重建 G3，另编并执行四个流程序。[隔离结果](../logs/final/independent/result.json) 和 [各代另编九个程序](../logs/final/measure/report.json) 分别回答是否依赖历史文件和是否仍能编译其他程序。
 
@@ -71,5 +71,5 @@ v15 → Bridge → work → tree → Pages → r5
 | Kernel 4001 | [RunStream](../src/Runtime/Process.vt#L18)、[StreamTarget](../src/Target/Build.vt#L30)、[LowerStep](../src/Compilation/Dependency.vt#L9) | 逻辑关系、配置组合、依赖和选指令的分界 |
 | MakePair 4176、ClaimSlot 5538 | [NewPair](../src/Runtime/Node.vt#L11)、[AllocateSlot](../src/Runtime/Heap.vt#L5)、[TakeFirst](../src/Runtime/FreeList.vt#L8) | 两个字段写完才发布。重用前读取当前链头 |
 | Scan 5651、Release 5731 | [CollectRoots](../src/Runtime/Collection.vt#L7)、[TraceEdges](../src/Runtime/Collection.vt#L44)、[SweepArena](../src/Runtime/Collection.vt#L68)、[ReturnSlot](../src/Runtime/FreeList.vt#L15) | 不借用活对象的孩子保存遍历状态 |
-| Image 6188 | [Image](../src/Target/Image/Stream.vt#L19)、[Locate](../src/Target/Image/Relocation.vt#L17) | 布局、链接、重定位 |
+| Image 6188 | [Image](../src/Target/Image/Stream.vt#L19)、[Locate](../src/Target/Image/Relocation.vt#L26) | 布局、链接、重定位 |
 | Realize 6283、ScheduleCopies 6784 | [Realize](../src/Machine/Resources.vt#L4)、[ScheduleCopies](../src/Machine/Copy.vt#L7) | 排除活跃资源和处理复制环 |

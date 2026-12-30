@@ -570,6 +570,7 @@ digraph Modules { rankdir=LR;
   "Target/Image/Address.vt" -> "Structure/Tree.vt";
   "Target/Image/Address.vt" -> "Syntax/Token.vt";
   "Target/Image/Address.vt" -> "Target/ISA/RV64I/Encode.vt";
+  "Target/Image/Address.vt" -> "Target/Image/Relocation.vt";
   "Target/Image/Address.vt" -> "Target/Layout/Atoms.vt";
   "Target/Image/Directory.vt" -> "Runtime/Collection.vt";
   "Target/Image/Directory.vt" -> "Runtime/Continuation.vt";

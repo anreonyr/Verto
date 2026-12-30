@@ -1725,13 +1725,16 @@
       "start": 4040
     },
     "Target/Image/Address.vt": {
-      "sha256": "7880bdb750aecf0dc4c4aaecf01b1eae5eeba2d0c59f41cf7ec7ce21c99ca23e",
-      "lines": 110,
+      "sha256": "73fcf343f50f5f41df282166bc9aa0a4b7ae2ca7b17c521f3cc626666d8c9d19",
+      "lines": 128,
       "headers": [],
       "entry": "v2",
       "exports": [
         "Aligned",
         "PacketIndex",
+        "Addresses",
+        "MorePC",
+        "RepeatPC",
         "NextPC",
         "WordAt",
         "Claim",
@@ -1740,6 +1743,8 @@
         "Located",
         "Virtual",
         "Measure",
+        "OffsetPC",
+        "MeasureRows",
         "Place",
         "Placed",
         "LoadAt",
@@ -1778,7 +1783,7 @@
         "ResolveCode",
         "Widen"
       ],
-      "start": 4202
+      "start": 4220
     },
     "Target/ISA/RV64I/Calls.vt": {
       "sha256": "507d01e709bd438bbc0760e946eed351411b5d0278b54d4a0e855f95172c8c69",
@@ -1788,7 +1793,7 @@
       "exports": [
         "Requests"
       ],
-      "start": 4321
+      "start": 4339
     },
     "Runtime/FreeList.vt": {
       "sha256": "3a2d54409a11c190401a989d77d982bf15ea15c2315f39c0d12d5ad447a73abb",
@@ -1808,7 +1813,7 @@
         "TakeFirst",
         "ReturnSlot"
       ],
-      "start": 4367
+      "start": 4385
     },
     "Runtime/Heap.vt": {
       "sha256": "a93087d5d9d11da0f4ffe007c7393fa3fe32f9ae90c2fc5dafe9f53072a1430a",
@@ -1862,7 +1867,7 @@
         "AllocateSlot",
         "AfterSweep"
       ],
-      "start": 4387
+      "start": 4405
     },
     "Runtime/Node.vt": {
       "sha256": "253bae8a2cf26cd1b32328d7dc70dd3970c6b3490f1201528eaf205193f10111",
@@ -1919,7 +1924,7 @@
         "NewPair",
         "Constructors"
       ],
-      "start": 4439
+      "start": 4457
     },
     "Runtime/Collection.vt": {
       "sha256": "15e49c40c05f5e9f94b3bca875afbedb63f9b33d187cf7a6eb3f0cdc4dff0e02",
@@ -1981,7 +1986,7 @@
         "SweepArena",
         "Collector"
       ],
-      "start": 4473
+      "start": 4491
     },
     "Runtime/Continuation.vt": {
       "sha256": "209cecc49fa12d2c6f306f4151efb04a941278b440032683e7851a083bbfe17e",
@@ -2026,7 +2031,7 @@
         "SuspendReader",
         "RestoreReader"
       ],
-      "start": 4560
+      "start": 4578
     },
     "Runtime/Delay.vt": {
       "sha256": "8a13002b57cb3e43046daa8c9fbe32f0a45ea91b655625b87cebc359c11ee2f2",
@@ -2063,7 +2068,7 @@
         "ShareValue",
         "Sharing"
       ],
-      "start": 4589
+      "start": 4607
     },
     "Runtime/Traversal.vt": {
       "sha256": "f97b788b766fd04eebf3021b9e845dec3a874a922c9ed201500c0ce72c213e05",
@@ -2096,7 +2101,7 @@
         "ProofCounter",
         "CompleteTree"
       ],
-      "start": 4657
+      "start": 4675
     },
     "Runtime/Equality.vt": {
       "sha256": "760b0f43d5f58b1afde7e69a82b68d8a5de4fe6afd8121067046cc38f866030f",
@@ -2158,7 +2163,7 @@
         "ComparisonResult",
         "Equality"
       ],
-      "start": 4701
+      "start": 4719
     },
     "Runtime/Atom.vt": {
       "sha256": "e3baf12a1cf0d51b769202e5e2488bb73b715acc14aa2c51257727a9df7801f0",
@@ -2198,7 +2203,7 @@
         "TestLiteral",
         "Constants"
       ],
-      "start": 4826
+      "start": 4844
     },
     "Runtime/Stream.vt": {
       "sha256": "061145c90e548929f18ec8f1d7dc13ebf7b1002c82116c466d4fdac29484a4e4",
@@ -2278,7 +2283,7 @@
         "SendOutput",
         "Stream"
       ],
-      "start": 4889
+      "start": 4907
     },
     "Runtime/Process.vt": {
       "sha256": "1b31361c8c14ac25e9d621f1d0631d1c5de54410fd7f7f11f825dc78fbd65d71",
@@ -2292,7 +2297,7 @@
         "ColdStart",
         "RunStream"
       ],
-      "start": 4995
+      "start": 5013
     },
     "Compilation/Dependency.vt": {
       "sha256": "7129324365f60668ee03cb9fbd9de6882bc04bcdc19150d56b5eb612adeabe64",
@@ -2334,7 +2339,7 @@
         "AddressInput",
         "Mentions"
       ],
-      "start": 5025
+      "start": 5043
     },
     "Target/Layout/Word.vt": {
       "sha256": "5bb5eddbe2d582ccf19932eef1cab9a8daccd1e2257c6f82bcfead9b2ac089d3",
@@ -2358,7 +2363,7 @@
         "WidthBits",
         "FirstBytes"
       ],
-      "start": 5066
+      "start": 5084
     },
     "Target/Layout/Node.vt": {
       "sha256": "1c779fa891df4ca98b3744b1a6d59f02f442167ae617aebde43be8eb78cc28d7",
@@ -2376,7 +2381,7 @@
         "FrameSpace",
         "FrameWidth"
       ],
-      "start": 5127
+      "start": 5145
     },
     "Target/Layout/Payload.vt": {
       "sha256": "413edc666fbdc5b304aaa5be44b5dc428243baf7e847fdc3ad05b16e24a83371",
@@ -2387,7 +2392,7 @@
         "HeadOffset",
         "TailOffset"
       ],
-      "start": 5166
+      "start": 5184
     },
     "Target/ISA/RV64I/Runtime.vt": {
       "sha256": "706cad6a4de284ce5b541719941029dfefbf75ead744c3439e1bf372d5926c8c",
@@ -2413,7 +2418,7 @@
         "LoadFrame",
         "FrameWords"
       ],
-      "start": 5171
+      "start": 5189
     },
     "Target/ISA/RV64I/Copy.vt": {
       "sha256": "4b14a3a2b4ce47ccdbfbc1ebb45f6e5fbe9f8aabf891fc6cc26eb54702045bb6",
@@ -2425,7 +2430,7 @@
         "CopyRegister",
         "RegisterNumber"
       ],
-      "start": 5266
+      "start": 5284
     },
     "Target/Image/ELF.vt": {
       "sha256": "0444f1cb8e8c29357e8d735fb2925e6cd89e9989cfb8083242817db723a358f8",
@@ -2451,11 +2456,11 @@
         "StackGuardPage",
         "StreamConstants"
       ],
-      "start": 5274
+      "start": 5292
     },
     "Target/Image/Relocation.vt": {
-      "sha256": "567eaaaa424ffe1e28389b31a1ec84be21c7f3466dcbd6d5eadbec6497fffcee",
-      "lines": 72,
+      "sha256": "7bbe115dc8b6b09267509540946eae14d25d0fea5b2b4261875dae3ecc78804f",
+      "lines": 83,
       "headers": [
         "RelativeEdge",
         "NextPacket",
@@ -2470,8 +2475,11 @@
         "FirstPage",
         "PagePairs",
         "PacketSize",
+        "DataPackets",
         "AdvanceData",
+        "SkipPackets",
         "Locate",
+        "MarkRows",
         "AtWord",
         "PositionOf",
         "RelativeWord",
@@ -2483,7 +2491,7 @@
         "AlignStream",
         "AlignPackets"
       ],
-      "start": 5328
+      "start": 5346
     },
     "Target/Image/Stream.vt": {
       "sha256": "2564ebcff5855fffd15913adfeaf96ba00035d79d5564ebe524607c6806f2aa4",
@@ -2499,7 +2507,7 @@
         "LayoutCode",
         "LayoutPage"
       ],
-      "start": 5401
+      "start": 5430
     },
     "Target/Build.vt": {
       "sha256": "f505f534f5617626f9905f9ad09d7b5f9f4caa9b29c9ceb4f43834f376ed0fd3",
@@ -2517,7 +2525,7 @@
         "AssembleImage",
         "StreamTarget"
       ],
-      "start": 5436
+      "start": 5465
     },
     "Target/ABI/Location.vt": {
       "sha256": "f8ed9cbf07ce1f4efe1d1be72fd200c8e6a0dc6ce45e0e96e32e91d338da6c39",
@@ -2537,7 +2545,7 @@
         "SignedLow",
         "SignRun"
       ],
-      "start": 5467
+      "start": 5496
     },
     "Machine/Resources.vt": {
       "sha256": "7407f5170890e3124cb8561602306f8cdbb10c7b9df139e91f3295816acb97df",
@@ -2553,7 +2561,7 @@
         "Usable",
         "FreeRegisters"
       ],
-      "start": 5531
+      "start": 5560
     },
     "Target/ISA/RV64I/Condition.vt": {
       "sha256": "4ca4b986edf000aa3c05a39363ea90d4768e3fc9fa11e0acc62ed4f0a63cb300",
@@ -2567,7 +2575,7 @@
         "EmitChoice",
         "ConditionalPlan"
       ],
-      "start": 5571
+      "start": 5600
     },
     "Machine/Snapshot.vt": {
       "sha256": "c89c759929d386884d55ed1178ed243cc48531a1c1d6bdd71b5f2f8ef33887c7",
@@ -2596,7 +2604,7 @@
         "BlockMatch",
         "KnownValue"
       ],
-      "start": 5609
+      "start": 5638
     },
     "Machine/Conflict.vt": {
       "sha256": "043b668661261089f58b8ba10a0ffef74f7681c90a4a5946e2f966a709e753f4",
@@ -2611,7 +2619,7 @@
         "CompareRegion",
         "ByteAgreement"
       ],
-      "start": 5706
+      "start": 5735
     },
     "Machine/Phase.vt": {
       "sha256": "3bf4a41071425edb39f45f66cb7900d14eb7d45b16762a5db9f02b6fcc3c11fd",
@@ -2630,7 +2638,7 @@
         "SingleDestination",
         "DestinationIs"
       ],
-      "start": 5739
+      "start": 5768
     },
     "Target/ISA/RV64I/Transfer.vt": {
       "sha256": "a36ba2acd8854830ca932f28fc7882cd2d739b89953a4a2bcf89339ab731934e",
@@ -2664,7 +2672,7 @@
         "MaskByte",
         "KeepLow"
       ],
-      "start": 5788
+      "start": 5817
     },
     "Target/ISA/RV64I/Address.vt": {
       "sha256": "24a6f6775b177405e291400c4932bbe5149c4ce782de11ac37345086692039e9",
@@ -2676,7 +2684,7 @@
         "IndirectLoad",
         "IndirectStore"
       ],
-      "start": 5930
+      "start": 5959
     },
     "Target/ISA/RV64I/Overlap.vt": {
       "sha256": "ad8d15a0233dc8262e2264a02c3c2e95d4c39e8a75bfa9acafa062db8b6156bb",
@@ -2691,7 +2699,7 @@
         "CheckOverlap",
         "MayStop"
       ],
-      "start": 5958
+      "start": 5987
     },
     "Machine/Copy.vt": {
       "sha256": "0b423f84b334b647a0f944bebda8ad534c13198f8cd5ee1b229d5d41333abe9c",
@@ -2707,10 +2715,10 @@
         "Precede",
         "FinishPlatform"
       ],
-      "start": 6009
+      "start": 6038
     },
     "Target/Image/State.vt": {
-      "sha256": "9fcddb59d851c386a3c5ca0880c06442f6cae640b4e0655b29165d3ec7970cff",
+      "sha256": "4325345456cc2a9d86967d39b0c0c6040d1fa0e9827274eaa7801fbb6d20ff87",
       "lines": 20,
       "headers": [],
       "entry": "v2",
@@ -2719,7 +2727,7 @@
         "StateImage",
         "StateBytes"
       ],
-      "start": 6048
+      "start": 6077
     },
     "Main.vt": {
       "sha256": "70e5d0d989e660f53eeec59ec4a2ea63a36e860237675d0881ff38e162b91c15",
@@ -2738,7 +2746,7 @@
         "Reply",
         "Main"
       ],
-      "start": 6069
+      "start": 6098
     }
   },
   "owners": {
@@ -8472,119 +8480,149 @@
       "line": 11,
       "release": 4101
     },
-    "NextPC": {
+    "Addresses": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 15,
-      "release": 4105
+      "line": 17,
+      "release": 4107
     },
-    "WordAt": {
+    "MorePC": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 20,
-      "release": 4110
+      "line": 19,
+      "release": 4109
     },
-    "Claim": {
+    "RepeatPC": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 23,
       "release": 4113
     },
-    "Available": {
+    "NextPC": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 26,
-      "release": 4116
+      "line": 25,
+      "release": 4115
     },
-    "SymbolCode": {
+    "WordAt": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 30,
       "release": 4120
     },
-    "Located": {
+    "Claim": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 33,
+      "release": 4123
+    },
+    "Available": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 36,
       "release": 4126
     },
-    "Virtual": {
+    "SymbolCode": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 40,
       "release": 4130
     },
+    "Located": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 46,
+      "release": 4136
+    },
+    "Virtual": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 50,
+      "release": 4140
+    },
     "Measure": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 45,
-      "release": 4135
+      "line": 55,
+      "release": 4145
+    },
+    "OffsetPC": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 58,
+      "release": 4148
+    },
+    "MeasureRows": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 61,
+      "release": 4151
     },
     "Place": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 66,
-      "release": 4156
+      "line": 84,
+      "release": 4174
     },
     "Placed": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 71,
-      "release": 4161
+      "line": 89,
+      "release": 4179
     },
     "LoadAt": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 77,
-      "release": 4167
+      "line": 95,
+      "release": 4185
     },
     "Splice": {
-      "file": "Target/Image/Address.vt",
-      "kind": "rule",
-      "line": 82,
-      "release": 4172
-    },
-    "Displace": {
-      "file": "Target/Image/Address.vt",
-      "kind": "rule",
-      "line": 86,
-      "release": 4176
-    },
-    "JumpTo": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 100,
       "release": 4190
     },
-    "TargetWord": {
-      "file": "Target/Image/Address.vt",
-      "kind": "rule",
-      "line": 103,
-      "release": 4193
-    },
-    "TargetAddress": {
+    "Displace": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
       "line": 104,
       "release": 4194
     },
+    "JumpTo": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 118,
+      "release": 4208
+    },
+    "TargetWord": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 121,
+      "release": 4211
+    },
+    "TargetAddress": {
+      "file": "Target/Image/Address.vt",
+      "kind": "rule",
+      "line": 122,
+      "release": 4212
+    },
     "JumpEncoding": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 106,
-      "release": 4196
+      "line": 124,
+      "release": 4214
     },
     "WritePair": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 109,
-      "release": 4199
+      "line": 127,
+      "release": 4217
     },
     "JoinWords": {
       "file": "Target/Image/Address.vt",
       "kind": "rule",
-      "line": 110,
-      "release": 4200
+      "line": 128,
+      "release": 4218
     },
     "InstructionPacket": {
       "file": "Target/ISA/RV64I/Packet.vt",
@@ -8596,91 +8634,91 @@
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4207
+      "release": 4225
     },
     "MoveWords": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 19,
-      "release": 4220
+      "release": 4238
     },
     "SlotWord": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 22,
-      "release": 4223
+      "release": 4241
     },
     "MoveWord": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 25,
-      "release": 4226
+      "release": 4244
     },
     "WordFor": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 30,
-      "release": 4231
+      "release": 4249
     },
     "PairWords": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 34,
-      "release": 4235
+      "release": 4253
     },
     "FixedWords": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 41,
-      "release": 4242
+      "release": 4260
     },
     "LinkedName": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 50,
-      "release": 4251
+      "release": 4269
     },
     "Words": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 54,
-      "release": 4255
+      "release": 4273
     },
     "Moves": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 56,
-      "release": 4257
+      "release": 4275
     },
     "Readers": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 62,
-      "release": 4263
+      "release": 4281
     },
     "Packet": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 69,
-      "release": 4270
+      "release": 4288
     },
     "ResolveCode": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 103,
-      "release": 4304
+      "release": 4322
     },
     "Widen": {
       "file": "Target/ISA/RV64I/Packet.vt",
       "kind": "rule",
       "line": 109,
-      "release": 4310
+      "release": 4328
     },
     "Requests": {
       "file": "Target/ISA/RV64I/Calls.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4326
+      "release": 4344
     },
     "FirstFree": {
       "file": "Runtime/FreeList.vt",
@@ -8704,25 +8742,25 @@
       "file": "Runtime/FreeList.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4371
+      "release": 4389
     },
     "FreeChain": {
       "file": "Runtime/FreeList.vt",
       "kind": "template",
       "line": 7,
-      "release": 4373
+      "release": 4391
     },
     "TakeFirst": {
       "file": "Runtime/FreeList.vt",
       "kind": "method",
       "line": 8,
-      "release": 4374
+      "release": 4392
     },
     "ReturnSlot": {
       "file": "Runtime/FreeList.vt",
       "kind": "method",
       "line": 15,
-      "release": 4381
+      "release": 4399
     },
     "Frontier": {
       "file": "Runtime/Heap.vt",
@@ -8854,13 +8892,13 @@
       "file": "Runtime/Heap.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4391
+      "release": 4409
     },
     "AfterSweep": {
       "file": "Runtime/Heap.vt",
       "kind": "rule",
       "line": 44,
-      "release": 4430
+      "release": 4448
     },
     "SlotTag": {
       "file": "Runtime/Node.vt",
@@ -8998,19 +9036,19 @@
       "file": "Runtime/Node.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4443
+      "release": 4461
     },
     "NewPair": {
       "file": "Runtime/Node.vt",
       "kind": "rule",
       "line": 11,
-      "release": 4449
+      "release": 4467
     },
     "Constructors": {
       "file": "Runtime/Node.vt",
       "kind": "rule",
       "line": 17,
-      "release": 4455
+      "release": 4473
     },
     "Scan": {
       "file": "Runtime/Collection.vt",
@@ -9154,37 +9192,37 @@
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 7,
-      "release": 4479
+      "release": 4497
     },
     "TraceRoot": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 25,
-      "release": 4497
+      "release": 4515
     },
     "EnqueueRoot": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 30,
-      "release": 4502
+      "release": 4520
     },
     "TraceEdges": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 44,
-      "release": 4516
+      "release": 4534
     },
     "SweepArena": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 68,
-      "release": 4540
+      "release": 4558
     },
     "Collector": {
       "file": "Runtime/Collection.vt",
       "kind": "rule",
       "line": 86,
-      "release": 4558
+      "release": 4576
     },
     "InvokeWithArgument": {
       "file": "Runtime/Continuation.vt",
@@ -9286,19 +9324,19 @@
       "file": "Runtime/Continuation.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4565
+      "release": 4583
     },
     "SuspendReader": {
       "file": "Runtime/Continuation.vt",
       "kind": "rule",
       "line": 27,
-      "release": 4586
+      "release": 4604
     },
     "RestoreReader": {
       "file": "Runtime/Continuation.vt",
       "kind": "rule",
       "line": 28,
-      "release": 4587
+      "release": 4605
     },
     "InspectValue": {
       "file": "Runtime/Delay.vt",
@@ -9370,31 +9408,31 @@
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4594
+      "release": 4612
     },
     "ForceDelay": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 11,
-      "release": 4599
+      "release": 4617
     },
     "ReturnPairValue": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 26,
-      "release": 4614
+      "release": 4632
     },
     "ShareValue": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 45,
-      "release": 4633
+      "release": 4651
     },
     "Sharing": {
       "file": "Runtime/Delay.vt",
       "kind": "rule",
       "line": 67,
-      "release": 4655
+      "release": 4673
     },
     "WalkTree": {
       "file": "Runtime/Traversal.vt",
@@ -9466,7 +9504,7 @@
       "file": "Runtime/Traversal.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4662
+      "release": 4680
     },
     "CompareValues": {
       "file": "Runtime/Equality.vt",
@@ -9616,25 +9654,25 @@
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4706
+      "release": 4724
     },
     "CompareChildren": {
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 42,
-      "release": 4742
+      "release": 4760
     },
     "ComparisonResult": {
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 90,
-      "release": 4790
+      "release": 4808
     },
     "Equality": {
       "file": "Runtime/Equality.vt",
       "kind": "rule",
       "line": 124,
-      "release": 4824
+      "release": 4842
     },
     "ReadAtom": {
       "file": "Runtime/Atom.vt",
@@ -9718,25 +9756,25 @@
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 6,
-      "release": 4831
+      "release": 4849
     },
     "StaticLeaf": {
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 35,
-      "release": 4860
+      "release": 4878
     },
     "TestLiteral": {
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 45,
-      "release": 4870
+      "release": 4888
     },
     "Constants": {
       "file": "Runtime/Atom.vt",
       "kind": "rule",
       "line": 62,
-      "release": 4887
+      "release": 4905
     },
     "Request": {
       "file": "Runtime/Stream.vt",
@@ -9940,25 +9978,25 @@
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 5,
-      "release": 4893
+      "release": 4911
     },
     "ValidateBytes": {
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 44,
-      "release": 4932
+      "release": 4950
     },
     "SendOutput": {
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 67,
-      "release": 4955
+      "release": 4973
     },
     "Stream": {
       "file": "Runtime/Stream.vt",
       "kind": "rule",
       "line": 105,
-      "release": 4993
+      "release": 5011
     },
     "RuntimeEntry": {
       "file": "Runtime/Process.vt",
@@ -9970,13 +10008,13 @@
       "file": "Runtime/Process.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5000
+      "release": 5018
     },
     "RunStream": {
       "file": "Runtime/Process.vt",
       "kind": "rule",
       "line": 18,
-      "release": 5012
+      "release": 5030
     },
     "At": {
       "file": "Compilation/Dependency.vt",
@@ -10054,325 +10092,325 @@
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5031
+      "release": 5049
     },
     "LowerStep": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5033
+      "release": 5051
     },
     "OrderChanges": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5039
+      "release": 5057
     },
     "OrderPair": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 18,
-      "release": 5042
+      "release": 5060
     },
     "StillNeeded": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5048
+      "release": 5066
     },
     "ReadsField": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 28,
-      "release": 5052
+      "release": 5070
     },
     "AddressInput": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5057
+      "release": 5075
     },
     "Mentions": {
       "file": "Compilation/Dependency.vt",
       "kind": "rule",
       "line": 37,
-      "release": 5061
+      "release": 5079
     },
     "WordSize": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5069
+      "release": 5087
     },
     "AddLiterals": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5070
+      "release": 5088
     },
     "WordSum": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5072
+      "release": 5090
     },
     "WordNumber": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5074
+      "release": 5092
     },
     "ReadMagnitude": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 13,
-      "release": 5078
+      "release": 5096
     },
     "CheckedNumber": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5079
+      "release": 5097
     },
     "FitsWord": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5080
+      "release": 5098
     },
     "SignedWord": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5084
+      "release": 5102
     },
     "SplitLow": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 22,
-      "release": 5087
+      "release": 5105
     },
     "Wider": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5092
+      "release": 5110
     },
     "Region": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5101
+      "release": 5119
     },
     "AtLane": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 42,
-      "release": 5107
+      "release": 5125
     },
     "DropOctets": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 49,
-      "release": 5114
+      "release": 5132
     },
     "WidthBits": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 53,
-      "release": 5118
+      "release": 5136
     },
     "FirstBytes": {
       "file": "Target/Layout/Word.vt",
       "kind": "rule",
       "line": 58,
-      "release": 5123
+      "release": 5141
     },
     "SlotSize": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5131
+      "release": 5149
     },
     "SlotAlignmentShift": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5133
+      "release": 5151
     },
     "HighWord": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5134
+      "release": 5152
     },
     "KindOffset": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5135
+      "release": 5153
     },
     "TraceOffset": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5136
+      "release": 5154
     },
     "FieldOffset": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5138
+      "release": 5156
     },
     "FrameOffsets": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5160
+      "release": 5178
     },
     "FrameSpace": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 35,
-      "release": 5161
+      "release": 5179
     },
     "FrameWidth": {
       "file": "Target/Layout/Node.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5162
+      "release": 5180
     },
     "HeadOffset": {
       "file": "Target/Layout/Payload.vt",
       "kind": "rule",
       "line": 3,
-      "release": 5168
+      "release": 5186
     },
     "TailOffset": {
       "file": "Target/Layout/Payload.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5169
+      "release": 5187
     },
     "SelectChange": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5175
+      "release": 5193
     },
     "LeftSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5179
+      "release": 5197
     },
     "FirstSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5180
+      "release": 5198
     },
     "RightSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5181
+      "release": 5199
     },
     "SecondSpare": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5182
+      "release": 5200
     },
     "Operand": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5184
+      "release": 5202
     },
     "StoreValue": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 20,
-      "release": 5190
+      "release": 5208
     },
     "SelectValue": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5199
+      "release": 5217
     },
     "FieldRead": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 46,
-      "release": 5216
+      "release": 5234
     },
     "SelectTransfer": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 52,
-      "release": 5222
+      "release": 5240
     },
     "EnterAddress": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 67,
-      "release": 5237
+      "release": 5255
     },
     "ChooseBranch": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 69,
-      "release": 5239
+      "release": 5257
     },
     "BranchOp": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 72,
-      "release": 5242
+      "release": 5260
     },
     "GuardFrame": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 79,
-      "release": 5249
+      "release": 5267
     },
     "SaveFrame": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 84,
-      "release": 5254
+      "release": 5272
     },
     "LoadFrame": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 89,
-      "release": 5259
+      "release": 5277
     },
     "FrameWords": {
       "file": "Target/ISA/RV64I/Runtime.vt",
       "kind": "rule",
       "line": 91,
-      "release": 5261
+      "release": 5279
     },
     "TransferWord": {
       "file": "Target/ISA/RV64I/Copy.vt",
       "kind": "rule",
       "line": 3,
-      "release": 5268
+      "release": 5286
     },
     "CopyRegister": {
       "file": "Target/ISA/RV64I/Copy.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5271
+      "release": 5289
     },
     "RegisterNumber": {
       "file": "Target/ISA/RV64I/Copy.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5272
+      "release": 5290
     },
     "StackBase": {
       "file": "Target/Image/ELF.vt",
@@ -10414,25 +10452,25 @@
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5279
+      "release": 5297
     },
     "SegmentHeaders": {
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5281
+      "release": 5299
     },
     "StackGuardPage": {
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5299
+      "release": 5317
     },
     "StreamConstants": {
       "file": "Target/Image/ELF.vt",
       "kind": "rule",
       "line": 28,
-      "release": 5301
+      "release": 5319
     },
     "RelativeEdge": {
       "file": "Target/Image/Relocation.vt",
@@ -10456,871 +10494,889 @@
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5334
+      "release": 5352
     },
     "FirstPage": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5335
+      "release": 5353
     },
     "PagePairs": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5336
+      "release": 5354
     },
     "PacketSize": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5338
+      "release": 5356
+    },
+    "DataPackets": {
+      "file": "Target/Image/Relocation.vt",
+      "kind": "rule",
+      "line": 16,
+      "release": 5361
     },
     "AdvanceData": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 13,
-      "release": 5340
+      "line": 20,
+      "release": 5365
+    },
+    "SkipPackets": {
+      "file": "Target/Image/Relocation.vt",
+      "kind": "rule",
+      "line": 21,
+      "release": 5366
     },
     "Locate": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 17,
-      "release": 5344
+      "line": 26,
+      "release": 5371
+    },
+    "MarkRows": {
+      "file": "Target/Image/Relocation.vt",
+      "kind": "rule",
+      "line": 28,
+      "release": 5373
     },
     "AtWord": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 34,
-      "release": 5361
+      "line": 45,
+      "release": 5390
     },
     "PositionOf": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 41,
-      "release": 5368
+      "line": 52,
+      "release": 5397
     },
     "RelativeWord": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 43,
-      "release": 5370
+      "line": 54,
+      "release": 5399
     },
     "SignedDelta": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 46,
-      "release": 5373
+      "line": 57,
+      "release": 5402
     },
     "Rebase": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 50,
-      "release": 5377
+      "line": 61,
+      "release": 5406
     },
     "GatePackets": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 56,
-      "release": 5383
+      "line": 67,
+      "release": 5412
     },
     "PackWords": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 58,
-      "release": 5385
+      "line": 69,
+      "release": 5414
     },
     "AlignCode": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 64,
-      "release": 5391
+      "line": 75,
+      "release": 5420
     },
     "AlignStream": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 65,
-      "release": 5392
+      "line": 76,
+      "release": 5421
     },
     "AlignPackets": {
       "file": "Target/Image/Relocation.vt",
       "kind": "rule",
-      "line": 66,
-      "release": 5393
+      "line": 77,
+      "release": 5422
     },
     "PointerAt": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 5,
-      "release": 5405
+      "release": 5434
     },
     "ImageWords": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5408
+      "release": 5437
     },
     "FileSize": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5417
+      "release": 5446
     },
     "Image": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5419
+      "release": 5448
     },
     "PlaceCode": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5425
+      "release": 5454
     },
     "LayoutCode": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5429
+      "release": 5458
     },
     "LayoutPage": {
       "file": "Target/Image/Stream.vt",
       "kind": "rule",
       "line": 32,
-      "release": 5432
+      "release": 5461
     },
     "BuildStream": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5441
+      "release": 5470
     },
     "CanMaterialize": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5444
+      "release": 5473
     },
     "VolatileRole": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 13,
-      "release": 5448
+      "release": 5477
     },
     "DistinctOperands": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5449
+      "release": 5478
     },
     "LinkImage": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5452
+      "release": 5481
     },
     "Machine": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5454
+      "release": 5483
     },
     "Prepared": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 22,
-      "release": 5457
+      "release": 5486
     },
     "AssembleImage": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5460
+      "release": 5489
     },
     "StreamTarget": {
       "file": "Target/Build.vt",
       "kind": "rule",
       "line": 30,
-      "release": 5465
+      "release": 5494
     },
     "BindLocation": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5473
+      "release": 5502
     },
     "DemandField": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 21,
-      "release": 5487
+      "release": 5516
     },
     "StaticOffset": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5491
+      "release": 5520
     },
     "Permit": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5495
+      "release": 5524
     },
     "RegisterSite": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 36,
-      "release": 5502
+      "release": 5531
     },
     "StaticSite": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 41,
-      "release": 5507
+      "release": 5536
     },
     "AlignedSite": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 45,
-      "release": 5511
+      "release": 5540
     },
     "Natural": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 49,
-      "release": 5515
+      "release": 5544
     },
     "ShortField": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 57,
-      "release": 5523
+      "release": 5552
     },
     "SignedLow": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 58,
-      "release": 5524
+      "release": 5553
     },
     "SignRun": {
       "file": "Target/ABI/Location.vt",
       "kind": "rule",
       "line": 59,
-      "release": 5525
+      "release": 5554
     },
     "Realize": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5534
+      "release": 5563
     },
     "MachineImage": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5540
+      "release": 5569
     },
     "StateIssue": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5546
+      "release": 5575
     },
     "FirstIssue": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5554
+      "release": 5583
     },
     "RegistersUsed": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 28,
-      "release": 5558
+      "release": 5587
     },
     "Usable": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 35,
-      "release": 5565
+      "release": 5594
     },
     "FreeRegisters": {
       "file": "Machine/Resources.vt",
       "kind": "rule",
       "line": 37,
-      "release": 5567
+      "release": 5596
     },
     "CheckedPlan": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5577
+      "release": 5606
     },
     "TestLeft": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5589
+      "release": 5618
     },
     "TestRight": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 22,
-      "release": 5592
+      "release": 5621
     },
     "EmitChoice": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5596
+      "release": 5625
     },
     "ConditionalPlan": {
       "file": "Target/ISA/RV64I/Condition.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5604
+      "release": 5633
     },
     "DrivePhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5615
+      "release": 5644
     },
     "LastPhase": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5618
+      "release": 5647
     },
     "AcrossPhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 14,
-      "release": 5622
+      "release": 5651
     },
     "RemainingPool": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5632
+      "release": 5661
     },
     "SavedReg": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5633
+      "release": 5662
     },
     "OldReads": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 30,
-      "release": 5638
+      "release": 5667
     },
     "Observations": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5642
+      "release": 5671
     },
     "LosesValue": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 46,
-      "release": 5654
+      "release": 5683
     },
     "Overwritten": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 47,
-      "release": 5655
+      "release": 5684
     },
     "SaveAcross": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 49,
-      "release": 5657
+      "release": 5686
     },
     "RequireOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 55,
-      "release": 5663
+      "release": 5692
     },
     "KeepOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 60,
-      "release": 5668
+      "release": 5697
     },
     "SavedOld": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 66,
-      "release": 5674
+      "release": 5703
     },
     "ContinuePhases": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 70,
-      "release": 5678
+      "release": 5707
     },
     "StillRead": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 75,
-      "release": 5683
+      "release": 5712
     },
     "Threatened": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 77,
-      "release": 5685
+      "release": 5714
     },
     "Intersects": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 81,
-      "release": 5689
+      "release": 5718
     },
     "SameBlock": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 89,
-      "release": 5697
+      "release": 5726
     },
     "BlockMatch": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 90,
-      "release": 5698
+      "release": 5727
     },
     "KnownValue": {
       "file": "Machine/Snapshot.vt",
       "kind": "rule",
       "line": 94,
-      "release": 5702
+      "release": 5731
     },
     "Agreement": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 7,
-      "release": 5712
+      "release": 5741
     },
     "Against": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 11,
-      "release": 5716
+      "release": 5745
     },
     "Compatible": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5720
+      "release": 5749
     },
     "CompareRange": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 23,
-      "release": 5728
+      "release": 5757
     },
     "CompareRegion": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 25,
-      "release": 5730
+      "release": 5759
     },
     "ByteAgreement": {
       "file": "Machine/Conflict.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5734
+      "release": 5763
     },
     "OnePhase": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 4,
-      "release": 5742
+      "release": 5771
     },
     "Writers": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 9,
-      "release": 5747
+      "release": 5776
     },
     "NeedsWrite": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 10,
-      "release": 5748
+      "release": 5777
     },
     "DropSelf": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5754
+      "release": 5783
     },
     "RetainChecks": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 17,
-      "release": 5755
+      "release": 5784
     },
     "RetainDemand": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 21,
-      "release": 5759
+      "release": 5788
     },
     "CheckPhase": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5765
+      "release": 5794
     },
     "DeferLiterals": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5771
+      "release": 5800
     },
     "SingleDestination": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 42,
-      "release": 5780
+      "release": 5809
     },
     "DestinationIs": {
       "file": "Machine/Phase.vt",
       "kind": "rule",
       "line": 45,
-      "release": 5783
+      "release": 5812
     },
     "PlanPhase": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5793
+      "release": 5822
     },
     "PlusField": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 15,
-      "release": 5802
+      "release": 5831
     },
     "PrepareRows": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 19,
-      "release": 5806
+      "release": 5835
     },
     "GuardWrites": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5811
+      "release": 5840
     },
     "GuardDemand": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 26,
-      "release": 5813
+      "release": 5842
     },
     "RealWrite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 29,
-      "release": 5816
+      "release": 5845
     },
     "PreparedSource": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 34,
-      "release": 5821
+      "release": 5850
     },
     "ObtainWord": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 41,
-      "release": 5828
+      "release": 5857
     },
     "KnownOrNew": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 44,
-      "release": 5831
+      "release": 5860
     },
     "NewValue": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 54,
-      "release": 5841
+      "release": 5870
     },
     "PlusLeft": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 62,
-      "release": 5849
+      "release": 5878
     },
     "PlusImmediate": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 67,
-      "release": 5854
+      "release": 5883
     },
     "PlusRight": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 73,
-      "release": 5860
+      "release": 5889
     },
     "EmitWrites": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 79,
-      "release": 5866
+      "release": 5895
     },
     "LiteralWords": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 90,
-      "release": 5877
+      "release": 5906
     },
     "LiteralSize": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 91,
-      "release": 5878
+      "release": 5907
     },
     "ChunkWords": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 95,
-      "release": 5882
+      "release": 5911
     },
     "MoreChunks": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 100,
-      "release": 5887
+      "release": 5916
     },
     "AddLow": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 103,
-      "release": 5890
+      "release": 5919
     },
     "LoadWidth": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 107,
-      "release": 5894
+      "release": 5923
     },
     "StoreAt": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 113,
-      "release": 5900
+      "release": 5929
     },
     "PointerSite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 122,
-      "release": 5909
+      "release": 5938
     },
     "AbsoluteSite": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 127,
-      "release": 5914
+      "release": 5943
     },
     "MaskByte": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 131,
-      "release": 5918
+      "release": 5947
     },
     "KeepLow": {
       "file": "Target/ISA/RV64I/Transfer.vt",
       "kind": "rule",
       "line": 137,
-      "release": 5924
+      "release": 5953
     },
     "CheckAddress": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 6,
-      "release": 5935
+      "release": 5964
     },
     "IndirectLoad": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 18,
-      "release": 5947
+      "release": 5976
     },
     "IndirectStore": {
       "file": "Target/ISA/RV64I/Address.vt",
       "kind": "rule",
       "line": 24,
-      "release": 5953
+      "release": 5982
     },
     "RuntimeChecks": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 8,
-      "release": 5965
+      "release": 5994
     },
     "CompareAll": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 12,
-      "release": 5969
+      "release": 5998
     },
     "GuardPair": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 16,
-      "release": 5973
+      "release": 6002
     },
     "IntoAddress": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 27,
-      "release": 5984
+      "release": 6013
     },
     "CheckOverlap": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 33,
-      "release": 5990
+      "release": 6019
     },
     "MayStop": {
       "file": "Target/ISA/RV64I/Overlap.vt",
       "kind": "rule",
       "line": 47,
-      "release": 6004
+      "release": 6033
     },
     "ScheduleCopies": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 7,
-      "release": 6015
+      "release": 6044
     },
     "SafeCopy": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 11,
-      "release": 6019
+      "release": 6048
     },
     "Reader": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 16,
-      "release": 6024
+      "release": 6053
     },
     "RetireCopy": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 21,
-      "release": 6029
+      "release": 6058
     },
     "Redirect": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 27,
-      "release": 6035
+      "release": 6064
     },
     "Precede": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 32,
-      "release": 6040
+      "release": 6069
     },
     "FinishPlatform": {
       "file": "Machine/Copy.vt",
       "kind": "rule",
       "line": 36,
-      "release": 6044
+      "release": 6073
     },
     "StateHeader": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 7,
-      "release": 6054
+      "release": 6083
     },
     "StateImage": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 11,
-      "release": 6058
+      "release": 6087
     },
     "StateBytes": {
       "file": "Target/Image/State.vt",
       "kind": "rule",
       "line": 19,
-      "release": 6066
+      "release": 6095
     },
     "Input": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 6,
-      "release": 6074
+      "release": 6103
     },
     "Endpoint": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 13,
-      "release": 6081
+      "release": 6110
     },
     "Build": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 14,
-      "release": 6082
+      "release": 6111
     },
     "CompilePacket": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 15,
-      "release": 6083
+      "release": 6112
     },
     "Accepted": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 16,
-      "release": 6084
+      "release": 6113
     },
     "Explanation": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 18,
-      "release": 6086
+      "release": 6115
     },
     "Keys": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 30,
-      "release": 6098
+      "release": 6127
     },
     "Escape": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 34,
-      "release": 6102
+      "release": 6131
     },
     "Reply": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 40,
-      "release": 6108
+      "release": 6137
     },
     "Main": {
       "file": "Main.vt",
       "kind": "rule",
       "line": 48,
-      "release": 6116
+      "release": 6145
     }
   },
   "relations": {
@@ -11425,10 +11481,12 @@
       "PositionOf",
       "TryBase"
     ],
+    "Addresses": [
+      "MorePC"
+    ],
     "Advance": [],
     "AdvanceData": [
-      "AdvanceData",
-      "NextPC"
+      "SkipPackets"
     ],
     "AdvanceOne": [],
     "AdvanceSweep": [],
@@ -12698,6 +12756,9 @@
       "Yes"
     ],
     "Data": [],
+    "DataPackets": [
+      "DataPackets"
+    ],
     "DataRegisters": [],
     "Decide": [],
     "DecideOperands": [
@@ -14433,19 +14494,8 @@
     ],
     "LocalValue": [],
     "Locate": [
-      "AdvanceData",
-      "AtWord",
-      "Data",
-      "Entry",
-      "Extent",
-      "IndexLabels",
-      "Insert",
-      "Label",
-      "Locate",
-      "NextPC",
-      "Pointer",
-      "Reverse",
-      "WordAt"
+      "Addresses",
+      "MarkRows"
     ],
     "LocateEntry": [
       "AtomTerm",
@@ -14598,6 +14648,21 @@
     ],
     "Mark": [],
     "MarkLink": [],
+    "MarkRows": [
+      "AdvanceData",
+      "AtWord",
+      "Data",
+      "DataPackets",
+      "Entry",
+      "Extent",
+      "IndexLabels",
+      "Insert",
+      "Label",
+      "MarkRows",
+      "Pointer",
+      "Reverse",
+      "WordAt"
+    ],
     "MarkShared": [
       "Bound",
       "Shared"
@@ -14651,12 +14716,16 @@
       "Yes"
     ],
     "Measure": [
+      "MeasureRows",
+      "OffsetPC"
+    ],
+    "MeasureRows": [
       "IndexLabels",
       "Insert",
       "Label",
       "Literal",
-      "Measure",
-      "NextPC",
+      "MeasureRows",
+      "MorePC",
       "No",
       "PairFrom",
       "Place",
@@ -14710,6 +14779,11 @@
     ],
     "MoreNames": [
       "SameNames"
+    ],
+    "MorePC": [
+      "Addresses",
+      "NextPC",
+      "RepeatPC"
     ],
     "MoveWord": [
       "Local",
@@ -15024,6 +15098,10 @@
       "TreeBase"
     ],
     "Offered": [],
+    "OffsetPC": [
+      "OffsetPC",
+      "SkipPackets"
+    ],
     "OldReads": [
       "Observations",
       "Prior"
@@ -15381,7 +15459,7 @@
     "Placed": [
       "Literal",
       "LoadAt",
-      "Measure"
+      "MeasureRows"
     ],
     "PlanPhase": [
       "Add",
@@ -16174,6 +16252,9 @@
       "Keep",
       "MatchPosition"
     ],
+    "RepeatPC": [
+      "RepeatPC"
+    ],
     "Repeated": [
       "Yes"
     ],
@@ -16916,6 +16997,9 @@
       "LineCut",
       "SkipLines"
     ],
+    "SkipPackets": [
+      "SkipPackets"
+    ],
     "Skipped": [],
     "Slli": [],
     "SlotAfter": [],
@@ -17043,6 +17127,7 @@
     "StartOutput": [],
     "StartProgram": [],
     "StateBytes": [
+      "AdvanceData",
       "Alphabet",
       "CodeRange",
       "FileSize",
@@ -18950,6 +19035,7 @@
       "Structure/Tree.vt",
       "Syntax/Token.vt",
       "Target/ISA/RV64I/Encode.vt",
+      "Target/Image/Relocation.vt",
       "Target/Layout/Atoms.vt"
     ],
     "Target/Image/Directory.vt": [
