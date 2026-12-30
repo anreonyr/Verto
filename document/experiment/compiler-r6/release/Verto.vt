@@ -2874,17 +2874,20 @@ Reach
 GroupRows
     ;; The external entry starts unknown. A real call with empty input is known empty.
     [~, entry, defs] => Enter [Lookup [entry, defs], entry, ~, ~, defs, ~, entry]
-    [[[[?PairTerm, [?AtomTerm, name], p], q] : rows], entry, defs]
-        => AddRow [Lookup [name, defs], name, [p, q], rows, entry, defs]
+    ;; Checked supplies at least PairTerm and AtomTerm. Complete this row,
+    ;; even if unused, before consuming the next cell of the program.
+    [[rule :: #[_ : _] : rows], entry, defs] => rule
+        [[?PairTerm, [?AtomTerm, name], p], q]
+            => AddRow [Lookup [name, defs], name, [p, q], rows, entry, defs]
 
 AddRow
     [~, name, row, rows, entry, defs] => GroupRows [rows, entry, BindKey [[name, [row]], defs]]
     [[same], name, row, rows, entry, defs]
         => GroupRows [rows, entry, BindKey [[name, [row : same]], defs]]
 
-;; Validate the complete program before ignoring any definition or alternative.
+;; Reject empty input here. GroupRows starts reachability only at the end.
 ;; The original dictionary always decides whether a call has a definition.
-LowerRules [entry, program :: #[_ : _]] => GroupRows [program, entry, ~]
+LowerRules [entry, program :: [_ : _]] => GroupRows [program, entry, ~]
 
 ;; @source Evaluation/Continuation.vt
 ;; Preserve pending arguments across calls and leave the caller's continuation intact on tail calls.

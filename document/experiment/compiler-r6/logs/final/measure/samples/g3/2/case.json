@@ -1,26 +1,26 @@
 {
   "program": "targets/Indirect.vt",
   "compile": {
-    "steps": 27571615,
-    "allocated": 9441728,
+    "steps": 27571634,
+    "allocated": 9439360,
     "peak": 2097152,
     "heap": 2097152,
     "stack": 24192,
     "collections": 13,
     "size": 4120,
-    "elf_sha256": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "elf_sha256": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
     "input_sha256": "1739c8a73067d40be08393c701e9301dafbf7e2ae67af022b387249c26873be2",
     "input_bytes": 272,
     "output_sha256": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
-    "image_bytes": 701824,
+    "image_bytes": 701776,
     "status": 0,
-    "claims": 295054,
+    "claims": 294980,
     "fresh": 65536,
-    "released": 271636,
+    "released": 271562,
     "live": 23418,
-    "reused": 229518,
-    "normal_seconds": 0.3738,
-    "observer_seconds": 1.0253
+    "reused": 229444,
+    "normal_seconds": 0.3511,
+    "observer_seconds": 0.6913
   },
   "kernel": "r6",
   "runs": [
@@ -47,8 +47,8 @@
       "released": 0,
       "live": 19,
       "reused": 0,
-      "normal_seconds": 0.013,
-      "observer_seconds": 0.0209
+      "normal_seconds": 0.0121,
+      "observer_seconds": 0.0299
     },
     {
       "kind": "stream",
@@ -73,8 +73,8 @@
       "released": 0,
       "live": 19,
       "reused": 0,
-      "normal_seconds": 0.009,
-      "observer_seconds": 0.0039
+      "normal_seconds": 0.0032,
+      "observer_seconds": 0.0027
     }
   ]
 }

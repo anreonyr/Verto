@@ -8,19 +8,19 @@
     "stack": 288,
     "collections": 7,
     "size": 328,
-    "elf_sha256": "a6e14057ae4890a1c901c943f3b163138fc99eacc020df096e1d9e64e8959aff",
+    "elf_sha256": "914effa1037297479cab68c58086fcdfd84711cc9d9ab80502f02a27a7a7d3d0",
     "input_sha256": "967eeb223314988ff774b6035b4db9e2c88af1ab41f22ea1ab6dc1d66249d4d6",
     "input_bytes": 555,
     "output_sha256": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
-    "image_bytes": 664968,
+    "image_bytes": 664920,
     "status": 0,
     "claims": 110391,
     "fresh": 16939,
     "released": 93710,
     "live": 16681,
     "reused": 93452,
-    "normal_seconds": 0.0533,
-    "observer_seconds": 0.5067
+    "normal_seconds": 0.1255,
+    "observer_seconds": 0.8832
   },
   "kernel": "r5",
   "runs": [

@@ -42,7 +42,7 @@ GATES={
     'T1':('variants runtime modules','runtime/targets/layout/Fields/addresses.json runtime/targets/default/Fields/addresses.json variants/layout/modules.diff'),
     'T2':('variants runtime novel','runtime/targets/registers/Walk/reuse.json runtime/targets/default/Walk/reuse.json variants/registers/modules.diff novel/result.json'),
     'T3':('variants runtime','runtime/service/results.json variants/buffer/modules.diff runtime/service/binary/buffer/service.csv'),
-    'L1':('structures tree_shapes frontend tree-reference all-shapes declarations tables','tables/result.json declarations/result.json logs/structures.log logs/tree_shapes.log logs/frontend.log logs/all-shapes.json'),
+    'L1':('structures tree_shapes frontend tree-reference all-shapes declarations tables completion rule-walk','completion/result.json rule-walk/result.json tables/result.json declarations/result.json logs/structures.log logs/tree_shapes.log logs/frontend.log logs/all-shapes.json'),
     'L2':('relations positions-rules positions-targets trees trees-new trees-42 rules','logs/relations.log logs/positions-targets.log logs/positions-rules.log logs/trees.log'),
     'L3':('machine-reference decoder machine platform mixed machine-new platform-new mixed-new platform-42 llvm','logs/decoder.json logs/machine.json logs/platform.json logs/mixed.log logs/llvm.json'),
     'L4':('maze-tree maze-targets novel','logs/maze-tree.log logs/maze-targets.log novel/result.json'),
@@ -162,6 +162,10 @@ class Verification:
              '--compiler',self.cc,'--vm',self.guest)
         test('tables','python3','tools/tables.py',self.out/'tables',
              '--compiler',self.cc,'--vm',self.guest)
+        test('completion','python3','tools/completion.py',self.out/'completion',
+             '--compiler',self.cc,'--vm',self.guest)
+        test('rule-walk','python3','tools/rule_walk.py',self.out/'rule-walk',
+             '--compiler',self.cc,'--vm',self.guest,'--instruments',self.bin)
         for folder in ('tree','targets'):invoke('maze-'+folder,'accept/maze.py',folder+'/Maze.vt')
         invoke('decoder','tests/rvstate_test.py','--rounds',128,'--report',self.logs/'decoder.json')
         for suffix,seeds in [('',self.orig),('-new',self.seeds),('-42',{'trees':42,'platform':42})]:

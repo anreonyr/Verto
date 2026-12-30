@@ -39,7 +39,7 @@ Main
 ### 路线一 · 从 Main 到共享 Delay 发布
 
 1. [Main](../src/Main.vt#L48) 对普通源码走 [Input](../src/Main.vt#L6) 和 [ReadProgram](../src/Syntax/Source.vt#L34)。[ReadRows](../src/Syntax/Dialect.vt#L4) 只给显式旧标记分派兼容分支。[CompilePacket](../src/Main.vt#L15) 把入口和规则作为两个端点交给 [Settle](../src/Core/Rewrite.vt#L23)，最终 [ProgramImage](../src/Compilation/Program.vt#L8) 确定目标。
-2. 流程序进 [StreamImage](../src/Compilation/Program.vt#L13)、[LowerRules](../src/Compilation/Loop.vt#L134) 和 [Native](../src/Evaluation/Projection.vt#L42)。[Share](../src/Evaluation/Sharing.vt#L26) 为相同的封闭规则体保留别名，[EndTerm](../src/Evaluation/Continuation.vt#L66) 决定返回、跳转和观察的需要。这里的代码共享与下面同一逻辑值只求一次分别检查。
+2. 流程序进 [StreamImage](../src/Compilation/Program.vt#L13)、[LowerRules](../src/Compilation/Loop.vt#L137) 和 [Native](../src/Evaluation/Projection.vt#L42)。[Share](../src/Evaluation/Sharing.vt#L26) 为相同的封闭规则体保留别名，[EndTerm](../src/Evaluation/Continuation.vt#L66) 决定返回、跳转和观察的需要。这里的代码共享与下面同一逻辑值只求一次分别检查。
 3. [BuildStream](../src/Target/Build.vt#L6) 选择 [StreamTarget](../src/Target/Build.vt#L30)。[EntryTable](../src/Target/ABI/Entry.vt#L6) 将 Suspend、Inspect、Publish 和 GiveBack 接到构造、观察、返回 Pair 和普通返回。[RunStream](../src/Runtime/Process.vt#L18) 把这些块及收集器交给 [RuntimeSteps](../src/Compilation/Dependency.vt#L7)。它们是编译时树，链接以后才按输入执行。
 4. 跟随一个真实客体。[Constructors](../src/Runtime/Node.vt#L17) 为悬挂式保存参数和延迟入口，最后写 Delay 标签。[ObserveValue](../src/Runtime/Delay.vt#L6) 读当前标签。[ForceDelay](../src/Runtime/Delay.vt#L11) 仅在标签匹配时进 OpenDelay。[SuspendReader](../src/Runtime/Continuation.vt#L27) 将原值所在槽和读者一起保存，回收可找到它。新值返回 [ProcedureCalls](../src/Runtime/Continuation.vt#L6)，看栈顶决定接收者。
 5. 若直接返回 Pair，[ReturnPairValue](../src/Runtime/Delay.vt#L26) 经 [AttachPair](../src/Runtime/Node.vt#L5) 在原槽写完两个子字段再写 PairTag。其他结果由 [ShareValue](../src/Runtime/Delay.vt#L45) 复制必要字段，最后在 PublishKind 更新标签。两条路径在 RestoreDelay 汇合。第二个别名看到已变的标签，直接回到自己的续延。[同代、同槽和跨回收轨迹](../logs/final/runtime/sharing/witness.json) 将此路径与另一个未选择的故障分支区别开。
@@ -117,6 +117,31 @@ Left x =>
 4. [LabelRows](../src/Structure/Name.vt#L84) 只在该桶的行被要求时运行。每次 [Put](../src/Structure/Name.vt#L15) 先通过 Find 检查已有行，成功一定产生非空表。下一次检查或最终读者必然要求这层外形，故可逐项匹配 `next :: [_ : _]`。同桶的重复键仍按原顺序拒绝，未选中的值可以一直不读。
 
 对剩余桶重复第 2 步即可保持各桶首次出现的次序。对每个被要求的桶重复第 4 步即可保持逐项判重和最新行在前。这一推导只适用于排布期间没有中间读者、输入为标签行的两处调用。若后来增加排布中途的查询，需要在相应位置重新判断读者。见[首错和长表复验](Verification.md#标签表复验)及[资源对照](Costs.md#标签排布的同输入对照)。
+
+### 哪一层规则必须完整观察
+
+[R2 的 LowerRules](https://github.com/anreonyr/Verto/blob/ef7f352075c253d6bb0285efa7c08ad092173d13/document/experiment/compiler-r6/src/Compilation/Loop.vt#L134) 要求 `program :: #[_ : _]`。这里有两个不同的约束。空串不能进来。非空程序必须完整检查，哪怕入口没有引用后面的定义。例如下面三行里，第一个错误是 Apple 的 A。只删掉 `#`，分组可以跳过未使用的 Other，先报 Pear 的 P。再删掉第三行，错误的 Other 甚至会通过编译。
+
+```vt
+Main x => x
+Other x => Apple
+Main _ => Pear
+```
+
+先确定有哪些行会到达 [StreamImage](../src/Compilation/Program.vt#L13)。单文件的 [SourcePaths](../src/Syntax/Source.vt#L4) 与项目的 [BindingsOf](../src/Project/Publication.vt#L70) 都用 [CompileAll](../src/Rule/Local.vt#L7)。[EmitRows](../src/Rule/Local.vt#L9) 对普通行用 [Define](../src/Rule/Replacement.vt#L99)，对带局部分支的行用 [RootResult](../src/Rule/Local.vt#L28) 和递归的 [EmitArms](../src/Rule/Local.vt#L101)。它们最终都要经 [CheckRule](../src/Rule/Replacement.vt#L38) 和 [Checked](../src/Rule/Replacement.vt#L36)。一行可能求值失败。一旦成功，它的形状必为 `[[PairTerm, [AtomTerm, name], p], q]`。其中的名字、模式和替换仍可能有待完成的计算。
+
+| 观察位置 | 必须保留 | 可以省去 |
+|---|---|---|
+| [LowerRules](../src/Compilation/Loop.vt#L137) | `program :: [_ : _]` 排除空程序 | 不再先用完整遍历为整个规则串取得证明 |
+| [GroupRows](../src/Compilation/Loop.vt#L121) | 每遇到一个对子，先用 `rule :: #[_ : _]` 完成该行，再解出 name、p、q。先头后尾，当前行失败时不读下一格 | 外层格子只供分组向前移动。分组接管这一步，无须为以后的回程留下对子和阶段 |
+| [AddRow](../src/Compilation/Loop.vt#L130) | 保留原来的 p、q、同名行及其顺序。[Lookup](../src/Structure/Name.vt#L50) 随时会读到前面的表 | 这里查的名已经完整，已有表由空表和 [BindKey](../src/Structure/Name.vt#L59) 构成。命中和未命中均有分支，遮蔽不检查重复。夹在两行之间的分组不会引入新的语义失败 |
+| [Enter](../src/Compilation/Loop.vt#L103) | 只有 GroupRows 读到空尾后才能从入口查可达性。未用定义、同名的其他分支和局部分支都已检查 | 后续只读分组结果，无人要求原规则串整条外层的完成证明 |
+
+因此每处理完一个前缀，已检查的行与旧遍历相同，表与旧分组处理同一前缀的结果相同。下一格本身若失败，仍在此前缀之后失败。行内仍由 [CompleteTree](../src/Runtime/Traversal.vt#L6) 先走头、后走尾，完成后才写 NodeProof。跨行复用的子树保留原槽和证明。这个推导不改变 [Execute](../src/Rule/Candidate.vt#L102) 或 [RunTarget](../src/Evaluation/Specialization.vt#L8) 的观察要求。
+
+**适用边界。** 若绕过 Checked，手工把空行放在一条内部会失败的规则前，旧遍历可以先报第二行，新分组会先拒绝空行。公开入口不会生成这种行。若增加直接接收内部树的入口，需先重新验证这个前提。
+
+同一思路不能直接套用到 [CheckTables](../src/Syntax/Declaration.vt#L46)。[FieldNames](../src/Syntax/Declaration.vt#L15) 传递的整个 Id 含有 [StampOne](../src/Syntax/Scope.vt#L17) 保留的位置。在项目中，[UnitRows](../src/Project/Publication.vt#L39) 用 `[252 : owner]` 作为路径末尾，owner 中仍可能有 [UnitAddress](../src/Project/Owner.vt#L51) 的失败。只取字段拼写会改变它和后续错误的先后次序。见[单错与双错对照](Verification.md#规则检查复验)和[资源记录](Costs.md#规则检查的同输入对照)。
 
 ### 错误应归谁
 

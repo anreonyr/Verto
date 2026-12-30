@@ -2,28 +2,28 @@
   "original": "When [EqualTo [ObservedTag, NilTag], [ClearDelayArgument]]",
   "replacement": "When [EqualTo [ObservedTag, NilTag], [PublishKind]]",
   "compiler": {
-    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
-    "source": "d6942fdcf86cb49052b64aff6a99ccb9256603f11feedb292ffe4dcb874fbe16",
-    "elf": "a940402b974bf1017bc4647dfbf9d3b89db576d6d2a5cc6b36c5b44df236a4e4",
-    "seconds": 12.064,
+    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+    "source": "154fd138db99b5bdbaf361a00fbc3bcbcca9b4358c441782d952e0a4ce413508",
+    "elf": "ad5482e0f59b3ba3f61b7195970866af554b8553f5cffe01fc6756a573e0307b",
+    "seconds": 15.412,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2415497800,
+      "steps": 2415502651,
       "heap": 33554432,
-      "stack": 47200,
-      "size": 701824
+      "stack": 42816,
+      "size": 701776
     }
   },
   "program": {
-    "compiler": "a940402b974bf1017bc4647dfbf9d3b89db576d6d2a5cc6b36c5b44df236a4e4",
+    "compiler": "ad5482e0f59b3ba3f61b7195970866af554b8553f5cffe01fc6756a573e0307b",
     "source": "085e25b48cff38cc211576537270fd694d421972838ab4ee1d15bc4f84c64351",
     "elf": "1cb32f6133b0129cce6f836a4d7ee25d2d9f6f4d6330bb2abafda566eca6944c",
-    "seconds": 0.122,
+    "seconds": 0.193,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24587123,
+      "steps": 24586756,
       "heap": 2097152,
       "stack": 24192,
       "size": 2832

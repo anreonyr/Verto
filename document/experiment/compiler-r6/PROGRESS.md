@@ -102,6 +102,16 @@ cmp build/frames.json logs/r1/frames.json
 
 用同一个 [表测试入口](tools/tables.py) 实测了三种局部改动。把 GroupBucket 里已有的桶键移到待检查行之前，initial-old-a、initial-old-b、third-initial 的首错分别从 66、65、66 变成 65、66、65。先强制 LabelRows 再交出桶，duplicate-header 和 duplicate-before-hit 会由成功变成拒绝。将同桶登记改为悬挂的嵌套 Put，48 个观察结果不变，但 1,024 个同桶标签的栈从 176 B 升至 81,960 B。最终版通过[这两类检查](docs/Verification.md#标签表复验)，另以独立计数器重放两版的所有长表输入。
 
-全量复验重放上一轮种子，沿用四任务配置。冻结 r5 先单独启动，本轮实际执行 28 项。在当前版驱动中核对其命令、种子、日志、清单和各项退出状态，再并入[本次汇总](logs/final/summary.json)。`history_started_utc` 与 `started_utc` 分别给出两个起点。当前版及历史链的常规复验入口仍为 `sh verify.sh --replay logs/final/summary.json`。另以种子 39 和 42 完成 7,168 次跨批次初态复验。
+全量复验重放上一轮种子，沿用四任务配置。冻结 r5 先单独启动，本轮实际执行 28 项。在当前版驱动中核对其命令、种子、日志、清单和各项退出状态，再并入[R2 汇总](https://github.com/anreonyr/Verto/blob/ef7f352075c253d6bb0285efa7c08ad092173d13/document/experiment/compiler-r6/logs/final/summary.json)。`history_started_utc` 与 `started_utc` 分别给出两个起点。当前版及历史链的常规复验入口仍为 `sh verify.sh --replay logs/final/summary.json`。另以种子 39 和 42 完成 7,168 次跨批次初态复验。
 
 [峰值定位](tests/extra/scope_stack.py) 同时核对读者帧和遍历帧的组成。两版符号表各自对应字节相同的前缀，计量未修改客体。R2 自编的峰值中，遍历路径占 41,920 B，记录在[按写入位置分类的栈快照](logs/r2/frames.json)里。
+
+## R3 · 在分组时逐行完成规则检查
+
+从 `ef7f352` 的峰值回溯到 LowerRules。原遍历在每个规则串结点都留下返回时写证明的工作。分组只向前读一次这层串，能直接消费当前格。保留空程序拒绝、整行检查与共享子树的完成证明。分组到达末尾，才按可达性筛选。推导依据是[每条规则的来源](docs/Architecture.md#哪一层规则必须完整观察)，改动只涉及 [Loop.vt](src/Compilation/Loop.vt) 中的 LowerRules 和 GroupRows。Core 和 Runtime 均未动。
+
+[回归](docs/Verification.md#规则检查复验)用两个相反方向的错误、未用的规则、项目路径和共享求值验证顺序。仅去掉原检查会漏检 21 例，另 6 例先报其他错误。另一次试验裁去了字段位置，导致项目的错误单元名被后面的错误抢先。已把反例加入测试，保留字段的完整位置。
+
+[分阶段记录](logs/r3/depth.json)与[峰值快照](logs/r3/frames.json)分别记录单次遍历的最大深度与全栈最高时刻。固定输入，少推入的对子数恰好等于 2,505 条规则。新的峰值在 CheckTables。见[同输入、各自自编与长串](docs/Costs.md#规则检查的同输入对照)。
+
+本轮按 R2 的种子重放，四任务并行。冻结的 28 项 r5 检查提前独立启动，当前版驱动在汇总前核对该次命令、日志、清单、种子与全部退出状态。[汇总](logs/final/summary.json)的 `history_started_utc` 和 `started_utc` 分别记录两个起点。日常复验仍用 `sh verify.sh --replay logs/final/summary.json`。另以种子 39 和 42 重放 7,168 次跨批次初态。

@@ -9,12 +9,12 @@
   "plan_sha256": "8202dae82d220c2ebe96a3824979b8ca6847c6e7e0ae6b61ac91195f00d5fd04",
   "publication": {
     "publisher": "890de79e2fc860e4706a45ed7d129a4ff8fcff0a4babba8e63039dd887a44bfb",
-    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
     "generator": "73faba0c9e5e1b5b261f5a480028c5ccea01bfd3d135ca2d4f706212d14e0ff4",
     "manifest": "d4a10822756db0ea8c5a603504c8f57e0d621d8c12744d9cb0532dc13d8fc2a9",
-    "archive": "e381582b61decaf41939a8c645d49895691e440c15e01c31a03eb5c5bf8a38bc",
-    "source": "69e9d0453c512ebc42c6eda328fb861a3c758de767cada10f7571ef2068b92f4",
-    "bytes": 253200,
+    "archive": "685e3a1389dc22d847736e75bc8cc6c808d968583980e8d7663849faf68abaa7",
+    "source": "fa693920bb7d40293603e60e4a9fab54be38e09ec37f24d2acd77f774292332f",
+    "bytes": 253376,
     "modules": {
       "Core/Rewrite.vt": "03cfddd95d0bf8391ce2311424bd7271d3164df626b8dcd9aa02d70ed735f8a8",
       "Structure/Choice.vt": "7459f52066ec4c92c544538c791cfcc5c1c3e0784c001359ad3ff8c80e2faa5c",
@@ -49,7 +49,7 @@
       "Compilation/Construction.vt": "4d65a649e45eeca98175a73a51d1c1886d7b1626cc27a7427699ae362a597719",
       "Compilation/Guard.vt": "dd4ce4dc2b5476088d2c9ade81794c0055460324f3fe917303b41b00e24d7944",
       "Compilation/Reachability.vt": "8761c773629f85d78221df5721268a5ac69297c57cd5a5f7ef2dc77b51b47f64",
-      "Compilation/Loop.vt": "dc3712e8d7d5d5df9313be32a7f0965c928286c361777f28855f02278f1b3020",
+      "Compilation/Loop.vt": "dd2930b9021d5fdef0d0c4e119992b6e1049259f4a0c613d822c5dcce9443677",
       "Evaluation/Continuation.vt": "2ccb491c935c67ada68445eed8b7cfa4db068853796472e55748f570602159e1",
       "Compilation/Lifetime.vt": "838e1a5f1f916e872606da4ec6a5add36220a8a33debcb5e58a9bf79348a17fa",
       "Compilation/Transfer.vt": "04b716b2c4eb640e515eec6e4f5dbfa8ba3f7aa8beea33c6332251958df21d40",
@@ -116,7 +116,7 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 29985385,
+        "steps": 29985132,
         "heap": 2097152,
         "stack": 24192,
         "size": 4136
@@ -124,10 +124,10 @@
       {
         "status": 0,
         "marker": -1,
-        "steps": 59935977,
-        "heap": 16121472,
+        "steps": 59971111,
+        "heap": 16138368,
         "stack": 80,
-        "size": 253200
+        "size": 253376
       }
     ]
   },
@@ -139,17 +139,17 @@
   },
   "fixed_runtime": true,
   "cc": {
-    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
-    "source": "69e9d0453c512ebc42c6eda328fb861a3c758de767cada10f7571ef2068b92f4",
-    "elf": "9b59d5d8ec555c6baf4a0b3d0a42713cbccadfc395925604654eb61727ec7bdc",
-    "seconds": 16.277,
+    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+    "source": "fa693920bb7d40293603e60e4a9fab54be38e09ec37f24d2acd77f774292332f",
+    "elf": "7558b5aefc63ba2cff977e525509032a5db14ebb97706e9a8b68c585bfece4f9",
+    "seconds": 19.323,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2415671947,
+      "steps": 2415637053,
       "heap": 33554432,
-      "stack": 47200,
-      "size": 701688
+      "stack": 42816,
+      "size": 701640
     }
   },
   "passed": true

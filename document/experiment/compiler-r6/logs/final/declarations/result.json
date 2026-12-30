@@ -1,5 +1,5 @@
 {
-  "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+  "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
   "reference": null,
   "accepted": {
     "forward": {
@@ -97,15 +97,15 @@
     "v1-two declarations": {
       "source": "ad7d060bbf0f6c19d8962b70ae26e70a53e557877ff99d4397d324a81fe527cd",
       "path": [
-        269474144,
-        269474112,
+        269474240,
+        269474208,
         268444960,
         50348288,
         50348288
       ],
       "kind": "octet",
       "marker": 65,
-      "heap_bytes": 1038784,
+      "heap_bytes": 1038880,
       "expected_kind": "octet",
       "expected_address": 50348288
     },
@@ -127,15 +127,15 @@
     "v1-undefined name": {
       "source": "b8417c90985b289608a1914651ab3c3ca36ede55249e2cfa774cfc234b910d05",
       "path": [
-        269467040,
-        269467008,
+        269467136,
+        269467104,
         268443648,
         50348288,
         50348288
       ],
       "kind": "octet",
       "marker": 65,
-      "heap_bytes": 1031616,
+      "heap_bytes": 1031712,
       "expected_kind": "octet",
       "expected_address": 50348288
     },
@@ -172,8 +172,8 @@
     "v1-separate vertical items": {
       "source": "fc9e5fd163bef65f7bee3f4bcc5fcb24a97825bfc2f103fbfe7038d17c915dd9",
       "path": [
-        269358528,
-        269358784,
+        269358112,
+        269358144,
         268451200,
         50348288,
         50348288
@@ -187,38 +187,38 @@
     "v1-duplicate left first": {
       "source": "0fb4b0badc1307514f1baae210af35a967ef52b5f8e9997d18fa5aeb3dfe4b96",
       "path": [
-        269480032,
-        269480000,
+        269480128,
+        269480096,
         268447008,
         50348288,
         50348288
       ],
       "kind": "octet",
       "marker": 65,
-      "heap_bytes": 1044672,
+      "heap_bytes": 1044768,
       "expected_kind": "octet",
       "expected_address": 50348288
     },
     "v1-duplicate right first": {
       "source": "5fbb9bd98499013655eaf940a6cc582c29d5b973cb2b281dbac79ee4bbcbf735",
       "path": [
-        269480032,
-        269480000,
+        269480128,
+        269480096,
         268447008,
         50348544,
         50348544
       ],
       "kind": "octet",
       "marker": 66,
-      "heap_bytes": 1044672,
+      "heap_bytes": 1044768,
       "expected_kind": "octet",
       "expected_address": 50348544
     },
     "local-Apple": {
       "source": "999c6235769495d077b5662e6dc38105078923cf6bf33cd54da9766d0f49fd28",
       "path": [
-        269392416,
-        269392448,
+        269368512,
+        269368768,
         268447360,
         50348288,
         50348288
@@ -232,8 +232,8 @@
     "local-Pear": {
       "source": "9bafc7ac655199451d20610f8518e39233ee3c754a6024e15fe1da1163bbb5e0",
       "path": [
-        269392416,
-        269392448,
+        269368512,
+        269368768,
         268447360,
         50352128,
         50352128
@@ -547,14 +547,14 @@
     "wrong-receiver-edit": {
       "source": "5ab9e36cdd0b136f3530dae34df6d7af4c84969270d6d517140528ac406c4aaa",
       "path": [
-        269364928,
-        269364960,
+        269331840,
+        269331872,
         268488736,
-        269372096,
-        269374624
+        269339072,
+        269341408
       ],
       "kind": "heap",
-      "marker": 84,
+      "marker": 210,
       "heap_bytes": 1048576,
       "expected_kind": "heap",
       "expected_address": null
@@ -562,14 +562,14 @@
     "wrong-receiver-edit-comment": {
       "source": "95a868d20160a684fddbae9bc96b2439bba76f4ee66d7cbc399a0e3fa5436683",
       "path": [
-        269360000,
-        269360352,
+        269327136,
+        269327456,
         268489536,
-        269367360,
-        269369792
+        269334080,
+        269336736
       ],
       "kind": "heap",
-      "marker": 65,
+      "marker": 192,
       "heap_bytes": 1048576,
       "expected_kind": "heap",
       "expected_address": null
@@ -577,14 +577,14 @@
     "whole-and-part": {
       "source": "96c4575f9e887a9fbd4359cca08f7efed0c10e89d1085b2fae49efec73970f46",
       "path": [
-        269342400,
-        269342688,
-        269342720,
-        269344064,
-        269348768
+        269309056,
+        269309312,
+        269309632,
+        269310656,
+        269315488
       ],
       "kind": "heap",
-      "marker": 239,
+      "marker": 109,
       "heap_bytes": 1048576,
       "expected_kind": "heap",
       "expected_address": null
@@ -592,14 +592,14 @@
     "whole-and-part-comment": {
       "source": "ba55622ad59da32d5c73918d7b532d3b30fd92c6f2fab220414a96a85757fdfe",
       "path": [
-        269337408,
-        269337728,
-        269337760,
-        269339040,
-        269343840
+        269304512,
+        269304544,
+        269304576,
+        269305824,
+        269310464
       ],
       "kind": "heap",
-      "marker": 220,
+      "marker": 90,
       "heap_bytes": 1048576,
       "expected_kind": "heap",
       "expected_address": null
@@ -610,7 +610,7 @@
     "256": {
       "status": 0,
       "marker": -1,
-      "steps": 39940588,
+      "steps": 39946498,
       "heap": 2097152,
       "stack": 24192,
       "size": 2608
@@ -618,7 +618,7 @@
     "1024": {
       "status": 0,
       "marker": -1,
-      "steps": 104460079,
+      "steps": 105021033,
       "heap": 2097152,
       "stack": 24192,
       "size": 2608
@@ -626,9 +626,9 @@
     "4096": {
       "status": 0,
       "marker": -1,
-      "steps": 346225912,
+      "steps": 347633706,
       "heap": 8388608,
-      "stack": 66184,
+      "stack": 24192,
       "size": 2608
     }
   }

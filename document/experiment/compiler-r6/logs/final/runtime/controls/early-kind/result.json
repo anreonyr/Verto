@@ -2,28 +2,28 @@
   "original": "Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail },\n    Cell { [slot, SlotTag] PairTag }",
   "replacement": "Cell { [slot, SlotTag] PairTag },\n    Cell { [slot, FirstChild] head },\n    Cell { [slot, SecondChild] tail }",
   "compiler": {
-    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
-    "source": "75e844e4ae6517d9494e58810f9788101174d952e4d1cc71b17405ca95f1870d",
-    "elf": "94cd58c8eaa6e7dbd8ee20d1def49dca5848ee82fbb1011cf55a6ad0f6728c0c",
-    "seconds": 9.217,
+    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+    "source": "8166b5091dba9a6a1bc16b9894980bdaa61ec84f7bfa17337a18b20d6b9629d5",
+    "elf": "416ebf34897fa354a56a249944caa047f0ef3e70725acb0d7e4174e2e56cd085",
+    "seconds": 12.733,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2415510420,
+      "steps": 2415514962,
       "heap": 33554432,
-      "stack": 47200,
-      "size": 701824
+      "stack": 42816,
+      "size": 701776
     }
   },
   "program": {
-    "compiler": "94cd58c8eaa6e7dbd8ee20d1def49dca5848ee82fbb1011cf55a6ad0f6728c0c",
+    "compiler": "416ebf34897fa354a56a249944caa047f0ef3e70725acb0d7e4174e2e56cd085",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "9c6f9a645f495d9518256e29f99f417abc1f456ac27941dc0b6f41fe6081df3b",
-    "seconds": 0.095,
+    "seconds": 0.102,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 23381939,
+      "steps": 23382188,
       "heap": 2097152,
       "stack": 24192,
       "size": 2608

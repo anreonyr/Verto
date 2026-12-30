@@ -1,11 +1,11 @@
 {
   "passed": true,
   "documents": {
-    "Architecture": "50ce52ec66af1a06367a78689c8e136de6d2eee1c52266bcd94744180803ac4b",
+    "Architecture": "2ed3e9887e546a73c352b0345eaaab251462e6cbd797bdf6ba9cb42a6bd76111",
     "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
-    "Bootstrap": "c7d3508b08297798c08748d767862ec84dfe08596ebcfa3faf12f738219eaf91",
-    "Verification": "8ad74bfa85563e2edc4ceda3540f32f882b63c83ebb6d549c80f686dd2706639",
-    "Costs": "2f6a4350b2de6c9a97eff3de389840acc5ebe1c64e87a83b210be32043037408"
+    "Bootstrap": "c41adbe24c8a3c0c3ca78c7328f7325ba345ef791d47311370a8b534cb5d97e2",
+    "Verification": "8ed9751378a75f0938d8936470b9493c648048d33e3c0aa7c757abf7fdc22051",
+    "Costs": "c929e05e4ec2014e05da9ee2ba4d1991b703f20f524027d1305ea03deaa0e662"
   },
   "linked_names": {
     "SaveAcross": [
@@ -45,11 +45,12 @@
       "Bootstrap"
     ],
     "StreamImage": [
+      "Architecture",
       "Architecture"
     ],
     "LowerRules": [
       "Architecture",
-      "Costs"
+      "Architecture"
     ],
     "Native": [
       "Architecture",
@@ -81,8 +82,7 @@
       "Architecture"
     ],
     "ForceDelay": [
-      "Architecture",
-      "Costs"
+      "Architecture"
     ],
     "SuspendReader": [
       "Architecture",
@@ -168,6 +168,7 @@
       "Architecture"
     ],
     "SourcePaths": [
+      "Architecture",
       "Architecture"
     ],
     "DeclareUnit": [
@@ -204,9 +205,11 @@
       "Architecture"
     ],
     "BindKey": [
+      "Architecture",
       "Architecture"
     ],
     "GroupRows": [
+      "Architecture",
       "Architecture"
     ],
     "Seek": [
@@ -251,6 +254,66 @@
       "Architecture"
     ],
     "Put": [
+      "Architecture"
+    ],
+    "BindingsOf": [
+      "Architecture"
+    ],
+    "CompileAll": [
+      "Architecture"
+    ],
+    "EmitRows": [
+      "Architecture"
+    ],
+    "Define": [
+      "Architecture"
+    ],
+    "RootResult": [
+      "Architecture"
+    ],
+    "EmitArms": [
+      "Architecture"
+    ],
+    "CheckRule": [
+      "Architecture"
+    ],
+    "Checked": [
+      "Architecture"
+    ],
+    "AddRow": [
+      "Architecture"
+    ],
+    "Lookup": [
+      "Architecture"
+    ],
+    "Enter": [
+      "Architecture"
+    ],
+    "CompleteTree": [
+      "Architecture",
+      "Costs",
+      "Costs"
+    ],
+    "Execute": [
+      "Architecture"
+    ],
+    "RunTarget": [
+      "Architecture"
+    ],
+    "CheckTables": [
+      "Architecture",
+      "Costs"
+    ],
+    "FieldNames": [
+      "Architecture"
+    ],
+    "StampOne": [
+      "Architecture"
+    ],
+    "UnitRows": [
+      "Architecture"
+    ],
+    "UnitAddress": [
       "Architecture"
     ],
     "Explanation": [
@@ -398,9 +461,6 @@
     "Increment": [
       "Costs"
     ],
-    "CompleteTree": [
-      "Costs"
-    ],
     "ObservationDirectory": [
       "Costs"
     ]
@@ -476,10 +536,10 @@
   ],
   "measured": {
     "hashes": [
-      "ce4adfedfd1eba4e67c5940eff9dc71cb7bea6b2add038548f0581844bdf5925",
-      "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
-      "a6e14057ae4890a1c901c943f3b163138fc99eacc020df096e1d9e64e8959aff",
-      "b2a1a5a20850a4bff44591125cf2d6dcca9c7cbc422407f1b5ba24c7bfc32816"
+      "0909a24f7068738fdd863a2e8d4710830aa0424caab876e347e62b45355aa63e",
+      "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+      "914effa1037297479cab68c58086fcdfd84711cc9d9ab80502f02a27a7a7d3d0",
+      "26d608429f9d5d2e37979df179202c64db877d32cdec85c5a5ce80f4cccea197"
     ],
     "generations": [
       "direct",

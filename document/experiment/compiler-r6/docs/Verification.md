@@ -23,7 +23,7 @@
 | `T1` | variants/layout、tests/runtime/Fields.vt | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享 | `runtime/targets/{default,layout}/Fields/addresses.json` |
 | `T2` | variants/registers、variants/low | 换角色映射、临时池和复制指令，实际字与寄存器变化，输出及保护约定保持。临时资源不足触发 E05 | `runtime/targets/{default,registers}/Walk/reuse.json`、`runtime/targets/witness.json` |
 | `T3` | variants/buffer、tools/Buffer.h | 缓冲适配器无原读写系统调用。相同授予下两边逻辑事务相同，部分授权按已完成部分核算 | `runtime/service/binary/buffer/service.csv`、`runtime/service/results.json` |
-| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py、tools/tables.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查。标签表 48 例、10 组长表 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json`、`tables/result.json` |
+| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py、tools/tables.py、tools/completion.py、tools/rule_walk.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查。标签表 48 例、10 组长表。规则检查 42 例、8 个项目对照、15 个分组用例和 4 组共享树 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json`、`tables/result.json`、`completion/result.json`、`rule-walk/result.json` |
 | `L2` | Copy、Indirect、两个 Positions、trees | 两种传递各 8 例，两个位置程序各含 64 组形状与 64 组转移。每个种子 1,038 组四树，另有 530 个跨页非字节名 | `logs/relations.log`、`logs/positions-*.log`、`logs/trees*.log` |
 | `L3` | tests/machine.py、state_cases.py、mixed.py | 19 类 2,244 次、平台 6,470 次、组合 2,056 次。两种静态冲突与 90 拒绝另计。核对状态、探针、访问次序和独立解码 | `logs/{decoder,machine,platform,llvm}.json`、`logs/mixed.log` |
 | `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行，另有 20 次跨批次观察回归 | `logs/maze-*.log`、`novel/result.json` |
@@ -110,15 +110,15 @@ python3 tests/extra/scope_cost.py build/before build/costs
 
 ## 标签表复验
 
-本轮 R2 在 L1 中增加[表的独立回归](../tools/tables.py)，验收矩阵中原来的 R2 仍检查运行时共享。测试把工程实际的 Tree.vt 和 Name.vt 与一个按输入字节选择分支的 Main 一起编译。旧版每次 Insert 返回一个表，新版在完成全部 Insert 后由 IndexLabels 给出表。两版共用相同的查询、故障与输出规则。
+[R2](https://github.com/anreonyr/Verto/blob/ef7f352075c253d6bb0285efa7c08ad092173d13/document/experiment/compiler-r6/README.md) 在 L1 中增加[表的独立回归](../tools/tables.py)，验收矩阵中原来的 R2 仍检查运行时共享。测试把工程实际的 Tree.vt 和 Name.vt 与一个按输入字节选择分支的 Main 一起编译。旧版每次 Insert 返回一个表，新版在完成全部 Insert 后由 IndexLabels 给出表。两版共用相同的查询、故障与输出规则。
 
-[本轮记录](../logs/final/tables/result.json) 包含 29 个正常结果、19 个拒绝结果和 10 组长表输入。正常结果逐字节比较，拒绝要求退出 1、无输出，并且普通执行器与取址探针的计数和标记相同。还要求探针走到约定的字节原子。测试覆盖空表、空值、完整前缀、局部名与分支名、同名遮蔽、缺失、重复写入、延迟取值以及两个不同错误并存。
+[R2 记录](https://github.com/anreonyr/Verto/blob/ef7f352075c253d6bb0285efa7c08ad092173d13/document/experiment/compiler-r6/logs/final/tables/result.json) 包含 29 个正常结果、19 个拒绝结果和 10 组长表输入。正常结果逐字节比较，拒绝要求退出 1、无输出，并且普通执行器与取址探针的计数和标记相同。还要求探针走到约定的字节原子。测试覆盖空表、空值、完整前缀、局部名与分支名、同名遮蔽、缺失、重复写入、延迟取值以及两个不同错误并存。
 
 - 两个桶键都失败时，先放 A 再放 B，要先报 B。交换输入要先报 A。两次写入同桶但完整键的尾部都失败时也检查这两个方向。若把 GroupBucket 的已有桶键放到新行前匹配，前两个用例会交换结果。第三个桶键失败也不能抢在第二个之前。
 - 只看单行表的外层，不要求坏键。查 B 时可以跳过 A 中的重复键。查 A 时，即使正在查另一个同桶键，也必须先处理重复写入。已命中 A 仍要看其他写入的桶键，但可不看异桶键的尾部或内容。
 - 单桶输入以非空后缀作为不同的键，全部加上同一个首字节，最后查询该首字节构成的短键。分散输入从 64 个首字节取样，完整输出所有行。独立参照按桶首次出现的次序和桶内写入的逆序生成字节。每类取 0、32、128、512 和 1,024 行。要求 128 至 1,024 行间的平均栈增量小于每行一帧的 40 B。旧版两类输入分别是 80 B 和 40 B。
 
-全量检查直接执行当前版。下面的两版对照另需含 R1 提交的 Git 工作树，命令从 r6 目录运行。选择尚不存在的输出目录。
+复现下面的 R2 数字请检出 ef7f352，并保留 Git 中的 R1 提交，命令从 r6 目录运行。选择尚不存在的输出目录。
 
 ```sh
 set -eu
@@ -142,3 +142,49 @@ cmp build/r2-frames.json logs/r2/frames.json
 ```
 
 两代的[表工作负载](../logs/r2/tables.json)另用观察执行器核算分配与回收。[345 个前端对照](../logs/r2/order.json)的 4 份 ELF 和 341 份失败参数仍相同。两处来自堆指针的内部 marker 分别从 82 变为 84、从 236 变为 239，见上节的取址说明。表测试的 19 个约定字节逐项相同。这些额外对照和[自编、同输入的计量](Costs.md#标签排布的同输入对照)没有重复计入 21 项验收。
+
+## 规则检查复验
+
+本轮改动编号 R3。新增检查都归入 L1，矩阵中的 R3 仍检查运行时观察。先读[分组前后的观察顺序](Architecture.md#哪一层规则必须完整观察)。
+
+- [编译入口](../tools/completion.py) 覆盖 v2、显式 v1、缺入口、同名候选、嵌套分支、绑定、局部更新和未用的递归定义。[记录](../logs/final/completion/result.json)中 9 份程序编译成功，共执行 12 次。33 份源码要求退出 1 且没有输出，其中 29 份检查失败路径末端的字节原子。空程序及缺少入口的 4 例只规定拒绝。把 Apple 和 Pear 交换位置，两次应分别先报 65 和 80。
+- 另有 8 个项目对照。根单元给出恒等程序，另一单元 C 只声明 `@T [a]`，应产生同样的 ELF。将 C 改为 C!，单独校准非法路径的内部地址，本次为 `0x302cb00`。只加空正文 `F x =>` 或重复声明 Pear，分别先报 21、80。与 C! 同时出现时，保留字段必须先看到校准地址，去掉整个字段声明则先看到 21、80。试把 FieldNames 的 id 改成只含 key 的 Id，前一种输入就会先报 21。用完整地址区分内部身份与字节原子。
+- [分组试验](../tools/rule_walk.py) 取实际的 Tree、Name 和从 GroupRows 起的规则，用只查入口的 Enter 隔离后续可达性。15 例包括行内头尾、行间、尾串本身失败和同名交错。另将同一棵延迟子树同时放在每条规则的模式与替换里，取 3、32、128、512 行。三行时的[指令记录摘要](../logs/final/rule-walk/result.json)要求一个槽只强制和发布一次，两个子项按顺序各读一次，随后写一次完成证明，其余五次复用。另检查长串栈增长和每行的实际遍历次数。
+- [345 个前端差分](../logs/r3/order.json)的 4 份 ELF 和 341 份失败参数分别一致。wrong-receiver-edit 与 whole-and-part 的原始 marker 从 84、239 变为 210、109。这里读到的是堆指针的一段，比较方法见[声明顺序复验](#声明顺序复验)。单独指定的首错字节全部相同。
+
+复验两版时，在含有 R2 提交的工作树里从 r6 目录运行。先检查同输入，再核对各自自编。构建隔离样例的墙钟读数会变动，比较 [R2 分组](../logs/r3/before-walk.json) 和 [R3 分组](../logs/final/rule-walk/result.json) 的 shared 与 witness 字段即可。
+
+```sh
+set -eu
+mkdir -p build/r3-before
+ref=ef7f352075c253d6bb0285efa7c08ad092173d13:document/experiment/compiler-r6
+for item in release/Verto.vt release/Verto.elf src/Compilation/Loop.vt logs/final/execution/production/symbols.tsv
+do
+    git show "$ref/$item" > "build/r3-before/${item##*/}"
+done
+make guest build/observer
+python3 tools/completion.py build/old-check --compiler build/r3-before/Verto.elf
+python3 tools/completion.py build/new-check --reference build/r3-before/Verto.elf
+python3 tools/rule_walk.py build/old-walk --compiler build/r3-before/Verto.elf --prior build/r3-before/Loop.vt
+python3 tools/rule_walk.py build/new-walk
+python3 tests/extra/scope_order.py build/r3-before/Verto.elf build/r3-order.json
+cmp build/r3-order.json logs/r3/order.json
+python3 tests/extra/scope_cost.py build/r3-before build/r3-costs
+cmp build/r3-costs/summary.json logs/r3/costs.json
+python3 tests/extra/scope_stack.py build/r3-before build/r3-costs build/r3-frames.json
+cmp build/r3-frames.json logs/r3/frames.json
+python3 tests/extra/rule_depth.py build/r3-before build/r3-costs build/r3-depth.json
+cmp build/r3-depth.json logs/r3/depth.json
+```
+
+只删掉旧 LowerRules 的完整检查，重建[负对照](../logs/r3/negative.json)。预期脚本报告失败，21 例错误地生成了 ELF，6 例仍拒绝但先报了其他错误。限定规则名，避免改到 Execute 和 RunTarget。
+
+```sh
+sed '/^LowerRules /s/program :: #/program :: /' build/r3-before/Verto.vt > build/loose.vt
+./guest build/r3-before/Verto.elf < build/loose.vt > build/loose.elf
+if python3 tools/completion.py build/loose --compiler build/loose.elf
+then
+    exit 1
+fi
+cmp build/loose/result.json logs/r3/negative.json
+```
