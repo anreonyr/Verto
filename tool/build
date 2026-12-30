@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Byte services for the standalone Verto driver. No command is evaluated as text.
+set -euo pipefail
+export LC_ALL=C
+cd -- "$(dirname -- "$0")/.."
+[[ $(uname -sm) == 'Linux x86_64' ]]
+out=build/LinuxX64
+mkdir -p -- "$out"
+work=$(mktemp -d "$out/.work.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+trap 'exit 1' TERM INT
+cp tool/seed-linux-x64 "$work/0"
+chmod 700 "$work/0"
+
+clock() {
+    local ticks
+    read -r ticks _ </proc/uptime
+    now=${ticks/./}
+}
+clock
+until_tick=$((now + 90000))
+budget() {
+    clock
+    left=$((until_tick - now))
+    if ((left <= 0)); then echo 'Time budget exhausted' >&2; exit 1; fi
+}
+run() {
+    budget
+    timeout -k 2 "$((left/100)).$(printf '%02d' "$((left%100))")" "$1" < "$2" > "$3"
+}
+
+# Check each requested component before opening it. Output names have
+# at most one child directory selected by the driver.
+source_file() {
+    local name=$1 part path=.
+    while :; do
+        part=${name%%/*}
+        [[ -n $part && $part != . && $part != .. ]]
+        path+=/$part
+        [[ ! -L $path ]]
+        [[ $name == */* ]] || break
+        name=${name#*/}
+    done
+    [[ -f $path ]]
+    cat -- "$path"
+}
+
+run "$work/0" tool/Build.vt "$work/driver"
+chmod 700 "$work/driver"
+printf '+LinuxX64\0' > "$work/input"
+if (($#)); then printf '%s\0' "$@" >> "$work/input"; fi
+while :; do
+    run "$work/driver" "$work/input" "$work/request"
+    {
+        IFS= read -r -d '' op
+        IFS= read -r -d '' a
+        IFS= read -r -d '' b
+        IFS= read -r -d '' count
+        [[ $count =~ ^[0-9]+$ ]]
+        head -c "$count" > "$work/input"
+        [[ $op == R || $op == E || $op == D || $a =~ ^[a-z0-9]+$ ]]
+        case "$op" in
+            R) source_file "$a" >> "$work/input" ;;
+            W) cat > "$work/$a"; chmod 700 "$work/$a" ;;
+            A) cat >> "$work/$a" ;;
+            X) [[ $b =~ ^[a-z0-9]+$ ]]
+               run "$work/$a" "$work/$b" "$work/output"
+               cat "$work/output" >> "$work/input" ;;
+            C) [[ $b =~ ^[a-z0-9]+$ ]]
+               if cmp -s "$work/$a" "$work/$b"; then printf '\1'
+               else [[ $? == 1 ]]; printf '\0'; fi >> "$work/input" ;;
+            P) dir=$out
+               if [[ $b == */* ]]; then
+                   part=${b%%/*}
+                   [[ -n $part && $part != . && $part != .. && ! -L $out/$part ]]
+                   dir+=/$part
+                   b=${b#*/}
+                   mkdir -p -- "$dir"
+               fi
+               [[ -n $b && $b != */* && $b != . && $b != .. ]]
+               cp -- "$work/$a" "$work/staged"
+               chmod 755 "$work/staged"
+               budget
+               mv -fT -- "$work/staged" "$dir/$b"
+               printf '%s\n' "$dir/$b" ;;
+            D) budget; exit 0 ;;
+            E) echo "Build failed ($a)" >&2; exit 1 ;;
+            *) exit 1 ;;
+        esac
+    } < "$work/request"
+done

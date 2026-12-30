@@ -7,7 +7,7 @@ import tempfile
 
 from native import run
 from runtime import variant
-from tool.bootstrap import COMPILER, HOST, LINUX, SUFFIX, execute, save
+from host import COMPILER, HOST, LINUX, SUFFIX, execute, save
 
 
 CASES = [

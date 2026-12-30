@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
 
-from tool.bootstrap import (COMPILER, GOALS, HOST, LINUX, WINDOWS, RV,
+from host import (COMPILER, GOALS, HOST, LINUX, WINDOWS, RV,
                             execute, hosted, project, save, record)
 from native import run
 from x64 import elf, pe
@@ -76,4 +76,4 @@ def matrix():
             digest.update(sha256(image).digest())
             print(HOST, target, goal, len(image), sha256(image).hexdigest(), flush=True)
     print("PASS nine compiler images", digest.hexdigest())
-    return digest.hexdigest()
+    return digest.hexdigest(), packets[HOST]

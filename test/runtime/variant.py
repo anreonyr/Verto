@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
-from tool.bootstrap import COMPILER, HOST, WINDOWS, OUT, SUFFIX, project, save
+from host import COMPILER, HOST, WINDOWS, OUT, SUFFIX, project, save
 
 TRACER = OUT / ("observe" + SUFFIX)
 OBSERVED = OUT / ("observed-compiler" + SUFFIX)

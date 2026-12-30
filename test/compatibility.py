@@ -7,7 +7,7 @@ from machine import packet, snapshots, states
 from native import run
 from runtime.variant import TRACER
 from targets import inspect, riscv
-from tool.bootstrap import GOALS, HOST, RV, hosted, execute
+from host import GOALS, HOST, RV, hosted, execute
 
 
 def main():

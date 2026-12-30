@@ -8,7 +8,7 @@ from runtime import variant
 
 
 from native import COMPILER, SUFFIX, MAGIC, failure, run, save
-from tool.bootstrap import execute, project, HOST
+from host import execute, project, HOST
 
 
 def rules(file, first=None, stop=None):

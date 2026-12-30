@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tool import bootstrap
+import host
 from runtime import variant
 import compatibility
 import examples
@@ -36,14 +36,13 @@ def main():
     if suite == "fixedpoint":
         return
     if suite == "reproduce":
+        host.build("--reproduce")
         reproduce.reproduce()
         return
     if suite in ("verify", "matrix"):
-        transcript = bootstrap.selfhost()
-        if suite == "verify":
-            reproduce.reproduce(transcript)
+        host.build("--verify")
     else:
-        bootstrap.build()
+        host.build()
     if suite not in ("smoke", "service"):
         with TemporaryDirectory() as tmp:
             variant.observe(Path(tmp))
@@ -52,11 +51,13 @@ def main():
             print("Running", name, flush=True)
             test()
     if suite in ("verify", "matrix"):
-        builds = targets.matrix()
+        builds, transcript = targets.matrix()
+        if suite == "verify":
+            reproduce.reproduce(transcript)
         packets = compatibility.main()
         if "GITHUB_OUTPUT" in os.environ:
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as out:
-                print(bootstrap.HOST + "=" + builds + packets, file=out)
+                print(host.HOST + "=" + builds + packets, file=out)
 
 
 if __name__ == "__main__":

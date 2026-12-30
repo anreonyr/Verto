@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from native import run
 from runtime import variant
-from tool.bootstrap import execute, save
+from host import execute, save
 
 
 def build(root):

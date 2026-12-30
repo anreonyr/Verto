@@ -5,7 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from native import MAGIC, SUFFIX
-from tool.bootstrap import HOST, SEED, WINDOWS
+from host import HOST, SEED, WINDOWS
 
 
 def frame(data):
