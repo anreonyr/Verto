@@ -68,6 +68,16 @@
 
 两个 x64 服务最多传输 128 字节。[Linux](../Compiler/Target/System/Linux/Stream.vt) 通过系统调用读写，[Windows](../Compiler/Target/System/Windows/Stream.vt) 使用同步文件接口。另一种[状态程序](Platform.md)直接进入用户计算，使用固定大小的状态包，无需字节流运行时。
 
+## 服务名称如何得到入口
+
+[Services](../Process/Binding/Calls.vt) 按驱动的参数顺序给出九条规则。[Wrap](../Process/Binding/Connect.vt) 从这些规则的左侧提取名称，把它们和工程入口一起传给驱动。规则本身和用户定义一起交给 [GroupRows](../Compiler/Compilation/Loop.vt)。同名分支依次匹配，只有可达的规则才会得到地址。直接调用和作为参数传递的名称都使用这份地址。运行时内部的 `Receive`、`ValidateOutput` 等标签只供指令跳转。
+
+例如，给读取服务加一条优先匹配空树的规则，令它返回 `['!']`。输入为 `Z` 时，`input ~` 返回 `!`，随后 `input [~]` 仍能读到 `Z`。若把名称直接指向设备读取循环，第一次调用就会消耗输入。
+
+匹配成功后，内部的 `Sequence` 仍描述目标指令。写入规则显式引用自己的参数，因此发生规则组合或循环退出时，写入观察的是代入后的值。其他八条规则忽略入参。宿主服务仍按[端口约定](Targets.md#服务边界)消费已提交的字节。删除未引用的规则不保证删除其共享的机器实现。
+
+运行 `python -Bu test/verify.py definitions` 可检查[混合分支、组合、循环出口及未引用定义](../test/definitions.py)。
+
 ## 一次服务调用期间保留什么
 
 [入口绑定](../Process/Binding/Connect.vt)复用普通规则的调用、返回和共享。默认过滤器直接从 `Refill` 进入，返回后验证输出。具名规则从 `Begin` 进入，返回到 `Finish`，不会自动展开返回的树。服务调用经 `ReturnValue` 交付结果，保存的参数与其他调用一样由 [CollectRoots](../Compiler/Runtime/Collection.vt) 跟踪。x64 的[进程内调用入口](../Compiler/Target/ISA/X64/Stream/Exchange.vt)只负责建立独立的堆、栈帧和内存端口。

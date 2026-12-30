@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import host
 from runtime import variant
 import compatibility
+import definitions
 import examples
 import fixedpoint
 import heap
@@ -26,7 +27,8 @@ def main():
     if not __debug__:
         sys.exit("Assertions are required")
     tests = dict(smoke=examples.main, language=language.main, projects=project.main,
-                 layout=layout.main, service=service.main, heap=heap.main)
+                 layout=layout.main, service=service.main, heap=heap.main,
+                 definitions=definitions.main)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", nargs="?", default="verify",
                         choices=[*tests, "verify", "fixedpoint", "reproduce", "matrix"])
@@ -43,7 +45,7 @@ def main():
         host.build("--verify")
     else:
         host.build()
-    if suite not in ("smoke", "service"):
+    if suite not in ("smoke", "service", "definitions"):
         with TemporaryDirectory() as tmp:
             variant.observe(Path(tmp))
     for name, test in tests.items():

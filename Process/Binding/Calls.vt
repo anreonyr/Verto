@@ -1,25 +1,28 @@
-;; Every name has the ordinary argument and return convention. The root
-;; returns directly to Finish. No part of its result is a service request.
-Calls [input, output, args, self, read, publish, run, log, fail] => [[Begin], [Finish], Concat [
+;; The order here is the public argument order. Only output consumes its
+;; operand. Keep that variable in the body so composition can substitute it.
+Services ~ => [
+    Row [[254,14], [Sequence [Go [Receive]]]],
+    Row [[254,15], [Sequence [Go [ValidateOutput]] : VariableTerm [[254,15]]]],
+    Row [[254,16], [Sequence [Request [CommandLine, [Receive], [ReturnEmpty]]]]],
+    Row [[254,17], [Sequence [Request [ReadSelf]]]],
+    Row [[254,18], [Sequence [Request [ReadFile]]]],
+    Row [[254,19], [Sequence [Request [WriteFile]]]],
+    Row [[254,20], [Sequence [Request [RunImage]]]],
+    Row [[254,21], [Sequence [Request [Report]]]],
+    Row [[254,22], [Sequence [Go [ServiceFailure]]]]
+]
+
+;; Input, arguments and host replies share the same private byte loop.
+;; None of these labels is a callable name in the program.
+Calls ~ => [[Begin], [Finish], Concat [
     [
         At [Begin], StartProgram,
-        At [args], Request [CommandLine, [input], [ReturnEmpty]],
-        At [input], Cell { ActiveArgument NilValue },
+        At [Receive], Cell { ActiveArgument NilValue },
         Cell { LocalValue NilValue }, Cell { LocalBase Nothing }
     ],
     ReceiveInput [Go [ReturnValue]],
-    [At [output], Cell { CurrentValue ActiveArgument }],
     ValidateBytes ~,
     SendOutput [At [ReturnEmpty], Cell { CurrentValue NilValue }, Go [ReturnValue]],
-    [
-        At [self], Request [ReadSelf],
-        At [read], Request [ReadFile],
-        At [publish], Request [WriteFile],
-        At [run], Request [RunImage],
-        At [log], Request [Report],
-        At [fail], Go [ServiceFailure],
-        Request [HostServices, [input]],
-        At [Finish]
-    ],
+    [Request [HostServices, [Receive]], At [Finish]],
     Termination ~
 ]]

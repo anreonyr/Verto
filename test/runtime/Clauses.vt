@@ -1,0 +1,22 @@
+;; Replace only the binding in the test compiler. Keep all nine names
+;; passed to the driver and the private byte loops unchanged.
+;; input ~ => ['!'] takes priority over the original read.
+;; send x => output (twice x) must write the substituted pair.
+;; The third service enters a recursive reversal ending in a write.
+Clauses [get, [_, [write : _]], _ : rest] => [
+    [PairTerm [AtomTerm [[254,14]], ~], PairTerm [AtomTerm [[51,51]], ~]],
+    get,
+    Row [[254,15], [AtomTerm [[254,23]], AtomTerm [[254,24]] : VariableTerm [[254,15]]]],
+    Row [[254,24], PairTerm [VariableTerm [[254,24]], PairTerm [VariableTerm [[254,24]], ~]]],
+    [PairTerm [AtomTerm [[254,23]], PairTerm [VariableTerm [1], VariableTerm [2]]],
+        [write : PairTerm [VariableTerm [1], VariableTerm [2]]]],
+    Row [[254,23], ~],
+
+    Row [[254,16], [AtomTerm [[254,25]] : PairTerm [VariableTerm [[254,16]], ~]]],
+    [PairTerm [AtomTerm [[254,25]], PairTerm [~, VariableTerm [3]]],
+        [write : VariableTerm [3]]],
+    [PairTerm [AtomTerm [[254,25]], PairTerm [
+        PairTerm [VariableTerm [1], VariableTerm [2]], VariableTerm [3]]],
+        [AtomTerm [[254,25]] : PairTerm [VariableTerm [2],
+            PairTerm [VariableTerm [1], VariableTerm [3]]]]] : rest
+]

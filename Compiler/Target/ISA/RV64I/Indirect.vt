@@ -30,3 +30,12 @@ GateCode ~ => [
 ;; exactly the residual row that a known pair would have left behind.
 Regroup body
     => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]
+
+;; As in the indirect gate, the enclosing program places the packets.
+;; A terminal jump into the runtime uses its existing base registers.
+Inline steps => GatePackets Locate [AlignStream TailWords RuntimeSteps steps, ., Origin ~, ~, ~]
+
+TailWords
+    [[?Jal, ?Zero, label :: [?Label : _]]] => [Jalr [Zero, label]]
+    [word : rest] => [word : TailWords rest]
+    ~ => ~

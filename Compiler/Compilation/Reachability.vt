@@ -6,6 +6,7 @@
 ;; Never specialize that entry using only its direct callers. A variable
 ;; head contributes no invented target. Its input still contributes names.
 References
+    [[[?Sequence : _] : tail], owner, rest] => References [tail, owner, rest]
     [[?AtomTerm, name], _, rest] => [[name : InputRoot] : rest]
     [[[?VariableTerm, _] : tail], owner, rest] => References [tail, owner, rest]
     [[[?AtomTerm, name] : tail], owner, rest]

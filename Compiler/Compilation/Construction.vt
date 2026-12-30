@@ -29,6 +29,7 @@ Combine
 ;; Choose the jump only after substitution and all known captures.
 ;; A constant without a definition is an ordinary constructor.
 Destination
+    [[?Sequence : steps], input, _] => Sequence [Bare input, steps]
     [[?Constant, name], input, defs] => Named [Lookup [name, defs], name, Bare input]
     [path, input, _] => Delay [[254, 9], Bare Combine [path, input]]
 

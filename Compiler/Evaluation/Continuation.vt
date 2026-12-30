@@ -63,6 +63,7 @@ ReturnTo [name, rest] => [Invoke, Address [name] : rest]
 ;; A guard has at least one short failure exit. WhenNil and WhenNonempty test
 ;; opposite outcomes. Both keep the original parameter for the next clause.
 EndTerm
+    [[?Sequence, input, steps], rest] => LoadValue [input, Append [Inline steps, rest]]
     [[?Fork, x, y], rest] => PairAt [x, y, Publish, rest]
     [[?LoopStart, v, where :: [k, _], term], rest]
         => FirstValues [Transfers [v, InputRoot, ~], [Label [[254, 254 : k]] : LoopTerm [term, v, where, rest]]]

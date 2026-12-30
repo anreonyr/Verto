@@ -5,7 +5,5 @@ EntryProgram [entry, rules, names] => [entry, rules, names, PlatformHead names]
 ProgramImage [entry, rules, names, platform]
     => PlatformChoice [platform, BoundHead [RegisterArityName ~, names], [entry, rules, MappingRule names]]
 
-;; A linked name has a body in the supplied steps. Give it the same
-;; identity in the definition table and in the target's address table.
-TreeImage [[entry, rules, _], setup, boundary, links]
-    => BuildStream [entry, Native [LowerRules [entry, rules, links]], setup, Process boundary, links]
+TreeImage [[entry, rules, _], setup, boundary]
+    => BuildStream [entry, Native [LowerRules [entry, rules]], setup, Process boundary]

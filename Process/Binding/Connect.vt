@@ -4,21 +4,22 @@ Connect
     [program, ~] => TreeImage [program, ~,
         [[Refill], [ValidateOutput], Concat [
             ReceiveInput [StartProgram], ValidateBytes ~, SendOutput ~, Termination ~
-        ]], ~]
+        ]]]
     [[entry, rules, _], driver :: [?AtomTerm, key]]
-        => Choose [Definition [key, rules], Wrap [entry, rules, driver, [254,13], [
-            [254,14], [254,15], [254,16], [254,17], [254,18],
-            [254,19], [254,20], [254,21], [254,22]
-        ]], [1]]
+        => Choose [Definition [key, rules], Wrap [entry, rules, driver, [254,13], Services ~], [1]]
     _ => [1]
 
-;; The wrapper only passes names. How the driver uses them is its own
-;; definition, including whether the original entry is ever demanded.
-Wrap [entry, rules, driver, root, links] => TreeImage [
-    [root, [[PairTerm [AtomTerm [root], VariableTerm [root]],
-        [driver : NamesOf [entry : links]]] : rules], ~],
-    [Request [ReadArguments]], Calls links, links
+;; Derive the driver's arguments from the same rows we give to GroupRows.
+;; Only the selected driver sees these names. The result is never unpacked.
+Wrap [entry, rules, driver, root, rows] => TreeImage [
+    [root, [
+        Row [root, [driver : PairTerm [AtomTerm [entry], NamesOf rows]]] : Append [rows, rules]
+    ], ~],
+    [Request [ReadArguments]], Calls ~
 ]
+
+Row [name, body] => [PairTerm [AtomTerm [name], VariableTerm [name]], body]
+
 NamesOf
     ~ => ~
-    [key : rest] => PairTerm [AtomTerm [key], NamesOf rest]
+    [[[?PairTerm, name, _], _] : rest] => PairTerm [name, NamesOf rest]

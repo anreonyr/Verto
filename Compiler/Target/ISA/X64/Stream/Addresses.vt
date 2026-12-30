@@ -3,6 +3,8 @@
 ;; Forward references keep their key until all labels have a position.
 Measure
     [~, pc, labels, _, rev, _] => [pc, IndexLabels labels, Reverse rev]
+    [[[?Sequence : code] : rest], pc, labels, scope, rev, tables :: [_, _, _, _, _, [t, runtime]]]
+        => PlaceBody [PlaceRows [code, t, pc, ~, ~], rest, labels, scope, rev, tables, t, runtime]
     [[[?Label, key] : rest], pc, labels, scope, rev, tables]
         => Measure [rest, pc, Insert [key, pc, labels], scope, rev, tables]
     [[[?Address, key] : rest], pc, labels, scope, rev, tables]
@@ -13,7 +15,7 @@ Measure
         => PlaceLiteral [rest, pc, labels, scope, rev, key, TestWord, tables]
     [[[?Literal, key] : rest], pc, labels, scope, rev, tables]
         => PlaceLiteral [rest, pc, labels, scope, rev, key, No, tables]
-    [[[?Recur, key] : rest], pc, labels, scope, rev, tables :: [_, _, _, _, prefix]]
+    [[[?Recur, key] : rest], pc, labels, scope, rev, tables :: [_, _, _, _, prefix, _]]
         => PlaceBranch [rest, pc, labels, scope, rev, key, prefix, tables]
     [[[?Reloc, key] : rest], pc, labels, scope, rev, tables]
         => PlaceBranch [rest, pc, labels, scope, rev, key, NearJumpPrefix ~, tables]
@@ -55,3 +57,10 @@ LoadAt
     [load, [?PairFrom, to]] => PairFrom [load, to]
     [_, ?TestWord] => TestWord
     [load, ?No] => load
+
+;; Place straight-line instructions at the enclosing program cursor.
+;; Their terminal jump uses the existing relative instruction encoder.
+Inline steps => [Sequence RuntimeSteps steps]
+PlaceBody [[next, ~, rows], rest, labels, scope, rev, tables, t, runtime]
+    => Measure [rest, next, labels, scope,
+        [RawOctets [EmitInstructions [rows, t, runtime, ~, ~]] : rev], tables]

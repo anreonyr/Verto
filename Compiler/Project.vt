@@ -49,9 +49,9 @@ Main ~ => [
         [[~, "/Process", ["Project.vt", "Main"]], "Run", "RunProcess"],
         [[~, "/Process/Binding", ["Project.vt", "Main"]], "Connect", "BindProcess"],
         [[~, "./Driver", ["Project.vt", "Main"]], "Drive"],
-        ["ISA", "BuildStream CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
+        ["ISA", "BuildStream Inline CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
     ],
-    "TreeImage Definition ReceiveInput ValidateBytes SendOutput Termination BindKey AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
+    "TreeImage Definition ReceiveInput ValidateBytes SendOutput Termination AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
 ]
 
 ;; A group and its component files share the same declaration scope.
