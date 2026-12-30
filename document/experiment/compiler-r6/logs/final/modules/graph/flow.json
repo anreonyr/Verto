@@ -1,15 +1,15 @@
 {
   "compiler": {
-    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
-    "source": "5394316e6a290cdfd48b913f21529d2bf74ee474ad34a84cc9795166bec2bc32",
+    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "source": "7afd6ce017a850e3dba0afe9c91fd604115bafe423c15363cdfb696c13886056",
     "elf": "f0713fbf0a4b7b80927b4392273f2062109e5e8506598a11ec57f474f4b62a68",
-    "seconds": 12.007,
+    "seconds": 8.002,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 1726060039,
+      "steps": 1724868930,
       "heap": 33554432,
-      "stack": 42816,
+      "stack": 24192,
       "size": 263344
     }
   },

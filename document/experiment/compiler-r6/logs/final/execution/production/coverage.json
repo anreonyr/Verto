@@ -1,32 +1,32 @@
 {
   "map": {
     "collector": {
-      "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
-      "source": "43abd3790583def135f109d0c00ecce97cf2d07ef98b466f0bbb4eb8eba89538",
-      "elf": "f9ccb6db9df64288c93bdcbb8d50eed0bd1cfbca14c597d4c903152acd43a85f",
-      "seconds": 12.823,
+      "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+      "source": "f8e719ab8b1f41ebfc4391221982bd7e7ab47d7f3eb60d16bc7d5c1fc4aeade3",
+      "elf": "4f06562b90463fc3d6a3a7df6bc1308fd7312adca2a87d9515561aaf9fd6d2a0",
+      "seconds": 15.086,
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2445209831,
+        "steps": 2444739184,
         "heap": 33554432,
-        "stack": 42816,
-        "size": 702640
+        "stack": 24192,
+        "size": 703240
       }
     },
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2515776227,
-      "heap": 102046720,
-      "stack": 42816,
-      "size": 756671
+      "steps": 2515303486,
+      "heap": 102197312,
+      "stack": 24192,
+      "size": 757344
     },
-    "prefix_bytes": 701776,
-    "prefix_sha256": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
-    "suffix_sha256": "c7b480db65c18bc6b03fc7de7c530512c1b4cd7e471aada8951ff08bf02bede4",
-    "names": 2593,
-    "addresses": 2546
+    "prefix_bytes": 702376,
+    "prefix_sha256": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "suffix_sha256": "a51335dc8bc7a60413dd4433bc6f192534f5c5100a8cf1f689b6dca42cd2cd9f",
+    "names": 2595,
+    "addresses": 2548
   },
   "traces": {
     "targets/Copy.vt": {
@@ -35,12 +35,12 @@
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 27171289,
+        "steps": 27171388,
         "heap": 2097152,
         "stack": 24192,
         "size": 3992
       },
-      "total": 27171289,
+      "total": 27171388,
       "entries": {
         "Step": {
           "pc": 526528,
@@ -85,7 +85,7 @@
           ]
         },
         "SeedRows": {
-          "pc": 656552,
+          "pc": 657152,
           "visits": 0,
           "aliases": [
             "SeedRows"
@@ -232,35 +232,35 @@
           ]
         },
         "TreeText": {
-          "pc": 654392,
+          "pc": 654992,
           "visits": 172,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631736,
+          "pc": 632336,
           "visits": 8,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 599568,
+          "pc": 597704,
           "visits": 39,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 615456,
+          "pc": 613592,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 615720,
+          "pc": 613856,
           "visits": 3,
           "aliases": [
             "TreeCell"
@@ -407,7 +407,7 @@
           ]
         }
       },
-      "pc_sha256": "d6fb2a4631deb8feb1a8010f79164f8b3f730797206095afd805612092a32c31",
+      "pc_sha256": "9b199a77e01638e98b61803a701f4925b0e363fb59063a4c2cdbadbc82b7513f",
       "dialect": "v2",
       "target": "stream"
     },
@@ -417,12 +417,12 @@
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 1323962,
-        "heap": 924352,
+        "steps": 1318661,
+        "heap": 921728,
         "stack": 3144,
         "size": 216
       },
-      "total": 1323962,
+      "total": 1318661,
       "entries": {
         "Step": {
           "pc": 526528,
@@ -467,7 +467,7 @@
           ]
         },
         "SeedRows": {
-          "pc": 656552,
+          "pc": 657152,
           "visits": 0,
           "aliases": [
             "SeedRows"
@@ -614,35 +614,35 @@
           ]
         },
         "TreeText": {
-          "pc": 654392,
+          "pc": 654992,
           "visits": 108,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631736,
+          "pc": 632336,
           "visits": 7,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 599568,
+          "pc": 597704,
           "visits": 7,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 615456,
+          "pc": 613592,
           "visits": 1,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 615720,
+          "pc": 613856,
           "visits": 0,
           "aliases": [
             "TreeCell"
@@ -789,7 +789,7 @@
           ]
         }
       },
-      "pc_sha256": "70882b84a686cdd9400281cb3f16b2724d3f50a9ab4f503f8a6d78128376474b",
+      "pc_sha256": "15a0c224a28e727383238378fc93f7126889661d4a7600604a8cd0bc356a367d",
       "dialect": "v2",
       "target": "state"
     },
@@ -799,12 +799,12 @@
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 46377663,
+        "steps": 46377767,
         "heap": 2097152,
         "stack": 24192,
         "size": 12896
       },
-      "total": 46377663,
+      "total": 46377767,
       "entries": {
         "Step": {
           "pc": 526528,
@@ -849,7 +849,7 @@
           ]
         },
         "SeedRows": {
-          "pc": 656552,
+          "pc": 657152,
           "visits": 0,
           "aliases": [
             "SeedRows"
@@ -996,35 +996,35 @@
           ]
         },
         "TreeText": {
-          "pc": 654392,
+          "pc": 654992,
           "visits": 1388,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631736,
+          "pc": 632336,
           "visits": 53,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 599568,
+          "pc": 597704,
           "visits": 325,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 615456,
+          "pc": 613592,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 615720,
+          "pc": 613856,
           "visits": 2,
           "aliases": [
             "TreeCell"
@@ -1171,7 +1171,7 @@
           ]
         }
       },
-      "pc_sha256": "12a7eff1d68bacee2730e7a00c371425a91942f2295d7605cf646be91456bb15",
+      "pc_sha256": "93d85021caa6f2c1c1812d9f88e299c4981379830abbe541a4dff7b658bcc8ea",
       "dialect": "v2",
       "target": "stream"
     },
@@ -1181,12 +1181,12 @@
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 36760856,
+        "steps": 36760976,
         "heap": 2097152,
         "stack": 24192,
         "size": 8032
       },
-      "total": 36760856,
+      "total": 36760976,
       "entries": {
         "Step": {
           "pc": 526528,
@@ -1231,7 +1231,7 @@
           ]
         },
         "SeedRows": {
-          "pc": 656552,
+          "pc": 657152,
           "visits": 0,
           "aliases": [
             "SeedRows"
@@ -1378,35 +1378,35 @@
           ]
         },
         "TreeText": {
-          "pc": 654392,
+          "pc": 654992,
           "visits": 1011,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631736,
+          "pc": 632336,
           "visits": 35,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 599568,
+          "pc": 597704,
           "visits": 250,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 615456,
+          "pc": 613592,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 615720,
+          "pc": 613856,
           "visits": 11,
           "aliases": [
             "TreeCell"
@@ -1553,7 +1553,7 @@
           ]
         }
       },
-      "pc_sha256": "c29b3e92309c8752436b1b85908a75ddec173b1cb43849defb91b585d5a18ce7",
+      "pc_sha256": "4e8a8a06c169de274e960a823f28c3bd3b3c6a52260c2cc1bca6a002d8be9239",
       "dialect": "v2",
       "target": "stream"
     },
@@ -1613,7 +1613,7 @@
           ]
         },
         "SeedRows": {
-          "pc": 656552,
+          "pc": 657152,
           "visits": 1,
           "aliases": [
             "SeedRows"
@@ -1760,35 +1760,35 @@
           ]
         },
         "TreeText": {
-          "pc": 654392,
+          "pc": 654992,
           "visits": 0,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631736,
+          "pc": 632336,
           "visits": 0,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 599568,
+          "pc": 597704,
           "visits": 0,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 615456,
+          "pc": 613592,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 615720,
+          "pc": 613856,
           "visits": 0,
           "aliases": [
             "TreeCell"
@@ -1935,22 +1935,22 @@
           ]
         }
       },
-      "pc_sha256": "39b372c7400e294c59c0c93132ebc8b79c55e59aca15b478d47e93d56690d379",
+      "pc_sha256": "966c75d6ea0f2899d3a25db129c6298e342b6b51275cc3ef071d07d3e27b0d8b",
       "dialect": "explicit v1",
       "target": "stream"
     },
     "release/Verto.vt": {
-      "source": "0909a24f7068738fdd863a2e8d4710830aa0424caab876e347e62b45355aa63e",
-      "output": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+      "source": "a0ebb8ecffe93c6b6056915677299d957ce0c2114484c8fd786cd0577d8d27ac",
+      "output": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 2415514962,
+        "steps": 2440360067,
         "heap": 33554432,
-        "stack": 42816,
-        "size": 701776
+        "stack": 24192,
+        "size": 702376
       },
-      "total": 2415514962,
+      "total": 2440360067,
       "entries": {
         "Step": {
           "pc": 526528,
@@ -1995,7 +1995,7 @@
           ]
         },
         "SeedRows": {
-          "pc": 656552,
+          "pc": 657152,
           "visits": 0,
           "aliases": [
             "SeedRows"
@@ -2142,35 +2142,35 @@
           ]
         },
         "TreeText": {
-          "pc": 654392,
-          "visits": 193284,
+          "pc": 654992,
+          "visits": 193355,
           "aliases": [
             "TreeText"
           ]
         },
         "TreeRows": {
-          "pc": 631736,
-          "visits": 4239,
+          "pc": 632336,
+          "visits": 4240,
           "aliases": [
             "TreeRows"
           ]
         },
         "TreeTerm": {
-          "pc": 599568,
-          "visits": 32161,
+          "pc": 597704,
+          "visits": 32187,
           "aliases": [
             "TreeTerm"
           ]
         },
         "UpdateFields": {
-          "pc": 615456,
+          "pc": 613592,
           "visits": 0,
           "aliases": [
             "UpdateFields"
           ]
         },
         "TreeCell": {
-          "pc": 615720,
+          "pc": 613856,
           "visits": 130,
           "aliases": [
             "TreeCell"
@@ -2220,7 +2220,7 @@
         },
         "CodeRange": {
           "pc": 105680,
-          "visits": 124,
+          "visits": 125,
           "aliases": [
             "CodeRange"
           ]
@@ -2317,7 +2317,7 @@
           ]
         }
       },
-      "pc_sha256": "b8ff8b87c8016afd501b0bb87428f1ed5d99ebf882f78f4ef2d2135a3efb64d0",
+      "pc_sha256": "80f00f592db4983e588fc01fe73d19af0f3606785e6ff54d2d53c082c651731c",
       "dialect": "v2",
       "target": "stream"
     }

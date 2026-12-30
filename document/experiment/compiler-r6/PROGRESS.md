@@ -114,4 +114,14 @@ cmp build/frames.json logs/r1/frames.json
 
 [分阶段记录](logs/r3/depth.json)与[峰值快照](logs/r3/frames.json)分别记录单次遍历的最大深度与全栈最高时刻。固定输入，少推入的对子数恰好等于 2,505 条规则。新的峰值在 CheckTables。见[同输入、各自自编与长串](docs/Costs.md#规则检查的同输入对照)。
 
-本轮按 R2 的种子重放，四任务并行。冻结的 28 项 r5 检查提前独立启动，当前版驱动在汇总前核对该次命令、日志、清单、种子与全部退出状态。[汇总](logs/final/summary.json)的 `history_started_utc` 和 `started_utc` 分别记录两个起点。日常复验仍用 `sh verify.sh --replay logs/final/summary.json`。另以种子 39 和 42 重放 7,168 次跨批次初态。
+本轮按 R2 的种子重放，四任务并行。冻结的 28 项 r5 检查提前独立启动，当前版驱动在汇总前核对该次命令、日志、清单、种子与全部退出状态。[R3 汇总](https://github.com/anreonyr/Verto/blob/ddc90bbc6c986383b53765e72f5a79985de9f347/document/experiment/compiler-r6/logs/final/summary.json)的 `history_started_utc` 和 `started_utc` 分别记录两个起点。日常复验仍用 `sh verify.sh --replay logs/final/summary.json`。另以种子 39 和 42 重放 7,168 次跨批次初态。
+
+## R4 · 在首个字段通过时观察共享来源
+
+从 ddc90bb 的 CheckTables 复现了裁去字段位置会改变首错的 30 个项目输入。只改成功构造也有相同的 30 例变化。保留 FreshField 的原始 Id 和失败实参，单独让检查者在首个成功的字段处取得共享来源。没有字段时不要求来源。详见[字段位置的推导](docs/Architecture.md#字段位置要观察到哪里)和[两份负对照](docs/Verification.md#字段位置复验)。
+
+[分阶段计量](logs/r4/depth.json)确认自编时 CheckTables 的最大遍历深度从 2,662 降到 13。固定输入时指令和累计分配均略降。两版各自自编时出现额外一次回收，已用[两个 G3 的 PC 计数](logs/r4/collector.json)分离这部分开销。[峰值快照](logs/r4/frames.json)还记录了 TestLiteral 保留的返回点，见[资源分解](docs/Costs.md#字段位置的同输入对照)。
+
+沿用 R3 的种子和四任务配置。冻结历史检查提前启动，核对本次命令、日志、种子、清单和 28 个退出状态后汇总。正式版的自举通过后，第一次运行变体检查时发现纯 v2 的 Dialect 仍用旧参数调用 TreeModule，导致该配置第二代编译失败。已同步[纯 v2 入口](variants/v2/Syntax/Dialect.vt)，重新运行全部变体及其下游检查。其余独立组继续运行，最终在同一轮核对各组日志和产物，完成计时、文档核验与 21 项验收。[汇总](logs/final/summary.json) 的 retries 保留了[首次失败日志](logs/final/logs/variants-before-fix.log)和复跑范围。正常复验使用 `sh verify.sh --replay logs/final/summary.json`。
+
+另用种子 39 和 42 重放 7,168 次跨批次初态。R4 各项专项复验及所需的 R3 文件列在[复验步骤](docs/Verification.md#字段位置复验)中。

@@ -1,0 +1,100 @@
+{
+  "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+  "image": "b21371d37214560cb8eb5d54c81611dc326959dc4728fb5133155a0b63f6dfc4",
+  "rows": {
+    "duplicate": {
+      "128": {
+        "early": {
+          "status": 1,
+          "marker": 163,
+          "steps": 3633902,
+          "heap": 827584,
+          "stack": 488,
+          "size": 0
+        },
+        "late": {
+          "status": 1,
+          "marker": 163,
+          "steps": 3633527,
+          "heap": 827232,
+          "stack": 488,
+          "size": 0
+        }
+      },
+      "512": {
+        "early": {
+          "status": 1,
+          "marker": 163,
+          "steps": 19282812,
+          "heap": 1048576,
+          "stack": 488,
+          "size": 0
+        },
+        "late": {
+          "status": 1,
+          "marker": 163,
+          "steps": 19282338,
+          "heap": 1048576,
+          "stack": 488,
+          "size": 0
+        }
+      },
+      "2048": {
+        "early": {
+          "status": 1,
+          "marker": 163,
+          "steps": 79356627,
+          "heap": 4194304,
+          "stack": 488,
+          "size": 0
+        },
+        "late": {
+          "status": 1,
+          "marker": 163,
+          "steps": 79356718,
+          "heap": 4194304,
+          "stack": 488,
+          "size": 0
+        }
+      }
+    },
+    "valid": {
+      "1536": {
+        "early": {
+          "status": 0,
+          "marker": -1,
+          "steps": 125035458,
+          "heap": 4194304,
+          "stack": 24192,
+          "size": 2632
+        },
+        "late": {
+          "status": 0,
+          "marker": -1,
+          "steps": 124827622,
+          "heap": 4194304,
+          "stack": 24192,
+          "size": 2632
+        }
+      },
+      "2048": {
+        "early": {
+          "status": 0,
+          "marker": -1,
+          "steps": 186341727,
+          "heap": 4194304,
+          "stack": 24192,
+          "size": 2632
+        },
+        "late": {
+          "status": 0,
+          "marker": -1,
+          "steps": 186062514,
+          "heap": 4194304,
+          "stack": 24192,
+          "size": 2632
+        }
+      }
+    }
+  }
+}

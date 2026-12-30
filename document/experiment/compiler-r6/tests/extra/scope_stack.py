@@ -15,7 +15,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 from common import FLAGS, ROOT, digest, record, require, run
-from meter import directory, neutral_env, qword
+from meter import BASE, directory, neutral_env, qword
 
 WRITERS = [66756, 66760, 66764, 66768, 66772]  # SuspendReader, five consecutive stores
 
@@ -63,9 +63,16 @@ def peak(vm, run_dir, release, reference, symbols):
     require(WRITERS[0] == runtime['OpenDelay']+8, 'unexpected reader layout')
     walk = runtime['WalkTree']
     pair, head, tail = walk+76, walk+80, walk+136
+    # TestLiteral saves the compiled return point before forcing a delay.
+    # Its own return from InspectValue is the same for every such guard.
+    literal = walk - 52
+    offset = literal - BASE
+    require(image[offset:offset+8] == bytes.fromhex('23b0170093878700'),
+            'unexpected TestLiteral frame')
     phases = Counter()
     calls = []
     callers = Counter()
+    literals = Counter()
     for i, (pc, value) in enumerate(rows):
         if pc == pair:
             phase = rows[i+1]
@@ -76,6 +83,10 @@ def peak(vm, run_dir, release, reference, symbols):
         if pc == runtime['ReturnValue']-20:
             slot = bisect_left(starts, value) - 1
             calls.append(dict(pc=value, rule=names[starts[slot]] if slot >= 0 else None))
+        if pc == literal:
+            slot = bisect_left(starts, value) - 1
+            require(slot >= 0, 'unknown literal caller', value)
+            literals[(value, names[starts[slot]])] += 1
         if pc != WRITERS[3]:
             continue
         require(i >= 3 and [w for w, _ in rows[i-3:i+2]] == WRITERS, 'incomplete reader', i)
@@ -91,6 +102,7 @@ def peak(vm, run_dir, release, reference, symbols):
                 other_bytes=stats['stack']-reader_bytes-walk_bytes, calls=calls,
                 heads=phases[head], tails=phases[tail], writes=dict(sorted(writes.items())),
                 stack=stats['stack'], readers=sum(callers.values()),
+                literal_callers=[dict(pc=addr, rule=name, count=n) for (addr, name), n in literals.most_common()],
                 callers=[dict(pc=addr, rule=name, count=n) for (addr, name), n in callers.most_common()])
 
 

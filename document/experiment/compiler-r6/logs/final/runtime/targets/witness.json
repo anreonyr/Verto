@@ -2239,16 +2239,16 @@
     "ordinary": {
       "status": 1,
       "marker": 0,
-      "steps": 76518,
-      "heap": 36768,
+      "steps": 76662,
+      "heap": 36896,
       "stack": 736,
       "size": 0
     },
     "requested": {
       "status": 0,
       "marker": -1,
-      "steps": 172841,
-      "heap": 111232,
+      "steps": 172985,
+      "heap": 111360,
       "stack": 776,
       "size": 30
     },
@@ -2256,8 +2256,8 @@
     "positive": {
       "status": 0,
       "marker": -1,
-      "steps": 146514,
-      "heap": 97248,
+      "steps": 146658,
+      "heap": 97376,
       "stack": 776,
       "size": 2
     }

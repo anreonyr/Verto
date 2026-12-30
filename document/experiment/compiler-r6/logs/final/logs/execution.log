@@ -1,15 +1,15 @@
 PASS Core 361 cases x 2 {'C': 108, 'J': 76, 'A': 87, 'S': 34, 'T': 30, 'N': 24, 'L': 1, 'F': 1}
 PASS broken Join prevents state and stream compilation
 PASS v2 ASCII, 128 literal and decimal pairs, identical images, 7 invalid controls
-PASS locator 2593 labels for byte-identical prefix ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f
-PASS locator 2561 labels for byte-identical prefix 26d608429f9d5d2e37979df179202c64db877d32cdec85c5a5ce80f4cccea197
-PASS targets/Copy.vt v1 enabled Core 2 1 4 1 2 2 TreeText 172
+PASS locator 2563 labels for byte-identical prefix fac58faf5006c173b711ad0ce2b6c8a1b6b50e4e8ddd5ef85b744ab53c9aa303
 PASS closed v2 dispatch 51 byte comparisons, 51 positive, 44 negative, 4 explicit v1 controls
-PASS targets/Swap.vt v1 enabled Core 2 1 4 1 2 2 TreeText 108
 PASS targets/Copy.vt v2 only Core 2 1 4 1 2 2 TreeText 172
 PASS targets/Swap.vt v2 only Core 2 1 4 1 2 2 TreeText 108
+PASS locator 2595 labels for byte-identical prefix 121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31
+PASS targets/Copy.vt v1 enabled Core 2 1 4 1 2 2 TreeText 172
+PASS targets/Swap.vt v1 enabled Core 2 1 4 1 2 2 TreeText 108
 PASS targets/Positions.vt v1 enabled Core 2 1 4 1 2 2 TreeText 1388
 PASS examples/Cells.vt v1 enabled Core 2 1 4 1 2 2 TreeText 1011
 PASS tests/legacy-parts.vt v1 enabled Core 2 1 4 1 2 2 TreeText 0
-PASS release/Verto.vt v1 enabled Core 2 1 4 1 2 2 TreeText 193284
-PASS release/Verto.vt v2 only Core 2 1 4 1 2 2 TreeText 193139
+PASS release/Verto.vt v1 enabled Core 2 1 4 1 2 2 TreeText 193355
+PASS release/Verto.vt v2 only Core 2 1 4 1 2 2 TreeText 193210

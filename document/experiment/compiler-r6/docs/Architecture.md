@@ -141,7 +141,27 @@ Main _ => Pear
 
 **适用边界。** 若绕过 Checked，手工把空行放在一条内部会失败的规则前，旧遍历可以先报第二行，新分组会先拒绝空行。公开入口不会生成这种行。若增加直接接收内部树的入口，需先重新验证这个前提。
 
-同一思路不能直接套用到 [CheckTables](../src/Syntax/Declaration.vt#L46)。[FieldNames](../src/Syntax/Declaration.vt#L15) 传递的整个 Id 含有 [StampOne](../src/Syntax/Scope.vt#L17) 保留的位置。在项目中，[UnitRows](../src/Project/Publication.vt#L39) 用 `[252 : owner]` 作为路径末尾，owner 中仍可能有 [UnitAddress](../src/Project/Owner.vt#L51) 的失败。只取字段拼写会改变它和后续错误的先后次序。见[单错与双错对照](Verification.md#规则检查复验)和[资源记录](Costs.md#规则检查的同输入对照)。
+### 字段位置要观察到哪里
+
+在 [R3 的 CheckTables](https://github.com/anreonyr/Verto/blob/ddc90bbc6c986383b53765e72f5a79985de9f347/document/experiment/compiler-r6/src/Syntax/Declaration.vt#L46) 中，形状表和方法表先后接受完整观察。形状表按后声明在前的次序存放模板，每个模板的字段按声明顺序排列。对 `@T [a,b]`，打开 a 就会读到它的整个 Id，然后才开始打开 b。这个顺序能决定编译器报哪一个错。
+
+| 位置的组成 | 谁产生或读取 | R4 的处理 |
+|---|---|---|
+| 模板名和字段拼写 | [Flush](../src/Syntax/Token.vt#L123) 用 Reverse 恢复完整词。能从 [Spelling](../src/Syntax/Token.vt#L118) 取到 WordToken 时，构成名字的输入字节已通过词法检查 | 仍然按名字判重。取得合法 Id 后，重新遍历这些字节不会再发现新的错误 |
+| 字段外层和顺序 | [FieldNames](../src/Syntax/Declaration.vt#L13) 匹配 Id 与分隔符，[FreshField](../src/Syntax/Declaration.vt#L18) 只在 Find 未命中时给出下一个格子 | 必须把所有格子读到末尾，包括没有方法、从未使用的模板。保留完整 Id 及原失败实参 |
+| 本地位置 | [StampRows](../src/Syntax/Scope.vt#L9)、[Stamp](../src/Syntax/Scope.vt#L13) 和 [StampOne](../src/Syntax/Scope.vt#L17) 在来源前加 0 或 1。行越靠后，连续的 1 越多 | 前缀只含构造好的方向。检查字段时可以跳过，其他位置仍能使用原路径。[NamesIn](../src/Syntax/Scope.vt#L173) 和 [DeclareAs](../src/Syntax/Scope.vt#L153) 仍以声明位置区分同名来源 |
+| 同一单元共享的尾部 | 单文件由 [Compile](../src/Syntax/Source.vt#L7) 传入空串。项目由 [UnitRows](../src/Project/Publication.vt#L39) 传入 `[252 : owner]`。[UnitAddress](../src/Project/Owner.vt#L51) 中各分量的首字符和后续字符仍可能失败 | [ReadRows](../src/Syntax/Dialect.vt#L4) 将同一条 path 交给位置标记和 [TreeModule](../src/Syntax/Declaration.vt#L20)。在首个字段成功后、读下一个格子之前完整观察一次。没有字段时不在这里要求它 |
+| 方法签名 | [Signatures](../src/Syntax/Declaration.vt#L29) 可能还有接收者、参数和同名原型待检查 | 所有字段成功后才打开方法表。保留非空方法表的完整观察 |
+
+[ModuleTables](../src/Syntax/Declaration.vt#L23) 只递归携带尚未处理的组、形状表和方法表。原组和 path 留在 TreeModule 的使用点，两个旧的转发规则 MoreTables 和 KnownTables 可以去掉。建表按源码顺序，Put 检查重名并把新模板放在表头。直到打开形状表，字段和方法仍可悬而未决。
+
+[CheckTables](../src/Syntax/Declaration.vt#L44) 的四个位置分别是当前剩余字段、剩余形状、方法和仍需观察的来源。字段用完时转到下一个模板。要走过一个非空格，必须先让 FreshField 成功。此刻若来源非空，就用 `#[_ : _]` 完成它。成功的项目路径至少含 252 和一个名字字节。两个分支之后的替换完全相同，所以共用反向箭头的右侧表达式。之后用空串表示已无待查来源。原来的 Id 和 owner 仍由原结构持有，完成证明只由实际遍历写入。
+
+由此，每次进入下一格前，旧遍历和新规则都已检查相同的字段前缀。首格之前的模板重名、字段格式错误仍可先失败。首格之后，所有本地前缀接向同一条已成功的尾部，后续检查可以只沿字段串向前。最后 [VerifiedTables](../src/Syntax/Declaration.vt#L52) 交出原表，[Receiver](../src/Syntax/Declaration.vt#L73) 和 [FillSlots](../src/Syntax/Update.vt#L45) 仍用完整字段构造接收者和更新。
+
+例如副单元名为 `C!`，源码依次为 `@T [a]` 与 `F x =>`。删掉 a 的位置会让空正文先失败。若把第二行换成 `@T [b]`，重复模板名应在打开任何字段前失败。把两行换成一行 `@T [a,a]`，非法单元名又必须先于第二个 a 的重复检查。见[项目反例及复验](Verification.md#字段位置复验)和[成本分解](Costs.md#字段位置的同输入对照)。
+
+这个推导依赖每次 TreeModule 只处理同一来源的行，位置前缀只由常量方向构成。若将多个单元的字段混放在一张形状表中，或允许前缀包含可能失败的计算，需按新的共享范围重新确定观察点。
 
 ### 错误应归谁
 
@@ -161,7 +181,7 @@ Main _ => Pear
 
 首行是外部名字行，可为空。源码使用 ASCII、LF、四空格层级与 `;;` 注释。简短的树关系直接写出。需要位置时才引入 Cell。引入 `<-` 时要核对局部失败和求值时机，不能把带有失败次序的候选按字母排序。[TakeFirst](../src/Runtime/FreeList.vt#L8) 就地命名 oldHead，把是否能读取后继的判断留给 [AllocateSlot](../src/Runtime/Heap.vt#L5)。
 
-检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,432 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
+检查程序 [modules.py](../tools/modules.py) 比对 95 个模块、1,430 个名字、来源行、清单次序和 RunStream 可达的 235 个名字。它还在通用辅助函数中藏入一次 Pinned 调用，确认依赖审计会失败。[review.py](../tools/review.py) 复核文档位置、发行哈希、逐代资源、分配指令、共享轨迹与验收表。对名称含义、末次读取、发布顺序和边界的判断来自上述代码走读，自动检查只验证能机械核实的部分。
 
 ## 再生和独立修改
 

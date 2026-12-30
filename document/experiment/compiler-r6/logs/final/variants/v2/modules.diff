@@ -8,4 +8,4 @@
  ReadRows
 -    [[47, 47, 37, 118, 49, 10 : text], path] => SeedRows [text, path]
 -    [[47, 47, 37, 118, 49, 13, 10 : text], path] => SeedRows [text, path]
-     [text, path] => TreeModule Roots StampRows [TreeRows [Rows TreeText text, ~, ~, ~, ~], path]
+     [text, path] => TreeModule [TreeGroups Roots StampRows [TreeRows [Rows TreeText text, ~, ~, ~, ~], path], path]

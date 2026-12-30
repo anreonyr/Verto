@@ -1,0 +1,131 @@
+{
+  "before": {
+    "elf": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+    "symbols": "f5f44e55206d97547ed6b7bbe7b5d1ceea62656baec3e9acb0af8f3cfbe2681b",
+    "step": 377879077,
+    "reader_bytes": 160,
+    "pair_bytes": 42592,
+    "other_bytes": 64,
+    "calls": [
+      {
+        "pc": 622056,
+        "rule": "CheckTables"
+      }
+    ],
+    "heads": 4,
+    "tails": 2658,
+    "writes": {
+      "66696": 1,
+      "66756": 4,
+      "66760": 4,
+      "66764": 4,
+      "66768": 4,
+      "66772": 4,
+      "67416": 1,
+      "67488": 1,
+      "67492": 1,
+      "67496": 1,
+      "67544": 2662,
+      "67548": 4,
+      "67604": 2658,
+      "622032": 1,
+      "622036": 1,
+      "622040": 1
+    },
+    "stack": 42816,
+    "readers": 4,
+    "literal_callers": [
+      {
+        "pc": 595592,
+        "rule": "VerifiedTables",
+        "count": 1
+      }
+    ],
+    "callers": [
+      {
+        "pc": 69420,
+        "rule": "Accepted",
+        "count": 1
+      },
+      {
+        "pc": 69820,
+        "rule": "ProgramImage",
+        "count": 1
+      },
+      {
+        "pc": 529460,
+        "rule": "EmitRows",
+        "count": 1
+      },
+      {
+        "pc": 67428,
+        "rule": null,
+        "count": 1
+      }
+    ]
+  },
+  "after": {
+    "elf": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "symbols": "f34f7665ea0c86880d5f086983cd34bcc16fab2d9a407c14c49e6153b79497b4",
+    "step": 669429472,
+    "reader_bytes": 20160,
+    "pair_bytes": 0,
+    "other_bytes": 4032,
+    "calls": [],
+    "heads": 0,
+    "tails": 0,
+    "writes": {
+      "66756": 504,
+      "66760": 504,
+      "66764": 504,
+      "66768": 504,
+      "66772": 504,
+      "67416": 500,
+      "183112": 1,
+      "184576": 1,
+      "184736": 1,
+      "184752": 1
+    },
+    "stack": 24192,
+    "readers": 504,
+    "literal_callers": [
+      {
+        "pc": 99600,
+        "rule": "Invert",
+        "count": 499
+      },
+      {
+        "pc": 198960,
+        "rule": "AlignPackets",
+        "count": 1
+      }
+    ],
+    "callers": [
+      {
+        "pc": 67428,
+        "rule": null,
+        "count": 500
+      },
+      {
+        "pc": 69488,
+        "rule": "Accepted",
+        "count": 1
+      },
+      {
+        "pc": 76036,
+        "rule": "AssembleImage",
+        "count": 1
+      },
+      {
+        "pc": 181372,
+        "rule": "Prepared",
+        "count": 1
+      },
+      {
+        "pc": 182708,
+        "rule": "Locate",
+        "count": 1
+      }
+    ]
+  }
+}

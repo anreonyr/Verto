@@ -70,21 +70,30 @@ def reader(folder, compiler):
         require(p.returncode in (0, 1), 'guest trap', p.stderr[:256])
         if not p.returncode:
             require(p.stdout.startswith(b'\x7fELF'), 'no image')
-            return p.stdout, None, None
+            return p.stdout, None, None, None
         path, stats = map(json.loads, p.stderr.splitlines())
         require(not p.stdout and stats['status'] == 1, 'partial output')
         shape = failure_tree(events, path[0], tags, empty, pool, heap)
-        return b'', shape, stats['marker']
+        # The legacy marker is only a byte from the last address. A
+        # different slot may have the same value, or a different marker.
+        end = path[-1]
+        require((end >> 8) & 255 == stats['marker'], 'marker extraction')
+        slot = end if heap <= end < heap + stats['heap'] and (end-heap) % 32 == 0 else None
+        return b'', shape, stats['marker'], slot
 
     return observe
 
 
 def compare(reference, compiler, out):
-    results = []
-    mismatches = []
     cases = {f'{i}-{j}': source('Main x => x\n' + FRAGMENTS[i] + '\n' + FRAGMENTS[j])
              for i, j in permutations(range(len(FRAGMENTS)), 2)}
     cases.update({k: source(s) for k, s in HEAP.items()})
+    compare_cases(reference, compiler, out, cases)
+
+
+def compare_cases(reference, compiler, out, cases):
+    results = []
+    mismatches = []
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         subprocess.run(['gcc', *FLAGS, '-DOBSERVER', '-DMARKER_PATH', ROOT / 'tools/Guest.c',
@@ -92,16 +101,19 @@ def compare(reference, compiler, out):
         before, after = (reader(folder, path) for path in (reference, compiler))
         for name, data in cases.items():
             a, b = before(data), after(data)
-            if a[:2] != b[:2]:
+            moved = a[2] != b[2]
+            if a[:2] != b[:2] or (moved and (a[3] is None or b[3] is None)):
                 mismatches.append(name)
             results.append(dict(case=name, input=digest(data), accepted=bool(a[0]),
                                 outcome=digest(a[0] or json.dumps(a[1]).encode()),
                                 markers=[a[2], b[2]]))
+            if moved:
+                results[-1]['marker_slots'] = [a[3], b[3]]
     count = sum(row['accepted'] for row in results)
     record(out, dict(before=digest(reference), after=digest(compiler), cases=len(results),
                      accepted=count, rejected=len(results)-count, differences=mismatches,
                      results=results))
-    require(not mismatches, 'output or failure argument differs', mismatches)
+    require(not mismatches, 'output, failure argument or non-heap marker differs', mismatches)
     print('PASS', count, 'identical images and', len(results)-count, 'identical failure arguments')
 
 

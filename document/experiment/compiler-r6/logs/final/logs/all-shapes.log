@@ -1,14 +1,14 @@
-Compiler ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f batch size 64
-PASS batch 0 first 0 steps 39855242 elapsed 0.554
-PASS batch 50 first 3200 steps 49152529 elapsed 5.121
-PASS batch 100 first 6400 steps 53824932 elapsed 9.908
-PASS batch 150 first 9600 steps 55401507 elapsed 14.915
-PASS batch 200 first 12800 steps 60783833 elapsed 20.766
-PASS batch 250 first 16000 steps 58095153 elapsed 26.641
-PASS batch 300 first 19200 steps 47424189 elapsed 32.162
-PASS batch 350 first 22400 steps 56492234 elapsed 36.769
-PASS batch 400 first 25600 steps 54728300 elapsed 42.505
-PASS batch 450 first 28800 steps 58159763 elapsed 47.642
-PASS batch 500 first 32000 steps 58137078 elapsed 53.56
+Compiler 121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31 batch size 64
+PASS batch 0 first 0 steps 39855359 elapsed 0.435
+PASS batch 50 first 3200 steps 49152599 elapsed 4.795
+PASS batch 100 first 6400 steps 53825063 elapsed 7.515
+PASS batch 150 first 9600 steps 55401590 elapsed 11.4
+PASS batch 200 first 12800 steps 60783823 elapsed 15.848
+PASS batch 250 first 16000 steps 58095242 elapsed 22.739
+PASS batch 300 first 19200 steps 47424290 elapsed 31.52
+PASS batch 350 first 22400 steps 56492296 elapsed 38.146
+PASS batch 400 first 25600 steps 54728389 elapsed 45.68
+PASS batch 450 first 28800 steps 58159868 elapsed 51.444
+PASS batch 500 first 32000 steps 58137187 elapsed 56.412
 PASS 34491 canonical static trees in 539 compiled and executed ELF batches
 PASS Site, Form, repeated equality, Cell pattern and all preorder bytes including Nil

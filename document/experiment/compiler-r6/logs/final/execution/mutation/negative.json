@@ -1,16 +1,16 @@
 {
   "compiler": {
-    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
-    "source": "14f564e9be8cd92d69a7be5ff75c113e77f1fb25c0be7a64c99613796f91dd04",
-    "elf": "e420089f58e8b0ea1851a31b8ffac9b15fd2a84abacd5a0cadf0671dc4d925d3",
-    "seconds": 12.817,
+    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "source": "5e14a72a3e9692912ca2cab2415087e954bcc8c69223216b0ccb7e043c82bc3c",
+    "elf": "9c839c2ede1773cf367ccd205151eb922f0a7eeedb289fafb2f0de2603374816",
+    "seconds": 14.792,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2415467575,
+      "steps": 2440322894,
       "heap": 33554432,
-      "stack": 42816,
-      "size": 701712
+      "stack": 24192,
+      "size": 702312
     }
   },
   "rule": "Join",
@@ -22,7 +22,7 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 27171289,
+        "steps": 27171388,
         "heap": 2097152,
         "stack": 24192,
         "size": 3992
@@ -41,8 +41,8 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 1323962,
-        "heap": 924352,
+        "steps": 1318661,
+        "heap": 921728,
         "stack": 3144,
         "size": 216
       },
@@ -60,7 +60,7 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 23382188,
+        "steps": 23382155,
         "heap": 2097152,
         "stack": 24192,
         "size": 2608

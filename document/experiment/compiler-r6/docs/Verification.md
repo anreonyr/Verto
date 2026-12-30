@@ -23,7 +23,7 @@
 | `T1` | variants/layout、tests/runtime/Fields.vt | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享 | `runtime/targets/{default,layout}/Fields/addresses.json` |
 | `T2` | variants/registers、variants/low | 换角色映射、临时池和复制指令，实际字与寄存器变化，输出及保护约定保持。临时资源不足触发 E05 | `runtime/targets/{default,registers}/Walk/reuse.json`、`runtime/targets/witness.json` |
 | `T3` | variants/buffer、tools/Buffer.h | 缓冲适配器无原读写系统调用。相同授予下两边逻辑事务相同，部分授权按已完成部分核算 | `runtime/service/binary/buffer/service.csv`、`runtime/service/results.json` |
-| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py、tools/tables.py、tools/completion.py、tools/rule_walk.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查。标签表 48 例、10 组长表。规则检查 42 例、8 个项目对照、15 个分组用例和 4 组共享树 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json`、`tables/result.json`、`completion/result.json`、`rule-walk/result.json` |
+| `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py、tools/tables.py、tools/completion.py、tools/rule_walk.py、tools/field_order.py、tools/field_growth.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查。标签表 48 例、10 组长表。规则检查 42 例、8 个项目对照、15 个分组用例和 4 组共享树。字段位置另有 64 个项目输入、9 个控制和 5 组长文件对照 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json`、`tables/result.json`、`completion/result.json`、`rule-walk/result.json`、`field-order/result.json`、`field-growth/result.json` |
 | `L2` | Copy、Indirect、两个 Positions、trees | 两种传递各 8 例，两个位置程序各含 64 组形状与 64 组转移。每个种子 1,038 组四树，另有 530 个跨页非字节名 | `logs/relations.log`、`logs/positions-*.log`、`logs/trees*.log` |
 | `L3` | tests/machine.py、state_cases.py、mixed.py | 19 类 2,244 次、平台 6,470 次、组合 2,056 次。两种静态冲突与 90 拒绝另计。核对状态、探针、访问次序和独立解码 | `logs/{decoder,machine,platform,llvm}.json`、`logs/mixed.log` |
 | `L4` | 两份 Maze、tools/novel.py | 每份 1,060 例与独立参照逐字节匹配，演示路径 RRDDRRUURRDDRRUURR。用额外种子改名、换顺序和映射，107 次执行，另有 20 次跨批次观察回归 | `logs/maze-*.log`、`novel/result.json` |
@@ -145,14 +145,14 @@ cmp build/r2-frames.json logs/r2/frames.json
 
 ## 规则检查复验
 
-本轮改动编号 R3。新增检查都归入 L1，矩阵中的 R3 仍检查运行时观察。先读[分组前后的观察顺序](Architecture.md#哪一层规则必须完整观察)。
+[R3](https://github.com/anreonyr/Verto/blob/ddc90bbc6c986383b53765e72f5a79985de9f347/document/experiment/compiler-r6/README.md) 的历史复验如下。新增检查都归入 L1，矩阵中的 R3 仍检查运行时观察。先读[分组前后的观察顺序](Architecture.md#哪一层规则必须完整观察)。
 
-- [编译入口](../tools/completion.py) 覆盖 v2、显式 v1、缺入口、同名候选、嵌套分支、绑定、局部更新和未用的递归定义。[记录](../logs/final/completion/result.json)中 9 份程序编译成功，共执行 12 次。33 份源码要求退出 1 且没有输出，其中 29 份检查失败路径末端的字节原子。空程序及缺少入口的 4 例只规定拒绝。把 Apple 和 Pear 交换位置，两次应分别先报 65 和 80。
+- [编译入口](../tools/completion.py) 覆盖 v2、显式 v1、缺入口、同名候选、嵌套分支、绑定、局部更新和未用的递归定义。[记录](https://github.com/anreonyr/Verto/blob/ddc90bbc6c986383b53765e72f5a79985de9f347/document/experiment/compiler-r6/logs/final/completion/result.json)中 9 份程序编译成功，共执行 12 次。33 份源码要求退出 1 且没有输出，其中 29 份检查失败路径末端的字节原子。空程序及缺少入口的 4 例只规定拒绝。把 Apple 和 Pear 交换位置，两次应分别先报 65 和 80。
 - 另有 8 个项目对照。根单元给出恒等程序，另一单元 C 只声明 `@T [a]`，应产生同样的 ELF。将 C 改为 C!，单独校准非法路径的内部地址，本次为 `0x302cb00`。只加空正文 `F x =>` 或重复声明 Pear，分别先报 21、80。与 C! 同时出现时，保留字段必须先看到校准地址，去掉整个字段声明则先看到 21、80。试把 FieldNames 的 id 改成只含 key 的 Id，前一种输入就会先报 21。用完整地址区分内部身份与字节原子。
-- [分组试验](../tools/rule_walk.py) 取实际的 Tree、Name 和从 GroupRows 起的规则，用只查入口的 Enter 隔离后续可达性。15 例包括行内头尾、行间、尾串本身失败和同名交错。另将同一棵延迟子树同时放在每条规则的模式与替换里，取 3、32、128、512 行。三行时的[指令记录摘要](../logs/final/rule-walk/result.json)要求一个槽只强制和发布一次，两个子项按顺序各读一次，随后写一次完成证明，其余五次复用。另检查长串栈增长和每行的实际遍历次数。
+- [分组试验](../tools/rule_walk.py) 取实际的 Tree、Name 和从 GroupRows 起的规则，用只查入口的 Enter 隔离后续可达性。15 例包括行内头尾、行间、尾串本身失败和同名交错。另将同一棵延迟子树同时放在每条规则的模式与替换里，取 3、32、128、512 行。三行时的[指令记录摘要](https://github.com/anreonyr/Verto/blob/ddc90bbc6c986383b53765e72f5a79985de9f347/document/experiment/compiler-r6/logs/final/rule-walk/result.json)要求一个槽只强制和发布一次，两个子项按顺序各读一次，随后写一次完成证明，其余五次复用。另检查长串栈增长和每行的实际遍历次数。
 - [345 个前端差分](../logs/r3/order.json)的 4 份 ELF 和 341 份失败参数分别一致。wrong-receiver-edit 与 whole-and-part 的原始 marker 从 84、239 变为 210、109。这里读到的是堆指针的一段，比较方法见[声明顺序复验](#声明顺序复验)。单独指定的首错字节全部相同。
 
-复验两版时，在含有 R2 提交的工作树里从 r6 目录运行。先检查同输入，再核对各自自编。构建隔离样例的墙钟读数会变动，比较 [R2 分组](../logs/r3/before-walk.json) 和 [R3 分组](../logs/final/rule-walk/result.json) 的 shared 与 witness 字段即可。
+复验这两版时，检出 ddc90bb，并在含有 R2 提交的工作树里从 r6 目录运行。先检查同输入，再核对各自自编。构建隔离样例的墙钟读数会变动，比较 [R2 分组](../logs/r3/before-walk.json) 和 [R3 分组](https://github.com/anreonyr/Verto/blob/ddc90bbc6c986383b53765e72f5a79985de9f347/document/experiment/compiler-r6/logs/final/rule-walk/result.json) 的 shared 与 witness 字段即可。
 
 ```sh
 set -eu
@@ -187,4 +187,94 @@ then
     exit 1
 fi
 cmp build/loose/result.json logs/r3/negative.json
+```
+
+## 字段位置复验
+
+R4 的两项新增回归归入 L1。矩阵中的 R4 仍是运行时验收。先看[哪些位置必须观察](Architecture.md#字段位置要观察到哪里)和[长路径的开销](Costs.md#字段位置的同输入对照)。
+
+[项目脚本](../tools/field_order.py) 将两个单元排成两个顺序。根单元用正常的恒等程序或未定义的 Pear。副单元名用 C! 或 A/1，分别在分量的后续字符和下一个分量的首字符失败。副单元有 `@T [a]`，再加八种后续内容之一。合计 2 × 2 × 2 × 8 = 64 组。每次拒绝都检查退出码 1、空输出，并用另编的执行器核对失败路径。
+
+| 哪个输入先失败 | R3 与 R4 | 去掉字段位置 |
+|---|---:|---:|
+| 根单元排在前面且使用 Pear，先报 P | 16 | 16 |
+| 先报副单元路径 | 48 | 18 |
+| 未知方法、非法的 `$`、空正文、重复字段、重复声明抢先 | 0 | 30 |
+
+先用两个单错校准内部地址，实测为 `0x302cb00` 和 `0x302cc00`。另有一个根单元错误与两组各三个对照，共 9 个控制。后声明的重复模板名和空字段表应先于路径失败。同一个模板中的第二个字段重名时应先报路径。两个负对照都额外错了这最后两例，未把它们计入原来的 30 例。
+
+- [原来失败的改法](../logs/r4/negative.json) 用字段拼写代替传给 FreshField 的 Id，并在成功时重建不带位置的 Id。
+- [只改成功构造](../logs/r4/only.json) 仍把原 Id 交给 FreshField，成功后才去掉位置。同样的 30 个原案改变。两组负对照在这 30 例中有 6 例终点不同，都是重复字段，前者到了 b，后者到了 Id 的内部身份。这说明位置遗漏和失败实参变化可以分别复现。
+- [R3 记录](../logs/r4/before.json) 与 [R4 记录](../logs/final/field-order/result.json) 中，64 个输入和 9 个控制全部通过。校验的是校准过的终点，堆内经过的中间槽地址可以不同。
+- [纯 v2 配置](../logs/r4/v2.json) 单独重放同一批 64 个输入和 9 个控制。第一次自举时该配置的入口没有传递来源，修正前后见[复验记录](../PROGRESS.md#r4--在首个字段通过时观察共享来源)。
+- [长文件试验](../tools/field_growth.py) 只交换模板和填充行的先后。有效模板要求生成与无填充版本相同的 ELF，并运行方法验证 `xy` 原样返回。重复字段用单错校准，不能输出任何字节。[R3](../logs/r4/before-growth.json) 的后置模板每多一行需要一个 16 B 帧，[R4](../logs/final/field-growth/result.json) 的两类输入均不再呈现这种增长。
+
+### 重放输入和负对照
+
+从 r6 目录运行，Git 需能读取 ddc90bb。下面的命令先重放当前版和基准，再构造两个预期会被测试拒绝的编译器。清单中的基准源码和镜像按原样取出，负对照只写到 build 下。
+
+```sh
+set -eu
+old=build/r4-before
+ref=ddc90bbc6c986383b53765e72f5a79985de9f347:document/experiment/compiler-r6
+mkdir -p "$old/g3"
+for item in release/Verto.vt release/Verto.elf logs/final/execution/production/symbols.tsv
+do
+    git show "$ref/$item" > "$old/${item##*/}"
+done
+for file in run.json pc.bin.gz
+do
+    git show "$ref/logs/final/measure/g3/$file" > "$old/g3/$file"
+done
+make guest build/observer
+python3 tools/field_order.py build/r4-order --compiler "$old/Verto.elf"
+cmp build/r4-order/result.json logs/r4/before.json
+python3 tools/field_order.py build/new-order
+cmp build/new-order/result.json logs/final/field-order/result.json
+python3 tools/field_order.py build/closed-order --compiler logs/final/variants/v2/g3.elf
+cmp build/closed-order/result.json logs/r4/v2.json
+python3 tools/field_growth.py build/new-growth
+cmp build/new-growth/result.json logs/final/field-growth/result.json
+sed '/^FieldNames$/,/^FreshField /{s/id :: //;s/], id, /], key, /;s/^FreshField .*/FreshField [~, key, rest] => [Id [key] : rest]/;}' "$old/Verto.vt" > build/negative.vt
+sed 's/^FreshField .*/FreshField [~, [?Id, key : _], rest] => [Id [key] : rest]/' "$old/Verto.vt" > build/only.vt
+for test in negative only
+do
+    ./guest "$old/Verto.elf" < "build/$test.vt" > "build/$test.elf"
+    if python3 tools/field_order.py "build/$test" --compiler "build/$test.elf"
+    then
+        exit 1
+    fi
+    cmp "build/$test/result.json" "logs/r4/$test.json"
+done
+if python3 tools/field_growth.py build/old-growth --compiler "$old/Verto.elf"
+then
+    exit 1
+fi
+cmp build/old-growth/result.json logs/r4/before-growth.json
+```
+
+### 差分和独立计量
+
+继续沿用上面的 old 变量。[项目差分](../tests/extra/field_diff.py) 把 64 个原案扩到 6 种路径，再对每条路径加入 8 个签名、字段和形状对照。与[前端差分](../tests/extra/scope_order.py) 一样，接受时比较整个 ELF，拒绝时还原失败参数，不强制其中仍未完成的计算。marker 改变时要求两版终点均为堆内对齐的槽地址，并记录这两个地址。以下额外对照不另计验收项。
+
+| 对照 | 逐字节相同的 ELF | 相同的失败参数 | 终点为堆槽且 marker 变化 | 其他差异 |
+|---|---:|---:|---:|---:|
+| [前端 345 例](../logs/r4/order.json) | 4 | 341 | 7 | 0 |
+| [项目 240 例](../logs/r4/projects.json) | 6 | 234 | 3 | 0 |
+
+原 64 个项目的终点均为字节或内部身份，无一来自堆指针。扩展项目里变化的三例是 A/C 下的 arity、arity-and-body 和 incomplete-tail。每例的两次槽地址可从 `marker_slots` 核对。以上 240 例包含原 64 组，统计时不能相加。
+
+```sh
+python3 tests/extra/scope_order.py "$old/Verto.elf" build/front.json
+python3 tests/extra/field_diff.py "$old/Verto.elf" build/projects.json
+cmp build/front.json logs/r4/order.json
+cmp build/projects.json logs/r4/projects.json
+python3 tests/extra/scope_cost.py "$old" build/r4-costs
+cmp build/r4-costs/summary.json logs/r4/costs.json
+python3 tests/extra/scope_stack.py "$old" build/r4-costs build/r4-frames.json
+python3 tests/extra/rule_depth.py "$old" build/r4-costs build/r4-depth.json
+python3 tests/extra/field_cost.py "$old" build/r4-collector.json
+cmp build/r4-frames.json logs/r4/frames.json
+cmp build/r4-depth.json logs/r4/depth.json
+cmp build/r4-collector.json logs/r4/collector.json
 ```

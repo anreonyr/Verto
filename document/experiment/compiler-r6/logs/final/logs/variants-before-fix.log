@@ -1,0 +1,41 @@
+PASS buffer Target/System/ByteService.vt 952e8458b7e1762772c47711c415724f93a3e3b834559f93822b14699ea4c300
+PASS low Target/ABI/Registers.vt 7dc81bd27161a37bd3c3ad99219c8525fe7f6248f3bec265292e6c18e3290e81
+PASS registers Target/ABI/Registers.vt+Target/ISA/RV64I/Copy.vt 170fb053bd4453c9e8d6b3d657af96eb6f8fe198a98543462557f793db5860ca
+PASS layout Target/Layout/Payload.vt 09fbda8e95b731ccad7e11cba4b5d1e2a636a7c9d43486899970736484a5a0bd
+PASS small Target/System/Quota.vt aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0
+PASS tight Target/System/Quota.vt 75962b98e4d364aff969103c60c88cb1d88fe20936af451e30f44d72d1ec4617
+PASS zero Target/System/Quota.vt 73b8b33dcbfa9b8a4c708b461e272a7fa0b9ce4979e61cde2c29f23f5a614af6
+Traceback (most recent call last):
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/variants.py", line 105, in <module>
+    build(a.output.resolve(),a.compiler.resolve(),a.vm.resolve(),a.instruments.resolve(),a.jobs,a.only)
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/variants.py", line 91, in build
+    results=dict(pool.map(lambda n:prepare(n,folder,compiler,vm,instruments),names))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/variants.py", line 91, in <lambda>
+    results=dict(pool.map(lambda n:prepare(n,folder,compiler,vm,instruments),names))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/variants.py", line 71, in prepare
+    result['g2']=compile_file(cc,src,g2,vm=vm)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/common.py", line 51, in compile_file
+    binary, stats = run(compiler,source,**opts)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/common.py", line 39, in run
+    require(proc.returncode in (0,1) and (status is None or status==proc.returncode),
+  File "/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/tools/common.py", line 20, in require
+    raise ValueError(*details)
+ValueError: ('unexpected exit', '/workspace/scratch/16ae3f32e5f9/repo/document/experiment/compiler-r6/build/r4/full/variants/v2/cc.elf', 1, b'{"status":1,"marker":10,"steps":377005301,"heap":33554432,"stack":392,"size":0}\n', b'', '6c553c3bf0d7a2f34f0490e2614c1994579682e978675c3103796a063df48367')

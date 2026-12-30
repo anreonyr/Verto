@@ -1,0 +1,101 @@
+{
+  "before": {
+    "compiler": "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
+    "source": "0909a24f7068738fdd863a2e8d4710830aa0424caab876e347e62b45355aa63e",
+    "symbols": "f5f44e55206d97547ed6b7bbe7b5d1ceea62656baec3e9acb0af8f3cfbe2681b",
+    "steps": 2415514962,
+    "stack": 42816,
+    "sites": [
+      {
+        "rule": "GroupRows",
+        "return_pc": 328768,
+        "visits": 2506,
+        "pushes": 201201,
+        "max_pairs": 204,
+        "pair_bytes": 3264,
+        "first_max_step": 1199766032
+      },
+      {
+        "rule": "CheckTables",
+        "return_pc": 622056,
+        "visits": 1,
+        "pushes": 2676,
+        "max_pairs": 2662,
+        "pair_bytes": 42592,
+        "first_max_step": 377879074
+      },
+      {
+        "rule": "CheckTables",
+        "return_pc": 622192,
+        "visits": 1,
+        "pushes": 0,
+        "max_pairs": 0,
+        "pair_bytes": 0,
+        "first_max_step": 0
+      },
+      {
+        "rule": "CheckTables",
+        "return_pc": 622272,
+        "visits": 1,
+        "pushes": 29,
+        "max_pairs": 12,
+        "pair_bytes": 192,
+        "first_max_step": 378398886
+      }
+    ]
+  },
+  "same-input": {
+    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "source": "0909a24f7068738fdd863a2e8d4710830aa0424caab876e347e62b45355aa63e",
+    "symbols": "f34f7665ea0c86880d5f086983cd34bcc16fab2d9a407c14c49e6153b79497b4",
+    "steps": 2415074590,
+    "stack": 24192,
+    "sites": [
+      {
+        "rule": "GroupRows",
+        "return_pc": 328768,
+        "visits": 2506,
+        "pushes": 201206,
+        "max_pairs": 204,
+        "pair_bytes": 3264,
+        "first_max_step": 1199228289
+      },
+      {
+        "rule": "CheckTables",
+        "return_pc": 620376,
+        "visits": 1,
+        "pushes": 38,
+        "max_pairs": 13,
+        "pair_bytes": 208,
+        "first_max_step": 377861652
+      }
+    ]
+  },
+  "after": {
+    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "source": "a0ebb8ecffe93c6b6056915677299d957ce0c2114484c8fd786cd0577d8d27ac",
+    "symbols": "f34f7665ea0c86880d5f086983cd34bcc16fab2d9a407c14c49e6153b79497b4",
+    "steps": 2440360067,
+    "stack": 24192,
+    "sites": [
+      {
+        "rule": "GroupRows",
+        "return_pc": 328768,
+        "visits": 2507,
+        "pushes": 201359,
+        "max_pairs": 204,
+        "pair_bytes": 3264,
+        "first_max_step": 1198616479
+      },
+      {
+        "rule": "CheckTables",
+        "return_pc": 620376,
+        "visits": 1,
+        "pushes": 38,
+        "max_pairs": 13,
+        "pair_bytes": 208,
+        "first_max_step": 377962200
+      }
+    ]
+  }
+}

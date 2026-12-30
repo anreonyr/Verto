@@ -1,11 +1,11 @@
 {
   "passed": true,
   "documents": {
-    "Architecture": "2ed3e9887e546a73c352b0345eaaab251462e6cbd797bdf6ba9cb42a6bd76111",
+    "Architecture": "2b7644fbff45d11c2ef3bbdd500d5b86b786ff340c0dd8afc6a427e49341e800",
     "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
-    "Bootstrap": "c41adbe24c8a3c0c3ca78c7328f7325ba345ef791d47311370a8b534cb5d97e2",
-    "Verification": "8ed9751378a75f0938d8936470b9493c648048d33e3c0aa7c757abf7fdc22051",
-    "Costs": "c929e05e4ec2014e05da9ee2ba4d1991b703f20f524027d1305ea03deaa0e662"
+    "Bootstrap": "9e0737d4c53c1382ebd849903089ce1a84446038a9caa9cc2c4387cde2e4b307",
+    "Verification": "3c2592c2cb61135c8b0f33e976ef3b689168451bb7be60923ed4dbc9a2589efa",
+    "Costs": "9edd64d04d13f8a7c335bb5a0ef430f95dd94e99cb14aa838c958c2bc655c1a1"
   },
   "linked_names": {
     "SaveAcross": [
@@ -27,6 +27,7 @@
       "Architecture"
     ],
     "ReadRows": [
+      "Architecture",
       "Architecture",
       "Bootstrap",
       "Bootstrap"
@@ -82,7 +83,8 @@
       "Architecture"
     ],
     "ForceDelay": [
-      "Architecture"
+      "Architecture",
+      "Costs"
     ],
     "SuspendReader": [
       "Architecture",
@@ -190,6 +192,7 @@
       "Architecture"
     ],
     "NamesIn": [
+      "Architecture",
       "Architecture"
     ],
     "Reverse": [
@@ -202,6 +205,7 @@
       "Architecture"
     ],
     "DeclareAs": [
+      "Architecture",
       "Architecture"
     ],
     "BindKey": [
@@ -291,7 +295,6 @@
     ],
     "CompleteTree": [
       "Architecture",
-      "Costs",
       "Costs"
     ],
     "Execute": [
@@ -300,20 +303,55 @@
     "RunTarget": [
       "Architecture"
     ],
-    "CheckTables": [
-      "Architecture",
-      "Costs"
+    "Flush": [
+      "Architecture"
+    ],
+    "Spelling": [
+      "Architecture"
     ],
     "FieldNames": [
       "Architecture"
     ],
+    "FreshField": [
+      "Architecture"
+    ],
+    "StampRows": [
+      "Architecture"
+    ],
+    "Stamp": [
+      "Architecture"
+    ],
     "StampOne": [
+      "Architecture"
+    ],
+    "Compile": [
       "Architecture"
     ],
     "UnitRows": [
       "Architecture"
     ],
     "UnitAddress": [
+      "Architecture"
+    ],
+    "TreeModule": [
+      "Architecture"
+    ],
+    "Signatures": [
+      "Architecture"
+    ],
+    "ModuleTables": [
+      "Architecture"
+    ],
+    "CheckTables": [
+      "Architecture"
+    ],
+    "VerifiedTables": [
+      "Architecture"
+    ],
+    "Receiver": [
+      "Architecture"
+    ],
+    "FillSlots": [
       "Architecture"
     ],
     "Explanation": [
@@ -393,7 +431,8 @@
     ],
     "CollectRoots": [
       "Runtime",
-      "Bootstrap"
+      "Bootstrap",
+      "Costs"
     ],
     "GuardFrame": [
       "Runtime",
@@ -408,7 +447,8 @@
     ],
     "SweepArena": [
       "Runtime",
-      "Bootstrap"
+      "Bootstrap",
+      "Costs"
     ],
     "AfterSweep": [
       "Runtime",
@@ -457,6 +497,15 @@
     ],
     "NewPair": [
       "Bootstrap"
+    ],
+    "TestLiteral": [
+      "Costs"
+    ],
+    "Invert": [
+      "Costs"
+    ],
+    "AlignPackets": [
+      "Costs"
     ],
     "Increment": [
       "Costs"
@@ -536,10 +585,10 @@
   ],
   "measured": {
     "hashes": [
-      "0909a24f7068738fdd863a2e8d4710830aa0424caab876e347e62b45355aa63e",
-      "ee8875a7f812a21b749e9615eeaf3ebf7129526303ede5ccb69441d8c6d64c5f",
-      "914effa1037297479cab68c58086fcdfd84711cc9d9ab80502f02a27a7a7d3d0",
-      "26d608429f9d5d2e37979df179202c64db877d32cdec85c5a5ce80f4cccea197"
+      "a0ebb8ecffe93c6b6056915677299d957ce0c2114484c8fd786cd0577d8d27ac",
+      "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+      "4ac63d636647b170610b40d82c2cc61ddc759f2ee817dc5d4b47a595e120d877",
+      "fac58faf5006c173b711ad0ce2b6c8a1b6b50e4e8ddd5ef85b744ab53c9aa303"
     ],
     "generations": [
       "direct",

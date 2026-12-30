@@ -4,7 +4,7 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 
 从 [src/Main.vt](src/Main.vt) 开始读。日常修改只进入 [src](src/) 和 [模块清单](src/Modules)。[发行单文件](release/Verto.vt) 和 [RV64I 编译器](release/Verto.elf) 由这些模块再生。原版 r5 的所有文件在 [history/r5](history/r5/)。
 
-**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 701,776 字节。[同机计时](logs/final/measure/timing.json) 对 r5 和 r6 各取三次自编的中位数。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 42,816 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
+**本包验证结果**为 r6 的 21 项、资源核对及 r5 的 28 项全部通过。G2、G3 和发行版直接自编都产出相同的 702,376 字节。[同机计时](logs/final/measure/timing.json) 对 r5 和 r6 各取三次自编的中位数。堆峰值从 28,459,648 B 增至 33,554,432 B，显式客体栈峰值从 208 B 增至 24,192 B。历史失败样例有一处未约定的内部标记变化，见 [兼容性说明](docs/Verification.md)。
 
 | 想做的事 | 从这里开始 |
 |---|---|
@@ -17,6 +17,12 @@ r6 继续使用 Verto v2。编译器、兼容解析器、Core、Runtime、机器
 | 写 v2 规则或状态程序 | [语言约定](history/r5/docs/Language.md) · [机器约定](history/r5/docs/Platform.md) · [r6 任务书](TASK.md) |
 
 两份语言与机器约定保留了 r5 的原文。其中提到编译器使用旧语法的段落描述的是历史版本。r6 的入口、Runtime 和自举链请以本页及 [迁移记录](docs/Bootstrap.md) 为准。
+
+## 字段位置与项目路径
+
+R4 让首个通过判重的字段负责观察共享来源，保留字段标识和顺序。固定同一份 R3 源码，栈峰值从 42,816 B 降到 24,192 B，输出相同。两版各自自编时，R4 多扫描一次堆，指令增加 1.03%，ELF 增加 600 B。
+
+在 r6 目录运行 `make guest`、`python3 tools/field_order.py build/field-order` 和 `python3 tools/field_growth.py build/field-growth`。参阅[保留来源的原因](docs/Architecture.md#字段位置要观察到哪里)、[30 个首错变化的复现](docs/Verification.md#字段位置复验)和[资源分解](docs/Costs.md#字段位置的同输入对照)。
 
 ## 规则检查与分组
 

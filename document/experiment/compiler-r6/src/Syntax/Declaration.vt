@@ -4,8 +4,6 @@ Application KeyRef EditOwner
 ;; Collect signatures before lowering calls, including forward references.
 ;; A method gets exactly one receiver. The optional explicit input is one
 ;; tree, packed outside the receiver pattern. Field order never moves.
-TreeModule nodes => ModuleTables [TreeGroups nodes, ~, ~]
-
 TreeGroups
     ~ => ~
     [[[?AtSign, [?Id, key : _], [?Square, fields]], kids] : rest]
@@ -19,13 +17,14 @@ FieldNames
 
 FreshField [~, id, rest] => [id : rest]
 
-ModuleTables [groups, shapes, methods] => MoreTables [groups, groups, shapes, methods]
+TreeModule [groups, path] => ModuleTables [groups, ~, ~]
+    [shapes, methods] => VerifiedTables [CheckTables [~, shapes, methods, path], groups, shapes, methods]
 
-MoreTables
-    [~, groups, shapes, methods] => KnownTables [groups, shapes, methods]
-    [[[~, _] : rest], groups, shapes, methods] => MoreTables [rest, groups, shapes, methods]
-    [[[[key, fields], rows] : rest], groups, shapes, methods]
-        => MoreTables [rest, groups, Put [key, fields, shapes], Signatures [rows, key, methods]]
+ModuleTables
+    [~, shapes, methods] => [shapes, methods]
+    [[[~, _] : rest], shapes, methods] => ModuleTables [rest, shapes, methods]
+    [[[[key, fields], rows] : rest], shapes, methods]
+        => ModuleTables [rest, Put [key, fields, shapes], Signatures [rows, key, methods]]
 
 Signatures
     [~, _, methods] => methods
@@ -40,13 +39,15 @@ HasArgument
     ~ => No
     [_ : _] => Yes
 
-KnownTables [groups, shapes, methods]
-    => VerifiedTables [CheckTables [shapes, methods], groups, shapes, methods]
-
+;; Each field has passed FieldNames. Its path adds only 0/1 to the
+;; common source path. Demand that suffix on the first field, then drop it.
 CheckTables
-    [~, ~] => Yes
-    [#[_ : _], ~] => Yes
-    [#[_ : _], #[_ : _]] => Yes
+    [~, ~, ~, _] => Yes
+    [~, ~, #[_ : _], _] => Yes
+    [~, [[_, fields] : more], methods, path] => CheckTables [fields, more, methods, path]
+    CheckTables [rest, shapes, methods, ~] <=
+        [[_ : rest], shapes, methods, ~]
+        [[_ : rest], shapes, methods, #[_ : _]]
 
 VerifiedTables [?Yes, groups, shapes, methods]
     => Append [TreeAccessors Id [[249, 4]], Append [ImplicitEntry [Find [[82, 101, 103, 105, 115, 116, 101, 114, 115], shapes]], LowerGroups [groups, shapes, methods]]]

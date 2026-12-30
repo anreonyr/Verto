@@ -53,13 +53,15 @@ def cases():
         yield 'v1-unused-'+key, marked(data.replace(b'Main ', b'Main x => x\nOther ', 1)), octet
 
 
-def packet(owner, fragment):
+def packet(owner, fragment, main='Main x => x\n', reverse=False):
     def net(text):
         data = text.encode('ascii')
         return str(len(data)).encode() + b':' + data + b','
-    script = ('Main ~ => [["Root", "Main"], [["Root", ["r"], ~, ~, "Main"], '
-              f'["{owner}", ["s"], ~, ~, ~]]]\n')
-    return b'\0' + b''.join(map(net, (script, 'r', 'Main x => x\n', 's', fragment)))
+    units = ['["Root", ["r"], ~, ~, "Main"]', f'["{owner}", ["s"], ~, ~, ~]']
+    if reverse:
+        units.reverse()
+    script = 'Main ~ => [["Root", "Main"], [' + ', '.join(units) + ']]\n'
+    return b'\0' + b''.join(map(net, (script, 'r', main, 's', fragment)))
 
 
 def project(probe, compiler, vm, pool):
