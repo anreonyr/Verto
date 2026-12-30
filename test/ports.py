@@ -49,6 +49,14 @@ def protocol(restrictions):
         check(b"_ => [['R','x'] : Missing ~]\nMissing [_] => ~", args=("test",))
         after = b"\nAfter [~, next] => next\nMissing [_] => ~"
         step = b"[_, _, put : _] => "
+        # A service can travel through an ordinary argument. Invoking it
+        # uses the substituted operand and shares the resulting call.
+        check(step + b"Send [put, 'P']\nSend [f, x] => f Twice x\nTwice x => [x, x]", b"PP")
+        check(step + b"Write [put, ['P', 'Q', 'R'], ~]\nWrite\n"
+              b"    [f, ~, acc] => f acc\n    [f, [x : xs], acc] => Write [f, xs, [x : acc]]", b"RQP")
+        check(b"[_, get, put : _] => put get Missing ~" + after, b"\0AB")
+        check(b"[_, _, put, _, _, _, _, _, _, fail] => [fail ~, put ['!']]")
+        check(b"[_, _, put, _, _, _, _, _, _, fail] => After [put ['!'], fail ~]" + after, b"!", 1)
         check(step + b"After [put ['A'], put ['B']]" + after, b"AB")
         check(step + b"Twice [put ['Q']]\nTwice [x] => After [x, x]" + after, b"Q")
         check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")
