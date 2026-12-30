@@ -1,0 +1,22 @@
+;; The file alignment and the page alignment are independent. Align
+;; the section as data, then round the end RVA up to the next page.
+;; All sizes here are little-endian magnitudes, including the padding.
+
+AlignSize [mask, size] => AlignedSize [SplitLow [mask, Reverse u32 Reverse size, ~], mask]
+AlignedSize [[low, high], mask]
+    => Append [mask, Branch [All [IsZero, low], high, Successor high]]
+
+FillCount [mask, size] => FillLow SplitLow [mask, Reverse u32 Reverse size, ~]
+FillLow [low, _] => Negate Reverse low
+
+FileAlignment ~ => (.........)
+PageAlignment ~ => (............)
+
+FillWith [byte, low] => RepeatBlock [[byte], low, ~]
+RepeatBlock
+    [_, ~, result] => result
+    [block, [. : more], result] => RepeatBlock [Append [block, block], more, result]
+    [block, [* : more], result] => RepeatBlock [Append [block, block], more, Append [block, result]]
+
+ZeroBytes number => FillWith [0, Reverse Hex number]
+FilePadding size => FillWith [0, FillCount [FileAlignment ~, size]]

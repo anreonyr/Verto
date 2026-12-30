@@ -1,0 +1,15 @@
+Main ~ => [
+    [
+        "Alignment.vt",
+        "Imports.vt",
+        "Headers.vt"
+    ],
+    "DirectAt ExitProcess GetLastError GetStdHandle R14 ReadFile VirtualAlloc WriteFile",
+    [
+        [[~, "/Sequence", ["Project.vt", "Main"]], "All Append Branch Concat FlatMap Map Reverse With"],
+        ["Compiler", "Hex IsZero Negate SplitLow Successor Sum Text Unsigned u32"],
+        ["ISA", "LowDword"],
+        ["Services", "WindowsUnwind"]
+    ],
+    "Executable FilePadding ImportSlot"
+]

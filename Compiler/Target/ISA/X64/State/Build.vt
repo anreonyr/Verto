@@ -1,0 +1,16 @@
+;; The state image has a bounded packet buffer. It has no language heap,
+;; dispatch table or stream interpreter.
+StateImage code => LinkState [code, Alphabet [CodeRange ~]]
+LinkState [code, t] => StateExecutable [t, AssembleRows [t, Concat [
+    StateEntry ~,
+    ReadStatePacket ~,
+    StateRows [code, t, [.]],
+    FinalStatus 0,
+    [Label [IncompatibleWrites] : FinalStatus 2],
+    [Label [InvalidAddress] : FinalStatus 3],
+    WriteStatePacket ~,
+    ServiceError ~
+]]]
+
+StateExecutable [t, [size, labels, rows]]
+    => Executable [t, size, EmitInstructions [rows, t, labels, ~, FilePadding size]]

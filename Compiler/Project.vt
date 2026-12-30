@@ -34,33 +34,21 @@ Main ~ => [
             "Delay.vt", "Traversal.vt", "Equality.vt", "Atom.vt", "Stream.vt",
             "Process.vt"
         ]],
-        Folder ["./Target", [
-            "Build.vt"
-        ]],
         Folder ["./Target/ABI", [
-            "Platform.vt", "State.vt", "Registers.vt", "Lifetimes.vt", "Entry.vt",
-            "Location.vt"
-        ]],
-        Folder ["./Target/ISA/RV64I", [
-            "Indirect.vt", "Fields.vt", "Encode.vt", "Packet.vt", "Calls.vt",
-            "Runtime.vt", "Copy.vt", "Condition.vt", "Transfer.vt", "Address.vt",
-            "Overlap.vt"
+            "Platform.vt", "State.vt", "Lifetimes.vt", "Location.vt"
         ]],
         Folder ["./Target/Layout", [
             "Atoms.vt", "Word.vt", "Node.vt", "Payload.vt"
         ]],
-        Folder ["./Target/Image", [
-            "Directory.vt", "Address.vt", "ELF.vt", "Relocation.vt", "Stream.vt",
-            "State.vt"
-        ]],
-        Folder ["./Target/System", [
-            "Process.vt", "State.vt", "ByteService.vt", "Memory.vt", "Quota.vt"
-        ]],
+        Folder ["./Target/System", ["Quota.vt"]],
         "Main.vt"
     ],
     Symbols ~,
-    [[[~, "Sequence", ["Project.vt", "Main"]], "All Any Append AtPosition Branch Choose Compare Concat ContainsFlat Deeper Filter FlatMap FoldLeft IfSame Less Map No Not Pass Reverse Same SameTree Through Turn With Yes ZipWith"]],
-    "Main"
+    [
+        [[~, "/Sequence", ["Project.vt", "Main"]], "All Any Append AtPosition Branch Choose Compare Concat ContainsFlat Deeper Filter FlatMap FoldLeft IfSame Less Map No Not Pass Reverse Same SameTree Through Turn With Yes ZipWith"],
+        ["ISA", "BuildStream CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
+    ],
+    "AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RunStream RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
 ]
 
 ;; A group and its component files share the same declaration scope.
@@ -118,15 +106,7 @@ Symbols ~ => Words [
     "StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess",
     "ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte",
     "SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry",
-    ;; Target
-    "ReturnConstructor Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu",
-    "Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer",
-    "Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity",
-    "TraceLink Auxiliary VolatileLeft VolatileRight OperandRight TailFirst LiteralHead SymbolHead",
-    "FarSkip ReturnFar Boot Staging AtomPool Exit InvalidAddress IncompatibleWrites ReadBytes",
-    "WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize",
-    "InstructionPacket StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket",
-    "AfterPacket"
+    "Acquired ArenaStart Auxiliary Buffer Cache Caller Capacity Count Empty First Frame Free Heap Limit Result Return Scratch Second Stack Subject System TraceLink Zero"
 ]
 
 Words

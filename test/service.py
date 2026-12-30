@@ -3,6 +3,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import shutil
 import shlex
 import subprocess
 import tempfile
@@ -111,7 +112,9 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         exercise(root, False, 'build/Verto.elf')
-        buffered = variant.compiler(
-            root, 'Compiler/Target/System/ByteService.vt', Path('test/runtime/Buffered.vt').read_bytes(),
-            'ControlWord WindowCount BufferLoop EndWindow BufferError')
+        variant.prepare(root)
+        shutil.copytree("test/runtime/Memory", root / "Compiler/Target/Memory")
+        with (root / "Build.vt").open("a") as script:
+            script.write('\nBuffered ~ => Target ["ISA/RV64I", "ABI", "Memory", "Image"]\n')
+        buffered = variant.build(root, "Buffered")
         exercise(root, True, buffered)

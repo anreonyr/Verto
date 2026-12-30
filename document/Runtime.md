@@ -77,7 +77,7 @@ awk -F, '$2=="force" || $2=="published" || $2=="reobserve" {print $2, $4, $5, $7
 
 ## 从逻辑关系到目标指令
 
-[Process.vt](../Compiler/Runtime/Process.vt) 的 `RunStream` 组合读写、调用、共享、构造、分配、回收和比较等步骤。[Build.vt](../Compiler/Target/Build.vt) 把它们与进程启动、调用入口和用户程序共同装入流式镜像。编译器自身也走这条路径。
+[Process.vt](../Compiler/Runtime/Process.vt) 的 `RunStream` 组合读写、调用、共享、构造、分配、回收和比较等步骤。[Build.vt](../Compiler/Target/ISA/RV64I/Build.vt) 把它们与进程启动、调用入口和用户程序共同装入流式镜像。编译器自身也走这条路径。
 
 | 需要改变的内容 | 查阅位置 |
 |---|---|

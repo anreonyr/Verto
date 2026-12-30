@@ -30,7 +30,7 @@ Main [x,p,q,old,now,spare,y,r] =>
 """
 
 
-def verify(compile_program):
+def verify(compile_program, *, compare=None):
     cases = {}
     # Addresses in the expected event stream are relative to x8.
     def check(name, events, pair=(17, 34), p=0, q=8, status=0, **options):
@@ -45,6 +45,8 @@ def verify(compile_program):
         for off, value in [(0,17), (8,34), (16,51), (32,BASE), (40,BASE+8)]:
             put(off, value)
         result = execute(image, regs, bytes(memory), trace=True)
+        if compare:
+            compare(image, regs, bytes(memory), result)
         actual = []
         for event in result.trace:
             if 'access' in event:
@@ -112,14 +114,14 @@ def verify(compile_program):
                     and result.memory == mem[:ptr] + value.to_bytes(8, 'little') + mem[ptr+8:],
                     name, traffic)
     print('PASS', len(cases), 'address and publication sequences, six alias and discarded reads')
-    random_states(cases)
+    random_states(cases, compare=compare)
 
 
 CASES = ('form', 'alias', 'left', 'right', 'nested', 'pointer', 'pointer-store',
          'store', 'sum', 'mixed', 'shared', 'width1', 'width2', 'width4')
 
 
-def random_states(images, seed=39):
+def random_states(images, seed=39, *, compare=None):
     rng = random.Random(seed)
     for name in CASES:
         image = images[name]
@@ -153,6 +155,9 @@ def random_states(images, seed=39):
                 write(q, b)
             regs[5:7] = p, q
             result = execute(image, regs, bytes(memory))
+
+            if compare:
+                compare(image, regs, bytes(memory), result)
 
             # Compute expected contents directly before and after publication.
             old = read(a, width)

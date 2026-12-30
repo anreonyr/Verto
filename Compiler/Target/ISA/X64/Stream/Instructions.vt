@@ -1,0 +1,53 @@
+;; A native transfer ends at the next instruction or its inline word.
+;; Fixed instruction sequences are encoded once for the entire image.
+;; A checked tag must be available after a force. The common reader
+;; returns immediately when it sees an already published value.
+WithObservedTag op => [LoadD [R8, HeapAt [R13, KindOffset ~]], TransferTo op]
+
+;; JE/JNE short skip a single five-byte failure jump. The compare
+;; and conditional jump are adjacent. No alignment padding is necessary.
+SkipOn [kind, condition] => [CompareByte [R8, kind], SkipIf [condition, 5]]
+SkipNil condition => [LoadD [R8, HeapAt [R13, KindOffset ~]] : SkipOn [NilKind ~, condition]]
+
+;; The JBE skips one four-byte indirect jump. The spare page above
+;; StackBound covers the complete group of three words at KeepArg.
+ProtectStack operations => [
+    CompareDword [R12, StackBound ~], SkipIf [IsAtMost, 4],
+    JumpMemory [FrameAt [0]] : operations
+]
+
+FixedOperations ~ => [
+    [MakePair, [TransferTo MakePair]],
+    [Leaf, [TransferTo Leaf]],
+    [Publish, [TransferTo Publish]],
+    [PopHead, [SubtractByte [R12, 8], LoadQ [R8, HeapAt [R12, 0]]]],
+    [TestWord, WithObservedTag TestWord],
+    [BeginSlots, [Effective [Rdi, PointerAt [R12, 248]], MoveQ [Rsi, R13]]],
+    [DropSlots, [Effective [R12, PointerAt [Rdi, 8]]]],
+    [PopValue, [SubtractByte [R12, 8], LoadQ [R13, HeapAt [R12, 0]]]],
+    [Suspend, [TransferTo Suspend]],
+    [Inspect, WithObservedTag Inspect],
+    [Complete, WithObservedTag Complete],
+    [HeadRef, [LoadQ [R13, HeapAt [R13, TailOffset ~]], LoadQ [R13, HeapAt [R13, HeadOffset ~]]]],
+    [TailRef, [LoadQ [R13, HeapAt [R13, TailOffset ~]], LoadQ [R13, HeapAt [R13, TailOffset ~]]]],
+    [LeftRef, [LoadQ [R13, HeapAt [R13, HeadOffset ~]]]],
+    [RightRef, [LoadQ [R13, HeapAt [R13, TailOffset ~]]]],
+    [Save, ProtectStack [StoreQ [R13, HeapAt [R12, 0]], AddByte [R12, 8]]],
+    [GetSymbol, [TransferTo GetSymbol]],
+    [GetCode, [TransferTo GetCode]],
+    [CompareTree, [LoadQ [R8, HeapAt [R12, 248]], TransferTo CompareTree]],
+    [KeepArg, ProtectStack [StoreQ [Rdi, HeapAt [R12, 0]], StoreQ [Rsi, HeapAt [R12, 8]]]],
+    [KeepSites, [StoreQ [Rbx, HeapAt [R12, 16]], AddByte [R12, 24]]],
+    [ResumeSites, [SubtractByte [R12, 24], LoadQ [Rbx, HeapAt [R12, 16]]]],
+    [RestoreArg, [LoadQ [Rsi, HeapAt [R12, 8]], LoadQ [Rdi, HeapAt [R12, 0]]]],
+    [Invoke, [TransferTo Invoke]],
+    [GiveBack, [TransferTo GiveBack]],
+    [CheckTag, WithObservedTag Inspect],
+    [WhenPair, SkipOn [PairKind ~, IsEqual]],
+    [CheckNil, SkipOn [NilKind ~, IsEqual]],
+    [WhenNil, SkipNil IsEqual],
+    [WhenNonempty, SkipNil IsDifferent],
+    [DispatchHead, [TransferTo DispatchHead]]
+]
+
+FixedEncoding [t, [op, code]] => [op, InstructionBytes [t, code]]

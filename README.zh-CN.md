@@ -159,13 +159,15 @@ printf AAB | build/run build/Position.elf
 
 输出为 `BA`。把输入换成 `ACB`，匹配就会失败，程序以状态码 1 退出，不输出任何字节。
 
+在 Linux x86-64 上准备好 Python 3，运行 `make -j2 targets` 即可用同一个种子构建[三个编译器](document/Targets.md)。产物分别为 `build/Verto.elf`（RV64I）、`build/verto`（Linux x86-64）和 `build/Verto.exe`（Windows x86-64）。[构建规则](Build.vt)绑定指令集、调用约定、系统服务和镜像格式。
+
 ## 阅读源码
 
 | 想了解什么 | 从哪里读起 |
 | --- | --- |
 | 怎样写出第一条规则？ | [语言与实例](document/Language.md) |
 | 工程如何选择入口？ | [工程与自举](document/Project.md) · [Build.vt](Build.vt) |
-| Verto 怎样编译一条规则？ | [编译器入口](Compiler/Main.vt) · [核心替换](Compiler/Core/Rewrite.vt) · [目标代码生成](Compiler/Target/Build.vt) |
+| Verto 怎样编译一条规则？ | [编译器入口](Compiler/Main.vt) · [核心替换](Compiler/Core/Rewrite.vt) · [目标代码生成](Compiler/Target/ISA/RV64I/Build.vt) |
 | 什么时候需要读取旧值？ | [机器状态](document/Platform.md) |
 | 尚未完成的替换如何共享？ | [运行时](document/Runtime.md) |
 | 指令怎样变成位串？ | [指令选择](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [编码](Compiler/Target/ISA/RV64I/Encode.vt#L91-L92) |

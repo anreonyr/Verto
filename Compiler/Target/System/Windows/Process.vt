@@ -1,0 +1,56 @@
+;; Preserve the eight nonvolatile registers. Subtracting 392 leaves RSP
+;; 16-byte aligned for every imported call. No language frame uses RSP.
+;;   +0..31  shadow space     +32 fifth argument     +40 transfer count
+;;   +48     stdin handle     +56 stdout handle
+;;   +128..255 dispatch pointers     +256..383 private spill slots
+
+;; The language stack is separate. At any point in .text
+;; Windows can recover the entry context using this one unwind record.
+WindowsStart ~ => [
+    PushNative [Rbx], PushNative [Rbp], PushNative [Rsi], PushNative [Rdi],
+    PushNative [R12], PushNative [R13], PushNative [R14], PushNative [R15],
+    SubtractDword [Rsp, [136, 1, 0, 0]],
+    ;; mov r14,[rip + (0x1108 - 0x201A)] loads the relocated text base.
+    LoadQ [R14, RipAt [[238, 240, 255, 255]]],
+    Effective [Rbp, DirectAt [Rsp, [0, 1, 0, 0]]],
+    ImmediateD [Rcx, [246, 255, 255, 255]],
+    WindowsCall [GetStdHandle],
+    StoreQ [Rax, PointerAt [Rsp, 48]],
+    ImmediateD [Rcx, [245, 255, 255, 255]],
+    WindowsCall [GetStdHandle],
+    StoreQ [Rax, PointerAt [Rsp, 56]]
+]
+
+;; UNWIND_INFO version 1, 19-byte prologue, ten two-byte slots.
+;; UWOP_ALLOC_LARGE counts 49 words. Each UWOP_PUSH_NONVOL records
+;; the instruction end and the saved register, in reverse push order.
+WindowsUnwind ~ => [
+    1, 19, 10, 0, 19, 1, 49, 0,
+    12, 240, 10, 224, 8, 208, 6, 192, 4, 112, 3, 96, 2, 80, 1, 48
+]
+
+WindowsCall [service] => CallMemory [ImportSlot service]
+
+StopWindows status => [
+    ImmediateD [Rcx, [status, 0, 0, 0]],
+    WindowsCall [ExitProcess]
+]
+
+ServiceError ~ => [Label [IoFailure] : StopWindows 1]
+
+;; ReadFile and WriteFile are synchronous. Reset OVERLAPPED and the
+;; result count before every call, including a retry of a short write.
+;; The caller supplies RDX = pointer and R8D = capacity or requested count.
+TransferFile [service, handle] => [
+    LoadQ [Rcx, PointerAt [Rsp, handle]],
+    ClearQ [Rax],
+    StoreQ [Rax, PointerAt [Rsp, 32]],
+    StoreD [Rax, PointerAt [Rsp, 40]],
+    Effective [R9, PointerAt [Rsp, 40]],
+    WindowsCall [service],
+    MoveD [Rax, Rax],
+    CompareByte [Rax, 0]
+]
+
+StreamEntry ~ => WindowsStart ~
+StateEntry ~ => WindowsStart ~

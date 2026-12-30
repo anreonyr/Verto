@@ -67,3 +67,22 @@ check: verify
 
 clean:
 	rm -rf build
+
+# These are ordinary compiler projects. The .elf files run on RV64I
+# and select the output target. Replay their own requests for native G1.
+.PHONY: targets matrix cross
+targets: build/Verto.elf build/verto build/Verto.exe
+.SECONDARY: build/LinuxX64.elf build/WindowsX64.elf
+
+build/verto: build/LinuxX64.elf tool/native.py
+	python3 tool/native.py $< $@
+
+build/Verto.exe: build/WindowsX64.elf tool/native.py
+	python3 tool/native.py $< $@
+
+cross: targets
+	python3 test/cross.py
+
+matrix: targets
+	python3 test/targets.py
+	python3 test/compatibility.py

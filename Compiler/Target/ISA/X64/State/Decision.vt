@@ -1,0 +1,50 @@
+;; Complete every required path test before publishing a state.
+
+;; All path tests execute before any output is published. They may
+;; borrow scratch cells dead in both continuations. Both arms terminate.
+;; A label identifies the unequal arm by its complete decision path.
+CheckedPlan
+    [[?PlannedPhases, batches], free, path] => ConditionalPlan [DrivePhases [batches, free], path]
+    [[?PlatformIssue, n], _, ~] => [n]
+    [[?PlatformIssue, n], _, _] => BranchFailure n
+    [[?Fork, [a, b], left, right], free, path]
+        => TestLeft [
+            ObtainWord [a, [free, ~, ~]],
+            b,
+            path,
+            CheckedPlan [left, free, [. : path]],
+            CheckedPlan [right, free, [* : path]]
+        ]
+TestLeft
+    [[0, x, state], b, path, yes, no] => TestRight [ObtainWord [b, state], x, path, yes, no]
+    [issue, _, _, _, _] => issue
+TestRight
+    [[0, y, [_, _, rev]], x, path, yes, no]
+        => Precede [Turn [rev, [UnlessEqual [x, y, [Fork : path]]]], EmitChoice [yes, no, path]]
+    [issue, _, _, _, _] => issue
+EmitChoice
+    [[0 : first], second, path]
+        => Precede [Concat [first, [FinishState [0]], [Label [Fork : path]]], second]
+    [issue, _, _] => issue
+
+;; An error in an arm selected at run time terminates that arm.
+;; Report it separately from a failed address or a disagreeing write.
+;; Allocation errors remain compile-time failures.
+ConditionalPlan
+    [out, ~] => out
+    [out :: [0 : _], _] => out
+    [[n], _] => BranchFailure n
+
+BranchFailure
+    4 => [0, FinishState [2]]
+    5 => [5]
+    n => [0, FinishState [SelectedStatus n]]
+
+SelectedStatus
+    1 => 11
+    2 => 12
+    3 => 13
+    6 => 16
+    7 => 17
+    8 => 18
+    9 => 19

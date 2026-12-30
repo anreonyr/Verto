@@ -159,13 +159,15 @@ printf AAB | build/run build/Position.elf
 
 This prints `BA`. With `ACB`, the match fails and the program exits with status 1 without writing any bytes.
 
+To build [all three compilers](document/Targets.md), run `make -j2 targets` with Python 3 on Linux x86-64. The same seed produces `build/Verto.elf` (RV64I), `build/verto` (Linux x86-64) and `build/Verto.exe` (Windows x86-64). The [build rules](Build.vt) bind the instruction set, calling convention, services and image writer.
+
 ## Read
 
 | Start with a question | Follow the source |
 | --- | --- |
 | How do I write my first rule? | [Language and examples](document/Language.md) |
 | How does a project choose its entry point? | [Projects and bootstrapping](document/Project.md) · [Build.vt](Build.vt) |
-| How does Verto compile a rule? | [Compiler](Compiler/Main.vt) · [Core](Compiler/Core/Rewrite.vt) · [Target](Compiler/Target/Build.vt) |
+| How does Verto compile a rule? | [Compiler](Compiler/Main.vt) · [Core](Compiler/Core/Rewrite.vt) · [Target](Compiler/Target/ISA/RV64I/Build.vt) |
 | When does a read need the old value? | [Machine state](document/Platform.md) |
 | How does unfinished work get shared? | [Runtime](document/Runtime.md) |
 | How does an instruction become bits? | [Instruction selection](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [Encoding](Compiler/Target/ISA/RV64I/Encode.vt#L91-L92) |

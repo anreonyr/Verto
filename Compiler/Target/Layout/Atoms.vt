@@ -47,3 +47,24 @@ DecimalLevel
 NumericCode
     [[48, _ : _], _] => ~
     [key, levels] => DecimalLevel [key, key, levels]
+
+PacketIndex
+    [~, _] => ~
+    [[x : xs], n] => [[x : n] : PacketIndex [xs, Increment [n]]]
+
+Claim [row :: [_, [n : _]], levels, names]
+    => [GetSymbol, 1, n, [levels, row : BindKey [row, names]]]
+
+Available
+    [octets] => octets
+    [_, [_ : free]] => free
+
+SymbolCode
+    [[[n : _]], _, scope] => [GetSymbol, 1, n, scope]
+    [~, key, [levels, last : names]] => Claim [[key, Available last], levels, names]
+
+;; The head is the last binding, shared with the index. Before the
+;; first claim the row has only its unbound suffix.
+Located
+    [~, key, scope :: [_, _ : names]] => SymbolCode [Lookup [key, names], key, scope]
+    [n, _, scope] => [GetCode, 0, n, scope]

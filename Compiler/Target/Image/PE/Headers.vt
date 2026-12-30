@@ -1,0 +1,59 @@
+;; PE32+ console executable for AMD64. The headers occupy one 512-byte
+;; file block. .rdata is read-only, .text is read/execute. Heap and
+;; continuation storage are private non-executable virtual memory.
+;; Enforce the 24-bit text bound before writing a header. Return
+;; words and linked names can never be mistaken for storage offsets.
+Executable [t, size, body]
+    => CheckedText [t, Reverse Unsigned [(........................), Reverse size], body]
+CheckedText [t, size, body] => LaidOutPE [
+    t, LowDword [t, size], LowDword [t, AlignSize [FileAlignment ~, size]],
+    LowDword [t, Sum [Reverse Hex "2000", AlignSize [PageAlignment ~, size]]],
+    LowDword [t, Sum [Reverse Hex "2000", size]], body
+]
+
+LaidOutPE [t, size, rawSize, imageSize, textEnd, body]
+    => Append [Concat [DosAndCoff ~, OptionalHeader [rawSize, imageSize],
+        SectionHeaders [t, size, rawSize], ZeroBytes "68", ImportSection [t, textEnd]], body]
+
+DosAndCoff ~ => Concat [
+    [77, 90], ZeroBytes "3A", [64, 0, 0, 0],
+    [80, 69, 0, 0, 100, 134, 2, 0], ZeroBytes "C",
+    ;; 240-byte optional header, executable and large-address aware.
+    [240, 0, 34, 0]
+]
+
+OptionalHeader [rawSize, imageSize] => Concat [
+    [11, 2, 1, 0], rawSize,
+    ;; Initialized data, BSS, entry point, base of code, preferred VA.
+    [0, 2, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0],
+    [0, 0, 0, 64, 1, 0, 0, 0],
+    ;; SectionAlignment, FileAlignment, OS 6.0 and console 6.0.
+    [0, 16, 0, 0, 0, 2, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0],
+    [6, 0, 0, 0, 0, 0, 0, 0], imageSize,
+    [0, 2, 0, 0, 0, 0, 0, 0, 3, 0, 96, 129],
+    ;; High entropy ASLR, dynamic base and NX. Native stack and
+    ;; process heap each reserve 1 MiB and commit a single page.
+    NativeReserve ~, NativeReserve ~,
+    [0, 0, 0, 0, 16, 0, 0, 0],
+    DataDirectories ~
+]
+
+NativeReserve ~ => [0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0]
+
+DataDirectories ~ => Concat [
+    ZeroBytes "8", [0, 16, 0, 0, 40, 0, 0, 0],
+    ;; Exception table, then base relocations. Both live in .rdata.
+    ZeroBytes "8", [28, 17, 0, 0, 12, 0, 0, 0],
+    ZeroBytes "8", [16, 17, 0, 0, 12, 0, 0, 0],
+    ZeroBytes "30", [112, 16, 0, 0, 56, 0, 0, 0],
+    ZeroBytes "18"
+]
+
+SectionHeaders [t, size, rawSize] => Concat [
+    FixedString [Text [".rdata", t], ZeroBytes "8"],
+    [64, 1, 0, 0, 0, 16, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0],
+    ZeroBytes "C", [64, 0, 0, 64],
+    FixedString [Text [".text", t], ZeroBytes "8"],
+    size, [0, 32, 0, 0], rawSize, [0, 4, 0, 0],
+    ZeroBytes "C", [32, 0, 0, 96]
+]

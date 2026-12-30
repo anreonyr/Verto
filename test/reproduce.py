@@ -47,8 +47,18 @@ def reproduce(folder):
             assert key in inputs, ("duplicate or unknown source", key)
             packet += frame(key) + frame(inputs.pop(key))
 
-    assert not inputs, ("unreferenced compiler sources", sorted(inputs))
-    assert batches[:2] == [[b"Compiler/Project.vt"], [b"Sequence/Project.vt"]]
+    # Only the other target implementations may be absent from this build.
+    optional = tuple(b"Compiler/Target/" + name + b"/" for name in
+                     (b"ABI/X64", b"ISA/X64", b"Image/ELF", b"Image/PE",
+                      b"System/Linux", b"System/Windows"))
+    assert all(key.startswith(optional) for key in inputs), sorted(inputs)
+    assert not any(key.startswith(optional) for batch in batches for key in batch)
+    assert batches[:3] == [
+        [b"Compiler/Project.vt"],
+        [b"Sequence/Project.vt", b"Compiler/Target/ISA/RV64I/Project.vt"],
+        [b"Compiler/Target/ABI/Project.vt", b"Compiler/Target/Image/Project.vt",
+         b"Compiler/Target/System/Project.vt"],
+    ]
     assert packet == Path("build/Verto.in").read_bytes()
     assert image == compiler
     (folder / "rebuilt").write_bytes(image)
