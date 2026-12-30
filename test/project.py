@@ -328,6 +328,56 @@ def replies(work):
         result = reply(request("Build ~ => " + shape + faults), 1)
         assert json.loads(result.stderr)["marker"] == ord(first), (shape, result.stderr)
 
+    # Registration must wait for the root path. Reject duplicate registrations
+    # by their own first byte. Comparing a complete prefix does not read the
+    # first extra byte of an unrelated owner.
+    def setting(name):
+        return [name, "App", ["Missing.vt", "Main"], []]
+
+    def lookup(key, *owners, status=1):
+        data = request("Build ~ => " + literal([key, "Run", list(map(setting, owners))]) + faults)
+        result = reply(data, status)
+        return json.loads(result.stderr)["marker"] if status else result.stdout
+
+    assert lookup("App", "App", "App!", status=0) == b"\1App/Missing.vt\0"
+    assert lookup("App", "@Q", "@K") == ord("K")
+    assert lookup("App", "App", "App") == ord("A")
+    assert lookup("App/2", "App", "@Q", "App") == lookup("App/2", "App")
+
+    # Once descriptors are complete, request sources in dependency
+    # completion order. Each repeated instance contributes only once.
+    for first, second in (("B", "C"), ("C", "B")):
+        imports = [(first, "Make", "X"), (second, "Make", "Y"), (first, "Make", "Z")]
+        rows = [["A", "A", [["Run.vt"], [], imports, "Run"], []],
+                *[[key, key, [["Body.vt"], [], [], "Make"], []] for key in ("B", "C")]]
+        data = request("Build ~ => " + literal(["A", "Run", rows]))
+        expected = f"\1{first}/Body.vt\0{second}/Body.vt\0A/Run.vt\0".encode()
+        assert reply(data).stdout == expected
+        rows[1][2][0] = ["@Q"]
+        rows[2][2][0] = ["@K"]
+        data = request("Build ~ => " + literal(["A", "Run", rows]) + faults)
+        assert json.loads(reply(data, 1).stderr)["marker"] == ord("Q" if first == "B" else "K")
+
+    # The same file defines four private identities. Slot can target a parent
+    # still being visited, this unit, a sibling or a nested child. Its broken
+    # default stays suspended. Reordering edges revisits finished providers.
+    run = ("Run _ => [Same [X ~,Make ~], Same [X ~,B ~], Same [X ~,Y ~], Same [X ~,Z ~]]\n"
+           "Same [a,a] => 89\nSame _ => 78")
+    links = [("./B", "Get", "X"), ("/A/B", "Make", "B"),
+             ("./BC", "Make", "Y"), ("./B/C", "Make", "Z")]
+    for target, expected in (("A", b"YNNN"), ("A/B", b"NYNN"),
+                             ("A/BC", b"NNYN"), ("A/B/C", b"NNNY")):
+        edges = links[::-1] if target.startswith("A/B/") else links
+        selected = [([[], "Slot", ["@Q", "@Q"]], "Make", "Get")]
+        owners = [
+            ["A", "S", [["Run.vt", "Body.vt"], [], edges, "Run Make"], []],
+            ["A/B", "S", [["Body.vt"], [], selected, "Make Get"], [["Slot", target]]],
+            *[[key, "S", [["Body.vt"], [], [], "Make"], []] for key in ("A/BC", "A/B/C")],
+        ]
+        data = request("Build ~ => " + literal(["A", "Run", owners]) + faults)
+        data += record("S/Run.vt") + record(run) + record("S/Body.vt") + record("Make _ => !Tag")
+        execute(work, project_image(data), expected)
+
     # Pending reads and the innermost producer have identical replies
     # for an image and a diagnostic. Only the final observation differs.
     build = 'Build ~ => ["A","Run",[["A","App",[[[~,"Copy","Slot",["Part"]]],~,~,"Run"],~]]]\n'

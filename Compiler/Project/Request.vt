@@ -35,18 +35,6 @@ UnitPart
 
 ContinueParts [rest, env, [keys, state]] => MergeKeys [keys, Parts [rest, env, state]]
 
-;; Attach each suspended source to its own unit. Only Arrange needs
-;; the bytes, after all missing files and producer slots are supplied.
-PrependUnit [unit, [rest, state]] => [[unit : rest], state]
-
-CollectParts
-    [~, _, state] => [~, state]
-    [[[owner, folder, paths, atoms, imports, out] : rest], env :: [goal, files, a], state]
-        => UnitKeys [[owner, atoms, imports, out], rest, env, Parts [paths, [folder, owner, goal, files, a], state]]
-
-UnitKeys [[owner, atoms, imports, out], rest, env :: [_, files, _], [keys, state]]
-    => PrependUnit [[owner, FragmentsOf [keys, files], atoms, imports, out], CollectParts [rest, env, state]]
-
 Canonical [[prefix, root]] => [prefix, UnitAddress [root]]
 
 ;; The caller binds the use of the finished program. A request for
@@ -57,26 +45,30 @@ Goal [goal, env :: [script, _, _], active, finish]
 ;; Inspect the root before the rest of the result, without opening its
 ;; spelling. A malformed root still owes the same tuple and path checks.
 UnitRoot
-    Discover [goal, env, active, Canonical [Reference [root, a]], UnitSymbol [Text [entry, a]], Bindings [settings, ~, a], finish] <=
+    Discover [goal, env, active, Canonical [Reference [root, a]], UnitSymbol [Text [entry, a]], Bindings [settings, [~, ~], a], finish] <=
         [goal, env :: [_, _, a], active :: [_ : _], [root :: [_ : _], entry, settings], finish]
         [goal, env :: [_, _, a], active :: [_ : _], [root, entry, settings], finish]
 
 Discover [goal, env :: [_, files, a], active, [prefix, owner], entry, bindings, finish]
-    => Gathered [[goal, env, active, owner, entry, bindings, finish], UnitVisit [[owner, [prefix, ~]], [files, a, bindings], [~, ~, ~]]]
+    => Gathered [[env, active, entry, bindings, finish],
+        UnitVisit [[owner, [prefix, ~]], [files, a, bindings, goal], [~, [~, ~, ~], ~]]]
 
+;; The descriptor requests precede even the first source path.
+;; Only the successful arm of NextStep calls the supplied program reader.
 Gathered
-    [ctx :: [goal, [_, files, a], _, _, _, bindings, _], [seen, units, ~]]
-        => NextStep [ctx, CollectParts [CheckOwners [bindings, seen, units], [goal, files, a], [~, ~, ~]]]
-    [_, [_, _, missing]] => RequestFiles missing
+    [[env, active, entry, bindings, finish], [port, [seen, [_, units, inputs], ~]]]
+        => NextStep [CheckOwners [RouteKeys bindings, seen, inputs],
+            finish Arrange [port, entry, seen, units], env, active]
+    [_, [_, [_, _, missing]]] => RequestFiles missing
 
 NextStep
-    [[_, _, _, owner, entry, _, finish], [units, [~, ~, _]]] => finish Arrange [owner, entry, units]
-    [ctx, [_, [~, jobs, _]]] => Generate [ctx, Reverse jobs]
-    [_, [_, [missing, _, _]]] => RequestFiles missing
+    [[_, [~, ~, _]], program, _, _] => program
+    [[_, [~, jobs, _]], _, env, active] => Generate [env, active, Reverse jobs]
+    [[_, [missing, _, _]], _, _, _] => RequestFiles missing
 
 ;; A nested goal can itself demand a file or an inner generator.
 ;; Only its completed program belongs to this slot.
-Generate [[_, env :: [_, files, _], active, _, _, _, _], [[key, tool, inputs] : _]]
+Generate [env :: [_, files, _], active, [[key, tool, inputs] : _]]
     => Goal [tool, env, active, With [RunProducer, [key, ArgumentsOf [inputs, files]]]]
 
 BeginBuild [goal, [script, files], finish]

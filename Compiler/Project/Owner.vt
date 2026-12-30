@@ -73,11 +73,18 @@ Ports
     [[[port, owner] : rest], table, a]
         => Ports [rest, Put [PortName [Text [port, a]], UnitAddress [Text [owner, a]], table], a]
 
-;; Instance identity, physical folder and local provider port are independent.
+;; Keep the keys in reverse input order for the unused binding check.
+;; Looking up a route never has to traverse that list.
 Bindings
     [~, table, _] => table
     [[[owner, folder, selector, ports] : rest], table, a]
-        => Bindings [rest, Put [UnitAddress [Text [owner, a]], [UnitAddress [Text [folder, a]], [selector], Ports [ports, ~, a]], table], a]
+        => Bindings [rest, InsertRoute [table, UnitAddress [Text [owner, a]],
+            [UnitAddress [Text [folder, a]], [selector], Ports [ports, ~, a]]], a]
+
+InsertRoute [[keys, table], key, route] => [[key : keys], PutWord [key, [route], table]]
+
+RouteKeys [keys, _] => keys
+RouteFor [owner, [_, table]] => FindWord [owner, table, ~]
 
 NestedGroup
     [?No, _] => ~
@@ -115,7 +122,7 @@ Target
 ;; An explicit binding takes precedence. Otherwise reference a direct
 ;; provider of this unit. Keep displaced sources and selectors suspended.
 PortTarget [[bindings, defaults], [port, key]]
-    => [port, [key, PortRoute [Find [key, bindings], Find [key, defaults]]]]
+    => [port, [key, PortRoute [RouteFor [key, bindings], Find [key, defaults]]]]
 
 ;; A miss still goes through Location, including validation of the key.
 PortRoute

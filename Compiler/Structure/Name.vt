@@ -15,6 +15,30 @@ Put [key, value, env] => Unique [Find [key, env], key, value, env]
 
 Unique [~, key, value, env] => [[key, value] : env]
 
+;; Word bindings share prefixes. The empty suffix is a terminal edge,
+;; distinct from every extension. Only that edge supplies the value.
+PutWord [key, value, table] => FreshWord [FindWord [key, table, ~], key, value, table]
+FreshWord [~, key, value, table] => BindWord [key, value, table]
+
+FindWord
+    [_, ~, absent] => absent
+    [~, [[~, value] : _], _] => value
+    [[b : word], [[[b : _], branch] : _], absent] => FindWord [word, branch, absent]
+    [word, [_ : rest], absent] => FindWord [word, rest, absent]
+
+;; Leave the spelling suspended in an empty branch. A later comparison
+;; must ask for the new key before opening the corresponding old byte.
+BindWord
+    [word, value, ~] => [[word, BindTail [word, value]]]
+    [~, value, [[~, _] : rest]] => [[~, value] : rest]
+    [[b : word], value, [[key :: [b : _], branch] : rest]]
+        => [[key, BindWord [word, value, branch]] : rest]
+    [word, value, [row : rest]] => [row : BindWord [word, value, rest]]
+
+BindTail
+    [~, value] => value
+    [[_ : word], value] => [[word, BindTail [word, value]]]
+
 BoundValue [[x]] => x
 
 Skipped

@@ -31,15 +31,6 @@ BindRows
 
 FreshName [~, _, row, names] => [row : names]
 
-;; A projection checks existence and uniqueness without entering the target.
-SelectNames
-    [~, _, selected] => selected
-    [[name : more], names, selected] => SelectName [Find [name, names], name, more, names, selected]
-
-SelectName [[origin, value], name, more, names, selected]
-    => BindSelected [FreshName [Find [name, selected], name, [name, origin, value], selected], more, names]
-BindSelected [selected :: [_ : _], more, names] => SelectNames [more, names, selected]
-
 ;; Install every value, including an unused reference, before compiling this scope.
 CloseNames
     [~, args, rows, names] => [CompiledScope [rows, Reverse names], args]
