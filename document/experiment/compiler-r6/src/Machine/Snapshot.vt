@@ -1,0 +1,96 @@
+
+;; Save a previous version only across a write that can change a later read.
+
+;; A saved operand survives a publication only when an actual future
+;; read of the incoming version crosses a possible physical overwrite.
+;; Saving an address and reading the data behind it are distinct events.
+DrivePhases [batches, free]
+    => FinishPlatform [AcrossPhases [batches, free, ~], StateProbes LastPhase batches]
+
+LastPhase
+    [rows] => rows
+    [_ : more] => LastPhase more
+
+AcrossPhases
+    [[rows], pool, saved] => OnePhase [rows, RemainingPool [pool, saved], saved]
+    [[rows : more], pool, saved]
+        => SaveAcross [
+            OldReads more,
+            Writers [rows, saved],
+            [RemainingPool [pool, saved], saved, ~],
+            [rows, more, pool]
+        ]
+
+RemainingPool [pool, saved] => Filter [With [Usable, Map [SavedReg, saved]], pool]
+SavedReg [_, r] => r
+
+;; A Prior owns its observation, including every Current needed to resolve
+;; its Site. A nested Prior has its own lifetime. Outside a Prior, Current
+;; waits for its phase even if its address uses a saved operand.
+OldReads tree => Observations [Prior, tree, ~]
+
+;; Walk the operand tree in order, without forcing any machine reads.
+;; Prior selects saved terms. Current selects their live locations.
+Observations
+    [?Prior, term :: [?Prior, loc], tail] => [term : Observations [Prior, loc, tail]]
+    [?Current, [?Prior, _], tail] => tail
+    [?Current, [?Current, loc], tail] => [loc : Observations [Current, loc, tail]]
+    [_, [?WordLiteral, _], tail] => tail
+    [_, [?RegisterLocation, _], tail] => tail
+    [_, [?WindowLocation, _, _], tail] => tail
+    [mode, [a : b], tail] => Observations [mode, a, Observations [mode, b, tail]]
+    [_, _, tail] => tail
+
+;; Include the final load itself. Same-phase conflict checks below still
+;; compare only physical destinations, never the reads used to find them.
+LosesValue [loc, writes] => Any [With [Overwritten, writes], [loc : Observations [Current, loc, ~]]]
+Overwritten [writes, loc] => Threatened [loc, writes]
+
+SaveAcross
+    [~, _, [free, cache, rev], [rows, more, pool]]
+        => Precede [Reverse rev, ContinuePhases [OnePhase [rows, free, cache], more, pool, cache]]
+    [[term :: [?Prior, loc] : rest], writes, state :: [_, cache, _], next]
+        => RequireOld [KnownValue [term, cache], LosesValue [loc, writes], term, rest, writes, state, next]
+
+RequireOld
+    [~, ?Yes, term, rest, writes, state, next]
+        => SavedOld [KeepOld [term, state], rest, writes, next]
+    [_, _, _, rest, writes, state, next] => SaveAcross [rest, writes, state, next]
+
+KeepOld
+    [term :: [?Prior, [?RegisterLocation, a]], [[r : free], cache, rev]]
+        => [0, r, [free, [[term, r] : cache], [CopyRegister [r, a] : rev]]]
+    [_, [~, _, _]] => [5]
+    [term, state] => ObtainWord [term, state]
+
+SavedOld
+    [[0, _, state], rest, writes, next] => SaveAcross [rest, writes, state, next]
+    [failure, _, _, _] => failure
+
+ContinuePhases
+    [[0 : code], more, pool, cache]
+        => Precede [code, AcrossPhases [more, pool, Filter [With [StillRead, OldReads more], cache]]]
+    [failure, _, _, _] => failure
+
+StillRead [uses, [term, _]] => Contains [term, uses]
+
+Threatened
+    [_, ~] => No
+    [loc, [[d, _] : more]] => Also [Intersects [loc, d], Threatened [loc, more]]
+
+Intersects
+    [[?RegisterLocation, a], [?RegisterLocation, b]] => SameTree [a, b]
+    [[?RegisterLocation, _], _] => No
+    [_, [?RegisterLocation, _]] => No
+    [[?WindowLocation, a, w], [?WindowLocation, b, n]]
+        => SameBlock [Branch [Wider [w, n], w, n], Reverse a, Reverse b]
+    _ => Yes
+
+SameBlock [w, a, b] => BlockMatch [Region [w, a], Region [w, b]]
+BlockMatch [[a : _], [b : _]] => SameTree [a, b]
+
+;; A materialized value is keyed by its entire dependency tree.
+;; Sharing a register number alone is never evidence for a version.
+KnownValue
+    [_, ~] => ~
+    [term, [[prior, r] : more]] => IfSame [[term, prior], [r], KnownValue [term, more]]

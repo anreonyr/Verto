@@ -1,0 +1,139 @@
+{
+  "before": {
+    "elf": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "symbols": "f34f7665ea0c86880d5f086983cd34bcc16fab2d9a407c14c49e6153b79497b4",
+    "step": 669429472,
+    "reader_bytes": 20160,
+    "pair_bytes": 0,
+    "other_bytes": 4032,
+    "calls": [],
+    "heads": 0,
+    "tails": 0,
+    "writes": {
+      "66756": 504,
+      "66760": 504,
+      "66764": 504,
+      "66768": 504,
+      "66772": 504,
+      "67416": 500,
+      "183112": 1,
+      "184576": 1,
+      "184736": 1,
+      "184752": 1
+    },
+    "stack": 24192,
+    "readers": 504,
+    "literal_callers": [
+      {
+        "pc": 99600,
+        "rule": "Invert",
+        "count": 499
+      },
+      {
+        "pc": 198960,
+        "rule": "AlignPackets",
+        "count": 1
+      }
+    ],
+    "callers": [
+      {
+        "pc": 67428,
+        "rule": null,
+        "count": 500
+      },
+      {
+        "pc": 69488,
+        "rule": "Accepted",
+        "count": 1
+      },
+      {
+        "pc": 76036,
+        "rule": "AssembleImage",
+        "count": 1
+      },
+      {
+        "pc": 181372,
+        "rule": "Prepared",
+        "count": 1
+      },
+      {
+        "pc": 182708,
+        "rule": "Locate",
+        "count": 1
+      }
+    ]
+  },
+  "after": {
+    "elf": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+    "symbols": "8d54a5cb26910ce8d552cb27252388200af15efb0c50bb8aa06e2481eadf9a5c",
+    "step": 1691212995,
+    "reader_bytes": 13880,
+    "pair_bytes": 0,
+    "other_bytes": 48,
+    "calls": [],
+    "heads": 0,
+    "tails": 0,
+    "writes": {
+      "66756": 347,
+      "66760": 347,
+      "66764": 347,
+      "66768": 347,
+      "66772": 347,
+      "77328": 2,
+      "77440": 1,
+      "166968": 1,
+      "167024": 1,
+      "167488": 1
+    },
+    "stack": 13928,
+    "readers": 347,
+    "literal_callers": [],
+    "callers": [
+      {
+        "pc": 102380,
+        "rule": "NextPC",
+        "count": 322
+      },
+      {
+        "pc": 186888,
+        "rule": "AdvanceData",
+        "count": 18
+      },
+      {
+        "pc": 69488,
+        "rule": "Accepted",
+        "count": 1
+      },
+      {
+        "pc": 76540,
+        "rule": "Image",
+        "count": 1
+      },
+      {
+        "pc": 165604,
+        "rule": "LayoutCode",
+        "count": 1
+      },
+      {
+        "pc": 170500,
+        "rule": "Measure",
+        "count": 1
+      },
+      {
+        "pc": 102412,
+        "rule": "NextPC",
+        "count": 1
+      },
+      {
+        "pc": 104772,
+        "rule": "PacketIndex",
+        "count": 1
+      },
+      {
+        "pc": 77356,
+        "rule": "Turn",
+        "count": 1
+      }
+    ]
+  }
+}

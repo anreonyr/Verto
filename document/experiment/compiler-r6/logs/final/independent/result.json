@@ -1,0 +1,309 @@
+{
+  "passed": true,
+  "baseline_runner_source": "640c9e079604f500067f099b4c6a656ca9bd42648f73228a0f7dc78c622c2ab0",
+  "runner": "7469b2f0edf00d9b6b285221679aa5b9f2d42c283d28d2629b9f345f73c1b8e6",
+  "original": {
+    "g1": {
+      "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+      "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
+      "bytes": 667480,
+      "expected": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2539692776,
+        "heap": 25467136,
+        "stack": 200,
+        "size": 667480
+      },
+      "seconds": 25.2231
+    },
+    "g2": {
+      "compiler": "7351aacddda8eae85600ad87dee41621be91fc0e31b26b7437e6cb6e6e1d2bc5",
+      "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "bytes": 704424,
+      "expected": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3911598385,
+        "heap": 26515712,
+        "stack": 216,
+        "size": 704424
+      },
+      "seconds": 30.5291
+    },
+    "g3": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "bytes": 704424,
+      "expected": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2458441707,
+        "heap": 33554432,
+        "stack": 8720,
+        "size": 704424
+      },
+      "seconds": 14.7286
+    },
+    "direct": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "bytes": 704424,
+      "expected": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2458441707,
+        "heap": 33554432,
+        "stack": 8720,
+        "size": 704424
+      },
+      "seconds": 16.6605
+    }
+  },
+  "initial_files": {
+    "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+    "guest": "906de2eaa82bbd4fa9f06f4cc015341eb2427d1df26063f187e79bf5ca67d081",
+    "source": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b"
+  },
+  "isolated": {
+    "self": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+      "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "bytes": 704424,
+      "expected": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2458441707,
+        "heap": 33554432,
+        "stack": 8720,
+        "size": 704424
+      },
+      "seconds": 14.8022
+    },
+    "Echo-compile": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+      "output": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+      "bytes": 2608,
+      "expected": null,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 23697166,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2608
+      },
+      "seconds": 0.2735
+    },
+    "Echo-run": {
+      "compiler": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+      "input": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "output": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "bytes": 256,
+      "expected": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 21733,
+        "heap": 8192,
+        "stack": 0,
+        "size": 256
+      },
+      "seconds": 0.0074
+    },
+    "Sharing-compile": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
+      "output": "3a29b2fe874e22218e0ba22197a777314b00c3e1d08eee7724459af3ca23f9eb",
+      "bytes": 3688,
+      "expected": null,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28183647,
+        "heap": 2097152,
+        "stack": 3920,
+        "size": 3688
+      },
+      "seconds": 0.3665
+    },
+    "Sharing-run": {
+      "compiler": "3a29b2fe874e22218e0ba22197a777314b00c3e1d08eee7724459af3ca23f9eb",
+      "input": "04c3e1f9deec6287302dc7162006174cddfa2431fbbc83d9b23312782da1dc9e",
+      "output": "b99a3638033690cdb90d4688063d6cd03f4ac2b5b32e56690f47486313d11d20",
+      "bytes": 4,
+      "expected": "b99a3638033690cdb90d4688063d6cd03f4ac2b5b32e56690f47486313d11d20",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2130778,
+        "heap": 1048960,
+        "stack": 56,
+        "size": 4
+      },
+      "seconds": 0.0146
+    },
+    "DoubleReverse-compile": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "b1db0dc4e6dc24fb4e6382691c4ac6c9435875d7473ab795432cb9ae04bb3e04",
+      "output": "22d273cc35e4e5a652e840b8249dce6a882d72a28901a4dc8b448128d2d8517d",
+      "bytes": 2856,
+      "expected": null,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25683267,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2856
+      },
+      "seconds": 0.1798
+    },
+    "DoubleReverse-run": {
+      "compiler": "22d273cc35e4e5a652e840b8249dce6a882d72a28901a4dc8b448128d2d8517d",
+      "input": "7a117bf835b53d7c938e1ff8c7422cfb4e3caf2cac8cc11ae9a17669020985c2",
+      "output": "7a117bf835b53d7c938e1ff8c7422cfb4e3caf2cac8cc11ae9a17669020985c2",
+      "bytes": 32128,
+      "expected": "7a117bf835b53d7c938e1ff8c7422cfb4e3caf2cac8cc11ae9a17669020985c2",
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 7358309,
+        "heap": 2097152,
+        "stack": 64,
+        "size": 32128
+      },
+      "seconds": 0.0756
+    },
+    "LateFailure-compile": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "a1d9e91230868ea7f950880d92c6a26c7d55758a7d4de8803ccd760cd0a48bfb",
+      "output": "457abf7940037cb03e0d91af87f3f553f4f6a75eebb7ccb665df6e64b32e576e",
+      "bytes": 2744,
+      "expected": null,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25157709,
+        "heap": 2097152,
+        "stack": 3792,
+        "size": 2744
+      },
+      "seconds": 0.3398
+    },
+    "LateFailure-run": {
+      "compiler": "457abf7940037cb03e0d91af87f3f553f4f6a75eebb7ccb665df6e64b32e576e",
+      "input": "f67ab10ad4e4c53121b6a5fe4da9c10ddee905b978d3788d2723d7bfacbe28a9",
+      "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 229,
+        "heap": 128,
+        "stack": 40,
+        "size": 0
+      },
+      "seconds": 0.0036
+    },
+    "reject": {
+      "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+      "input": "43ab47808d13855bb0373916d462f4437bd2fa22cd6e6b16e4b61331f14e9914",
+      "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "guest": {
+        "status": 1,
+        "marker": 21,
+        "steps": 1807936,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      },
+      "seconds": 0.014
+    }
+  },
+  "directory": {
+    "head": 8,
+    "tail": 16,
+    "trace": 24,
+    "registers": {
+      "FirstFree": 23,
+      "ClaimedSlot": 26,
+      "CandidateSlot": 13,
+      "Frontier": 16,
+      "CurrentLimit": 24,
+      "AfterClaim": 3,
+      "ArenaBase": 25,
+      "StackTop": 15,
+      "CurrentValue": 10,
+      "OwnerHead": 5,
+      "DestinationNode": 6,
+      "ActiveArgument": 8,
+      "StreamCursor": 11,
+      "Offered": 13,
+      "Delivered": 10,
+      "ReaderReturn": 1
+    },
+    "pc": {
+      "ClaimSlot": 66984,
+      "FromFree": 67016,
+      "FromFrontier": 67036,
+      "SlotReady": 67028,
+      "Scan": 67064,
+      "TraceObject": 67156,
+      "Sweep": 67220,
+      "Release": 67240,
+      "LivingSlot": 67256,
+      "AllocationFailure": 67056,
+      "GrowRegion": 67280,
+      "ConstructPair": 66904,
+      "PairWithTail": 66928,
+      "NewSuspension": 66960,
+      "OpenDelay": 66748,
+      "PublishPair": 66804,
+      "PublishValue": 66828,
+      "RestoreDelay": 66872,
+      "InspectValue": 66740,
+      "CompareValues": 67636,
+      "CompareNodes": 67780,
+      "WalkTree": 67468,
+      "ReturnValue": 66716,
+      "InputNext": 66392,
+      "ValidateOutput": 66476,
+      "ReadBytes": 66332,
+      "ReadReply": 66364,
+      "WriteBytes": 66592,
+      "WriteReply": 66616,
+      "Done": 66664,
+      "ServiceFailure": 66676,
+      "RuntimeEntry": 66268,
+      "AdvanceSweep": 67228,
+      "PushRoot": 67124,
+      "ReturnPair": 66820,
+      "InputEnd": 66456
+    },
+    "initial": 1048576,
+    "maximum": 8321499136,
+    "entry": 66120,
+    "main": 68968,
+    "tags": {
+      "Nil": 65776,
+      "Pair": 65784,
+      "Atom": 65792,
+      "Delay": 65800
+    }
+  }
+}

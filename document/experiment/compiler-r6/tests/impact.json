@@ -1,0 +1,10 @@
+{
+  "layout": ["Target/Layout/Payload.vt"],
+  "registers": ["Target/ABI/Registers.vt", "Target/ISA/RV64I/Copy.vt"],
+  "buffer": ["Target/System/ByteService.vt"],
+  "v2": ["Syntax/Dialect.vt"],
+  "low": ["Target/ABI/Registers.vt"],
+  "small": ["Target/System/Quota.vt"],
+  "tight": ["Target/System/Quota.vt"],
+  "zero": ["Target/System/Quota.vt"]
+}

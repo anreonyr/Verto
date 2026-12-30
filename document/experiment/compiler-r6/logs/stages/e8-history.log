@@ -1,0 +1,20 @@
+PASS Forward 7 executions
+PASS Rotate 7 executions
+PASS Project 7 executions
+PASS Reject 7 executions
+PASS Ignore 7 executions
+PASS History 7 executions
+PASS Weave 7 executions
+Unspecified marker FailingProjection 127 15 0
+PASS FailingProjection 7 executions
+PASS Spine 7 executions
+PASS Retry 6 executions
+Unspecified marker Numeral 0 0 1
+Traceback (most recent call last):
+  File "/workspace/Verto-Compiler-r6/tools/legacy.py", line 138, in <module>
+    compare(a.group,a.compiler,a.vm,a.out)
+  File "/workspace/Verto-Compiler-r6/tools/legacy.py", line 117, in compare
+    require(marker is None and p[0]==q[0]==0x2000040 and
+  File "/workspace/Verto-Compiler-r6/tools/common.py", line 20, in require
+    raise ValueError(*details)
+ValueError: ('Numeral', 'non-incidental marker discrepancy', [268436864, 268436896, 268436288, 0, 0], [268436864, 268436832, 268436288, 268436256, 50397440])

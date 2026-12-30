@@ -1,0 +1,19 @@
+
+Platform ~ => [['x','p','q','a','b','s','y','r'], [11,12,13,14,15,16,18,19], [3]]
+Location 'x' => ['D', ['?', 'p'], 8]
+Location 'p' => ['R', 5]
+Location 'u' => ['R', 5]
+Location 'q' => ['R', 6]
+Location 'a' => ['R', 7]
+Location 'b' => ['R', 9]
+Location 's' => ['M', 24, 8]
+Location 'y' => ['D', ['+', ['?', 'p'], 8], 8]
+Location 'r' => ['R', 4]
+Location ['*', address] => ['D', address, 8]
+Ignore _ => 99
+Main [x,p,q,old,now,spare,y,r] =>
+    before <- ['+', #x, ['?', 'x']]
+    updated <- p { # => #q }
+    after <- ['?', 'x']
+    result <- [old { # => before }, now { # => after }]
+    [';', [updated], result]

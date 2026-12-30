@@ -1,0 +1,39 @@
+Emit Skip
+
+;; Archive is a stream of path NUL module NUL. Every module has an
+;; external-name row (possibly empty). No source body is interpreted here.
+;; Both passes walk the same immutable tree in the manifest order.
+Main archive => Headers [archive, Skip, Bodies archive]
+
+Headers
+    [~, _, bodies] => ['\n' : bodies]
+    [bytes, pad, bodies] => ReadNames [AfterPath bytes, pad, bodies]
+
+AfterPath
+    [0 : rest] => rest
+    [_ : rest] => AfterPath rest
+
+ReadNames
+    [['\n' : body], pad, bodies] => Headers [AfterPath body, pad, bodies]
+    [names, ?Emit, bodies] => [' ' : Names [names, bodies]]
+    [names, ?Skip, bodies] => Names [names, bodies]
+
+Names
+    [['\n' : body], bodies] => Headers [AfterPath body, Emit, bodies]
+    [[x : xs], bodies] => [x : Names [xs, bodies]]
+
+Bodies
+    ~ => ~
+    bytes => ['\n', ';', ';', ' ', '@', 's', 'o', 'u', 'r', 'c', 'e', ' ' : Path bytes]
+
+Path
+    [0 : names] => ['\n' : SkipNames names]
+    [x : xs] => [x : Path xs]
+
+SkipNames
+    ['\n' : body] => CopyBody body
+    [_ : rest] => SkipNames rest
+
+CopyBody
+    [0 : rest] => Bodies rest
+    [x : xs] => [x : CopyBody xs]

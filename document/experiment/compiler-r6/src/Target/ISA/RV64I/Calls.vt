@@ -1,0 +1,45 @@
+
+;; Bind user-code requests to the stream calling convention.
+
+;; Each request has two instructions. Short guards branch over their failure packet. Wide guards read an absolute target.
+
+Requests ~ => [
+    MakePair [Addi [Zero, Zero, 0], Jalr [Return, Label [MakePair]]],
+    Leaf [Addi [Zero, Zero, 0], Jalr [Return, Label [Leaf]]],
+    Publish [Jalr [Zero, Label [Publish]], Addi [Zero, Zero, 0]],
+    PopHead [Addi [Stack, Stack, Neg [8]], Ld [First, Stack, 0]],
+    TestWord [Lwu [First, Result, KindOffset ~], Jalr [Return, Label [TestWord]]],
+    BeginSlots [Addi [Frame, Stack, Neg [8]], Addi [Cache, Result, 0]],
+    DropSlots [Addi [Stack, Frame, 8], Addi [Zero, Zero, 0]],
+    PopValue [Addi [Stack, Stack, Neg [8]], Ld [Result, Stack, 0]],
+
+    Suspend [Addi [First, Zero, 0], Jalr [Return, Label [Suspend]]],
+    Inspect [Lwu [First, Result, KindOffset ~], Jalr [Return, Label [Inspect]]],
+    Complete [Lwu [First, Result, KindOffset ~], Jalr [Return, Label [Complete]]],
+    HeadRef [Ld [Result, Result, TailOffset ~], Ld [Result, Result, HeadOffset ~]],
+    TailRef [Ld [Result, Result, TailOffset ~], Ld [Result, Result, TailOffset ~]],
+    LeftRef [Ld [Result, Result, HeadOffset ~], Addi [Zero, Zero, 0]],
+    RightRef [Ld [Result, Result, TailOffset ~], Addi [Zero, Zero, 0]],
+    Save [Sd [Result, Stack, 0], Addi [Stack, Stack, 8]],
+    GetSymbol [Addi [Zero, Zero, 0], Jalr [Return, Label [GetSymbol]]],
+    GetCode [Addi [Zero, Zero, 0], Jalr [Return, Label [GetCode]]],
+    CompareTree [Ld [First, Stack, Neg [8]], Jalr [Return, Label [CompareTree]]],
+    KeepArg [Sd [Frame, Stack, 0], Sd [Cache, Stack, 8]],
+    KeepSites [Sd [Subject, Stack, 16], Addi [Stack, Stack, 24]],
+    ResumeSites [Addi [Stack, Stack, Neg [24]], Ld [Subject, Stack, 16]],
+    RestoreArg [Ld [Cache, Stack, 8], Ld [Frame, Stack, 0]],
+    Invoke [Addi [Zero, Zero, 0], Jalr [Return, Label [Invoke]]],
+    Recur [Addi [Zero, Zero, 0], Jalr [Return, Label [Recur]]],
+    GiveBack [Jalr [Zero, Label [GiveBack]], Addi [Zero, Zero, 0]],
+    Reject [Jalr [Zero, Label [Abort]], Addi [Zero, Zero, 0]],
+    Abort [Jalr [Return, Label [Abort]], Addi [Zero, Zero, 0]],
+    ;; Only a suspension needs the second call. The return supplies its new kind.
+    CheckTag [Lwu [First, Result, KindOffset ~], Bne [First, DelayTag, NextPacket]],
+    WhenPair [Jalr [Return, Label [Inspect]], Beq [First, PairTag, AfterPacket]],
+    CheckNil [Jalr [Return, Label [Inspect]], Beq [First, NilTag, AfterPacket]],
+    FarPair [Lwu [First, Result, KindOffset ~], Jalr [Return, Label [FarPair]]],
+    WhenNil [Lwu [First, Result, KindOffset ~], Beq [First, NilTag, AfterPacket]],
+    WhenNonempty [Lwu [First, Result, KindOffset ~], Bne [First, NilTag, AfterPacket]],
+    FarNil [Lwu [First, Result, KindOffset ~], Jalr [Return, Label [FarNil]]],
+    FarNonempty [Lwu [First, Result, KindOffset ~], Jalr [Return, Label [FarNonempty]]]
+]

@@ -1,0 +1,28 @@
+InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt ResumeAfter PushFrame PopFrame DropFrame
+
+;; A call saves a continuation and transfers a single argument. A tail
+;; call owes the same return as its parent. At the bottom of the stack
+;; the absent continuation selects output validation.
+ProcedureCalls ~ => [
+    At [InvokeWithArgument],
+    PushFrame [ReaderReturn],
+    At [TailInvoke],
+    Cell { ActiveArgument CurrentValue },
+    ContinueAt FieldValue [ReaderReturn, LinkTarget],
+
+    At [ReturnValue],
+    Cell { DestinationNode FieldValue [StackTop, LastSaved] },
+    When [EqualTo [DestinationNode, Nothing], [ValidateOutput]],
+    When [Smaller [DestinationNode, ArenaBase], [ResumeCaller]],
+    Go [PublishValue],
+
+    At [ResumeCaller],
+    DropFrame [SavedReader],
+    ResumeAfter DestinationNode
+]
+
+;; The stack is also the root set. Suspension frames preserve the
+;; caller's input, locals and continuation as separate values. The last
+;; slot names the exact destination and cannot be mistaken for code.
+SuspendReader ~ => PushFrame [ActiveArgument, LocalValue, LocalBase, ReaderReturn, CurrentValue]
+RestoreReader ~ => PopFrame [ActiveArgument, LocalValue, LocalBase, ReaderReturn, CurrentValue]

@@ -1,0 +1,20 @@
+Migrate.vt, initial variant keeping the two-view comparison on every flat table (before adding the two Walk # arms)
+{"status":0,"marker":-1,"steps":3124002450,"heap":28592192,"stack":200,"size":772056}
+self
+guest: guest trap, steps=24000000001 pc=70616 op=1
+Migrate.vt, canonical key equality
+{"status":0,"marker":-1,"steps":3120047333,"heap":28588864,"stack":200,"size":766440}
+self
+{"status":0,"marker":-1,"steps":5143021349,"heap":28588864,"stack":200,"size":766440}
+compile initial version again, matches the r5 output
+{"status":0,"marker":-1,"steps":5149072552,"heap":28592192,"stack":200,"size":772056}
+closed version, self and opt-in v1 refusal
+{"status":0,"marker":-1,"steps":5120024084,"heap":28059968,"stack":200,"size":760008}
+{"status":0,"marker":-1,"steps":5120024048,"heap":28059968,"stack":200,"size":760008}
+{"status":1,"marker":0,"steps":11260,"heap":6112,"stack":48,"size":0}
+7c265f02715ee80ee19d788b63d923ac085c1b5e5745d983a49706f85e608417  bridge/Syntax.vt
+53558eabbc3113a8ab4d94f961184ab7ff85e20ec7f76c6139ea1bd72dfcbb1f  build/b/first.elf
+6d054ad0379bd33088d9cd50a1df5f3d9475f0ca37deda536951cbdb91301d9f  build/b/flat1.elf
+6d054ad0379bd33088d9cd50a1df5f3d9475f0ca37deda536951cbdb91301d9f  build/b/flat2.elf
+eda76d298ba3c88f3e88dd0fe2407bf99df57072ce66b413347f9a47e555caf6  build/b/fclosed1.elf
+eda76d298ba3c88f3e88dd0fe2407bf99df57072ce66b413347f9a47e555caf6  build/b/fclosed2.elf

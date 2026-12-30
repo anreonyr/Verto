@@ -1,0 +1,39 @@
+
+;; Explicit conversion rules from rules/Form.vt, shared by both inputs.
+Platform ~ => [[['R', 5], ['R', 6]]]
+Main [a, b] => [a { # => u64 Decimal "00114514" }, b { # => u64 Hex "FEDCBA9876543210" }]
+
+Decimal text => NumberIn ["0123456789", text]
+Hex text => NumberIn ["0123456789ABCDEF", text]
+NumberIn [alphabet, text :: [_ : _]] => Read [alphabet, text, ~]
+Read [_, ~, ~] => [.]
+Read [_, ~, bits] => Reverse [bits, ~]
+Read [alphabet, [x : xs], bits] =>
+    scaled <- Scale [alphabet, bits]
+    next <- AddDigit [x, alphabet, scaled]
+    Read [alphabet, xs, next]
+
+Scale [_, ~] => ~
+Scale [[_, _, _, _, _, _, _, _, _, _], bits] =>
+    Sum [[. : bits], [., ., . : bits]]
+Scale [[_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _], bits] => [., ., ., . : bits]
+AddDigit [x, [x : _], bits] => bits
+AddDigit [x, [_ : rest], bits] => Next (AddDigit [x, rest, bits])
+Next ~ => [*]
+Next [. : xs] => [* : xs]
+Next [* : xs] => [. : Next xs]
+Sum [~, right] => right
+Sum [left, ~] => left
+Sum [[. : xs], [b : ys]] => [b : Sum [xs, ys]]
+Sum [[* : xs], [. : ys]] => [* : Sum [xs, ys]]
+Sum [[* : xs], [* : ys]] => [. : Next (Sum [xs, ys])]
+
+u5 bits => Fit [(.....), bits]
+u64 bits => Fit [(................................................................), bits]
+Fit [width, bits :: [_ : _]] => Pad [width, Reverse [bits, ~], ~]
+Pad [~, ~, acc] => acc
+Pad [~, [. : bits], acc] => Pad [~, bits, acc]
+Pad [[_ : width], ~, acc] => Pad [width, ~, [. : acc]]
+Pad [[_ : width], [b : bits], acc] => Pad [width, bits, [b : acc]]
+Reverse [~, acc] => acc
+Reverse [[b : rest], acc] => Reverse [rest, [b : acc]]

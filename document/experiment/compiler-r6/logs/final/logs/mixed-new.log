@@ -1,0 +1,4 @@
+seed 4754572015831069
+PASS Increment -> Swap, 256 states including wraparound
+PASS 150 mixed five-register updates, 1800 states
+PASS 151 sources, 2056 executions

@@ -1,0 +1,72 @@
+New
+;; Resolve each field once. All edits in one group read the incoming receiver.
+
+;; Brace clauses are local to their owner. Commas or line boundaries
+;; separate updates. Inner lists and nested edits already have delimiters.
+EditClauses
+    [~, ~] => ~
+    [~, rev] => [Cut [Reverse rev, ForwardArrow, ~]]
+    [[?LineCut : ts], ~] => EditClauses [ts, ~]
+    [[?LineCut : ts], rev] => [Cut [Reverse rev, ForwardArrow, ~] : EditClauses [ts, ~]]
+    [[?Comma, t : ts], rev :: [_ : _]] => [Cut [Reverse rev, ForwardArrow, ~] : EditClauses [[t : ts], ~]]
+    [[x : ts], rev] => EditClauses [ts, [x : rev]]
+
+;; Every right side receives the original lexical context. Slot keys
+;; distinguish replacing the whole field, its Site or its stored Form.
+PatchTable
+    [~, _, env] => env
+    [[[left, rhs] : rest], ctx, env]
+        => PatchTable [rest, ctx, Put [PatchKey left, TreeTerm [rhs, Right, ctx], env]]
+
+PatchKey
+    [[?Id, key : _]] => [1 : key]
+    [?Amp, [?Id, key : _]] => [2 : key]
+    [?Hash, [?Id, key : _]] => [3 : key]
+    [?Amp] => [2]
+    [?Hash] => [3]
+
+UpdateFields [fields, edits :: [_ : _], ctx]
+    => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
+
+NamedEdit [id :: [?Id, name : _], edits :: [_ : _], ctx :: [_, shapes, _]]
+    => EditTarget [Find [name, shapes], id, edits, ctx]
+
+EditTarget
+    [[fields], _, edits, ctx] => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
+    [~, id, clauses :: [[[?Hash], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
+    [~, id, clauses :: [[[?Amp], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
+    [~, id, clauses, ctx] => [[id, UpdateGroup [AliasEdits [clauses, ctx]]]]
+
+AliasEdits
+    [~, _] => ~
+    [[[[name :: [?Id : _]], rhs] : rest], ctx]
+        => [[~, [name, ForwardArrow : TreeTerm [rhs, Right, ctx]]] : AliasEdits [rest, ctx]]
+
+FillSlots
+    [~, ~, _] => ~
+    [[id :: [?Id, name : _] : rest], edits, mode]
+        => FillField [Take [[1 : name], edits], id, name, rest, edits, mode]
+
+FillField
+    [[ts : edits], _, _, rest, _, mode] => Append [ts, FillSlots [rest, edits, mode]]
+    [~, id, name, rest, edits, ?KeepArg]
+        => WriteField [PartialField [name, id, edits], rest]
+
+WriteField [[ts : edits], rest] => Append [ts, FillSlots [rest, edits, KeepArg]]
+
+;; A complete overwrite still needs a declared owner. Preserve only
+;; the lexical check, never a read of either discarded field.
+PatchOne [id, edits] => [EditOwner [id, OnePatched PartialField [~, id, edits]]]
+OnePatched [ts] => ts
+
+PartialField [name, id, edits] => PatchSite [Take [[2 : name], edits], name, id, edits]
+
+PatchSite
+    [~, name, id, edits] => PatchForm [Take [[3 : name], edits], id, ~, edits]
+    [[site : edits], name, id, _] => PatchForm [Take [[3 : name], edits], id, site, edits]
+
+PatchForm
+    [~, id, ~, edits] => [[id] : edits]
+    [~, id, site, edits] => [CellTokens [site, TreeCall [AtomTerm [[249, 3]], [id]]] : edits]
+    [[form : edits], id, ~, _] => [CellTokens [TreeCall [AtomTerm [[249, 2]], [id]], form] : edits]
+    [[form : edits], _, site, _] => [CellTokens [site, form] : edits]

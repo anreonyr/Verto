@@ -1,0 +1,36 @@
+--- src/Target/ABI/Registers.vt
++++ variants/registers/Target/ABI/Registers.vt
+@@ -5,15 +5,15 @@
+ ;; retained root. TraceLink is live only inside the collector.
+ Pinned ~ => [
+     [Zero, 0], [Return, 1], [Caller, 3], [ImageBase, 4],
+-    [First, 5], [Second, 6], [Scratch, 7], [Subject, 8],
++    [First, 6], [Second, 5], [Scratch, 7], [Subject, 14],
+     [Frame, 9], [Result, 10], [Buffer, 11], [Count, 12],
+-    [Auxiliary, 13], [Cache, 14], [Stack, 15], [Heap, 16],
++    [Auxiliary, 13], [Cache, 8], [Stack, 15], [Heap, 16],
+     [System, 17], [Empty, 18], [NilTag, 19], [PairTag, 20],
+-    [AtomTag, 21], [DelayTag, 22], [Free, 23], [Limit, 24],
+-    [ArenaStart, 25], [Acquired, 26], [Capacity, 27],
++    [AtomTag, 21], [DelayTag, 22], [Free, 26], [Limit, 24],
++    [ArenaStart, 25], [Acquired, 23], [Capacity, 27],
+     [TraceLink, 28], [VolatileLeft, 29], [VolatileRight, 30], [OperandRight, 31]
+ ]
+ 
+ ;; A guarded operand uses an independent scratch home. The second
+ ;; expression cannot overwrite the first source while materializing.
+-OperandPool ~ => [VolatileRight, OperandRight]
++OperandPool ~ => [OperandRight, VolatileLeft]
+--- src/Target/ISA/RV64I/Copy.vt
++++ variants/registers/Target/ISA/RV64I/Copy.vt
+@@ -1,7 +1,7 @@
+ 
+ ;; A scalar copy cannot destroy its source.
+-TransferWord [to, from] => Addi [to, from, 0]
++TransferWord [to, from] => Add [to, from, Zero]
+ 
+-;; State programs supply physical numbers instead of bound stream roles.
+-CopyRegister [to, from] => Addi [to, from, 0]
++;; Physical zero is x0 when the caller supplies numbers directly.
++CopyRegister [to, from] => Add [to, from, 0]
+ RegisterNumber [destination, index] => Addi [destination, 0, index]

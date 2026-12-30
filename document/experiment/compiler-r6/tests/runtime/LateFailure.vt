@@ -1,0 +1,6 @@
+
+;; A committed branch can produce a good prefix and still fail at the end.
+;; Output validation must finish before the first byte is sent.
+Main ['F' : xs] => ['O', 'K' : Fail ~]
+Main _ => ['P']
+Fail [x] => [x]

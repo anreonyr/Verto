@@ -1,0 +1,6 @@
+PASS v2 ASCII, 128 literal and decimal pairs, identical images, 7 invalid controls
+FAIL reject nonexistent-owner total-edit-dead-value 0 7224 -1 wanted None
+FAIL reject nonexistent-unused-owner total-edit-dead-value 0 6464 -1 wanted None
+FAIL reject sibling-owner total-edit-lexical 0 6600 -1 wanted None
+FAIL reject rule-as-owner total-edit-lexical 0 6480 -1 wanted None
+Additional v2 programs 53 / 53 executions 112 rejections with valid controls 40 / 44

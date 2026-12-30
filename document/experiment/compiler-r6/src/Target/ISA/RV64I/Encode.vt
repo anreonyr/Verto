@@ -1,0 +1,124 @@
+
+;; Check field width, alignment and branch reach before emitting instruction bytes.
+
+;; An anonymous physical register is only accepted by the standalone encoder.
+;; The linked image resolves every role through the one shared assignment.
+Register [role, [numbers, bindings, _]]
+    => RegisterField BoundValue [Find [Physical [role, bindings], numbers]]
+
+Physical
+    [n, ~] => n
+    [role, bindings] => BoundValue [Find [role, bindings]]
+
+RegisterField [b5, _, _] => b5
+ForwardField [_, b12, _] => b12
+BackwardField [_, _, b12] => b12
+
+Displacement
+    [[?IField, bits], _] => bits
+    [[?Label : key], [_, _, labels]] => i12 Reverse [., . : PositionOf [key, labels]]
+    [?NextPacket, _] => i12 PacketSize .
+    [[?Neg, bits :: [_ : _]], _] => i12 [Neg, bits]
+    [[?Neg, n], [numbers, _, _]] => BackwardField BoundValue [Find [n, numbers]]
+    [bits :: [_ : _], _] => i12 bits
+    [n, [numbers, _, _]] => ForwardField BoundValue [Find [n, numbers]]
+
+;; A shift consumes six unsigned bits. A branch or a jump consumes an
+;; even signed displacement. Small atoms share the positive table entry.
+Magnitude
+    [bits :: [_ : _], _] => bits
+    [n, [numbers, _, _]] => ForwardField BoundValue [Find [n, numbers]]
+
+Shift [k, fields] => [., ., ., ., ., . : u6 Magnitude [k, fields]]
+
+Distance
+    [fit, ?NextPacket, _] => fit PacketSize .
+    [fit, ?AfterPacket, _] => fit PacketSize *
+    [fit, [?Neg, k], fields] => fit [Neg, Magnitude [k, fields]]
+    [fit, k, fields] => fit Magnitude [k, fields]
+
+;; A named target leaves its base register open.
+;; These anchors hold their addresses throughout the linked program.
+;; Prefer the image base, then the live tag bases in declaration order.
+Addressed [d, key, opcode, fields :: [_, _, labels]]
+    => TryBase [PositionOf [key, labels], [ImageBase, PairTag, AtomTag, DelayTag, NilTag], d, opcode, fields]
+
+BaseAt
+    [?ImageBase, _] => (...................)
+    [role, labels] => PositionOf [[role], labels]
+
+TryBase [target, [base : rest], d, opcode, fields :: [_, _, labels]]
+    => BaseOffset [Displace [target, BaseAt [base, labels], .], target, base, rest, d, opcode, fields]
+
+;; Word distances have two implicit zero bits. All positions above k11
+;; must repeat its sign. A miss simply exposes the next available base.
+BaseOffset
+    [[k2, k3, k4, k5, k6, k7, k8, k9, k10, s, s, s, s, s, s, s, s, s, s], _, base, _, d, opcode, fields]
+        => IFormat [d, base, [s, k10, k9, k8, k7, k6, k5, k4, k3, k2, ., .], (...), opcode, fields]
+    [_, target, _, rest, d, opcode, fields] => TryBase [target, rest, d, opcode, fields]
+
+;; Each row follows the printed operand order. Loads and stores both
+;; end in [base, offset]. The store names its source first.
+;; B and J omit bit zero. Their field patterns check it before packing.
+RV64I
+    [[?Addi, d, [?Label : key]], fields] => Addressed [d, key, (..*..**), fields]
+    [[?Jalr, d, [?Label : key]], fields] => Addressed [d, key, (**..***), fields]
+    [[?Add, d, a, b], fields] => RFormat [d, a, b, fields]
+    [[?Srl, d, a, b], fields] => SplitFormat [(.......), b, a, (*.*), Register [d, fields], (.**..**), fields]
+    [[?Andi, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (***), (..*..**), fields]
+    [[?Addi, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (...), (..*..**), fields]
+    [[?Slli, d, a, k], fields] => IFormat [d, a, Shift [k, fields], (..*), (..*..**), fields]
+    [[?Srli, d, a, k], fields] => IFormat [d, a, Shift [k, fields], (*.*), (..*..**), fields]
+    [[?Lui, d, k], fields] => UFormat [d, u20 k, fields]
+    [[?Ld, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (.**), (.....**), fields]
+    [[?Lwu, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (**.), (.....**), fields]
+    [[?Lhu, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (*.*), (.....**), fields]
+    [[?Lbu, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (*..), (.....**), fields]
+    [[?Sd, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (.**), fields]
+    [[?Sw, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (.*.), fields]
+    [[?Sh, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (..*), fields]
+    [[?Sb, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (...), fields]
+    [[?Beq, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (...), fields]
+    [[?Bne, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (..*), fields]
+    [[?Bgeu, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (***), fields]
+    [[?Bltu, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (**.), fields]
+    [[?Jal, d, k], fields] => JFormat [d, Distance [i21, k, fields], fields]
+    [[?Jalr, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (...), (**..***), fields]
+    [?Ecall, _] => LittleEndian [[(............), (.....), (...), (.....), (***..**)]]
+
+RFormat [d, a, b, fields]
+    => SplitFormat [(.......), b, a, (...), Register [d, fields], (.**..**), fields]
+
+IFormat [d, a, b12, kind, opcode, fields]
+    => LittleEndian [[b12, Register [a, fields], kind, Register [d, fields], opcode]]
+
+UFormat [d, b20, fields]
+    => LittleEndian [[b20, Register [d, fields], (.**.***)]]
+
+;; k0 is the least significant bit of the offset. b12 names a whole field.
+SFormat [value, base, [k11, k10, k9, k8, k7, k6, k5, k4, k3, k2, k1, k0], kind, fields]
+    => SplitFormat [[k11, k10, k9, k8, k7, k6, k5], value, base, kind, [k4, k3, k2, k1, k0], (.*...**), fields]
+
+BFormat [left, right, [k12, k11, k10, k9, k8, k7, k6, k5, k4, k3, k2, k1, .], kind, fields]
+    => SplitFormat [[k12, k10, k9, k8, k7, k6, k5], right, left, kind, [k4, k3, k2, k1, k11], (**...**), fields]
+
+SplitFormat [b7, b, a, kind, b5, opcode, fields]
+    => LittleEndian [[b7, Register [b, fields], Register [a, fields], kind, b5, opcode]]
+
+;; The linker already has a low-first word distance. Only an explicit
+;; JAL needs reversal. Both paths share the J[20|10:1|11|19:12] layout.
+JFormat [link, offset, fields] => JumpOctets [Register [link, fields], Reverse offset]
+
+JumpOctets [[d4, d3, d2, d1, d0], [., k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, k17, k18, k19, k20]]
+    => [[d0, *, *, ., *, *, *, *], [k15, k14, k13, k12, d4, d3, d2, d1], [k3, k2, k1, k11, k19, k18, k17, k16], [k20, k10, k9, k8, k7, k6, k5, k4]]
+
+Assemble
+    [~, _] => ~
+    [[[?InstructionPacket : run] : rest], table] => Append [Assemble [run, table], Assemble [rest, table]]
+    [[instr : rest], kit :: [tree, fields]]
+        => JoinWords [EncodeFields [RV64I [instr, fields], tree], Assemble [rest, kit]]
+
+Packets
+    [~, _] => ~
+    [[[key : instructions] : rest], table]
+        => [[key, Assemble [instructions, table]] : Packets [rest, table]]

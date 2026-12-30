@@ -1,0 +1,1416 @@
+{
+  "seed": 42,
+  "abi": [
+    "建议验收约定。普通可写小端内存，x8 指向 8 字节对齐的 24 字节区间，出口仍指向该区间。",
+    "memory 按地址递增记录十六进制字节。x5、x6、x7 和整个区间均在出口核对，x7 全程有后续用途。",
+    "bindings 是名称到 Site 的逻辑关系。probes 是通过结果名称 a、b 依次观察的内容，可由额外消费者导出。",
+    "未指定修改的受测位置保持原值。其他临时位置由实际平台约定。测试不限定指令序列。",
+    "拒绝用例应可诊断为重叠冲突。不能把语法错误、崩溃或执行超时算作正确拒绝。"
+  ],
+  "rounds": [
+    {
+      "initial": {
+        "registers": {
+          "x5": "0xffffffffffffffff",
+          "x6": "0x0123456789abcdef",
+          "x7": "0x3eb13b9046685257"
+        },
+        "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+        "bindings": {
+          "a": "x5",
+          "b": "x6"
+        },
+        "probes": [
+          "0xffffffffffffffff",
+          "0x0123456789abcdef"
+        ]
+      },
+      "cases": {
+        "rr": {
+          "action": "x5 取 x6 内容",
+          "expect": {
+            "registers": {
+              "x5": "0x0123456789abcdef",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0123456789abcdef",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "mr": {
+          "action": "x5 取偏移 0 的 64 位内容",
+          "expect": {
+            "registers": {
+              "x5": "0x8be4bdad1abc2339",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x8be4bdad1abc2339",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "rm": {
+          "action": "偏移 8 的 64 位取 x5 内容",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48bffffffffffffffff819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "mm": {
+          "action": "偏移 8 的 64 位取偏移 0 的 64 位，保持 x7 活跃",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b3923bc1aadbde48b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "imm_-2048": {
+          "action": "x5 取常量 -2048",
+          "expect": {
+            "registers": {
+              "x5": "0xfffffffffffff800",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xfffffffffffff800",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "imm_2047": {
+          "action": "x5 取常量 2047",
+          "expect": {
+            "registers": {
+              "x5": "0x00000000000007ff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x00000000000007ff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "imm_4096": {
+          "action": "x5 取常量 4096",
+          "expect": {
+            "registers": {
+              "x5": "0x0000000000001000",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0000000000001000",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "increment": {
+          "action": "x5 原位加一，按 64 位回绕",
+          "expect": {
+            "registers": {
+              "x5": "0x0000000000000000",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0000000000000000",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "alias": {
+          "action": "源与目标均为偏移 0 的同一 64 位位置，复制原值",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "snapshot": {
+          "action": "绑定偏移 0 的旧 64 位 Cell，生成该处存 x6 的新状态，再首次观察旧内容至 x5，经同址别名观察新内容至偏移 8",
+          "expect": {
+            "registers": {
+              "x5": "0x8be4bdad1abc2339",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "efcdab8967452301efcdab8967452301819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x8be4bdad1abc2339",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "swap_form": {
+          "action": "交换 a 和 b 的内容，绑定不动",
+          "expect": {
+            "registers": {
+              "x5": "0x0123456789abcdef",
+              "x6": "0xffffffffffffffff",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0123456789abcdef",
+              "0xffffffffffffffff"
+            ]
+          }
+        },
+        "swap_site": {
+          "action": "交换 a 和 b 的位置，原内容分别随各自名称迁移",
+          "expect": {
+            "registers": {
+              "x5": "0x0123456789abcdef",
+              "x6": "0xffffffffffffffff",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "swap_cell": {
+          "action": "交换 a 和 b 的完整绑定，保留各位置的旧内容",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0x0123456789abcdef",
+              "0xffffffffffffffff"
+            ]
+          }
+        },
+        "broadcast": {
+          "action": "偏移 0 的 64 位内容同时写入 x5 和偏移 16",
+          "expect": {
+            "registers": {
+              "x5": "0x8be4bdad1abc2339",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "3923bc1aadbde48b16976c080717373b3923bc1aadbde48b",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x8be4bdad1abc2339",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "adjacent": {
+          "action": "偏移 0 写 64 位 x5，偏移 8 写 64 位 x6",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "ffffffffffffffffefcdab8967452301819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "compatible": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223344",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "887766554433221116976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "conflict": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223345",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        },
+        "compatible_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223344，偏移 0 写 64 位 0x1122334455667788",
+          "expect": {
+            "registers": {
+              "x5": "0xffffffffffffffff",
+              "x6": "0x0123456789abcdef",
+              "x7": "0x3eb13b9046685257"
+            },
+            "memory": "887766554433221116976c080717373b819a068f32b7a6b3",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xffffffffffffffff",
+              "0x0123456789abcdef"
+            ]
+          }
+        },
+        "conflict_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223345，偏移 0 写 64 位 0x1122334455667788",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        }
+      }
+    },
+    {
+      "initial": {
+        "registers": {
+          "x5": "0x6b65a6a48b8148f6",
+          "x6": "0x72ff5d2a386ecbe0",
+          "x7": "0x4737819096da1dac"
+        },
+        "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+        "bindings": {
+          "a": "x5",
+          "b": "x6"
+        },
+        "probes": [
+          "0x6b65a6a48b8148f6",
+          "0x72ff5d2a386ecbe0"
+        ]
+      },
+      "cases": {
+        "rr": {
+          "action": "x5 取 x6 内容",
+          "expect": {
+            "registers": {
+              "x5": "0x72ff5d2a386ecbe0",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x72ff5d2a386ecbe0",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "mr": {
+          "action": "x5 取偏移 0 的 64 位内容",
+          "expect": {
+            "registers": {
+              "x5": "0x6cb228cec201decf",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6cb228cec201decf",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "rm": {
+          "action": "偏移 8 的 64 位取 x5 内容",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26cf648818ba4a6656b1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "mm": {
+          "action": "偏移 8 的 64 位取偏移 0 的 64 位，保持 x7 活跃",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26ccfde01c2ce28b26c1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "imm_-2048": {
+          "action": "x5 取常量 -2048",
+          "expect": {
+            "registers": {
+              "x5": "0xfffffffffffff800",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xfffffffffffff800",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "imm_2047": {
+          "action": "x5 取常量 2047",
+          "expect": {
+            "registers": {
+              "x5": "0x00000000000007ff",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x00000000000007ff",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "imm_4096": {
+          "action": "x5 取常量 4096",
+          "expect": {
+            "registers": {
+              "x5": "0x0000000000001000",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0000000000001000",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "increment": {
+          "action": "x5 原位加一，按 64 位回绕",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f7",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f7",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "alias": {
+          "action": "源与目标均为偏移 0 的同一 64 位位置，复制原值",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "snapshot": {
+          "action": "绑定偏移 0 的旧 64 位 Cell，生成该处存 x6 的新状态，再首次观察旧内容至 x5，经同址别名观察新内容至偏移 8",
+          "expect": {
+            "registers": {
+              "x5": "0x6cb228cec201decf",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "e0cb6e382a5dff72e0cb6e382a5dff721761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6cb228cec201decf",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "swap_form": {
+          "action": "交换 a 和 b 的内容，绑定不动",
+          "expect": {
+            "registers": {
+              "x5": "0x72ff5d2a386ecbe0",
+              "x6": "0x6b65a6a48b8148f6",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x72ff5d2a386ecbe0",
+              "0x6b65a6a48b8148f6"
+            ]
+          }
+        },
+        "swap_site": {
+          "action": "交换 a 和 b 的位置，原内容分别随各自名称迁移",
+          "expect": {
+            "registers": {
+              "x5": "0x72ff5d2a386ecbe0",
+              "x6": "0x6b65a6a48b8148f6",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "swap_cell": {
+          "action": "交换 a 和 b 的完整绑定，保留各位置的旧内容",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0x72ff5d2a386ecbe0",
+              "0x6b65a6a48b8148f6"
+            ]
+          }
+        },
+        "broadcast": {
+          "action": "偏移 0 的 64 位内容同时写入 x5 和偏移 16",
+          "expect": {
+            "registers": {
+              "x5": "0x6cb228cec201decf",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "cfde01c2ce28b26c57472737f5c3561acfde01c2ce28b26c",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6cb228cec201decf",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "adjacent": {
+          "action": "偏移 0 写 64 位 x5，偏移 8 写 64 位 x6",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "f648818ba4a6656be0cb6e382a5dff721761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "compatible": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223344",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "887766554433221157472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "conflict": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223345",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        },
+        "compatible_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223344，偏移 0 写 64 位 0x1122334455667788",
+          "expect": {
+            "registers": {
+              "x5": "0x6b65a6a48b8148f6",
+              "x6": "0x72ff5d2a386ecbe0",
+              "x7": "0x4737819096da1dac"
+            },
+            "memory": "887766554433221157472737f5c3561a1761185bd8589a43",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x6b65a6a48b8148f6",
+              "0x72ff5d2a386ecbe0"
+            ]
+          }
+        },
+        "conflict_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223345，偏移 0 写 64 位 0x1122334455667788",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        }
+      }
+    },
+    {
+      "initial": {
+        "registers": {
+          "x5": "0x0b1f9163ce9ff57f",
+          "x6": "0x759cde66bacfb3d0",
+          "x7": "0x1ff49b7889463e85"
+        },
+        "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+        "bindings": {
+          "a": "x5",
+          "b": "x6"
+        },
+        "probes": [
+          "0x0b1f9163ce9ff57f",
+          "0x759cde66bacfb3d0"
+        ]
+      },
+      "cases": {
+        "rr": {
+          "action": "x5 取 x6 内容",
+          "expect": {
+            "registers": {
+              "x5": "0x759cde66bacfb3d0",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x759cde66bacfb3d0",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "mr": {
+          "action": "x5 取偏移 0 的 64 位内容",
+          "expect": {
+            "registers": {
+              "x5": "0xa0d44b8d1460ecf9",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xa0d44b8d1460ecf9",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "rm": {
+          "action": "偏移 8 的 64 位取 x5 内容",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a07ff59fce63911f0b0ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "mm": {
+          "action": "偏移 8 的 64 位取偏移 0 的 64 位，保持 x7 活跃",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a0f9ec60148d4bd4a00ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "imm_-2048": {
+          "action": "x5 取常量 -2048",
+          "expect": {
+            "registers": {
+              "x5": "0xfffffffffffff800",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xfffffffffffff800",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "imm_2047": {
+          "action": "x5 取常量 2047",
+          "expect": {
+            "registers": {
+              "x5": "0x00000000000007ff",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x00000000000007ff",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "imm_4096": {
+          "action": "x5 取常量 4096",
+          "expect": {
+            "registers": {
+              "x5": "0x0000000000001000",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0000000000001000",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "increment": {
+          "action": "x5 原位加一，按 64 位回绕",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff580",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff580",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "alias": {
+          "action": "源与目标均为偏移 0 的同一 64 位位置，复制原值",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "snapshot": {
+          "action": "绑定偏移 0 的旧 64 位 Cell，生成该处存 x6 的新状态，再首次观察旧内容至 x5，经同址别名观察新内容至偏移 8",
+          "expect": {
+            "registers": {
+              "x5": "0xa0d44b8d1460ecf9",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "d0b3cfba66de9c75d0b3cfba66de9c750ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xa0d44b8d1460ecf9",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "swap_form": {
+          "action": "交换 a 和 b 的内容，绑定不动",
+          "expect": {
+            "registers": {
+              "x5": "0x759cde66bacfb3d0",
+              "x6": "0x0b1f9163ce9ff57f",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x759cde66bacfb3d0",
+              "0x0b1f9163ce9ff57f"
+            ]
+          }
+        },
+        "swap_site": {
+          "action": "交换 a 和 b 的位置，原内容分别随各自名称迁移",
+          "expect": {
+            "registers": {
+              "x5": "0x759cde66bacfb3d0",
+              "x6": "0x0b1f9163ce9ff57f",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "swap_cell": {
+          "action": "交换 a 和 b 的完整绑定，保留各位置的旧内容",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0x759cde66bacfb3d0",
+              "0x0b1f9163ce9ff57f"
+            ]
+          }
+        },
+        "broadcast": {
+          "action": "偏移 0 的 64 位内容同时写入 x5 和偏移 16",
+          "expect": {
+            "registers": {
+              "x5": "0xa0d44b8d1460ecf9",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "f9ec60148d4bd4a09ee2dc5c9331b411f9ec60148d4bd4a0",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xa0d44b8d1460ecf9",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "adjacent": {
+          "action": "偏移 0 写 64 位 x5，偏移 8 写 64 位 x6",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "7ff59fce63911f0bd0b3cfba66de9c750ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "compatible": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223344",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "88776655443322119ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "conflict": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223345",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        },
+        "compatible_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223344，偏移 0 写 64 位 0x1122334455667788",
+          "expect": {
+            "registers": {
+              "x5": "0x0b1f9163ce9ff57f",
+              "x6": "0x759cde66bacfb3d0",
+              "x7": "0x1ff49b7889463e85"
+            },
+            "memory": "88776655443322119ee2dc5c9331b4110ba93ac54afc14da",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0b1f9163ce9ff57f",
+              "0x759cde66bacfb3d0"
+            ]
+          }
+        },
+        "conflict_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223345，偏移 0 写 64 位 0x1122334455667788",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        }
+      }
+    },
+    {
+      "initial": {
+        "registers": {
+          "x5": "0xddd1dfb23b982ef8",
+          "x6": "0x614ff3d719db3ad0",
+          "x7": "0x7412b29347294739"
+        },
+        "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+        "bindings": {
+          "a": "x5",
+          "b": "x6"
+        },
+        "probes": [
+          "0xddd1dfb23b982ef8",
+          "0x614ff3d719db3ad0"
+        ]
+      },
+      "cases": {
+        "rr": {
+          "action": "x5 取 x6 内容",
+          "expect": {
+            "registers": {
+              "x5": "0x614ff3d719db3ad0",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x614ff3d719db3ad0",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "mr": {
+          "action": "x5 取偏移 0 的 64 位内容",
+          "expect": {
+            "registers": {
+              "x5": "0xab355a5e295dd5a2",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xab355a5e295dd5a2",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "rm": {
+          "action": "偏移 8 的 64 位取 x5 内容",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35abf82e983bb2dfd1dd2b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "mm": {
+          "action": "偏移 8 的 64 位取偏移 0 的 64 位，保持 x7 活跃",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35aba2d55d295e5a35ab2b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "imm_-2048": {
+          "action": "x5 取常量 -2048",
+          "expect": {
+            "registers": {
+              "x5": "0xfffffffffffff800",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xfffffffffffff800",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "imm_2047": {
+          "action": "x5 取常量 2047",
+          "expect": {
+            "registers": {
+              "x5": "0x00000000000007ff",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x00000000000007ff",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "imm_4096": {
+          "action": "x5 取常量 4096",
+          "expect": {
+            "registers": {
+              "x5": "0x0000000000001000",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x0000000000001000",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "increment": {
+          "action": "x5 原位加一，按 64 位回绕",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef9",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef9",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "alias": {
+          "action": "源与目标均为偏移 0 的同一 64 位位置，复制原值",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "snapshot": {
+          "action": "绑定偏移 0 的旧 64 位 Cell，生成该处存 x6 的新状态，再首次观察旧内容至 x5，经同址别名观察新内容至偏移 8",
+          "expect": {
+            "registers": {
+              "x5": "0xab355a5e295dd5a2",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "d03adb19d7f34f61d03adb19d7f34f612b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xab355a5e295dd5a2",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "swap_form": {
+          "action": "交换 a 和 b 的内容，绑定不动",
+          "expect": {
+            "registers": {
+              "x5": "0x614ff3d719db3ad0",
+              "x6": "0xddd1dfb23b982ef8",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0x614ff3d719db3ad0",
+              "0xddd1dfb23b982ef8"
+            ]
+          }
+        },
+        "swap_site": {
+          "action": "交换 a 和 b 的位置，原内容分别随各自名称迁移",
+          "expect": {
+            "registers": {
+              "x5": "0x614ff3d719db3ad0",
+              "x6": "0xddd1dfb23b982ef8",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "swap_cell": {
+          "action": "交换 a 和 b 的完整绑定，保留各位置的旧内容",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x6",
+              "b": "x5"
+            },
+            "probes": [
+              "0x614ff3d719db3ad0",
+              "0xddd1dfb23b982ef8"
+            ]
+          }
+        },
+        "broadcast": {
+          "action": "偏移 0 的 64 位内容同时写入 x5 和偏移 16",
+          "expect": {
+            "registers": {
+              "x5": "0xab355a5e295dd5a2",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "a2d55d295e5a35ab44b3efaea5129ba2a2d55d295e5a35ab",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xab355a5e295dd5a2",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "adjacent": {
+          "action": "偏移 0 写 64 位 x5，偏移 8 写 64 位 x6",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "f82e983bb2dfd1ddd03adb19d7f34f612b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "compatible": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223344",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "887766554433221144b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "conflict": {
+          "action": "联合替换，偏移 0 写 64 位 0x1122334455667788，偏移 4 写 32 位 0x11223345",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        },
+        "compatible_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223344，偏移 0 写 64 位 0x1122334455667788",
+          "expect": {
+            "registers": {
+              "x5": "0xddd1dfb23b982ef8",
+              "x6": "0x614ff3d719db3ad0",
+              "x7": "0x7412b29347294739"
+            },
+            "memory": "887766554433221144b3efaea5129ba22b88ba3e29766145",
+            "bindings": {
+              "a": "x5",
+              "b": "x6"
+            },
+            "probes": [
+              "0xddd1dfb23b982ef8",
+              "0x614ff3d719db3ad0"
+            ]
+          }
+        },
+        "conflict_reverse": {
+          "action": "联合替换，偏移 4 写 32 位 0x11223345，偏移 0 写 64 位 0x1122334455667788",
+          "reject": "静态冲突，编译期拒绝且不产生可运行产物"
+        }
+      }
+    }
+  ]
+}

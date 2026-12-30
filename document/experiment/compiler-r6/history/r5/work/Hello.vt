@@ -1,0 +1,5 @@
+
+;; Single-byte literals and a local rule
+Main input => input
+    ('V' : _) => ('O', 'K', '\n')
+    _ => ('?', '\n')  ;; end of the row

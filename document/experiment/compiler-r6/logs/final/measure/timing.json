@@ -1,0 +1,120 @@
+{
+  "command": "make guest && python3 tools/timing.py build/timing.json",
+  "runner": "906de2eaa82bbd4fa9f06f4cc015341eb2427d1df26063f187e79bf5ca67d081",
+  "guest_source": "e95be4933973e17b58526b39d42de33e33f9138db8da13760efb095e140d49fb",
+  "order": [
+    "r5",
+    "r6",
+    "r6",
+    "r5",
+    "r5",
+    "r6"
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "observations": {
+    "r5": [
+      {
+        "cpu_seconds": 24.334904,
+        "wall_seconds": 24.59676,
+        "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+        "input": "6f813654ccf12d28f06d5e25350f7301ab328f854912cab6e4c28dc85c7b67d9",
+        "output": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+        "stats": {
+          "status": 0,
+          "marker": -1,
+          "steps": 3008511143,
+          "heap": 28459648,
+          "stack": 208,
+          "size": 766456
+        }
+      },
+      {
+        "cpu_seconds": 27.099087,
+        "wall_seconds": 27.221168,
+        "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+        "input": "6f813654ccf12d28f06d5e25350f7301ab328f854912cab6e4c28dc85c7b67d9",
+        "output": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+        "stats": {
+          "status": 0,
+          "marker": -1,
+          "steps": 3008511143,
+          "heap": 28459648,
+          "stack": 208,
+          "size": 766456
+        }
+      },
+      {
+        "cpu_seconds": 20.989552,
+        "wall_seconds": 21.068324,
+        "compiler": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+        "input": "6f813654ccf12d28f06d5e25350f7301ab328f854912cab6e4c28dc85c7b67d9",
+        "output": "ff85b7d2a9447526b7b73a9ac1547c42e338e9edf59764f2bcde5a1c1dec4270",
+        "stats": {
+          "status": 0,
+          "marker": -1,
+          "steps": 3008511143,
+          "heap": 28459648,
+          "stack": 208,
+          "size": 766456
+        }
+      }
+    ],
+    "r6": [
+      {
+        "cpu_seconds": 13.75101,
+        "wall_seconds": 13.808863,
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+        "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "stats": {
+          "status": 0,
+          "marker": -1,
+          "steps": 2458441707,
+          "heap": 33554432,
+          "stack": 8720,
+          "size": 704424
+        }
+      },
+      {
+        "cpu_seconds": 16.093062,
+        "wall_seconds": 16.126095,
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+        "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "stats": {
+          "status": 0,
+          "marker": -1,
+          "steps": 2458441707,
+          "heap": 33554432,
+          "stack": 8720,
+          "size": 704424
+        }
+      },
+      {
+        "cpu_seconds": 12.327113,
+        "wall_seconds": 12.423912,
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "input": "eb9f4aab09048685c3a7f1acf8bf56f700fccd58821c52b510e74337bfa26c1b",
+        "output": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "stats": {
+          "status": 0,
+          "marker": -1,
+          "steps": 2458441707,
+          "heap": 33554432,
+          "stack": 8720,
+          "size": 704424
+        }
+      }
+    ]
+  },
+  "median": {
+    "r5": {
+      "cpu_seconds": 24.334904,
+      "wall_seconds": 24.59676
+    },
+    "r6": {
+      "cpu_seconds": 13.75101,
+      "wall_seconds": 13.808863
+    }
+  }
+}

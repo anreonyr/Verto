@@ -1,0 +1,33 @@
+
+;; Distinguish observed, computed and passive incoming contents before planning a write.
+
+ContentSource
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [[?IncomingForm, site], target] => Prior [Mapped [site, ReadAccess, target]]
+    [[?PairTerm, [?AtomTerm, [54, 51]], [?PairTerm, site, ~]], target] => Current [Mapped [site, ReadAccess, target]]
+    [[?PairTerm, [?AtomTerm, [52, 51]], [?PairTerm, x, [?PairTerm, y, ~]]], target]
+        => AddWords [ContentSource [x, target], ContentSource [y, target]]
+    [[?AtomTerm, text], _] => WordNumber text
+    [bits :: [?PairTerm, _, _], _] => WordBits [bits, ~]
+    _ => PlatformIssue [7]
+
+AddWords
+    [[?WordLiteral, a], [?WordLiteral, b]]
+        => AddLiterals [a, b]
+    [a :: [?WordLiteral, _], b :: [?Prior, [?RegisterLocation, _]]] => PlusWord [b, a]
+    [x, y] => PlusWord [x, y]
+IsDecimal
+    ~ => No
+    digits => All [IsNumeral, digits]
+IsNumeral n => ContainsFlat [n, [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]]
+
+WordBits
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [[?PairTerm, stop :: [?PendingEquality, _, _], _], _] => stop
+    [[?PairTerm, stop :: [?PlatformIssue, _], _], _] => stop
+    [~, rev] => CheckedNumber [Yes, Reverse rev]
+    [[?PairTerm, [?AtomTerm, [46]], tail], rev] => WordBits [tail, [. : rev]]
+    [[?PairTerm, [?AtomTerm, [42]], tail], rev] => WordBits [tail, [* : rev]]
+    _ => PlatformIssue [7]

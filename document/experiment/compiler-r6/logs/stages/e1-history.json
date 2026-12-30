@@ -1,0 +1,3588 @@
+{
+  "prior": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e",
+  "current": "2c51de197631da40fd8d0804abdfa345deddf39ccb5d43d369fb80e8b58f7b5e",
+  "group": "history",
+  "cases": [
+    {
+      "name": "Forward",
+      "original": "8417b03d5581940d6da4d7634bd6350175f4e1448c1b5737497ce5beba804976",
+      "explicit_v1": "c599a7e9b1cac5b38473c682ee5c9e1a4bae3c7f75b2d8e9d3b4c9af68efcaca",
+      "prior_image": "3aa15408da39daa4183fe822713185df2b105841efde4cbf8efbb30573e69c48",
+      "current_image": "79dbc2c8cc6803fe3c6a6f6a5e4c3db2ce551abca0e5bdd6211a89d4929a38cb",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 68245474,
+        "heap": 3150784,
+        "stack": 168,
+        "size": 7072
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22548119,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 3112
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 625,
+            "heap": 288,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 535,
+            "heap": 288,
+            "stack": 40,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 806,
+            "heap": 352,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 646,
+            "heap": 352,
+            "stack": 80,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 978,
+            "heap": 416,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 758,
+            "heap": 416,
+            "stack": 120,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 22478,
+            "heap": 8416,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 14758,
+            "heap": 8416,
+            "stack": 5120,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 352890,
+            "heap": 131360,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 229910,
+            "heap": 131360,
+            "stack": 81960,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 32767,
+          "input_sha256": "20bf2cfd4166eb4038286cb4b68f3042ed3538348c5aa0937f07db053bbe0f62",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 7930673,
+            "heap": 2097376,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 6160891,
+            "heap": 2097376,
+            "stack": 1310720,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 15861115,
+            "heap": 4194592,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 13173402,
+            "heap": 4194592,
+            "stack": 2621480,
+            "size": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rotate",
+      "original": "007faaa0f46492ee4ceaebad6ca9b151156efc323f423a72144a74d8db6b263a",
+      "explicit_v1": "5638cfcbc6bf766d41d80997adfb3ae3e46d896f10b444c53a2816ba093a99fc",
+      "prior_image": "d9387507b2ccd2a22dded248368293a795ca1fcd7b4b23ad786326870264a516",
+      "current_image": "ac153d28b046aa87ce923ce23c49deb64f15de5685530cfe7cbfb0113e51db2f",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 68371332,
+        "heap": 3151040,
+        "stack": 168,
+        "size": 7192
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22580120,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 3232
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 625,
+            "heap": 288,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 535,
+            "heap": 288,
+            "stack": 40,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 4,
+          "expected_sha256": "01e63836ffbccc37fad2aae9fb05cc1979aeeb238b3f6ac741e5ed624c26bf4f",
+          "actual_sha256": "01e63836ffbccc37fad2aae9fb05cc1979aeeb238b3f6ac741e5ed624c26bf4f",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 841,
+            "heap": 384,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 678,
+            "heap": 384,
+            "stack": 80,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1048,
+            "heap": 480,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 822,
+            "heap": 480,
+            "stack": 120,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 4,
+          "expected_sha256": "01e63836ffbccc37fad2aae9fb05cc1979aeeb238b3f6ac741e5ed624c26bf4f",
+          "actual_sha256": "01e63836ffbccc37fad2aae9fb05cc1979aeeb238b3f6ac741e5ed624c26bf4f",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 26923,
+            "heap": 12480,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 18822,
+            "heap": 12480,
+            "stack": 5120,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 424570,
+            "heap": 196896,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 295446,
+            "heap": 196896,
+            "stack": 81960,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 32767,
+          "input_sha256": "20bf2cfd4166eb4038286cb4b68f3042ed3538348c5aa0937f07db053bbe0f62",
+          "output_bytes": 4,
+          "expected_sha256": "01e63836ffbccc37fad2aae9fb05cc1979aeeb238b3f6ac741e5ed624c26bf4f",
+          "actual_sha256": "01e63836ffbccc37fad2aae9fb05cc1979aeeb238b3f6ac741e5ed624c26bf4f",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 12125690,
+            "heap": 2621408,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 7209435,
+            "heap": 3145920,
+            "stack": 1310720,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 25790801,
+            "heap": 4718592,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 15270554,
+            "heap": 6291744,
+            "stack": 2621480,
+            "size": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Project",
+      "original": "3c8b7ba11f6225f8fb7ed1ee678a143b9ed6e43d2d51cf91d3347061f8e3027b",
+      "explicit_v1": "0f0b7b774e910a3a8f50ae77e3ee3092f1817aca4503477e42b8f60ebade8949",
+      "prior_image": "7c1949b88e78426794bbdb55cbda7a627d2c5f01f3b1f36bf56bae991508a899",
+      "current_image": "f698eb670a3607bd5c32a398ed4704d4ad4ea91cd99561a2b74ba88d299bf520",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 69646893,
+        "heap": 3152256,
+        "stack": 168,
+        "size": 7912
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 23369888,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 4000
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 6,
+          "expected_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "actual_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1411,
+            "heap": 576,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1286,
+            "heap": 576,
+            "stack": 120,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 6,
+          "expected_sha256": "0609339ae69fcb36f1ab255683795bf9a7420b0e900ebb6f4215226178e68928",
+          "actual_sha256": "0609339ae69fcb36f1ab255683795bf9a7420b0e900ebb6f4215226178e68928",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1627,
+            "heap": 672,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1429,
+            "heap": 672,
+            "stack": 160,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 6,
+          "expected_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "actual_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1834,
+            "heap": 768,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1573,
+            "heap": 768,
+            "stack": 200,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 6,
+          "expected_sha256": "0609339ae69fcb36f1ab255683795bf9a7420b0e900ebb6f4215226178e68928",
+          "actual_sha256": "0609339ae69fcb36f1ab255683795bf9a7420b0e900ebb6f4215226178e68928",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 27709,
+            "heap": 12768,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 19573,
+            "heap": 12768,
+            "stack": 5200,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 6,
+          "expected_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "actual_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 425356,
+            "heap": 197184,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 296197,
+            "heap": 197184,
+            "stack": 82040,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 32767,
+          "input_sha256": "20bf2cfd4166eb4038286cb4b68f3042ed3538348c5aa0937f07db053bbe0f62",
+          "output_bytes": 6,
+          "expected_sha256": "0609339ae69fcb36f1ab255683795bf9a7420b0e900ebb6f4215226178e68928",
+          "actual_sha256": "0609339ae69fcb36f1ab255683795bf9a7420b0e900ebb6f4215226178e68928",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 12127015,
+            "heap": 2621408,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 7210186,
+            "heap": 3146208,
+            "stack": 1310800,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 6,
+          "expected_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "actual_sha256": "db6cb40ff4c3ec98ec92fe262bb4f54d62bf5c5feafc6cfee7828205f5f27b76",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 25792126,
+            "heap": 4718592,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 15271305,
+            "heap": 6292032,
+            "stack": 2621560,
+            "size": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject",
+      "original": "9e8e0a6f070b8213c478cabf1e65351b1d14679ae403fef5a6b7131c13574e92",
+      "explicit_v1": "f42988fc5a715e23dac8d3beffbfd01674f31705dd1a5a63ea92e496aedb0ec4",
+      "prior_image": "83c12818200fd9dba9d368f5a7e607d6f0076f50ef8f13a7487a5d46723867df",
+      "current_image": "48c189dc682ec19552df9bdbf7029096f3707762dbcd4435eccbc61508678f92",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 67747026,
+        "heap": 3149760,
+        "stack": 168,
+        "size": 6720
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 21268933,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 2744
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 330,
+            "heap": 160,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 224,
+            "heap": 160,
+            "stack": 40,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 484,
+            "heap": 224,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 315,
+            "heap": 224,
+            "stack": 80,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 629,
+            "heap": 288,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 407,
+            "heap": 288,
+            "stack": 120,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 18754,
+            "heap": 8288,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 11907,
+            "heap": 8288,
+            "stack": 5120,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 297299,
+            "heap": 131232,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 188639,
+            "heap": 131232,
+            "stack": 81960,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 32767,
+          "input_sha256": "20bf2cfd4166eb4038286cb4b68f3042ed3538348c5aa0937f07db053bbe0f62",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 7045669,
+            "heap": 2097248,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 5505240,
+            "heap": 2097248,
+            "stack": 1310720,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 14091348,
+            "heap": 4194464,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 11862371,
+            "heap": 4194464,
+            "stack": 2621480,
+            "size": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ignore",
+      "original": "c979130e5f0ee77a56e2a3f19e45a8a10512daeb7f005cb99e329d3c53e99890",
+      "explicit_v1": "1128a2bc39efd0bf7a6e85d8186d3390da9dfc321309fc9b1eae3ba64b7e5382",
+      "prior_image": "112cf0523a6fa5979d5a56962ab9177d341c45489d3f874e8ae77873fb6f70eb",
+      "current_image": "c691e548f59131937eb3463ddda564ce78bafe4f29147fac665682c7dbb0a469",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 67950758,
+        "heap": 3150432,
+        "stack": 168,
+        "size": 6744
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22201562,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 2768
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 364,
+            "heap": 192,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 306,
+            "heap": 192,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 488,
+            "heap": 256,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 381,
+            "heap": 256,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 603,
+            "heap": 320,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 457,
+            "heap": 320,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 14978,
+            "heap": 8320,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 9957,
+            "heap": 8320,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 235893,
+            "heap": 131264,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 155953,
+            "heap": 131264,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 32767,
+          "input_sha256": "20bf2cfd4166eb4038286cb4b68f3042ed3538348c5aa0937f07db053bbe0f62",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 5440151,
+            "heap": 2097280,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 4981050,
+            "heap": 2097280,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 2,
+          "expected_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "actual_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 10880168,
+            "heap": 4194496,
+            "stack": 8,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 10813877,
+            "heap": 4194496,
+            "stack": 8,
+            "size": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "original": "0b3c419b432c5693a3bd795bc5a7428e833b9277805b49044e06c1379dd65bef",
+      "explicit_v1": "8c6dc87c33a70016a95e247763383c4949a4ba3541e10fa23cb1a15c498d4894",
+      "prior_image": "061017cfcb6e123a9c294aa860691bd7552d443ac7468122d7d08f55dc1244dc",
+      "current_image": "06b395e66f03ce7a49a4f87d8078d417901d143604b434485859d16c457f264f",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 68559279,
+        "heap": 3152192,
+        "stack": 168,
+        "size": 7488
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22763957,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 3552
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 693,
+            "heap": 352,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 583,
+            "heap": 352,
+            "stack": 40,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "output_bytes": 5,
+          "expected_sha256": "15a8ff8f346e972a8283afb5fc6a5ae75aedab8e8d1a3fe3c86e728345ad278b",
+          "actual_sha256": "15a8ff8f346e972a8283afb5fc6a5ae75aedab8e8d1a3fe3c86e728345ad278b",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1076,
+            "heap": 576,
+            "stack": 24,
+            "size": 5
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 872,
+            "heap": 576,
+            "stack": 80,
+            "size": 5
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
+          "output_bytes": 6,
+          "expected_sha256": "834bcee8b42680db3f70fc00ae4621636cf68859c269dd043d2321fd82664808",
+          "actual_sha256": "834bcee8b42680db3f70fc00ae4621636cf68859c269dd043d2321fd82664808",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1450,
+            "heap": 800,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1162,
+            "heap": 800,
+            "stack": 120,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2226fc81af448a1d44ff5ec496d172316c045ffc0510fd5c9694359d10e75a31",
+          "output_bytes": 131,
+          "expected_sha256": "b6627aafd366b0c902a4368fabd7593014666efefe90843fe090963aace03d5a",
+          "actual_sha256": "b6627aafd366b0c902a4368fabd7593014666efefe90843fe090963aace03d5a",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 48200,
+            "heap": 28800,
+            "stack": 24,
+            "size": 131
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 37492,
+            "heap": 28800,
+            "stack": 5120,
+            "size": 131
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "78a8198774b02d6913030240058ca372d9228145af03a47ab95126711fdd1e7b",
+          "output_bytes": 2052,
+          "expected_sha256": "c304159371cf09cd68179cdf22bd047af861987d3434413c20bba9048d6b8844",
+          "actual_sha256": "c304159371cf09cd68179cdf22bd047af861987d3434413c20bba9048d6b8844",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 766654,
+            "heap": 459104,
+            "stack": 24,
+            "size": 2052
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 595782,
+            "heap": 459104,
+            "stack": 81960,
+            "size": 2052
+          }
+        },
+        {
+          "input_bytes": 32767,
+          "input_sha256": "23c2b9c91c4122f96f9caab68f747a7a9e5ba027dcedb799d11107f90b144a35",
+          "output_bytes": 32771,
+          "expected_sha256": "dee80656219638ecd92ac0ec0d34df49e479058b8e43659eee9bd4b42a8e3900",
+          "actual_sha256": "dee80656219638ecd92ac0ec0d34df49e479058b8e43659eee9bd4b42a8e3900",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 34162291,
+            "heap": 4718560,
+            "stack": 24,
+            "size": 32771
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 15400045,
+            "heap": 7340160,
+            "stack": 1310720,
+            "size": 32771
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "3a461a5f5abc27579dfa53fba2bbd91d8fd4e80f4dbdc52ef1fd4c783a493692",
+          "output_bytes": 65540,
+          "expected_sha256": "8c72193f9610613348545573ef8010d598dc6539f1aed2a6a876ac14b1305d1a",
+          "actual_sha256": "8c72193f9610613348545573ef8010d598dc6539f1aed2a6a876ac14b1305d1a",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 65523315,
+            "heap": 8912896,
+            "stack": 24,
+            "size": 65540
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 31651947,
+            "heap": 14680416,
+            "stack": 2621480,
+            "size": 65540
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weave",
+      "original": "c9acac6a07c9f9e39d4ee2e62cfa7c48fbdc05d21b5051720dd8d93d660e68b3",
+      "explicit_v1": "4635e18058b16b37131ec52447ade9ceb258492fd983a635d2ef79c01bc7d55b",
+      "prior_image": "faf8f1078cc2adcdbc4751c2ee54e005f9cf70ca3e16068a49a30487575e8705",
+      "current_image": "abbcb91c644aabd07664b7ccb9273212af28ae175305a278cfd19df421daee1f",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 69264063,
+        "heap": 3151200,
+        "stack": 168,
+        "size": 7624
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 23129511,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 3696
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 625,
+            "heap": 288,
+            "stack": 16,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 535,
+            "heap": 288,
+            "stack": 40,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1224,
+            "heap": 544,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1094,
+            "heap": 544,
+            "stack": 120,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1814,
+            "heap": 800,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1654,
+            "heap": 800,
+            "stack": 200,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 75564,
+            "heap": 32800,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 71654,
+            "heap": 32800,
+            "stack": 10200,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1208954,
+            "heap": 524576,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1147414,
+            "heap": 524576,
+            "stack": 163880,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 8192,
+          "input_sha256": "6a2e4a68393d5be826bf872ddaeb47c7f6c756460c19eb46e3d8ed229c1e81c0",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 9524487,
+            "heap": 1310720,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 6013842,
+            "heap": 2097152,
+            "stack": 655400,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 4,
+          "expected_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "actual_sha256": "b398f71af6865ec31e16f3c9565fea232346c3378a70423854ba75f13a7e55fa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 77716526,
+            "heap": 8912896,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 54024552,
+            "heap": 16777216,
+            "stack": 5242920,
+            "size": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "FailingProjection",
+      "original": "1b12825e75c553813afe7b488270729c2f3d88e5c29e0720fe119168cfd7230b",
+      "explicit_v1": "b20c1cba0e57958d68467cdc5b84026a12f73a1f4deb1177599ad809ed909569",
+      "prior_image": "9a3d5b24c032e7f9c267bbab125e65c8e58e22fcd1894a3c281a2419cdf261c5",
+      "current_image": "c1c25bbdc8dfd063cad3eec7f11f463e0a234d4349b7841e3e2e4081b9d13cae",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 68419619,
+        "heap": 3150176,
+        "stack": 168,
+        "size": 7272
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 21998172,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 3328
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 330,
+            "heap": 160,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 224,
+            "heap": 160,
+            "stack": 40,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 543,
+            "heap": 288,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 371,
+            "heap": 288,
+            "stack": 120,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 747,
+            "heap": 416,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 519,
+            "heap": 416,
+            "stack": 200,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 15,
+            "steps": 26247,
+            "heap": 16416,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 19019,
+            "heap": 16416,
+            "stack": 10200,
+            "size": 0
+          },
+          "prior_marker_path": [
+            33554496,
+            268439648,
+            268439520,
+            33554680,
+            268439520
+          ],
+          "current_marker_path": [
+            33554496,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 418131,
+            "heap": 262304,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 303327,
+            "heap": 262304,
+            "stack": 163880,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 8192,
+          "input_sha256": "6a2e4a68393d5be826bf872ddaeb47c7f6c756460c19eb46e3d8ed229c1e81c0",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 2660193,
+            "heap": 1048736,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 2048269,
+            "heap": 1048736,
+            "stack": 655400,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 25234220,
+            "heap": 8388768,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 22304483,
+            "heap": 8388768,
+            "stack": 5242920,
+            "size": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Spine",
+      "original": "8eb5a963b773c91f3f705ac0c753c7fecc8bbfa6a810a0a1af964fc8dcab8d9f",
+      "explicit_v1": "69282b2ebaa65385e6079c89df4047dd5cd331383dca1d99ce6cf8885ec3998a",
+      "prior_image": "eec2c852a6b06572a3cc64f58de65b9cb9aadfa98a2ca8106689a8c6208db469",
+      "current_image": "65ad950d45511fb747da4d516841c06bbe3cc583c3bb9a1960ce7f023b29b6d0",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 68598986,
+        "heap": 3149888,
+        "stack": 168,
+        "size": 7288
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22022885,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 3352
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 2,
+          "expected_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "actual_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 618,
+            "heap": 160,
+            "stack": 16,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 537,
+            "heap": 160,
+            "stack": 64,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 3,
+          "expected_sha256": "662d242bee664d76a62b7f69fdd90b41bcfcd25ae31a363d8da80c14f1e7acff",
+          "actual_sha256": "662d242bee664d76a62b7f69fdd90b41bcfcd25ae31a363d8da80c14f1e7acff",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 951,
+            "heap": 288,
+            "stack": 24,
+            "size": 3
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 842,
+            "heap": 288,
+            "stack": 96,
+            "size": 3
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 4,
+          "expected_sha256": "b42eb8e5aa19588259279b53d38c37d77e948be4ecb95a7c8502f8f0bd88c62a",
+          "actual_sha256": "b42eb8e5aa19588259279b53d38c37d77e948be4ecb95a7c8502f8f0bd88c62a",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1274,
+            "heap": 416,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1149,
+            "heap": 416,
+            "stack": 128,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 129,
+          "expected_sha256": "54f443bfb2df5e39933bfd09fd253156b90e3dc5460434c51924e37f5df72e99",
+          "actual_sha256": "54f443bfb2df5e39933bfd09fd253156b90e3dc5460434c51924e37f5df72e99",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 41649,
+            "heap": 16416,
+            "stack": 24,
+            "size": 129
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 39604,
+            "heap": 16416,
+            "stack": 4128,
+            "size": 129
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 2050,
+          "expected_sha256": "3bb714dde6fb78140b52e951f9a93ed160a8af5b9d4a2b3ddd9c469e5db7f504",
+          "actual_sha256": "3bb714dde6fb78140b52e951f9a93ed160a8af5b9d4a2b3ddd9c469e5db7f504",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 662132,
+            "heap": 262304,
+            "stack": 24,
+            "size": 2050
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 630551,
+            "heap": 262304,
+            "stack": 65600,
+            "size": 2050
+          }
+        },
+        {
+          "input_bytes": 8192,
+          "input_sha256": "6a2e4a68393d5be826bf872ddaeb47c7f6c756460c19eb46e3d8ed229c1e81c0",
+          "output_bytes": 8194,
+          "expected_sha256": "3a4ad9189f0aec723222497164f8cac31eabebcc5e643581aade1dee790e22b8",
+          "actual_sha256": "3a4ad9189f0aec723222497164f8cac31eabebcc5e643581aade1dee790e22b8",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3564426,
+            "heap": 1048736,
+            "stack": 24,
+            "size": 8194
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2954810,
+            "heap": 1048576,
+            "stack": 262208,
+            "size": 8194
+          }
+        },
+        {
+          "input_bytes": 65536,
+          "input_sha256": "8972076cb336eb71044adb1be09e761ec0070ceb9e833595dedce38fd1478c2f",
+          "output_bytes": 65538,
+          "expected_sha256": "3153a058befe144262b9a64ae35baa69383d71ea1c7c03ca4b492a7fd529c21f",
+          "actual_sha256": "3153a058befe144262b9a64ae35baa69383d71ea1c7c03ca4b492a7fd529c21f",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 32607395,
+            "heap": 6815744,
+            "stack": 24,
+            "size": 65538
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 29598403,
+            "heap": 8388608,
+            "stack": 2097216,
+            "size": 65538
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retry",
+      "original": "147e8f47614d6dc9cd8a9225d9dea656acfe43cb692f71f0543476d4b60ef702",
+      "explicit_v1": "9b91cf96912d1b3c366813f1f6524459a0a21f8ed6df90a1ed53fa9d0417ac8e",
+      "prior_image": "41f8a0c28c455ae2b5b0e579639396a68f73f4530c055499fa73a67ce728407b",
+      "current_image": "61027fa560f85fe76cd6938548ba585f5a4ae93c66308ca8fe0686995af4de1a",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 68262073,
+        "heap": 3151520,
+        "stack": 168,
+        "size": 6912
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 22428552,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 2936
+      },
+      "runs": [
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 420,
+            "heap": 192,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 333,
+            "heap": 192,
+            "stack": 48,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 601,
+            "heap": 256,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 444,
+            "heap": 256,
+            "stack": 88,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2f04a3aa051f1f60d695f6c44c0c3d383973dfd446ace8962664a76bb10e31a8",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 773,
+            "heap": 320,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 556,
+            "heap": 320,
+            "stack": 128,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 127,
+          "input_sha256": "2c034ed06df72c6fff77743806da6e1c5465a03f8db67758385408b18e19449d",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 22273,
+            "heap": 8320,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 14556,
+            "heap": 8320,
+            "stack": 5128,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 2048,
+          "input_sha256": "d3ffeb12e0a3f51b81e7d39782c6b7d5e70d5d27b24f485193f9eb29b5964402",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 352685,
+            "heap": 131264,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 229708,
+            "heap": 131264,
+            "stack": 81968,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 8192,
+          "input_sha256": "6a2e4a68393d5be826bf872ddaeb47c7f6c756460c19eb46e3d8ed229c1e81c0",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1409453,
+            "heap": 524480,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 917836,
+            "heap": 524480,
+            "stack": 327728,
+            "size": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Numeral",
+      "original": "5b6532845778394447a4f600e98ebc336ef34e8092f970202f6853c5207b735d",
+      "explicit_v1": "94a9b32769039a952b0666273a26d6372fd3d0acca9dccc900238839fd4dbf6e",
+      "prior_image": "a032521ca7cb36ed5c342e88b2e70ced0ed2278bac453aa1125ab9da2ee76e22",
+      "current_image": "1449e318fb9e116d2cc0cabd97972b0fb005851e087e0a41c3d17ccb65245fae",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 83681019,
+        "heap": 3251328,
+        "stack": 192,
+        "size": 12064
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 37376876,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 8952
+      },
+      "runs": [
+        {
+          "input_bytes": 1,
+          "input_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "output_bytes": 2,
+          "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "actual_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 7304,
+            "heap": 5504,
+            "stack": 40,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 6058,
+            "heap": 5568,
+            "stack": 640,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          "output_bytes": 2,
+          "expected_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "actual_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 8107,
+            "heap": 6048,
+            "stack": 40,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 6897,
+            "heap": 6176,
+            "stack": 680,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 5,
+          "input_sha256": "e9d050c22aa726fe1fe3d1731b6b38307e38955e4ed02f10c821063863479f82",
+          "output_bytes": 8,
+          "expected_sha256": "6191edc1a121687362e78eac910eaa2cb7a1b4cc76583211a8fdfe5c8ed1706c",
+          "actual_sha256": "6191edc1a121687362e78eac910eaa2cb7a1b4cc76583211a8fdfe5c8ed1706c",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 39378,
+            "heap": 25024,
+            "stack": 40,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 33615,
+            "heap": 25600,
+            "stack": 1040,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 9,
+          "input_sha256": "2a9429ee4ff3ad7a130b484d53e2da2e99145b7b43e95183a6c151e2116f4f97",
+          "output_bytes": 18,
+          "expected_sha256": "756b23c89db48d69f0335492956e8b3ec1a3237c010949f970ea0f1f2426e76b",
+          "actual_sha256": "756b23c89db48d69f0335492956e8b3ec1a3237c010949f970ea0f1f2426e76b",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 147267,
+            "heap": 78272,
+            "stack": 40,
+            "size": 18
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 124339,
+            "heap": 79680,
+            "stack": 1680,
+            "size": 18
+          }
+        },
+        {
+          "input_bytes": 20,
+          "input_sha256": "8b292fc2d32f1fd491784610c61b90dc4632a6e4add19261eca4c3979e4ea6d2",
+          "output_bytes": 66,
+          "expected_sha256": "d0849c034106f9ef233e9119919f7cc3aaf9e15a3bff11b0296f5f327de38eac",
+          "actual_sha256": "d0849c034106f9ef233e9119919f7cc3aaf9e15a3bff11b0296f5f327de38eac",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1755794,
+            "heap": 524928,
+            "stack": 40,
+            "size": 66
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1322646,
+            "heap": 741472,
+            "stack": 5680,
+            "size": 66
+          }
+        },
+        {
+          "input_bytes": 41,
+          "input_sha256": "6d7e8432e2fea547a397bd5795ba3ab86d63c37e9574274a8acc4cbd1cef7a00",
+          "output_bytes": 134,
+          "expected_sha256": "2ab995b3d5941b035de43e153a84af99327cf5f8fbb58396101b3166d0fafdc2",
+          "actual_sha256": "2ab995b3d5941b035de43e153a84af99327cf5f8fbb58396101b3166d0fafdc2",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 8032062,
+            "heap": 525600,
+            "stack": 40,
+            "size": 134
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 5181719,
+            "heap": 1048576,
+            "stack": 4160,
+            "size": 134
+          }
+        },
+        {
+          "input_bytes": 0,
+          "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 2076,
+            "heap": 1696,
+            "stack": 40,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 1648,
+            "heap": 1696,
+            "stack": 200,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "7cf631049bd2adec227af0bb0aa067c4531c6a278f4dc94cddffaae66c794c02",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 7676,
+            "heap": 5760,
+            "stack": 40,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 8140,
+            "heap": 6400,
+            "stack": 608,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "0a6fbb6a729326ea85547400f7ceedbe1bea5a16d6756f1e89546be692256c9c",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 0,
+            "steps": 5160,
+            "heap": 3872,
+            "stack": 40,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 0,
+            "steps": 4123,
+            "heap": 3872,
+            "stack": 336,
+            "size": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Extra",
+      "original": "ac444be45b5f5ad2f4405010e9c01f95d6ab13efeee90122b669f9268689071c",
+      "explicit_v1": "4af3923fb4de1246d882447d1c50fbc22739ee7f649b80cf89103de4237a0b31",
+      "prior_image": "cf79b9b4c0786e854ced937d882ba93e13b8effbea54ce958edfcc8f0d49e9eb",
+      "current_image": "197f662621437bbdc10a256b0a99f3c9e001802856a080536af451ee8ab3a0ad",
+      "identical": false,
+      "accepted": true,
+      "marker": null,
+      "prior": {
+        "status": 0,
+        "marker": -1,
+        "steps": 77576445,
+        "heap": 3185440,
+        "stack": 192,
+        "size": 11256
+      },
+      "current": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30335653,
+        "heap": 2097152,
+        "stack": 22752,
+        "size": 7560
+      },
+      "runs": [
+        {
+          "input_bytes": 1,
+          "input_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "output_bytes": 2,
+          "expected_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "actual_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 685,
+            "heap": 224,
+            "stack": 16,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 584,
+            "heap": 224,
+            "stack": 56,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "output_bytes": 2,
+          "expected_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "actual_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 985,
+            "heap": 352,
+            "stack": 32,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 857,
+            "heap": 352,
+            "stack": 88,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
+          "output_bytes": 3,
+          "expected_sha256": "3919602ceb3c6ebefbfbeb4ce6c734e4a9c754f0f8f2cfe503190a9849a00301",
+          "actual_sha256": "3919602ceb3c6ebefbfbeb4ce6c734e4a9c754f0f8f2cfe503190a9849a00301",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1070,
+            "heap": 352,
+            "stack": 40,
+            "size": 3
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 959,
+            "heap": 352,
+            "stack": 88,
+            "size": 3
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "35356c47a63f91a143b20025ec3df7393195576f4cfd091b659ff13432488192",
+          "output_bytes": 8,
+          "expected_sha256": "f8aeb478e8c4d143b6513d7c4da0cd9029617e490bb53c985b797b98a28f4c63",
+          "actual_sha256": "f8aeb478e8c4d143b6513d7c4da0cd9029617e490bb53c985b797b98a28f4c63",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3053,
+            "heap": 1088,
+            "stack": 40,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2895,
+            "heap": 1088,
+            "stack": 232,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+          "output_bytes": 4,
+          "expected_sha256": "93144fb1cc457df44d7a0d39210258340460ecbb1ae07a1bce18827a26fcc5a4",
+          "actual_sha256": "93144fb1cc457df44d7a0d39210258340460ecbb1ae07a1bce18827a26fcc5a4",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1510,
+            "heap": 512,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1441,
+            "heap": 512,
+            "stack": 168,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+          "output_bytes": 6,
+          "expected_sha256": "38e462c7c27d80edbff63b069d2b6a697f958318bf67aa88ee4ce31e6c12652f",
+          "actual_sha256": "38e462c7c27d80edbff63b069d2b6a697f958318bf67aa88ee4ce31e6c12652f",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1925,
+            "heap": 672,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1849,
+            "heap": 672,
+            "stack": 168,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "4b3a43f592f577fcfcb5b0e1f42bec5182c9edc414e1f667528f56e7cf0be11d",
+          "output_bytes": 6,
+          "expected_sha256": "8f5e6876289a2a5523ec2458383c6ba57081fabd4edbdc4716a74366c982a69b",
+          "actual_sha256": "8f5e6876289a2a5523ec2458383c6ba57081fabd4edbdc4716a74366c982a69b",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1925,
+            "heap": 672,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1849,
+            "heap": 672,
+            "stack": 168,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "3d3df1931dcbba5bf5499bd883f7fac77c2fdfffe1b68720db963ce3c2aa4d6b",
+          "output_bytes": 16,
+          "expected_sha256": "fe172052630280f507eba6501681fe8c349536ea04af2fb3abcef4fd4f3defb5",
+          "actual_sha256": "fe172052630280f507eba6501681fe8c349536ea04af2fb3abcef4fd4f3defb5",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 4308,
+            "heap": 1632,
+            "stack": 24,
+            "size": 16
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 4137,
+            "heap": 1632,
+            "stack": 216,
+            "size": 16
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+          "output_bytes": 4,
+          "expected_sha256": "4cb46e506e10792741eca8ce7b0684d0cba8569f3ef0ffd9ba7a68a9808b1c50",
+          "actual_sha256": "4cb46e506e10792741eca8ce7b0684d0cba8569f3ef0ffd9ba7a68a9808b1c50",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1143,
+            "heap": 448,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1033,
+            "heap": 448,
+            "stack": 128,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8",
+          "output_bytes": 5,
+          "expected_sha256": "81ed792f65aaa2ab9fb44cb6ac9f8ba8bf1e165f471a91c16530d601ff087f97",
+          "actual_sha256": "81ed792f65aaa2ab9fb44cb6ac9f8ba8bf1e165f471a91c16530d601ff087f97",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1308,
+            "heap": 512,
+            "stack": 24,
+            "size": 5
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1193,
+            "heap": 512,
+            "stack": 128,
+            "size": 5
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "9d1c30a2a7e68aa057473e50d789160535797a9a133042c9c54eec2da5595dad",
+          "output_bytes": 5,
+          "expected_sha256": "29e3a4d3799e559cdd1b116fb5e89d560e7a340bffad00856a42b6b16b2a2c10",
+          "actual_sha256": "29e3a4d3799e559cdd1b116fb5e89d560e7a340bffad00856a42b6b16b2a2c10",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1308,
+            "heap": 512,
+            "stack": 24,
+            "size": 5
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1193,
+            "heap": 512,
+            "stack": 128,
+            "size": 5
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "87c539d1fca5657f925e5cf315ed41f425ae36d5d8226568abb260334baf00e0",
+          "output_bytes": 10,
+          "expected_sha256": "36e95912f5b485478997b335e372bad20082558636efa324f7b8447b2a722d23",
+          "actual_sha256": "36e95912f5b485478997b335e372bad20082558636efa324f7b8447b2a722d23",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2441,
+            "heap": 992,
+            "stack": 24,
+            "size": 10
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2243,
+            "heap": 992,
+            "stack": 176,
+            "size": 10
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5",
+          "output_bytes": 6,
+          "expected_sha256": "521942048da237384cf5f16cba129ba3b4b75ff5084ea0a8c4da184ba0fdd151",
+          "actual_sha256": "521942048da237384cf5f16cba129ba3b4b75ff5084ea0a8c4da184ba0fdd151",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2615,
+            "heap": 1056,
+            "stack": 24,
+            "size": 6
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2638,
+            "heap": 1056,
+            "stack": 200,
+            "size": 6
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "9b4fb24edd6d1d8830e272398263cdbf026b97392cc35387b991dc0248a628f9",
+          "output_bytes": 8,
+          "expected_sha256": "03256c7953db0882ec046854a25a5df10357849f55aa62271e6f4f950aeb42f0",
+          "actual_sha256": "03256c7953db0882ec046854a25a5df10357849f55aa62271e6f4f950aeb42f0",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3108,
+            "heap": 1280,
+            "stack": 24,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3142,
+            "heap": 1280,
+            "stack": 200,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "b3c6a387ef377d30fe76d78298a73342918d4ac65a18494aaf76fb5fc2d3e5f4",
+          "output_bytes": 8,
+          "expected_sha256": "6e358e44e67e49441bcac7e8c56821ceab44a1f7f13ef764881d796bdb825950",
+          "actual_sha256": "6e358e44e67e49441bcac7e8c56821ceab44a1f7f13ef764881d796bdb825950",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3108,
+            "heap": 1280,
+            "stack": 24,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3142,
+            "heap": 1280,
+            "stack": 200,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "265e27b0d95fefc73f749232957fe62483141cb6a77d4ba8244a431125e2991a",
+          "output_bytes": 18,
+          "expected_sha256": "48130859960e11a53a09ef4e05b404c77448a0ef789db04f6bcf841d57402ea0",
+          "actual_sha256": "48130859960e11a53a09ef4e05b404c77448a0ef789db04f6bcf841d57402ea0",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 6076,
+            "heap": 2560,
+            "stack": 24,
+            "size": 18
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 6064,
+            "heap": 2560,
+            "stack": 248,
+            "size": 18
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+          "output_bytes": 3,
+          "expected_sha256": "122d48fbc3f17de8c5af07d76caad3bcdddc1923a40854fd88d9e33fdea326c0",
+          "actual_sha256": "122d48fbc3f17de8c5af07d76caad3bcdddc1923a40854fd88d9e33fdea326c0",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1591,
+            "heap": 544,
+            "stack": 24,
+            "size": 3
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1512,
+            "heap": 544,
+            "stack": 128,
+            "size": 3
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "c0ba8a33ac67f44abff5984dfbb6f56c46b880ac2b86e1f23e7fa9c402c53ae7",
+          "output_bytes": 5,
+          "expected_sha256": "82cb15907607a9ff24b776c64c8d569373e39b2b61cd82ec04a3d20a74232419",
+          "actual_sha256": "82cb15907607a9ff24b776c64c8d569373e39b2b61cd82ec04a3d20a74232419",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1967,
+            "heap": 704,
+            "stack": 24,
+            "size": 5
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1893,
+            "heap": 704,
+            "stack": 128,
+            "size": 5
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "355f86acb7461b89c1064c72c80ffde3eb6478d3eb0c7f41c954cea2fe7de49a",
+          "output_bytes": 1,
+          "expected_sha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b",
+          "actual_sha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1111,
+            "heap": 416,
+            "stack": 24,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 981,
+            "heap": 416,
+            "stack": 128,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "620e49acb04509190a7bf5d4119e704dee2c922b04eec30da9284c7bbd93797e",
+          "output_bytes": 15,
+          "expected_sha256": "e94c320d84430dda1d35b4c08b1ef6e2a086f2b9c0b3626fc15a65015ea985e6",
+          "actual_sha256": "e94c320d84430dda1d35b4c08b1ef6e2a086f2b9c0b3626fc15a65015ea985e6",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 4350,
+            "heap": 1664,
+            "stack": 24,
+            "size": 15
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 4183,
+            "heap": 1664,
+            "stack": 184,
+            "size": 15
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "e77b9a9ae9e30b0dbdb6f510a264ef9de781501d7b6b92ae89eb059c5ab743db",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 774,
+            "heap": 448,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 622,
+            "heap": 448,
+            "stack": 152,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "2921a11f25dadaa24aa79a548e4e81508c2e5e56af2d833d65e2bcce448ce2f5",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 875,
+            "heap": 480,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 692,
+            "heap": 480,
+            "stack": 152,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 875,
+            "heap": 480,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 692,
+            "heap": 480,
+            "stack": 152,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "85521c71073e948fc05a192e50891498194445ad146dad375829e6bf954e1d74",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1315,
+            "heap": 640,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1042,
+            "heap": 640,
+            "stack": 208,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "67586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf6",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 82,
+            "steps": 867,
+            "heap": 480,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 82,
+            "steps": 716,
+            "heap": 480,
+            "stack": 208,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "ceb827ad3d3884fd4d50ae6099d6d50c09a21e72ebd309708e8b69d93df19e55",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 82,
+            "steps": 955,
+            "heap": 512,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 82,
+            "steps": 786,
+            "heap": 512,
+            "stack": 208,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "74682a9acd9930437acf049f4a2507f3047053d5a57a7f4fb2e4c70c25898641",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 82,
+            "steps": 955,
+            "heap": 512,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 82,
+            "steps": 786,
+            "heap": 512,
+            "stack": 208,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "097d20f40a141526ba9960f8f5786b641538ca46638e9ae032f3049fb48bb997",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 82,
+            "steps": 1395,
+            "heap": 672,
+            "stack": 8,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 82,
+            "steps": 1136,
+            "heap": 672,
+            "stack": 208,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879",
+          "output_bytes": 1,
+          "expected_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "actual_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 598,
+            "heap": 320,
+            "stack": 0,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 494,
+            "heap": 320,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "0a6361b3a802f55cd5ae06101c88a1e216320fe11cc0cfe1d791eed08a1200fd",
+          "output_bytes": 1,
+          "expected_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "actual_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 676,
+            "heap": 352,
+            "stack": 0,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 533,
+            "heap": 352,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "ee6e7ccff2d1602988459661ab48e03593f277edc8ec0bf704a7c48b15e2b5b0",
+          "output_bytes": 1,
+          "expected_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "actual_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 676,
+            "heap": 352,
+            "stack": 0,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 533,
+            "heap": 352,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "9b971705377a44f8d6ed6d430b9a3809abbca616d736de6afe336e0ae83dab53",
+          "output_bytes": 1,
+          "expected_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "actual_sha256": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1066,
+            "heap": 512,
+            "stack": 0,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 728,
+            "heap": 512,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829a",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 662,
+            "heap": 352,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 547,
+            "heap": 352,
+            "stack": 8,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "e545d395bb3fd971f91bf9a2b6722831df704efae6c1aa9da0989ed0970b77bb",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 740,
+            "heap": 384,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 586,
+            "heap": 384,
+            "stack": 8,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "1cac7e3cbc3218f8d1840ca529474114da2598738966623d20827511ee796036",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 740,
+            "heap": 384,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 586,
+            "heap": 384,
+            "stack": 8,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "d97afbb8a8ff5870dc33f06749bc685f1a128b5b7f2a6637609a30d7e5260330",
+          "output_bytes": 1,
+          "expected_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "actual_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1130,
+            "heap": 544,
+            "stack": 8,
+            "size": 1
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 781,
+            "heap": 544,
+            "stack": 8,
+            "size": 1
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "2b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb9",
+          "output_bytes": 2,
+          "expected_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "actual_sha256": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1777,
+            "heap": 544,
+            "stack": 24,
+            "size": 2
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1614,
+            "heap": 544,
+            "stack": 184,
+            "size": 2
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "a2c4aed1cf757cd9a509734a267ffc7b1166b55f4c8f9c3e3550c56e743328fc",
+          "output_bytes": 3,
+          "expected_sha256": "385e2ba0cc8fc6bd16e9a08b789b445ed47bc02ab8d17adf849aaeb52f66992d",
+          "actual_sha256": "385e2ba0cc8fc6bd16e9a08b789b445ed47bc02ab8d17adf849aaeb52f66992d",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1942,
+            "heap": 608,
+            "stack": 24,
+            "size": 3
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1774,
+            "heap": 608,
+            "stack": 184,
+            "size": 3
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "ec2ecd1f00a02e832c0cb995b74cce568fa3f9df9bd8654a5816b24e0e20661e",
+          "output_bytes": 3,
+          "expected_sha256": "3919602ceb3c6ebefbfbeb4ce6c734e4a9c754f0f8f2cfe503190a9849a00301",
+          "actual_sha256": "3919602ceb3c6ebefbfbeb4ce6c734e4a9c754f0f8f2cfe503190a9849a00301",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1942,
+            "heap": 608,
+            "stack": 24,
+            "size": 3
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1774,
+            "heap": 608,
+            "stack": 184,
+            "size": 3
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "25859d85e7b82b138c6229ec981fe957de6cc09310f6acf3e9038e15c9325a77",
+          "output_bytes": 8,
+          "expected_sha256": "4b9007db81e1f87a103fd557c5822d40c7d00c2ad49878f93d8ac86b87cc6330",
+          "actual_sha256": "4b9007db81e1f87a103fd557c5822d40c7d00c2ad49878f93d8ac86b87cc6330",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3075,
+            "heap": 1088,
+            "stack": 24,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2817,
+            "heap": 1088,
+            "stack": 184,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "output_bytes": 4,
+          "expected_sha256": "741304c81459c3abb2f47b6d46de04f8be0b3dd9319e401fe1c0006e175323b7",
+          "actual_sha256": "741304c81459c3abb2f47b6d46de04f8be0b3dd9319e401fe1c0006e175323b7",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1605,
+            "heap": 544,
+            "stack": 24,
+            "size": 4
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1527,
+            "heap": 544,
+            "stack": 136,
+            "size": 4
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "output_bytes": 8,
+          "expected_sha256": "7ae4b2a710fb41e5b9b5b33fefaeb2161b6a30acd54a5bf32fbd991b6b24f2bd",
+          "actual_sha256": "7ae4b2a710fb41e5b9b5b33fefaeb2161b6a30acd54a5bf32fbd991b6b24f2bd",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2706,
+            "heap": 1024,
+            "stack": 32,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2636,
+            "heap": 1024,
+            "stack": 168,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "428f6d7e89a1b345221f88db8af74389653730f048724e0dabece69990d6b7be",
+          "output_bytes": 8,
+          "expected_sha256": "f96b371d37f6cb5bf322b91ce4030258d0dbe738f0ac2b9d9750ef92b78f54f5",
+          "actual_sha256": "f96b371d37f6cb5bf322b91ce4030258d0dbe738f0ac2b9d9750ef92b78f54f5",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2706,
+            "heap": 1024,
+            "stack": 32,
+            "size": 8
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2636,
+            "heap": 1024,
+            "stack": 168,
+            "size": 8
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "b46ec820e8640752c684df0d808dd7b6e6c79fcbbfb1f79e50292eab7df0fd73",
+          "output_bytes": 28,
+          "expected_sha256": "b1bc35b412b4d8e33133378f68e876269179c6e77c173677cc8acb924849d477",
+          "actual_sha256": "b1bc35b412b4d8e33133378f68e876269179c6e77c173677cc8acb924849d477",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 8316,
+            "heap": 3424,
+            "stack": 32,
+            "size": 28
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 8208,
+            "heap": 3424,
+            "stack": 328,
+            "size": 28
+          }
+        },
+        {
+          "input_bytes": 1,
+          "input_sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1249,
+            "heap": 576,
+            "stack": 24,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1098,
+            "heap": 576,
+            "stack": 152,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "cbe2268747c9c8072c7f9926f2288f270637dc55bb9d14d3368361d5e47d25be",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1549,
+            "heap": 704,
+            "stack": 40,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1371,
+            "heap": 704,
+            "stack": 184,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 2,
+          "input_sha256": "af2b07b1b168c37ee2c44101f232ae23e1d7d8b62e84e8798610ddedbcf63ef8",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1612,
+            "heap": 704,
+            "stack": 48,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 1459,
+            "heap": 704,
+            "stack": 184,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 7,
+          "input_sha256": "9108bb9f2bcb1800f43aa7f338d725231ef6635ce7de18846a8c8c5107ceed99",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 3485,
+            "heap": 1440,
+            "stack": 48,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 3327,
+            "heap": 1440,
+            "stack": 328,
+            "size": 0
+          }
+        },
+        {
+          "input_bytes": 32770,
+          "input_sha256": "d7809a7afe1ea2515b37172dedbcd9e4b8d5dc9841fdf0e6765655a1130e5ca5",
+          "output_bytes": 32771,
+          "expected_sha256": "5100c5b0e684b49a2aff39d22cdd92fa57a7677fac46d0909028b27210aae6bd",
+          "actual_sha256": "5100c5b0e684b49a2aff39d22cdd92fa57a7677fac46d0909028b27210aae6bd",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 19537752,
+            "heap": 3670080,
+            "stack": 40,
+            "size": 32771
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 16604783,
+            "heap": 4194304,
+            "stack": 1046616,
+            "size": 32771
+          }
+        },
+        {
+          "input_bytes": 16386,
+          "input_sha256": "be1f9081bc3da8aafa2c31599c3c1db71877b9c199fb8f46b0cba573e1172ea7",
+          "output_bytes": 65544,
+          "expected_sha256": "9d8b9fa39d2a91961bd78897060c4ad583479f9f79eab469a79e6a116ee03aba",
+          "actual_sha256": "9d8b9fa39d2a91961bd78897060c4ad583479f9f79eab469a79e6a116ee03aba",
+          "expected_status": 0,
+          "expected_marker": null,
+          "prior": {
+            "status": 0,
+            "marker": -1,
+            "steps": 43821791,
+            "heap": 2621504,
+            "stack": 32,
+            "size": 65544
+          },
+          "current": {
+            "status": 0,
+            "marker": -1,
+            "steps": 27877851,
+            "heap": 4194304,
+            "stack": 524456,
+            "size": 65544
+          }
+        },
+        {
+          "input_bytes": 16386,
+          "input_sha256": "677fb863b1ba3a6df35b694a40171668bfc31eb57ec32364f2e331bee41a2537",
+          "output_bytes": 0,
+          "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "actual_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_status": 1,
+          "expected_marker": null,
+          "prior": {
+            "status": 1,
+            "marker": 76,
+            "steps": 10604202,
+            "heap": 2097216,
+            "stack": 48,
+            "size": 0
+          },
+          "current": {
+            "status": 1,
+            "marker": 76,
+            "steps": 7916740,
+            "heap": 2097152,
+            "stack": 523448,
+            "size": 0
+          }
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "accepted": 12,
+    "different_images": 12,
+    "executions": 129,
+    "uncontracted_marker_differences": 1
+  }
+}

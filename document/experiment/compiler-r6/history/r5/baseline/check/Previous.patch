@@ -1,0 +1,915 @@
+--- Verto.vt
++++ Verto.vt
+@@ -1,4 +1,4 @@
+-Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay ReserveCode ReserveSymbol DropSlots CheckTag CheckNil Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Jal Jalr Ecall Nop PopValue Fetch Store Local LoopStart LoopRow CompareTree CompareForm Abort Far Reloc FarNil FarNonempty Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Fork FromHead FromTail Front Fwd G GetCode GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Literal MakePair WhenPair FarPair Mark MatchKey Neg NewKey Nil No Num Open Outside P PairTest Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenNonempty Word Yes Zero Caller ImageBase DelayTag NilTag First Second Scratch Subject Result Buffer Count Work Frame Cache System Stack Heap Flag Empty AtomTag PairTag Free Chain Limit Return StackBase HeapBase Entry Write Exit Boot Load Atom Begin Print More End Done Retry Output Pop Twins Scan Hold Check New ClaimSlot Release Credit Held Tail Here Extent NextPacket AfterPacket Pointer Data Column
++Leaf BaseHead BaseTail Reserve KeepArg KeepSites ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay ReserveCode ReserveSymbol DropSlots CheckTag CheckNil Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Jal Jalr Ecall Nop PopValue Fetch Store Local LoopStart LoopRow CompareTree CompareForm Abort Far Reloc FarNil FarNonempty Absent Address Anon Arg AtSign Back BindAs Bit Block Bound Bracket C Cell Comma Complete Constant Decide Deeper Delay Digit Fork FromHead FromTail Front Fwd G GetCode GetSymbol GiveBack Hash Head HeadRef Hit Hole Id InnerMode Inspect Invoke Jump K Label Leaves Left LeftRef Less Letter Literal MakePair WhenPair FarPair Mark MatchKey Neg NewKey Nil No Num Open Outside P PairTest Read Ready Recur RefA RefB Reject Right RightRef Root Same Save Shared Space Suspend TailRef Targets Tight U V Vertical W WhenNil WhenNonempty Word Yes Zero Caller ImageBase DelayTag NilTag First Second Scratch Subject Result Buffer Count Work Frame Cache System Stack Heap Flag Empty AtomTag PairTag Free Chain Limit Return StackBase HeapBase Entry Write Exit Boot Load Atom Begin Print More End Done Retry Output Pop Twins Scan Hold Check New ClaimSlot Release Credit Held Tail Here Extent NextPacket AfterPacket Pointer Data Column
+ 
+ // VERTO / RING    10    FUNCTIONAL COMPILER
+ // Read outward by number. Letters compare different uses of the same information.
+@@ -270,33 +270,39 @@
+     * => .
+ 
+ // 1d   Remainders
+-// A writer keeps each skipped row. Its first match supplies the bucket
+-// under the new row. If no match remains the old bucket is empty.
++// Read, insert and take share a search. On a miss only a writer or a successful take owes the skipped prefix.
++
+ Seek
+-    ((key : pending)) => ((key, PrependRow(~ : pending)))
+-    ((#key : pending), (#key, items) : rest) => ((key, PrependRow(items : pending)) : rest)
++    (query) => Finish (query)
++    (query :: (#id : _), (#id, item) : rest) => Finish (query, item, rest)
++    // An empty query tail drops this row. Otherwise keep it in place.
++    (query :: (_), _ : rest) => Seek (query : rest)
+     (query, row : rest) => (row : Seek(query : rest))
+ 
+ // Each table uses a single flat key domain. Paths and linker labels
+ // have reserved prefixes outside ASCII. Structured keys use field patterns.
+-// A row already owns its result. Return the fields after its key.
+-// A miss has no fields. A hit on an empty item still has one.
+-Find
+-    (_, ~) => ~
+-    (#key, ((#key : fields) : _)) => fields
+-    (key, (_ : rest)) => Find (key, rest)
++// A key alone reads the first match. Pending fields belong to that
++// position, so a write keeps the skipped prefix and delays its tail.
++Find (key, rows) => Seek ((key) : rows)
++
++// A missing row supplies no fields. Hit(~) still has a value field.
++Finish
++    ((_), item, _) => Hit (item)
++    ((_)) => Absent
++    (query) => Finish (query, ~, ~)
++    ((key : pending), items, rest) => ((key, PrependRow(items : pending)) : rest)
+ 
+ // A whole row can shadow. Separate fields first need proof of absence.
+ // Layout and source locations supply their own observations here.
+ Put (key, value, env) => Unique (Find(key, env), key, value, env)
+ 
+-Unique (~, key, value, env) => PrependRow (env, (key, value))
++Unique (?Absent, key, value, env) => PrependRow (env, (key, value))
+ 
+ PrependRow
+     (env, row) => (row : env)
+     (env, key, value) => Put (key, value, env)
+ 
+-BoundValue ((x)) => x
++BoundValue ((?Hit, x)) => x
+ 
+ Skipped
+     (~, _) => ~
+@@ -308,6 +314,11 @@
+     (#key, ((#key, value) : rest)) => (value : rest)
+     (key, (entry : rest)) => Skipped (Take(key, rest), entry)
+ 
++ReadLookup
++    (name, ~) => Absent
++    (#name, ((#name, origin, identity) : more)) => Hit (origin, identity)
++    (name, (x : xs)) => ReadLookup (name, xs)
++
+ LocalInitial
+     (0, b : _) => b
+     (_ : rest) => LocalInitial rest
+@@ -322,17 +333,10 @@
+     ~ => ~
+ 
+ ItemsOf
+-    (~) => ~
+-    ((items)) => items
++    (?Absent) => ~
++    ((?Hit, items)) => items
+ 
+-// An empty table never requests the spelling. Only the first matching
+-// bucket supplies rows for the complete key.
+-Lookup (key, buckets) => InBucket (Bucket key, key, buckets)
+-
+-InBucket
+-    (_, _, ~) => ~
+-    (#b, key, ((#b, items) : _)) => Find (key, items)
+-    (b, key, (_ : rest)) => InBucket (b, key, rest)
++Lookup (key, buckets) => Find (key, ItemsOf(Find(Bucket key, buckets)))
+ 
+ BindKey (row :: (key, _), buckets) => Seek ((Bucket key, row) : buckets)
+ 
+@@ -443,12 +447,12 @@
+ 
+ // A repeat compares closed values now or leaves a test on the two paths.
+ BindValue
+-    (~ : row) => Advance (MatchValue, BindName row)
+-    ((old), _, item : state) => IfSame ((old, item), Advance (MatchValue, state), ~)
++    (?Absent : row) => Advance (MatchValue, BindName row)
++    ((?Hit, old), _, item : state) => IfSame ((old, item), Advance (MatchValue, state), ~)
+ 
+ BindPosition
+-    (~ : row) => Advance (MatchPosition, BindName row)
+-    ((old), _, item, env : rest)
++    (?Absent : row) => Advance (MatchPosition, BindName row)
++    ((?Hit, old), _, item, env : rest)
+         => Advance (MatchPosition, (Keep((EqualTest(Bare PathOf old, Bare PathOf item)), env) : rest))
+ 
+ // A label puts the capture before its pattern. A pair puts the left
+@@ -530,14 +534,14 @@
+ // A miss retains the next candidate. Only the chosen body owns its later failure. Compare TryValue and TryPosition.
+ 
+ // An undefined name constructs a pair. Exhausting a defined name fails.
+-Constructor (~, name, args) => P (K(name), args)
++Constructor (?Absent, name, args) => P (K(name), args)
+ 
+ Definition
+     (name, (((?P, (?P, key, _), pat), rhs) : more))
+         => Definition (name, ((P(key, pat), rhs) : more))
+     // This lookup runs only after exhausting the ordered rows.
+-    (fields) => fields
+-    (_, ~) => ~
++    (fields) => Hit fields
++    (_, ~) => Absent
+     query :: (name, rows :: (((?P, (?K, key), pat), rhs) : more))
+         => Definition IfSame ((name, key), ((pat, rhs)), query{rows => more})
+ 
+@@ -636,106 +640,106 @@
+ 
+ // This alphabet is shared, including tokens only consumed by Layout.
+ Kind
+-    93 => Mark (93)
+-    35 => Mark (Hash)
+-    64 => Mark (AtSign)
+-    36 => Mark (Cell)
+-    126 => Mark (G(~))
+-    46 => Mark (Bit(.))
+-    42 => Mark (Bit(*))
+-    32 => Space
+-    9 => Space
+-    40 => Mark (40)
+-    41 => Mark (41)
+-    123 => Mark (123)
+-    125 => Mark (125)
+-    63 => Mark (MatchKey)
+-    33 => Mark (NewKey)
+-    58 => Mark (58)
+-    44 => Mark (Comma)
++    (93) => Mark (93)
++    (35) => Mark (Hash)
++    (64) => Mark (AtSign)
++    (36) => Mark (Cell)
++    (126) => Mark (G(~))
++    (46) => Mark (Bit(.))
++    (42) => Mark (Bit(*))
++    (32) => Space
++    (9) => Space
++    (40) => Mark (40)
++    (41) => Mark (41)
++    (123) => Mark (123)
++    (125) => Mark (125)
++    (63) => Mark (MatchKey)
++    (33) => Mark (NewKey)
++    (58) => Mark (58)
++    (44) => Mark (Comma)
+     // Printable ASCII left after the delimiters and reserved punctuation.
+     // An octet outside the alphabet has no matching clause.
+     Digit <=
+-        48
+-        49
+-        50
+-        51
+-        52
+-        53
+-        54
+-        55
+-        56
+-        57
++        (48)
++        (49)
++        (50)
++        (51)
++        (52)
++        (53)
++        (54)
++        (55)
++        (56)
++        (57)
+     Letter <=
+-        97
+-        98
+-        99
+-        100
+-        101
+-        102
+-        103
+-        104
+-        105
+-        106
+-        107
+-        108
+-        109
+-        110
+-        111
+-        112
+-        113
+-        114
+-        115
+-        116
+-        117
+-        118
+-        119
+-        120
+-        121
+-        122
+-        65
+-        66
+-        67
+-        68
+-        69
+-        70
+-        71
+-        72
+-        73
+-        74
+-        75
+-        76
+-        77
+-        78
+-        79
+-        80
+-        81
+-        82
+-        83
+-        84
+-        85
+-        86
+-        87
+-        88
+-        89
+-        90
++        (97)
++        (98)
++        (99)
++        (100)
++        (101)
++        (102)
++        (103)
++        (104)
++        (105)
++        (106)
++        (107)
++        (108)
++        (109)
++        (110)
++        (111)
++        (112)
++        (113)
++        (114)
++        (115)
++        (116)
++        (117)
++        (118)
++        (119)
++        (120)
++        (121)
++        (122)
++        (65)
++        (66)
++        (67)
++        (68)
++        (69)
++        (70)
++        (71)
++        (72)
++        (73)
++        (74)
++        (75)
++        (76)
++        (77)
++        (78)
++        (79)
++        (80)
++        (81)
++        (82)
++        (83)
++        (84)
++        (85)
++        (86)
++        (87)
++        (88)
++        (89)
++        (90)
+     Word <=
+-        95
+-        43
+-        45
+-        47
+-        37
+-        38
+-        60
+-        62
+-        94
+-        124
+-        59
+-        92
++        (95)
++        (43)
++        (45)
++        (47)
++        (37)
++        (38)
++        (60)
++        (62)
++        (94)
++        (124)
++        (59)
++        (92)
+ 
+ DecimalToken
+     (~, text) => Num (text)
+-    ((c : cs), text) => MoreDigits (Kind c, cs, text)
++    ((c : cs), text) => MoreDigits (Kind(c), cs, text)
+ 
+ MoreDigits (?Digit, cs, text) => DecimalToken (cs, text)
+ 
+@@ -746,8 +750,8 @@
+ 
+ Spelling
+     (95) => Hole
+-    text :: (45, first : rest) => Spell (Kind first, text, rest)
+-    text :: (first : rest) => Spell (Kind first, text, rest)
++    text :: (45, first : rest) => Spell (Kind(first), text, rest)
++    text :: (first : rest) => Spell (Kind(first), text, rest)
+ 
+ Flush
+     (~, acc) => acc
+@@ -772,70 +776,64 @@
+     (#c, (#c : _), bits) => bits
+     (c, (_ : rest), bits) => Rank (c, rest, Increment(bits))
+ 
+-// Classify a single octet only after delimiters and row endings fail.
+-FirstKind (ch : _) => Kind ch
+-
++// Match octets with their left and right context before the octet fallback.
+ Lex
+-    ((61, 62 : rest), word, acc, _) => Lex (rest, ~, (Fwd : Flush(word, acc)), FirstKind rest)
+-    ((60, 61 : rest), word, acc, _) => Lex (rest, ~, (Back : Flush(word, acc)), FirstKind rest)
+-    ((58, 58 : rest), word, acc, _) => Lex (rest, ~, (BindAs : Flush(word, acc)), FirstKind rest)
++    ((61, 62 : rest), word, acc) => Lex (rest, ~, (Fwd : Flush(word, acc)))
++    ((60, 61 : rest), word, acc) => Lex (rest, ~, (Back : Flush(word, acc)))
++    ((58, 58 : rest), word, acc) => Lex (rest, ~, (BindAs : Flush(word, acc)))
+     // Parentheses always group a tree. Only field dimensions retain adjacency.
+-    ((91 : rest), ~, acc, _) => Lex (rest, ~, (Bracket : acc), FirstKind rest)
+-    ((91 : rest), word, acc, _) => Lex (rest, ~, (Tight : Flush(word, acc)), FirstKind rest)
+-    ((34 : rest), word, acc, _) => StringTokens (rest, ~, Flush(word, acc), AsciiRange ~)
+-    // A row starts at its original suffix. Stop at the already
+-    // validated boundary without copying the octets in either order.
+-    ((10 : _), word, acc, _) => Reverse Flush(word, acc)
+-    ((13 : _), word, acc, _) => Reverse Flush(word, acc)
+-    ((47, 47 : _), word, acc, _) => Reverse Flush(word, acc)
+-    (~, word, acc, _) => Reverse Flush(word, acc)
+-    ((_ : rest), word, acc, ?Space) => Lex (rest, ~, Flush(word, acc), FirstKind rest)
+-    ((_ : rest), word, acc, (?Mark, token)) => Lex (rest, ~, (token : Flush(word, acc)), FirstKind rest)
+-    // Classification has succeeded. Letter, Word and Digit all
+-    // extend the spelling. Its first octet decides the final token.
+-    ((ch : rest), word, acc, _) => Lex (rest, (ch : word), acc, FirstKind rest)
++    ((91 : rest), ~, acc) => Lex (rest, ~, (Bracket : acc))
++    ((91 : rest), word, acc) => Lex (rest, ~, (Tight : Flush(word, acc)))
++    ((34 : rest), word, acc) => StringTokens (rest, ~, Flush(word, acc), AsciiRange ~)
++    // The lexer uses octet codes only. The resulting tokens are ordinary Verto values.
++    (~, word, acc) => Reverse Flush(word, acc)
++    // These classes are disjoint. Digits can continue a name. After an
++    // initial digit, only a decimal spelling can reach Num.
++    ((ch : rest), word, acc) => Tokenize (Kind(ch), ch, rest, word, acc)
++
++Tokenize
++    (?Space, _, rest, word, acc) => Lex (rest, ~, Flush(word, acc))
++    ((?Mark, token), _, rest, word, acc) => Lex (rest, ~, (token : Flush(word, acc)))
++    (?Letter, ch, rest, word, acc) => Lex (rest, (ch : word), acc)
++    (?Word, ch, rest, word, acc) => Lex (rest, (ch : word), acc)
++    (?Digit, ch, rest, word, acc) => Lex (rest, (ch : word), acc)
+ 
+ // A quoted octet is a group of eight literal Bits, in ascending address order.
+ StringTokens
+-    ((34 : rest), chars, acc, _) => Lex (rest, ~, (Literal(Reverse chars) : acc), FirstKind rest)
++    ((34 : rest), chars, acc, _) => Lex (rest, ~, (Literal(Reverse chars) : acc))
+     ((c : rest), chars, acc, codes)
+         => StringTokens (rest, (Rank(c, codes, (........)) : chars), acc, codes)
+ 
++Push
++    (pad, ~, rows) => rows
++    (pad, text, rows) => ((pad, Lex(Reverse text, ~, ~)) : rows)
++
+ InvalidToken (x : _) => x
+ 
+-// Record the suffix once at the first token. Validate the remaining
+-// input in source order before the first delayed token is inspected.
+ ReadScan
+-    (~, _, rows) => Reverse rows
+-    ((10 : rest), _, rows) => ReadScan (rest, ~, rows)
+-    ((13, 10 : rest), _, rows) => ReadScan (rest, ~, rows)
+-    ((13 : _), _, _) => InvalidToken ~
+-    ((47, 47 : rest), _, rows) => Comment (rest, rows)
+-    ((32 : rest), pad, rows) => ReadScan (rest, (0 : pad), rows)
+-    ((9 : rest), pad, rows) => ReadScan (rest, (0, 0, 0, 0 : pad), rows)
+-    (text, pad, rows) => ReadLine (text, ((pad, Lex(text, ~, ~, FirstKind text)) : rows))
+-
+-ReadLine
+-    (~, rows) => Reverse rows
+-    ((10 : rest), rows) => ReadScan (rest, ~, rows)
+-    ((13, 10 : rest), rows) => ReadScan (rest, ~, rows)
+-    ((13 : _), _) => InvalidToken ~
+-    ((34 : rest), rows) => QuotedLine (rest, rows)
+-    ((47, 47 : rest), rows) => Comment (rest, rows)
+-    ((_ : rest), rows) => ReadLine (rest, rows)
++    (~, pad, text, rows) => Reverse Push(pad, text, rows)
++    ((10 : rest), pad, text, rows) => ReadScan (rest, ~, ~, Push(pad, text, rows))
++    ((13, 10 : rest), pad, text, rows) => ReadScan ((10 : rest), pad, text, rows)
++    ((13 : rest), pad, text, rows) => InvalidToken ~
++    ((34 : rest), pad, text, rows) => QuotedLine (rest, pad, (34 : text), rows)
++    ((47, 47 : rest), pad, text, rows) => Comment (rest, Push(pad, text, rows))
++    ((32 : rest), pad, ~, rows) => ReadScan (rest, (0 : pad), ~, rows)
++    ((9 : rest), pad, ~, rows) => ReadScan (rest, (0, 0, 0, 0 : pad), ~, rows)
++    ((ch : rest), pad, text, rows) => ReadScan (rest, pad, (ch : text), rows)
+ 
+ QuotedLine
+-    ((34 : rest), rows) => ReadLine (rest, rows)
+-    ((13 : _), _) => InvalidToken ~
+-    ((10 : _), _) => InvalidToken ~
+-    ((_ : rest), rows) => QuotedLine (rest, rows)
++    ((34 : rest), pad, text, rows) => ReadScan (rest, pad, (34 : text), rows)
++    ((13 : rest), pad, text, rows) => InvalidToken ~
++    ((10 : rest), pad, text, rows) => InvalidToken ~
++    ((ch : rest), pad, text, rows) => QuotedLine (rest, pad, (ch : text), rows)
+ 
+ Comment
+     (~, rows) => Reverse rows
+-    ((10 : rest), rows) => ReadScan (rest, ~, rows)
+-    ((_ : rest), rows) => Comment (rest, rows)
++    ((10 : rest), rows) => ReadScan (rest, ~, ~, rows)
++    ((ch : rest), rows) => Comment (rest, rows)
+ 
+-Rows input => ReadScan (input, ~, ~)
++// Raw octet lines. Ignore comments and empty lines, keep the indentation as a list.
++Rows input => ReadScan (input, ~, ~, ~)
+ 
+ // Tokens may contain nested rows. Compare their full structure.
+ Contains (key, xs) => Any (With(SameTree, key), xs)
+@@ -992,24 +990,23 @@
+ // Mark an occurrence before a shared prefix splits. Copies of the same position keep one source identity.
+ 
+ // Stamp source occurrences before expansion. Paths are strings of 0 and 1.
+-// A shared prefix keeps its identity in every copy. For an identifier
+-// the final descent is always 0. Only a declaration needs that step.
++// A shared prefix keeps the original identity in every copy.
+ StampRows
+     (~, path) => ~
+     (((pad, ts) : more), path) => ((pad, Stamp(ts, (0 : path))) : StampRows(more, (1 : path)))
+ 
+ Stamp
+     (~, path) => ~
+-    ((x : xs), path) => (StampOne(x, path) : Stamp(xs, (1 : path)))
++    ((x : xs), path) => (StampOne(x, (0 : path)) : Stamp(xs, (1 : path)))
+ 
+ StampOne
+-    ((?W, name), path) => Id (name : path)
+-    ((?G, ts), path) => G (Stamp(ts, (0 : path)))
+-    ((?Block, header, rows), path) => Block (Stamp(header, (0, 0 : path)), StampRows(rows, (1, 0 : path)))
+-    ((?Vertical, rows), path) => Vertical (StampRows(rows, (0 : path)))
+-    ((?U, rows), path) => U (StampRows(rows, (0 : path)))
+-    (ts :: ((_ : _), _ : _), path) => Stamp (ts, (0 : path))
+-    ((?Front, ts, tail), path) => Front (Stamp(ts, (0, 0 : path)), Stamp(tail, (1, 0 : path)))
++    ((?W, name), path) => Id (name, path)
++    ((?G, ts), path) => G (Stamp(ts, path))
++    ((?Block, header, rows), path) => Block (Stamp(header, (0 : path)), StampRows(rows, (1 : path)))
++    ((?Vertical, rows), path) => Vertical (StampRows(rows, path))
++    ((?U, rows), path) => U (StampRows(rows, path))
++    (ts :: ((_ : _), _ : _), path) => Stamp (ts, path)
++    ((?Front, ts, tail), path) => Front (Stamp(ts, (0 : path)), Stamp(tail, (1 : path)))
+     (token, path) => token
+ 
+ Finished ((roots, ~)) => roots
+@@ -1096,38 +1093,38 @@
+ 
+ DeclareAs
+     // Head is a shared marker, never a unique declaration path.
+-    ((?Outside, _), name, ?Head, ?Root, env) => ((name, Head, name) : env)
+-    ((?Outside, _), name, site, ?Root, env) => ((name, site, (0 : site)) : env)
+-    (~, name, origin, ?Root, env) => ((name, origin, name) : env)
+-    (~, name, site, ?InnerMode, env) => ((name, site, (0 : site)) : env)
+-    ((prior, _), name, site, _, env) => Repeated (SameTree(prior, site), name, env)
++    ((?Hit, ?Outside, _), name, ?Head, ?Root, env) => ((name, Head, name) : env)
++    ((?Hit, ?Outside, prior), name, site, ?Root, env) => ((name, site, (0 : site)) : env)
++    (?Absent, name, origin, ?Root, env) => ((name, origin, name) : env)
++    (?Absent, name, site, ?InnerMode, env) => ((name, site, (0 : site)) : env)
++    ((?Hit, prior, _), name, site, _, env) => Repeated (SameTree(prior, site), name, env)
+ 
+-Declare (name, origin, mode, env) => DeclareAs (Find(name, env), name, origin, mode, env)
++Declare (name, origin, mode, env) => DeclareAs (ReadLookup(name, env), name, origin, mode, env)
+ 
+ Decl
+     (~, mode, names) => names
+-    ((?NewKey, (?Id, name : site) : ts), mode, names)
+-        => Decl (ts, mode, Declare(name, (0 : site), mode, names))
++    ((?NewKey, (?Id, name, site) : ts), mode, names)
++        => Decl (ts, mode, Declare(name, site, mode, names))
+     ((x : xs), mode, names) => Decl (xs, mode, names)
+ 
+ // Forward references and repeated rule heads share a file scope.
+ Collect
+     (~, env) => env
+-    (((((?Id, head : _) : args), body) : rest), env)
++    (((((?Id, head, pos) : args), body) : rest), env)
+         => Collect (rest, Decl(body, Root, Decl(args, Root, Declare(head, Head, Root, env))))
+ 
+ // 3d   Bindings
+ // The left side binds a position. A repeated name tests it. Keep a projection check even if its label dies.
+ 
+-Found ((_, value), _) => value
++Found ((?Hit, origin, value), _) => value
+ 
+ // Keep the spelling next to the lookup that can reject it. Passing the
+ // original argument does not request an additional projection.
+-Identity (name, names) => Found (Find(name, names), name)
++Identity (name, names) => Found (ReadLookup(name, names), name)
+ 
+ Use
+-    (~, name, names) => K (Identity(name, names))
+-    ((_), name, _) => W (name)
++    (?Absent, name, names) => K (Identity(name, names))
++    ((?Hit, value), name, names) => W (name)
+ 
+ AsItem
+     ((token), tail) => (token : tail)
+@@ -1146,9 +1143,9 @@
+ 
+ ReadResolve
+     (~, side, locals, names) => ~
+-    ((?MatchKey, (?Id, name : _) : rest), ?Left, locals, names)
++    ((?MatchKey, (?Id, name, pos) : rest), ?Left, locals, names)
+         => (K(Identity(name, names)) : ReadResolve(rest, Left, locals, names))
+-    ((?NewKey, (?Id, name : _) : rest), side, locals, names)
++    ((?NewKey, (?Id, name, pos) : rest), side, locals, names)
+         => (K(Identity(name, names)) : ReadResolve(rest, side, locals, names))
+     ((x : xs), side, locals, names)
+         => (ResolveToken(x, side, locals, names) : ReadResolve(xs, side, locals, names))
+@@ -1159,8 +1156,8 @@
+         => ((pad, ReadResolve(tokens, side, locals, names)) : UpdatedRows(rest, side, locals, names))
+ 
+ ResolveToken
+-    ((?Id, name : _), ?Left, locals, names) => W (name)
+-    ((?Id, name : _), ?Right, locals, names) => Use (Find(name, locals), name, names)
++    ((?Id, name, pos), ?Left, locals, names) => W (name)
++    ((?Id, name, pos), ?Right, locals, names) => Use (Find(name, locals), name, names)
+     ((?G, ts), side, locals, names) => G (Scoped(ts, side, locals, names))
+     ((?U, rows), side, locals, names) => U (UpdatedRows(rows, side, locals, names))
+     ((?Front, ts, tail), side, locals, names)
+@@ -1224,9 +1221,9 @@
+     (item, path) => Numbered (item, path)
+ 
+ MarkShared
+-    (~, key, kind, env) => ((key, Shared(kind)) : env)
+-    (((?Shared, #kind)), key, #kind, env) => ((key, Bound(kind)) : env)
+-    (((?Bound, #kind)), key, #kind, env) => env
++    (?Absent, key, kind, env) => ((key, Shared(kind)) : env)
++    ((?Hit, (?Shared, #kind)), key, #kind, env) => ((key, Bound(kind)) : env)
++    ((?Hit, (?Bound, #kind)), key, #kind, env) => env
+ 
+ IndexArguments
+     (_, ~, env) => env
+@@ -1263,8 +1260,8 @@
+     ((_ : rest), env, rhs) => CheckTies (rest, env, rhs)
+ 
+ CheckBound
+-    (((?Bound, _)), _, rest, env, rhs) => CheckTies (rest, env, rhs)
+-    (((?Shared, _)), key, rest, env, rhs)
++    ((?Hit, (?Bound, _)), _, rest, env, rhs) => CheckTies (rest, env, rhs)
++    ((?Hit, (?Shared, _)), key, rest, env, rhs)
+         => Used (ReadReferences(key, rhs), CheckTies(rest, env, rhs))
+ 
+ Triple (a, b, c) => P (a, P(b, P(c, ~)))
+@@ -1336,10 +1333,10 @@
+ ReadSymbol token :: (?K, _) => token
+ 
+ ReadFound
+-    (~, name) => K (name)
++    (?Absent, name) => K (name)
+     // A second spelling for a variable already has a position.
+-    ((item :: (?V, _)), _) => item
+-    ((_), name) => V (name)
++    ((?Hit, item :: (?V, _)), _) => item
++    ((?Hit, _), name) => V (name)
+ 
+ ReadRef (name, env) => ReadFound (Find(name, env), name)
+ 
+@@ -1347,7 +1344,7 @@
+ 
+ // A miss (~) consumes nothing. A hit returns (value : rest).
+ // Only a singleton has consumed every target, even when its value is ~.
+-Update ((root :: (?P, _, _)), edits :: (_ : _)) => Rebuilt Edit (root, edits)
++Update ((?Hit, root :: (?P, _, _)), edits :: (_ : _)) => Rebuilt Edit (root, edits)
+ 
+ // A head is either a resolved name or the same binding used in a data slot.
+ // The enclosing row supplies the demand. A singleton is still just a value.
+@@ -1393,7 +1390,7 @@
+ 
+ ScopedRule (name, tree, body, names) => LocalBody (name, tree, body, names, Index(tree, ~))
+ 
+-Define ((((?Id, name : _) : args), body), names)
++Define ((((?Id, name, site) : args), body), names)
+     => ScopedRule (Identity(name, names), Numbered(Single Template ReadResolve(args, Left, ~, names), ~), body, names)
+ 
+ CompileAll
+@@ -1553,13 +1550,13 @@
+ 
+ Continuation
+     ~ => ~
+-    (c : rest) => (Following(c, Kind c) : Continuation rest)
++    (c : rest) => (Following(c, Kind(c)) : Continuation rest)
+ 
+ // A path component has a smaller alphabet than a source word.
+ // A dash here belongs to the path. Only a source number can have a sign.
+ Component
+     ((95)) => InvalidPart ~
+-    ((first : rest)) => (Initial(first, Kind first) : Continuation rest)
++    ((first : rest)) => (Initial(first, Kind(first)) : Continuation rest)
+ 
+ UnitPath (folder, name) => Append (folder, (47 : name))
+ 
+@@ -1629,8 +1626,8 @@
+     (path, base) => UnitSibling (Parent(base), UnitAddress(path))
+ 
+ Target
+-    ((key), _, _, _) => (~, key)
+-    (~, port, prefix, ref :: (_, owner)) => (GroupOf(prefix, port, ref), Relative(port, owner))
++    ((?Hit, key), _, _, _) => (~, key)
++    (?Absent, port, prefix, ref :: (_, owner)) => (GroupOf(prefix, port, ref), Relative(port, owner))
+ 
+ SameNames
+     (owner, (key : rest), tail) => MoreNames (owner, rest, ((owner, key, key) : tail))
+@@ -1678,7 +1675,7 @@
+     (~, names, out, rows) => (rows, names, out)
+     ((name : more), names, out, rows) => Export (Find(name, names), name, more, names, out, rows)
+ 
+-Export ((binding), name, more, names, out, rows)
++Export ((?Hit, binding), name, more, names, out, rows)
+     => Published (Put(name, binding, out), more, names, rows)
+ 
+ Published (out :: (_ : _), more, names, rows) => Expose (more, names, out, rows)
+@@ -1722,7 +1719,7 @@
+ // Compare the selected flat key with each head before either backend.
+ SelectEntry (entry, rows) => LocateEntry (entry, rows, rows)
+ 
+-PublicBinding ((binding), _) => binding
++PublicBinding ((?Hit, binding), _) => binding
+ 
+ // A public binding is either a declaration or another public binding.
+ // Only the latter needs a further lookup. A repeated edge in this path
+@@ -1770,21 +1767,21 @@
+     (~, _, units) => Reverse units
+     (((key, _) : rest), seen, units) => UsedOwner (Find(key, seen), rest, seen, units)
+ 
+-UsedOwner ((_), rest, seen, units) => CheckOwners (rest, seen, units)
++UsedOwner ((?Hit, _), rest, seen, units) => CheckOwners (rest, seen, units)
+ 
+ Default (folder) => (folder, (77, 97, 105, 110), ~)
+ 
+ Below
+-    ((group, _), (route), _) => (group, route)
+-    ((group, (folder, _, _)), ~, leaf) => (group, Default(UnitPath(folder, leaf)))
++    ((group, _), (?Hit, route), _) => (group, route)
++    ((group, (folder, _, _)), ?Absent, leaf) => (group, Default(UnitPath(folder, leaf)))
+ 
+ // Resolve from the root, even if the parent was never visited. Only a
+ // binding on that root replaces its group for the whole logical tree.
+ Location (owner, group, bindings) => AtLevel (Parent(owner), Find(owner, bindings), group, bindings)
+ 
+ AtLevel
+-    ((~, _), (route), _, _) => (~, route)
+-    ((~, leaf), ~, group, _) => (group, Default(Under(group, leaf)))
++    ((~, _), (?Hit, route), _, _) => (~, route)
++    ((~, leaf), ?Absent, group, _) => (group, Default(Under(group, leaf)))
+     ((base, leaf), binding, group, bindings) => Below (Location(base, group, bindings), binding, leaf)
+ 
+ // A source expression names a local file, another supplied fragment,
+@@ -1829,16 +1826,16 @@
+     => Known (Find(owner, seen), owner, env, state, Location(owner, prefix, bindings))
+ 
+ Known
+-    ((#group), _, _, state, (#group, _)) => state
+-    (~, owner, env :: (_, a, _), (seen, units, missing), (group, route :: (folder, _, _)))
++    ((?Hit, #group), _, _, state, (#group, _)) => state
++    (?Absent, owner, env :: (_, a, _), (seen, units, missing), (group, route :: (folder, _, _)))
+         => OpenFile ((group, owner), env, (((owner, group) : seen), units, missing), route, UnitPath(folder, Text("Project.vt", a)))
+ 
+ OpenFile (ref, env :: (files, _, _), state, route, key)
+     => OpenUnit (Find(key, files), ref, env, state, route, key)
+ 
+ OpenUnit
+-    (~, _, _, (seen, units, missing), _, key) => (seen, units, Include(key, missing))
+-    ((text), ref, env :: (_, a, _), state, (folder, selector, ports), _)
++    (?Absent, _, _, (seen, units, missing), _, key) => (seen, units, Include(key, missing))
++    ((?Hit, text), ref, env :: (_, a, _), state, (folder, selector, ports), _)
+         => Unit (ref, env, state, folder, ports, Unpack Interpret(text, ~, selector, ~), a)
+ 
+ Unit (ref :: (_, owner), env, state, folder, ports, (paths, shared, imports, out), a)
+@@ -1858,15 +1855,15 @@
+ Claimed (claimed :: (_ : _), key, missing, jobs) => ((key), (missing, jobs, claimed))
+ 
+ Pending
+-    ((_), _, _, _, jobs) => jobs
+-    (~, key, tool, inputs, jobs) => ((key, tool, inputs) : jobs)
++    ((?Hit, _), _, _, _, jobs) => jobs
++    (?Absent, key, tool, inputs, jobs) => ((key, tool, inputs) : jobs)
+ 
+ Producer (key, tool, files, (inputs, (missing, jobs, claimed)))
+     => Claimed (Put(key, ~, claimed), key, missing, Pending(Find(key, files), key, tool, inputs, jobs))
+ 
+ Supplied
+-    ((_), key, state) => ((key), state)
+-    (~, key, (missing, jobs, claimed)) => ((key), (Include(key, missing), jobs, claimed))
++    ((?Hit, _), key, state) => ((key), state)
++    (?Absent, key, (missing, jobs, claimed)) => ((key), (Include(key, missing), jobs, claimed))
+ 
+ SourceKey (key, files, state) => Supplied (Find(key, files), key, state)
+ 
+@@ -1978,8 +1975,8 @@
+     (path, input, _) => Delay ((254, 9), Bare Combine(path, input))
+ 
+ Named
+-    ((_), name, input) => Delay (name, input)
+-    (~, name, input) => Pair (Constant(name), input)
++    ((?Hit, _), name, input) => Delay (name, input)
++    (?Absent, name, input) => Pair (Constant(name), input)
+ 
+ Encode
+     (~, _) => Nil
+@@ -2203,7 +2200,7 @@
+         => Needed (Lookup(name, done), Lookup(name, defs), name, more, defs, inputs, done)
+ 
+ Needed
+-    (~, (rows), name, more, defs, inputs, done)
++    (?Absent, (?Hit, rows), name, more, defs, inputs, done)
+         => RetainedRows (Specialize(name, Rules(rows, defs), defs, ItemsOf(Lookup(name, inputs))), more, defs, inputs, BindKey((name, ~), done))
+     (_, _, _, more, defs, inputs, done) => Reachable (more, defs, inputs, done)
+ 
+@@ -2213,14 +2210,14 @@
+         => ((key, term) : RetainedRows(rows, References(body, ~, more), defs, inputs, done))
+ 
+ Enter
+-    (~, _, _, rest, defs, seen, entry) => Reach (rest, defs, seen, entry)
+-    ((rows), name, facts, rest, defs, seen, entry)
++    (?Absent, _, _, rest, defs, seen, entry) => Reach (rest, defs, seen, entry)
++    ((?Hit, rows), name, facts, rest, defs, seen, entry)
+         => Reach (Uses(name, rows, rest), defs, BindKey((name, facts), seen), entry)
+ 
+ Visit
+-    (~, name, args, rest, defs, seen, entry)
++    (?Absent, name, args, rest, defs, seen, entry)
+         => Enter (Lookup(name, defs), name, Facts(args), rest, defs, seen, entry)
+-    ((old), name, args, rest, defs, seen, entry)
++    ((?Hit, old), name, args, rest, defs, seen, entry)
+         => Reach (rest, defs, BindKey((name, Facts(args, old)), seen), entry)
+ 
+ // One visit discovers all syntactic calls in a group, including nested delays.
+@@ -2237,8 +2234,8 @@
+         => AddRow (Lookup(name, defs), name, (p, q), rows, entry, defs)
+ 
+ AddRow
+-    (~, name, row, rows, entry, defs) => GroupRows (rows, entry, BindKey((name, (row)), defs))
+-    ((same), name, row, rows, entry, defs)
++    (?Absent, name, row, rows, entry, defs) => GroupRows (rows, entry, BindKey((name, (row)), defs))
++    ((?Hit, same), name, row, rows, entry, defs)
+         => GroupRows (rows, entry, BindKey((name, (row : same)), defs))
+ 
+ // Validate the complete program before ignoring any definition or alternative.
+@@ -2637,8 +2634,8 @@
+     ((n : rest), pins) => AvailableRegister (Find(n, pins), n, FreeRegisters(rest, pins))
+ 
+ AvailableRegister
+-    (~, n, more) => (n : more)
+-    ((_), _, more) => more
++    (?Absent, n, more) => (n : more)
++    ((?Hit, _), _, more) => more
+ 
+ ReversePin (name, n) => (n, name)
+ 
+@@ -2660,8 +2657,8 @@
+ BindRole (state :: (bindings, _), role) => NewRole (Find(role, bindings), role, state)
+ 
+ NewRole
+-    ((_), _, state) => state
+-    (~, role, (bindings, (n : rest))) => (((role, n) : bindings), rest)
++    ((?Hit, _), _, state) => state
++    (?Absent, role, (bindings, (n : rest))) => (((role, n) : bindings), rest)
+ 
+ // An anonymous physical register is only accepted by the standalone encoder.
+ // The linked image resolves every role through the one shared assignment.
+@@ -2870,8 +2867,8 @@
+     (_, (_ : free)) => free
+ 
+ SymbolCode
+-    (((n : _)), _, scope) => (GetSymbol, 1, n, scope)
+-    (~, key, (levels, last : names)) => Claim ((key, Available last), levels, names)
++    ((?Hit, (n : _)), _, scope) => (GetSymbol, 1, n, scope)
++    (?Absent, key, (levels, last : names)) => Claim ((key, Available last), levels, names)
+ 
+ // The head is the last binding, shared with the index. Before the
+ // first claim the row has only its unbound suffix.
+@@ -2952,8 +2949,7 @@
+ 
+ JumpEncoding (low, table) => EncodeFields (JumpOctets((.....), (., . : low)), table)
+ 
+-// Reuse the two words. Only their final output spine needs a tail.
+-WritePair ((a, b, c, d), (e, f, g, h), tail) => (a, b, c, d, e, f, g, h : tail)
++GuardJump (a, b, c, d) => (a, b, c, d, 0, 0, 0, 0)
+ JoinWords ((a, b, c, d), tail) => (a, b, c, d : tail)
+ 
+ // Choose the destination before assembly. Result holds a normal value.
+@@ -3002,9 +2998,10 @@
+     Nop (Addi(Zero, Zero, 0))
+ ), kit)
+ 
++
+ LinkedName
+-    (~, n, tail) => (0, n, 1, 3, 0, 0, 0, 0 : tail)
+-    ((((a, b, c : _), _)), n, tail) => (0, n, 1, 3, a, b, c, 0 : tail)
++    (?Absent, n) => (0, n, 1, 3, 0, 0, 0, 0)
++    ((?Hit, ((a, b, c : _), _)), n) => (0, n, 1, 3, a, b, c, 0)
+ 
+ Words kit => (Packets(Requests ~, kit), kit, Moves kit, Readers kit, FixedWords kit)
+ 
+@@ -3019,45 +3016,35 @@
+     PairWords (Addi, Second, Second, Addi(Second, Label(PopHead)), kit)
+ )
+ 
+-// Share the label and word tables. A fresh packet ends directly in
+-// the remaining code. A stored packet keeps its original ending.
+ Packet
+-    ((?Block, first, second), tail, _ : (_, kit, _, _, _))
+-        => Splice (Assemble((first, second), kit), tail)
+-    ((?Literal, key, n), tail, labels : _)
+-        => LinkedName (Lookup(key, labels), n, tail)
+-    ((?Literal, address), tail : _)
+-        => Splice (address, tail)
+-    ((?Address, key), tail, labels : _)
+-        => Splice (TargetAddress BoundValue (Lookup(key, labels)), tail)
+-    ((?WriteJump, i, key, from), tail, labels : (_, (table, _), (_, _, write), _, _))
+-        => WritePair (MoveWord(i, write), JumpTo(key, from, labels, table), tail)
+-    ((?Recur, key, from), tail, labels : (_, (table, _), _, _, fixed))
+-        => WritePair (WordFor(Recur, fixed), JumpTo(key, from, labels, table), tail)
+-    ((?Reloc, key, from), tail, labels : (_, (table, _), _, _, _))
+-        => JoinWords (JumpTo(key, from, labels, table), (0, 0, 0, 0 : tail))
+-    ((?Fetch, i, next), tail, _ : (_, _, (read, _, _), _, fixed))
+-        => WritePair (MoveWord(i, read), WordFor(next, fixed), tail)
+-    ((?Store, i), tail, _ : (_, _, (read, _, write), _, _))
+-        => WritePair (MoveWord(i, write), MoveWord(Arg, read), tail)
+-    ((?PairFrom, ?GetCode, to), tail, _ : (_, _, _, (_, readers), fixed))
+-        => WritePair (WordFor(to, readers), WordFor(GetCode, fixed), tail)
+-    ((?PairFrom, ?GetSymbol, to), tail, _ : (_, _, _, (_, readers), fixed))
+-        => WritePair (WordFor(to, readers), WordFor(GetSymbol, fixed), tail)
+-    ((?PairFrom, i, to), tail, _ : (_, _, (_, head, _), (targets, _), _))
+-        => WritePair (MoveWord(i, head), WordFor(to, targets), tail)
+-    ((?Relay, src, dst), tail, _ : (_, _, (read, _, write), _, _))
+-        => WritePair (MoveWord(src, read), MoveWord(dst, write), tail)
+-    (?Far, tail, _ : (_, (tree, (_, _, labels)), _, _, _))
+-        => Splice (PointerAt(PositionOf((Abort), labels), tree), tail)
+-    (key, tail, _ : (requests, _, _, _, _))
+-        => Splice (WordFor(key, requests), tail)
++    ((?Block, first, second), _, (_, kit, _, _, _)) => Assemble ((first, second), kit)
++    ((?Literal, key, n), labels, _) => LinkedName (Lookup(key, labels), n)
++    ((?Literal, address), _, _) => address
++    ((?Address, key), labels, _) => TargetAddress BoundValue (Lookup(key, labels))
++    ((?WriteJump, i, key, from), labels, (_, (table, _), (_, _, write), _, _))
++        => JoinWords (MoveWord(i, write), JumpTo(key, from, labels, table))
++    ((?Recur, key, from), labels, (_, (table, _), _, _, fixed))
++        => JoinWords (WordFor(Recur, fixed), JumpTo(key, from, labels, table))
++    ((?Reloc, key, from), labels, (_, (table, _), _, _, _)) => GuardJump JumpTo (key, from, labels, table)
++    ((?Fetch, i, tail), _, (_, _, (read, _, _), _, fixed))
++        => JoinWords (MoveWord(i, read), WordFor(tail, fixed))
++    ((?Store, i), _, (_, _, (read, _, write), _, _))
++        => JoinWords (MoveWord(i, write), MoveWord(Arg, read))
++    ((?PairFrom, ?GetCode, to), _, (_, _, _, (_, readers), fixed))
++        => JoinWords (WordFor(to, readers), WordFor(GetCode, fixed))
++    ((?PairFrom, ?GetSymbol, to), _, (_, _, _, (_, readers), fixed))
++        => JoinWords (WordFor(to, readers), WordFor(GetSymbol, fixed))
++    ((?PairFrom, i, to), _, (_, _, (_, head, _), (targets, _), _))
++        => JoinWords (MoveWord(i, head), WordFor(to, targets))
++    ((?Relay, src, dst), _, (_, _, (read, _, write), _, _))
++        => JoinWords (MoveWord(src, read), MoveWord(dst, write))
++    (?Far, _, (_, (tree, (_, _, labels)), _, _, _)) => PointerAt (PositionOf((Abort), labels), tree)
++    (key, _, (requests, _, _, _, _)) => WordFor (key, requests)
+ 
+-// Finish the reverse spine before requesting any packet.
+-// Keep only the remaining operations while emitting in address order.
+ ResolveCode
+-    (~ : _) => ~
+-    ((op : more) : tables) => Packet (op, ResolveCode(more : tables) : tables)
++    (~, _, _, acc) => acc
++    ((op : more), labels, kit, acc)
++        => ResolveCode (more, labels, kit, Splice(Packet(op, labels, kit), acc))
+ 
+ // Keep the address-based transfers for images beyond the short range.
+ // Recompute all label positions because a wide tail uses two packets.
+@@ -5312,7 +5299,7 @@
+ Image (entry, kit, runtime, (pc, labels, rev))
+     => Append (
+         ImageWords (runtime, FileSize(pc), TargetAddress BoundValue(Lookup(entry, labels)), kit)
+-        ResolveCode (Reverse rev, labels : Words kit)
++        ResolveCode (rev, labels, Words kit, ~)
+     )
+ 
+ PlaceCode (ops, start) => Measure (ops, start, ~, Positions CodeRange ~, ~)

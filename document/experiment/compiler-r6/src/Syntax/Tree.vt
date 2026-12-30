@@ -1,0 +1,80 @@
+
+;; Parse one argument tree. A grouped expression preserves its shape, a square group constructs pairs.
+
+;; Cut only the current spine. Each arrow consumes the previous result.
+TreeTerm
+    [~, ?Right, _] => MissingValue ~
+    [ts, ?Right, ctx] => ChainParts [ts, ~, ~, ctx]
+    [ts, ?Left, ctx] => TreeBase [ts, Left, ctx]
+
+ChainParts
+    [~, rev, prior, ctx] => Offer [prior, Reverse rev, ctx]
+    [[?Provide : ts], rev, prior, ctx] => ChainParts [ts, ~, Offer [prior, Reverse rev, ctx], ctx]
+    [[t : ts], rev, prior, ctx] => ChainParts [ts, [t : rev], prior, ctx]
+
+Offer
+    [~, ts, ctx] => TreeBase [ts, Right, ctx]
+    [prior, [name :: [?Id, key : _] : args], ctx :: [_, _, methods]]
+        => ProvideTree [Find [key, methods], prior, name, args, ctx]
+
+ProvideTree
+    [[[_, ?No]], prior, [?Id, key : _], ~, _] => TreeCall [KeyRef [key], prior]
+    [[[_, ?Yes]], prior, [?Id, key : _], args, ctx]
+        => TreeCall [KeyRef [key], [TokenGroup [Append [prior, TreeBase [args, Right, ctx]]]]]
+
+TreeBody
+    [[[?Block, expr, arms]], ctx] => [Block [TreeTerm [expr, Right, ctx], TreeArms [arms, ctx]]]
+    [ts, ctx] => TreeTerm [ts, Right, ctx]
+
+TreeArms
+    [~, _] => ~
+    [[[pat, rhs] : rest], ctx]
+        => [[TreeTerm [pat, Left, ctx], TreeBody [rhs, ctx]] : TreeArms [rest, ctx]]
+
+;; A term becomes one item in the shared token language. BindAs,
+;; identity prefixes and a pattern projection retain their own boundary.
+TreeBase
+    [[name :: [?Id : _], ?BindAs : ts], ?Left, ctx]
+        => [name, BindAs : TreeTerm [ts, Left, ctx]]
+    [[[?Grouped, ts]], side, ctx] => TreeTerm [ts, side, ctx]
+    [[[?Square, ts]], side, ctx] => [TokenGroup [TreeSpine [ts, ~, side, ctx]]]
+    [[[?Id, [67, 101, 108, 108] : _], [?Braces, fields]], side, ctx]
+        => TreeCell [CellSlots SkipLines fields, side, ctx]
+    [[?Cell], ?Right, [[_, _], _, _]] => [Id [[249, 0]]]
+    [[?Cell, [?Braces, edits]], ?Right, ctx :: [[_, fields], _, _]]
+        => UpdateFields [fields, EditClauses [edits, ~], ctx]
+    [[name :: [?Id : _], [?Braces, edits]], ?Right, ctx]
+        => NamedEdit [name, EditClauses [edits, ~], ctx]
+    [[?Amp : ts], ?Left, ctx] => CellTokens [TreeTerm [ts, Left, ctx], [Hole]]
+    [[?Hash : ts], ?Left, ctx] => [ProjectedTerm [View] : TreeTerm [ts, Left, ctx]]
+    [[?Amp : ts], ?Right, ctx] => TreeCall [AtomTerm [[249, 2]], TreeTerm [ts, Right, ctx]]
+    [[?Hash : ts], ?Right, ctx] => TreeCall [AtomTerm [[249, 3]], TreeTerm [ts, Right, ctx]]
+    [[?NewKey, name :: [?Id : _]], _, _] => [NewKey, name]
+    [[?MatchKey, [?Id, name : _]], ?Right, _] => [KeyRef [name]]
+    [[?MatchKey, name :: [?Id : _]], ?Left, _] => [MatchKey, name]
+    [[x :: [?Id : _]], _, _] => [x]
+    [[x :: [?Num, _]], _, _] => [x]
+    [[x :: [?Bit, _]], _, _] => [x]
+    [[x :: [?TokenGroup, _]], _, _] => [x]
+    [[?Hole], ?Left, _] => [Hole]
+    [ts :: [[?Bit, _] : _], _, _] => [TokenGroup [BitSequence ts]]
+    [[name :: [?Id : _], t : ts], ?Right, ctx]
+        => TreeCall [name, TreeTerm [[t : ts], Right, ctx]]
+
+TreeCall [head, arg] => [Application [head, arg]]
+
+TreeSpine
+    [~, rev, side, ctx] => TreeTerm [Reverse rev, side, ctx]
+    [[?Comma : more], rev, side, ctx]
+        => Append [TreeTerm [Reverse rev, side, ctx], TreeSpine [more, ~, side, ctx]]
+    [[58 : more], rev, side, ctx]
+        => Append [TreeTerm [Reverse rev, side, ctx], [Front : TreeTail [more, side, ctx]]]
+    [[x : more], rev, side, ctx] => TreeSpine [more, [x : rev], side, ctx]
+
+;; Canonical tails are a syntactic property. Look through pure grouping
+;; only. In particular never look through an alias or execute a call.
+TreeTail
+    [[[?Grouped, ts]], side, ctx] => TreeTail [ts, side, ctx]
+    [[[?Square, _]], _, _] => InvalidToken ~
+    [[[?TokenGroup, ~]], _, _] => InvalidToken ~
+    [ts, side, ctx] => TreeTerm [ts, side, ctx]

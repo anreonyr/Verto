@@ -1,0 +1,7 @@
+
+;; A scalar copy cannot destroy its source.
+TransferWord [to, from] => Addi [to, from, 0]
+
+;; State programs supply physical numbers instead of bound stream roles.
+CopyRegister [to, from] => Addi [to, from, 0]
+RegisterNumber [destination, index] => Addi [destination, 0, index]

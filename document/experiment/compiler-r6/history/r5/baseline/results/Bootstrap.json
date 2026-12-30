@@ -1,0 +1,771 @@
+{
+  "source": "9e046a7aa6784af51c403e0102843f49a098c7ce6096c08a175092b86e7b7da0",
+  "size": 204466,
+  "core": "b9f940eb35a24c8d3fcfd479edda42654886f4e311c75db421f48c7b67a62666",
+  "seed": "3afc6050d2ddd7390fb3b623a36ad42fec28a6cd04f41bd126e5c831639be5cb",
+  "image": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e",
+  "generations": [
+    {
+      "status": 0,
+      "marker": -1,
+      "steps": 2183968497,
+      "heap": 23320128,
+      "stack": 240,
+      "inputSlots": 204466,
+      "freshSlots": 524288,
+      "reusedSlots": 12471980,
+      "releasedSlots": 12538755,
+      "allocatedSlots": 13200734,
+      "peakSlots": 728754,
+      "heapPeak": 23320128,
+      "allocated": 422423488,
+      "collections": 951,
+      "size": 523176,
+      "hash": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e"
+    },
+    {
+      "status": 0,
+      "marker": -1,
+      "steps": 1942957717,
+      "heap": 19650112,
+      "stack": 240,
+      "inputSlots": 204466,
+      "freshSlots": 409600,
+      "reusedSlots": 9399026,
+      "releasedSlots": 9407149,
+      "allocatedSlots": 10013092,
+      "peakSlots": 614066,
+      "heapPeak": 19650112,
+      "allocated": 320418944,
+      "collections": 688,
+      "size": 523176,
+      "hash": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e"
+    },
+    {
+      "status": 0,
+      "marker": -1,
+      "steps": 1942957717,
+      "heap": 19650112,
+      "stack": 240,
+      "inputSlots": 204466,
+      "freshSlots": 409600,
+      "reusedSlots": 9399026,
+      "releasedSlots": 9407149,
+      "allocatedSlots": 10013092,
+      "peakSlots": 614066,
+      "heapPeak": 19650112,
+      "allocated": 320418944,
+      "collections": 688,
+      "size": 523176,
+      "hash": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e"
+    }
+  ],
+  "controls": [
+    {
+      "stage": 0,
+      "functional": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 91150151,
+          "heap": 3251328,
+          "stack": 192,
+          "inputSlots": 3300,
+          "freshSlots": 98304,
+          "reusedSlots": 824816,
+          "releasedSlots": 837538,
+          "allocatedSlots": 926420,
+          "peakSlots": 101604,
+          "heapPeak": 3251328,
+          "allocated": 29645440,
+          "collections": 282,
+          "size": 12064,
+          "hash": "a032521ca7cb36ed5c342e88b2e70ced0ed2278bac453aa1125ab9da2ee76e22"
+        },
+        {
+          "inputs": [
+            "0",
+            "1",
+            "11",
+            "100",
+            "2147483647",
+            "65536",
+            "-1",
+            "abc",
+            ""
+          ],
+          "outputs": [
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313031310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313130303130300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313131313131313131313131313131313131313131313131313131313131310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "31303030303030303030303030303030300a"
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            }
+          ]
+        }
+      ],
+      "spine": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 73666272,
+          "heap": 3149888,
+          "stack": 160,
+          "inputSlots": 130,
+          "freshSlots": 98304,
+          "reusedSlots": 638285,
+          "releasedSlots": 693998,
+          "allocatedSlots": 736719,
+          "peakSlots": 98434,
+          "heapPeak": 3149888,
+          "allocated": 23575008,
+          "collections": 270,
+          "size": 7288,
+          "hash": "eec2c852a6b06572a3cc64f58de65b9cb9aadfa98a2ca8106689a8c6208db469"
+        },
+        {
+          "depth": 0,
+          "status": 0,
+          "marker": -1,
+          "steps": 618,
+          "heap": 160,
+          "stack": 16,
+          "inputSlots": 0,
+          "freshSlots": 5,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 5,
+          "peakSlots": 5,
+          "heapPeak": 160,
+          "allocated": 160,
+          "collections": 1,
+          "output": 2
+        },
+        {
+          "depth": 1,
+          "status": 0,
+          "marker": -1,
+          "steps": 951,
+          "heap": 288,
+          "stack": 24,
+          "inputSlots": 1,
+          "freshSlots": 8,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 9,
+          "peakSlots": 9,
+          "heapPeak": 288,
+          "allocated": 288,
+          "collections": 1,
+          "output": 3
+        },
+        {
+          "depth": 8192,
+          "status": 0,
+          "marker": -1,
+          "steps": 3564426,
+          "heap": 1048736,
+          "stack": 24,
+          "inputSlots": 8192,
+          "freshSlots": 24581,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 32773,
+          "peakSlots": 32773,
+          "heapPeak": 1048736,
+          "allocated": 1048736,
+          "collections": 2,
+          "output": 8194
+        },
+        {
+          "depth": 65536,
+          "status": 0,
+          "marker": -1,
+          "steps": 32607395,
+          "heap": 6815744,
+          "stack": 24,
+          "inputSlots": 65536,
+          "freshSlots": 147456,
+          "reusedSlots": 49157,
+          "releasedSlots": 98300,
+          "allocatedSlots": 262149,
+          "peakSlots": 212992,
+          "heapPeak": 6815744,
+          "allocated": 8388768,
+          "collections": 10,
+          "output": 65538
+        }
+      ],
+      "image": "3afc6050d2ddd7390fb3b623a36ad42fec28a6cd04f41bd126e5c831639be5cb"
+    },
+    {
+      "stage": 1,
+      "functional": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 83681019,
+          "heap": 3251328,
+          "stack": 192,
+          "inputSlots": 3300,
+          "freshSlots": 98304,
+          "reusedSlots": 713941,
+          "releasedSlots": 741880,
+          "allocatedSlots": 815545,
+          "peakSlots": 101604,
+          "heapPeak": 3251328,
+          "allocated": 26097440,
+          "collections": 250,
+          "size": 12064,
+          "hash": "a032521ca7cb36ed5c342e88b2e70ced0ed2278bac453aa1125ab9da2ee76e22"
+        },
+        {
+          "inputs": [
+            "0",
+            "1",
+            "11",
+            "100",
+            "2147483647",
+            "65536",
+            "-1",
+            "abc",
+            ""
+          ],
+          "outputs": [
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313031310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313130303130300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313131313131313131313131313131313131313131313131313131313131310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "31303030303030303030303030303030300a"
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            }
+          ]
+        }
+      ],
+      "spine": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 68598986,
+          "heap": 3149888,
+          "stack": 168,
+          "inputSlots": 130,
+          "freshSlots": 98304,
+          "reusedSlots": 565061,
+          "releasedSlots": 611920,
+          "allocatedSlots": 663495,
+          "peakSlots": 98434,
+          "heapPeak": 3149888,
+          "allocated": 21231840,
+          "collections": 243,
+          "size": 7288,
+          "hash": "eec2c852a6b06572a3cc64f58de65b9cb9aadfa98a2ca8106689a8c6208db469"
+        },
+        {
+          "depth": 0,
+          "status": 0,
+          "marker": -1,
+          "steps": 618,
+          "heap": 160,
+          "stack": 16,
+          "inputSlots": 0,
+          "freshSlots": 5,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 5,
+          "peakSlots": 5,
+          "heapPeak": 160,
+          "allocated": 160,
+          "collections": 1,
+          "output": 2
+        },
+        {
+          "depth": 1,
+          "status": 0,
+          "marker": -1,
+          "steps": 951,
+          "heap": 288,
+          "stack": 24,
+          "inputSlots": 1,
+          "freshSlots": 8,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 9,
+          "peakSlots": 9,
+          "heapPeak": 288,
+          "allocated": 288,
+          "collections": 1,
+          "output": 3
+        },
+        {
+          "depth": 8192,
+          "status": 0,
+          "marker": -1,
+          "steps": 3564426,
+          "heap": 1048736,
+          "stack": 24,
+          "inputSlots": 8192,
+          "freshSlots": 24581,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 32773,
+          "peakSlots": 32773,
+          "heapPeak": 1048736,
+          "allocated": 1048736,
+          "collections": 2,
+          "output": 8194
+        },
+        {
+          "depth": 65536,
+          "status": 0,
+          "marker": -1,
+          "steps": 32607395,
+          "heap": 6815744,
+          "stack": 24,
+          "inputSlots": 65536,
+          "freshSlots": 147456,
+          "reusedSlots": 49157,
+          "releasedSlots": 98300,
+          "allocatedSlots": 262149,
+          "peakSlots": 212992,
+          "heapPeak": 6815744,
+          "allocated": 8388768,
+          "collections": 10,
+          "output": 65538
+        }
+      ],
+      "image": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e"
+    },
+    {
+      "stage": 2,
+      "functional": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 83681019,
+          "heap": 3251328,
+          "stack": 192,
+          "inputSlots": 3300,
+          "freshSlots": 98304,
+          "reusedSlots": 713941,
+          "releasedSlots": 741880,
+          "allocatedSlots": 815545,
+          "peakSlots": 101604,
+          "heapPeak": 3251328,
+          "allocated": 26097440,
+          "collections": 250,
+          "size": 12064,
+          "hash": "a032521ca7cb36ed5c342e88b2e70ced0ed2278bac453aa1125ab9da2ee76e22"
+        },
+        {
+          "inputs": [
+            "0",
+            "1",
+            "11",
+            "100",
+            "2147483647",
+            "65536",
+            "-1",
+            "abc",
+            ""
+          ],
+          "outputs": [
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313031310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313130303130300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313131313131313131313131313131313131313131313131313131313131310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "31303030303030303030303030303030300a"
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            }
+          ]
+        }
+      ],
+      "spine": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 68598986,
+          "heap": 3149888,
+          "stack": 168,
+          "inputSlots": 130,
+          "freshSlots": 98304,
+          "reusedSlots": 565061,
+          "releasedSlots": 611920,
+          "allocatedSlots": 663495,
+          "peakSlots": 98434,
+          "heapPeak": 3149888,
+          "allocated": 21231840,
+          "collections": 243,
+          "size": 7288,
+          "hash": "eec2c852a6b06572a3cc64f58de65b9cb9aadfa98a2ca8106689a8c6208db469"
+        },
+        {
+          "depth": 0,
+          "status": 0,
+          "marker": -1,
+          "steps": 618,
+          "heap": 160,
+          "stack": 16,
+          "inputSlots": 0,
+          "freshSlots": 5,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 5,
+          "peakSlots": 5,
+          "heapPeak": 160,
+          "allocated": 160,
+          "collections": 1,
+          "output": 2
+        },
+        {
+          "depth": 1,
+          "status": 0,
+          "marker": -1,
+          "steps": 951,
+          "heap": 288,
+          "stack": 24,
+          "inputSlots": 1,
+          "freshSlots": 8,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 9,
+          "peakSlots": 9,
+          "heapPeak": 288,
+          "allocated": 288,
+          "collections": 1,
+          "output": 3
+        },
+        {
+          "depth": 8192,
+          "status": 0,
+          "marker": -1,
+          "steps": 3564426,
+          "heap": 1048736,
+          "stack": 24,
+          "inputSlots": 8192,
+          "freshSlots": 24581,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 32773,
+          "peakSlots": 32773,
+          "heapPeak": 1048736,
+          "allocated": 1048736,
+          "collections": 2,
+          "output": 8194
+        },
+        {
+          "depth": 65536,
+          "status": 0,
+          "marker": -1,
+          "steps": 32607395,
+          "heap": 6815744,
+          "stack": 24,
+          "inputSlots": 65536,
+          "freshSlots": 147456,
+          "reusedSlots": 49157,
+          "releasedSlots": 98300,
+          "allocatedSlots": 262149,
+          "peakSlots": 212992,
+          "heapPeak": 6815744,
+          "allocated": 8388768,
+          "collections": 10,
+          "output": 65538
+        }
+      ],
+      "image": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e"
+    },
+    {
+      "stage": 3,
+      "functional": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 83681019,
+          "heap": 3251328,
+          "stack": 192,
+          "inputSlots": 3300,
+          "freshSlots": 98304,
+          "reusedSlots": 713941,
+          "releasedSlots": 741880,
+          "allocatedSlots": 815545,
+          "peakSlots": 101604,
+          "heapPeak": 3251328,
+          "allocated": 26097440,
+          "collections": 250,
+          "size": 12064,
+          "hash": "a032521ca7cb36ed5c342e88b2e70ced0ed2278bac453aa1125ab9da2ee76e22"
+        },
+        {
+          "inputs": [
+            "0",
+            "1",
+            "11",
+            "100",
+            "2147483647",
+            "65536",
+            "-1",
+            "abc",
+            ""
+          ],
+          "outputs": [
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313031310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313130303130300a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "313131313131313131313131313131313131313131313131313131313131310a"
+            },
+            {
+              "status": 0,
+              "marker": -1,
+              "output": "31303030303030303030303030303030300a"
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            },
+            {
+              "status": 1,
+              "marker": 0,
+              "output": ""
+            }
+          ]
+        }
+      ],
+      "spine": [
+        {
+          "status": 0,
+          "marker": -1,
+          "steps": 68598986,
+          "heap": 3149888,
+          "stack": 168,
+          "inputSlots": 130,
+          "freshSlots": 98304,
+          "reusedSlots": 565061,
+          "releasedSlots": 611920,
+          "allocatedSlots": 663495,
+          "peakSlots": 98434,
+          "heapPeak": 3149888,
+          "allocated": 21231840,
+          "collections": 243,
+          "size": 7288,
+          "hash": "eec2c852a6b06572a3cc64f58de65b9cb9aadfa98a2ca8106689a8c6208db469"
+        },
+        {
+          "depth": 0,
+          "status": 0,
+          "marker": -1,
+          "steps": 618,
+          "heap": 160,
+          "stack": 16,
+          "inputSlots": 0,
+          "freshSlots": 5,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 5,
+          "peakSlots": 5,
+          "heapPeak": 160,
+          "allocated": 160,
+          "collections": 1,
+          "output": 2
+        },
+        {
+          "depth": 1,
+          "status": 0,
+          "marker": -1,
+          "steps": 951,
+          "heap": 288,
+          "stack": 24,
+          "inputSlots": 1,
+          "freshSlots": 8,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 9,
+          "peakSlots": 9,
+          "heapPeak": 288,
+          "allocated": 288,
+          "collections": 1,
+          "output": 3
+        },
+        {
+          "depth": 8192,
+          "status": 0,
+          "marker": -1,
+          "steps": 3564426,
+          "heap": 1048736,
+          "stack": 24,
+          "inputSlots": 8192,
+          "freshSlots": 24581,
+          "reusedSlots": 0,
+          "releasedSlots": 0,
+          "allocatedSlots": 32773,
+          "peakSlots": 32773,
+          "heapPeak": 1048736,
+          "allocated": 1048736,
+          "collections": 2,
+          "output": 8194
+        },
+        {
+          "depth": 65536,
+          "status": 0,
+          "marker": -1,
+          "steps": 32607395,
+          "heap": 6815744,
+          "stack": 24,
+          "inputSlots": 65536,
+          "freshSlots": 147456,
+          "reusedSlots": 49157,
+          "releasedSlots": 98300,
+          "allocatedSlots": 262149,
+          "peakSlots": 212992,
+          "heapPeak": 6815744,
+          "allocated": 8388768,
+          "collections": 10,
+          "output": 65538
+        }
+      ],
+      "image": "e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e"
+    }
+  ],
+  "thirdMatchesDistribution": true,
+  "secondMatchesThird": true
+}

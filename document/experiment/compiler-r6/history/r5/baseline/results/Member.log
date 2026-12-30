@@ -1,0 +1,51 @@
+v14 11200 82962371 3181760 192 368f314195a5e71e31fa8206e3b54e4aaa84bf50115b8e894136a2659f0afc50
+v15 11200 76728185 3181760 192 368f314195a5e71e31fa8206e3b54e4aaa84bf50115b8e894136a2659f0afc50
+member 0 {
+  first: 81573,
+  joined: 81944,
+  freed: 91158,
+  reused: 91698,
+  changed: 91702,
+  lookup: 176772,
+  hit: 176781,
+  name: 1,
+  triple: 0,
+  pair: 9
+}
+member 5 {
+  first: 81597,
+  joined: 81980,
+  freed: 91218,
+  reused: 91758,
+  changed: 91762,
+  lookup: 176832,
+  hit: 176841,
+  name: 1,
+  triple: 0,
+  pair: 9
+}
+member 6 {
+  first: 81573,
+  joined: 81944,
+  freed: 215760,
+  reused: 216025,
+  changed: 216029,
+  lookup: 245200,
+  hit: 245209,
+  name: 1,
+  triple: 9,
+  pair: 1
+}
+member 7 {
+  first: 81573,
+  joined: 81944,
+  freed: 91104,
+  reused: 91644,
+  changed: 91648,
+  lookup: 176718,
+  hit: 176727,
+  name: 1,
+  triple: 0,
+  pair: 9
+}
+PASS { cases: 48, faults: 30, demands: 234 }

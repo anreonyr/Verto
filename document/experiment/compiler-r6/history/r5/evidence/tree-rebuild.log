@@ -1,0 +1,19 @@
+{"status":0,"marker":-1,"steps":1999738629,"heap":19835392,"stack":240,"size":533872}
+{"status":0,"marker":-1,"steps":2030584230,"heap":20126144,"stack":240,"size":538048}
+{"status":0,"marker":-1,"steps":2088707901,"heap":20525728,"stack":240,"size":547856}
+{"status":0,"marker":-1,"steps":2089490085,"heap":20525728,"stack":224,"size":547856}
+{"status":0,"marker":-1,"steps":2089490085,"heap":20525728,"stack":224,"size":547856}
+e3969c30d45ebc8cb3984a9442d549910f989d0c5c855b53b9bd2da96c6b6f9e  baseline/Verto.elf
+235b9d581109fb3f54b44baa4732a2a42373143ce40087475b02c4ce431118cc  /tmp/tmp.JWgGbD7DY2/bridge.elf
+1d15042deb590c4961843221dda0f44323adb1030476ce642e73d3a95ede4da1  /tmp/tmp.JWgGbD7DY2/parent.elf
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /tmp/tmp.JWgGbD7DY2/1.elf
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /tmp/tmp.JWgGbD7DY2/2.elf
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  /tmp/tmp.JWgGbD7DY2/3.elf
+27185b70938c7a967c0187ec68252546ad9c53a58c39c40d9b7507e087643419  tree/Verto.elf
+{"status":0,"marker":-1,"steps":79555192,"heap":3198528,"stack":304,"size":12320}
+{"status":0,"marker":-1,"steps":556050,"heap":137600,"stack":64,"size":18}
+{"status":0,"marker":-1,"steps":79555192,"heap":3198528,"stack":304,"size":12320}
+{"status":0,"marker":-1,"steps":556050,"heap":137600,"stack":64,"size":18}
+{"status":0,"marker":-1,"steps":79555192,"heap":3198528,"stack":304,"size":12320}
+{"status":0,"marker":-1,"steps":556050,"heap":137600,"stack":64,"size":18}
+PASS seed, bridge, parent, three tree generations, fixed point and BFS sample

@@ -1,0 +1,7 @@
+
+;; The same image handles the base, one iteration, and a long back edge.
+Main input => Reverse [input, ~]
+
+Reverse
+    [~, output] => output
+    [[head : tail], output] => Reverse [tail, [head : output]]

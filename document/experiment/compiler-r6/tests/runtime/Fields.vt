@@ -1,0 +1,6 @@
+
+;; Asymmetric head and tail, two uses of a delayed pair.
+Main [a, b : rest] => Both [Pair [a, b], rest]
+Pair [a, b] => [b, a]
+Both [p, rest] => Read [p, p, rest]
+Read [[left, right], [x, y], rest] => [left, right, y, x : rest]

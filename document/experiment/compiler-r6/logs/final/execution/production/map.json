@@ -1,0 +1,29 @@
+{
+  "collector": {
+    "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+    "source": "2862d2927081d70fd2e9905b45dab70b0112bc8693fb200e63dcb9e7494e3d29",
+    "elf": "fa92e1a201580f7422abfe38c9741574f093a334e239af50bd59e58a26648ae8",
+    "seconds": 26.104,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2462312421,
+      "heap": 33554432,
+      "stack": 8720,
+      "size": 705288
+    }
+  },
+  "guest": {
+    "status": 0,
+    "marker": -1,
+    "steps": 2560810735,
+    "heap": 101797248,
+    "stack": 8720,
+    "size": 759672
+  },
+  "prefix_bytes": 704424,
+  "prefix_sha256": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+  "suffix_sha256": "88a8b3824c40639b120acfe0bee4b319f21472e8293066eb2b45171edafbaa20",
+  "names": 2607,
+  "addresses": 2560
+}

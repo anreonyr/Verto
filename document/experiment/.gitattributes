@@ -1,0 +1,6 @@
+# Preserve the archived inputs and outputs byte for byte on checkout.
+compiler-r6/history/** -text linguist-vendored
+compiler-r6/history/r5/baseline/check/** -diff
+compiler-r6/history/r5/baseline/results/** -diff
+compiler-r6/logs/** -text -diff linguist-generated
+compiler-r6/release/Verto.* -text linguist-generated

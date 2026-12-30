@@ -1,0 +1,24 @@
+Grouped Square Braces Amp View LineCut Provide
+;; Decode punctuation only outside string and character tokens.
+
+;; Do not steal v1 word characters. Only v2 produces these private
+;; delimiter tokens. Physical columns and quoted octets stay unchanged.
+TreeText
+    ~ => ~
+    [59, 59 : text] => TreeComment text
+    [47, 47 : _] => InvalidToken ~
+    [124 : _] => InvalidToken ~
+    [45, 62 : text] => [Provide : TreeText text]
+    [60, 45 : text] => [Bound : TreeText text]
+    [38 : text] => [Amp : TreeText text]
+    [39, 92, x, 39 : text] => [39, 92, x, 39 : TreeText text]
+    [39, x, 39 : text] => [39, x, 39 : TreeText text]
+    [34 : text] => [34 : TreeString text]
+    [x : text] => [x : TreeText text]
+TreeString
+    [34 : text] => [34 : TreeText text]
+    [x : text] => [x : TreeString text]
+TreeComment
+    ~ => ~
+    [10 : text] => [10 : TreeText text]
+    [_ : text] => TreeComment text

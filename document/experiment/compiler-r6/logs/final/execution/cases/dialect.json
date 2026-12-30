@@ -1,0 +1,3960 @@
+{
+  "positive": {
+    "cells": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
+      "elf": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
+      "seconds": 0.183,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 37538462,
+        "heap": 2097152,
+        "stack": 5624,
+        "size": 8032
+      },
+      "runs": [
+        {
+          "input": "1ded1d0155ccbfe4c5701db4c874675baf4ec4d8b224c1eb0689e19337fbe578",
+          "expected": "4e4e5959",
+          "result": "4e4e5959",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3600,
+            "heap": 1824,
+            "stack": 152,
+            "size": 4
+          }
+        },
+        {
+          "input": "bf10210ff97031785882ff38557eb20dd14ffee8b2fdba0af1d51793408825bd",
+          "expected": "4e4e5959",
+          "result": "4e4e5959",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3600,
+            "heap": 1824,
+            "stack": 152,
+            "size": 4
+          }
+        },
+        {
+          "input": "3f60c53de7f19a764b8bc86db15dc2e00b84a1ed81d70d8099950a693347a583",
+          "expected": "4e4e5959",
+          "result": "4e4e5959",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3600,
+            "heap": 1824,
+            "stack": 152,
+            "size": 4
+          }
+        },
+        {
+          "input": "fca2cc823a27a5ea87c6a6af3060d4b796206ab6ad2e875d5e74f00d728ca94e",
+          "expected": "61626261",
+          "result": "61626261",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1075,
+            "heap": 704,
+            "stack": 80,
+            "size": 4
+          }
+        },
+        {
+          "input": "af17cec3d72243737656b737f68570c1904c10114b178a1c1d4ae7b9d823aa91",
+          "expected": "00ffff00",
+          "result": "00ffff00",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1075,
+            "heap": 704,
+            "stack": 80,
+            "size": 4
+          }
+        },
+        {
+          "input": "f67ab10ad4e4c53121b6a5fe4da9c10ddee905b978d3788d2723d7bfacbe28a9",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 337,
+            "heap": 192,
+            "stack": 80,
+            "size": 0
+          }
+        },
+        {
+          "input": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected": "75",
+          "result": "75",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 408,
+            "heap": 192,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643",
+          "expected": "7a",
+          "result": "7a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 435,
+            "heap": 192,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "8c2574892063f995fdf756bce07f46c1a5193e54cd52837ed91e32008ccf41ac",
+          "expected": "70717071",
+          "result": "70717071",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 722,
+            "heap": 288,
+            "stack": 40,
+            "size": 4
+          }
+        },
+        {
+          "input": "a83dd0ccbffe39d071cc317ddf6e97f5c6b1c87af91919271f9fa140b0508c6c",
+          "expected": "69",
+          "result": "69",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 363,
+            "heap": 128,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+          "expected": "62",
+          "result": "62",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 450,
+            "heap": 224,
+            "stack": 8,
+            "size": 1
+          }
+        },
+        {
+          "input": "a25513c7e0f6eaa80a3337ee18081b9e2ed09e00af8531c8f7bb2542764027e7",
+          "expected": "6e",
+          "result": "6e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 484,
+            "heap": 160,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
+          "expected": "78",
+          "result": "78",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 481,
+            "heap": 128,
+            "stack": 40,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "pipeline": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
+      "elf": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
+      "seconds": 0.125,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25892630,
+        "heap": 2097152,
+        "stack": 4240,
+        "size": 3152
+      },
+      "runs": [
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "4244",
+          "result": "4244",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 571,
+            "heap": 256,
+            "stack": 128,
+            "size": 2
+          }
+        },
+        {
+          "input": "4a60bf7d4bc1e485744cf7e8d0860524752fca1ce42331be7c439fd23043f151",
+          "expected": "7a44",
+          "result": "7a44",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 571,
+            "heap": 256,
+            "stack": 128,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "identity-file": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "f97c03e4df23e256edb332b03248ef54bf2aa3ead4354b0bb93c3576bbce12d6",
+      "elf": "e386eb797eb6c9fed756d902dc9a4260ab76a813a5852fd8c2a98e9781d9035b",
+      "seconds": 0.115,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 24671116,
+        "heap": 2097152,
+        "stack": 3192,
+        "size": 2632
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 153,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "identity-forward": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "86361095b168626dcb0b81e684f3177c9b1f2ce0b6f65357af19dc5170a342ce",
+      "elf": "e386eb797eb6c9fed756d902dc9a4260ab76a813a5852fd8c2a98e9781d9035b",
+      "seconds": 0.253,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 24671073,
+        "heap": 2097152,
+        "stack": 3192,
+        "size": 2632
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 153,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "identity-group": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "af26580910120156d1c05183d9331f2bd03bd10f803d7cde16d0c9144e36a1f4",
+      "elf": "dbee51245e27b0cdf7434cf001dfa576609d8faa9fb44308f1aa14837356fa4e",
+      "seconds": 0.091,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25167399,
+        "heap": 2097152,
+        "stack": 3192,
+        "size": 2808
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 284,
+            "heap": 96,
+            "stack": 8,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "identity-separate": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "c443e85e0b999bbeaa46f89c88e412468abd6fe45f7530b5fc2f0ce3e9a318e3",
+      "elf": "c4c9a60e70acf2ca82f85b740cbcfd76b34be1151c5a7e95ca59d54e6f067346",
+      "seconds": 0.087,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25216387,
+        "heap": 2097152,
+        "stack": 3232,
+        "size": 2784
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "42",
+          "result": "42",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 257,
+            "heap": 96,
+            "stack": 8,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "identity-shadow": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "cd27f6be654f30cf4566ea69fd54451bd84b5dedb052df5b4a7e2694b06d342a",
+      "elf": "0cc313ff46fe9c4f3f90f10ba152644b334508c00f0e92abbf803aa2506ec65c",
+      "seconds": 0.092,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25433471,
+        "heap": 2097152,
+        "stack": 3232,
+        "size": 2936
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "42",
+          "result": "42",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 335,
+            "heap": 96,
+            "stack": 8,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "identity-prefix": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "166647cc079fe31ce2809a70a33b08af84098743e940a75f5cdea46396b03f07",
+      "elf": "e386eb797eb6c9fed756d902dc9a4260ab76a813a5852fd8c2a98e9781d9035b",
+      "seconds": 0.094,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 24730085,
+        "heap": 2097152,
+        "stack": 3232,
+        "size": 2632
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 153,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "name-and-binder": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "c8235af429b8721a312fd6007019ba8aae27fc3d10f6b0596b1900cdcec448b9",
+      "elf": "b42d6b1cf32b92905d6a0d12b7e0f1904816e3a834a36876718300f5989baf2b",
+      "seconds": 0.094,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25039556,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2704
+      },
+      "runs": [
+        {
+          "input": "594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06",
+          "expected": "7a",
+          "result": "7a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 220,
+            "heap": 96,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "right-associated": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "1de1e724f7c96edf935d60c49fc6f19a56420f91dcd40ce3b9d434191f3987ad",
+      "elf": "57c8ebb542a803718ee6b5265f2241d9a7711ab4a3dbbeb4cc21c3402f6147ff",
+      "seconds": 0.1,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25199191,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2848
+      },
+      "runs": [
+        {
+          "input": "769a4e6d0003189c7e96c5d9b7e810a0d11c3a12832527ec94b0f86d277f51ca",
+          "expected": "7878",
+          "result": "7878",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 395,
+            "heap": 160,
+            "stack": 40,
+            "size": 2
+          }
+        },
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 187,
+            "heap": 96,
+            "stack": 40,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "backward-and-prefix": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "52bc3f0424864e5ade6aa404923de474b4adb676b49ad65abd3a10a9f43a3198",
+      "elf": "ea2094231874157a11e7eb400e65e0868a7ce9982e3379c30d797b1d26cadeb8",
+      "seconds": 0.1,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25551211,
+        "heap": 2097152,
+        "stack": 5472,
+        "size": 2920
+      },
+      "runs": [
+        {
+          "input": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 259,
+            "heap": 96,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 274,
+            "heap": 96,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06",
+          "expected": "42",
+          "result": "42",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 289,
+            "heap": 96,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111",
+          "expected": "43",
+          "result": "43",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 290,
+            "heap": 96,
+            "stack": 40,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "atom-symbols": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "cd025c1e70b3a152e9a74314d4ba67d411bd78da386c14e48834a2d0cae7348f",
+      "elf": "dee9e2c9209909b5dea36497190a533a470478c6fcd0d4df8d9a979b62a0e0db",
+      "seconds": 0.141,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25603234,
+        "heap": 2097152,
+        "stack": 4120,
+        "size": 3048
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "4e594e",
+          "result": "4e594e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 860,
+            "heap": 576,
+            "stack": 48,
+            "size": 3
+          }
+        }
+      ]
+    },
+    "comments-and-bits": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "0793633cbfbb8743426c5eb8d403b7bc9dad982c01e36550cd0c390f29492f0d",
+      "elf": "29bbb35b8627c1721d5158360102fd78b9ddc1a21d5bb13832dc74de9fb2def6",
+      "seconds": 0.084,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27828292,
+        "heap": 2097152,
+        "stack": 6144,
+        "size": 4336
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "59",
+          "result": "59",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2453,
+            "heap": 2816,
+            "stack": 72,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "match-observation": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "abce3938dde229bfeb8c437d975775c8edb1084ca5ee13a56ba36cce81da4115",
+      "elf": "2fb4ef071576d82623c5c469c2eeb29b19830354d373aee07358335a3f2939ac",
+      "seconds": 0.101,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25504926,
+        "heap": 2097152,
+        "stack": 5360,
+        "size": 2848
+      },
+      "runs": [
+        {
+          "input": "769a4e6d0003189c7e96c5d9b7e810a0d11c3a12832527ec94b0f86d277f51ca",
+          "expected": "7879",
+          "result": "7879",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 345,
+            "heap": 192,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 155,
+            "heap": 128,
+            "stack": 8,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "selected-failure": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "56093ff8795d412e570183b14553c6aeccd598a270edfbced392c17ac13d26b5",
+      "elf": "bdc6941a450f41b8b6a46bfa18d2f4477fcfafd0f7fec8dfbb9d5e3f6770f690",
+      "seconds": 0.09,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25356845,
+        "heap": 2097152,
+        "stack": 3712,
+        "size": 2832
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "4e",
+          "result": "4e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 151,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 138,
+            "heap": 64,
+            "stack": 0,
+            "size": 0
+          }
+        },
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 175,
+            "heap": 96,
+            "stack": 0,
+            "size": 0
+          }
+        },
+        {
+          "input": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 221,
+            "heap": 128,
+            "stack": 0,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "local-exhaustion": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "4c1486d47d4ef9489ee28fba20b5288eac654d4e8def57b19e6a07edfb8fa823",
+      "elf": "8e9ba044e1fec67100c979a32a6d0428526d68efa7ac6a7dd86d35899c64b7b9",
+      "seconds": 0.162,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 24874091,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2696
+      },
+      "runs": [
+        {
+          "input": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
+          "expected": "58",
+          "result": "58",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 190,
+            "heap": 64,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 75,
+            "heap": 32,
+            "stack": 0,
+            "size": 0
+          }
+        },
+        {
+          "input": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 157,
+            "heap": 96,
+            "stack": 0,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "local-priority": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "1ea5b330ee8b823a815643dc9d3afa07f905e1e905aa95abe7b28b9e6dacace3",
+      "elf": "4ef70e97994b83409b625c572420ab67c930d0da0baad0c483ae10071650ebe9",
+      "seconds": 0.129,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25509792,
+        "heap": 2097152,
+        "stack": 5440,
+        "size": 2840
+      },
+      "runs": [
+        {
+          "input": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+          "expected": "59",
+          "result": "59",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 273,
+            "heap": 192,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 204,
+            "heap": 160,
+            "stack": 40,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "simple-alias-edit": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "5e62a902983ba4f687f761cf649e98ddb3f728b94312b6e8bb8365a39c295b27",
+      "elf": "e42c8a5cdb6232967f4a16b51b8f1bdf6a2c8761f29b52a78df83dcb0d94c98b",
+      "seconds": 0.079,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25098964,
+        "heap": 2097152,
+        "stack": 4216,
+        "size": 2696
+      },
+      "runs": [
+        {
+          "input": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "expected": "5978",
+          "result": "5978",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 294,
+            "heap": 160,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "59",
+          "result": "59",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 211,
+            "heap": 128,
+            "stack": 8,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "nested-capture": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e0a3b9e9c16f3f54626756f1dc0830c69a827ba36b133833abd9cc66eeb993ea",
+      "elf": "effc3b553692f32c96cbf9f595e7229225bc65bdd60e487a1d63c225811de200",
+      "seconds": 0.203,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27300531,
+        "heap": 2097152,
+        "stack": 3328,
+        "size": 3568
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "4342",
+          "result": "4342",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 436,
+            "heap": 320,
+            "stack": 32,
+            "size": 2
+          }
+        },
+        {
+          "input": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+          "expected": "4244",
+          "result": "4244",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 597,
+            "heap": 512,
+            "stack": 32,
+            "size": 2
+          }
+        },
+        {
+          "input": "769a4e6d0003189c7e96c5d9b7e810a0d11c3a12832527ec94b0f86d277f51ca",
+          "expected": "4141",
+          "result": "4141",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 639,
+            "heap": 544,
+            "stack": 32,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "role-shape": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "8e6d6cb1d45466f4963a73247177232dfde00bfe59129c0a9c1dd53ba77f4536",
+      "elf": "5d62f771326500ba0d595f80db27d7c609d30695bbf2431ae7f22c9dc353d423",
+      "seconds": 0.168,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27843780,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 4040
+      },
+      "runs": [
+        {
+          "input": "769a4e6d0003189c7e96c5d9b7e810a0d11c3a12832527ec94b0f86d277f51ca",
+          "expected": "2d783231",
+          "result": "2d783231",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1264,
+            "heap": 608,
+            "stack": 136,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "literal-pattern-projection": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e59940de679b887dc216920b7db78a513913e2b89ec10190e5b90b779836549c",
+      "elf": "4b293bf22f62064fd7b0b56b9773c0b2dc06b1a5f056657b95b9da6a65a9ca1f",
+      "seconds": 0.34,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27356672,
+        "heap": 2097152,
+        "stack": 4288,
+        "size": 3624
+      },
+      "runs": [
+        {
+          "input": "3c01374a220b981869ea90ab572b216bf929c389d5dd93b64882bfb4e42ec552",
+          "expected": "46",
+          "result": "46",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 351,
+            "heap": 160,
+            "stack": 32,
+            "size": 1
+          }
+        },
+        {
+          "input": "ecc76c19c9f3c5108773d6c3a18a6c25c9bf1131c4e250b71213274e3b2b5d08",
+          "expected": "53",
+          "result": "53",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 366,
+            "heap": 160,
+            "stack": 32,
+            "size": 1
+          }
+        },
+        {
+          "input": "b7198772da96fcef4ced89a98012153597aa661d40e8cb2d38982f57af7b299b",
+          "expected": "46",
+          "result": "46",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 351,
+            "heap": 160,
+            "stack": 32,
+            "size": 1
+          }
+        },
+        {
+          "input": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+          "expected": "53",
+          "result": "53",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 366,
+            "heap": 160,
+            "stack": 32,
+            "size": 1
+          }
+        },
+        {
+          "input": "099987a5188a32ab07b68b4219a824bb83bfcc10aca0fd4f58e41c99b37f09f9",
+          "expected": "46",
+          "result": "46",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 351,
+            "heap": 160,
+            "stack": 32,
+            "size": 1
+          }
+        },
+        {
+          "input": "c1de18d33b8f569af81c3696b6118f28f249e99bf374d01c754de0247f34614d",
+          "expected": "4e",
+          "result": "4e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 367,
+            "heap": 160,
+            "stack": 32,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "form-of-tree": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "af000375c80556380605d3ddf758e3ac0ec463f8061891ca7ac82f3b83461bfe",
+      "elf": "edbf05b6b83b4815790fd8bc2f3b93980722c1edddd5e61fa9be72daedbb91ae",
+      "seconds": 0.41,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26656547,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 4008
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "434241",
+          "result": "434241",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 3890,
+            "heap": 1568,
+            "stack": 120,
+            "size": 3
+          }
+        }
+      ]
+    },
+    "projected-alias": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "b73f38b0183603034609a1e30c75cb92ea8ffd0cc74223fd3c6512d088e067df",
+      "elf": "1d360e113d0d8149b2935a8d7a8583752c0512cbac61a5f02ed5491080ae8f03",
+      "seconds": 0.108,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28039198,
+        "heap": 2097152,
+        "stack": 4120,
+        "size": 4216
+      },
+      "runs": [
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "595959",
+          "result": "595959",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1154,
+            "heap": 640,
+            "stack": 88,
+            "size": 3
+          }
+        }
+      ]
+    },
+    "form-branches": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "c29c4b065d9329f968274b8772e8103ae61c8c3a4ccb5d31b67cf85b2a5d234f",
+      "elf": "c030c73e3afa63f08118d42443150f2e81f05f662415bde4ab0cc36a7a032927",
+      "seconds": 0.23,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26990454,
+        "heap": 2097152,
+        "stack": 3712,
+        "size": 4336
+      },
+      "runs": [
+        {
+          "input": "3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282",
+          "expected": "78797a",
+          "result": "78797a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1090,
+            "heap": 352,
+            "stack": 48,
+            "size": 3
+          }
+        }
+      ]
+    },
+    "version-equality": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "1764ff57ecdbc1270aa58465b3bf51b1f290ac45c52e687fd00002d4696b4288",
+      "elf": "65410a7f91c1f4c89c5aff558d07027811c9d0212ad967fc541989a7420c97f8",
+      "seconds": 0.329,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 29258891,
+        "heap": 2097152,
+        "stack": 4608,
+        "size": 5096
+      },
+      "runs": [
+        {
+          "input": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+          "expected": "4e594e594e4e5859",
+          "result": "4e594e594e4e5859",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2414,
+            "heap": 1376,
+            "stack": 88,
+            "size": 8
+          }
+        },
+        {
+          "input": "ecc76c19c9f3c5108773d6c3a18a6c25c9bf1131c4e250b71213274e3b2b5d08",
+          "expected": "4e594e5959595858",
+          "result": "4e594e5959595858",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 2414,
+            "heap": 1376,
+            "stack": 88,
+            "size": 8
+          }
+        }
+      ]
+    },
+    "no-old-read": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "53e11c85f79bc0392fd78c805914fc17070dd0d914bb0dc616ccc40c75f57f18",
+      "elf": "93833faecda7d3d290710043637c5151c00eeb96d51d2c5366ac1c4c1ddcea77",
+      "seconds": 0.739,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27383471,
+        "heap": 2097152,
+        "stack": 5288,
+        "size": 3744
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "6e73",
+          "result": "6e73",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 603,
+            "heap": 384,
+            "stack": 80,
+            "size": 2
+          }
+        },
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "6e73",
+          "result": "6e73",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 680,
+            "heap": 448,
+            "stack": 80,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "no-site-read": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "4d59d5f79eb187456b6273dd27b02171f78732781343a034d9b7b87911e33bc8",
+      "elf": "704a446606176d2be443c114a719eb9f7e55201bd544a39fd7390435b3123f55",
+      "seconds": 0.218,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27384049,
+        "heap": 2097152,
+        "stack": 5304,
+        "size": 3744
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "736e",
+          "result": "736e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 610,
+            "heap": 384,
+            "stack": 80,
+            "size": 2
+          }
+        },
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "736e",
+          "result": "736e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 687,
+            "heap": 448,
+            "stack": 80,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "failed-content": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "4e6a22bf4d373add279e5c97c992d478bb7ea5efaae0a9a0827b68ac52005845",
+      "elf": "a571272e0629f37e50d317814d07095912c2eb5127b426bc093da44be0330ad4",
+      "seconds": 0.274,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26270830,
+        "heap": 2097152,
+        "stack": 4568,
+        "size": 3520
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 260,
+            "heap": 192,
+            "stack": 80,
+            "size": 0
+          }
+        },
+        {
+          "input": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "expected": "78",
+          "result": "78",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 400,
+            "heap": 224,
+            "stack": 80,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "ignored-projections": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "af414b024be6a747b56227a4e45cf72c4435972b8bb76a88e098bbd36451d821",
+      "elf": "bce37a3492847448511763a06d1d1f116a39ff5d2437c7fe3d8503667a497e31",
+      "seconds": 0.24,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25311227,
+        "heap": 2097152,
+        "stack": 4152,
+        "size": 2792
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "59",
+          "result": "59",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 228,
+            "heap": 160,
+            "stack": 8,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "form-application": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "061d99e9434a1856ad7727442e450ca9ee1584b7602e7052c8bb690935307721",
+      "elf": "a81cc6f06b9af9521ac780c8303d3b1ea361a30b0517fc1658fdda0bee87a45c",
+      "seconds": 0.187,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26158903,
+        "heap": 2097152,
+        "stack": 4536,
+        "size": 3480
+      },
+      "runs": [
+        {
+          "input": "c07a3de039fbc0914689549f041eae295d621de7f7f647fd863f6d2f8db2080e",
+          "expected": "58",
+          "result": "58",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 418,
+            "heap": 224,
+            "stack": 80,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "tree-site-empty": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "65362b7249d5bfb65ff587fce47386f53d63cc339d8ed0452f2a905169b570ad",
+      "elf": "0b66ea2161204bb56a6fc33fafa4f565373408d9f592d081719330af14fa3476",
+      "seconds": 0.122,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27622849,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 3992
+      },
+      "runs": [
+        {
+          "input": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+          "expected": "424242",
+          "result": "424242",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 975,
+            "heap": 608,
+            "stack": 80,
+            "size": 3
+          }
+        }
+      ]
+    },
+    "project-edits": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e419b2b6ee371260580ab16f43e85c2bb09bd357e7bb1326b0ea2cb1688f2fed",
+      "elf": "ec973bcdce7d8266a12f2a82679942ee42e14a89fde78bfd8646b3d1c5ff3ef2",
+      "seconds": 0.107,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27465103,
+        "heap": 2097152,
+        "stack": 4624,
+        "size": 3856
+      },
+      "runs": [
+        {
+          "input": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+          "expected": "62616143",
+          "result": "62616143",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 963,
+            "heap": 544,
+            "stack": 80,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "swap-three": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e9afbc3ed57f81d83fba85154109fb5801810b4b562746bde12a7924b19de10b",
+      "elf": "aaa818f6ceee5869909ee50c2dd2abc4d008757aadf1f74762ff02c0d215f9fc",
+      "seconds": 0.504,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28973649,
+        "heap": 2097152,
+        "stack": 3992,
+        "size": 5104
+      },
+      "runs": [
+        {
+          "input": "5829704445da4ed88027827c2db55493ef4f077bdb3c16d24602a6764cc0b4eb",
+          "expected": "41594258",
+          "result": "41594258",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1546,
+            "heap": 928,
+            "stack": 80,
+            "size": 4
+          }
+        },
+        {
+          "input": "860260bb437851878ce2733e2a845629bae0361376fcacc33526886475211955",
+          "expected": "42584159",
+          "result": "42584159",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1578,
+            "heap": 928,
+            "stack": 80,
+            "size": 4
+          }
+        },
+        {
+          "input": "7e6acf459e4855c9a69fe8ed45f92e513d114e9a2ff6bd25602ba596fd1b58d6",
+          "expected": "42594158",
+          "result": "42594158",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1176,
+            "heap": 672,
+            "stack": 48,
+            "size": 4
+          }
+        },
+        {
+          "input": "2d713d5f7f6ae09dc3160164df59ceb52d5dce76f490ce825085f856a8ea972f",
+          "expected": "41584259",
+          "result": "41584259",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1182,
+            "heap": 640,
+            "stack": 40,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "template-binder": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e79f192e4c3870fe6efdc7611c6aa860d9bfb1a2a68cf426ceaf1918e5f807ef",
+      "elf": "525779c5adfc266c50d3b7792fe666ae93736453cb668b2c524bb69764c69fee",
+      "seconds": 0.319,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26145894,
+        "heap": 2097152,
+        "stack": 4264,
+        "size": 3144
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "5859",
+          "result": "5859",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 329,
+            "heap": 128,
+            "stack": 40,
+            "size": 2
+          }
+        },
+        {
+          "input": "bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83",
+          "expected": "585a",
+          "result": "585a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 459,
+            "heap": 288,
+            "stack": 64,
+            "size": 2
+          }
+        },
+        {
+          "input": "2b4e5423744ef67450b8fc61b60d4122da1f4ec4c82d6c467c0ae9d9970408e1",
+          "expected": "5958",
+          "result": "5958",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 515,
+            "heap": 352,
+            "stack": 64,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "method-name-shadow": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "8856d74884f47c2cec3d92008a95acaf0aaaf58006fd17f48207576c82594f60",
+      "elf": "af92aeb4703ce4435042be9616989b2540f414b65cdca03de0279678572a2267",
+      "seconds": 0.193,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 24896933,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2688
+      },
+      "runs": [
+        {
+          "input": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 174,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "operator-without-spaces": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "7eeabe8cd65fc0eeb0ac2d1cfd55162b2e376839a2e7450af8faaf07cca496ef",
+      "elf": "c86ed975254fcfe04df1a362a9c986969546ef785dc7a21ece50533d9efcb55e",
+      "seconds": 0.112,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27405296,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 3792
+      },
+      "runs": [
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "4241",
+          "result": "4241",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 595,
+            "heap": 384,
+            "stack": 40,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "site-alias": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "e28871a5d9971b0ea9adb4f563e32b703f27f90dd5bf2fac79551c525376ae2d",
+      "elf": "8d409150833876f3f7b993f3d329db54b4197474f38b6cd6b5198a8a8399c2de",
+      "seconds": 0.237,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28017059,
+        "heap": 2097152,
+        "stack": 4304,
+        "size": 4096
+      },
+      "runs": [
+        {
+          "input": "a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
+          "expected": "5959795a",
+          "result": "5959795a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1407,
+            "heap": 800,
+            "stack": 88,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "explicit-stream": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "fbdfb1868f98ba54eeae75456c8d6cefae5875f04c8bc8d3a38a1dcbe9814f35",
+      "elf": "b8608adf2ddd58d4bd2d3f17cf29188b1e1016e9ed261ce4a5a384b092f7fff6",
+      "seconds": 0.355,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25263323,
+        "heap": 2097152,
+        "stack": 3952,
+        "size": 2736
+      },
+      "runs": [
+        {
+          "input": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+          "expected": "5842",
+          "result": "5842",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 283,
+            "heap": 128,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input": "bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83",
+          "expected": "585a",
+          "result": "585a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 283,
+            "heap": 128,
+            "stack": 8,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "nil-form": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "9bb7b3b5a746e59a6470e0cf92d68dea2ec91726500b4b703d33f98413c47706",
+      "elf": "6f1cc14980172da3dd51d3c15280c749cde7cbcc1f2b1543f657e8611451e814",
+      "seconds": 0.413,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27664247,
+        "heap": 2097152,
+        "stack": 4120,
+        "size": 4072
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "594e5959",
+          "result": "594e5959",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1496,
+            "heap": 928,
+            "stack": 88,
+            "size": 4
+          }
+        },
+        {
+          "input": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78",
+          "expected": "594e5959",
+          "result": "594e5959",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1612,
+            "heap": 1024,
+            "stack": 88,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "nested-roles": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "2a67926abc421b77c2f9e9c82809f1d440bd2209e65fe9699951e2c9eba4d55a",
+      "elf": "3c787ce5be39dc004878ced095380aacdaea974400ba6da33f2c28a31e025d00",
+      "seconds": 0.416,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27967699,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 4344
+      },
+      "runs": [
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "414242414241",
+          "result": "414242414241",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1371,
+            "heap": 736,
+            "stack": 80,
+            "size": 6
+          }
+        },
+        {
+          "input": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
+          "expected": "00ffff00ff00",
+          "result": "00ffff00ff00",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1371,
+            "heap": 736,
+            "stack": 80,
+            "size": 6
+          }
+        }
+      ]
+    },
+    "local-and-outer-fault": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "47cd18352f6dc3203578b4873b55f01a2d4d7e5313ee19715f4aea5a91131793",
+      "elf": "fe73c47f403c80a90293c965e3c54ec0edaa520c4b3347be0305aac419017572",
+      "seconds": 0.551,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27428010,
+        "heap": 2097152,
+        "stack": 3712,
+        "size": 3720
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "4e",
+          "result": "4e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 151,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input": "8e35c2cd3bf6641bdb0e2050b76932cbb2e6034a0ddacc1d9bea82a6ba57f7cf",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 370,
+            "heap": 320,
+            "stack": 80,
+            "size": 0
+          }
+        },
+        {
+          "input": "d876d59095f13054c120f77202c5378aa25d7787d4adf70980dbb3f2a7125ac1",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 300,
+            "heap": 288,
+            "stack": 8,
+            "size": 0
+          }
+        },
+        {
+          "input": "3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 339,
+            "heap": 320,
+            "stack": 8,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "discarded-template-field": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "8f580967b3d3a96221cbf4631df237af6cbc0fc15db9e97e17bbaaa576522cdd",
+      "elf": "58e0c0e7a9f7da3fcf93c3727876ea172995a34a70000a0e0acff428c51b7046",
+      "seconds": 0.552,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25860383,
+        "heap": 2097152,
+        "stack": 3192,
+        "size": 3152
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 321,
+            "heap": 224,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 359,
+            "heap": 256,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 437,
+            "heap": 320,
+            "stack": 40,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "whole-alias-two-projections": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "7615601af04d99430155bdb93d2652ffcbed7f61962904af497440179cf8569e",
+      "elf": "e100d0be0e935246958ee963d22297aa4804ed5ec6554bf86650e7dba9a04ea8",
+      "seconds": 0.366,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26888062,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 4072
+      },
+      "runs": [
+        {
+          "input": "38164fbd17603d73f696b8b4d72664d735bb6a7c88577687fd2ae33fd6964153",
+          "expected": "42414241",
+          "result": "42414241",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1008,
+            "heap": 576,
+            "stack": 40,
+            "size": 4
+          }
+        },
+        {
+          "input": "099987a5188a32ab07b68b4219a824bb83bfcc10aca0fd4f58e41c99b37f09f9",
+          "expected": "5a5a5a5a",
+          "result": "5a5a5a5a",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1008,
+            "heap": 576,
+            "stack": 40,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "projection-fault-order": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "cb04cdfb205997f85f08f99e4e3e14be29ce181b6d0131584be71ba04084f96d",
+      "elf": "a819e36d39b79ea956a38ab4a8d4b79cbdc5ba12cae8f3a34082c094f0017dad",
+      "seconds": 0.371,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27949066,
+        "heap": 2097152,
+        "stack": 5616,
+        "size": 3936
+      },
+      "runs": [
+        {
+          "input": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+          "expected": "61",
+          "result": "61",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 438,
+            "heap": 320,
+            "stack": 40,
+            "size": 1
+          }
+        },
+        {
+          "input": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 0,
+            "steps": 329,
+            "heap": 256,
+            "stack": 72,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "equality-of-word-and-letter": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "753466ce435c2beb9fbabdee07112af71e9b6f64c4c8c04d902ab58b54362579",
+      "elf": "a34002dcba6dbf54d00ccefe820c81f4de723ac6725e9b3a8341b40546dd9463",
+      "seconds": 0.552,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25708652,
+        "heap": 2097152,
+        "stack": 4120,
+        "size": 3152
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "4e4e594e",
+          "result": "4e4e594e",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1056,
+            "heap": 640,
+            "stack": 48,
+            "size": 4
+          }
+        }
+      ]
+    },
+    "recursive-demand": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "187a46b40d81cfced07cdf19e4e3d9b4605051202fcc9027898134eab27fd727",
+      "elf": "718350a544f8577a85de99e9d476605b608a3731bedc79d20f49291a74bccc0a",
+      "seconds": 0.406,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28267514,
+        "heap": 2097152,
+        "stack": 4160,
+        "size": 4264
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "5051",
+          "result": "5051",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 573,
+            "heap": 448,
+            "stack": 80,
+            "size": 2
+          }
+        },
+        {
+          "input": "4b68ab3847feda7d6c62c1fbcbeebfa35eab7351ed5e78f4ddadea5df64b8015",
+          "expected": "5150",
+          "result": "5150",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 887,
+            "heap": 768,
+            "stack": 120,
+            "size": 2
+          }
+        },
+        {
+          "input": "fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603",
+          "expected": "5051",
+          "result": "5051",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1202,
+            "heap": 1088,
+            "stack": 120,
+            "size": 2
+          }
+        },
+        {
+          "input": "3f8591112c6bbe5c963965954e293108b7208ed2af893e500d859368c654eabe",
+          "expected": "5150",
+          "result": "5150",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 80897,
+            "heap": 82048,
+            "stack": 120,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "input-byte-name": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "f63d738144abd4d077f7e646c788f6d1fb7b3088dedabe037e776452cb381b12",
+      "elf": "be14a4540ac1f0eed6f06d69ceb89d57a7c8e420eb05cc9c2bd0b191874e4ba2",
+      "seconds": 0.432,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25205665,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2808
+      },
+      "runs": [
+        {
+          "input": "4ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+          "expected": "51",
+          "result": "51",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 212,
+            "heap": 96,
+            "stack": 0,
+            "size": 1
+          }
+        },
+        {
+          "input": "c15adc8d33f3d375dea16c165ce6532b6994db6422ab8b5ed8e2c8c6fe15153e",
+          "expected": "5a51",
+          "result": "5a51",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 313,
+            "heap": 160,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8",
+          "expected": "ff00",
+          "result": "ff00",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 313,
+            "heap": 160,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input": "ade099751d2ea9f3393f0f32d20c6b980dd5d3b0989dea599b966ae0d3cd5a1e",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 1,
+            "marker": 88,
+            "steps": 223,
+            "heap": 160,
+            "stack": 0,
+            "size": 0
+          }
+        }
+      ]
+    },
+    "curly-literals": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "9d33a93c09ff9db5765f9e900ebfbc74d2e0f40f3c5d27db0474d3febf72fd72",
+      "elf": "5ee3a4eaebb9495dc31d03337a048fbb1ccd82e93d943ce4e0ad6492e74aed04",
+      "seconds": 0.359,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 26002832,
+        "heap": 2097152,
+        "stack": 6024,
+        "size": 3408
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "3c2d3e267c7b7d",
+          "result": "3c2d3e267c7b7d",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 1448,
+            "heap": 1312,
+            "stack": 16,
+            "size": 7
+          }
+        }
+      ]
+    },
+    "v2-crlf": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "413576b1274125e72cd1382ca8da54745921ac9ec3f4a646370894191037cf07",
+      "elf": "065a61896c58e0fa25cd4e4b1635c0066ab783db00be0bf6df163251a669309c",
+      "seconds": 0.283,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 24436556,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2608
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "41",
+          "result": "41",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 141,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "total-edit-dead-value": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "9fb5ffea0b060d86538b906f0f43ca6827599d4d9c61e6e94dfecd1dcb6acf00",
+      "elf": "c83450c6e824fbbc0bd9943a614f64167aa0e0d0d66ea60a8436daa98032de49",
+      "seconds": 0.136,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27360254,
+        "heap": 2097152,
+        "stack": 4624,
+        "size": 3704
+      },
+      "runs": [
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "6162",
+          "result": "6162",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 480,
+            "heap": 288,
+            "stack": 40,
+            "size": 2
+          }
+        },
+        {
+          "input": "fc66f021c67d064c1490a12b5a4d4d2f5167ca692a16ca12f1f3a4cda29a6fa9",
+          "expected": "6162",
+          "result": "6162",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 635,
+            "heap": 416,
+            "stack": 40,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "total-edit-lexical": {
+      "compiler": "90879bede809c9a94223bb539caa3ba2d9dd2b4c9a55b80f639ad54c29ae6c58",
+      "source": "fa7a9549f13f92cfd45a5b94337a4e450e88d6b6a872c64c235b4deae758a815",
+      "elf": "7a9487ffc2ed948cb98fbb83307b45aa05ad7edb30ef1b8500a83a2e489ae42d",
+      "seconds": 0.548,
+      "guest": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25465214,
+        "heap": 2097152,
+        "stack": 5392,
+        "size": 2792
+      },
+      "runs": [
+        {
+          "input": "f67ab10ad4e4c53121b6a5fe4da9c10ddee905b978d3788d2723d7bfacbe28a9",
+          "expected": "7076",
+          "result": "7076",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 325,
+            "heap": 192,
+            "stack": 8,
+            "size": 2
+          }
+        },
+        {
+          "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected": "",
+          "result": "",
+          "guest": {
+            "status": 0,
+            "marker": -1,
+            "steps": 91,
+            "heap": 32,
+            "stack": 0,
+            "size": 0
+          }
+        }
+      ]
+    }
+  },
+  "negative": {
+    "nonexistent-owner": {
+      "sha256": "237bc4f1775ceb3b94ed49fcf6f6763b09d96008f566971bc3bc798abcdb1cd7",
+      "control": "total-edit-dead-value",
+      "guest": {
+        "status": 1,
+        "marker": 103,
+        "steps": 1845655,
+        "heap": 1048576,
+        "stack": 936,
+        "size": 0
+      }
+    },
+    "nonexistent-unused-owner": {
+      "sha256": "a0a4d524775e73c2b183b9e40670492b1e93961801378716a5567b7ac7b8f2c8",
+      "control": "total-edit-dead-value",
+      "guest": {
+        "status": 1,
+        "marker": 103,
+        "steps": 1874377,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "sibling-owner": {
+      "sha256": "546217bb6622d930957d8b2423d73580f6259bc4b25ed42315aee5f825d5cbd5",
+      "control": "total-edit-lexical",
+      "guest": {
+        "status": 1,
+        "marker": 97,
+        "steps": 1901597,
+        "heap": 1048576,
+        "stack": 1128,
+        "size": 0
+      }
+    },
+    "rule-as-owner": {
+      "sha256": "92b7dbe7e4671929f606dfbda4aef91bfd80046319e249a86500c01ceec2a5eb",
+      "control": "total-edit-lexical",
+      "guest": {
+        "status": 1,
+        "marker": 79,
+        "steps": 1870641,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "empty-cell": {
+      "sha256": "44ce1eba183eed963f2b7e6f1bdee79d5e49b9994032ff03010a4e4c305ac575",
+      "control": "cells",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 56651,
+        "heap": 27328,
+        "stack": 744,
+        "size": 0
+      }
+    },
+    "missing-form": {
+      "sha256": "fe06ef8819b00351d7511ca3a4642bdff398d8d78d933628f7a0cb43c244d4e3",
+      "control": "cells",
+      "guest": {
+        "status": 1,
+        "marker": 21,
+        "steps": 1814987,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "three-literals": {
+      "sha256": "2b014822e8cd7a93b42c4ad4bfb218c4710a24775f99f9431100bd2854faca8a",
+      "control": "cells",
+      "guest": {
+        "status": 1,
+        "marker": 166,
+        "steps": 1821790,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "wrong-cell-comma": {
+      "sha256": "17ce0149473dfa9e54ebd86435b1b78bfadb97f84253bfaddfe3afd718ac5e1b",
+      "control": "cells",
+      "guest": {
+        "status": 1,
+        "marker": 166,
+        "steps": 1819676,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "empty-edit": {
+      "sha256": "4acbbb5fa3dface614923d4dd53988017532efd3ec6110ccdd3d4d6f01c71149",
+      "control": "simple-alias-edit",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 52559,
+        "heap": 27104,
+        "stack": 744,
+        "size": 0
+      }
+    },
+    "unowned-field": {
+      "sha256": "021aaeb5cc49eed03381b98ea50557955ed5d1b99d31a41dbc076560f12d465b",
+      "control": "cells",
+      "guest": {
+        "status": 1,
+        "marker": 166,
+        "steps": 61828,
+        "heap": 30944,
+        "stack": 824,
+        "size": 0
+      }
+    },
+    "replaced-twice": {
+      "sha256": "434672a57cb03f618d0c93e0c675af92f2c4f0869701fb6d1c6f9e707bf3033b",
+      "control": "project-edits",
+      "guest": {
+        "status": 1,
+        "marker": 3,
+        "steps": 1827232,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "name-once": {
+      "sha256": "ed761f5905dc81e3af86602b7b3714155957d64598a4d88e781a8c46195da16b",
+      "control": "identity-group",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 1870129,
+        "heap": 1048576,
+        "stack": 1000,
+        "size": 0
+      }
+    },
+    "unknown-name": {
+      "sha256": "72e9e7e4110699635fba8aa15afc1288d73806c1dda8d1ffa9613e0ae571cea9",
+      "control": "identity-forward",
+      "guest": {
+        "status": 1,
+        "marker": 71,
+        "steps": 1802449,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "unknown-method": {
+      "sha256": "22723de069f5ffb502ab93a5ddc4e12ddfc00534fb509cbb916d698701504705",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 163,
+        "steps": 86170,
+        "heap": 41504,
+        "stack": 784,
+        "size": 0
+      }
+    },
+    "dollar-outside": {
+      "sha256": "44414ad2bb633c28c558d896ea7fc4beb4cc47027e674bfe34c8639a09740b41",
+      "control": "template-binder",
+      "guest": {
+        "status": 1,
+        "marker": 166,
+        "steps": 44871,
+        "heap": 24576,
+        "stack": 736,
+        "size": 0
+      }
+    },
+    "at-projection": {
+      "sha256": "d8e558fafa5ef0c6504f4d5570c3cf5faa2c2afb010006206f24a91d193a1766",
+      "control": "role-shape",
+      "guest": {
+        "status": 1,
+        "marker": 165,
+        "steps": 50498,
+        "heap": 26528,
+        "stack": 744,
+        "size": 0
+      }
+    },
+    "old-dollar": {
+      "sha256": "6e15079e65a796fe5c2f617e9b9f0c9c2c2fdd4785addb76ed4f8a96402d5743",
+      "control": "role-shape",
+      "guest": {
+        "status": 1,
+        "marker": 165,
+        "steps": 50568,
+        "heap": 26528,
+        "stack": 744,
+        "size": 0
+      }
+    },
+    "comment-v1": {
+      "sha256": "d63e3db0119cea4d3938d1a1aacdf6551c113e3bfd94e9cd2c3875ab88084b5b",
+      "control": "comments-and-bits",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 10282,
+        "heap": 4640,
+        "stack": 424,
+        "size": 0
+      }
+    },
+    "no-assignment": {
+      "sha256": "b2783026797ded1a204b8ab1093e2442bd24062c7caadd135a69cc52e3672eea",
+      "control": "match-observation",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 22873,
+        "heap": 6016,
+        "stack": 464,
+        "size": 0
+      }
+    },
+    "no-bar": {
+      "sha256": "a58d57c554d533c06d018c93d043a6adca6c0cc8eb863c0b343ea1d21e4800e4",
+      "control": "match-observation",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 10166,
+        "heap": 4544,
+        "stack": 424,
+        "size": 0
+      }
+    },
+    "unused-bad-name": {
+      "sha256": "458f66608ea491599d8aba9c7bcd6f71fe3c4c8d1e47ae0d3642a1d193b5054f",
+      "control": "identity-forward",
+      "guest": {
+        "status": 1,
+        "marker": 78,
+        "steps": 1844170,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "unused-shadow": {
+      "sha256": "d66486bace616284ff5bc7152aada0edf49193385c9d2a0c9e9ac9500037d4e6",
+      "control": "local-exhaustion",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 100285,
+        "heap": 58688,
+        "stack": 840,
+        "size": 0
+      }
+    },
+    "arm-leak": {
+      "sha256": "5c9ae703369843e2280ff07b9c5ef909a64271d4a1d7fb0102126a6a064e7f65",
+      "control": "local-exhaustion",
+      "guest": {
+        "status": 1,
+        "marker": 97,
+        "steps": 1882192,
+        "heap": 1048576,
+        "stack": 936,
+        "size": 0
+      }
+    },
+    "local-shadow": {
+      "sha256": "0cfb74758c33e97a578cd06b5b6bc0b35700877f33a803ae9289e59fd257a4e6",
+      "control": "match-observation",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 104862,
+        "heap": 63808,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "empty-binding": {
+      "sha256": "0b40ffaa0b479de82127d7be1643ff8b9090f80826e80e30a688038c9c6b1705",
+      "control": "match-observation",
+      "guest": {
+        "status": 1,
+        "marker": 102,
+        "steps": 58638,
+        "heap": 30144,
+        "stack": 832,
+        "size": 0
+      }
+    },
+    "nested-tail": {
+      "sha256": "a3de9350b4dd06deeec5cece45195882c1bdcaf13ce64f95a69ccbd25f3b640b",
+      "control": "tree-site-empty",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 1817751,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "missing-entry": {
+      "sha256": "4912927bf5cf33fa0f686c60ba4b4e74d24e13a0c03adfc75706e64cee3f8213",
+      "control": "identity-file",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2143902,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "empty-target": {
+      "sha256": "5e8c5cb7489e582fdd78d242da082f74fa04a1244e0456fb12cde36ef555391a",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 50860,
+        "heap": 26496,
+        "stack": 744,
+        "size": 0
+      }
+    },
+    "bad-target": {
+      "sha256": "27c84d73f2e1e6aceee6e8b672c16eff77ea0e1cf2b1ddb3c657c0f5a1f5b37d",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 163,
+        "steps": 109843,
+        "heap": 49888,
+        "stack": 824,
+        "size": 0
+      }
+    },
+    "missing-target-arg": {
+      "sha256": "5a0297e9e3951790f02a64ee8c2b15ef9e6c8e91a6df84070303db022587b61e",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 166,
+        "steps": 1867411,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "duplicate-template": {
+      "sha256": "c240f547867775a218efe5658ba35ade7ee60494345a7684d86d7df8ca671142",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 59086,
+        "heap": 21408,
+        "stack": 488,
+        "size": 0
+      }
+    },
+    "duplicate-field": {
+      "sha256": "b9d3451c7cc7acf53640f806b87ce79581a19e00944ddeb152ce1c1c7771d3fb",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 163,
+        "steps": 65078,
+        "heap": 22784,
+        "stack": 488,
+        "size": 0
+      }
+    },
+    "missing-field": {
+      "sha256": "850e628a2145469bdca82b641797c22ab20ede89358c3c5d65b04d09f43256cf",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 163,
+        "steps": 1841027,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "bad-field": {
+      "sha256": "fee691a5f4eb5d230cc46b35892f38c0752e3a998334e3e9f3cd7af4e791c4ae",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 163,
+        "steps": 1858865,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "duplicate-edit": {
+      "sha256": "37bd6db41ddffc5dba9ac36fc9d78f01338d4df8375984b154266c5ea927468f",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 1,
+        "steps": 1891414,
+        "heap": 1048576,
+        "stack": 976,
+        "size": 0
+      }
+    },
+    "empty-receiver-edit": {
+      "sha256": "0364c9d93357d187b658f6497e3f3c33cbc55a732f53dd3859499f5997cec61d",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 0,
+        "steps": 101975,
+        "heap": 48416,
+        "stack": 784,
+        "size": 0
+      }
+    },
+    "wrong-receiver-edit": {
+      "sha256": "5ab9e36cdd0b136f3530dae34df6d7af4c84969270d6d517140528ac406c4aaa",
+      "control": "pipeline",
+      "guest": {
+        "status": 1,
+        "marker": 150,
+        "steps": 1884573,
+        "heap": 1048576,
+        "stack": 896,
+        "size": 0
+      }
+    },
+    "whole-and-part": {
+      "sha256": "96c4575f9e887a9fbd4359cca08f7efed0c10e89d1085b2fae49efec73970f46",
+      "control": "swap-three",
+      "guest": {
+        "status": 1,
+        "marker": 138,
+        "steps": 1897175,
+        "heap": 1048576,
+        "stack": 976,
+        "size": 0
+      }
+    },
+    "method-collision": {
+      "sha256": "db68dbee520b7c3c298532fe73d54d2b2a941472975651207c336d0f39bfdc91",
+      "control": "template-binder",
+      "guest": {
+        "status": 1,
+        "marker": 61,
+        "steps": 103886,
+        "heap": 44032,
+        "stack": 656,
+        "size": 0
+      }
+    },
+    "inconsistent-arity": {
+      "sha256": "8afff756a30c86bfac96506a9d8597bb9648ddf4505c19f70d86cb4e52c5773a",
+      "control": "template-binder",
+      "guest": {
+        "status": 1,
+        "marker": 59,
+        "steps": 93843,
+        "heap": 39168,
+        "stack": 536,
+        "size": 0
+      }
+    },
+    "earliest-left": {
+      "sha256": "999c6235769495d077b5662e6dc38105078923cf6bf33cd54da9766d0f49fd28",
+      "control": "identity-group",
+      "guest": {
+        "status": 1,
+        "marker": 65,
+        "steps": 1897096,
+        "heap": 1048576,
+        "stack": 1056,
+        "size": 0
+      }
+    },
+    "earliest-right": {
+      "sha256": "9bafc7ac655199451d20610f8518e39233ee3c754a6024e15fe1da1163bbb5e0",
+      "control": "identity-group",
+      "guest": {
+        "status": 1,
+        "marker": 80,
+        "steps": 1897078,
+        "heap": 1048576,
+        "stack": 1056,
+        "size": 0
+      }
+    },
+    "incomplete-body": {
+      "sha256": "cc8c81c912e8c840d9ba228f61b431904740b8991f61832d769fdb1421cc6bc1",
+      "control": "local-exhaustion",
+      "guest": {
+        "status": 1,
+        "marker": 21,
+        "steps": 97288,
+        "heap": 58272,
+        "stack": 832,
+        "size": 0
+      }
+    },
+    "missing-parent": {
+      "sha256": "a2720eb8b53688d012537847b99c9231a630a89ac29093e2196d6fc24ae5392f",
+      "control": "local-exhaustion",
+      "guest": {
+        "status": 1,
+        "marker": 70,
+        "steps": 64725,
+        "heap": 33952,
+        "stack": 840,
+        "size": 0
+      }
+    }
+  },
+  "parity": {
+    "history/r5/examples/Access.vt": {
+      "source": "e14f8336d744131400c8985dbe70252c7bbde8d1858d4880ad2ad9aa8b865c1d",
+      "program": "62b4857f35b8feb66a77e37ee914e89f0dd1276f57a21e095ca2426b00deed95",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3297283,
+        "heap": 1048576,
+        "stack": 5192,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3296789,
+        "heap": 1048576,
+        "stack": 5192,
+        "size": 208
+      }
+    },
+    "history/r5/examples/Cells.vt": {
+      "source": "8d694ef69bfa2f3ac8d9509b3dbca4170cdb2c3239d912793bfdc7bd725af8cc",
+      "program": "f802f5961da7f6796170fff5618c2bfb83fa8d22939e601f36eda9ad0ffc77fa",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 37541152,
+        "heap": 2097152,
+        "stack": 5624,
+        "size": 8032
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 37538462,
+        "heap": 2097152,
+        "stack": 5624,
+        "size": 8032
+      }
+    },
+    "history/r5/examples/CheckTrees.vt": {
+      "source": "b9c6979490e1c7023797ac89e8fb58a48fd885f8e4ea2af7c025887ba46bb06e",
+      "program": "50f35d71051f0d6c012991fef62cbea071b11b9137c3f3ef574ad154fe9e0c9f",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 36540864,
+        "heap": 2097152,
+        "stack": 4120,
+        "size": 7432
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 36537525,
+        "heap": 2097152,
+        "stack": 4120,
+        "size": 7432
+      }
+    },
+    "history/r5/examples/Compare.vt": {
+      "source": "632260cbe423ec9c6575665bf3ff2174d86d440ff4408583206f1016c2c64881",
+      "program": "44a2743ac0f0686538a7522f20e957c5c2f1d623a3a2f198fbfffdf838d16ec9",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2432585,
+        "heap": 1048576,
+        "stack": 3776,
+        "size": 232
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2431875,
+        "heap": 1048576,
+        "stack": 3776,
+        "size": 232
+      }
+    },
+    "history/r5/examples/Dynamic.vt": {
+      "source": "abe4fef8a3c82a1457022dab55a4551924d28ff93c343971ab59b6f501fe207a",
+      "program": "246975b8a0389790ddd84f1b3052cafdf24e5123e5364a243ecd0810c65988ba",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3503187,
+        "heap": 1048576,
+        "stack": 3824,
+        "size": 352
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3502525,
+        "heap": 1048576,
+        "stack": 3824,
+        "size": 352
+      }
+    },
+    "history/r5/examples/Echo.vt": {
+      "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
+      "program": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 23697166,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2608
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 23695365,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2608
+      }
+    },
+    "history/r5/examples/IncrementSwap.vt": {
+      "source": "cae0a4c94e79f23ccaae545b16b05817423014fe4b11122c28058361acb98806",
+      "program": "97a99e1105b14ae712850013297757ff45e3e06487aed812abbda39eb18d7ee4",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2033986,
+        "heap": 1048576,
+        "stack": 3232,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2033644,
+        "heap": 1048576,
+        "stack": 3232,
+        "size": 216
+      }
+    },
+    "history/r5/examples/Methods.vt": {
+      "source": "e2f20c540554caeadfe5f218d737c4fed5e319bedd76b105b8402095d7736e2a",
+      "program": "bb430b5da15e8448327f945c9743edee4b88797f9408b873cb91c1d50b7064ad",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25896189,
+        "heap": 2097152,
+        "stack": 4240,
+        "size": 3152
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25892630,
+        "heap": 2097152,
+        "stack": 4240,
+        "size": 3152
+      }
+    },
+    "history/r5/examples/Numbers.vt": {
+      "source": "dd511a00c17a98bc9c08bca9b665f766019784529d941d29b53dfdd5ab6b354f",
+      "program": "d52f0ed4cdc0a075cc194270ca952412eb5142f44dc8f1f9872a1197ba4d6bff",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 73627824,
+        "heap": 1048576,
+        "stack": 19000,
+        "size": 264
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 73627785,
+        "heap": 1048576,
+        "stack": 19000,
+        "size": 264
+      }
+    },
+    "history/r5/examples/Pointer.vt": {
+      "source": "967eeb223314988ff774b6035b4db9e2c88af1ab41f22ea1ab6dc1d66249d4d6",
+      "program": "bdac063252c6228f968f7935ba9512a6b2289371fdabf7eda335c4dad3f837ad",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 6835778,
+        "heap": 1048576,
+        "stack": 4936,
+        "size": 328
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 6834508,
+        "heap": 1048576,
+        "stack": 4936,
+        "size": 328
+      }
+    },
+    "history/r5/examples/Remap.vt": {
+      "source": "9892fce8be1285b79fef43903ee2af25aeda2a37a756362dcd8b2eb56585f4ea",
+      "program": "238936ccc19a7e06394887352e93ff2a2fbdd214d0000196602bc4640d76618c",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3361003,
+        "heap": 1048576,
+        "stack": 4536,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 3360254,
+        "heap": 1048576,
+        "stack": 4536,
+        "size": 216
+      }
+    },
+    "history/r5/examples/machine/adjacent.vt": {
+      "source": "c8ce4a86cd855368b11a7b9879e99603f6a1ff2e903e3ed1ab522c2d3d76ed06",
+      "program": "f02fa83d74f034a62ce373abbd2c6e79b8347d7409b6ca3dad8d557fd4b842bf",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2464906,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2464463,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216
+      }
+    },
+    "history/r5/examples/machine/alias.vt": {
+      "source": "55d7a713772ddac1b31801656bfaae3b7d5f3702cb2d806c520d0d4b28a99dd6",
+      "program": "19b632e7dc1630740197726a2d35bc6bfc0e925822612b17bb41cd94a91b88ae",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2727683,
+        "heap": 1048576,
+        "stack": 4912,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2727160,
+        "heap": 1048576,
+        "stack": 4912,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/broadcast.vt": {
+      "source": "7f7359fa168e71fc43b0a03b61ff09ef3d84f7765b542b7a7db7cd9f9257ef24",
+      "program": "b4d500984a463796765e634b0f82ea7a239e6fca9b900e7fc4f8179c99949436",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2729354,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2728630,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216
+      }
+    },
+    "history/r5/examples/machine/compatible.vt": {
+      "source": "fbd4b38389a1acbb68e3caa44baf7ef227c3a39113575c3a66a5b095691c0094",
+      "program": "e345d3ef9ac9b885a0b9281884c5feac71dddd83265aa253d143a2112d7055cc",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 4152886,
+        "heap": 1048576,
+        "stack": 7048,
+        "size": 344
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 4152277,
+        "heap": 1048576,
+        "stack": 7048,
+        "size": 344
+      }
+    },
+    "history/r5/examples/machine/compatible_reverse.vt": {
+      "source": "3caf3b6338cc5415694a99d70ef608c2e1ffa6bf33c2de5e9f4de823d5e07519",
+      "program": "41b54389c78f1fa1424780387841b5d04db9f43c08039c0b218ebeff5e20aac8",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 4141580,
+        "heap": 1048576,
+        "stack": 7088,
+        "size": 344
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 4137944,
+        "heap": 1048576,
+        "stack": 7088,
+        "size": 344
+      }
+    },
+    "history/r5/examples/machine/conflict.vt": {
+      "source": "469aa398a48f19d17b53f4595ed14c715f1658496defd9bb87c3b163d3070857",
+      "program": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "enabled": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2568097,
+        "heap": 1048576,
+        "stack": 7048,
+        "size": 0
+      },
+      "closed": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2567105,
+        "heap": 1048576,
+        "stack": 7048,
+        "size": 0
+      }
+    },
+    "history/r5/examples/machine/conflict_reverse.vt": {
+      "source": "e2bddb2f57984934cf3c985804c73f9cd7ce6d6922093a5b1b1ca691004f2ff9",
+      "program": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "enabled": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2556006,
+        "heap": 1048576,
+        "stack": 7088,
+        "size": 0
+      },
+      "closed": {
+        "status": 1,
+        "marker": 0,
+        "steps": 2553682,
+        "heap": 1048576,
+        "stack": 7088,
+        "size": 0
+      }
+    },
+    "history/r5/examples/machine/imm_-2048.vt": {
+      "source": "e644e3d26ec0d24edb49f1d826c0426b002b0834688048022425d13117191f21",
+      "program": "9d81a800a5b5be07f3d946f5af07045975ffe338d233283ffcba042a331caa60",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1195804,
+        "heap": 844384,
+        "stack": 3488,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1195309,
+        "heap": 843936,
+        "stack": 3488,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/imm_2047.vt": {
+      "source": "dcba5014e55e12e1ffdfab7092d94d74bc899cb4b9ebf08e12d2fecd7a1308de",
+      "program": "8d6fc1356d80c90ba7072e598b624821e373e995296e3669701317d30abb639d",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1173232,
+        "heap": 830240,
+        "stack": 3448,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1172737,
+        "heap": 829792,
+        "stack": 3448,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/imm_4096.vt": {
+      "source": "b35f946cb043ea6ffc3f6990294698756a37e9d39186a063ad72bd46631fd897",
+      "program": "7821c2fbbf3a81e4dc226cc2923ce1231bf7c933130db6a525e77760a10ec0ce",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1240719,
+        "heap": 882848,
+        "stack": 3688,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1240224,
+        "heap": 882400,
+        "stack": 3688,
+        "size": 216
+      }
+    },
+    "history/r5/examples/machine/increment.vt": {
+      "source": "60a48c8ddefe8bc811e81d052c7ad66cf3384a04cfa691186ae24ff576215a94",
+      "program": "f6a7531b79d6490166ccea9c23e18b1376c67ec12b9a90fd24249e214e44b20d",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1374189,
+        "heap": 932768,
+        "stack": 3192,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1373824,
+        "heap": 932448,
+        "stack": 3192,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/mm.vt": {
+      "source": "76ad9294861294f6ae8e4eaf9ce5125af9ca5ae1b02f1d522631c6db2ebf69f3",
+      "program": "0127484da9e07793f1298f15c8e41e0ee5b9db43b478f79899018fac3425f640",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2500735,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2500298,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 216
+      }
+    },
+    "history/r5/examples/machine/mr.vt": {
+      "source": "9ae84b27d23bb7928104695bb6b9a676789f6cc5860b5ddd65cd9736474a33a1",
+      "program": "24c98defd8e2442d1d2c872453c65a822e49f8f00157a7e536ba2e3251a8ac98",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1444369,
+        "heap": 951072,
+        "stack": 3728,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1444004,
+        "heap": 950752,
+        "stack": 3728,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/rm.vt": {
+      "source": "ee2321f95b8fbf8a19b7e94a858011f68f2f61cb349e5f83a3f8636394d4e4ec",
+      "program": "de03f130a9085d419a8ca55d2982c14877fa33321135be0230f54d89486c4ae0",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2006176,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 2005957,
+        "heap": 1048576,
+        "stack": 3728,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/rr.vt": {
+      "source": "ae4eea76c007ee9d691fcb5c32f9d1ea20ecf60ecd05f262996b27be4118700a",
+      "program": "a0814bea073c5135defcd51038bd072e1b61fbe0a4e274f343487b78fb8b4973",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1179659,
+        "heap": 837728,
+        "stack": 3184,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1179359,
+        "heap": 837472,
+        "stack": 3184,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/snapshot.vt": {
+      "source": "d33338dce994cbaa4d658d79281d75863b21179378d37d92af885bc2fce73793",
+      "program": "46e96fccf5c6cc8207a259086b6fdbf4ff1fc3d571ac18d0be7f136dbc5af7ac",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 5318272,
+        "heap": 1048576,
+        "stack": 4912,
+        "size": 224
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 5317504,
+        "heap": 1048576,
+        "stack": 4912,
+        "size": 224
+      }
+    },
+    "history/r5/examples/machine/swap_cell.vt": {
+      "source": "3122a2a767d5240205400a6996354325d9a91b22de99f39fe6949be409aebc5a",
+      "program": "245a4dc0093a879401d24c08d78b34148074213ce300f9bea690fdbd877bb9be",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1131481,
+        "heap": 816352,
+        "stack": 3144,
+        "size": 208
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1131181,
+        "heap": 816096,
+        "stack": 3144,
+        "size": 208
+      }
+    },
+    "history/r5/examples/machine/swap_site.vt": {
+      "source": "53d31dc1cacc8c41a9261db3e44b1e39c353a2ff7540a9c158e92fd6bec1e909",
+      "program": "54f29e9027150b0065d5d53eefd50ccf15e8f314efb01a2d625064feaf25f6ff",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1308805,
+        "heap": 917696,
+        "stack": 3184,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1308505,
+        "heap": 917440,
+        "stack": 3184,
+        "size": 216
+      }
+    },
+    "history/r5/targets/Copy.vt": {
+      "source": "e336c17425acaeeac67c5834a4e8de963a67d116a2f87cf3cb3036c13cf60912",
+      "program": "ad1b899fe116dbf57cad896daedf839094a0ad860ac8495ac01794d6a23ac032",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27887978,
+        "heap": 2097152,
+        "stack": 3328,
+        "size": 3992
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27886165,
+        "heap": 2097152,
+        "stack": 3328,
+        "size": 3992
+      }
+    },
+    "history/r5/targets/Indirect.vt": {
+      "source": "1739c8a73067d40be08393c701e9301dafbf7e2ae67af022b387249c26873be2",
+      "program": "33163caaf43350bc077044e422a0253905b1497b777b18b662fde2d4ac3bb958",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28284188,
+        "heap": 2097152,
+        "stack": 3904,
+        "size": 4120
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28281228,
+        "heap": 2097152,
+        "stack": 3904,
+        "size": 4120
+      }
+    },
+    "history/r5/targets/Maze.vt": {
+      "source": "c423e4cda0272e2b64f0ab560e7d6f84e46a4397257601ed38d4ce629f5c291e",
+      "program": "65ae96906ea68063718958dd4c6769b197fb7e466929a16b54e32955d64022ef",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 38757489,
+        "heap": 2097152,
+        "stack": 4176,
+        "size": 8696
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 38755489,
+        "heap": 2097152,
+        "stack": 4176,
+        "size": 8696
+      }
+    },
+    "history/r5/targets/Positions.vt": {
+      "source": "74dcc0e322447a690f1623231c510a0e30b33b66480b012fd6e4396458a3481d",
+      "program": "6475a7db10700459c0ddf9dac2163d255c23b174bcef4174b2557ac5587e4640",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 48633761,
+        "heap": 2097152,
+        "stack": 5552,
+        "size": 12896
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 48632703,
+        "heap": 2097152,
+        "stack": 5552,
+        "size": 12896
+      }
+    },
+    "history/r5/targets/Swap.vt": {
+      "source": "177983cc629d362ccb3f939925d45cb2249a6a8100b851511bde6e46d5495901",
+      "program": "0780e09b1de015cbfff3d4a6a4c9a0028f575f2e8eb49e8960a0c6cc1d64eb80",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1324386,
+        "heap": 924576,
+        "stack": 3144,
+        "size": 216
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1324086,
+        "heap": 924320,
+        "stack": 3144,
+        "size": 216
+      }
+    },
+    "history/r5/rules/Form.vt": {
+      "source": "f080448af1bf73f76be4a453b080f2fdb2b562b85bb211b53bd2e257a70aead0",
+      "program": "9c64a43d3d864260bccc31aa51563961dd66e8bd7a74a7cf5607cc0d65a41115",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 84606393,
+        "heap": 4194304,
+        "stack": 4832,
+        "size": 36072
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 84604608,
+        "heap": 4194304,
+        "stack": 4832,
+        "size": 36072
+      }
+    },
+    "history/r5/rules/Move.vt": {
+      "source": "d2245fd3d07b7b6a1814194e0fd0c82423a0daaf63f4c2799a35d56b3215967e",
+      "program": "bb0a166f4e0af636e663193bfa4fb8338e8c09c461ebbb68049e518b0fd3a640",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 96995871,
+        "heap": 4194304,
+        "stack": 5480,
+        "size": 45176
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 96993633,
+        "heap": 4194304,
+        "stack": 5480,
+        "size": 45176
+      }
+    },
+    "history/r5/rules/Positions.vt": {
+      "source": "397a7349d2a71b448d433247cbfce8c7945b2b93cf5a702f1e248cdc51b5b136",
+      "program": "bc8dbca8a7031009e4ab65eed66331a14a2f90f736939521d8511f42c54b4c56",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 48185696,
+        "heap": 2097152,
+        "stack": 5552,
+        "size": 12584
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 48184206,
+        "heap": 2097152,
+        "stack": 5552,
+        "size": 12584
+      }
+    },
+    "history/r5/tree/Maze.vt": {
+      "source": "7304cc0676b7d26ca0456485112b2628d15dfe20686e30ab1d41b879a8694f3a",
+      "program": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 38331312,
+        "heap": 2097152,
+        "stack": 4152,
+        "size": 8816
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 38328352,
+        "heap": 2097152,
+        "stack": 4152,
+        "size": 8816
+      }
+    },
+    "tools/Publish.vt": {
+      "source": "890de79e2fc860e4706a45ed7d129a4ff8fcff0a4babba8e63039dd887a44bfb",
+      "program": "73faba0c9e5e1b5b261f5a480028c5ccea01bfd3d135ca2d4f706212d14e0ff4",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30710997,
+        "heap": 2097152,
+        "stack": 5608,
+        "size": 4136
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 30709208,
+        "heap": 2097152,
+        "stack": 5608,
+        "size": 4136
+      }
+    },
+    "tools/Migrate.vt": {
+      "source": "2acb5492382b0e63cd767b25b630d7e71b7fba6cc2c1285f5d4544329d2b8bad",
+      "program": "09f9093f0faa090a2ffc5741bdc0ddafea7eb4e3526e48f95e7252d099c2b557",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 50300452,
+        "heap": 2097152,
+        "stack": 5840,
+        "size": 11280
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 50299200,
+        "heap": 2097152,
+        "stack": 5840,
+        "size": 11280
+      }
+    },
+    "tests/runtime/DoubleReverse.vt": {
+      "source": "b1db0dc4e6dc24fb4e6382691c4ac6c9435875d7473ab795432cb9ae04bb3e04",
+      "program": "22d273cc35e4e5a652e840b8249dce6a882d72a28901a4dc8b448128d2d8517d",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25683267,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2856
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25681418,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2856
+      }
+    },
+    "tests/runtime/Fields.vt": {
+      "source": "7b0aaecbb85ca148073e6caa555782c02ce26413f401193a93226c794f706e3c",
+      "program": "1579a6b10c46ce73b327c7b9def3930c2bd0197a2cda51cb0c400caf8ece010c",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25813209,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 3192
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25810762,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 3192
+      }
+    },
+    "tests/runtime/FreeList.vt": {
+      "source": "ebec857a65f69748ffc1d1ad5cc0bdb694b747e4eeff6df76826023d1122c3ce",
+      "program": "8c210f4c6947d98127967da486b38add7f4ba560a79ac2532bb592458774631c",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 29927232,
+        "heap": 2097152,
+        "stack": 3352,
+        "size": 5232
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 29923122,
+        "heap": 2097152,
+        "stack": 3352,
+        "size": 5232
+      }
+    },
+    "tests/runtime/LateFailure.vt": {
+      "source": "a1d9e91230868ea7f950880d92c6a26c7d55758a7d4de8803ccd760cd0a48bfb",
+      "program": "457abf7940037cb03e0d91af87f3f553f4f6a75eebb7ccb665df6e64b32e576e",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25157709,
+        "heap": 2097152,
+        "stack": 3792,
+        "size": 2744
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25156090,
+        "heap": 2097152,
+        "stack": 3792,
+        "size": 2744
+      }
+    },
+    "tests/runtime/NoRead.vt": {
+      "source": "2dda3077b423db9eec3c0207059f0ae887716d262ed9fa21224c81c5409b3ada",
+      "program": "dcb80f3f6b2e753fd428f81045b392882e43ec3b62f02916dd19f09c3bc5a410",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1526037,
+        "heap": 927264,
+        "stack": 5144,
+        "size": 192
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 1525737,
+        "heap": 927008,
+        "stack": 5144,
+        "size": 192
+      }
+    },
+    "tests/runtime/Publish.vt": {
+      "source": "085e25b48cff38cc211576537270fd694d421972838ab4ee1d15bc4f84c64351",
+      "program": "e57ac431f74a8d70c9705d74f79483949156f03fcd7b7bad9f7a97348d3810b2",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25331411,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2832
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25328387,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2832
+      }
+    },
+    "tests/runtime/Reverse.vt": {
+      "source": "6ada7f00cbbc584b1340b2fb682f81b2964d2dcc95b1149d74c7dc12d461cee6",
+      "program": "72ae5d77fa51adc8037298e74be7d9fca186d54423b08c48d32235a712ac0d4b",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25529715,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2800
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25526470,
+        "heap": 2097152,
+        "stack": 2640,
+        "size": 2800
+      }
+    },
+    "tests/runtime/Sharing.vt": {
+      "source": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
+      "program": "3a29b2fe874e22218e0ba22197a777314b00c3e1d08eee7724459af3ca23f9eb",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28183647,
+        "heap": 2097152,
+        "stack": 3920,
+        "size": 3688
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 28182441,
+        "heap": 2097152,
+        "stack": 3920,
+        "size": 3688
+      }
+    },
+    "tests/runtime/Unobserved.vt": {
+      "source": "b49a74182f5d00e3393a9912641a6ee605fcb82384499dcac014ee9df6d57321",
+      "program": "a29941abdc14dc00d027498337b0912145fb5b3e13471bec4e2520f2577f6a19",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27884891,
+        "heap": 2097152,
+        "stack": 4152,
+        "size": 3984
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 27883037,
+        "heap": 2097152,
+        "stack": 4152,
+        "size": 3984
+      }
+    },
+    "tests/runtime/Versions.vt": {
+      "source": "e35b1dbc788399784a53eec40957652aaaffc37286283a92ed782be01605880e",
+      "program": "191b6459957aa23a7214fb2d8121c6694c830ce11a27875a8a58ba04f64f4fc3",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 5581423,
+        "heap": 1048576,
+        "stack": 5232,
+        "size": 224
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 5580056,
+        "heap": 1048576,
+        "stack": 5232,
+        "size": 224
+      }
+    },
+    "tests/runtime/Walk.vt": {
+      "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
+      "program": "5caf192a7544d0b52cd4bb2b989407ed1e36ff5169c7f83b296d8f9618704759",
+      "enabled": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25754130,
+        "heap": 2097152,
+        "stack": 3752,
+        "size": 2936
+      },
+      "closed": {
+        "status": 0,
+        "marker": -1,
+        "steps": 25751456,
+        "heap": 2097152,
+        "stack": 3752,
+        "size": 2936
+      }
+    }
+  },
+  "opt_in": {
+    "old-words": {
+      "text": "9cc6f23e64269bf5473563b9a0d5f8aac283c6544e147417820d3f6cfbdcd8a1",
+      "enabled": {
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "source": "9cc6f23e64269bf5473563b9a0d5f8aac283c6544e147417820d3f6cfbdcd8a1",
+        "elf": "047ec88c22bd2396e7129f2d9cec6f2ae1a2feae51b53566859794403e3f1935",
+        "seconds": 0.096,
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 24503345,
+          "heap": 2097152,
+          "stack": 2640,
+          "size": 2624
+        }
+      },
+      "closed": {
+        "status": 1,
+        "marker": 0,
+        "steps": 5021,
+        "heap": 4576,
+        "stack": 424,
+        "size": 0
+      },
+      "runs": [
+        {
+          "input": "7a",
+          "output": "417a",
+          "stats": {
+            "status": 0,
+            "marker": -1,
+            "steps": 228,
+            "heap": 64,
+            "stack": 0,
+            "size": 2
+          }
+        }
+      ]
+    },
+    "legacy-crlf": {
+      "text": "e6e6c5685d087aab17e99abdbdaf8de18dd148843bbe3ca9ce8945ea918832aa",
+      "enabled": {
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "source": "e6e6c5685d087aab17e99abdbdaf8de18dd148843bbe3ca9ce8945ea918832aa",
+        "elf": "065a61896c58e0fa25cd4e4b1635c0066ab783db00be0bf6df163251a669309c",
+        "seconds": 0.104,
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 23644685,
+          "heap": 2097152,
+          "stack": 2640,
+          "size": 2608
+        }
+      },
+      "closed": {
+        "status": 1,
+        "marker": 0,
+        "steps": 4879,
+        "heap": 4448,
+        "stack": 424,
+        "size": 0
+      },
+      "runs": [
+        {
+          "input": "",
+          "output": "41",
+          "stats": {
+            "status": 0,
+            "marker": -1,
+            "steps": 141,
+            "heap": 32,
+            "stack": 0,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "projection-lf": {
+      "text": "12d63ce8e254ca8b404ea3c5528f3c872e4a6cdd9a4c57b446992554593ce3f7",
+      "enabled": {
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "source": "12d63ce8e254ca8b404ea3c5528f3c872e4a6cdd9a4c57b446992554593ce3f7",
+        "elf": "0326bee11150508b92e0fce1d4fc0fa1caff4ababaa6ac94c6d5210ec87c75e5",
+        "seconds": 0.111,
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 25306287,
+          "heap": 2097152,
+          "stack": 2640,
+          "size": 2888
+        }
+      },
+      "closed": {
+        "status": 1,
+        "marker": 0,
+        "steps": 6971,
+        "heap": 6176,
+        "stack": 424,
+        "size": 0
+      },
+      "runs": [
+        {
+          "input": "",
+          "output": "41",
+          "stats": {
+            "status": 0,
+            "marker": -1,
+            "steps": 335,
+            "heap": 224,
+            "stack": 16,
+            "size": 1
+          }
+        }
+      ]
+    },
+    "projection-crlf": {
+      "text": "6915f5f739d526f5694cde0296aa9bfd0eb519f10fd873ad6db647ef76e13bcd",
+      "enabled": {
+        "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+        "source": "6915f5f739d526f5694cde0296aa9bfd0eb519f10fd873ad6db647ef76e13bcd",
+        "elf": "0326bee11150508b92e0fce1d4fc0fa1caff4ababaa6ac94c6d5210ec87c75e5",
+        "seconds": 0.102,
+        "guest": {
+          "status": 0,
+          "marker": -1,
+          "steps": 25306752,
+          "heap": 2097152,
+          "stack": 2640,
+          "size": 2888
+        }
+      },
+      "closed": {
+        "status": 1,
+        "marker": 0,
+        "steps": 7219,
+        "heap": 6368,
+        "stack": 424,
+        "size": 0
+      },
+      "runs": [
+        {
+          "input": "",
+          "output": "41",
+          "stats": {
+            "status": 0,
+            "marker": -1,
+            "steps": 335,
+            "heap": 224,
+            "stack": 16,
+            "size": 1
+          }
+        }
+      ]
+    }
+  }
+}

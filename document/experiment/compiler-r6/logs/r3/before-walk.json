@@ -1,0 +1,194 @@
+{
+  "loop": "dc3712e8d7d5d5df9313be32a7f0965c928286c361777f28855f02278f1b3020",
+  "build": {
+    "compiler": "789677a3ff6a09dc1e5f9f2e9ef4210a9abe2d701fd436932a186bb6aeccd17b",
+    "source": "f5798cfa1862af0558f820d3eaf79d0d719b3c56f8e6eaa1bde3d264701f4805",
+    "elf": "b8b044e1ff8bcc18e3d468200f7421867370537419db7434ce6965fe3ba143ef",
+    "seconds": 0.462,
+    "guest": {
+      "status": 0,
+      "marker": -1,
+      "steps": 58833267,
+      "heap": 2097152,
+      "stack": 24192,
+      "size": 11920
+    }
+  },
+  "cases": {
+    "empty": {
+      "status": 1,
+      "marker": 0,
+      "steps": 267,
+      "heap": 96,
+      "stack": 40,
+      "size": 0
+    },
+    "empty-fields": {
+      "status": 0,
+      "marker": -1,
+      "steps": 5017,
+      "heap": 3488,
+      "stack": 184,
+      "size": 1
+    },
+    "unused": {
+      "status": 1,
+      "marker": 66,
+      "steps": 1436,
+      "heap": 928,
+      "stack": 184,
+      "size": 0
+    },
+    "first-a": {
+      "status": 1,
+      "marker": 65,
+      "steps": 1081,
+      "heap": 832,
+      "stack": 168,
+      "size": 0
+    },
+    "first-b": {
+      "status": 1,
+      "marker": 66,
+      "steps": 1101,
+      "heap": 832,
+      "stack": 168,
+      "size": 0
+    },
+    "pattern-a": {
+      "status": 1,
+      "marker": 65,
+      "steps": 944,
+      "heap": 640,
+      "stack": 176,
+      "size": 0
+    },
+    "pattern-b": {
+      "status": 1,
+      "marker": 66,
+      "steps": 964,
+      "heap": 640,
+      "stack": 176,
+      "size": 0
+    },
+    "pair-a": {
+      "status": 1,
+      "marker": 65,
+      "steps": 1076,
+      "heap": 672,
+      "stack": 168,
+      "size": 0
+    },
+    "pair-b": {
+      "status": 1,
+      "marker": 66,
+      "steps": 1096,
+      "heap": 672,
+      "stack": 168,
+      "size": 0
+    },
+    "spine-a": {
+      "status": 1,
+      "marker": 65,
+      "steps": 1087,
+      "heap": 640,
+      "stack": 168,
+      "size": 0
+    },
+    "spine-b": {
+      "status": 1,
+      "marker": 66,
+      "steps": 1107,
+      "heap": 640,
+      "stack": 168,
+      "size": 0
+    },
+    "spine-only": {
+      "status": 1,
+      "marker": 66,
+      "steps": 1103,
+      "heap": 544,
+      "stack": 168,
+      "size": 0
+    },
+    "same-name": {
+      "status": 1,
+      "marker": 65,
+      "steps": 1616,
+      "heap": 896,
+      "stack": 184,
+      "size": 0
+    },
+    "missing-entry": {
+      "status": 0,
+      "marker": -1,
+      "steps": 2998,
+      "heap": 1952,
+      "stack": 168,
+      "size": 1
+    },
+    "interleaved": {
+      "status": 1,
+      "marker": 66,
+      "steps": 1814,
+      "heap": 1152,
+      "stack": 184,
+      "size": 0
+    }
+  },
+  "shared": {
+    "3": {
+      "steps": 10535,
+      "allocated": 7008,
+      "stack": 216,
+      "published": 18,
+      "walks": 1
+    },
+    "32": {
+      "steps": 103654,
+      "allocated": 69184,
+      "stack": 664,
+      "published": 163,
+      "walks": 1
+    },
+    "128": {
+      "steps": 411910,
+      "allocated": 275008,
+      "stack": 2200,
+      "published": 643,
+      "walks": 1
+    },
+    "512": {
+      "steps": 2015296,
+      "allocated": 1098304,
+      "stack": 8344,
+      "published": 2563,
+      "walks": 1
+    }
+  },
+  "witness": {
+    "slot": 268435648,
+    "generation": 7,
+    "events": [
+      "claim",
+      "construct",
+      "force",
+      "install",
+      "published",
+      "restore"
+    ],
+    "children": [
+      1299,
+      1309
+    ],
+    "proof": 1454,
+    "reused": [
+      1519,
+      1904,
+      1970,
+      2355,
+      2421
+    ],
+    "walks": 1
+  }
+}

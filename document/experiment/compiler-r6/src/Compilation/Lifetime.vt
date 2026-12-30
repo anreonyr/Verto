@@ -1,0 +1,126 @@
+
+;; A transfer may overwrite a position after the last use of its old version.
+
+;; Substitute positions in the value language before choosing packets.
+;; Only LoadValue builds a Fork that survived all the projections.
+AtView
+    [?InputRoot, v] => v
+    [[?HeadPath, p], v] => LeftOf AtView [p, v]
+    [[?TailPath, p], v] => RightOf AtView [p, v]
+    [[?Fork, a, b], v] => Fork [AtView [a, v], AtView [b, v]]
+    [[?Delay, k, x], v] => Delay [k, AtView [x, v]]
+    [[?Jump, k, x], v] => Jump [k, AtView [x, v]]
+    [[?Open, x], v] => Open [AtView [x, v]]
+    [[?PairTest, x], v] => PairTest [AtView [x, v]]
+    [[?Leaves, x], v] => Leaves [AtView [x, v]]
+    [[?CompareTree, x, y], v] => CompareTree [AtView [x, v], AtView [y, v]]
+    [x, _] => x
+
+;; An edge supplies the new view. Skip unchanged destinations on this edge.
+;; Distinct local indices have distinct first octets.
+Transfers
+    [[?Fork, l, r], x, more] => Transfers [l, LeftOf x, Transfers [r, RightOf x, more]]
+    [[?Local, [i : _]], [?Local, [i : _]], more] => more
+    [[?Local, i], x, more] => [[i, x, Reads [OriginOf [x]]] : more]
+    [_, _, more] => more
+
+FirstValues
+    [one :: [[_, _, _]], rest] => Transfer [one, rest]
+    [[[_, x, _] : more], rest] => LoadValue [x, [BeginSlots : Initialize [more, rest]]]
+
+Initialize
+    [~, rest] => rest
+    [[[_, x, _] : more], rest] => LoadValue [x, [Save : Initialize [more, rest]]]
+
+;; Expose one step of the correspondence. A singleton is an existing
+;; position. A projection does not demand its source. Reserve creates a
+;; new result, Inspect is a barrier. Suspend captures only its input.
+OriginOf
+    [[?Local, i]] => [i]
+    [?InputRoot] => [InputRoot]
+    [?Nil] => [Nil]
+    [[?HeadPath, ?InputRoot]] => [FromHead]
+    [[?TailPath, ?InputRoot]] => [FromTail]
+    [[?Constant, k]] => [Literal [k]]
+    [[?HeadPath, x]] => [LeftRef, x]
+    [[?TailPath, x]] => [RightRef, x]
+    [[?Open, x]] => [Inspect, x]
+    [[?Leaves, x]] => [Inspect, x]
+    [[?PairTest, x]] => [Inspect, x]
+    [[?Delay, _, x]] => [Reserve, x]
+    [[?Jump, _, x]] => [Invoke, x]
+    [[?Fork, l, r]] => [Reserve, l, r]
+    [[?CompareTree, l, r]] => [Inspect, l, r]
+    [_] => ~
+
+;; An edge supplies its destination, expression and ordered reads.
+;; The result starts at its write. Only projections can disappear
+;; from this view. A singleton has no demand and at most one old local.
+;; A missing description keeps every old position alive.
+Reads
+    [[?LeftRef, x]] => Reads [OriginOf [x]]
+    [[?RightRef, x]] => Reads [OriginOf [x]]
+    [site :: [_]] => site
+    [[op, x]] => [op, Reads [OriginOf [x]]]
+    [[op, x, y]] => [op, Reads [OriginOf [x]], Reads [OriginOf [y]]]
+    [~] => ~
+
+Remaining
+    [_, ~, _] => Yes
+    [i, [[i : _]], _] => Yes
+    [_, [_], next] => next
+    [i, [_, x], next] => Remaining [i, x, next]
+    [i, [_, x, y], next] => Remaining [i, x, Remaining [i, y, next]]
+
+LaterRead
+    [_, ~, next] => next
+    [i, [[_, _, uses] : more], next] => Remaining [i, uses, LaterRead [i, more, next]]
+
+Transfer
+    [~, rest] => TakeWord [InputRoot, rest]
+    [[[i, x, _]], rest] => LoadValue [x, [Store [i] : rest]]
+    [moves :: [[[a : _], _, _] : more], rest] => CommitAt [LaterRead [a, more, No], moves, rest]
+
+CommitAt
+    [?No, [[i, x, _] : more], rest] => PlaceValue [i, x, Transfer [more, rest]]
+    [?Yes, moves, rest] => CanOrder [moves, moves, rest]
+
+PlaceValue
+    [i, [?Local, j], rest] => [Relay [j, i] : rest]
+    [i, x, rest] => LoadValue [x, [Store [i] : rest]]
+
+;; Cross a computation in source order. A pending result survives nested calls.
+HoldValue [i, x, more, rest] => LoadValue [x, [Save : Transfer [more, [PopValue, Store [i] : rest]]]]
+
+;; Permute only independent paths. Even a capture or allocation remains
+;; in source order. A conflict across it needs an unfinished destination.
+CanOrder
+    [~, moves, rest] => Drain [moves, ~, No, rest]
+    [[[_, _, [_]] : more], moves, rest] => CanOrder [more, moves, rest]
+    [_, [[i, x, _] : more], rest] => HoldValue [i, x, more, rest]
+
+;; Peel every destination with no remaining reader, including fan-out.
+;; A complete pass with no such destination leaves disjoint cycles.
+Drain
+    [~, pending, ?Yes, rest] => Drain [pending, ~, No, rest]
+    [~, pending, ?No, rest] => Circuits [pending, rest]
+    [[row :: [[a : _], _, _] : more], pending, progress, rest]
+        => CanWrite [LaterRead [a, more, LaterRead [a, pending, No]], row, more, pending, progress, rest]
+
+CanWrite
+    [?Yes, row, more, pending, progress, rest] => Drain [more, [row : pending], progress, rest]
+    [?No, [i, x, _], more, pending, _, rest] => PlaceValue [i, x, Drain [more, pending, Yes, rest]]
+
+;; Removing a whole cycle cannot make any other cycle writable.
+Circuits
+    [~, rest] => TakeWord [InputRoot, rest]
+    [[[i, x, [root]] : more], rest] => PlaceValue [Head, x, Vacant [root, i, more, ~, rest]]
+
+;; The saved result lives in Head until the final reader frees its destination.
+;; Follow the newly vacant position. Reuse Head for the next cycle.
+Vacant
+    [[a : _], end :: [a : _], more, skipped, rest]
+        => [Relay [Head, end] : Circuits [Turn [skipped, more], rest]]
+    [[a : _], end, [[i :: [a : _], x, [root]] : more], skipped, rest]
+        => PlaceValue [i, x, Vacant [root, end, Turn [skipped, more], ~, rest]]
+    [i, end, [row : more], skipped, rest] => Vacant [i, end, more, [row : skipped], rest]

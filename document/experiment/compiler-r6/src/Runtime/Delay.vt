@@ -1,0 +1,67 @@
+InspectValue OpenDelay PublishValue PublishPair RestoreDelay GivePair ReturnPair DeferredEntry PublishKind ClearDelayArgument ClearDeferredEntry
+
+;; Observe the current kind. A reader of an already published value
+;; returns through its own continuation. A pending reader retains the
+;; destination across the entire call, including collections.
+ObserveValue ~ => [
+    Cell { ObservedTag FieldValue [CurrentValue, SlotTag] },
+    CallBlock [ReaderReturn, [InspectValue]]
+]
+
+ForceDelay ~ => [
+    At [InspectValue],
+    When [EqualTo [ObservedTag, DelayTag], [OpenDelay]],
+    BackTo ReaderReturn,
+
+    At [OpenDelay],
+    SuspendReader ~,
+    Cell { DeferredEntry FieldValue [CurrentValue, DeferredRule] },
+    Cell { ActiveArgument FieldValue [CurrentValue, DelayArgument] },
+    Cell { CurrentValue ActiveArgument },
+    ContinueAt DeferredEntry
+]
+
+;; A pair returned directly to a waiting reader needs no second slot.
+;; The ordinary call path has no such destination and must build a pair.
+ReturnPairValue ~ => Concat [
+    [
+        At [GivePair],
+        Cell { DestinationNode FieldValue [StackTop, LastSaved] },
+        When [Smaller [DestinationNode, ArenaBase], [ReturnPair]],
+        At [PublishPair]
+    ],
+    AttachPair [DestinationNode, OwnerHead, CurrentValue],
+    [
+        Go [RestoreDelay],
+        At [ReturnPair],
+        CallBlock [ReaderReturn, [ConstructPair]],
+        Go [ReturnValue]
+    ]
+]
+
+;; Retire both captures before publishing. Nil has no children and an
+;; atom has no second child. Clear the unused destination words without
+;; reading those fields from the result. Keep the destination's mark.
+ShareValue ~ => [
+    At [PublishValue],
+    Cell { ObservedTag FieldValue [CurrentValue, SlotTag] },
+    When [EqualTo [ObservedTag, NilTag], [ClearDelayArgument]],
+    Cell { [DestinationNode, FirstChild] FieldValue [CurrentValue, FirstChild] },
+    When [EqualTo [ObservedTag, AtomTag], [ClearDeferredEntry]],
+    Cell { [DestinationNode, SecondChild] FieldValue [CurrentValue, SecondChild] },
+    Go [PublishKind],
+
+    At [ClearDelayArgument],
+    Cell { [DestinationNode, DelayArgument] Nothing },
+    At [ClearDeferredEntry],
+    Cell { [DestinationNode, DeferredRule] Nothing },
+    At [PublishKind],
+    Cell { [DestinationNode, SlotTag] ObservedTag },
+
+    At [RestoreDelay],
+    RestoreReader ~,
+    Cell { ObservedTag FieldValue [CurrentValue, SlotTag] },
+    BackTo ReaderReturn
+]
+
+Sharing ~ => Concat [ForceDelay ~, ReturnPairValue ~, ShareValue ~]

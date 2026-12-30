@@ -1,0 +1,165 @@
+{
+  "module": "7bbe115dc8b6b09267509540946eae14d25d0fea5b2b4261875dae3ecc78804f",
+  "compiler": "ab95dbeeb6726857c6fd031a630d6f3a636e27d1fd7ca39c7540f899fd415293",
+  "image": "72a5123d320bc58355e90ddf161b8f13a76b5e039fd5035aab6cc5a1c3235a8a",
+  "samples": {
+    "code": {
+      "0": {
+        "words": 0,
+        "labels": 0,
+        "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 0,
+        "marker": -1,
+        "steps": 322,
+        "heap": 160,
+        "stack": 80,
+        "size": 0
+      },
+      "63": {
+        "words": 63,
+        "labels": 0,
+        "output": "a76cc0fe57670f040ccf11a30c2c0fcc353ce104cb07d15920d46f0f9d031cee",
+        "status": 0,
+        "marker": -1,
+        "steps": 40610,
+        "heap": 20448,
+        "stack": 128,
+        "size": 127
+      },
+      "64": {
+        "words": 64,
+        "labels": 0,
+        "output": "36be73a660c53ba14a518e96aa0c9747a3bbad62ebbc000cdd61e66ca74e3913",
+        "status": 0,
+        "marker": -1,
+        "steps": 40934,
+        "heap": 20672,
+        "stack": 128,
+        "size": 128
+      },
+      "499": {
+        "words": 499,
+        "labels": 0,
+        "output": "f2da840a7b902486229ed1cfc81974b4977430db72c16a83e9e71a85b4ae18d8",
+        "status": 0,
+        "marker": -1,
+        "steps": 317143,
+        "heap": 159968,
+        "stack": 128,
+        "size": 999
+      },
+      "500": {
+        "words": 500,
+        "labels": 0,
+        "output": "e42cdc629871872c9731c3aac402944f6ca13eedc6f388d442ac43cc27636039",
+        "status": 0,
+        "marker": -1,
+        "steps": 317467,
+        "heap": 160192,
+        "stack": 128,
+        "size": 1000
+      },
+      "4095": {
+        "words": 4095,
+        "labels": 0,
+        "output": "a5ebb6a3a95a26f3069a34ab0ed6894a9b60cdd004aef1ec64153826485ab8df",
+        "status": 0,
+        "marker": -1,
+        "steps": 3065067,
+        "heap": 1048576,
+        "stack": 128,
+        "size": 8191
+      },
+      "4096": {
+        "words": 4096,
+        "labels": 0,
+        "output": "55c2dc0c672bc86ac3bac75a240c32698f5afbc7d4acb170af71a616f60ee1e0",
+        "status": 0,
+        "marker": -1,
+        "steps": 3065496,
+        "heap": 1048576,
+        "stack": 128,
+        "size": 8192
+      }
+    },
+    "stream": {
+      "0": {
+        "words": 0,
+        "labels": 1,
+        "output": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "status": 0,
+        "marker": -1,
+        "steps": 899,
+        "heap": 480,
+        "stack": 120,
+        "size": 2
+      },
+      "63": {
+        "words": 63,
+        "labels": 64,
+        "output": "2bc7b82fda285e08029ab85717a42570c26123d7b010387b7fda85bd6fa5b3dc",
+        "status": 0,
+        "marker": -1,
+        "steps": 74487,
+        "heap": 38880,
+        "stack": 128,
+        "size": 255
+      },
+      "64": {
+        "words": 64,
+        "labels": 65,
+        "output": "a7f426064abd53810ea9c964820fbdd216f73e37e2aaee6117a982f4e3039d98",
+        "status": 0,
+        "marker": -1,
+        "steps": 75299,
+        "heap": 39392,
+        "stack": 128,
+        "size": 258
+      },
+      "499": {
+        "words": 499,
+        "labels": 500,
+        "output": "3179011fe7356fcb5ac41a345b13061258c04907a7f24432b09478ba480c9fec",
+        "status": 0,
+        "marker": -1,
+        "steps": 581337,
+        "heap": 303968,
+        "stack": 128,
+        "size": 1999
+      },
+      "500": {
+        "words": 500,
+        "labels": 501,
+        "output": "a305220e8a14ae4a8ed70865dd084422a6c1787e9a5cc2f15fbcac11f3b34aef",
+        "status": 0,
+        "marker": -1,
+        "steps": 582149,
+        "heap": 304480,
+        "stack": 128,
+        "size": 2002
+      },
+      "4095": {
+        "words": 4095,
+        "labels": 4096,
+        "output": "de99cae6cfe36275acc38303c505edf0aa58cb925ed5966da514cf951c88322b",
+        "status": 0,
+        "marker": -1,
+        "steps": 6662918,
+        "heap": 1048576,
+        "stack": 128,
+        "size": 16383
+      },
+      "4096": {
+        "words": 4096,
+        "labels": 4097,
+        "output": "6166611ff9314c78e530f7248552385c5883a10c7002dfc6102928a04e631dd0",
+        "status": 0,
+        "marker": -1,
+        "steps": 6663925,
+        "heap": 1048576,
+        "stack": 128,
+        "size": 16386
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+Core PCs [('CompilePacket', 73168), ('Endpoint', 605768), ('Settle', 358096), ('Step', 358160), ('Apply', 358568), ('Connect', 359152), ('Join', 358944), ('Next', 357768), ('ProgramImage', 73432)]
+targets/Copy.vt [('CompilePacket', 1), ('Endpoint', 2), ('Settle', 2), ('Step', 2), ('Apply', 1), ('Connect', 4), ('Join', 1), ('Next', 2), ('ProgramImage', 1), ('SitePart', 0), ('CellPart', 0), ('Triple', 0)]
+targets/Swap.vt [('CompilePacket', 1), ('Endpoint', 2), ('Settle', 2), ('Step', 2), ('Apply', 1), ('Connect', 4), ('Join', 1), ('Next', 2), ('ProgramImage', 1), ('SitePart', 0), ('CellPart', 0), ('Triple', 0)]
+targets/Positions.vt [('CompilePacket', 1), ('Endpoint', 2), ('Settle', 2), ('Step', 2), ('Apply', 1), ('Connect', 4), ('Join', 1), ('Next', 2), ('ProgramImage', 1), ('SitePart', 0), ('CellPart', 0), ('Triple', 0)]
+examples/Cells.vt [('CompilePacket', 1), ('Endpoint', 2), ('Settle', 2), ('Step', 2), ('Apply', 1), ('Connect', 4), ('Join', 1), ('Next', 2), ('ProgramImage', 1), ('SitePart', 0), ('CellPart', 0), ('Triple', 0)]
+tests/legacy-parts.vt [('CompilePacket', 1), ('Endpoint', 2), ('Settle', 2), ('Step', 2), ('Apply', 1), ('Connect', 4), ('Join', 1), ('Next', 2), ('ProgramImage', 1), ('SitePart', 1), ('CellPart', 1), ('Triple', 3)]
+release/Verto.vt [('CompilePacket', 1), ('Endpoint', 2), ('Settle', 2), ('Step', 2), ('Apply', 1), ('Connect', 4), ('Join', 1), ('Next', 2), ('ProgramImage', 1), ('SitePart', 1), ('CellPart', 0), ('Triple', 1)]
+PASS original 21 lines, one copy and real instruction visits. Legacy projection limited to v1.

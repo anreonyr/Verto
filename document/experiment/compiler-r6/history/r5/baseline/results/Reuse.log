@@ -1,0 +1,18 @@
+v14 8416 76975959 3165760 192 6638d951246cc42ba1ba61b83a77130546f3df2bf8c79ae332efe3a930a37d82
+v15 8416 71479836 3165760 192 6638d951246cc42ba1ba61b83a77130546f3df2bf8c79ae332efe3a930a37d82
+normal 0 69 76 { first: 13, again: 791, x: 268468256, y: 268477760 } { first: 96629, freed: 1168557, claimed: 1247470, again: 1247810 }
+normal 0 72 82 { first: 13, again: 791, x: 268468256, y: 268477760 } { first: 96629, freed: 1168557, claimed: 1247470, again: 1247810 }
+normal 1 69 76 { first: 13, again: 791, x: 268468256, y: 268477760 } { first: 96837, freed: 1179730, claimed: 1259333, again: 1259688 }
+normal 1 72 82 { first: 13, again: 791, x: 268468256, y: 268477760 } { first: 96837, freed: 1179730, claimed: 1259333, again: 1259688 }
+4K 0 69 76 { first: 2, again: 8, x: 268439584, y: 268441344 } { first: 13321, freed: 18429, claimed: 22564, again: 22904 }
+4K 0 72 82 { first: 2, again: 8, x: 268439584, y: 268441344 } { first: 13321, freed: 18429, claimed: 22564, again: 22904 }
+4K 1 69 76 { first: 2, again: 8, x: 268439584, y: 268441344 } { first: 13364, freed: 18517, claimed: 22682, again: 23037 }
+4K 1 72 82 { first: 2, again: 8, x: 268439584, y: 268441344 } { first: 13364, freed: 18517, claimed: 22682, again: 23037 }
+PASS {
+  cases: 28,
+  faults: 8,
+  mismatches: 16,
+  scans: 276,
+  reused: 92868,
+  observations: 29436
+}

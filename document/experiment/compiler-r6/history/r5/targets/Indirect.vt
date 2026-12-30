@@ -1,0 +1,12 @@
+
+;; A logical address can use a Cell's content without any physical load.
+Main input =>
+    [a, b] <- input
+    p <- Cell { (Register 'P') a }
+    addr <- Memory (#p)
+    x <- Cell { addr b }
+    ['M', old] <- &x
+    [old, #x]
+
+Register r => ['R', r]
+Memory a => ['M', a]

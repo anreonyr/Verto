@@ -1,0 +1,9 @@
+
+;; The two methods share the receiver, and add wraps at 64 bits.
+Main incoming => incoming -> Increment -> Swap
+
+@Registers [a, b]
+    Increment => $ { #a => Add [#a, 1] }
+    Swap => $ { #a => #b, #b => #a }
+
+Add [x, y] => ['+', x, y]

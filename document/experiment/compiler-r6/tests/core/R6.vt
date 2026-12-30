@@ -1,0 +1,25 @@
+Main
+    [76] => Output [Connect [[[~]], [65 : Fault ~]], ~]
+    [70] => Output [Connect [[[[~]]], [65 : Fault ~]], ~]
+    [op : bytes] => Run [op, Read bytes]
+
+Fault [x] => x
+Read
+    [48 : xs] => [~ : xs]
+    [49 : xs] => LeftPart Read xs
+    [c : xs] => [c : xs]
+LeftPart [x : xs] => Finish [x, Read xs]
+Finish [x, [y : xs]] => [[x : y] : xs]
+
+Run
+    [83, [x]] => Output [Step x, ~]
+    [65, [x]] => Output [Apply x, ~]
+    [67, [x]] => Output [Connect x, ~]
+    [74, [x]] => Output [Join x, ~]
+    [84, [x]] => Output [Settle x, ~]
+    [78, [x]] => Output [Next x, ~]
+
+Output
+    [~, xs] => [48 : xs]
+    [[a : b], xs] => [49 : Output [a, Output [b, xs]]]
+    [c, xs] => [c : xs]

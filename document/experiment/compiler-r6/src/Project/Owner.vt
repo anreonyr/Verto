@@ -1,0 +1,148 @@
+
+;; Each exported symbol has one owner. Qualify local references in that scope.
+
+;; Resolve the same spelling relative to the requesting instance. Its folder may be different.
+
+OneWord [[[key, _, _]], name :: key, ?No] => name
+
+;; The equality against the original lexeme also rejects extra tokens,
+;; comments and whitespace. NUL is reserved for the identity separator.
+UnitSymbol [octets] => OneWord [Public [octets], octets, ContainsFlat [0, octets]]
+
+WordsIn
+    [~, ~] => ~
+    [~, rev] => [UnitSymbol [Reverse rev]]
+    [[32 : more], ~] => WordsIn [more, ~]
+    [[32 : more], rev] => [UnitSymbol [Reverse rev] : WordsIn [more, ~]]
+    [[x : more], rev] => WordsIn [more, [x : rev]]
+
+Names [octets] => WordsIn [octets, ~]
+
+InvalidPart [c : _] => c
+
+Initial
+    [c, ?Letter] => c
+    [45, _] => 45
+    [95, _] => 95
+
+Following
+    [c, ?Digit] => c
+    [c, kind] => Initial [c, kind]
+
+Continuation
+    ~ => ~
+    [c : rest] => [Following [c, Kind c] : Continuation rest]
+
+;; A path component has a smaller alphabet than a source word.
+;; A dash here belongs to the path. Only a source number can have a sign.
+Component
+    [[95]] => InvalidPart ~
+    [[first : rest]] => [Initial [first, Kind first] : Continuation rest]
+
+UnitPath [folder, name] => Append [folder, [47 : name]]
+
+Components
+    [~, rev] => Component [Reverse rev]
+    [[47 : tail], rev] => UnitPath [Component [Reverse rev], Components [tail, ~]]
+    [[c : tail], rev] => Components [tail, [c : rev]]
+
+;; A project key is a nonempty list of names, separated by slash octets.
+;; Preserve separators in the key: Form alone forgets tuple boundaries.
+UnitAddress [text] => Components [text, ~]
+
+UnitSibling
+    [[~, _], path] => path
+    [[scope, _], path] => UnitPath [scope, path]
+
+Under
+    [~, leaf] => leaf
+    [group, leaf] => UnitPath [group, leaf]
+
+CleanSegment [name :: [_ : _], ?No, ?No] => name
+
+Segment [name] => CleanSegment [name, ContainsFlat [47, name], ContainsFlat [0, name]]
+
+Instance [name, a] => Segment [UnitSymbol [Text [name, a]]]
+
+PortName
+    [[46, 47 : rest]] => [46, 47 : UnitAddress [rest]]
+    [[47 : rest]] => [47 : UnitAddress [rest]]
+    [name] => UnitAddress [name]
+
+Ports
+    [~, table, _] => table
+    [[[port, owner] : rest], table, a]
+        => Ports [rest, Put [PortName [Text [port, a]], UnitAddress [Text [owner, a]], table], a]
+
+;; Instance identity, physical folder and local provider port are independent.
+Bindings
+    [~, table, _] => table
+    [[[owner, folder, selector, ports] : rest], table, a]
+        => Bindings [rest, Put [UnitAddress [Text [owner, a]], [UnitAddress [Text [folder, a]], Instance [selector, a], Ports [ports, ~, a]], table], a]
+
+NestedGroup
+    [?No, _] => ~
+    [?Yes, group] => group
+
+;; A local child or a nested sibling stays under the same logical root.
+;; An absolute reference or a peer at the top level starts a new root.
+GroupOf
+    [prefix :: [_ : _], _, _] => prefix
+    [~, [47 : _], _] => ~
+    [~, [46, 47 : _], [group, _]] => group
+    [~, _, [group, owner]] => NestedGroup [ContainsFlat [47, owner], group]
+
+LastPart
+    [~, leaf] => [~, leaf]
+    [[47 : prefix], leaf] => [Reverse prefix, leaf]
+    [[c : rest], leaf] => LastPart [rest, [c : leaf]]
+
+Parent [name] => LastPart [Reverse name, ~]
+
+;; A bare reference selects a sibling, ./ a child, / a root project.
+;; The caller chooses whether this is an instance or a physical address.
+Relative
+    [[46, 47 : path], base] => UnitPath [base, UnitAddress [path]]
+    [[47 : path], _] => UnitAddress [path]
+    [path, base] => UnitSibling [Parent [base], UnitAddress [path]]
+
+Target
+    [[key], _, _, _] => [~, key]
+    [~, port, prefix, ref :: [_, owner]] => [GroupOf [prefix, port, ref], Relative [port, owner]]
+
+SameNames
+    [owner, [key : rest], tail] => MoreNames [owner, rest, [[owner, key, key] : tail]]
+
+MoreNames
+    [_, ~, tail] => tail
+    [owner, names, tail] => SameNames [owner, names, tail]
+
+Imported
+    [owner, [words], a, tail] => SameNames [owner, Names [Text [words, a]], tail]
+    [owner, [key, alias], a, tail]
+        => [[owner, UnitSymbol [Text [key, a]], UnitSymbol [Text [alias, a]]] : tail]
+
+Links
+    [~, _] => ~
+    [[[provider : names] : rest], a] => Imported [PortName [Text [provider, a]], names, a, Links [rest, a]]
+
+Descriptions
+    [~, _, _] => ~
+    [[[owner, paths, shared, imports, out] : rest], files, a]
+        => [[UnitAddress [Text [owner, a]], SourcesOf [paths, files, a], Names [Text [shared, a]], Links [imports, a], Names [Text [out, a]]] : Descriptions [rest, files, a]]
+
+Description [[[owner, entry], units], files, alphabet]
+    => [UnitAddress [Text [owner, alphabet]], UnitSymbol [Text [entry, alphabet]], Descriptions [units, files, alphabet]]
+
+Unpack
+    ~ => ~
+    [?AtomTerm, [46]] => .
+    [?AtomTerm, [42]] => *
+    [?PairTerm, x, xs] => [Unpack x : Unpack xs]
+
+EvaluateProject [[text, files]]
+    => Description [Unpack Interpret [text, ~, [77, 97, 105, 110], ~], files, Alphabet [CodeRange ~]]
+
+;; Evaluate the project as ordinary Core. Its result contains only
+;; tuples, empty strings and ASCII literals. No project lexer.
+DescribeProject [octets] => EvaluateProject [PacketFiles [octets]]

@@ -1,0 +1,6 @@
+
+;; There is deliberately no read mapping for the discarded contents.
+Platform ~ => [['X', 'B']]
+Access ['w', 'X'] => ['M', 24, 8]
+Access ['r', 'B'] => ['R', 6, 'r']
+Main [destination, source] => [Cell { &destination #source }]

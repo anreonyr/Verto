@@ -1,0 +1,94 @@
+
+;; Track active visits and completed units separately so ordinary sharing is valid.
+
+;; Mark an entering instance before visiting its providers. A known instance closes a reference.
+
+AddOnce
+    [?Yes, _, keys] => keys
+    [?No, key, keys] => [key : keys]
+
+CheckOwners
+    [~, _, units] => Reverse units
+    [[[key, _] : rest], seen, units] => UsedOwner [Find [key, seen], rest, seen, units]
+
+UsedOwner [[_], rest, seen, units] => CheckOwners [rest, seen, units]
+
+Default [folder] => [folder, [77, 97, 105, 110], ~]
+
+Below
+    [[group, _], [route], _] => [group, route]
+    [[group, [folder, _, _]], ~, leaf] => [group, Default [UnitPath [folder, leaf]]]
+
+;; Resolve from the root, even if the parent was never visited. Only a
+;; binding on that root replaces its group for the whole logical tree.
+Location [owner, group, bindings] => AtLevel [Parent [owner], Find [owner, bindings], group, bindings]
+
+AtLevel
+    [[~, _], [route], _, _] => [~, route]
+    [[~, leaf], ~, group, _] => [group, Default [Under [group, leaf]]]
+    [[base, leaf], binding, group, bindings] => Below [Location [base, group, bindings], binding, leaf]
+
+;; A source expression names a local file, another supplied fragment,
+;; an ordered group, or the result of applying a program to octet inputs.
+;; Return ordered keys, plus pending reads, pending jobs and claimed slots.
+Include [key, keys] => AddOnce [ContainsFlat [key, keys], key, keys]
+
+FinishedUnit [[owner, folder, paths, atoms, out], [imports, [seen, units, missing]]]
+    => [seen, [[owner, folder, paths, atoms, imports, out] : units], missing]
+
+PortUsed
+    [key, [[key, _, _] : _], imports] => imports
+    [key, [_ : rest], imports] => PortUsed [key, rest, imports]
+
+CheckPorts
+    [~, imports] => imports
+    [[[key, _] : rest], imports] => CheckPorts [rest, PortUsed [key, imports, imports]]
+
+Edge [[prefix, port], names, rest] => [[PortName [port], prefix, names] : rest]
+
+CheckedPrefix [name :: valid, valid, port] => [name, port]
+
+;; Require the whole canonical prefix even when a binding replaces it.
+Qualified [prefix, port] => CheckedPrefix [UnitAddress [prefix], prefix, port]
+
+;; A qualified reference starts with a string of octets. In an ordinary
+;; two-letter name the first element is an octet and its head is a bit.
+Reference
+    [[prefix :: [[_ : _] : _], port], a] => Qualified [Text [prefix, a], Text [port, a]]
+    [port, a] => [~, Text [port, a]]
+
+;; Decode a direct dependency once, before expanding its imported names.
+Edges
+    [~, _] => ~
+    [[[ref : names] : rest], a] => Edge [Reference [ref, a], names, Edges [rest, a]]
+
+UnitAttach [provider, names, a, [tail, state]] => [Imported [provider, names, a, tail], state]
+
+;; For a fixed binding table the instance and effective group determine
+;; every path, including paths used by its own imports. Check both at joins.
+UnitVisit [[prefix, owner], env :: [_, _, bindings], state :: [seen, _, _]]
+    => Known [Find [owner, seen], owner, env, state, Location [owner, prefix, bindings]]
+
+Known
+    [[group], _, _, state, [group, _]] => state
+    [~, owner, env :: [_, a, _], [seen, units, missing], [group, route :: [folder, _, _]]]
+        => OpenFile [[group, owner], env, [[[owner, group] : seen], units, missing], route, UnitPath [folder, Text ["Project.vt", a]]]
+
+OpenFile [ref, env :: [files, _, _], state, route, key]
+    => OpenUnit [Find [key, files], ref, env, state, route, key]
+
+OpenUnit
+    [~, _, _, [seen, units, missing], _, key] => [seen, units, Include [key, missing]]
+    [[text], ref, env :: [_, a, _], state, [folder, selector, ports], _]
+        => Unit [ref, env, state, folder, ports, Unpack Interpret [text, ~, selector, ~], a]
+
+Unit [ref :: [_, owner], env, state, folder, ports, [paths, shared, imports, out], a]
+    => FinishedUnit [[owner, folder, paths, Names [Text [shared, a]], Names [Text [out, a]]], UnitReach [CheckPorts [ports, Edges [imports, a]], ref, ports, env, state]]
+
+UnitReach
+    [~, _, _, _, state] => [~, state]
+    [[[port, prefix, names] : rest], ref, ports, env, state]
+        => UnitFollow [Target [Find [port, ports], port, prefix, ref], names, rest, ref, ports, env, state]
+
+UnitFollow [next :: [_, provider], names, rest, ref, ports, env :: [_, a, _], state]
+    => UnitAttach [provider, names, a, UnitReach [rest, ref, ports, env, UnitVisit [next, env, state]]]

@@ -1,0 +1,7 @@
+
+;; The length of the input controls a real back edge in this one image.
+Main input => Walk input
+Walk ~ => ['O', 'K']
+Walk [x : xs] => Visit [Make [x, x], xs]
+Visit [[_, _], rest] => Walk rest
+Make pair => pair

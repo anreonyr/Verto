@@ -1,0 +1,6 @@
+
+Main xs => Hold (xs, Fault ~)
+Hold (xs, later) => xs
+    ~ => (65)
+    _ => later
+Fault (x) => (x)

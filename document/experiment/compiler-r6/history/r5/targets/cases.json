@@ -1,0 +1,502 @@
+[
+  {
+    "name": "demo",
+    "input": "#############\n#S..#...#..E#\n#.#.#.#.#.#.#\n#.#...#...#.#\n#.#####.###.#\n#.......#...#\n#############\n",
+    "expected": "RRDDRRUURRDDRRUURR"
+  },
+  {
+    "name": "edge",
+    "input": "S...#E\n#.#.#.\n#.....",
+    "expected": "RRRDDRRUU"
+  },
+  {
+    "name": "edge",
+    "input": "SE",
+    "expected": "R"
+  },
+  {
+    "name": "edge",
+    "input": "S#E",
+    "expected": ""
+  },
+  {
+    "name": "edge",
+    "input": "S.\n.E",
+    "expected": "RD"
+  },
+  {
+    "name": "edge",
+    "input": "E.\n.S\n",
+    "expected": "LU"
+  },
+  {
+    "name": "edge",
+    "input": "S\nE",
+    "expected": "D"
+  },
+  {
+    "name": "edge",
+    "input": "ES",
+    "expected": "L"
+  },
+  {
+    "name": "edge",
+    "input": "E\nS",
+    "expected": "U"
+  },
+  {
+    "name": "edge",
+    "input": "S\n#\nE",
+    "expected": ""
+  },
+  {
+    "name": "edge",
+    "input": "S..#\n.#.E",
+    "expected": "RRDR"
+  },
+  {
+    "name": "edge",
+    "input": "S...\n.##.\n..E.",
+    "expected": "DDRR"
+  },
+  {
+    "name": "edge",
+    "input": "S..",
+    "expected": ""
+  },
+  {
+    "name": "edge",
+    "input": "..E",
+    "expected": ""
+  },
+  {
+    "name": "edge",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "name": "edge",
+    "input": "S.\n\n.E",
+    "expected": ""
+  },
+  {
+    "name": "edge",
+    "input": "S#E\n...",
+    "expected": "DRRU"
+  },
+  {
+    "name": "edge",
+    "input": "S.#.E\n.....",
+    "expected": "RDRRRU"
+  },
+  {
+    "name": "edge",
+    "input": "S..\n...\n..E",
+    "expected": "RRDD"
+  },
+  {
+    "name": "edge",
+    "input": "###\n#S#\n###\n#E#\n###",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "###...E\n.S#.##.",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": ".E#\n...\n#.S\n##.\n...\n",
+    "expected": "LUU"
+  },
+  {
+    "name": "random",
+    "input": ".E.S.\n.####",
+    "expected": "LL"
+  },
+  {
+    "name": "random",
+    "input": "..#..\n..#..\nS.E..\n##.#.\n",
+    "expected": "RR"
+  },
+  {
+    "name": "random",
+    "input": "#E.#\nS...",
+    "expected": "RU"
+  },
+  {
+    "name": "random",
+    "input": ".#.\nS.#\n..#\n##.\n..#\n..E\n..#\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": ".#S#\n....\n.#..\n.#.#\n....\n.#.E\n.##.",
+    "expected": "DDDDRD"
+  },
+  {
+    "name": "random",
+    "input": "..#SE\n#....\n",
+    "expected": "R"
+  },
+  {
+    "name": "random",
+    "input": "...##\n.S###\n.#..#\nE.##.\n....#\n#....\n..#..",
+    "expected": "LDD"
+  },
+  {
+    "name": "random",
+    "input": "E##\n..#\n..S\n",
+    "expected": "LLUU"
+  },
+  {
+    "name": "random",
+    "input": "#.\nES\n#.",
+    "expected": "L"
+  },
+  {
+    "name": "random",
+    "input": ".....\n##S..\n.#E..\n#.##.\n",
+    "expected": "D"
+  },
+  {
+    "name": "random",
+    "input": "#.\n..\nS.\n.E\n.#\n..",
+    "expected": "RD"
+  },
+  {
+    "name": "random",
+    "input": "#S.#\n..#E\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "#...\n..S.\n#..E\n##.#",
+    "expected": "RD"
+  },
+  {
+    "name": "random",
+    "input": "..S#\n.#.E\n#.#.\n",
+    "expected": "DR"
+  },
+  {
+    "name": "random",
+    "input": ".##...\n..###.\n...###\n....E.\n....#S\n.....#\n.#..#.",
+    "expected": "UL"
+  },
+  {
+    "name": "random",
+    "input": "#.E#\nS...\n...#\n",
+    "expected": "RRU"
+  },
+  {
+    "name": "random",
+    "input": "#.....\n#.#E..\n....S.\n....#.",
+    "expected": "LU"
+  },
+  {
+    "name": "random",
+    "input": "#..#S..\n#...##.\n.#.....\n..#..#.\n#E.##..\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "....#\n.....\n#....\n.##..\n.#...\n....#\n.E.S#",
+    "expected": "LL"
+  },
+  {
+    "name": "random",
+    "input": "#####.#\n#..#.S.\n#E.....\n",
+    "expected": "DLLLL"
+  },
+  {
+    "name": "random",
+    "input": "#E\n..\n..\n.S",
+    "expected": "UUU"
+  },
+  {
+    "name": "random",
+    "input": "....\n....\nE...\nS..#\n##..\n",
+    "expected": "U"
+  },
+  {
+    "name": "random",
+    "input": "...E.\n##.##\n#..#.\n#..#S",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "###\n...\n.#.\nES.\n",
+    "expected": "L"
+  },
+  {
+    "name": "random",
+    "input": "..\nE.\n..\n..\n#.\n.S",
+    "expected": "UULUU"
+  },
+  {
+    "name": "random",
+    "input": "..#..\n...#S\nE#.#.\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "#.##.\n..S##\n.#E..\n....#",
+    "expected": "D"
+  },
+  {
+    "name": "random",
+    "input": "#..E...\n.#S###.\n.##....\n",
+    "expected": "UR"
+  },
+  {
+    "name": "random",
+    "input": "###\n.E.\n..#\nS..",
+    "expected": "RUU"
+  },
+  {
+    "name": "random",
+    "input": ".E#..\n..#.#\n#.#.#\n...#S\n....#\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "#..###\n.#...#\n##.#E#\n...###\n####..\n....#.\n#.S...",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "S.\nE.\n",
+    "expected": "D"
+  },
+  {
+    "name": "random",
+    "input": "#...\n.#..\n.#..\nS.#.\nE...\n.##.",
+    "expected": "D"
+  },
+  {
+    "name": "random",
+    "input": "..\n#.\n..\n.#\n#E\nS.\n.#\n",
+    "expected": "RU"
+  },
+  {
+    "name": "random",
+    "input": "#.S\n#..\n.#E\n...\n#..\n#..\n...",
+    "expected": "DD"
+  },
+  {
+    "name": "random",
+    "input": ".S.##\n...#.\nE...#\n#..#.\n",
+    "expected": "DDL"
+  },
+  {
+    "name": "random",
+    "input": ".......\n#......\nE...S..\n.......\n#...##.",
+    "expected": "LLLL"
+  },
+  {
+    "name": "random",
+    "input": ".#E....\n#.#.#S.\n",
+    "expected": "ULLL"
+  },
+  {
+    "name": "random",
+    "input": "S..\n#.#\n.E#",
+    "expected": "RDD"
+  },
+  {
+    "name": "random",
+    "input": ".#..\n#..S\n#..#\n..#.\n#..E\n....\n....\n",
+    "expected": "LDLDDRR"
+  },
+  {
+    "name": "random",
+    "input": "..E.\n....\n.#.S",
+    "expected": "LUU"
+  },
+  {
+    "name": "random",
+    "input": "#.\nS.\n..\n.E\n",
+    "expected": "RDD"
+  },
+  {
+    "name": "random",
+    "input": "..#E#\n.....\n.S.#.\n.....",
+    "expected": "RURU"
+  },
+  {
+    "name": "random",
+    "input": "...#...\n...###E\n##.S...\n",
+    "expected": "RRRU"
+  },
+  {
+    "name": "random",
+    "input": "......\n#E#.#S\n....##\n...##.\n.#...#\n....#.\n..#...",
+    "expected": "ULLLLD"
+  },
+  {
+    "name": "random",
+    "input": "#..S###\n.#E....\n",
+    "expected": "DL"
+  },
+  {
+    "name": "random",
+    "input": ".S\nE.\n.#\n..\n..\n.#\n#.",
+    "expected": "DL"
+  },
+  {
+    "name": "random",
+    "input": "..E.\n...#\n....\n.#.S\n...#\n...#\n",
+    "expected": "LUUU"
+  },
+  {
+    "name": "random",
+    "input": "S#\nE.",
+    "expected": "D"
+  },
+  {
+    "name": "random",
+    "input": "##..E.\n.....#\n.##...\n......\n.S..##\n.#.#..\n",
+    "expected": "RRURUUU"
+  },
+  {
+    "name": "random",
+    "input": ".#.\nS..\n...\n.#E\n#..\n#..\n.#.",
+    "expected": "RRDD"
+  },
+  {
+    "name": "random",
+    "input": "#.S.E\n..###\n",
+    "expected": "RR"
+  },
+  {
+    "name": "random",
+    "input": "#..#\n.#..\n...E\nS##.",
+    "expected": "URRR"
+  },
+  {
+    "name": "random",
+    "input": "#..#...\n..#..#.\n.#.#..E\n....###\nS#.#...\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "##.###.\n#.#E#..\n.......\n..#.#S#",
+    "expected": "ULLU"
+  },
+  {
+    "name": "random",
+    "input": ".S#..E#\n.#.....\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": ".#\nE.\n..\nS.\n#.\n..",
+    "expected": "UU"
+  },
+  {
+    "name": "random",
+    "input": ".#....\n......\n..E#..\n###.#.\n..#.S#\n.#...#\n...#.#\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "#..E..\n..#...\n..##.S",
+    "expected": "LULU"
+  },
+  {
+    "name": "random",
+    "input": ".#.#E#.\n.#..##.\n#..#...\n.##..#.\n.S##...\n.####..\n",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": ".S\n.#\n#.\n.#\nE.",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "..E.\n#S#.\n",
+    "expected": "UR"
+  },
+  {
+    "name": "random",
+    "input": ".##.#..\nS..E...",
+    "expected": "RRR"
+  },
+  {
+    "name": "random",
+    "input": "#..\n###\n#ES\n",
+    "expected": "L"
+  },
+  {
+    "name": "random",
+    "input": ".#..\n.ES.",
+    "expected": "L"
+  },
+  {
+    "name": "random",
+    "input": ".SE..\n##...\n#####\n..#..\n.....\n",
+    "expected": "R"
+  },
+  {
+    "name": "random",
+    "input": "...##..\n.##S..#\n#...##.\n##.##..\n#..#...\n####...\n...E.##",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "...###.\n#.....#\n#.....#\n.......\n.#..S##\n###...E\n.#..##.\n",
+    "expected": "DRR"
+  },
+  {
+    "name": "random",
+    "input": ".#.\n...\n..#\nS..\n...\n..E",
+    "expected": "RRDD"
+  },
+  {
+    "name": "random",
+    "input": "..###\nS.#E#\n....#\n",
+    "expected": "RDRRU"
+  },
+  {
+    "name": "random",
+    "input": "#.###E\n..#S##",
+    "expected": ""
+  },
+  {
+    "name": "random",
+    "input": "E..\n##S\n..#\n",
+    "expected": "ULL"
+  },
+  {
+    "name": "random",
+    "input": "..\n..\n.S\nE.",
+    "expected": "DL"
+  },
+  {
+    "name": "random",
+    "input": "#S..#\n.....\n.##..\n..#.E\n",
+    "expected": "RRDRDD"
+  },
+  {
+    "name": "random",
+    "input": "..\nE#\nS#",
+    "expected": "U"
+  },
+  {
+    "name": "random",
+    "input": "..#\n...\n.#.\n.ES\n...\n",
+    "expected": "L"
+  },
+  {
+    "name": "random",
+    "input": "..\n.E\n..\n.#\n..\nS#",
+    "expected": "UUURU"
+  },
+  {
+    "name": "random",
+    "input": ".#\nS#\n#.\n..\nE.\n.#\n",
+    "expected": ""
+  }
+]

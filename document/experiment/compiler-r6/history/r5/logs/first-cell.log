@@ -1,0 +1,6 @@
+PASS Copy 8 input cases
+PASS Indirect 8 input cases
+PASS 64 shape/equality probes, 7 logical projections, 1 demanded fault, 6 target refusals
+PASS 64 RV64I register transfers. A maps both forks to x5. B maps them to x5 and x7.
+Rejection markers (also check diagnostic causes): expr-empty-list=179 pat-empty-list=179 expr-empty-head=152 pat-empty-head=151 expr-missing-tail=152 pat-missing-tail=151 expr-trailing-comma=152 pat-trailing-comma=151 expr-tail-with-comma=152 pat-tail-with-comma=151 expr-unmatched-delimiter=179 pat-unmatched-delimiter=179 expr-missing-item=152 pat-missing-item=151 expr-empty-group=179 pat-empty-group=179 expr-tuple=152 pat-tuple=151 expr-tuple-nil=152 pat-tuple-nil=151 expr-old-pair=152 pat-old-pair=151 expr-double-colon-tail=152 pat-double-colon-tail=151 expr-empty-tail=178 pat-empty-tail=3 expr-empty-long-tail=178 pat-empty-long-tail=3 expr-direct-tail=178 pat-direct-tail=3 expr-direct-open-tail=178 pat-direct-open-tail=4 expr-multi-direct-tail=178 pat-multi-direct-tail=4 expr-grouped-nil-tail=178 pat-grouped-nil-tail=3 expr-grouped-direct-tail=178 pat-grouped-direct-tail=3 call-old-arguments=152 head-old-arguments=151 call-old-tuple-arg=152 head-old-tuple-arg=151
+42/42 valid programs passed, 42/42 invalid programs rejected with passing controls, 0 failed, 0 inconclusive

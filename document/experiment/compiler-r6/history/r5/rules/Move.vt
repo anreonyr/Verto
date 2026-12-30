@@ -1,0 +1,129 @@
+
+;; This encoder owns its wire format and its operand trees.
+;; Repeated records [dst space, dst reg, src space, src reg, hi, mid, lo].
+;; Register numbers are octets 0..31. Offsets are three unsigned nibbles,
+;; high first, spelling the two's complement of a signed displacement.
+Main ~ => ~
+Main [dt, d, st, s, h, m, l : more] =>
+    pair <- Operands [dt, d, st, s, [h, m, l]]
+    Join [Move pair, Main more]
+
+;; Only a memory operand owns a displacement.
+Operands ['R', d, 'R', s, offset] => Registers [d, s, offset]
+Operands [dt, d, st, s, [h, m, l]] =>
+    k <- Join [Nibble h, Join [Nibble m, Nibble l]]
+    [Operand [dt, d, k], Operand [st, s, k]]
+Registers [d, s, [0, 0, 0]] => [['R', Register d], ['R', Register s]]
+Operand ['R', r, _] => ['R', Register r]
+Operand ['M', r, k] => ['M', Register r, k]
+
+;; Select by matching one tree containing a destination and a source.
+Move
+    [['R', d], ['M', b, k]] => Ld [d, b, k]
+    [['M', b, k], ['R', s]] => Sd [s, b, k]
+    [['R', d], ['R', s]] => Addi [d, s]
+
+Ld [d, b, k] => Fields [k, b, [., *, *], d, [., ., ., ., ., *, *]]
+Addi [d, s] => Fields [[., ., ., ., ., ., ., ., ., ., ., .], s, [., ., .], d, [., ., *, ., ., *, *]]
+Sd [s, b, [k11, k10, k9, k8, k7, k6, k5, k4, k3, k2, k1, k0]] =>
+    top <- Join [[k11, k10, k9, k8, k7, k6, k5], s]
+    Fields [top, b, [., *, *], [k4, k3, k2, k1, k0], [., *, ., ., ., *, *]]
+
+Fields [hi, base, kind, lo, code] =>
+    right <- Join [lo, code]
+    mid <- Join [kind, right]
+    body <- Join [base, mid]
+    Little (Join [hi, body])
+
+Join [~, ys] => ys
+Join [[x : xs], ys] => [x : Join [xs, ys]]
+
+Little ~ => ~
+Little [a, b, c, d, e, f, g, h : rest] =>
+    octet <- Low [[e, f, g, h], High [a, b, c, d]]
+    Join [Little rest, [octet]]
+
+;; Plain octet/bit correspondence tables. No target instructions here.
+Register 0 => [., ., ., ., .]
+Register 1 => [., ., ., ., *]
+Register 2 => [., ., ., *, .]
+Register 3 => [., ., ., *, *]
+Register 4 => [., ., *, ., .]
+Register 5 => [., ., *, ., *]
+Register 6 => [., ., *, *, .]
+Register 7 => [., ., *, *, *]
+Register 8 => [., *, ., ., .]
+Register 9 => [., *, ., ., *]
+Register 10 => [., *, ., *, .]
+Register 11 => [., *, ., *, *]
+Register 12 => [., *, *, ., .]
+Register 13 => [., *, *, ., *]
+Register 14 => [., *, *, *, .]
+Register 15 => [., *, *, *, *]
+Register 16 => [*, ., ., ., .]
+Register 17 => [*, ., ., ., *]
+Register 18 => [*, ., ., *, .]
+Register 19 => [*, ., ., *, *]
+Register 20 => [*, ., *, ., .]
+Register 21 => [*, ., *, ., *]
+Register 22 => [*, ., *, *, .]
+Register 23 => [*, ., *, *, *]
+Register 24 => [*, *, ., ., .]
+Register 25 => [*, *, ., ., *]
+Register 26 => [*, *, ., *, .]
+Register 27 => [*, *, ., *, *]
+Register 28 => [*, *, *, ., .]
+Register 29 => [*, *, *, ., *]
+Register 30 => [*, *, *, *, .]
+Register 31 => [*, *, *, *, *]
+
+Nibble 0 => [., ., ., .]
+Nibble 1 => [., ., ., *]
+Nibble 2 => [., ., *, .]
+Nibble 3 => [., ., *, *]
+Nibble 4 => [., *, ., .]
+Nibble 5 => [., *, ., *]
+Nibble 6 => [., *, *, .]
+Nibble 7 => [., *, *, *]
+Nibble 8 => [*, ., ., .]
+Nibble 9 => [*, ., ., *]
+Nibble 10 => [*, ., *, .]
+Nibble 11 => [*, ., *, *]
+Nibble 12 => [*, *, ., .]
+Nibble 13 => [*, *, ., *]
+Nibble 14 => [*, *, *, .]
+Nibble 15 => [*, *, *, *]
+
+High [., ., ., .] => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+High [., ., ., *] => [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+High [., ., *, .] => [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+High [., ., *, *] => [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+High [., *, ., .] => [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+High [., *, ., *] => [80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95]
+High [., *, *, .] => [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+High [., *, *, *] => [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127]
+High [*, ., ., .] => [128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143]
+High [*, ., ., *] => [144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159]
+High [*, ., *, .] => [160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175]
+High [*, ., *, *] => [176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191]
+High [*, *, ., .] => [192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207]
+High [*, *, ., *] => [208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223]
+High [*, *, *, .] => [224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239]
+High [*, *, *, *] => [240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255]
+
+Low [[., ., ., .], [x, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]] => x
+Low [[., ., ., *], [_, x, _, _, _, _, _, _, _, _, _, _, _, _, _, _]] => x
+Low [[., ., *, .], [_, _, x, _, _, _, _, _, _, _, _, _, _, _, _, _]] => x
+Low [[., ., *, *], [_, _, _, x, _, _, _, _, _, _, _, _, _, _, _, _]] => x
+Low [[., *, ., .], [_, _, _, _, x, _, _, _, _, _, _, _, _, _, _, _]] => x
+Low [[., *, ., *], [_, _, _, _, _, x, _, _, _, _, _, _, _, _, _, _]] => x
+Low [[., *, *, .], [_, _, _, _, _, _, x, _, _, _, _, _, _, _, _, _]] => x
+Low [[., *, *, *], [_, _, _, _, _, _, _, x, _, _, _, _, _, _, _, _]] => x
+Low [[*, ., ., .], [_, _, _, _, _, _, _, _, x, _, _, _, _, _, _, _]] => x
+Low [[*, ., ., *], [_, _, _, _, _, _, _, _, _, x, _, _, _, _, _, _]] => x
+Low [[*, ., *, .], [_, _, _, _, _, _, _, _, _, _, x, _, _, _, _, _]] => x
+Low [[*, ., *, *], [_, _, _, _, _, _, _, _, _, _, _, x, _, _, _, _]] => x
+Low [[*, *, ., .], [_, _, _, _, _, _, _, _, _, _, _, _, x, _, _, _]] => x
+Low [[*, *, ., *], [_, _, _, _, _, _, _, _, _, _, _, _, _, x, _, _]] => x
+Low [[*, *, *, .], [_, _, _, _, _, _, _, _, _, _, _, _, _, _, x, _]] => x
+Low [[*, *, *, *], [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, x]] => x
