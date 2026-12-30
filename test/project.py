@@ -140,6 +140,15 @@ def bindings(work):
     for first in ("Run", "Missing"):
         expect([unit("A", f"Run {first} Q|Y", "Run x => x")], ord(first[0]))
 
+    # A local declaration forces the spelling of a lone shared word.
+    # Without a local, the export can fail first. With two shared words
+    # the second insertion asks for the new spelling before the old one.
+    expect([unit("A", "1xyz", atoms="1abc")], ord("y"))
+    for words, public, first in (("1abc", "1xyz", "b"), ("1abc", "Run", "b"),
+                                 ("1abc", "@V", "V"), ("1abc 1xyz", "Run Run", "y"),
+                                 ("1xyz 1abc", "Run Run", "b"), ("Run Run 1abc", "Run", "R")):
+        expect([unit("A", public, "Run x => x", atoms=words)], ord(first))
+
     # A local definition shadows the outer word in either form of source.
     # Repeating a word in the standalone vocabulary still denotes that word.
     for name, body, output in (
@@ -355,6 +364,14 @@ def replies(work):
 
     def reply(data, status=0):
         return invoke("build/run", COMPILER, data=data, status=status)
+
+    # Neither result mode can see the local declaration until its file
+    # arrives. Then its shared spelling check precedes duplicate exports.
+    data = request('Build ~ => ["A","Run",[["A","A",[["Body.vt"],"1abc",~,"Run Run"],~]]]')
+    for prefix in (b"", b"\2"):
+        assert reply(prefix + data).stdout == b"\1A/Body.vt\0"
+        result = reply(prefix + data + record("A/Body.vt") + record("Run x => x"), 1)
+        assert json.loads(result.stderr)["marker"] == ord("b"), result.stderr
 
     # Check the outer constructor of the root before the tuple tail.
     # The root's spelling and the entry are still suspended.

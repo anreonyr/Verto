@@ -40,9 +40,13 @@ BindRow [[rows, index], row :: [name : fields]]
 CheckedScope [[keys, local], [rows, outer], [_, imported]]
     => CheckAliases [keys, imported, [rows, local, outer]]
 
+;; A second outer row already compared both spellings. With one shared
+;; word and no imports, the first local used to make that observation.
 CheckAliases
-    [_, ~, env] => env
     [~, _, env] => env
+    [_, ~, env :: [[row], _, _]] => row
+        [[_ : _], _, _] => env
+    [_, ~, env] => env
     [[name : more], imported, env]
         => FreshLocal [FindWord [name, imported, ~], name, more, imported, env]
 
