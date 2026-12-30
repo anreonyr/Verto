@@ -75,7 +75,7 @@ So when Verto compiles itself, the lexer reads the line you just read. It collec
 Give the [Linux](tool/seed-linux-x64) or [Windows](tool/seed-windows-x64.exe) seed compiler the [source of Verto](Compiler/Project.vt). If the result differs from the compiler you ran, give it the same source and repeat.
 
 ```sh
-./tool/build --verify
+./tool/seed-linux-x64 --verify
 ```
 
 [A compiler that produces itself byte for byte has reached a fixed point.](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
@@ -140,23 +140,23 @@ In ASCII, 61 is `=` and 62 is `>`.
 
 ### Native x86-64
 
-The native seed compiles [the build driver](tool/Build.vt) directly. The driver requests files, runs programs and compares results through [Linux](tool/build) or [Windows](tool/build.ps1) services. Use a trusted checkout. Building requires Bash and standard GNU tools on Linux or PowerShell on Windows. No Python, Make or C compiler is needed.
+From a trusted checkout, run the native seed directly. Its [Verto driver](Compiler/Driver/Build.vt) keeps each pending application alive across file reads and calls the next compiler in the same process. No shell, Python, Make or external compiler is required. With no arguments, the seed still reads a compiler packet from standard input.
 
-| Purpose | Linux | Windows PowerShell |
+| Purpose | Linux | Windows |
 |---|---|---|
-| Build once | `./tool/build` | `.\tool\build.ps1` |
-| Verify a fixed point | `./tool/build --verify` | `.\tool\build.ps1 --verify` |
-| Reproduce the seed | `./tool/build --reproduce` | `.\tool\build.ps1 --reproduce` |
+| Build once | `./tool/seed-linux-x64 --build` | `.\tool\seed-windows-x64.exe --build` |
+| Verify a fixed point | `./tool/seed-linux-x64 --verify` | `.\tool\seed-windows-x64.exe --verify` |
+| Reproduce the seed | `./tool/seed-linux-x64 --reproduce` | `.\tool\seed-windows-x64.exe --reproduce` |
 
-[Build and verification](document/Targets.md) write `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe`. Reproduction works in temporary storage and checks the newly built compiler against the seed. All three commands leave the seeds untouched.
+[Build and verification](document/Targets.md) write `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe`. Reproduction works in memory and checks the newly built compiler against the seed. All three commands leave the seeds untouched.
 
 ### Build a project or cross-compile
 
-Use the same flags with `.\tool\build.ps1` on Windows. The target defaults to the host.
+Use the same flags with `.\tool\seed-windows-x64.exe` on Windows. The target defaults to the host.
 
 ```sh
-./tool/build --goal Reverse
-./tool/build --target RV64I --goal Reverse
+./tool/seed-linux-x64 --goal Reverse
+./tool/seed-linux-x64 --target RV64I --goal Reverse
 ```
 
 The first command builds `build/LinuxX64/LinuxX64/Reverse` or `build/WindowsX64/WindowsX64/Reverse.exe`. Feed it `otreV` to get `Verto`. The [example](Examples/Reverse/Main.vt) has one rule, `Run xs => Flip xs`. Its [project](Examples/Reverse/Project.vt) imports `Reverse` from [Sequence](Sequence/Project.vt) under the local name `Flip`.

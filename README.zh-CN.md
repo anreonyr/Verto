@@ -75,7 +75,7 @@ Turn [~, "Verto"]
 把 [Verto 的源码](Compiler/Project.vt) 交给本机的种子编译器（[Linux](tool/seed-linux-x64) 或 [Windows](tool/seed-windows-x64.exe)）。如果得到的编译器与刚才运行的编译器不同，就把同一份源码交给它。
 
 ```sh
-./tool/build --verify
+./tool/seed-linux-x64 --verify
 ```
 
 [当编译器逐字节生成自己时，自举就到了不动点。](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
@@ -140,23 +140,23 @@ Lex
 
 ### 原生 x86-64
 
-本机种子直接编译 [Verto 构建驱动](tool/Build.vt)。驱动通过 [Linux](tool/build) 或 [Windows](tool/build.ps1) 的系统服务读取文件、运行程序并比较结果。请在可信的源码树中运行。Linux 使用 Bash 与常用 GNU 工具，Windows 使用 PowerShell。构建无需 Python、Make 或 C 编译器。
+在可信的仓库根目录直接运行本机种子。[Verto 构建规则](Compiler/Driver/Build.vt) 在读取文件期间保留尚未完成的替换，并在同一进程内调用下一代编译器。构建无需 Shell、Python、Make 或外部编译器。无参数时，种子仍从标准输入接收编译请求。
 
-| 用途 | Linux | Windows PowerShell |
+| 用途 | Linux | Windows |
 |---|---|---|
-| 日常构建一次 | `./tool/build` | `.\tool\build.ps1` |
-| 自举至不动点 | `./tool/build --verify` | `.\tool\build.ps1 --verify` |
-| 独立复现种子 | `./tool/build --reproduce` | `.\tool\build.ps1 --reproduce` |
+| 日常构建一次 | `./tool/seed-linux-x64 --build` | `.\tool\seed-windows-x64.exe --build` |
+| 自举至不动点 | `./tool/seed-linux-x64 --verify` | `.\tool\seed-windows-x64.exe --verify` |
+| 独立复现种子 | `./tool/seed-linux-x64 --reproduce` | `.\tool\seed-windows-x64.exe --reproduce` |
 
-[构建和自举](document/Targets.md)写入 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。种子复现在临时目录中重建编译器并核对种子。三个命令都不会改写种子。
+[构建和自举](document/Targets.md)写入 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。种子复现在内存中重建编译器并核对种子。三个命令都不会改写种子。
 
 ### 构建工程与互编
 
-Windows 使用 `.\tool\build.ps1` 和相同的选项。省略目标时生成本机程序。
+Windows 使用 `.\tool\seed-windows-x64.exe` 和相同的选项。省略目标时生成本机程序。
 
 ```sh
-./tool/build --goal Reverse
-./tool/build --target RV64I --goal Reverse
+./tool/seed-linux-x64 --goal Reverse
+./tool/seed-linux-x64 --target RV64I --goal Reverse
 ```
 
 第一条命令生成 `build/LinuxX64/LinuxX64/Reverse` 或 `build/WindowsX64/WindowsX64/Reverse.exe`。输入 `otreV` 得到 `Verto`。这个[示例](Examples/Reverse/Main.vt) 只有一条规则 `Run xs => Flip xs`。它的[工程描述](Examples/Reverse/Project.vt) 从 [Sequence](Sequence/Project.vt) 导入 `Reverse`，在本地取名为 `Flip`。

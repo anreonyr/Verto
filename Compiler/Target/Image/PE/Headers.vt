@@ -57,3 +57,14 @@ SectionHeaders [t, size, rawSize] => Concat [
     size, [0, 32, 0, 0], rawSize, [0, 8, 0, 0],
     ZeroBytes "C", [32, 0, 0, 96]
 ]
+
+;; File layout of a generated stream procedure, checked before invocation.
+HeaderSize ~ => [0,8,0,0]
+CheckImage ~ => [
+    LoadW [Rax, PointerAt [Rsi, 0]], CompareDword [Rax, [77,90,0,0]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, 64]],
+    CompareDword [Rax, [80,69,0,0]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, 68]], CompareDword [Rax, [100,134,2,0]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, 92]], AddDword [Rax, HeaderSize ~],
+    CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]]
+]

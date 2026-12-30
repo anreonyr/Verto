@@ -4,12 +4,12 @@ Main ~ => [
         "Imports.vt",
         "Headers.vt"
     ],
-    "CreateTimerQueueTimer GetCommandLineW GetModuleFileNameW WideCharToMultiByte MultiByteToWideChar VirtualFree VirtualProtect FlushInstructionCache CreateFileW GetFileAttributesW CreateDirectoryW CloseHandle MoveFileExW DeleteFileW GetCurrentProcessId GetFileType DirectAt ExitProcess GetLastError GetStdHandle R14 ReadFile VirtualAlloc WriteFile",
+    "CompareDword CompareQ IoFailure IsDifferent JumpIf LoadD PointerAt Rax Rdi Rsi AddDword LoadW CreateTimerQueueTimer GetCommandLineW GetModuleFileNameW WideCharToMultiByte MultiByteToWideChar VirtualFree VirtualProtect FlushInstructionCache CreateFileW GetFileAttributesW CreateDirectoryW CloseHandle MoveFileExW DeleteFileW GetCurrentProcessId GetFileType DirectAt ExitProcess GetLastError GetStdHandle R14 ReadFile VirtualAlloc WriteFile",
     [
         [[~, "/Sequence", ["Project.vt", "Main"]], "All Append Branch Concat FlatMap Map Reverse With"],
         ["Compiler", "Hex IsZero Negate SplitLow Successor Sum Text Unsigned u32"],
         ["ISA", "LowDword"],
         ["Services", "WindowsUnwind"]
     ],
-    "Executable FilePadding ImportSlot"
+    "CheckImage HeaderSize Executable FilePadding ImportSlot"
 ]

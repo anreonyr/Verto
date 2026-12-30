@@ -1,0 +1,19 @@
+
+;; Hold the first reply in a closure over a second, larger read. Only
+;; completing both callbacks exposes the result to the file service.
+Platform ~ => [~, ~]
+Main
+    [~, _, 'r', 0] => [['R','a'], Keep]
+    [~, _, 'n', 0] => [['R','a',0,'b'], Finish]
+    [~, _, 'f', 0] => [['P','o',0,'x' : Missing ~], Finish]
+    [~, _ : path] => [['R' : Strip path], Finish]
+    [pending : bytes] => pending bytes
+    bytes => bytes
+
+Strip
+    [0] => ~
+    [c : rest] => [c : Strip rest]
+Keep [~, bytes] => [['R','b'], Saved : bytes]
+Saved [bytes, [x : _]] => [['P','o',0,x : bytes], Finish]
+Finish _ => [['D']]
+Missing [_] => ~

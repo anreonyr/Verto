@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import host
 
@@ -27,9 +28,41 @@ def restrict_children():
     return {}
 
 
+def exchange(restrictions):
+    source = Path("test/runtime/Exchange.vt").read_bytes()
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        program = host.save(root / ("exchange" + host.SUFFIX), host.execute(host.SEED, source))
+
+        def call(arg, expect=0):
+            result = subprocess.run([program, arg], cwd=root, capture_output=True,
+                                    env=dict(os.environ, PATH=""), timeout=30, **restrictions)
+            assert result.returncode == expect and not result.stdout, (arg, result)
+
+        assert host.execute(program, b"data") == b"data"
+        data = bytes(range(256)) * 256
+        (root / "a").write_bytes(data)
+        (root / "b").write_bytes(b"!" * 524288)
+        call("r")
+        assert (root / "o").read_bytes() == b"!" + data
+        call("f", 1)
+        assert (root / "o").read_bytes() == b"!" + data
+        call("n", 1)
+        call("./a", 1)
+        call("a")
+        if host.HOST == host.LINUX:
+            (root / "link").symlink_to("a")
+            call("link", 1)
+        else:
+            call("NUL", 1)
+            call("a:stream", 1)
+        print("PASS closure retained across collection, late failure, path checks")
+
+
 def main():
     assert list(Path("tool").glob("seed-*")) == [host.SEED.relative_to(host.ROOT)]
     restrictions = restrict_children()
+    exchange(restrictions)
 
     def run(*args):
         subprocess.run([host.SEED, *args], check=True, timeout=930,

@@ -13,5 +13,5 @@ Main ~ => [
         ["Compiler", "InitialRegion KindOffset MaximumRegion WordSize"],
         ["ISA", "SystemCall"]
     ],
-    "Arguments ProcessFrame CheckCharacter CheckDirectory CheckImage FileRequests HeaderSize ProtectCode ReleaseStorage ResetCode SignatureOffset WriteMessage FinalStatus ReadStatePacket ReserveStorage SelectService ServiceError ServiceWidth StateEntry StreamEntry WriteStatePacket"
+    "Arguments ProcessFrame CheckCharacter CheckDirectory FileRequests ProtectCode ReleaseStorage ResetCode SignatureOffset WriteMessage FinalStatus ReadStatePacket ReserveStorage SelectService ServiceError ServiceWidth StateEntry StreamEntry WriteStatePacket"
 ]

@@ -17,7 +17,7 @@ Compare [#x, #x] => 7
 Compare _ => 13
 ```
 
-在 Linux 上运行 `./tool/build` 或在 Windows 上运行 `.\tool\build.ps1`。以下 Python 示例借用测试工具构造并读取二进制状态包。
+在 Linux 上运行 `./tool/seed-linux-x64 --build` 或在 Windows 上运行 `.\tool\seed-windows-x64.exe --build`。以下 Python 示例借用测试工具构造并读取二进制状态包。
 
 ```python
 from pathlib import Path
@@ -49,6 +49,7 @@ for regs[5], regs[6] in [(12, 12), (12, 24)]:
 | `Platform ~` 的结果 | 入口 |
 |---|---|
 | `~` | 字节流 |
+| `[~, ~]` | x64 有命令行参数时使用[双向服务](Targets.md)，无参数和 RV64I 输出保留字节流 |
 | `[~]` | 无入站 Cell 的状态程序 |
 | `[[site1, site2]]` | 两个入站位置，使用默认临时寄存器与保护表 |
 | `[[site1, site2], [11, 12], [7]]` | 两个入站位置，允许借用 x11、x12，保护 x7 |

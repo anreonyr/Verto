@@ -41,7 +41,6 @@ Count
     [[_ : rest], rev] => Count [rest, Increment rev]
 Frame [bytes, tail] => Join [Size bytes, [58 : Join [bytes, [44 : tail]]]]
 
-
 Done _ => [['D']]
 Fail reason => [['E' : reason]]
 Read [path, next] => [['R' : path] : next]
@@ -83,7 +82,13 @@ Target
     [[['R','V','6','4','I'], args], [m, c, h, _, g, a]] => Options [args, [m, c, h, ['R','V','6','4','I'], g, a]]
     [[['L','i','n','u','x','X','6','4'], args], [m, c, h, _, g, a]] => Options [args, [m, c, h, Linux ~, g, a]]
     [[['W','i','n','d','o','w','s','X','6','4'], args], [m, c, h, _, g, a]] => Options [args, [m, c, h, Windows ~, g, a]]
-Goal [[g :: [_ : _], args], [m, c, h, t, ~, a]] => Options [args, [m, c, h, t, g, a]]
+;; A goal will become one output component. Its spelling otherwise
+;; belongs to the project reader and the host filesystem.
+Goal [[g :: [_ : _], args], [m, c, h, t, ~, a]] => Component [g, args, [m, c, h, t, g, a]]
+Component
+    [~, args, job] => Options [args, job]
+    [[47 : _], _, _] => Fail ['p','a','t','h']
+    [[_ : rest], args, job] => Component [rest, args, job]
 
 Checked
     job :: [['r'], _, h, h, ~, ~] => Seed job

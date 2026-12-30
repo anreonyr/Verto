@@ -31,14 +31,7 @@ Arguments ~ => Concat [
     ]
 ]
 
-HeaderSize ~ => [208,2,0,0]
 SignatureOffset ~ => 12
-CheckImage ~ => [
-    LoadD [Rax, PointerAt [Rsi, 0]], CompareDword [Rax, [127,69,76,70]], JumpIf [IsDifferent, [IoFailure]],
-    LoadD [Rax, PointerAt [Rsi, 16]], CompareDword [Rax, [3,0,62,0]], JumpIf [IsDifferent, [IoFailure]],
-    LoadQ [Rax, PointerAt [Rsi, 24]], CompareDword [Rax, HeaderSize ~], JumpIf [IsDifferent, [IoFailure]],
-    LoadQ [Rax, DirectAt [Rsi, [152,0,0,0]]], CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]]
-]
 CodeAccess access => Append [[
     Effective [Rdi, DirectAt [Rbx, [0,48,0,4]]], ImmediateD [Rsi, [0,0,0,1]],
     ImmediateD [Rdx, [access,0,0,0]]
@@ -107,7 +100,7 @@ FileRequests ~ => Concat [
         Label [PublishFile], StoreQ [Rdi, PointerAt [Rbx, 104]],
         StoreQ [Rsi, PointerAt [Rbx, 96]], MoveQ [Rcx, Rdi], SubtractQ [Rcx, Rsi],
         CompareDword [Rcx, [0,16,0,0]], JumpIf [IsAbove, [IoFailure]],
-        Effective [Rdi, DirectAt [Rbx, [0,2,0,0]]], RawOctets [[243,164]], SubtractByte [Rdi, 2],
+        Effective [Rdi, DirectAt [Rbx, [0,2,0,0]]], RawOctets [[243,164]], SubtractByte [Rdi, 1],
         ImmediateD [Rax, [46,0,0,0]], StoreB [Rax, PointerAt [Rdi, 0]], AddByte [Rdi, 1]
     ],
     Kernel 39,

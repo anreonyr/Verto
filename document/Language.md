@@ -12,16 +12,16 @@ Reverse [[x : xs], acc] => Reverse [xs, [x : acc]]
 在 Linux x86-64 上从仓库根目录运行下列命令。第一步用[本机种子](Targets.md)构建编译器。第二步将独立源码作为原始字节交给编译器。
 
 ```sh
-./tool/build
+./tool/seed-linux-x64 --build
 build/LinuxX64/verto < Main.vt > build/reverse
 chmod +x build/reverse
 printf abcd | build/reverse
 ```
 
-Windows x86-64 上可以用 PowerShell 启动构建，然后由 `cmd.exe` 重定向二进制输出。
+Windows x86-64 上直接运行种子。下面用 `cmd.exe` 演示后两条命令的二进制重定向。
 
-```powershell
-.\tool\build.ps1
+```bat
+.\tool\seed-windows-x64.exe --build
 cmd /c "build\WindowsX64\Verto.exe < Main.vt > build\reverse.exe"
 cmd /c "<nul set /p =abcd| build\reverse.exe"
 ```

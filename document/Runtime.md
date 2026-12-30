@@ -67,3 +67,11 @@
 [Stream.vt](../Compiler/Runtime/Stream.vt) 读取输入直到文件末尾，然后启动用户规则。返回时先验证整个输出串，最后才发送字节。因此末尾的求值错误不会留下成功前缀。设备写入一旦部分完成，已经交付的字节无法撤回。发送游标只按实际完成数推进，写入零字节或完成数超过请求量都导致失败。
 
 两个 x64 服务最多传输 128 字节。[Linux](../Compiler/Target/System/Linux/Stream.vt) 通过系统调用读写，[Windows](../Compiler/Target/System/Windows/Stream.vt) 使用同步文件接口。另一种[状态程序](Platform.md)直接进入用户计算，使用固定大小的状态包，无需字节流运行时。
+
+## 一次服务调用期间保留什么
+
+在 [x64 双向入口](../Compiler/Target/ISA/X64/Stream/Exchange.vt) 中，输入结束后，`ResumeRequest` 取回保存的尾部，将它与刚读到的字节接成一对。创建这一个节点时，两个操作数都在已有的回收根中。首次进入时，保存的尾部为空。
+
+入口返回 `[request : pending]` 后，`YieldRequest` 先把 `pending` 压在语言栈上，再观察并校验 `request`。只有请求需要展开成字节。后续读取回复可能分配很多节点，栈上的尾部由 [CollectRoots](../Compiler/Runtime/Collection.vt) 跟踪。回复就绪时，原来的尾部与新的字节成为下一次输入。它可以包含规则、捕获的参数以及任意尚未观察的子树。
+
+[构建驱动](../Compiler/Driver/Build.vt) 把这个尾部用作部分应用。系统服务只见到请求和回复的字节。作为编译器或生成器被调用的流式程序则直接读写内存区，返回时释放自己的堆。调用者的栈和堆始终独立。
