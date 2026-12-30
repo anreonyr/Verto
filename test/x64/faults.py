@@ -15,8 +15,8 @@ def build(root):
     variant.replace(services / "Project.vt", '"Memory.vt",', '"Faults.vt", "Memory.vt",')
     variant.replace(services / "Project.vt", 'ShiftLeft StateEof', 'SkipIf ShiftLeft StateEof')
     process = services / "Process.vt"
-    variant.replace(process, 'StoreQ [Rax, PointerAt [Rsp, 56]]',
-                    'StoreQ [Rax, PointerAt [Rsp, 56]] : ReadSelector ~')
+    variant.replace(process, 'WindowsHandles ~ => [',
+                    'WindowsHandles ~ => Append [AcquireHandles ~, ReadSelector ~]\nAcquireHandles ~ => [')
     variant.replace(process, 'TransferFile [service, handle] => [',
                     'TransferFile [service, handle] => Concat [OfferLimit service, [')
     variant.replace(process, 'WindowsCall [service],\n    MoveD', 'WindowsCall [service]], Reported service, [\n    MoveD')
