@@ -74,11 +74,11 @@ clean:
 targets: build/Verto.elf build/verto build/Verto.exe
 .SECONDARY: build/LinuxX64.elf build/WindowsX64.elf
 
-build/verto: build/LinuxX64.elf tool/native.py
-	python3 tool/native.py $< $@
+build/verto: build/LinuxX64.elf tool/replay.py
+	python3 tool/replay.py $< $@
 
-build/Verto.exe: build/WindowsX64.elf tool/native.py
-	python3 tool/native.py $< $@
+build/Verto.exe: build/WindowsX64.elf tool/replay.py
+	python3 tool/replay.py $< $@
 
 cross: targets
 	python3 test/cross.py
@@ -86,3 +86,11 @@ cross: targets
 matrix: targets
 	python3 test/targets.py
 	python3 test/compatibility.py
+
+# No C compiler, RV64I guest, or saved project packets on this path.
+.PHONY: native native-verify
+native:
+	python3 tool/bootstrap.py
+
+native-verify:
+	python3 tool/bootstrap.py --verify
