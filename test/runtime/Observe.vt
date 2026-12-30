@@ -1,11 +1,18 @@
 ;; Linked only into test images. The committed gap after Failed and
 ;; before StackOffset survives heap relocation. These counters use the
-;; scratch register RAX only at runtime labels, between logical steps.
+;; scratch registers RAX and RCX only at runtime labels, between logical steps.
 Metric offset => DirectAt [R15, [offset, 17, 0, 2]]
 Bump offset => [
     LoadQ [Rax, Metric offset], AddByte [Rax, 1], StoreQ [Rax, Metric offset]
 ]
 Observe
+    ;; A new claim of the tracked slot would invalidate the observation,
+    ;; even if it happened to publish identical children.
+    [?SlotReady] => Concat [
+        ReadRole [Rax, ClaimedSlot],
+        [LoadQ [Rcx, Metric 120], CompareQ [Rax, Rcx], JumpIf [IsDifferent, [DistinctSlot]]],
+        Bump 176, [Label [DistinctSlot]]
+    ]
     [?FromFrontier] => Bump 40
     [?FromFree] => Bump 48
     [?Release] => Bump 56
@@ -50,3 +57,7 @@ Peek [field, offset] => [
     JumpIf [IsAtLeast, [EndPath]],
     LoadD [Rax, HeapAt [Rax, field]], StoreQ [Rax, Metric offset]
 ]
+
+FinishTrace done => Append [[
+    LoadQ [Rax, SpillAddress CurrentLimit], StoreQ [Rax, Metric 184]
+], Branch [done, ~, TraceSubject ~]]

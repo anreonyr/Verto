@@ -26,6 +26,7 @@ def sharing(root):
     stats = observe(bytes(range(256)) * 256, b"LRLR")
     assert stats[12:15] == (65536, 2, 2), stats
     slot, published, head, tail, again, left, right = stats[15:22]
+    assert stats[22] == 0, "tracked slot reclaimed"
     assert slot >= 0x4000000 and published < again and head and tail, stats
     assert (head, tail) == (left, right), stats
     print("PASS shared result retained across collection", published, again)
@@ -43,6 +44,7 @@ MaximumRegion ~ => [0,4,0,0,0,0,0,0]
     exhausted = echo(bytes(range(33)), None)
     for stats in (full, exhausted):
         fresh, reused, released, collections, survivors, growth, failures = stats[5:12]
+        assert stats[23] - 0x4000000 == 1024, stats
         assert fresh == 32 and reused == released == 0, stats
         assert survivors and collections == growth, stats
     assert exhausted[8] == full[8] + 1 and full[11] == 0 and exhausted[11] == 1

@@ -55,6 +55,8 @@ def buffered(root):
     for name in ("Memory.vt", "Process.vt", "State.vt"):
         descriptor = descriptor.replace(f'"{name}"', f'[~, "/Compiler/Target/{variant.SYSTEM}", "{name}"]')
     descriptor = descriptor.replace('"Stream.vt"', '"Stream.vt", "Bytes.vt", "Script.vt"')
+    if HOST != LINUX:
+        descriptor = descriptor.replace("CompareByte CompareQ", "CompareByte CompareDword CompareQ")
     descriptor = descriptor.replace('"AddByte ', '"Loaded Again DefaultCap Grant Positive Ready AddByte ')
     (folder / "Project.vt").write_bytes(descriptor.encode())
     tests = Path("test/runtime/Memory")
@@ -105,6 +107,9 @@ def main():
             wanted = [(1 if k == "Read" else 2, cursor & 255, offer, result)
                       for k, cursor, offer, result in trace]
             assert actual == wanted, (name, actual[:16], wanted[:16])
+    if HOST != LINUX:
+        from x64 import faults
+        faults.verify()
     print("PASS native streams, broken pipe and", len(CASES), "scripted transfers")
 
 

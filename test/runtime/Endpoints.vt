@@ -16,6 +16,7 @@ Run
     [65, [x]] => Output [Apply x, ~]
     [67, [x]] => Output [Connect x, ~]
     [74, [x]] => Output [Join x, ~]
+    [66, [x]] => Output [Prefix [Eight ~, x], ~]
     [84, [x]] => Output [Settle x, ~]
     [78, [x]] => Output [Next x, ~]
 
@@ -23,3 +24,13 @@ Output
     [~, xs] => [48 : xs]
     [[a : b], xs] => [49 : Output [a, Output [b, xs]]]
     [c, xs] => [c : xs]
+
+;; Observe exactly 64 successful applications of the production Step.
+Eight ~ => [~, ~, ~, ~, ~, ~, ~, ~]
+Prefix
+    [~, x] => x
+    [[_ : rest], x] => Prefix [rest, Block [Eight ~, x]]
+Block
+    [~, x] => x
+    [[_ : rest], x] => Continue [rest, Step x]
+Continue [rest, [x]] => Block [rest, x]

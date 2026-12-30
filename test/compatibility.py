@@ -11,6 +11,13 @@ from tool.bootstrap import GOALS, HOST, RV, hosted, execute
 
 
 def main():
+    # The RV backend remains testable as bytes. Check actual signed
+    # immediate encodings, including the two 12-bit endpoints.
+    for x in (-2048, -1, 0, 1, 2047):
+        source = states.program(states.R, f"[a] => a {{ # => {x} }}", "~, ~")
+        image = execute(hosted(RV), source)
+        offset = riscv(image)
+        assert image[offset:offset+4] == (((x & 4095) << 20) | 0x293).to_bytes(4, "little")
     images = sha256()
     with TemporaryDirectory() as tmp:
         programs = packet.Programs(Path(tmp))
@@ -45,5 +52,5 @@ def main():
         for invalid in (bytes(4351), bytes(4353), bytes(4352), b"\1" + bytes(4351)):
             p = run(normal, invalid)
             assert (p.returncode, p.stdout) == (1, b"")
-    print("PASS machine images, diagnostics and full packets", images.hexdigest(), packet.digest.hexdigest())
-    return images.hexdigest() + packet.digest.hexdigest()
+    print("PASS machine images, diagnostics and full packets", images.hexdigest(), programs.digest.hexdigest())
+    return images.hexdigest() + programs.digest.hexdigest()

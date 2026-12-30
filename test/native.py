@@ -1,5 +1,4 @@
 """Shared native test boundary. Always check the uninstrumented process first."""
-from pathlib import Path
 import subprocess
 import struct
 

@@ -13,7 +13,6 @@ BASE = RW + WINDOW // 2
 BANK = Struct("<32Q")
 SIZE = BANK.size + WINDOW
 EVENT = Struct("<3Q")
-digest = sha256()
 
 
 @dataclass
@@ -38,6 +37,7 @@ def events(data):
 class Programs:
     def __init__(self, root):
         self.root = root
+        self.digest = sha256()
         self.images = {}
 
     def install(self, image, trace=None):
@@ -56,7 +56,7 @@ class Programs:
         if len(output) != SIZE or result.stderr or not 0 <= result.returncode <= 255:
             raise ValueError("packet", normal, result.returncode, len(output), result.stderr[:80])
         assert result.returncode == output[80] and BANK.unpack_from(output)[17] == 93
-        digest.update(payload + bytes([result.returncode]) + output)
+        self.digest.update(payload + bytes([result.returncode]) + output)
         log = []
         if trace:
             trial = run(observed, payload)

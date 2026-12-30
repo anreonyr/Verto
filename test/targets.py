@@ -4,7 +4,7 @@ from pathlib import Path
 from struct import unpack_from
 
 from tool.bootstrap import (COMPILER, GOALS, HOST, LINUX, WINDOWS, RV,
-                            execute, hosted, project, save)
+                            execute, hosted, project, save, record)
 from x64 import elf, pe
 
 
@@ -26,7 +26,7 @@ inspect = {LINUX: elf.inspect, WINDOWS: pe.inspect, RV: riscv}
 
 def bindings(inputs):
     # Provide every file. Missing input must not masquerade as a rejected binding.
-    from tool.bootstrap import record
+
     files = {p.as_posix() for folder in ("Compiler", "Sequence") for p in Path(folder).rglob("*.vt")}
     assert set.union(*inputs.values()) == files
     for os_name, fmt, target, other in (("Linux", "ELF", LINUX, WINDOWS), ("Windows", "PE", WINDOWS, LINUX)):

@@ -55,11 +55,11 @@ def instrument(root):
     shutil.copy("test/machine/Trace.vt", isa)
     replace(isa / "Project.vt", '"Abort AddByte', '"FromFrontier FromFree Release Scan LivingSlot '
             'GrowRegion AllocationFailure InputNext OpenDelay RestoreDelay InspectValue CurrentLimit '
-            'SkipForce SkipPublish SkipInspect EndPath IoFailure StopProcess Abort AddByte')
+            'SlotReady ClaimedSlot DistinctSlot SkipForce SkipPublish SkipInspect EndPath IoFailure StopProcess Abort AddByte')
     replace(isa / "Project.vt", "StackBound StackOffset", "SpillAddress StackBound StackOffset")
     replace(isa / "Stream/Control.vt", "[[Label : key]]", "[[Label : key] : Observe key]")
     replace(isa / "Stream/Control.vt", "    [?Request : service]",
-            "    [?Request, ?StopProcess, done] => Append [Branch [done, ~, TraceSubject ~], SelectService [StopProcess, done]]\n"
+            "    [?Request, ?StopProcess, done] => Append [FinishTrace done, SelectService [StopProcess, done]]\n"
             "    [?Request : service]")
     stream = services / "Stream.vt"
     stop = "StopWindows" if HOST == WINDOWS else "StopLinux"

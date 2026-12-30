@@ -130,13 +130,16 @@ def verify(image, compile_program, run):
             # A finite prefix with no result must not emit output. Kill
             # only this child if the native wall-clock deadline expires.
             assert op == 'T'
+            bounded = value
+            for _ in range(64):
+                bounded = step(bounded)[0]
+            assert run(image, b'B' + wire(value))[:2] == (0, wire(bounded))
             try:
                 trial = subprocess.run([image], input=data, capture_output=True, timeout=0.1)
             except subprocess.TimeoutExpired as timeout:
                 assert not timeout.stdout
             else:
-                # A bounded Verto language stack can reject before the deadline.
-                assert (trial.returncode, trial.stdout) == (1, b''), trial
+                raise ValueError("unexpected termination", trial)
             unbounded += 1
             continue
         except LookupError:
