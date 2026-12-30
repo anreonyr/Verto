@@ -85,3 +85,4 @@ cross: targets
 
 matrix: targets
 	python3 test/targets.py
+	python3 test/compatibility.py
