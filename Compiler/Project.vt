@@ -1,0 +1,140 @@
+Main ~ => [
+    [
+        Folder ["./Core", [
+            "Rewrite.vt"
+        ]],
+        Folder ["./Structure", [
+            "Bits.vt", "Name.vt", "Cell.vt"
+        ]],
+        Folder ["./Syntax", [
+            "Token.vt", "Quotes.vt", "Delimiter.vt", "Declaration.vt", "Tree.vt",
+            "Cell.vt", "Update.vt", "Scope.vt", "Source.vt"
+        ]],
+        Folder ["./Rule", [
+            "Pattern.vt", "Candidate.vt", "Binding.vt", "Projection.vt",
+            "Replacement.vt", "Local.vt"
+        ]],
+        Folder ["./Project", [
+            "Fragment.vt", "Owner.vt", "Publication.vt", "Visit.vt", "Request.vt"
+        ]],
+        Folder ["./Evaluation", [
+            "Observation.vt", "Continuation.vt", "Sharing.vt", "Projection.vt",
+            "Specialization.vt"
+        ]],
+        Folder ["./Compilation", [
+            "Construction.vt", "Guard.vt", "Reachability.vt", "Loop.vt", "Lifetime.vt",
+            "Transfer.vt", "Program.vt", "Dependency.vt"
+        ]],
+        Folder ["./Machine", [
+            "Version.vt", "Content.vt", "Access.vt", "Resources.vt", "Snapshot.vt",
+            "Conflict.vt", "Phase.vt", "Copy.vt"
+        ]],
+        Folder ["./Runtime", [
+            "FreeList.vt", "Heap.vt", "Node.vt", "Collection.vt", "Continuation.vt",
+            "Delay.vt", "Traversal.vt", "Equality.vt", "Atom.vt", "Stream.vt",
+            "Process.vt"
+        ]],
+        Folder ["./Target", [
+            "Build.vt"
+        ]],
+        Folder ["./Target/ABI", [
+            "Platform.vt", "State.vt", "Registers.vt", "Lifetimes.vt", "Entry.vt",
+            "Location.vt"
+        ]],
+        Folder ["./Target/ISA/RV64I", [
+            "Indirect.vt", "Fields.vt", "Encode.vt", "Packet.vt", "Calls.vt",
+            "Runtime.vt", "Copy.vt", "Condition.vt", "Transfer.vt", "Address.vt",
+            "Overlap.vt"
+        ]],
+        Folder ["./Target/Layout", [
+            "Atoms.vt", "Word.vt", "Node.vt", "Payload.vt"
+        ]],
+        Folder ["./Target/Image", [
+            "Directory.vt", "Address.vt", "ELF.vt", "Relocation.vt", "Stream.vt",
+            "State.vt"
+        ]],
+        Folder ["./Target/System", [
+            "Process.vt", "State.vt", "ByteService.vt", "Memory.vt", "Quota.vt"
+        ]],
+        "Main.vt"
+    ],
+    Symbols ~,
+    [[[~, "Sequence", ["Project.vt", "Main"]], "All Any Append AtPosition Branch Choose Compare Concat ContainsFlat Deeper Filter FlatMap FoldLeft IfSame Less Map No Not Pass Reverse Same SameTree Through Turn With Yes ZipWith"]],
+    "Main"
+]
+
+;; A group and its component files share the same declaration scope.
+Folder [path, files] => [~, Parts [path, files]]
+Parts
+    [_, ~] => ~
+    [path, [file : rest]] => [[~, path, file] : Parts [path, rest]]
+
+Symbols ~ => Words [
+    ;; Structure
+    "Neg",
+    ;; Syntax
+    "AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow",
+    "ReverseArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space UpdateGroup",
+    "WordToken Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner",
+    "New",
+    ;; Rule
+    "PairTerm AtomTerm VariableTerm Anon Reject WholePattern Outside Shared",
+    ;; Evaluation
+    "InputRoot HeadPath TailPath Open Leaf BaseHead BaseTail Reserve KeepArg KeepSites",
+    "ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay",
+    "DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil",
+    "FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke",
+    "Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend",
+    "TailRef WhenNil WhenNonempty Label",
+    ;; Compilation
+    "Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow At Go When NotEqual EqualTo",
+    "Smaller BackTo CallBlock Commit FieldValue Sequence Quarter",
+    ;; Machine
+    "RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral",
+    "IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality",
+    "PlannedPhases ReadAccess WriteAccess",
+    ;; Runtime
+    "FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink",
+    "CandidateSlot Nothing ClaimSlot FromFree FromFrontier SlotReady AllocationRetry",
+    "AllocationFailure ArenaBase ArenaSize TracedEnough OpenRegion GrowRegion CheckFree",
+    "SlotRemainder BadReference SlotTag FirstChild SecondChild OwnerHead CurrentValue",
+    "ReaderReturn NilValue PairTag NilTag AtomTag DelayTag AtomIdentity DelayArgument",
+    "DeferredRule NodeProof AtomInfo LinkTarget LiteralToken NewSuspension MakeSuspension",
+    "PairWithTail ConstructPair Scan TraceStack TraceObject FollowPair FollowCapture Sweep",
+    "AdvanceSweep LivingSlot Release PushRoot RootAdded RootReturn PendingRoot PendingChain",
+    "TracedNode ReleasedSpace StackCursor StackOrigin StackTop ActiveArgument LocalValue",
+    "LocalBase NextSlot InvokeWithArgument TailInvoke ReturnValue ResumeCaller SavedReader",
+    "ObservedTag DestinationNode SavedValue LastSaved SecondSaved ThirdSaved ContinueAt",
+    "ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair",
+    "RestoreDelay GivePair ReturnPair DeferredEntry PublishKind ClearDelayArgument",
+    "ClearDeferredEntry WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk",
+    "FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads",
+    "LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested",
+    "CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail",
+    "InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom",
+    "ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity",
+    "TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk",
+    "StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken",
+    "StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess",
+    "ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte",
+    "SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry",
+    ;; Target
+    "ReturnConstructor Add Addi Slli Srli Lui Ld Lwu Sd Beq Bne Bltu Bgeu Jal Jalr Ecall Lhu Lbu",
+    "Sw Sh Sb Andi Srl IField Zero Caller ImageBase First Second Scratch Subject Result Buffer",
+    "Count Frame Cache System Stack Heap Empty Free Limit Return ArenaStart Acquired Capacity",
+    "TraceLink Auxiliary VolatileLeft VolatileRight OperandRight TailFirst LiteralHead SymbolHead",
+    "FarSkip ReturnFar Boot Staging AtomPool Exit InvalidAddress IncompatibleWrites ReadBytes",
+    "WriteBytes ReadReply WriteReply InitialBytes MaximumBytes ResizeArena KeepSize",
+    "InstructionPacket StackBase HeapBase Entry Pointer Data Extent RelativeEdge NextPacket",
+    "AfterPacket"
+]
+
+Words
+    [word] => word
+    [word : rest] => Join [word, Words rest]
+
+Join
+    [~, rest] => AddSpace [" ", rest]
+    [[c : word], rest] => [c : Join [word, rest]]
+
+AddSpace [[space], rest] => [space : rest]

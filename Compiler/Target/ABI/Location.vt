@@ -1,0 +1,62 @@
+;; Validate state location, width, displacement, alignment and access mode before use.
+
+;; Locations, permissions, lifetime and the register convention are
+;; ordinary rules. x8 is the memory base. x10 and x17 supply exit.
+;; x28/x29 observe the first two names and x30/x31 identify their Sites.
+BindLocation
+    [stop :: [?PendingEquality, _, _], _, _] => stop
+    [stop :: [?PlatformIssue, _], _, _] => stop
+    [[?PairTerm, [?AtomTerm, [56, 50]], [?PairTerm, r, perm]], mode, _]
+        => Permit [perm, mode, DemandField [r, RegisterSite [SmallNumber r, mode]]]
+    [[?PairTerm, [?AtomTerm, [55, 55]], [?PairTerm, offset, [?PairTerm, width, perm]]], mode, _]
+        => Permit [perm, mode, DemandField [offset, DemandField [width, StaticOffset [offset, SmallNumber width]]]]
+    [[?PairTerm, [?AtomTerm, [54, 56]], [?PairTerm, addr, [?PairTerm, width, perm]]], mode, target]
+        => Permit [perm, mode, DemandField [width, PointerSite [ContentSource [addr, target], SmallNumber width]]]
+    [[?PairTerm, head, _], _, _] => DemandField [head, PlatformIssue [2]]
+    _ => PlatformIssue [2]
+
+;; Selection can occur inside an operand expression as well as in the
+;; entire descriptor. Delay that choice until this field is required.
+DemandField
+    [stop :: [?PendingEquality, _, _], _] => stop
+    [stop :: [?PlatformIssue, _], _] => stop
+    [_, value] => value
+StaticOffset
+    [[?AtomTerm, text], width] => StaticSite [WordNumber text, width]
+    _ => PlatformIssue [6]
+
+Permit
+    [~, _, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?ReadAccess, loc] => loc
+    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?WriteAccess, loc] => loc
+    [[?PairTerm, perm, _], _, _] => DemandField [perm, PlatformIssue [3]]
+    [item, _, _] => DemandField [item, PlatformIssue [3]]
+
+RegisterSite
+    [0, ?ReadAccess] => RegisterLocation [0]
+    [8, ?ReadAccess] => RegisterLocation [8]
+    [n, _] => Branch [ContainsFlat [n, DataRegisters ~], RegisterLocation [n], PlatformIssue [3]]
+
+StaticSite
+    [[?WordLiteral, bits], w] => AlignedSite [ShortField bits, w]
+    _ => PlatformIssue [6]
+
+AlignedSite
+    [[k], w] => Branch [Natural [Reverse k, w], WindowLocation [k, w], PlatformIssue [6]]
+    _ => PlatformIssue [6]
+
+Natural
+    [[., ., . : _], 8] => Yes
+    [[., . : _], 4] => Yes
+    [[. : _], 2] => Yes
+    [_, 1] => Yes
+    _ => No
+
+;; Only a sign-extended 12-bit field can be used in a single ADDI.
+ShortField bits => SignedLow SplitLow [(............), Reverse bits, ~]
+SignedLow [k :: [s : _], high] => SignRun [s, high, k]
+SignRun
+    [_, ~, k] => [k]
+    [., [. : more], k] => SignRun [., more, k]
+    [*, [* : more], k] => SignRun [*, more, k]
+    _ => ~

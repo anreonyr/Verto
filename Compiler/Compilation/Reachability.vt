@@ -1,0 +1,70 @@
+;; Follow reachable entry references. Preserve a call when substitution would change selection.
+
+;; Substitute a composition only after every producer closes. Revisit a head when previously known facts disappear.
+
+;; A rule used as data can be reached with an unknown argument.
+;; Never specialize that entry using only its direct callers. A variable
+;; head contributes no invented target. Its input still contributes names.
+References
+    [[?AtomTerm, name], _, rest] => [[name : InputRoot] : rest]
+    [[[?VariableTerm, _] : tail], owner, rest] => References [tail, owner, rest]
+    [[[?AtomTerm, name] : tail], owner, rest]
+        => [[name : Incoming [name, owner, tail]] : References [tail, owner, rest]]
+    [[?PairTerm, a, b], owner, rest] => References [a, owner, References [b, owner, rest]]
+    [_, _, rest] => rest
+
+;; Only a self edge can prove identity by position within one rule.
+;; All other inputs, including a change of binding, take the usual meet.
+Incoming
+    [key, [key, pat], args] => Carry [pat, args]
+    [_, _, args] => args
+
+Carry
+    [[?VariableTerm, x], [?VariableTerm, x]] => Same
+    [[?WholePattern, x, _], [?VariableTerm, x]] => Same
+    [[?WholePattern, _, pat], value] => Carry [pat, value]
+    [[?PairTerm, a, b], [?PairTerm, x, y]] => PairTerm [Carry [a, x], Carry [b, y]]
+    [_, value] => value
+
+;; A pending row, even one whose head has no name yet, prevents joining
+;; its consumer before the producer has supplied the demanded position.
+Closed
+    ~ => Yes
+    [?VariableTerm, _] => Yes
+    [?PairTerm, a, b] => BothClosed [Closed a, Closed b]
+    _ => No
+BothClosed
+    [?Yes, right] => right
+    _ => No
+
+Supply
+    [rows :: [[_, _] : _], cases :: [[first, _] : _]] => Supply [rows, cases, first]
+    ;; Look through the label for demand, but match the original cases.
+    [rows, cases, [?WholePattern, _, pat]] => Supply [rows, cases, pat]
+    [[[pat, value] : more], cases, [?PairTerm, _, _]]
+        => [Closed value, pat, more : Select [cases, [value : Facts [value]]]]
+    _ => ~
+
+;; The first consumer must demand the root. Open rows block the pending
+;; selection before it can read Facts. All rows use the same cases.
+JoinRows [producers, cases, rows, done]
+    => Fill [Supply [producers, cases], cases, rows, done]
+
+;; Keep the original rows until every right side has been filled.
+;; Prepending in reverse order restores the original priority.
+Fill
+    [~, _, rows, done :: [_ : _]] => [done : rows]
+    [[?Yes, pat, more, [~, body] : _], cases, rows, done]
+        => JoinRows [more, cases, rows, [[pat, body] : done]]
+    [_, _, rows, _] => [rows]
+
+;; Only an unchanged argument can cross both calls. Work once on the
+;; original definitions. Producers are stored backwards, consumers try in order.
+Rules
+    [rows :: [[[?VariableTerm, x], [[?AtomTerm, outer], [?AtomTerm, inner], ?VariableTerm, x]]], defs]
+        => JoinRows [ItemsOf [Lookup [inner, defs]], Reverse ItemsOf [Lookup [outer, defs]], rows, ~]
+    [rows, _] => [Reverse rows]
+
+;; Only a successful join has a source row after the new rows.
+Specialize [key, [rows : _], defs, shape]
+    => AtEntry [shape, key, Alternatives [rows, [defs, key, shape, ~]]]

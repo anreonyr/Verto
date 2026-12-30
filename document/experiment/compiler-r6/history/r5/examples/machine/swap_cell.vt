@@ -1,4 +1,0 @@
-
-Main file => file -> Rename
-@Registers [a, b]
-    Rename => $ { a => b, b => a }

@@ -1,0 +1,140 @@
+;; Stamp source occurrences before expansion. Paths are strings of 0 and 1.
+;; A shared prefix keeps its identity in every copy. For an identifier
+;; the final descent is always 0. Only a declaration needs that step.
+StampRows
+    [~, path] => ~
+    [[[pad, ts] : more], path] => [[pad, Stamp [ts, [0 : path]]] : StampRows [more, [1 : path]]]
+
+Stamp
+    [~, path] => ~
+    [[x : xs], path] => [StampOne [x, path] : Stamp [xs, [1 : path]]]
+
+StampOne
+    [[?Grouped, ts], path] => Grouped [Stamp [ts, [0 : path]]]
+    [[?Square, ts], path] => Square [Stamp [ts, [0 : path]]]
+    [[?Braces, ts], path] => Braces [Stamp [ts, [0 : path]]]
+    [[?WordToken, name], path] => Id [name : path]
+    [[?TokenGroup, ts], path] => TokenGroup [Stamp [ts, [0 : path]]]
+    [token, path] => token
+
+Finished [[roots, ~]] => roots
+
+Forest
+    [level, ~, acc] => [Reverse acc, ~]
+    [level, [[pad, row] : more], acc] => ReadLevel [Compare [level, pad], level, pad, row, more, acc]
+
+ReadLevel
+    [?Less, level, pad, row, more, acc] => [Reverse acc, [[pad, row] : more]]
+    [?Same, level, pad, row, more, acc] => Forest [level, more, [[row, ~] : acc]]
+    [?Deeper, level, pad, row, more, [[parent, ~] : acc]]
+        => ReturnKids [level, parent, acc, Forest [pad, [[pad, row] : more], ~]]
+
+ReturnKids [level, parent, acc, [kids, rows]] => Forest [level, rows, [[parent, kids] : acc]]
+
+Roots [[pad, row] : rest] => Finished [Forest [pad, [[pad, row] : rest], ~]]
+
+ReadExtend
+    [row, ~] => ~
+    [row, [path : rest]] => [[row : path] : ReadExtend [row, rest]]
+
+Cut [[x : xs], k, rev] => SameTree [k, x]
+    ?Yes => [Reverse rev, xs]
+    ?No => Cut [xs, k, [x : rev]]
+
+;; Reverse only the part from the row with the reverse arrow.
+Direct
+    [~, prefix] => Cut [prefix, ForwardArrow, ~]
+    [[row : rest], prefix] => Contains [ReverseArrow, row]
+        ?No => Direct [rest, Append [prefix, row]]
+        ?Yes => Cut [row, ReverseArrow, ~]
+            [out, pattern] => [Append [prefix, Append [pattern, Concat rest]], out]
+
+OrientPaths
+    ~ => ~
+    [path : more] => [Direct [path, ~] : OrientPaths more]
+
+RuleForest
+    ~ => ~
+    [[row, ~] : rest] => [[row] : RuleForest rest]
+    [[row, kids] : rest] => Append [RowScope [row, kids], RuleForest rest]
+
+;; After stamping, a local sequence can become nested ordered tables.
+;; The new catch-all owns only the failure of its immediately enclosing
+;; match. Never add the fallback to the outer table.
+RowScope [row, kids :: [[first, _] : _]] => Contains [Bound, first]
+    ?No => RowChoices [row, kids]
+    ?Yes => BeginCapture [Cut [row, ForwardArrow, ~], kids]
+
+RowChoices [row, kids] => RuleBranch [Contains [ForwardArrow, row], row, kids]
+
+BeginCapture [[left, ~], [[binding, ~] : more]]
+    => CaptureRow [left, Cut [binding, Bound, ~], more]
+
+CaptureRow [left, [pat :: [_ : _], value :: [_ : _]], more]
+    => RowChoices [Append [left, [ForwardArrow : value]], [ContinueRow [pat, more], [[Hole, ForwardArrow, TokenGroup [~]], ~]]]
+
+ContinueRow
+    [pat, [[last, children]]] => [Append [pat, [ForwardArrow : last]], children]
+    [pat, rest :: [_, _ : _]] => [Append [pat, [ForwardArrow]], rest]
+
+RuleBranch
+    [?No, row, kids] => ReadExtend [row, RuleForest kids]
+    [?Yes, row, kids] => LookInside [row, RuleForest kids]
+
+;; A continuation without its own forward arrow is still part of the
+;; original expression. Search only at the current delimiter depth.
+LookInside [row, paths :: [first : _]] => ScopeRow [Contains [ForwardArrow, Concat first], row, paths]
+
+ScopeRow
+    [?No, row, paths] => ReadExtend [row, paths]
+    [?Yes, row, paths] => SplitScope [Cut [row, ForwardArrow, ~], paths]
+
+SplitScope
+    [[_, ~], _] => MissingSubject ~
+    [[left, expr :: [_ : _]], paths] => [[Append [left, [ForwardArrow, Block [expr, OrientPaths paths]]]]]
+
+Repeated [?Yes, _, env] => env
+
+;; A head keeps its root identity even over an external name.
+RootKey
+    [~, name, _] => name
+    [_, name, ?Head] => name
+    [_, _, site] => [0 : site]
+
+InnerKey [_, _, site] => [0 : site]
+
+;; Only a declaration in the enclosing vocabulary can be shadowed.
+Declared
+    args :: [~ : _] => AddBinding args
+    args :: [[?Outside, _] : _] => AddBinding args
+    [[prior, _], name, site, _, env] => Repeated [SameTree [prior, site], name, env]
+
+;; Keep just the reverse declaration order for conflicts with imports.
+;; A repeated site reuses both the original index and that order.
+AddBinding [prior, name, site, key, [words, index]]
+    => [[name : words], BindWord [name, [site, key [prior, name, site]], index]]
+
+;; Match every head before opening a body. The first item demanded
+;; from the reversed list comes from the last body, then its arguments,
+;; then its head. Keep the source identity, without looking it up yet.
+Collect [rows, key, public] => Declare [Reverse RowNames [rows, ~], key, public, [~, ~]]
+RowNames
+    [~, back] => back
+    [[[[[?Id, head : _] : args], body] : rest], back]
+        => RowNames [rest, NamesIn [body, NamesIn [args, [[head, Head] : back]]]]
+
+;; A block contributes only its expression. Finish the outer suffix
+;; before inspecting an application argument, as in a nested lookup.
+Decl [tokens, key, env] => Declare [Reverse NamesIn [tokens, ~], key, ~, env]
+NamesIn
+    [~, back] => back
+    [[[?Block, expr, _]], back] => NamesIn [expr, back]
+    [[[?Application, _, arg] : more], back] => NamesIn [more, NamesIn [arg, back]]
+    [[?NewKey, [?Id, name : site] : more], back] => NamesIn [more, [[name, [0 : site]] : back]]
+    [[_ : more], back] => NamesIn [more, back]
+
+Declare
+    [~, _, _, env] => env
+    [[[name, origin] : more], key, public, env :: [_, index]]
+        => Declared [FindWord [name, index, Find [name, public]], name, origin, key, env]
+            next :: [_ : _] => Declare [more, key, public, next]

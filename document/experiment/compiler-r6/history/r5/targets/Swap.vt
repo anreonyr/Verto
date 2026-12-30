@@ -1,9 +1,0 @@
-
-;; Machine entry contract and assignment of external Sites belong to the platform.
-Main machine => machine -> Swap
-
-@Registers [a, b]
-    Swap => $ {
-        #a => #b
-        #b => #a
-    }

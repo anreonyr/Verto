@@ -1,0 +1,51 @@
+ReadRows [text, path]
+    => TreeModule [TreeGroups Roots StampRows [TreeRows [Rows TreeText text, ~, ~, ~, ~], path], path]
+
+CompiledScope [rows, names] => [CompileAll [rows, names], names]
+ScopeRows [rules, _] => rules
+ExternalNames [public, name] => Find [name, public]
+
+Enclose
+    [[~, _], outer] => outer
+    [[_, index], outer] => With [ScopeLookup, [index, outer]]
+ScopeLookup [[index, outer], name] => FindWord [name, index, outer name]
+
+SourcePaths [rows, public]
+    => CompiledScope [rows, Enclose [Collect [rows, RootKey, public], With [ExternalNames, public]]]
+
+;; The rules and their entry share the completed lexical environment.
+Compile [input, public] => SourcePaths [ReadRows [input, ~], public]
+
+Exports
+    ~ => ~
+    [[?WordToken, name] : more] => ExportWord [name, TreeText name, more]
+
+;; Require one unchanged source word. Decode punctuation only when
+;; this token is reached, so a later bad word cannot mask an earlier one.
+ExportWord [name, name, more] => [[name, Outside, name] : Exports more]
+
+ReadImports rows => FlatMap [ExportLine, rows]
+ExportLine [_, tokens] => Exports tokens
+
+;; Imports travel as data. Read the vocabulary as octets, not host strings.
+Public [text] => ReadImports Rows text
+
+HeaderLine
+    [[10 : body], rev] => Compile [body, CheckedHeader [Reverse [10 : rev]]]
+    [[ch : rest], rev] => HeaderLine [rest, [ch : rev]]
+
+CheckedHeader [line] => HeaderEnd [line, line]
+HeaderEnd
+    [[13, 10], line] => Public [line]
+    [[13 : _], _] => BrokenHeader ~
+    [[47, 47 : _], _] => BrokenHeader ~
+    [[59, 59 : _], line] => Public [line]
+    [[10], line] => Public [line]
+    [[_ : tail], line] => HeaderEnd [tail, line]
+
+;; Standalone programs include an external-name row. Pass its line
+;; terminator through Rows intact, even when the row is otherwise empty.
+ReadProgram input => HeaderLine [input, ~]
+
+;; The input to this entry is the original file, with no host-side tokenization.
+Interpret [input, externs, name, args] => Execute [ScopeRows Compile [input, Public [externs]], name, args]

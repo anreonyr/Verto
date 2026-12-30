@@ -1,0 +1,80 @@
+;; Report missing inputs before the innermost unresolved generator.
+
+;; A pending producer still owes an output. Read missing files first. Reject an active generator cycle.
+
+Claimed [claimed :: [_ : _], key, missing, jobs] => [[key], [missing, jobs, claimed]]
+
+Pending
+    [[_], _, _, _, jobs] => jobs
+    [~, key, tool, inputs, jobs] => [[key, tool, inputs] : jobs]
+
+Producer [key, tool, files, [inputs, [missing, jobs, claimed]]]
+    => Claimed [Put [key, ~, claimed], key, missing, Pending [Find [key, files], key, tool, inputs, jobs]]
+
+Supplied
+    [[_], key, state] => [[key], state]
+    [~, key, [missing, jobs, claimed]] => [[key], [Include [key, missing], jobs, claimed]]
+
+SourceKey [key, files, state] => Supplied [Find [key, files], key, state]
+
+MergeKeys [front, [keys, state]] => [Append [front, keys], state]
+
+Parts
+    [~, _, state] => [~, state]
+    [[part : rest], env, state] => ContinueParts [rest, env, UnitPart [part, env, state]]
+
+UnitPart
+    [~, [_, _, _, files, _], state] => SourceKey [~, files, state]
+    [[~, group], env, state] => Parts [group, env, state]
+    [[~, from, file], [folder, _, _, files, a], state]
+        => SourceKey [UnitPath [Relative [Text [from, a], folder], Segment [Text [file, a]]], files, state]
+    [[~, tool, slot, args], env :: [_, owner, goal, files, a], state]
+        => Producer [[64, 47 : UnitPath [goal, UnitPath [owner, Segment [Text [slot, a]]]]], Instance [tool, a], files, Parts [args, env, state]]
+    [name, [folder, _, _, files, a], state]
+        => SourceKey [UnitPath [folder, Segment [Text [name, a]]], files, state]
+
+ContinueParts [rest, env, [keys, state]] => MergeKeys [keys, Parts [rest, env, state]]
+
+Canonical [[prefix, root]] => [prefix, UnitAddress [root]]
+
+;; The caller binds the use of the finished program. A request for
+;; missing inputs does not inspect the entry or invoke that caller.
+Goal [goal, env :: [script, _, _], active, finish]
+    => UnitRoot [goal, env, Put [goal, ~, active], Unpack Interpret [script, ~, goal, ~], finish]
+
+;; Inspect the root before the rest of the result, without opening its
+;; spelling. A malformed root still owes the same tuple and path checks.
+UnitRoot
+    Discover [goal, env, active, Canonical [Reference [root, a]], UnitSymbol [Text [entry, a]], Bindings [settings, [~, ~], a], finish] <=
+        [goal, env :: [_, _, a], active :: [_ : _], [root :: [_ : _], entry, settings], finish]
+        [goal, env :: [_, _, a], active :: [_ : _], [root, entry, settings], finish]
+
+Discover [goal, env :: [_, files, a], active, [prefix, owner], entry, bindings, finish]
+    => Gathered [[env, active, entry, bindings, finish],
+        UnitVisit [[owner, [prefix, ~]], [files, a, bindings, goal], [~, [~, ~, ~], ~]]]
+
+;; The descriptor requests precede even the first source path.
+;; Only the successful arm of NextStep calls the supplied program reader.
+Gathered
+    [[env, active, entry, bindings, finish], [port, [seen, [_, units, inputs], ~]]]
+        => NextStep [CheckOwners [RouteKeys bindings, seen, inputs],
+            finish Arrange [port, entry, seen, units], env, active]
+    [_, [_, [_, _, missing]]] => RequestFiles missing
+
+NextStep
+    [[_, [~, ~, _]], program, _, _] => program
+    [[_, [~, jobs, _]], _, env, active] => Generate [env, active, Reverse jobs]
+    [[_, [missing, _, _]], _, _, _] => RequestFiles missing
+
+;; A nested goal can itself demand a file or an inner generator.
+;; Only its completed program belongs to this slot.
+Generate [env :: [_, files, _], active, [[key, tool, inputs] : _]]
+    => Goal [tool, env, active, With [RunProducer, [key, ArgumentsOf [inputs, files]]]]
+
+BeginBuild [goal, [script, files], finish]
+    => Goal [goal, [script, [[~, script] : files], Alphabet [CodeRange ~]], ~, finish]
+
+StartBuild [[goal, rest], finish] => BeginBuild [UnitSymbol [goal], PacketFiles [rest], finish]
+
+;; Every descriptor runs in an independent environment.
+Demand [request, finish] => StartBuild [Record [request], finish]

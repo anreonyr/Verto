@@ -1,0 +1,85 @@
+
+;; At a collection boundary the free chain and the uncommitted interval
+;; are both empty. MarkLink is unused by the mutator. Link the work list
+;; through the objects themselves, including its nonzero end sentinel.
+;; The only live construction operands are the current value and head.
+CollectRoots ~ => [
+    At [Scan],
+    Cell { PendingChain NilValue },
+    TraceRoot ActiveArgument,
+    TraceRoot LocalValue,
+    TraceRoot CurrentValue,
+    TraceRoot OwnerHead,
+    Cell { StackCursor StackOrigin },
+
+    At [TraceStack],
+    When [EqualTo [StackCursor, StackTop], [TraceObject]],
+    TraceRoot FieldValue [StackCursor, SavedValue],
+    Cell { StackCursor FollowingWord StackCursor },
+    Go [TraceStack]
+]
+
+;; Frame links and continuations are outside the arena. A repeated root
+;; or a back edge cannot enqueue a second copy, even before the first pop.
+TraceRoot root => Sequence [
+    Cell { PendingRoot root },
+    CallBlock [RootReturn, [PushRoot]]
+]
+
+EnqueueRoot ~ => [
+    At [PushRoot],
+    When [Smaller [PendingRoot, ArenaBase], [RootAdded]],
+    When [EqualTo [PendingRoot, Frontier], [RootAdded]],
+    When [Smaller [Frontier, PendingRoot], [RootAdded]],
+    When [NotEqual [FieldValue [PendingRoot, MarkLink], Nothing], [RootAdded]],
+    Cell { [PendingRoot, MarkLink] PendingChain },
+    Cell { PendingChain PendingRoot },
+    At [RootAdded],
+    BackTo RootReturn
+]
+
+;; The stack may contain code or a value. On the heap only pairs have
+;; two edges. A suspension's entry belongs to code, never to the heap.
+TraceEdges ~ => [
+    At [TraceObject],
+    When [EqualTo [PendingChain, NilValue], [Sweep]],
+    Commit [
+        Cell { TracedNode PendingChain },
+        Cell { PendingChain FieldValue [PendingChain, MarkLink] }
+    ],
+    When [EqualTo [FieldValue [TracedNode, SlotTag], PairTag], [FollowPair]],
+    When [EqualTo [FieldValue [TracedNode, SlotTag], DelayTag], [FollowCapture]],
+    Go [TraceObject],
+
+    At [FollowPair],
+    TraceRoot FieldValue [TracedNode, SecondChild],
+    TraceRoot FieldValue [TracedNode, FirstChild],
+    Go [TraceObject],
+
+    At [FollowCapture],
+    TraceRoot FieldValue [TracedNode, DelayArgument],
+    Go [TraceObject]
+]
+
+;; All live references have been traced before the first reuse. Linear
+;; sweep visits each admitted slot once. Clearing a mark prepares the
+;; next tracing epoch and never changes either child.
+SweepArena ~ => [
+    At [Sweep],
+    Cell { CandidateSlot ArenaBase },
+    Cell { ReleasedSpace Nothing },
+    At [AdvanceSweep],
+    When [EqualTo [CandidateSlot, Frontier], [TracedEnough]],
+    When [NotEqual [FieldValue [CandidateSlot, MarkLink], Nothing], [LivingSlot]],
+    At [Release],
+    FreeSlots ~ -> ReturnSlot CandidateSlot,
+    Cell { ReleasedSpace SlotAfter ReleasedSpace },
+    Go [AdvanceSweep, NextSlot],
+    At [LivingSlot],
+    Cell { [CandidateSlot, MarkLink] Nothing },
+    At [AdvanceSweep, NextSlot],
+    Cell { CandidateSlot SlotAfter CandidateSlot },
+    Go [AdvanceSweep]
+]
+
+Collector ~ => Concat [CollectRoots ~, EnqueueRoot ~, TraceEdges ~, SweepArena ~, AfterSweep ~]

@@ -1,0 +1,61 @@
+
+;; Numeric and named atoms share canonical identity. A named payload
+;; also carries a possible entry for indirect application. The reader
+;; of an immediate head continues into its already chosen constructor.
+ReadConstants ~ => [
+    At [ReadNamedAtom],
+    Cell { CurrentValue FieldValue [ReaderReturn, LiteralToken] },
+    Cell { [CurrentValue, AtomInfo] FieldValue [ReaderReturn, NamedPayload] },
+    Go [ReadLiteral],
+
+    At [ReadAtom],
+    Cell { CurrentValue FieldValue [ReaderReturn, LiteralToken] },
+    At [ReadLiteral],
+    Cell { [CurrentValue, AtomIdentity] CurrentValue },
+    Cell { [CurrentValue, SlotTag] AtomTag },
+    ResumeAfter ReaderReturn,
+
+    At [ReadNamedHead],
+    Cell { OwnerHead FieldValue [ReaderReturn, LiteralToken] },
+    Cell { [OwnerHead, AtomInfo] FieldValue [ReaderReturn, NamedPayload] },
+    Go [ReadHead, ReadLiteral],
+
+    At [ReadHead],
+    Cell { OwnerHead FieldValue [ReaderReturn, LiteralToken] },
+    At [ReadHead, ReadLiteral],
+    Cell { [OwnerHead, AtomIdentity] OwnerHead },
+    Cell { [OwnerHead, SlotTag] AtomTag },
+    Cell { ReaderReturn FollowingWord ReaderReturn },
+    ContinueAt TailReader
+]
+
+;; The canonical one-element suffix belongs to the static atom pool.
+;; It cannot point back into the heap, even when requested by a force.
+StaticLeaf ~ => [
+    At [MakeLeaf],
+    Cell { OwnerHead CurrentValue },
+    Cell { CurrentValue SingletonSlot OwnerHead },
+    Sequence AttachPair [CurrentValue, OwnerHead, NilValue],
+    BackTo ReaderReturn
+]
+
+;; On a pending value the saved literal remains the very same reader.
+;; A miss is a guard result. Its caller alone selects the fallback.
+TestLiteral ~ => [
+    At [TestAtom],
+    When [NotEqual [ObservedTag, DelayTag], [TestIdentity]],
+    PushFrame [ReaderReturn],
+    CallBlock [ReaderReturn, [InspectValue]],
+    PopFrame [ReaderReturn],
+    At [TestIdentity],
+    When [NotEqual [ObservedTag, AtomTag], [TestMismatch]],
+    When [EqualTo [FieldValue [CurrentValue, AtomIdentity], FieldValue [ReaderReturn, LiteralToken]], [MatchAtom]],
+    At [TestMismatch],
+    Cell { CurrentValue FailedGuard },
+    ResumeAfter ReaderReturn,
+    At [MatchAtom],
+    Cell { CurrentValue NilValue },
+    ResumeAfter ReaderReturn
+]
+
+Constants ~ => Concat [ReadConstants ~, StaticLeaf ~, TestLiteral ~]

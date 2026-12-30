@@ -1,4 +1,0 @@
-
-;; Bounded reservation for allocator tests.
-InitialRegion ~ => [128, 0, 0, 0, 0, 0, 0, 0]
-MaximumRegion ~ => [0, 0, 1, 0, 0, 0, 0, 0]

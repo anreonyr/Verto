@@ -1,0 +1,35 @@
+;; Request read and write permissions separately for the same logical site.
+
+;; The optional Access rule receives one tree [operation, site]. A
+;; site-only Location rule is a shorter alternative. If the chosen
+;; table has no matching row, the supplied final arm returns unmapped.
+MappingRule names => AccessRule [BoundHead [[65, 99, 99, 101, 115, 115], names], names]
+AccessRule
+    [key :: [_ : _], _] => [key, Yes]
+    [~, names] => LocationRule BoundHead [[76, 111, 99, 97, 116, 105, 111, 110], names]
+LocationRule
+    ~ => ~
+    key :: [_ : _] => [key, No]
+
+Mapped
+    [site, mode, target :: [_, ~, _]] => BindLocation [site, mode, target]
+    [site, mode, target :: [rules, [name, use], facts]]
+        => BindLocation [
+            RunTarget [Append [rules, [[PairTerm [AtomTerm [name], Anon], ~]]], name, AccessInput [use, mode, site], facts],
+            mode,
+            target
+        ]
+AccessInput
+    [?No, _, site] => site
+    [?Yes, ?ReadAccess, site] => PairTerm [AtomTerm [[49, 49, 52]], PairTerm [site, ~]]
+    [?Yes, ?WriteAccess, site] => PairTerm [AtomTerm [[49, 49, 57]], PairTerm [site, ~]]
+
+DigitOctet code => Rank [code, AsciiRange ~, (........)]
+MagnitudeText text => Decimal Map [DigitOctet, text]
+SmallNumber
+    [?AtomTerm, text] => Branch [IsDecimal text, ByteNumber [MagnitudeText text], 255]
+    _ => 255
+ByteNumber [bits] => ValidByte [Compare [bits, (........)], bits]
+ValidByte
+    [?Less, _] => 255
+    [_, bits] => CodeAt [u8 bits, Alphabet [CodeRange ~]]

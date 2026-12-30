@@ -1,0 +1,119 @@
+OwnedKey [owner, name] => [253 : Append [owner, [0 : name]]]
+
+;; Declaration sites come from the ordinary reader. The scope qualifies only their values.
+PrivateKey [owner, [_, name, _]] => OwnedKey [owner, name]
+SharedRow name => [name, Outside, name]
+
+DeclareUnit [owner, pos, rows, atoms, imports, out]
+    => Interface [rows, UnitBindings [Collect [rows, With [PrivateKey, owner], ~],
+        Map [SharedRow, atoms], BindRows [imports, [~, ~]]], out, pos]
+
+Interface [rows, names, out, pos] => Visible [SelectNames [out, names, pos, ~, ~], rows, names]
+Visible
+    [~, rows, names] => [rows, names, ~]
+    [out :: [_ : _], rows, names] => [rows, names, out]
+
+;; Re-exporting an interface requires no placeholder definition.
+UnitRows
+    [~, _] => ~
+    [src, owner] => ReadRows [src, [252 : owner]]
+
+;; Only a back edge needs the final environment. The visit has already
+;; checked its route, so the reference asks only for the published port.
+ForwardPort [owner, request :: [[seen : _], _]]
+    => Through [request, InstancePort FindWord [owner, seen, ~]]
+
+InstancePort [_, _, port] => port
+
+;; The projection checks the declaration before checking for a duplicate.
+;; Bind its reader at that same point, without following an import.
+SelectNames
+    [~, _, _, _, selected] => selected
+    [[name : more], names, unit, pos, selected]
+        => SelectName [NamedIn [names, name], name, more, names, unit, pos, selected]
+
+SelectName [binding :: [_, _], name, more, names, unit, pos, selected]
+    => PutWord [name, [PublicReader binding, AliasPath [pos, unit]], selected]
+        next :: [_ : _] => SelectNames [more, names, unit, AdvanceSlot pos, next]
+
+PublicReader
+    [~, read] => read
+    binding => With [FixedKey, binding]
+
+;; Encode the local slot first. One terminator separates it from
+;; the unit's bits. A single export needs only that terminator.
+AliasPath
+    [~, unit] => [* : unit]
+    [[bit : more], unit] => [., bit : AliasPath [more, unit]]
+
+AdvanceSlot
+    ~ => [.]
+    [. : more] => [* : more]
+    [* : more] => [. : AdvanceSlot more]
+
+;; Append exposes a group's local arms before its first head. Observe
+;; that same stream. The local tail tells us when to change environments.
+SelectEntry [entry : scopes] => EntryRules [entry, FlatMap [ScopeRows, scopes], scopes]
+EntryRules [key, rules, scopes] => LocateEntry [key, rules, rules, ~, ~, scopes]
+
+LocateEntry
+    [key, rows, all, ~, _, [[front, names] : scopes]]
+        => LocateEntry [key, rows, all, front, names, scopes]
+    [key :: id, [[[?PairTerm, [?AtomTerm, id], _], _] : _], all, [_ : _], names, _]
+        => EntryProgram [key, all, names]
+    [key, [_ : rest], all, [_ : more], names, scopes]
+        => LocateEntry [key, rest, all, more, names, scopes]
+
+InScope [[_, _, index], [args, name]] => PublicName [FindWord [name, index, Found [~, name]], name, args]
+PublicName [[read, pos], name, args] => read [args, [pos, name]]
+
+;; An untouched position continues with its own binding. Only a
+;; re-export needs a position in this substitution.
+OpenSlot
+    ~ => [OpenLink, [~], [~]]
+    tree => tree
+
+;; At the selected position leave a hole for the terminal reader.
+;; Freeze off-path links with their old argument without opening their trees.
+ReadSlot
+    [~, [read, left, right], answer, name]
+        => [KeepReader [RequiredKey [answer, [253 : name]], read], ~, HeldSlot [answer, left], HeldSlot [answer, right]]
+    [[. : pos], [read, [bound : child], right], answer, name]
+        => ToLeft [ReadSlot [pos, OpenSlot child, Choose [bound, bound, answer], name],
+            KeepReader [answer, read], HeldSlot [answer, right]]
+    [[* : pos], [read, left, [bound : child]], answer, name]
+        => ToRight [ReadSlot [pos, OpenSlot child, Choose [bound, bound, answer], name],
+            KeepReader [answer, read], HeldSlot [answer, left]]
+
+ToLeft [[read : child], here, right] => [read, here, [~ : child], right]
+ToRight [[read : child], here, left] => [read, here, left, [~ : child]]
+
+KeepReader
+    [answer, ~] => answer
+    [_, read] => read
+HeldSlot
+    [~, link] => link
+    [answer, [bound : child]] => [Choose [bound, bound, answer] : child]
+
+RequiredKey [read :: [_ : _], _] => read
+
+CompileScopes
+    [~, _, _] => ~
+    [[[rows, bindings, _] : rest], args, emit]
+        => emit [CloseNames [bindings, args, rows], rest]
+
+ClosedScope [[scope, args], rest] => [scope : CompileScopes [rest, args, ClosedScope]]
+
+;; Pass the pending entry over empty units. Keep the result suspended
+;; until LocateEntry compares the first real head. Share it with the tail.
+FirstScope
+    [read, [[[~, _], args], rest]] => CompileScopes [rest, args, With [FirstScope, read]]
+    [read, [[front, args], rest]] => EntryRows [read [args, ~], front, rest]
+
+EntryKey [[_, key] : _] => key
+EntryScopes [_ : args] => args
+EntryRows [result, front, rest]
+    => [EntryKey result : ClosedScope [[front, EntryScopes result], rest]]
+
+Arrange [port, name, seen, units]
+    => SelectEntry CompileScopes [Reverse units, [seen, ~, ~], With [FirstScope, LinkName [port, name]]]

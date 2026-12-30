@@ -1,0 +1,145 @@
+;; Each visit returns the provider and the state for the next edge.
+
+AddOnce
+    [?Yes, _, keys] => keys
+    [?No, key, keys] => [key : keys]
+
+CheckOwners
+    [~, _, inputs] => inputs
+    [[key : rest], seen, inputs] => UsedOwner [FindWord [key, seen, ~], rest, seen, inputs]
+
+UsedOwner [[_, _, _], rest, seen, inputs] => CheckOwners [rest, seen, inputs]
+
+Default [folder] => [folder, ~, ~]
+
+DescriptorPath
+    [_, ~] => ~
+    [folder, file] => UnitPath [folder, Segment [file]]
+
+Below
+    [[group, _], [route], _] => [group, route]
+    [[group, [folder, _, _]], ~, leaf] => [group, Default [UnitPath [folder, leaf]]]
+
+;; Resolve from the root, even if the parent was never visited. Only a
+;; binding on that root replaces its group for the whole logical tree.
+Location [owner, group, bindings] => AtLevel [Parent [owner], RouteFor [owner, bindings], group, bindings]
+
+AtLevel
+    [[~, _], [route], _, _] => [~, route]
+    [[~, leaf], ~, group, _] => [group, Default [Under [group, leaf]]]
+    [[base, leaf], binding, group, bindings] => Below [Location [base, group, bindings], binding, leaf]
+
+Include [key, keys] => AddOnce [ContainsFlat [key, keys], key, keys]
+
+;; Keep each source request suspended behind the preceding request.
+;; The port and the compiler use the same declaration.
+UnitInputs
+    [~, paths, env] => Parts [paths, env, [~, ~, ~]]
+    [[_, state], paths, env] => Parts [paths, env, state]
+UnitSource [[keys, _], files, owner] => UnitRows [FragmentsOf [keys, files], owner]
+
+FinishedUnit [[group, owner, choice], folder, [paths, atoms, out], [files, a, _, goal],
+        [imports, [seen, [pos, units, prior], missing]]]
+    => PublishUnit [[owner, group, choice, seen, missing], pos, units,
+        UnitInputs [prior, paths, [folder, owner, goal, files, a]], files, atoms, imports, out]
+
+PublishUnit [ref :: [owner, _, _, _, _], pos, units, inputs, files, atoms, imports, out]
+    => OfferUnit [ref, pos, units, inputs,
+        DeclareUnit [owner, pos, UnitSource [inputs, files, owner], atoms, imports, out]]
+
+OfferUnit [ref, pos, units, inputs, decl]
+    => Published [ref, [AdvanceSlot pos, [decl : units], inputs], With [InScope, decl]]
+
+Published [[owner, group, choice, seen, missing], units, port]
+    => [port, [BindWord [owner, [group, choice, port], seen], units, missing]]
+
+PortUsed
+    [key, [[key, _, _] : _], imports] => imports
+    [key, [_ : rest], imports] => PortUsed [key, rest, imports]
+
+CheckPorts
+    [~, imports] => imports
+    [[[key, _] : rest], imports] => CheckPorts [rest, PortUsed [key, imports, imports]]
+
+Edge [[prefix, port], source, names, rest] => [[PortName [port], [prefix, source, port], names] : rest]
+
+CheckedPrefix [name :: valid, valid, port] => [name, port]
+
+;; Require the whole canonical prefix even when a binding replaces it.
+Qualified [prefix, port] => CheckedPrefix [UnitAddress [prefix], prefix, port]
+
+;; A qualified reference starts with a string of octets. In an ordinary
+;; two-letter name the first element is an octet and its head is a bit.
+Reference
+    [[prefix :: [[_ : _] : _], port], a] => Qualified [Text [prefix, a], Text [port, a]]
+    [port, a] => [~, Text [port, a]]
+
+;; Decode a direct dependency once, before expanding its imported names.
+Edges
+    [~, _] => ~
+    [[[[~, ref, source] : names] : rest], a] => Edge [Reference [ref, a], source, names, Edges [rest, a]]
+    [[[ref : names] : rest], a] => Edge [Reference [ref, a], ~, names, Edges [rest, a]]
+
+;; Check the choice on every edge, even when its port is already bound.
+UnitVisit [[owner, route], env :: [_, _, bindings, _], state :: [seen, _, _]]
+    => Known [FindWord [owner, seen, ~], owner, env, state, LocateRoute [owner, route, bindings]]
+
+LocateRoute [owner, [prefix, source], bindings]
+    => ChosenRoute [Location [owner, prefix, bindings], source]
+
+;; An explicit binding is unique per owner. Do not evaluate displaced defaults.
+ChosenRoute
+    [[group, [folder, [desc], ports]], _] => [group, ~, [folder, desc, ports]]
+    [[group, [folder, ~, _]], src :: [_, _]] => [group, src, [folder, src, ~]]
+
+;; A missing file cannot reveal a selector yet. Check it when the response arrives.
+SameSelector
+    [~, _, _, state] => state
+    [[_], name, name, state] => state
+
+Known
+    [[group, ~, port], _, _, state, [group, ~, _]] => [port, state]
+    [[group, [file, prior], port], _, [files, a, _, _], state, [group, [file, other], [folder, _, _]]]
+        => SameSelector [Find [DescriptorPath [folder, Text [file, a]], files], prior, other, [port, state]]
+    [~, owner, env :: [_, a, _, _], state, [group, choice, [folder, [file, selector], ports]]]
+        => OpenFile [[group, owner, choice], env, state, [folder, Instance [selector, a], ports], DescriptorPath [folder, Text [file, a]]]
+    [~, owner, env, state, [group, choice, [folder, desc :: [_, _, _, _], ports]]]
+        => Unit [[group, owner, choice], env, state, folder, ports, desc]
+
+;; Only a missing descriptor or a recursive descent can meet the
+;; instance before it publishes its declaration.
+MarkUnit [[group, owner, choice], [seen, units, missing]]
+    => [BindWord [owner, [group, choice, With [ForwardPort, owner]], seen], units, missing]
+
+OpenFile [ref, env :: [files, _, _, _], state, route, key]
+    => OpenUnit [Find [key, files], ref, env, state, route, key]
+
+OpenUnit
+    [~, ref, _, [seen, units, missing], _, key] => [~, MarkUnit [ref, [seen, units, Include [key, missing]]]]
+    [[text], ref, env, state, [folder, selector, ports], _]
+        => Unit [ref, env, state, folder, ports, Unpack Interpret [text, ~, selector, ~]]
+
+Unit [ref, env :: [_, a, _, _], state, folder, ports, [paths, shared, imports, out]]
+    => FinishedUnit [ref, folder, [paths, Names [Text [shared, a]], Names [Text [out, a]]], env,
+        UnitDependencies [CheckPorts [ports, Edges [imports, a]], ref, ports, env, state]]
+
+UnitDependencies
+    [~, _, _, _, state] => [~, state]
+    [edges, ref :: [group, owner, _], ports, env :: [_, _, bindings, _], state]
+        => UnitReach [edges, [group, owner], Map [With [PortTarget,
+            [bindings, DefaultTargets [edges, [group, owner], ports]]], ports], env, MarkUnit [ref, state]]
+
+UnitReach
+    [~, _, _, _, state] => [~, state]
+    [[[port, address, names] : rest], ref, ports, env, state]
+        => UnitFollow [Target [Find [port, ports], port, address, ref], names, rest, ref, ports, env, state]
+
+UnitFollow [next :: [_, _], names, rest, ref, ports, env, state]
+    => UnitEdge [UnitVisit [next, env, state], names, rest, ref, ports, env]
+
+UnitEdge [visit, names, rest, ref, ports, env :: [_, a, _, _]]
+    => UnitAttach [UnitReach [rest, ref, ports, env, VisitState visit], visit, names, a]
+
+;; Do not destructure a visit until the later edges have been read.
+VisitState [_, state] => state
+UnitAttach [[tail, state], [port, _], names, a] => [Imported [port, names, a, tail], state]

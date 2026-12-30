@@ -1,0 +1,217 @@
+;; Resolve a local occurrence before an outer name. Repeated variables compare the whole tree.
+
+;; A completed reference preserves the declaration kind as well as its
+;; identity. A re-export of a head is callable, a shared atom is not.
+FixedKey
+    [binding, [args, ~]] => [binding : args]
+    [binding, [[scopes, ~, tree :: [_ : _]], _]]
+        => [binding, scopes, With [FixedKey, binding], tree]
+    [binding, [args, _]] => [binding : args]
+
+;; A declaration does not need a position. A public alias opens just
+;; its own position before entering the next scope. Resolve the current
+;; reader first, so a completed alias never needs the next port.
+ImportName [alias, port, name] => [alias, ~, LinkName [port, name]]
+LinkName [port, name] => With [FollowPort, [port, name]]
+
+FollowPort
+    [link, [args, ~]] => OpenLink [args, link]
+    [link, [[scopes, answer, tree], [pos, name]]]
+        => ReadLink [ReadSlot [pos, OpenSlot tree, answer, name], scopes, link]
+
+ReadLink [[read : tree], scopes, link] => read [[scopes, ~, tree], link]
+OpenLink [args, [port, name]] => port [args, name]
+
+UnitBindings [local, shared, imports]
+    => CheckedScope [local, BindRows [shared, imports], imports]
+
+;; Walk the spines before checking collisions. The first row in an
+;; empty index can still have an unopened spelling.
+BindRows
+    [~, env] => env
+    [[row :: [_, _, _] : more], env] => BindRows [more, BindRow [env, row]]
+
+BindRow [[rows, index], row :: [name : fields]]
+    => PutWord [name, fields, index]
+        next :: [_ : _] => [[row : rows], next]
+
+;; Collect already checked local sites. A local may shadow every
+;; shared word, but no alias, even one that will yield a shared word.
+CheckedScope [[keys, local], [rows, outer], [_, imported]]
+    => CheckAliases [keys, imported, [rows, local, outer]]
+
+;; A second outer row already compared both spellings. With one shared
+;; word and no imports, the first local used to make that observation.
+CheckAliases
+    [~, _, env] => env
+    [_, ~, env :: [[row], _, _]] => row
+        [[_ : _], _, _] => env
+    [_, ~, env] => env
+    [[name : more], imported, env]
+        => FreshLocal [FindWord [name, imported, ~], name, more, imported, env]
+
+FreshLocal [~, _, more, imported, env] => CheckAliases [more, imported, env]
+
+NamedIn [[_, local, outer], name] => FindWord [name, local, FindWord [name, outer, ~]]
+
+;; Local spellings are nonempty by construction. Check shared names
+;; and finish even unused imports, remote reader before local spelling.
+CloseNames
+    [env :: [~, _, _], args, rows] => [CompiledScope [rows, With [NamedIn, env]], args]
+    [[[[name, ~, read] : more], local, outer], args, rows]
+        => BoundName [read [args, ~], name, more, rows, local, outer]
+    [[[[name :: [_ : _], _, _] : more], local, outer], args, rows]
+        => CloseNames [[more, local, outer], args, rows]
+
+BoundName [[binding :: [_, [_ : _]] : args], name :: [_ : _], more, rows, local, outer]
+    => CloseNames [[more, local, BindWord [name, binding, outer]], args, rows]
+
+;; The same lookup as Identity, restricted to callable declarations.
+BoundHead [name, names] => HeadKey names name
+HeadKey
+    [?Head, key] => key
+    _ => ~
+
+;; The left side binds a position. A repeated name tests it. Keep a projection check even if its label dies.
+
+Found [[_, value], _] => value
+
+;; Keep the spelling next to the lookup that can reject it. Passing the
+;; original argument does not request an additional projection.
+Identity [name, names] => Found [names name, name]
+
+;; Within a group, local declarations precede outer names.
+Scoped [ts, side, locals, names]
+    => ReadResolve [ts, side, locals, Enclose [Decl [ts, InnerKey, [~, ~]], names]]
+
+ReadResolve
+    [~, side, locals, names] => ~
+    [[?MatchKey, [?Id, name : _] : rest], ?Left, locals, names]
+        => [AtomTerm [Identity [name, names]] : ReadResolve [rest, Left, locals, names]]
+    [[?NewKey, [?Id, name : _] : rest], side, locals, names]
+        => [AtomTerm [Identity [name, names]] : ReadResolve [rest, side, locals, names]]
+    [[x : xs], side, locals, names]
+        => [ResolveToken [x, side, locals, names] : ReadResolve [xs, side, locals, names]]
+
+UpdatedRows
+    [~, side, locals, names] => ~
+    [[[pad, tokens] : rest], side, locals, names]
+        => [[pad, ReadResolve [tokens, side, locals, names]] : UpdatedRows [rest, side, locals, names]]
+
+ExistingOwner [[_], _, replacement] => replacement
+
+ResolveToken
+    [[?EditOwner, [?Id, name : _], [replacement]], ?Right, locals, names]
+        => ExistingOwner [Find [name, locals], name, ResolveToken [replacement, Right, locals, names]]
+    [[?KeyRef, name], ?Right, _, names] => AtomTerm [Identity [name, names]]
+    [[?Application, head, args], ?Right, locals, names]
+        => ReadResolve [[head : args], Right, locals, names]
+    [[?Id, name : _], ?Left, locals, names] => WordToken [name]
+    [[?Id, name : _], ?Right, locals, names] => Find [name, locals]
+        ~ => AtomTerm [Identity [name, names]]
+        [_] => WordToken [name]
+    [[?TokenGroup, ts], side, locals, names] => TokenGroup [Scoped [ts, side, locals, names]]
+    [[?UpdateGroup, rows], side, locals, names] => UpdateGroup [UpdatedRows [rows, side, locals, names]]
+    [ts :: [[_ : _], _ : _], ?Right, locals, names] => Scoped [ts, Right, locals, names]
+    [ts :: [?NewKey : _], ?Right, locals, names] => Scoped [ts, Right, locals, names]
+    [value, side, locals, names] => value
+
+Single [?PairTerm, x, ~] => x
+
+ReadAttach [label, [?PairTerm, item, more]] => PairTerm [WholePattern [label, item], more]
+
+Template
+    ~ => ~
+    [?Front : tail] => Single Template tail
+    [[?WordToken, label], ?BindAs : more] => ReadAttach [label, Template more]
+    [[?ProjectedTerm, kind], t : rest] => PairTerm [ProjectedTerm [kind, Argument [t]], Template rest]
+    [?MatchKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
+    [?NewKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
+    [token : rest] => PairTerm [Field token, Template rest]
+
+;; Field patterns. A naked name marks one site. A shared name marks content.
+;; Keep labels until all simultaneous replacements have been expanded.
+Field
+    ?Hole => Anon
+    [?Num, octets] => AtomTerm [octets]
+    [?Bit, b] => AtomTerm [b]
+    [?WordToken, name] => VariableTerm [name]
+    [?AtomTerm, name] => AtomTerm [name]
+    [?TokenGroup, ts] => Template ts
+
+Argument
+    [[?WordToken, key]] => VariableTerm [key]
+    [?Hole] => Anon
+    [g :: [?Num, _]] => Field g
+    [g :: [?AtomTerm, _]] => Field g
+    [g :: [?Bit, _]] => Field g
+    [g :: [?TokenGroup, _]] => Field g
+
+;; Each wildcard receives its own key in an unspellable namespace.
+Numbered
+    [[?PairTerm, a, b], path] => PairTerm [Numbered [a, [0 : path]], Numbered [b, [1 : path]]]
+    [[?WholePattern, name, item], path] => WholePattern [name, Inside [item, path]]
+    [[?ProjectedTerm, kind, pat], path] => WholePattern [[0 : path], ProjectedTerm [kind, pat]]
+    [?Anon, path] => VariableTerm [[0 : path]]
+    [other, path] => other
+
+;; An edit may leave an unnamed branch intact. Give each such product
+;; its pattern path, stopping at the next label or projection.
+Inside
+    [[?PairTerm, a, b], path] => PairTerm [ReadPart [a, [0 : path]], ReadPart [b, [1 : path]]]
+    [item, path] => Numbered [item, path]
+
+ReadPart
+    [item :: [?PairTerm, _, _], path] => WholePattern [[0 : path], Inside [item, path]]
+    [item, path] => Numbered [item, path]
+
+MarkShared
+    [~, key, kind, env] => [[key, Shared [kind]] : env]
+    [[[?Shared, kind]], key, kind, env] => [[key, Bound [kind]] : env]
+    [[[?Bound, kind]], key, kind, env] => env
+
+IndexArguments
+    [_, ~, env] => env
+    [_, ?Anon, env] => env
+    [_, [?AtomTerm, _], env] => env
+    [kind, [?PairTerm, a, b], env] => IndexArguments [kind, b, IndexArguments [kind, a, env]]
+    [kind, [?VariableTerm, key], env] => MarkShared [Find [key, env], key, kind, env]
+
+Index
+    [[?PairTerm, a, b], env] => Index [b, Index [a, env]]
+    [[?WholePattern, [0 : _], [?ProjectedTerm, ?View, pat]], env] => Index [pat, env]
+    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], env] => IndexArguments [kind, pat, env]
+    [[?WholePattern, [0 : _], item], env] => Index [item, env]
+    [[?WholePattern, key, item], env] => Index [item, Put [key, item, env]]
+    [[?VariableTerm, [0 : path]], env] => env
+    [[?VariableTerm, name], env] => IndexTree [Find [name, env], name, env]
+    [other, env] => env
+
+;; Each ordinary variable has one index entry. Keep every occurrence
+;; in the pattern, so BindPosition emits the existing full-tree test.
+IndexTree
+    [~, name, env] => [[name, VariableTerm [name]] : env]
+    [[[?VariableTerm, name]], name, env] => env
+
+Used [?Yes, more] => more
+
+Also
+    [?Yes, _] => Yes
+    [?No, b] => b
+
+ReadReferences
+    [key, [?VariableTerm, key]] => Yes
+    [key, [head :: [_ : _] : tail]] => Also [ReadReferences [key, head], ReadReferences [key, tail]]
+    [key, [?PairTerm, a, b]] => Also [ReadReferences [key, a], ReadReferences [key, b]]
+    [_, _] => No
+
+;; Each projected name must be repeated or used on the right.
+CheckTies
+    [~, _, _] => Yes
+    [[[key, [?Shared, _]] : rest], env, rhs] => CheckBound [Find [key, env], key, rest, env, rhs]
+    [[_ : rest], env, rhs] => CheckTies [rest, env, rhs]
+
+CheckBound
+    [[[?Bound, _]], _, rest, env, rhs] => CheckTies [rest, env, rhs]
+    [[[?Shared, _]], key, rest, env, rhs]
+        => Used [ReadReferences [key, rhs], CheckTies [rest, env, rhs]]

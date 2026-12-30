@@ -1,0 +1,31 @@
+;; Overlap is legal only where both writers agree on every intersecting byte.
+
+;; Naturally aligned 1/2/4/8 byte writes are either disjoint or one
+;; covers the other. Check the narrow bytes within the wider little-endian
+;; word, in both source orders. No assignment wins by being listed last.
+Agreement
+    ~ => 0
+    [row : rest] => FirstIssue [Against [row, rest], Agreement rest]
+
+Against
+    [_, ~] => 0
+    [row, [next : more]] => FirstIssue [Compatible [row, next], Against [row, more]]
+
+Compatible
+    [[[?RegisterLocation, r], x], [[?RegisterLocation, r], y]] => ByteAgreement [~, WordSize ~, x, y]
+    [[[?WindowLocation, a, w], x], [[?WindowLocation, b, n], y]]
+        => Branch [Wider [w, n], CompareRange [a, w, x, b, n, y], CompareRange [b, n, y, a, w, x]]
+    [[[?IndirectLocation, a, w], x], [[?IndirectLocation, b, n], y]]
+        => IfSame [[a, b], ByteAgreement [~, Branch [Wider [w, n], n, w], x, y], 0]
+    _ => 0
+
+CompareRange [a, w, x, b, n, y]
+    => CompareRegion [Region [w, Reverse a], Region [w, Reverse b], n, x, y]
+CompareRegion
+    [[a : _], [a : lane], n, x, y] => ByteAgreement [lane, n, x, y]
+    _ => 0
+
+ByteAgreement
+    [lane, n, [?WordLiteral, a], [?WordLiteral, b]]
+        => IfSame [[WidthBits [n, AtLane [lane, Reverse a]], WidthBits [n, Reverse b]], 0, 4]
+    _ => 0

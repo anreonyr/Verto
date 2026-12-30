@@ -1,0 +1,93 @@
+;; Select each surviving effect after the old-version dependencies are
+;; known. Pure wrappers and Cell constructors leave no heap traffic in
+;; this code. A memory-to-memory transfer needs one live temporary.
+SelectChange
+    [[base, field], value] => StoreValue [Home base, field, Operand [value, LeftSpare ~]]
+    [site, value] => SelectValue [Home site, value]
+
+LeftSpare ~ => FirstSpare OperandPool ~
+FirstSpare [reg : _] => reg
+RightSpare ~ => SecondSpare OperandPool ~
+SecondSpare [_, reg : _] => reg
+
+Operand
+    [value :: [_ : _], reg] => [SelectValue [reg, value], reg]
+    [?Confirmed, reg] => [SelectValue [reg, Confirmed], reg]
+    [?BatchSize, reg] => [SelectValue [reg, BatchSize], reg]
+    [role, _] => [~, Home role]
+
+StoreValue
+    [base, ?NodeProof, [prefix, value]]
+        => Append [prefix, [
+            Slli [RightSpare ~, value, HighWord ~],
+            Add [RightSpare ~, RightSpare ~, PairTag],
+            Sd [RightSpare ~, base, KindOffset ~]
+        ]]
+    [base, field, [prefix, value]] => Append [prefix, [Sd [value, base, FieldOffset field]]]
+
+SelectValue
+    [to, [?FieldValue, base, field]] => FieldRead [to, Home base, field]
+    [to, [?SlotAfter : from]] => [Addi [to, Home from, SlotSize ~]]
+    [to, [?SlotRemainder : from]] => [Slli [to, Home from, SlotAlignmentShift ~]]
+    [to, [?FollowingWord : from]] => [Addi [to, Home from, WordSize ~]]
+    [to, [?SingletonSlot : from]] => [Addi [to, Home from, SlotSize ~]]
+    [to, [?OneLess : from]] => [Addi [to, Home from, Neg [1]]]
+    [to, [?AdvanceOne : from]] => [Addi [to, Home from, 1]]
+    [to, [?Quarter : from]] => [Srli [to, Home from, 2]]
+    [to, [?ProofOverflow : from]] => [Srli [to, Home from, HighWord ~]]
+    [to, ?FailedGuard] => [Addi [to, Label [PairTag]]]
+    [to, ?Confirmed] => [Addi [to, Zero, 1]]
+    [to, ?StackOrigin] => [Ld [to, ImageBase, Label [StackBase]]]
+    [to, ?BufferStart] => [Ld [to, ImageBase, Label [Staging]]]
+    [to, ?BatchSize] => [Addi [to, Zero, ServiceWidth ~]]
+    [to, from] => [TransferWord [to, Home from]]
+
+FieldRead
+    [to, base, ?SlotTag] => [Lwu [to, base, KindOffset ~]]
+    [to, base, ?NodeProof] => [Ld [to, base, KindOffset ~], Srli [to, to, HighWord ~]]
+    [to, base, ?LiteralToken] => [Lwu [to, base, FieldOffset LiteralToken]]
+    [to, base, field] => [Ld [to, base, FieldOffset field]]
+
+SelectTransfer
+    [?At : key] => [[Label : key]]
+    [?Go : key] => [Jal [Zero, [Label : key]]]
+    [?CallBlock, link, key] => [Jal [Home link, [Label : key]]]
+    [?BackTo : link] => [Jalr [Zero, Home link, 0]]
+    [?ResumeAfter : link] => [Jalr [Zero, Home link, WordSize ~]]
+    [?ContinueAt : target] => EnterAddress Operand [target, LeftSpare ~]
+    [?When, [op, a, b], key]
+        => ChooseBranch [op, Operand [a, LeftSpare ~], Operand [b, RightSpare ~], [Label : key]]
+    [?PushFrame : fields] => SaveFrame fields
+    [?PopFrame : fields] => LoadFrame fields
+    [?DropFrame : fields] => [Addi [Stack, Stack, Neg [FrameSpace fields]]]
+    [?Request : operation] => SystemService operation
+    ?StartProgram => ProgramStart ~
+
+EnterAddress [prefix, link] => Append [prefix, [Jalr [Zero, link, 0]]]
+
+ChooseBranch [test, [left, a], [right, b], destination]
+    => Concat [left, right, [[BranchOp test, a, b, destination]]]
+
+BranchOp
+    ?NotEqual => Bne
+    ?EqualTo => Beq
+    ?Smaller => Bltu
+
+;; Leave a guard page before the interned atom region. The largest
+;; explicit frame and the complete local window fit in this margin.
+GuardFrame ~ => [
+    Lui [LeftSpare ~, StackGuardPage ~],
+    Bltu [LeftSpare ~, Stack, Label [Abort]]
+]
+
+SaveFrame fields => Concat [
+    GuardFrame ~,
+    FrameWords [Sd, fields, FrameOffsets ~],
+    [Addi [Stack, Stack, FrameSpace fields]]
+]
+LoadFrame fields => [Addi [Stack, Stack, Neg [FrameSpace fields]] : FrameWords [Ld, fields, FrameOffsets ~]]
+
+FrameWords
+    [_, ~, _] => ~
+    [op, [role : more], [offset : rest]]
+        => [[op, Home role, Stack, offset] : FrameWords [op, more, rest]]

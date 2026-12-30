@@ -1,98 +1,52 @@
 # Verto
 
-Verto 用模式描述一串输入，用替换规则构造结果。可以直接解释规则，也可以用 Verto 编写的编译器生成 RV64I Linux ELF。
+Verto 用模式描述要观察的结构，用替换规则构造结果。编译器用 Verto 编写，生成 RV64I Linux ELF。编译器和示例都由同一个 [Build.vt](Build.vt) 构建。
 
-外层模式决定需要观察哪些子串，规则按书写顺序匹配。见[按需执行与已知差异](document/experiment/observed.md)。
+## 运行两个程序
 
-[工程请求](document/experiment/requests/README.md)、[原位续算](document/experiment/resume/README.md)和[纯 v2 自举编译器 r6](document/experiment/compiler-r6/README.md)在独立目录中构建。下文介绍仓库根目录的常规编译器。
+需要小端 64 位 Linux、GCC、GNU Make、常用 GNU 命令行工具和可用的 `/proc/self/fd`。测试另需 Python 3 和标准库。仓库包含 RV64I 执行器和一份自举种子，可以离线构建。
 
-空串写作 `~`，`(~)` 是含一个空串的串。旧版源码与库调用的改法见[空串迁移](document/empty.md)。
+```sh
+make -j2
+printf abcd | build/run build/Reverse.elf
+printf AAB  | build/run build/Position.elf
+```
 
-## 跑一遍 Reverse
+标准输出分别为 `dcba` 和 `BA`，执行统计写到标准错误。
 
-需要小端 64 位 Linux、GNU Make、C11 编译器和可用的 `/proc/self/fd`。运行器预留 8 GiB 虚拟地址空间。以下命令在仓库根目录运行。
+[Reverse](Examples/Reverse/Main.vt) 只有一条规则。
 
-~~~sh
-make build/reverse.elf
-printf abcd | build/run build/reverse.elf
-~~~
+```verto
+Run xs => Flip xs
+```
 
-标准输出为 `dcba`，运行统计走标准错误。要读懂这个程序，只需顺着四个文件走一遍。
+它的 [Project.vt](Examples/Reverse/Project.vt) 把 [Sequence](Sequence/Tree.vt) 的 `Reverse` 绑定为本地的 `Flip`。编译器也直接使用 `Sequence`。[Position](Examples/Position/Main.vt) 没有依赖，它要求前两个字节相同，再用第三个字节替换第一个位置。给它 `ACB` 会匹配失败，不产生输出。
 
-| 文件 | 它决定什么 |
+## 从哪里读起
+
+| 想了解什么 | 入口 |
 |---|---|
-| [Build.vt](source/Build.vt) | 目标 `reverse` 使用实例 `Reverse`，从 `Examples/Reverse` 装入，入口为 `Run` |
-| [Project.vt](source/Examples/Reverse/Project.vt) | 用 `("Library","Sequence")` 指明直接依赖，从 `Sequence` 导入 `Rev`，在本地称为 `Reverse` |
-| [Main.vt](source/Examples/Reverse/source/Main.vt) | `Run xs => Reverse xs` |
-| [Operations.vt](source/Library/Sequence/source/Operations.vt) | `Rev` 通过 `Turn` 把输入逐项移到结果串首 |
+| 构建哪个目标、从哪条规则开始 | [Build.vt](Build.vt) |
+| 编译器包含哪些文件、直接使用哪些规则 | [Compiler/Project.vt](Compiler/Project.vt) |
+| 如何从规则得到机器码 | [Compiler/Main.vt](Compiler/Main.vt) 中的 `Build`、[Core/Rewrite.vt](Compiler/Core/Rewrite.vt) 和 [Target/Build.vt](Compiler/Target/Build.vt) |
+| 一条规则怎样匹配、绑定和替换 | [语言与实例](document/Language.md) |
+| 工程如何组合、依赖如何替换 | [工程与自举](document/Project.md) |
+| 何时观察旧内容、何时保留地址 | [机器状态](document/Platform.md) |
+| 未完成的替换如何共享和回收 | [运行时](document/Runtime.md) |
 
-[Build.vt](source/Build.vt) 选定 `("Examples","Reverse")`。至于 `Sequence` 在哪里，由直接使用它的 [Reverse 声明](source/Examples/Reverse/Project.vt) 指明。源码位置是 `Library/Sequence`，实例仍叫 `Sequence`。
-
-## 源码如何分组
-
-[source](source) 下的四个目录只组织文件。进入带有 `Project.vt` 的工程，才有独立的名称环境。[局部定位](document/placement.md)解释了从根实例到直接依赖的路径、冲突处理和构建成本。
-
-| 目录 | 内容 |
-|---|---|
-| [Library](source/Library) | 串操作、树比较、查找表、字节转换和结构描述 |
-| [Language](source/Language) | 语言读取、求值、工程装配，以及解释、原生编译和空间布局入口 |
-| [RV64I](source/RV64I) | 单条指令编码与指令选择实验 |
-| [Examples](source/Examples) | [Position](source/Examples/Position) 展示局部替换，[Reverse](source/Examples/Reverse) 展示导入与改名 |
-
-[工程地址、绑定与作用域](document/project.md)说明了子工程和同名工程怎样解析。[工程划分](document/scopes.md)记录了为什么编译器的四组源码可以共用一个工程，而生成器仍需单独构建。
-
-## 从一条规则看两条执行路径
-
-~~~verto
-Main ~ => Pick (1,Fail 0,7)
-Pick (0,x,_) => (x)
-Pick (1,_,y) => (y)
-Fail 1 => 11
-~~~
-
-`Pick` 收到一个三项串。第一项决定选择哪条规则。第二条只读取第三项，得到 7。`Fail 0` 没有可用规则，但这次无须读取它。逗号分隔同一串的项，`F (a,b)` 和 `F(a,b)` 传入同一棵树。
-
-~~~sh
-make build/interpret.elf build/core.elf
-printf 'Main ~ => (65)\n' | build/run build/interpret.elf
-printf '\nMain ~ => (65)\n' | build/run build/core.elf >build/a.elf
-build/run build/a.elf
-~~~
-
-解释器打印十进制文本 `65` 和换行，原生程序写出字节 `A`。编译器的单文件输入第一行列出外部名称，这里留空。
-
-| 操作 | 解释执行 | 编译为原生代码 |
-|---|---|---|
-| 读取 | [Reader](source/Language/Reader/Project.vt) 负责词法、分组、身份和模式 | 复用同一个 Reader |
-| 确定上下文 | [Context.vt](source/Language/Evaluator/source/Context.vt) | 装入相同的上下文规则 |
-| 选择子句 | [Select](source/Language/Evaluator/source/Select.vt) 依次试配 | [Select](source/Language/Compiler/source/Tree/Select.vt) 为每个串首生成候选链 |
-| 匹配 | [Match](source/Language/Evaluator/source/Match.vt) 绑定出现并比较 | [Match](source/Language/Compiler/source/Tree/Match.vt) 生成对路径的观察与判断 |
-| 代入 | [Apply](source/Language/Evaluator/source/Apply.vt) 用绑定重建结果 | [Apply](source/Language/Compiler/source/Tree/Apply.vt) 构造结果表达式 |
-| 输出 | [Interpreter](source/Language/Interpreter/source/Main.vt) 序列化结果 | [Machine](source/Language/Compiler/source/Machine/Lower.vt) 生成指令，[Image](source/Language/Compiler/source/Image/LinkImage.vt) 链接 ELF |
-
-表中顺序帮助定位代码。实际求值时，消费者的模式决定何时展开每一处结果。
-
-## 其他入口
-
-| 想看什么 | 从哪里读 |
-|---|---|
-| 工程装配 | [Assembly](source/Language/Assembly/Project.vt) 访问声明、供给片段、解析导出与绑定。[宿主](tool/supply.c) 按请求读取文件 |
-| 位、位置与写回 | [Layout](source/Language/Layout/Project.vt) 的有序片段组，[划分和写回](source/Language/Layout/document/projection.md) |
-| 指令与表征选择 | [Addi](source/RV64I/Addi)、[Choice](source/RV64I/Choice/README.md) |
-| 串与公共操作 | [Sequence](source/Library/Sequence)、[Exact](source/Library/Exact)、[Table](source/Library/Table)、[Octets](source/Library/Octets)、[Structure](source/Library/Structure) |
-| 语言推导 | [各次实验及其基线](document/experiment/README.md)、[推导停止条件](document/stopping.md)、[后续工作](document/TODO.md) |
-| 语法与例题 | [三个字节的交换](document/reading.md)、[语法](document/syntax.md)、[布局与投影](document/examples.md)。部分例题仍保留早期写法 |
+`Core` 是编译器内部的一组规则。名称表、位串编码和 Cell 的实现也留在编译器内。独立工程 [Sequence](Sequence/Project.vt) 提供串操作、选择和比较，使用者显式导入所需的名称。没有隐式加载的标准库。
 
 ## 构建与验证
 
-~~~sh
-make test-project
-make test-rules
-make test SCOPE=Examples/Reverse
-make -j2 replay BUILD_JOBS=2
-for f in test/proof/*.sha256; do sha256sum --quiet -c "$f" || exit 1; done
-~~~
+| 命令 | 结果 |
+|---|---|
+| `make build/Verto.elf` | 用 [种子](tool/seed.elf) 构建编译器 |
+| `make build/Reverse.elf` | 用构建出的编译器生成一个目标 |
+| `make test` | 运行示例、语言、工程、机器状态、排布、堆和服务回归 |
+| `make heap` | 检查跨回收共享、扩容、槽复用和耗尽失败 |
+| `make selfhost` | 重新构建三代，逐字节比较镜像和输入记录 |
+| `make reproduce` | 在空目录中用独立的请求驱动复现编译器并编译一个交换程序 |
+| `make -j2 verify` | 全量验证，另要求第三代与仓库种子一致 |
+| `make clean` | 删除本地的 `build/` |
 
-`test-project` 检查装配、工程地址、测试发现和两个示例。`test-rules` 检查语法、邻接、求值器的上下文和按需执行。`replay` 比对三代编译器、独立重建的目标和 Layout 样例。完整的 `make verify` 还会执行所有自动发现的测试并核对五份摘要清单。跨版本种子复核单独运行，见[从旧种子重建](document/empty.md#从旧种子重建)。测试需要 Python 3.9 或更新版本，全量验证还需 Unicorn 2.1.4 和 LLVM 19。
-
-构建自己的工程树时，可将源码根传给 `build/supply tool/seed.elf source reverse build/example.src >build/example.elf`。依赖记录、缓存策略与更多命令见[自举说明](document/modules.md)和[测试归属](document/testing.md)。
+正常构建会核对上次实际读取的输入和工具，再决定能否复用结果。修改编译器后可以先用 `make selfhost` 检查新镜像是否稳定。若镜像改变，核对变更后以稳定的第三代更新 `tool/seed.elf`，再执行完整验证。

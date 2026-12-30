@@ -1,5 +1,0 @@
-
-Main machine => machine -> Next
-@Registers [a, b]
-    Next => $ { #a => Add [#a, 1] }
-Add [left, right] => ['+', left, right]

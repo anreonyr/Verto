@@ -1,0 +1,32 @@
+;; Open only the dynamic callee. A constructor with no body keeps its argument.
+
+;; The ordinary suspension holds [head : input] in Subject. Only head is opened.
+;; A pair moves its tail under the next head. An atom with an entry borrows
+;; the current return link. A plain constructor returns the original pair.
+Indirect [body] => Choose [Needs [9, body], Append [Gate ~, Regroup body], body]
+
+Gate ~ => [Label [[254, 9]] : GatePackets Locate [GateCode ~, ., Origin ~, ~, ~]]
+
+GateCode ~ => [
+    Ld [Result, Subject, HeadOffset ~],
+    Lwu [First, Result, KindOffset ~],
+    Jalr [Return, Label [Inspect]],
+    Lwu [First, Result, KindOffset ~],
+    Beq [First, PairTag, Label [Fork]],
+    Bne [First, AtomTag, Label [ReturnConstructor]],
+    Ld [First, Result, HeadOffset ~],
+    Ld [First, First, TraceOffset ~],
+    Srli [First, First, HighWord ~],
+    Beq [First, Zero, Label [ReturnConstructor]],
+    Ld [Subject, Subject, TailOffset ~],
+    Jalr [Zero, First, 0],
+    Label [ReturnConstructor],
+    Addi [Result, Subject, 0],
+    Jalr [Zero, Label [GiveBack]],
+    Label [Fork]
+]
+
+;; The gate has already proved that the head is a pair. Materialize
+;; exactly the residual row that a known pair would have left behind.
+Regroup body
+    => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]

@@ -1,8 +1,0 @@
-PASS generation g3 g2 kernel r6 2458441707 412881216 33554432 33554432 8720 26 704424
-PASS generation direct release kernel r6 2458441707 412881216 33554432 33554432 8720 26 704424
-PASS generation g2 g1 kernel r5 3911598385 412881216 26515712 26515712 216 1202 704424
-PASS generation g1 r5 kernel r5 2539692776 417639296 25467136 25467136 200 1046 667480
-PASS g3 9 independent programs, 19 runs
-PASS g2 9 independent programs, 19 runs
-PASS g1 9 independent programs, 19 runs
-PASS 27 compilations and all corresponding sample executions

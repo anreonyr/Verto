@@ -1,0 +1,44 @@
+
+;; The short packet call uses a signed immediate from the image base.
+;; Only this bounded entry table must stay near the header. Internal
+;; blocks have relative edges independent of their distance from Boot.
+EntryTable ~ => Concat [
+    FlatMap [EntryStub, [
+        [[MakePair], [ConstructPair]],
+        [[MakePair, TailFirst], [PairWithTail]],
+        [[Publish], [GivePair]],
+        [[Leaf], [MakeLeaf]],
+        [[TestWord], [TestAtom]],
+        [[Suspend], [MakeSuspension]],
+        [[Inspect], [InspectValue]],
+        [[Complete], [WalkTree]],
+        [[GetCode], [ReadAtom]],
+        [[GetSymbol], [ReadNamedAtom]],
+        [[Literal, LiteralHead], [ReadHead]],
+        [[GetSymbol, SymbolHead], [ReadNamedHead]],
+        [[CompareTree], [CompareValues]],
+        [[Invoke], [InvokeWithArgument]],
+        [[Recur], [TailInvoke]],
+        [[GiveBack], [ReturnValue]],
+        [[Abort], [ServiceFailure]]
+    ]],
+    [
+        Label [PopHead],
+        Jalr [Zero, Return, 0],
+        Label [FarPair],
+        Beq [First, PairTag, Label [FarSkip]],
+        Jal [Zero, Label [ReturnFar]],
+        Label [FarNil],
+        Beq [First, NilTag, Label [FarSkip]],
+        Jal [Zero, Label [ReturnFar]],
+        Label [FarNonempty],
+        Bne [First, NilTag, Label [FarSkip]],
+        Label [ReturnFar],
+        Ld [Second, Return, 0],
+        Jalr [Zero, Second, 0],
+        Label [FarSkip],
+        Jalr [Zero, Return, NextPacket]
+    ]
+]
+
+EntryStub [key, entry] => [[Label : key], Jal [Zero, [Label : entry]]]
