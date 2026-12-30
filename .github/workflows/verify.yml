@@ -36,42 +36,8 @@ jobs:
             /*
             !/tool/seed-*
             /tool/${{ matrix.seed }}
-      - name: Check seed isolation
-        shell: bash
-        run: test "$(echo tool/seed-*)" = "tool/${{ matrix.seed }}"
-      - name: Build, bootstrap and reproduce without Python on Linux
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          bin=$(mktemp -d)
-          for cmd in bash cat chmod cmp cp dirname head mkdir mktemp mv rm timeout uname; do
-            ln -s "$(command -v "$cmd")" "$bin/$cmd"
-          done
-          export PATH="$bin"
-          if command -v python || command -v python3; then exit 1; fi
-          ./tool/build --target RV64I --goal Reverse
-          test ! -e build/LinuxX64/verto
-          test -s build/LinuxX64/RV64I/Reverse.elf
-          ./tool/build --reproduce
-          test ! -e build/LinuxX64/verto
-          ./tool/build --verify --goal Reverse
-          cmp tool/seed-linux-x64 build/LinuxX64/verto
-          test "$(printf otreV | build/LinuxX64/LinuxX64/Reverse)" = Verto
-      - name: Build, bootstrap and reproduce without Python on Windows
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: |
-          $env:PATH = "$env:SystemRoot\System32"
-          if (Get-Command python,python3,py -ErrorAction SilentlyContinue) { throw "Unexpected Python" }
-          .\tool\build.ps1 --target RV64I --goal Reverse
-          if ((Test-Path build/WindowsX64/Verto.exe) -or !(Get-Item build/WindowsX64/RV64I/Reverse.elf).Length) { throw "Cross build" }
-          .\tool\build.ps1 --reproduce
-          if (Test-Path build/WindowsX64/Verto.exe) { throw "Reproduction published an image" }
-          .\tool\build.ps1 --verify --goal Reverse
-          if ((Get-FileHash tool/seed-windows-x64.exe).Hash -ne (Get-FileHash build/WindowsX64/Verto.exe).Hash) { throw "Compiler mismatch" }
-          [IO.File]::WriteAllBytes("$pwd\build\in", [byte[]](0, 255, 65))
-          cmd.exe /c "build\WindowsX64\WindowsX64\Reverse.exe < build\in > build\out"
-          if ($LASTEXITCODE -or ([IO.File]::ReadAllBytes("$pwd\build\out") -join ',') -ne '65,255,0') { throw "Reverse" }
+      - name: Run the isolated seed with empty PATH and no child processes
+        run: python -Bu test/ports.py
       - name: Native fixed point, seed reproduction, regressions and cross-compilation
         id: verify
         run: python -Bu test/verify.py

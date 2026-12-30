@@ -53,9 +53,9 @@ def instrument(root):
     replace(isa / "Project.vt", '"Assembly.vt",', '"Assembly.vt", "Observe.vt", "Trace.vt",')
     shutil.copy("test/runtime/Observe.vt", isa)
     shutil.copy("test/machine/Trace.vt", isa)
-    replace(isa / "Project.vt", '"Abort AddByte', '"FromFrontier FromFree Release Scan LivingSlot '
+    replace(isa / "Project.vt", ' Abort AddByte', ' FromFrontier FromFree Release Scan LivingSlot '
             'GrowRegion AllocationFailure InputNext OpenDelay RestoreDelay InspectValue CurrentLimit '
-            'SlotReady ClaimedSlot DistinctSlot SkipForce SkipPublish SkipInspect EndPath IoFailure StopProcess Abort AddByte')
+            'SlotReady DistinctSlot SkipForce SkipPublish SkipInspect EndPath StopProcess Abort AddByte')
     replace(isa / "Project.vt", "StackBound StackOffset", "SpillAddress StackBound StackOffset")
     replace(isa / "Stream/Control.vt", "[[Label : key]]", "[[Label : key] : Observe key]")
     replace(isa / "Stream/Control.vt", "    [?Request : service]",

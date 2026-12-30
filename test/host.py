@@ -1,4 +1,4 @@
-"""Independent packet fixtures for compiler tests. Builds use tool/Build.vt."""
+"""Independent packet fixtures for compiler tests. Builds run entirely in the seed."""
 from os import fsdecode, fsencode
 from pathlib import Path
 import platform
@@ -126,10 +126,8 @@ def hosted(target):
 
 
 def command(root=ROOT):
-    if HOST == WINDOWS:
-        return ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(root / "tool/build.ps1")]
-    return [str(root / "tool/build")]
+    return [str(root / "tool" / SEED.name)]
 
 
 def build(*args):
-    subprocess.run([*command(), *args], check=True, timeout=930)
+    subprocess.run([*command(), *(args or ("--build",))], check=True, timeout=930)

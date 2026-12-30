@@ -1,16 +1,17 @@
 Main ~ => [
     [
+        "Files.vt",
         "Memory.vt",
         "Process.vt",
         "State.vt",
         "Stream.vt"
     ],
-    "AddByte AddDword AddQ ArenaSize ClearQ CompareByte CompareDword CompareQ CurrentLimit DirectAt Effective ExtendPrefix FillBytes GrowRegion ImmediateD ImmediateQ InputChunk IoFailure IsAbove IsAtLeast IsAtMost IsDifferent IsEqual JumpIf Label LoadB LoadQ MoveQ NearJump Offered OpenRegion OutputChunk PointerAt R10 R11 R12 R13 R14 R15 R8 R9 Rax Rbp Rbx Rcx Rdi Rdx ReceiveState RetryRead RetryWrite ReturnState RipAt Rsi Rsp SendState ShiftLeft StateEof StopProcess StoreB StoreQ StreamCursor SubtractByte SubtractDword SubtractQ SysExit SysMmap SysMremap SysRead SysSignalMask SysWrite UnpackInput",
+    "AndByte AndDword ArgumentByte ArgumentsDone BodyOffset CompleteResponse DirectoryInfo EmptyResponse ExecutablePath FileRead FileWrite LoadD NextArgument NoArguments OpenFile ProcessDigit PublishFile RawOctets ReadSource RemoveTemporary SelfFile ShiftRight AddByte AddDword AddQ ArenaSize ClearQ CompareByte CompareDword CompareQ CurrentLimit DirectAt Effective ExtendPrefix FillBytes GrowRegion ImmediateD ImmediateQ InputChunk IoFailure IsAbove IsAtLeast IsAtMost IsDifferent IsEqual JumpIf Label LoadB LoadQ MoveQ NearJump Offered OpenRegion OutputChunk PointerAt R10 R11 R12 R13 R14 R15 R8 R9 Rax Rbp Rbx Rcx Rdi Rdx ReceiveState RetryRead RetryWrite ReturnState RipAt Rsi Rsp SendState ShiftLeft StateEof StopProcess StoreB StoreQ StreamCursor SubtractByte SubtractDword SubtractQ SysExit SysMmap SysMremap SysRead SysSignalMask SysWrite UnpackInput",
     [
         [[~, "/Sequence", ["Project.vt", "Main"]], "Append Branch Concat"],
         ["ABI", "AcceptState AtomOffset ByteBufferOffset FailedOffset FirstSlotOffset HeapAt PairKind PublishState ReadRole SpillAddress StackOffset StorageBias WaitingBytes"],
         ["Compiler", "InitialRegion KindOffset MaximumRegion WordSize"],
         ["ISA", "SystemCall"]
     ],
-    "FinalStatus ReadStatePacket ReserveStorage SelectService ServiceError ServiceWidth StateEntry StreamEntry WriteStatePacket"
+    "Arguments ProcessFrame CheckCharacter CheckDirectory CheckImage FileRequests HeaderSize ProtectCode ReleaseStorage ResetCode SignatureOffset WriteMessage FinalStatus ReadStatePacket ReserveStorage SelectService ServiceError ServiceWidth StateEntry StreamEntry WriteStatePacket"
 ]

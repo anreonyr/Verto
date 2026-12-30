@@ -45,7 +45,7 @@ def reproduce(transcript=None):
         system, fmt = (b"Windows", b"PE") if HOST == WINDOWS else (b"Linux", b"ELF")
         assert batches[:3] == [
             [b"Compiler/Project.vt"],
-            [b"Sequence/Project.vt", b"Compiler/Target/ISA/X64/Project.vt"],
+            [b"Sequence/Project.vt", b"Compiler/Driver/Project.vt", b"Compiler/Target/ISA/X64/Project.vt"],
             [b"Compiler/Target/ABI/X64/Project.vt", b"Compiler/Target/Image/" + fmt + b"/Project.vt",
              b"Compiler/Target/System/" + system + b"/Project.vt"],
         ]

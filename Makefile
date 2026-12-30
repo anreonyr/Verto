@@ -1,15 +1,15 @@
 .DEFAULT_GOAL := all
 PYTHON ?= python3
 ifeq ($(OS),Windows_NT)
-BUILD = powershell.exe -NoProfile -File tool/build.ps1
+BUILD = tool/seed-windows-x64.exe
 else
-BUILD = ./tool/build
+BUILD = ./tool/seed-linux-x64
 endif
 
 .PHONY: all native native-verify selfhost test check verify reproduce examples smoke projects language layout service heap matrix cross clean
 
 all native:
-	$(BUILD)
+	$(BUILD) --build
 
 selfhost native-verify:
 	$(BUILD) --verify

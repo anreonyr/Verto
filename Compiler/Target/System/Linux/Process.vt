@@ -34,14 +34,7 @@ BlockPipeSignal ~ => Concat [
     [CompareByte [Rax, 0], JumpIf [IsDifferent, [IoFailure]]]
 ]
 
-;; No CALL instruction uses the hardware stack. At process entry
-;; RSP is aligned to 16 bytes. Scratch occupies the first 64 bytes,
-;; then 128 bytes of dispatch entries and 128 bytes of private homes.
-StreamEntry ~ => Append [[
-    Effective [R14, RipAt [[249, 255, 255, 255]]],
-    SubtractDword [Rsp, [64, 1, 0, 0]],
-    Effective [Rbp, DirectAt [Rsp, [192, 0, 0, 0]]]
-], BlockPipeSignal ~]
+StreamEntry ~ => [Effective [R14, RipAt [[249, 255, 255, 255]]]]
 
 ;; A packet occupies 4352 bytes, plus one byte for the length check.
 ;; The signal mask borrows the first word before the initial read.

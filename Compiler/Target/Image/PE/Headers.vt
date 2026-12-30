@@ -25,7 +25,7 @@ DosAndCoff ~ => Concat [
 OptionalHeader [rawSize, imageSize] => Concat [
     [11, 2, 1, 0], rawSize,
     ;; Initialized data, BSS, entry point, base of code, preferred VA.
-    [0, 2, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0],
+    [0, 6, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0],
     [0, 0, 0, 64, 1, 0, 0, 0],
     ;; SectionAlignment, FileAlignment, OS 6.0 and console 6.0.
     [0, 16, 0, 0, 0, 2, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0],
@@ -45,15 +45,15 @@ DataDirectories ~ => Concat [
     ;; Exception table, then base relocations. Both live in .rdata.
     ZeroBytes "8", [28, 17, 0, 0, 12, 0, 0, 0],
     ZeroBytes "8", [16, 17, 0, 0, 12, 0, 0, 0],
-    ZeroBytes "30", [112, 16, 0, 0, 56, 0, 0, 0],
+    ZeroBytes "30", [56, 16, 0, 0, 184, 0, 0, 0],
     ZeroBytes "18"
 ]
 
 SectionHeaders [t, size, rawSize] => Concat [
     FixedString [Text [".rdata", t], ZeroBytes "8"],
-    [64, 1, 0, 0, 0, 16, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0],
+    [192, 4, 0, 0, 0, 16, 0, 0, 0, 6, 0, 0, 0, 2, 0, 0],
     ZeroBytes "C", [64, 0, 0, 64],
     FixedString [Text [".text", t], ZeroBytes "8"],
-    size, [0, 32, 0, 0], rawSize, [0, 4, 0, 0],
+    size, [0, 32, 0, 0], rawSize, [0, 8, 0, 0],
     ZeroBytes "C", [32, 0, 0, 96]
 ]

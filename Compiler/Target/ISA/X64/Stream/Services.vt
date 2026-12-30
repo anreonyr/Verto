@@ -1,0 +1,141 @@
+;; The native port owns three disjoint ranges. A request and its response
+;; each have 32 MiB. Only a generated procedure's text changes protection.
+Response ~ => DirectAt [Rbx, [0,16,0,0]]
+RequestBase ~ => DirectAt [Rbx, [0,32,0,2]]
+CodeBase ~ => DirectAt [Rbx, [0,48,0,4]]
+
+BeginPort ~ => Concat [
+    ProcedureEntry ~, Arguments ~,
+    [
+        ;; Arguments returns the end of the initial response in Rax.
+        StoreQ [Rbx, Port ~], ImmediateD [Rcx, [1,0,0,0]], StoreQ [Rcx, Mode ~],
+        StoreQ [Rax, PointerAt [Rbx, 8]], Effective [Rdx, Response ~],
+        StoreQ [Rdx, PointerAt [Rbx, 0]], Effective [Rdx, RequestBase ~],
+        StoreQ [Rdx, PointerAt [Rbx, 16]], AddDword [Rdx, [0,0,0,2]],
+        StoreQ [Rdx, PointerAt [Rbx, 24]], NearJump [[StartInstance]],
+        Label [NoArguments]
+    ], Standard ~
+]
+
+InitialRoot ~ => [
+    LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsDifferent, [ReadyPort]],
+    ImmediateD [Rax, NilOffset ~], StoreQ [Rax, HeapAt [R12, 0]], AddByte [R12, 8],
+    Label [ReadyPort]
+]
+
+SystemRequests ~ => Concat [
+    [
+        Label [Serve], LoadQ [Rbx, Port ~], Effective [Rsi, RequestBase ~],
+        LoadQ [Rdi, PointerAt [Rbx, 16]], CompareQ [Rdi, Rsi], JumpIf [IsAtMost, [IoFailure]],
+        ClearQ [Rax], StoreB [Rax, PointerAt [Rdi, 0]],
+        LoadB [R13, PointerAt [Rsi, 0]], AddByte [Rsi, 1],
+        CompareByte [R13, 88], JumpIf [IsEqual, [ApplyImage]],
+        CompareByte [R13, 83], JumpIf [IsEqual, [SelfFile]],
+        CompareByte [R13, 82], JumpIf [IsEqual, [PathStart]],
+        CompareByte [R13, 80], JumpIf [IsEqual, [PathStart]],
+        CompareByte [R13, 76], JumpIf [IsEqual, [Message]],
+        CompareByte [R13, 69], JumpIf [IsEqual, [Message]],
+        CompareByte [R13, 68], JumpIf [IsDifferent, [IoFailure]],
+        Label [Message], ImmediateD [Rax, [10,0,0,0]], StoreB [Rax, PointerAt [Rdi, 0]],
+        AddByte [Rdi, 1], SubtractQ [Rdi, Rsi]
+    ],
+    WriteMessage ~,
+    [
+        CompareByte [R13, 69], JumpIf [IsEqual, [IoFailure]],
+        CompareByte [R13, 68], JumpIf [IsEqual, [ProcessDone]],
+        Label [EmptyResponse], Effective [Rax, Response ~],
+        Label [CompleteResponse], StoreQ [Rax, PointerAt [Rbx, 8]],
+        Effective [Rax, Response ~], StoreQ [Rax, PointerAt [Rbx, 0]],
+        Effective [Rax, RequestBase ~], StoreQ [Rax, PointerAt [Rbx, 16]],
+        ImmediateD [Rbx, NilOffset ~], MoveQ [Rsi, Rbx], MoveQ [R13, Rbx],
+        ClearQ [Rdi], ClearQ [R8], NearJump [[Refill]]
+    ],
+    CheckPath ~, FileRequests ~, ApplyProcedure ~
+]
+
+;; Check components before opening a file or creating a directory.
+;; A zero inside a publish request separates the path from binary data.
+CheckPath ~ => Concat [
+    [
+        Label [PathStart], StoreQ [Rdi, PointerAt [Rbx, 112]], MoveQ [Rdi, Rsi],
+        Label [ComponentStart], MoveQ [Rax, Rdi], SubtractQ [Rax, Rsi],
+        CompareDword [Rax, [0,16,0,0]], JumpIf [IsAtLeast, [IoFailure]],
+        LoadB [Rax, PointerAt [Rdi, 0]], CompareByte [Rax, 0], JumpIf [IsEqual, [IoFailure]],
+        CompareByte [Rax, 47], JumpIf [IsEqual, [IoFailure]],
+        CompareByte [Rax, 46], JumpIf [IsDifferent, [PathByte]],
+        LoadB [Rax, PointerAt [Rdi, 1]], CompareByte [Rax, 46], JumpIf [IsDifferent, [DotEnd]],
+        LoadB [Rax, PointerAt [Rdi, 2]], Label [DotEnd],
+        CompareByte [Rax, 0], JumpIf [IsEqual, [IoFailure]],
+        CompareByte [Rax, 47], JumpIf [IsEqual, [IoFailure]],
+        Label [PathByte], LoadB [Rax, PointerAt [Rdi, 0]],
+        CompareByte [Rax, 0], JumpIf [IsEqual, [PathEnd]],
+        CompareByte [Rax, 47], JumpIf [IsEqual, [DirectoryEnd]]
+    ],
+    CheckCharacter ~,
+    [
+        AddByte [Rdi, 1], NearJump [[PathByte]],
+        Label [DirectoryEnd], ClearQ [Rax], StoreB [Rax, PointerAt [Rdi, 0]]
+    ],
+    CheckDirectory ~,
+    [
+        ImmediateD [Rax, [47,0,0,0]], StoreB [Rax, PointerAt [Rdi, 0]],
+        AddByte [Rdi, 1], NearJump [[ComponentStart]],
+        Label [PathEnd], CompareByte [R13, 82], JumpIf [IsEqual, [ReadSource]],
+        AddByte [Rdi, 1], LoadQ [Rax, PointerAt [Rbx, 112]], SubtractQ [Rax, Rdi],
+        JumpIf [IsAtMost, [IoFailure]], StoreQ [Rax, PointerAt [Rbx, 120]],
+        NearJump [[PublishFile]]
+    ]
+]
+
+;; X carries one netstring input and the generated native stream image.
+;; Validate the envelope, architecture and procedure ABI before entry.
+ApplyProcedure ~ => Concat [
+    [
+        Label [ApplyImage], ClearQ [Rdx],
+        Label [LengthDigit], CompareQ [Rsi, Rdi], JumpIf [IsAtLeast, [IoFailure]],
+        LoadB [Rax, PointerAt [Rsi, 0]], AddByte [Rsi, 1],
+        CompareByte [Rax, 58], JumpIf [IsEqual, [LengthEnd]],
+        SubtractByte [Rax, 48], CompareByte [Rax, 9], JumpIf [IsAbove, [IoFailure]],
+        MoveQ [Rcx, Rdx], ShiftLeft [Rdx, 3], AddQ [Rdx, Rcx], AddQ [Rdx, Rcx],
+        AddQ [Rdx, Rax], CompareDword [Rdx, [0,0,0,2]], JumpIf [IsAbove, [IoFailure]],
+        NearJump [[LengthDigit]],
+        Label [LengthEnd], StoreQ [Rsi, PointerAt [Rbx, 40]], AddQ [Rsi, Rdx],
+        CompareQ [Rsi, Rdi], JumpIf [IsAtLeast, [IoFailure]],
+        StoreQ [Rsi, PointerAt [Rbx, 48]], LoadB [Rax, PointerAt [Rsi, 0]],
+        CompareByte [Rax, 44], JumpIf [IsDifferent, [IoFailure]],
+        AddByte [Rsi, 1], SubtractQ [Rdi, Rsi],
+        CompareDword [Rdi, HeaderSize ~], JumpIf [IsAtMost, [IoFailure]]
+    ],
+    CheckImage ~,
+    [
+        AddDword [Rsi, HeaderSize ~], SubtractDword [Rdi, HeaderSize ~],
+        CompareByte [Rdi, 64], JumpIf [IsBelow, [IoFailure]],
+        CompareDword [Rdi, [0,0,0,1]], JumpIf [IsAbove, [IoFailure]],
+        LoadD [Rax, PointerAt [Rsi, SignatureOffset ~]],
+        CompareDword [Rax, [86,84,1,0]], JumpIf [IsDifferent, [IoFailure]],
+        MoveQ [Rcx, Rdi], Effective [Rdi, CodeBase ~], RawOctets [[243,164]]
+    ],
+    ProtectCode ~,
+    [
+        Effective [Rax, Response ~], StoreQ [Rax, PointerAt [Rbx, 56]],
+        AddDword [Rax, [0,0,0,2]], StoreQ [Rax, PointerAt [Rbx, 64]],
+        BodyOffset [Rax, [Returned]], AddQ [Rax, R14], StoreQ [Rax, PointerAt [Rbx, 72]],
+        StoreQ [R14, PointerAt [Rbx, 80]], StoreQ [R15, PointerAt [Rbx, 88]],
+        StoreQ [Rbp, PointerAt [Rbx, 96]], StoreQ [R12, PointerAt [Rbx, 104]],
+        Effective [R14, CodeBase ~], Effective [Rcx, PointerAt [Rbx, 40]],
+        LoadQ [Rax, PointerAt [Rsp, 88]], LoadQ [Rdx, PointerAt [Rsp, 96]],
+        SubtractDword [Rsp, [128,1,0,0]],
+        StoreQ [Rax, PointerAt [Rsp, 88]], StoreQ [Rdx, PointerAt [Rsp, 96]],
+        Effective [Rax, PointerAt [R14, SignatureOffset ~]], AddByte [Rax, 4], JumpThrough [Rax],
+
+        Label [Returned], LoadQ [Rbx, Port ~], SubtractByte [Rbx, 40],
+        LoadQ [R14, PointerAt [Rbx, 80]]
+    ],
+    ReleaseStorage ~,
+    [
+        AddDword [Rsp, [128,1,0,0]], LoadQ [R15, PointerAt [Rbx, 88]],
+        LoadQ [Rbp, PointerAt [Rbx, 96]], LoadQ [R12, PointerAt [Rbx, 104]]
+    ],
+    ResetCode ~,
+    [LoadQ [Rax, PointerAt [Rbx, 56]], NearJump [[CompleteResponse]]]
+]

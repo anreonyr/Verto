@@ -2,7 +2,7 @@
 
 ;; A two-source guard can observe two independent old fields. Both
 ;; scratch homes must be volatile, physically distinct and available.
-BuildStream [entry, ops] =>
+BuildStream [entry, ops, _] =>
     Branch [CanMaterialize OperandPool ~, [0 : LinkImage [entry, ops, Alphabet [CodeRange ~]]], [5]]
 
 CanMaterialize

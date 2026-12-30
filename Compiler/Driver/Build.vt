@@ -1,0 +1,178 @@
+;; Only the head crosses the service boundary. The tail is an ordinary
+;; Verto value, still reachable while the service supplies its answer.
+Drive
+    [~, 'L' : args] => Configure [Linux ~, args]
+    [~, 'W' : args] => Configure [Windows ~, args]
+    [pending : bytes] => pending bytes
+
+Join
+    [~, tail] => tail
+    [[a, b, c, d : more], tail] => [a, b, c, d : Join [more, tail]]
+    [[a : more], tail] => [a : Join [more, tail]]
+
+Turn
+    [~, tail] => tail
+    [[a : more], tail] => Turn [more, [a : tail]]
+Reverse xs => Turn [xs, ~]
+
+Split
+    [[0 : more], rev] => [Reverse rev, more]
+    [[x : more], rev] => Split [more, [x : rev]]
+
+;; Decimal lengths count raw bytes, including zeroes. Increment least
+;; significant digit first. Ten bytes consume one carry into the tens.
+Increment
+    ~ => ['1']
+    ['9' : xs] => ['0' : Increment xs]
+    ['0' : xs] => ['1' : xs]
+    ['1' : xs] => ['2' : xs]
+    ['2' : xs] => ['3' : xs]
+    ['3' : xs] => ['4' : xs]
+    ['4' : xs] => ['5' : xs]
+    ['5' : xs] => ['6' : xs]
+    ['6' : xs] => ['7' : xs]
+    ['7' : xs] => ['8' : xs]
+    ['8' : xs] => ['9' : xs]
+
+Size bytes => Count [bytes, ['0']]
+Count
+    [~, rev] => Reverse rev
+    [[_, _, _, _, _, _, _, _, _, _ : rest], [d : high]] => Count [rest, [d : Increment high]]
+    [[_ : rest], rev] => Count [rest, Increment rev]
+Frame [bytes, tail] => Join [Size bytes, [58 : Join [bytes, [44 : tail]]]]
+
+
+Done _ => [['D']]
+Fail reason => [['E' : reason]]
+Read [path, next] => [['R' : path] : next]
+Run [program, input, next] => [['X' : Frame [input, program]] : next]
+Publish [host, name, image, next] => [
+    ['P','b','u','i','l','d','/' : Join [host, ['/' : Join [name, [0 : image]]]]] : next
+]
+
+Linux ~ => ['L','i','n','u','x','X','6','4']
+Windows ~ => ['W','i','n','d','o','w','s','X','6','4']
+NativeSuffix
+    ['W' : _] => ['.','e','x','e']
+    ['L' : _] => ~
+Suffix
+    ['R' : _] => ['.','e','l','f']
+    host => NativeSuffix host
+LocalName
+    ['W' : _] => ['V','e','r','t','o','.','e','x','e']
+    ['L' : _] => ['v','e','r','t','o']
+CompilerName
+    [host, host] => LocalName host
+    [host, target] => ['t','o','-' : Join [target, NativeSuffix host]]
+
+Configure [host, args] => Options [args, [['b'], ~, host, host, ~, ~]]
+Options
+    [~, job] => Checked job
+    [args, job] => Option [Split [args, ~], job]
+Option
+    [[['-','-','b','u','i','l','d'], args], job] => Options [args, job]
+    [[['-','-','v','e','r','i','f','y'], args], [['b'] : job]]
+        => Options [args, [['v'] : job]]
+    [[['-','-','r','e','p','r','o','d','u','c','e'], args], [['b'] : job]]
+        => Options [args, [['r'] : job]]
+    [[['-','-','g','e','n','e','r','a','t','o','r','s'], args], [m, c, h, t, g, ~]]
+        => Options [args, [m, c, h, t, g, ['y']]]
+    [[['-','-','t','a','r','g','e','t'], args], job] => Target [Split [args, ~], job]
+    [[['-','-','g','o','a','l'], args], job] => Goal [Split [args, ~], job]
+Target
+    [[['R','V','6','4','I'], args], [m, c, h, _, g, a]] => Options [args, [m, c, h, ['R','V','6','4','I'], g, a]]
+    [[['L','i','n','u','x','X','6','4'], args], [m, c, h, _, g, a]] => Options [args, [m, c, h, Linux ~, g, a]]
+    [[['W','i','n','d','o','w','s','X','6','4'], args], [m, c, h, _, g, a]] => Options [args, [m, c, h, Windows ~, g, a]]
+Goal [[g :: [_ : _], args], [m, c, h, t, ~, a]] => Options [args, [m, c, h, t, g, a]]
+
+Checked
+    job :: [['r'], _, h, h, ~, ~] => Seed job
+    [['r'] : _] => Fail ['o','p','t','i','o','n','s']
+    job :: [_, _, h, h, _, _] => Seed job
+    job :: [_, _, _, _, _, ~] => Seed job
+    _ => Fail ['g','e','n','e','r','a','t','o','r']
+
+Seed job => [['S'], OpenSeed : job]
+Begin job => Read [['B','u','i','l','d','.','v','t'], [Script : job]]
+Name
+    [['b'], _, _, target, _, _] => target
+    [['g'], _, _, _, goal, _] => goal
+    [_, _, host : _] => host
+
+;; job = [mode, [current compiler, older images, first input, generation],
+;;        host, target, user goal, generator permission]
+OpenSeed [[m, _, h, t, g, a], seed] => Begin [m, [seed, ~, ~, ['0']], h, t, g, a]
+Script [job, script] => Supply [job, ~, [[1 : Frame [Name job, Frame [script, ~]]]], ~]
+Reply
+    [[job, _, packet], [0 : image :: [_ : _]]] => Completed [job, packet, image]
+    [[job, seen, packet], [1 : batch :: [_ : _]]] => Supply [job, seen, [packet], batch]
+    [[job :: [['g'], _, h, h, _, ['y']], seen, packet], [2 : body]]
+        => Producer [job, seen, packet, Split [body, ~]]
+    [_, [2 : _]] => Fail ['g','e','n','e','r','a','t','o','r']
+Received [[job, seen, packet, key, pending], bytes]
+    => Supply [job, [key : seen], [Frame [key, Frame [bytes, ~]] : packet], pending]
+Logged [result, ~] => Fixed result
+Installed [result, ~] => Published result
+Swap [~, program :: [_ : _]] => Run [program, ['A','B'], [Swapped]]
+Swapped [~, ['B','A']] => [['D','s','e','e','d',' ','O','K']]
+
+Supply
+    [job :: [_, [compiler : _] : _], seen, packet, ~] => Invoke [job, compiler, seen, Assemble [packet, ~]]
+    [job, seen, packet, batch] => Requested [job, seen, packet, Split [batch, ~]]
+Invoke [job, compiler, seen, packet] => Run [compiler, packet, [Reply, job, seen, packet]]
+Assemble
+    [~, tail] => tail
+    [[part : more], tail] => Assemble [more, Join [part, tail]]
+Requested [job, seen, packet, [key :: [_ : _], pending]]
+    => Read [Fresh [key, seen], [Received, job, seen, packet, key, pending]]
+Fresh
+    [key, ~] => key
+    [key, [key : _]] => FailDuplicate ~
+    [key, [_ : rest]] => Fresh [key, rest]
+FailDuplicate [_] => ~
+
+Producer [job, seen, packet, [key :: ['@','/' : _], body]]
+    => Unique [Fresh [key, seen], job, seen, packet, body]
+Unique [key :: [_ : _], job, seen, packet, body] => Decode [[Received, job, seen, [packet], key, ~], body, ~]
+Decode
+    [next, [0,0 : image :: [_ : _]], rev] => Run [image, Reverse rev, next]
+    [next, [0,1 : rest], rev] => Decode [next, rest, [0 : rev]]
+    [_, [0 : _], _] => Fail ['e','s','c','a','p','e']
+    [next, [x : rest], rev] => Decode [next, rest, [x : rev]]
+
+Completed
+    [job :: [['v'], [driver, _, ~, n] : _], packet, image] => Compared [job, packet, image, Equal [driver, image], n]
+    [job :: [['v'], [driver, _, packet, n] : _], packet, image] => Compared [job, packet, image, Equal [driver, image], n]
+    [[['v'] : _], _, _] => Fail ['i','n','p','u','t']
+    [[['r'], [image : _] : _], _, image] => Run [image, [10,'M','a','i','n',' ','[','a',',','b',']',' ','=','>',' ','[','b',',','a',']',10], [Swap]]
+    [[['r'] : _], _, _] => Fail ['s','e','e','d']
+    [job :: [['b'], _, h, t : _], _, image] => Publish [h, CompilerName [h, t], image, [Installed, job, image]]
+    [[['g'], _, h, t, goal, _], _, image] => Publish [h, Join [t, ['/' : Join [goal, Suffix t]]], image, [Done]]
+
+Equal
+    [x, x] => 1
+    _ => 0
+Next n => Reverse Increment Reverse n
+Relation
+    1 => [' ','=',' ']
+    0 => [' ','!','=',' ']
+Compared [job, packet, image, same, n] => [
+    ['L','G' : Join [n, Join [Relation same, ['G' : Next n]]]],
+    Logged, job, packet, image, same
+]
+Fixed
+    [job :: [_, _, h : _], _, image, 1] => Publish [h, LocalName h, image, [Installed, job, image]]
+    [job :: [_, [_, older : _] : _], packet, image, 0] => Earlier [older, job, packet, image]
+Earlier
+    [[image : _], _, _, image] => Fail ['c','y','c','l','e']
+    [[_ : rest], job, packet, image] => Earlier [rest, job, packet, image]
+    [~, [m, [driver, older, _, n], h, t, g, a], packet, image]
+        => Begin [m, [image, [driver : older], packet, Next n], h, t, g, a]
+
+Published
+    [[['v'], _, h, h, g, a], image] => UserGoal [image, h, h, g, a]
+    [[['v'], _, h, t, g, a], image] => Begin [['b'], [image], h, t, g, a]
+    [[['b'], _, h, t, g, a], image] => UserGoal [image, h, t, g, a]
+UserGoal
+    [_, _, _, ~, _] => Done ~
+    [driver, h, t, g, a] => Begin [['g'], [driver], h, t, g, a]

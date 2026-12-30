@@ -1,19 +1,23 @@
 ;; Lay out the runtime first. The native code follows it immediately,
 ;; and the image supplies any trailing file alignment.
-BuildStream [entry, ops] => [0 : LinkStream [entry, ops, Alphabet [CodeRange ~]]]
+BuildStream [entry, ops, port] => [0 : LinkStream [entry, ops, port, Alphabet [CodeRange ~]]]
 
-LinkStream [entry, ops, t] => RuntimeLayout [
-    entry, ops, t, AssembleRows [t, StreamRuntime DispatchTable ~]
+LinkStream [entry, ops, port, t] => RuntimeLayout [
+    entry, ops, t, AssembleRows [t, StreamRuntime [DispatchTable ~, port]]
 ]
 
-StreamRuntime slots => Concat [
+StreamRuntime [slots, port] => Concat [
     StreamEntry ~,
+    Branch [port, BeginPort ~, Concat [ProcedureEntry ~, ProcessFrame ~, Standard ~]],
+    [Label [StartInstance]],
     ReserveStorage ~,
+    InitialRoot ~,
     FlatMap [InstallEntry, slots],
     InstallOverflow ~,
     RuntimeSteps RunStream ~,
     RuntimeSteps DispatchSteps ~,
     DispatchStubs slots,
+    Branch [port, SystemRequests ~, [Label [Serve], NearJump [[IoFailure]]]],
     ServiceError ~
 ]
 

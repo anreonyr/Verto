@@ -46,9 +46,10 @@ Main ~ => [
     Symbols ~,
     [
         [[~, "/Sequence", ["Project.vt", "Main"]], "All Any Append AtPosition Branch Choose Compare Concat ContainsFlat Deeper Filter FlatMap FoldLeft IfSame Less Map No Not Pass Reverse Same SameTree Through Turn With Yes ZipWith"],
+        [[~, "./Driver", ["Project.vt", "Main"]], "Drive"],
         ["ISA", "BuildStream CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
     ],
-    "AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RunStream RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
+    "AttachPair AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RunStream RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
 ]
 
 ;; A group and its component files share the same declaration scope.

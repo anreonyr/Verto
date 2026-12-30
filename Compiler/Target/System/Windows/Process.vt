@@ -11,7 +11,12 @@ WindowsStart ~ => [
     PushNative [R12], PushNative [R13], PushNative [R14], PushNative [R15],
     SubtractDword [Rsp, [136, 1, 0, 0]],
     ;; mov r14,[rip + (0x1108 - 0x201A)] loads the relocated text base.
-    LoadQ [R14, RipAt [[238, 240, 255, 255]]],
+    LoadQ [R14, RipAt [[238, 240, 255, 255]]]
+]
+
+WindowsHandles ~ => [
+    LoadQ [Rax, ImportSlot VirtualAlloc], StoreQ [Rax, PointerAt [Rsp, 88]],
+    LoadQ [Rax, ImportSlot ExitProcess], StoreQ [Rax, PointerAt [Rsp, 96]],
     Effective [Rbp, DirectAt [Rsp, [0, 1, 0, 0]]],
     ImmediateD [Rcx, [246, 255, 255, 255]],
     WindowsCall [GetStdHandle],
@@ -29,7 +34,11 @@ WindowsUnwind ~ => [
     12, 240, 10, 224, 8, 208, 6, 192, 4, 112, 3, 96, 2, 80, 1, 48
 ]
 
-WindowsCall [service] => CallMemory [ImportSlot service]
+;; An in-memory procedure inherits only allocation and fatal exit.
+WindowsCall
+    [?VirtualAlloc] => CallMemory [PointerAt [Rsp, 88]]
+    [?ExitProcess] => CallMemory [PointerAt [Rsp, 96]]
+    [service] => CallMemory [ImportSlot service]
 
 StopWindows status => [
     ImmediateD [Rcx, [status, 0, 0, 0]],
@@ -53,4 +62,4 @@ TransferFile [service, handle] => [
 ]
 
 StreamEntry ~ => WindowsStart ~
-StateEntry ~ => WindowsStart ~
+StateEntry ~ => Append [WindowsStart ~, WindowsHandles ~]
