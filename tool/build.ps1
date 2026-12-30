@@ -44,6 +44,9 @@ function Invoke-Bytes([string]$exe, [byte[]]$bytes, [IO.Stream]$destination) {
     $p.StartInfo.UseShellExecute = $false
     $p.StartInfo.RedirectStandardInput = $true
     $p.StartInfo.RedirectStandardOutput = $true
+    if ($p.StartInfo.PSObject.Properties['StandardInputEncoding']) {
+        $p.StartInfo.StandardInputEncoding = $utf
+    }
     try {
         $null = Get-Budget
         if (!$p.Start()) { throw "Cannot start $exe" }
@@ -54,7 +57,9 @@ function Invoke-Bytes([string]$exe, [byte[]]$bytes, [IO.Stream]$destination) {
             $pipe.Close()
             if (!$p.WaitForExit((Get-Budget))) { throw 'Process timeout' }
             if (!$read.Wait((Get-Budget))) { throw 'Read timeout' }
-            if ($p.ExitCode -ne 0) { throw "Native process failed ($($p.ExitCode)) $exe" }
+            if ($p.ExitCode -ne 0) {
+                throw "$([IO.Path]::GetFileName($exe)) failed with status $($p.ExitCode) on $($bytes.Length) input bytes"
+            }
         } finally {
             if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
         }
@@ -93,8 +98,12 @@ function Save-Result([string]$slot, [string]$name) {
     Write-Output $path
 }
 
+# On .NET Framework Process.Start creates an auto-flushing StreamWriter
+# before exposing BaseStream. Its encoding must have an empty preamble.
+$previous = [Console]::InputEncoding
 $null = [IO.Directory]::CreateDirectory($work)
 try {
+    [Console]::InputEncoding = $utf
     $seed = Get-Slot '0'
     [IO.File]::Copy([IO.Path]::Combine($PSScriptRoot, 'seed-windows-x64.exe'), $seed)
     $driver = Get-Slot 'driver'
@@ -150,5 +159,6 @@ try {
         }
     }
 } finally {
+    [Console]::InputEncoding = $previous
     [IO.Directory]::Delete($work, $true)
 }
