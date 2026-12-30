@@ -8,6 +8,7 @@ import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[1]
 LINUX, WINDOWS, RV = "LinuxX64", "WindowsX64", "RV64I"
@@ -113,52 +114,67 @@ def project(compiler, goal, root=ROOT, *, generators=False, log=None):
             request.extend(record(key) + record(value))
 
 
-def selfhost(verify):
-    OUT.mkdir(parents=True, exist_ok=True)
-    compiler = SEED
-    with TemporaryDirectory(dir=OUT) as work:
-        work = Path(work)
-        for i in range(1, 4):
-            image, packet, batches = project(compiler, HOST)
-            if i == 1:
-                first = image, packet
-            elif first != (image, packet):
-                raise ValueError("image or input changed", i)
-            compiler = save(work / f"g{i}" / COMPILER.name, image)
-            print(f"{HOST} G{i} {batches} {len(image)} B {sha256(image).hexdigest()}", flush=True)
-        if verify and SEED.read_bytes() != image:
-            raise ValueError("seed differs from G3")
-        program, _, _ = project(compiler, "Reverse")
-        example = save(work / ("Reverse" + SUFFIX), program)
-        payload = bytes(range(256)) * 3 + b"otreV"
-        if execute(example, payload) != payload[::-1]:
-            raise ValueError("Reverse failed")
-        compiler.replace(COMPILER)
-        print("PASS G1 = G2 = G3, identical inputs, binary Reverse. Seed matches:", SEED.read_bytes() == image)
-        print(COMPILER)
-        return first
-
-
 def hosted(target):
     return COMPILER if target == HOST else OUT / ("to-" + target + SUFFIX)
 
 
+def build(target=HOST):
+    """Build only the requested compiler, without running the result."""
+    image, _, _ = project(SEED, target)
+    return save(hosted(target), image)
+
+
+def selfhost():
+    """Stop at the first compiler that rebuilds itself on the same input."""
+    current = SEED.read_bytes()
+    driver = SEED
+    transcript = None
+    seen = {sha256(current).digest(): 0}
+    deadline = monotonic() + 900
+    with TemporaryDirectory() as tmp:
+        while True:
+            if monotonic() >= deadline:
+                raise TimeoutError("bootstrap has not reached a fixed point")
+            image, packet, batches = project(driver, HOST)
+            if transcript is None:
+                transcript = packet
+            elif packet != transcript:
+                raise ValueError("bootstrap input changed", len(seen))
+
+            step = len(seen)
+            digest = sha256(image).digest()
+            print(f"{HOST} G{step} {batches} {len(image)} B {digest.hex()}", flush=True)
+            if image == current:
+                save(COMPILER, image)
+                print(f"PASS fixed point G{step - 1} = G{step}")
+                return packet
+            if digest in seen:
+                raise ValueError(f"bootstrap cycle G{seen[digest]} -> G{step}")
+            seen[digest] = step
+            current = image
+            driver = save(Path(tmp) / COMPILER.name, current)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verify", action="store_true", help="require G3 to match the seed")
+    parser.add_argument("--verify", action="store_true", help="rebuild until the compiler reproduces itself")
     parser.add_argument("--target", choices=GOALS, default=HOST, help="output architecture of the compiler")
     parser.add_argument("--goal", help="also build this project with the resulting compiler")
     parser.add_argument("--generators", action="store_true", help="allow trusted native project generators")
     args = parser.parse_args()
-    selfhost(args.verify)
     target = args.target
-    if target != HOST:
-        print(save(hosted(target), project(COMPILER, target)[0]))
+    if args.goal is not None and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", args.goal):
+        parser.error("invalid goal")
+    if args.generators and target != HOST:
+        parser.error("generators must run on the local platform")
+    if args.verify:
+        selfhost()
+        print(COMPILER)
+        if target != HOST:
+            print(save(hosted(target), project(COMPILER, target)[0]))
+    else:
+        print(build(target))
     if args.goal:
-        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", args.goal):
-            parser.error("invalid goal")
-        if args.generators and target != HOST:
-            parser.error("generators must run on the local platform")
         image = project(hosted(target), args.goal, generators=args.generators)[0]
         suffix = {WINDOWS: ".exe", LINUX: "", RV: ".elf"}[target]
         print(save(OUT / target / (args.goal + suffix), image))

@@ -72,13 +72,13 @@ Turn [~, "Verto"]
 
 ### Ⅲ · 递归
 
-把 [Verto 的源码](Compiler/Project.vt) 交给本机的种子编译器（[Linux](tool/seed-linux-x64) 或 [Windows](tool/seed-windows-x64.exe)）。再把同一份源码交给刚编译出来的编译器。然后，再来一次。
+把 [Verto 的源码](Compiler/Project.vt) 交给本机的种子编译器（[Linux](tool/seed-linux-x64) 或 [Windows](tool/seed-windows-x64.exe)）。如果得到的编译器与刚才运行的编译器不同，就把同一份源码交给它。
 
 ```sh
 python tool/bootstrap.py --verify
 ```
 
-[三代编译器，逐字节相同。](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
+[当编译器逐字节生成自己时，自举就到了不动点。](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
 
 每一代都要读懂那些教它如何读规则的规则。
 
@@ -140,9 +140,15 @@ Lex
 
 ### 原生 x86-64
 
-在可信的源码树中使用 Python 3.9 或更新版本。Linux 运行 `python3 tool/bootstrap.py --verify`，Windows 运行 `python tool/bootstrap.py --verify`。每代从 [Build.vt](Build.vt) 重新请求源码，三代自举后用第三代编译并运行反转示例。
+在可信的源码树中使用 Python 3.9 或更新版本和本机种子。Linux 上用 `python3`，Windows 上用 `python`。
 
-[原生自举](document/Targets.md)只用本机种子和 Python 标准库。产物为 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。无需 C 编译器或 Make。
+| 用途 | 命令 | 检查或产物 |
+|---|---|---|
+| 日常构建 | `python tool/bootstrap.py` | 用种子编译一次，得到本机编译器 |
+| 自举验证 | `python tool/bootstrap.py --verify` | 每轮从 [Build.vt](Build.vt) 请求源码，直到编译器生成自身 |
+| 种子复现 | `python -Bu test/verify.py reproduce` | 在空目录中独立重建，逐字节核对仓库种子 |
+
+[构建和自举](document/Targets.md)写入 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。种子复现不读写这些产物。三个命令都不会改写种子。
 
 ### 构建工程与互编
 
@@ -173,6 +179,6 @@ python tool/bootstrap.py --target RV64I --goal Reverse
 
 ## 验证
 
-运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成三代自举、独立复现、语言、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
+运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
 
-可在命令后加 `smoke`、`language`、`projects`、`layout`、`service`、`heap`、`reproduce` 或 `matrix` 单独验证。修改编译器后先省略 `--verify` 运行自举。若镜像有变化，核对差异与跨宿主结果后再更新相应种子。
+可在命令后加 `smoke`、`language`、`projects`、`layout`、`service`、`heap`、`fixedpoint`、`reproduce` 或 `matrix` 单独验证。修改编译器后，新的不动点可能与旧种子不同。更新种子前请核对差异与跨宿主结果。

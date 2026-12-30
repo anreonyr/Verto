@@ -135,4 +135,4 @@ python tool/bootstrap.py --goal Reverse
 
 文件可以逐批提供，也可以在首次请求里全部提供。两种情况都从根实例出发递归访问依赖。读取工程的[平台诊断](Platform.md)时，在同一份请求前加一个字节 `0x02`。未完成时得到相同的文件或生成器请求，完成时直接得到 `OK` 或诊断文本。
 
-[Compiler/Project.vt](../Compiler/Project.vt) 组合公共源码，直接导入 [Sequence](../Sequence/Project.vt) 和 ISA。每次自举按需读取工程描述和正文，完整记录只在内存中保留。三代独立发现输入，逐字节核对请求和镜像。[独立复现](../test/reproduce.py) 还在空目录中另行编码请求并验证新编译器生成的程序。参见[目标与互编](Targets.md)。
+[Compiler/Project.vt](../Compiler/Project.vt) 组合公共源码，直接导入 [Sequence](../Sequence/Project.vt) 和 ISA。每次自举按需读取工程描述和正文，完整记录只在内存中保留。日常构建只请求一次工程。自举验证每轮独立发现输入，核对完整请求，并在输出镜像与本轮运行的编译器逐字节相同时停止。[独立复现](../test/reproduce.py) 在空目录中另行编码请求，核对种子并验证新编译器生成的程序。参见[目标与互编](Targets.md)。

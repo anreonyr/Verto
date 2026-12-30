@@ -72,13 +72,13 @@ So when Verto compiles itself, the lexer reads the line you just read. It collec
 
 ### Ⅲ · Recursion
 
-Give the [Linux](tool/seed-linux-x64) or [Windows](tool/seed-windows-x64.exe) seed compiler the [source of Verto](Compiler/Project.vt). Give the resulting compiler that same source. Do it once more.
+Give the [Linux](tool/seed-linux-x64) or [Windows](tool/seed-windows-x64.exe) seed compiler the [source of Verto](Compiler/Project.vt). If the result differs from the compiler you ran, give it the same source and repeat.
 
 ```sh
 python tool/bootstrap.py --verify
 ```
 
-[Three generations, identical byte for byte.](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
+[A compiler that produces itself byte for byte has reached a fixed point.](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
 
 Each generation has to read the rules that tell it how to read rules.
 
@@ -140,9 +140,15 @@ In ASCII, 61 is `=` and 62 is `>`.
 
 ### Native x86-64
 
-In a trusted checkout with Python 3.9 or later, run `python3 tool/bootstrap.py --verify` on Linux or `python tool/bootstrap.py --verify` on Windows. Each generation requests its own sources starting at [Build.vt](Build.vt). The third compiler builds the Reverse example and the host runs it.
+Use a trusted checkout, the native seed and Python 3.9 or later. Use `python3` on Linux and `python` on Windows.
 
-[Native bootstrapping](document/Targets.md) uses the host seed and the Python standard library. It produces `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe` without a C compiler or Make.
+| Purpose | Command | Result |
+|---|---|---|
+| Daily build | `python tool/bootstrap.py` | The seed builds the host compiler once. |
+| Bootstrap verification | `python tool/bootstrap.py --verify` | Each compiler requests sources from [Build.vt](Build.vt) until one produces itself byte for byte. |
+| Seed reproduction | `python -Bu test/verify.py reproduce` | An independent build in an empty directory must match the checked-in seed. |
+
+[Build and verification](document/Targets.md) write `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe`. Seed reproduction leaves those files alone. All three commands leave the seeds untouched.
 
 ### Build a project or cross-compile
 
@@ -173,6 +179,6 @@ The second command produces `build/<host>/RV64I/Reverse.elf`. You can also selec
 
 ## Verify
 
-Run `python -Bu test/verify.py` for the [full suite](document/Targets.md). Both native hosts bootstrap three generations, independently rebuild, test the language, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
+Run `python -Bu test/verify.py` for the [full suite](document/Targets.md). Both native hosts verify convergence, reproduce the seed independently, test the language, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
 
-Append `smoke`, `language`, `projects`, `layout`, `service`, `heap`, `reproduce` or `matrix` to select a suite. After changing the compiler, bootstrap without `--verify` first. Review any image differences and compare hosts before updating a seed.
+Append `smoke`, `language`, `projects`, `layout`, `service`, `heap`, `fixedpoint`, `reproduce` or `matrix` to select a suite. A compiler change can produce a new fixed point that differs from the checked-in seed. Review any image differences and compare hosts before updating a seed.

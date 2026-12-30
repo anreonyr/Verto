@@ -12,6 +12,7 @@ from tool import bootstrap
 from runtime import variant
 import compatibility
 import examples
+import fixedpoint
 import heap
 import language
 import layout
@@ -28,12 +29,21 @@ def main():
                  layout=layout.main, service=service.main, heap=heap.main)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", nargs="?", default="verify",
-                        choices=[*tests, "verify", "reproduce", "matrix"])
+                        choices=[*tests, "verify", "fixedpoint", "reproduce", "matrix"])
     suite = parser.parse_args().suite
-    first = bootstrap.selfhost(verify=suite == "verify")
-    if suite in ("verify", "reproduce"):
-        reproduce.reproduce(first)
-    if suite not in ("smoke", "service", "reproduce"):
+    if suite in ("fixedpoint", "verify"):
+        fixedpoint.main()
+    if suite == "fixedpoint":
+        return
+    if suite == "reproduce":
+        reproduce.reproduce()
+        return
+    if suite == "verify":
+        transcript = bootstrap.selfhost()
+        reproduce.reproduce(transcript)
+    else:
+        bootstrap.build()
+    if suite not in ("smoke", "service"):
         with TemporaryDirectory() as tmp:
             variant.observe(Path(tmp))
     for name, test in tests.items():

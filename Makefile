@@ -2,10 +2,10 @@
 PYTHON ?= python3
 .PHONY: all native native-verify selfhost test check verify reproduce examples smoke projects language layout service heap matrix cross clean
 
-all native selfhost:
+all native:
 	$(PYTHON) tool/bootstrap.py
 
-native-verify:
+selfhost native-verify:
 	$(PYTHON) tool/bootstrap.py --verify
 
 test check: verify

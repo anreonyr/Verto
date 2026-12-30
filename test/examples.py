@@ -8,8 +8,10 @@ from tool.bootstrap import COMPILER, project
 
 def main():
     with TemporaryDirectory() as tmp:
+        payload = bytes(range(256)) * 3 + b"otreV"
         for goal, cases in [
-            ("Reverse", [(b"", b""), (bytes(range(256)), bytes(reversed(range(256))))]),
+            ("Reverse", [(b"", b""), (bytes(range(256)), bytes(reversed(range(256)))),
+                         (payload, payload[::-1])]),
             ("Position", [(b"AAB", b"BA"), (b"ACB", None)]),
         ]:
             image, packet, _ = project(COMPILER, goal)
