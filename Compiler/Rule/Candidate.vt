@@ -24,8 +24,6 @@ NextWord [left, more] => [left : Neighbours [more, left]]
 ;; supplies a value. A head with a tail owes that tail to the same value.
 ;; Private tables qualify a literal key with its neighbours before matching.
 Substitute
-    ;; A closed sequence has no free positions to substitute.
-    [~, code :: [?Sequence : _], _] => code
     [ctx :: [[[[?PairTerm, [?PairTerm, _, _], _], _] : _], _], raw :: [[?AtomTerm, _] : _], table]
         => Substitute [ctx, Neighbours [raw, ~], table]
     ;; This pair already denotes a qualified key of the private table.
@@ -40,6 +38,7 @@ Substitute
     [ctx, [?PairTerm, a, b], table] => PairTerm [Substitute [ctx, a, table], Substitute [ctx, b, table]]
 
 HeadValue
+    [~, position :: [?At : _], _] => position
     [~, [?VariableTerm, name], table] => HeadView BoundValue [Find [name, table]]
     row => Substitute row
 

@@ -20,7 +20,7 @@ ArgumentBuffer ~ => Concat [
 ;; Each operation has its own entry. A complete staged argument is
 ;; consumed before the result cursor is reset for the next call.
 HostCall [create, target] => [
-    LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsDifferent, [IoFailure]],
+    ImmediateD [Rax, [1,0,0,0]], StoreQ [Rax, Mode ~],
     LoadQ [Rbx, Port ~], Effective [Rsi, RequestBase ~],
     LoadQ [Rdi, PointerAt [Rbx, 16]], ClearQ [Rax], StoreB [Rax, PointerAt [Rdi, 0]],
     ImmediateD [R13, [create,0,0,0]], NearJump [[target]]
@@ -72,28 +72,21 @@ CheckPath ~ => Concat [
         Label [PathEnd], LoadQ [Rax, PointerAt [Rbx, 112]],
         CompareByte [R13, 1], JumpIf [IsEqual, [PublicationData]],
         CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]], NearJump [[ReadSource]],
-        Label [PublicationData], AddByte [Rdi, 1], SubtractQ [Rax, Rdi],
+        Label [PublicationData], LoadQ [Rdx, PointerAt [Rbx, 48]],
+        CompareQ [Rdx, Rdi], JumpIf [IsDifferent, [IoFailure]],
+        AddByte [Rdi, 1], SubtractQ [Rax, Rdi],
         JumpIf [IsAtMost, [IoFailure]], StoreQ [Rax, PointerAt [Rbx, 120]],
         NearJump [[PublishFile]]
     ]
 ]
 
-;; X carries one netstring input and the generated native stream image.
-;; Validate the envelope, architecture and procedure ABI before entry.
+
+;; The input ends at the saved field boundary. The next byte starts
+;; the image. Neither field needs a textual length or an escape pass.
 ApplyProcedure ~ => Concat [
     [
-        Label [ApplyImage], ClearQ [Rdx],
-        Label [LengthDigit], CompareQ [Rsi, Rdi], JumpIf [IsAtLeast, [IoFailure]],
-        LoadB [Rax, PointerAt [Rsi, 0]], AddByte [Rsi, 1],
-        CompareByte [Rax, 58], JumpIf [IsEqual, [LengthEnd]],
-        SubtractByte [Rax, 48], CompareByte [Rax, 9], JumpIf [IsAbove, [IoFailure]],
-        MoveQ [Rcx, Rdx], ShiftLeft [Rdx, 3], AddQ [Rdx, Rcx], AddQ [Rdx, Rcx],
-        AddQ [Rdx, Rax], CompareDword [Rdx, [0,0,0,2]], JumpIf [IsAbove, [IoFailure]],
-        NearJump [[LengthDigit]],
-        Label [LengthEnd], StoreQ [Rsi, PointerAt [Rbx, 40]], AddQ [Rsi, Rdx],
-        CompareQ [Rsi, Rdi], JumpIf [IsAtLeast, [IoFailure]],
-        StoreQ [Rsi, PointerAt [Rbx, 48]], LoadB [Rax, PointerAt [Rsi, 0]],
-        CompareByte [Rax, 44], JumpIf [IsDifferent, [IoFailure]],
+        Label [ApplyImage], StoreQ [Rsi, PointerAt [Rbx, 40]],
+        LoadQ [Rsi, PointerAt [Rbx, 48]],
         AddByte [Rsi, 1], SubtractQ [Rdi, Rsi],
         CompareDword [Rdi, HeaderSize ~], JumpIf [IsAtMost, [IoFailure]]
     ],

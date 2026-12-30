@@ -52,25 +52,29 @@ Indirect [body] => Choose [Needs [9, body], [Label [[254, 9]], DispatchHead : Re
 Regroup body
     => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]
 
-DispatchSteps ~ => [
-    At [DispatchHead],
-    Cell { CurrentValue FieldValue [ActiveArgument, FirstChild] },
-    PushFrame [ReaderReturn],
-    Sequence ObserveValue ~,
-    PopFrame [ReaderReturn],
-    When [EqualTo [ObservedTag, PairTag], [ReturnSpine]],
-    When [NotEqual [ObservedTag, AtomTag], [ReturnConstructor]],
-    Cell { OwnerHead FieldValue [CurrentValue, AtomIdentity] },
-    Cell { OwnerHead FieldValue [OwnerHead, AtomInfo] },
-    Cell { OwnerHead RuleAddress OwnerHead },
-    When [EqualTo [OwnerHead, Nothing], [ReturnConstructor]],
-    Cell { ActiveArgument FieldValue [ActiveArgument, SecondChild] },
-    ContinueAt OwnerHead,
+DispatchSteps ~ => Concat [
+    [
+        At [DispatchHead],
+        Cell { CurrentValue FieldValue [ActiveArgument, FirstChild] },
+        PushFrame [ReaderReturn]
+    ],
+    ObserveValue ~,
+    [
+        PopFrame [ReaderReturn],
+        When [EqualTo [ObservedTag, PairTag], [ReturnSpine]],
+        When [NotEqual [ObservedTag, AtomTag], [ReturnConstructor]],
+        Cell { OwnerHead FieldValue [CurrentValue, AtomIdentity] },
+        Cell { OwnerHead FieldValue [OwnerHead, AtomInfo] },
+        Cell { OwnerHead RuleAddress OwnerHead },
+        When [EqualTo [OwnerHead, Nothing], [ReturnConstructor]],
+        Cell { ActiveArgument FieldValue [ActiveArgument, SecondChild] },
+        ContinueAt OwnerHead,
 
-    At [ReturnConstructor],
-    Cell { CurrentValue ActiveArgument },
-    Go [ReturnValue],
-    At [ReturnSpine],
-    At [ContinueHead],
-    BackTo ReaderReturn
+        At [ReturnConstructor],
+        Cell { CurrentValue ActiveArgument },
+        Go [ReturnValue],
+        At [ReturnSpine],
+        At [ContinueHead],
+        BackTo ReaderReturn
+    ]
 ]

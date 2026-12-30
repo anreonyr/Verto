@@ -3,8 +3,13 @@
 ;; input ~ => ['!'] takes priority over the original read.
 ;; send x => output (twice x) must write the substituted pair.
 ;; The third service enters a recursive reversal ending in a write.
-Clauses [get, [_, [write : _]], _ : rest] => [
+;; input [~, ~] returns a pair of suspended calls. The write operand
+;; is the only reference to the rule producing [65].
+Clauses [get :: [_, [read]], [_, [write : _]], _ : rest] => [
     [PairTerm [AtomTerm [[254,14]], ~], PairTerm [AtomTerm [[51,51]], ~]],
+    [PairTerm [AtomTerm [[254,14]], PairTerm [~, PairTerm [~, ~]]],
+        PairTerm [[write, AtomTerm [[254,26]]], [read]]],
+    Row [[254,26], PairTerm [AtomTerm [[54,53]], ~]],
     get,
     Row [[254,15], [AtomTerm [[254,23]], AtomTerm [[254,24]] : VariableTerm [[254,15]]]],
     Row [[254,24], PairTerm [VariableTerm [[254,24]], PairTerm [VariableTerm [[254,24]], ~]]],

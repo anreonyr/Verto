@@ -16,13 +16,6 @@ ProcessStart ~ => [
     Jal [Zero, Label [RuntimeEntry]]
 ]
 
-;; Pass the input root to the entry rule.
-ProgramStart ~ => [
-    TransferWord [Result, Subject],
-    Ld [First, ImageBase, Label [Entry]],
-    Jalr [Zero, First, 0]
-]
-
 ;; A block occupies the eight scratch words preceding the Nil value.
 ;; One token per word keeps the original byte service compatible.
 ServiceWidth ~ => 8

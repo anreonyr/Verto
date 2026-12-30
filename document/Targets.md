@@ -15,7 +15,7 @@ WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 1. [Program.vt](../Compiler/Compilation/Program.vt) 从入口的定义环境取得程序。流式程序经 `Native` 生成操作，再调用 ISA 导出的 `BuildStream`。状态程序沿 [Resources.vt](../Compiler/Machine/Resources.vt) 调用 `CheckedPlan`，最后取得 `StateImage`。两个入口共享前端和机器状态的观察顺序。
 2. **指令集**决定操作的编码和位置。RV64I 的[定长指令与包](../Compiler/Target/ISA/RV64I/Packet.vt)和 x64 的[变长指令](../Compiler/Target/ISA/X64/Assembly.vt)各自计算游标。两者都先用 [Insert](../Compiler/Structure/Name.vt) 记录标签，完成一次放置后再用 `IndexLabels` 建立可查询的表。x64 的运行时和[用户程序](../Compiler/Target/ISA/X64/Stream/Addresses.vt)各完成一次。把尚未建索引的记录直接交给 `Lookup` 会使最简单的恒等程序也无法链接。
 3. **运行时 ABI**决定逻辑角色如何保存。[Lifetimes](../Compiler/Target/ABI/Lifetimes.vt) 把活跃值对应到角色。[RV64I](../Compiler/Target/ABI/Registers.vt) 将角色分配到物理寄存器，[x64](../Compiler/Target/ABI/X64/Homes.vt) 还使用固定值和栈槽。两个 x64 系统复用这份内部约定和[分派表](../Compiler/Target/ABI/X64/Dispatch.vt)。用户状态中的 32 个寄存器是逻辑编号，[Packet](../Compiler/Target/ABI/X64/Packet.vt) 为两个 x64 系统统一规定寄存器区、内存窗口、输入校验和退出字段。
-4. **系统服务**负责进程入口、与操作系统交互时的调用约定、输入输出和内存扩展。以读入为例，[RV64I](../Compiler/Target/System/ByteService.vt) 用 `ecall`，[Linux x64](../Compiler/Target/System/Linux/Process.vt) 用 `syscall`，[Windows](../Compiler/Target/System/Windows/Process.vt) 用 Win64 调用导入的函数，维护栈对齐和影子空间。外部 ABI 随服务实现变化。共享的 [Runtime](../Compiler/Runtime/Stream.vt) 只处理请求和完成的前缀。
+4. **系统服务**负责进程入口、与操作系统交互时的调用约定、输入输出和内存扩展。以读入为例，[RV64I](../Compiler/Target/System/ByteService.vt) 用 `ecall`，[Linux x64](../Compiler/Target/System/Linux/Process.vt) 用 `syscall`，[Windows](../Compiler/Target/System/Windows/Process.vt) 用 Win64 调用导入的函数，维护栈对齐和影子空间。外部 ABI 随服务实现变化。共享的[进程绑定](../Process/Binding/Stream.vt) 只处理请求和完成的前缀。
 5. **镜像格式**决定入口、段、重定位和补齐。x64 的[流式](../Compiler/Target/ISA/X64/Stream/Build.vt)和[状态](../Compiler/Target/ISA/X64/State/Build.vt)入口都调用 `Executable` 和 `FilePadding`。[ELF64 PIE](../Compiler/Target/Image/ELF/Headers.vt) 不需要末尾填充，[PE32+](../Compiler/Target/Image/PE/Headers.vt) 需要文件对齐、导入表及展开信息。RV64I 的 [ELF](../Compiler/Target/Image/ELF.vt) 还用固定地址、数据段和指令包位置参与放置，单换 ELF 文件头无法得到另一个架构的程序。
 
 ## 哪些绑定可以替换
@@ -53,7 +53,7 @@ Requested [job, seen, packet, [key :: [_ : _], pending]]
     => Read [Fresh [key, seen], [Received, job, seen, packet, key, pending]]
 ```
 
-`[Received, job, seen, packet, key, pending]` 与 [With](../Sequence/Tree.vt) 构造的部分应用具有同一形状。[适配规则](../Process/Adapter.vt)匹配头部的 `R`，将路径交给输出服务，再调用读取服务。尾部作为 `Sent` 和 `Reply` 的普通参数存活。文件返回后，`Drive [pending : bytes] => pending bytes` 将字节交给原来的规则。即使输入引发回收，尚未观察的参数也可以保留原先的共享关系。整个过程无需给每一种后续工作编号、复制参数或重新启动驱动。
+`[Received, job, seen, packet, key, pending]` 与 [With](../Sequence/Tree.vt) 构造的部分应用具有同一形状。[适配规则](../Process/Adapter.vt)匹配头部的 `R`，直接调用 `read path`。尾部作为 `Reply` 的普通参数存活。文件返回后，`Drive [pending : bytes] => pending bytes` 将字节交给原来的规则。即使输入引发回收，尚未观察的参数也可以保留原先的共享关系。整个过程无需给每一种后续工作编号、复制参数或重新启动驱动。
 
 | 需要决定的事 | 所在位置 |
 |---|---|
@@ -83,20 +83,24 @@ Main bytes => bytes
 [Process.Run](../Process/Adapter.vt) 决定怎样使用这些名称。
 
 - `args ~` 为空时，先读取完整输入，再把结果交给 `main`，最后验证并写出完整结果。无参数的进程使用标准流，进程内调用使用内存。RV64I 只提供字节流。
-- x64 有参数时，`args ~` 返回宿主标记 `L` 或 `W` 和以零字节结束的参数。此时 `output` 将字节放进请求区。相应服务消费已提交的字节并返回回复，随后请求区可供下次使用。
+- x64 有参数时，`args ~` 返回宿主标记 `L` 或 `W` 和以零字节结束的参数。`output bytes` 仍写标准输出。读取参数和宿主回复共用一个输入游标，适配规则先取得参数再请求宿主服务。
 - 只有适配规则约定首次调用 `command [~ : args]`，把返回值拆成 `[request : saved]`，再用 `command [saved : bytes]` 继续。下表中的首字节由 `Offer` 匹配，系统收到的是所选调用及其数据。规则可直接调用服务，完全跳过这张表。
 
-| 驱动给出的请求 | 适配规则执行的操作 |
-|---|---|
-| `S` | 当前进程的可执行文件字节。Linux 通过 `/proc/self/exe` 取得，Windows 通过 `GetModuleFileNameW` 定位 |
-| `R` 和相对路径 | 文件原始内容 |
-| `X`、一条带十进制长度的输入记录、同宿主流式镜像 | 调用生成的代码，返回输出字节 |
-| `P`、相对路径、零字节、内容 | 独占创建同目录临时文件，写完并关闭后原子替换，返回空串 |
-| `L`、`D`、`E` 和消息 | 记录并继续、成功结束、失败结束 |
+| 驱动给出的请求 | 适配规则调用 | 结果 |
+|---|---|---|
+| `['S']` | `self ~` | 当前镜像。Linux 读 `/proc/self/exe`，Windows 用 `GetModuleFileNameW` 定位 |
+| `['R' : path]` | `read path` | 相对路径的原始文件内容 |
+| `['X', image, input]` | `run [image, input]` | 同宿主流式镜像的输出 |
+| `['P', path, bytes]` | `publish [path, bytes]` | 独占创建同目录临时文件，写完关闭后原子替换，返回空串 |
+| `['L' : text]` | `log text` | 向标准错误写消息及换行，返回空串 |
+| `['D' : text]` | 有消息时调用 `log text` | 成功结束 |
+| `['E' : text]` | 先 `log text` 再 `fail ~` | 失败结束 |
+
+迁移旧驱动时，将先 `output path` 再 `read ~` 的两步合并为 `read path`。日志直接调用 `log text`。发布和执行改用两个普通字段，删除手工插入的分隔符和长度。工程请求包本身的编码保持不变。文件、执行和日志调用需要带启动参数的 x64 宿主。
 
 [进程内调用](../Compiler/Target/ISA/X64/Stream/Services.vt) 只支持本项目约定的同宿主 x64 流式镜像。检查格式、长度、架构与入口标记后，把位置无关的代码复制到可写不可执行的独立区域，再切换为只读可执行。被调用方从第二入口取得内存输入输出区、独立的原生帧和新堆。Windows 的分配与失败退出地址来自调用方。完成后释放被调用方的堆、恢复调用方的寄存器和代码区权限。这里无需装载第三方库或解析任意可执行文件的重定位。
 
-每个方向的服务缓冲区上限为 32 MiB，代码区为 16 MiB。输入记录和镜像合计也必须放入一次请求。运行期间需保留历代镜像用于检测循环，堆仍受[原有配额](../Compiler/Target/System/Quota.vt)限制。操作系统必须允许进程内生成代码。服务不提供沙箱，路径检查按可信、无并发替换的源码树设计。
+每个方向的服务缓冲区上限为 32 MiB，代码区为 16 MiB。双字段调用的两段数据和一个内部分隔字节必须放入一次请求。字段边界独立保存，路径中的零字节会被拒绝。运行期间需保留历代镜像用于检测循环，堆仍受[原有配额](../Compiler/Target/System/Quota.vt)限制。操作系统必须允许进程内生成代码。服务不提供沙箱，路径检查按可信、无并发替换的源码树设计。
 
 ### 日常构建
 

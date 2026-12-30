@@ -1,7 +1,7 @@
 ;; Preserve the eight nonvolatile registers. Subtracting 392 leaves RSP
 ;; 16-byte aligned for every imported call. No language frame uses RSP.
 ;;   +0..31  shadow space     +32 fifth argument     +40 transfer count
-;;   +48     stdin handle     +56 stdout handle
+;;   +48     stdin handle     +104 stdout handle
 ;;   +128..255 dispatch pointers     +256..383 private spill slots
 
 ;; The language stack is separate. At any point in .text
@@ -23,7 +23,7 @@ WindowsHandles ~ => [
     StoreQ [Rax, PointerAt [Rsp, 48]],
     ImmediateD [Rcx, [245, 255, 255, 255]],
     WindowsCall [GetStdHandle],
-    StoreQ [Rax, PointerAt [Rsp, 56]]
+    StoreQ [Rax, PointerAt [Rsp, 104]]
 ]
 
 ;; UNWIND_INFO version 1, 19-byte prologue, ten two-byte slots.

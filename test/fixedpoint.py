@@ -35,7 +35,7 @@ def generator_frames(root):
 def changed_backend(root):
     variant.prepare(root)
     variant.replace(root / "Compiler/Target/ISA/X64/Stream/Control.vt",
-                    "MoveQ [R13, Rbx], ProgramOffset", "MoveQ [R13, Rbx], MoveQ [R13, Rbx], ProgramOffset")
+                    "[?Go : key] => [NearJump [key]]", "[?Go : key] => [MoveQ [R13, R13], NearJump [key]]")
     (root / "tool").mkdir()
     seed = Path(shutil.copy(host.SEED, root / "tool"))
     output = root / host.COMPILER.relative_to(host.ROOT)

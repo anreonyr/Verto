@@ -8,10 +8,10 @@ Main bytes => bytes
 Command
     [~, _, 't', 0] => [['L','T'] : Missing ~]
     [~, _, 'd', 0] => [['D','D'] : Missing ~]
-    [~, _, 's', 0] => [['P','o',0,'x' : Missing ~] : Missing ~]
+    [~, _, 's', 0] => [['P',['o'],['x' : Missing ~]] : Missing ~]
     [~, _, 'r', 0] => [['R','a'], Keep]
     [~, _, 'n', 0] => [['R','a',0,'b'], Finish]
-    [~, _, 'f', 0] => [['P','o',0,'x' : Missing ~], Finish]
+    [~, _, 'f', 0] => [['P',['o'],['x' : Missing ~]], Finish]
     [~, _ : path] => [['R' : Strip path], Finish]
     [pending : bytes] => pending bytes
 
@@ -19,6 +19,6 @@ Strip
     [0] => ~
     [c : rest] => [c : Strip rest]
 Keep [~, bytes] => [['R','b'], Saved : bytes]
-Saved [bytes, [x : _]] => [['P','o',0,x : bytes], Finish]
+Saved [bytes, [x : _]] => [['P',['o'],[x : bytes]], Finish]
 Finish _ => [['D']]
 Missing [_] => ~

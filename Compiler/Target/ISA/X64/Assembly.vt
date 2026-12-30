@@ -28,7 +28,7 @@ ConditionOpcode
 AssembleRows [table, rows] => PlaceRows [rows, table, [.], ~, ~]
 
 PlaceRows
-    [~, _, pc, labels, rev] => [pc, IndexLabels labels, Reverse rev]
+    [~, _, pc, labels, rev] => [pc, labels, Reverse rev]
     [[[?Label : name] : rest], t, pc, labels, rev]
         => PlaceRows [rest, t, pc, Insert [name, pc, labels], rev]
     [[[?NearJump, name] : rest], t, pc, labels, rev]
@@ -37,8 +37,6 @@ PlaceRows
         => PlaceRelative [[15, ConditionOpcode condition], name, rest, t, pc, labels, rev]
     [[[?BodyOffset, d, name] : rest], t, pc, labels, rev]
         => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], InlineTarget [name], rest, t, pc, labels, rev]
-    [[[?ProgramOffset, d] : rest], t, pc, labels, rev]
-        => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], ProgramField, rest, t, pc, labels, rev]
     [[instruction : rest], t, pc, labels, rev]
         => PlaceInstruction [EncodeInstruction [t, instruction], rest, t, pc, labels, rev]
 
@@ -67,12 +65,10 @@ RelativeBytes [t, destination, origin]
 DifferenceBits [difference, _] => difference
 
 EmitInstructions
-    [~, _, _, _, tail] => tail
-    [[[?RawOctets, bytes] : rest], t, labels, entry, tail]
-        => Append [bytes, EmitInstructions [rest, t, labels, entry, tail]]
-    [[[?Rel32, prefix, name, origin] : rest], t, labels, entry, tail]
-        => Append [prefix, Append [RelativeBytes [t, OffsetOf [name, labels], origin], EmitInstructions [rest, t, labels, entry, tail]]]
-    [[[?InlineTarget, name] : rest], t, labels, entry, tail]
-        => Append [LowDword [t, OffsetOf [name, labels]], EmitInstructions [rest, t, labels, entry, tail]]
-    [[?ProgramField : rest], t, labels, entry, tail]
-        => Append [entry, EmitInstructions [rest, t, labels, entry, tail]]
+    [~, _, _, tail] => tail
+    [[[?RawOctets, bytes] : rest], t, labels, tail]
+        => Append [bytes, EmitInstructions [rest, t, labels, tail]]
+    [[[?Rel32, prefix, name, origin] : rest], t, labels, tail]
+        => Append [prefix, Append [RelativeBytes [t, OffsetOf [name, labels], origin], EmitInstructions [rest, t, labels, tail]]]
+    [[[?InlineTarget, name] : rest], t, labels, tail]
+        => Append [LowDword [t, OffsetOf [name, labels]], EmitInstructions [rest, t, labels, tail]]

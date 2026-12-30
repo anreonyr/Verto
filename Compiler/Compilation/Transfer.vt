@@ -1,8 +1,6 @@
 ;; Select loop exits and pair construction after scheduling retained inputs.
 
 LoopTerm
-    [[?Sequence, input, steps], v, [_, drop], rest]
-        => LoadValue [AtView [input, v], DropSites [drop, Append [Inline steps, rest]]]
     [[?Decide, test, yes, no], v, k, rest]
         => EndTerm [Decide [AtView [test, v], LoopRow [v, k, yes], no], rest]
     [[?Delay, k, x], v, [k, _], rest]

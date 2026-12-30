@@ -43,9 +43,9 @@ Frame [bytes, tail] => Join [Size bytes, [58 : Join [bytes, [44 : tail]]]]
 Done _ => [['D']]
 Fail reason => [['E' : reason]]
 Read [path, next] => [['R' : path] : next]
-Run [program, input, next] => [['X' : Frame [input, program]] : next]
+Run [program, input, next] => [['X', program, input] : next]
 Publish [host, name, image, next] => [
-    ['P','b','u','i','l','d','/' : Join [host, ['/' : Join [name, [0 : image]]]]] : next
+    ['P', ['b','u','i','l','d','/' : Join [host, ['/' : name]]], image] : next
 ]
 
 Linux ~ => ['L','i','n','u','x','X','6','4']

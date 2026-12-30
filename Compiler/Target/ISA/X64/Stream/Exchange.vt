@@ -39,7 +39,7 @@ PortRead [ok, failed] => Concat [
 ]
 
 PortWrite [ok, failed] => Concat [
-    [LoadQ [Rax, Mode ~], CompareByte [Rax, 0], JumpIf [IsEqual, [OrdinaryWrite]],
+    [LoadQ [Rax, Mode ~], CompareByte [Rax, 2], JumpIf [IsBelow, [OrdinaryWrite]],
      LoadQ [R11, Port ~], LoadQ [Rdx, PointerAt [R11, 16]]],
     ReadRole [R13, Offered], ReadRole [R10, StreamCursor],
     [
@@ -65,10 +65,22 @@ StreamService
         LoadQ [Rax, Mode ~], CompareByte [Rax, 1],
         JumpIf [IsEqual, present], NearJump [absent]
     ]
+    [?BeginRequest] => [
+        LoadQ [Rax, Mode ~], CompareByte [Rax, 1], JumpIf [IsDifferent, [IoFailure]],
+        ImmediateD [Rax, [3,0,0,0]], StoreQ [Rax, Mode ~]
+    ]
+    [?NextField] => [
+        LoadQ [R11, Port ~], LoadQ [Rdx, PointerAt [R11, 16]],
+        LoadQ [Rax, PointerAt [R11, 24]], CompareQ [Rdx, Rax], JumpIf [IsAtLeast, [IoFailure]],
+        StoreQ [Rdx, PointerAt [R11, 48]], ClearQ [Rax], StoreB [Rax, PointerAt [Rdx, 0]],
+        AddByte [Rdx, 1], StoreQ [Rdx, PointerAt [R11, 16]]
+    ]
     [?ReadSelf] => HostCall [0, SelfFile]
     [?ReadFile] => HostCall [0, PathStart]
     [?WriteFile] => HostCall [1, PathStart]
     [?RunImage] => HostCall [0, ApplyImage]
     [?Report] => HostCall [0, Message]
-    [?HostServices, reply] => SystemRequests reply
+    [?HostServices, reply] => Concat [
+        LinkStub [ReaderReturn, CheckBytes], LinkStub [ReaderReturn, SendBytes], SystemRequests reply
+    ]
     service => SelectService service

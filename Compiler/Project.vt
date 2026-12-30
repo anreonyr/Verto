@@ -31,7 +31,7 @@ Main ~ => [
         ]],
         Folder ["./Runtime", [
             "FreeList.vt", "Heap.vt", "Node.vt", "Collection.vt", "Continuation.vt",
-            "Delay.vt", "Traversal.vt", "Equality.vt", "Atom.vt", "Stream.vt",
+            "Delay.vt", "Traversal.vt", "Equality.vt", "Atom.vt",
             "Process.vt"
         ]],
         Folder ["./Target/ABI", [
@@ -49,9 +49,9 @@ Main ~ => [
         [[~, "/Process", ["Project.vt", "Main"]], "Run", "RunProcess"],
         [[~, "/Process/Binding", ["Project.vt", "Main"]], "Connect", "BindProcess"],
         [[~, "./Driver", ["Project.vt", "Main"]], "Drive"],
-        ["ISA", "BuildStream Inline CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
+        ["ISA", "BuildStream CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
     ],
-    "TreeImage Definition ReceiveInput ValidateBytes SendOutput Termination AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
+    "TreeImage Definition AttachPair AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
 ]
 
 ;; A group and its component files share the same declaration scope.
@@ -79,7 +79,7 @@ Symbols ~ => Words [
     "TailRef WhenNil WhenNonempty Label",
     ;; Compilation
     "Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow At Go When NotEqual EqualTo",
-    "Smaller BackTo CallBlock Commit FieldValue Sequence Quarter",
+    "Smaller BackTo CallBlock Commit FieldValue Quarter",
     ;; Machine
     "RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral",
     "IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality",
@@ -105,10 +105,9 @@ Symbols ~ => Words [
     "InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom",
     "ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity",
     "TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk CloseStream",
-    "StopProcess Refill InputReceived InputEnd InputNext FirstInput InputLinked InputToken",
+    "StopProcess InputToken",
     "StreamCursor Offered Delivered RemainingChunk BufferStart BatchSize FollowingWord OneLess",
-    "ValidateOutput CheckOutput CheckAtom StartOutput FillOutput WriteChunk Written CommitByte",
-    "SendRemainder ServiceFailure Abort Done OutputToken StartProgram RuntimeEntry",
+    "ServiceFailure Abort OutputToken RuntimeEntry",
     "Acquired ArenaStart Auxiliary Buffer Cache Caller Capacity Count Empty First Frame Free Heap Limit Result Return Scratch Second Stack Subject System TraceLink Zero"
 ]
 

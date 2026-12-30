@@ -4,16 +4,18 @@ Main
     ['X' : body] => RequestHead Decode [~, body, ~]
     [drift : images] => Feed [Drive [~, 'L','-','-','v','e','r','i','f','y',0], images, drift, 'A', 'a']
 
-RequestHead [bytes : _] => bytes
+RequestHead
+    [[op :: 'X', program, input] : _] => [op : Frame [input, program]]
+    [bytes : _] => bytes
 Feed
     [[['S'] : next], rest, d, current, script] => Feed [next [current], rest, d, current, script]
     [[['R','B','u','i','l','d','.','v','t'] : next], rest, d, current, script]
         => Feed [next [script], rest, d, current, script]
-    [[['X' : data] : next], [image : rest], d, current, script]
-        => CheckRun [data, Frame [[1 : Frame [Linux ~, Frame [[script], ~]]], [current]],
+    [[['X', [current], data] : next], [image : rest], d, current, script]
+        => CheckRun [data, [1 : Frame [Linux ~, Frame [[script], ~]]],
             next, image, rest, d]
     [[['L','G' : _] : next], rest, d, current, script] => Feed [next ~, rest, d, current, script]
-    [[['P' : path] : next], ~, _, current, _] => CheckPublished [Split [path, ~], next, current]
+    [[['P', path, bytes] : next], ~, _, current, _] => CheckPublished [[path, bytes], next, current]
     [[['E' : reason] : _], ~, _, _, _] => reason
 
 CheckRun [data, data, next, image, rest, d] => Feed [next [0, image], rest, d, image, d]

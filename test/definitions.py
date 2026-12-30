@@ -18,6 +18,10 @@ def mixed(root):
         ("send 'P'", 0, b"PP"),
         ("Both [input ~, input [~], send]", 0, b"!!ZZ"),
         ("send Missing ~", 1, b""),
+        ("input [~, ~]", 0, b""),
+        ("Reuse input [~, ~]", 0, b"A"),
+        ("Commit [input [~, ~], send]", 0, b"AZZ"),
+        ("CommitThenFail input [~, ~]", 1, b"A"),
         ("reverse ['P', 'Q', 'R']", 0, b"RQP"),
     ):
         source = f"""
@@ -25,13 +29,16 @@ Platform ~ => Step
 Main _ => ~
 Step [_, input, send, reverse : _] => {body}
 Both [[x], [y], send] => After [send x, send y]
+Reuse [one : _] => After [one, one]
+Commit [[~, x], send] => send x
+CommitThenFail [~ : _] => Missing ~
 After [~, next] => next
 Missing [_] => ~
 """.encode()
         program = save(root / ("mixed" + SUFFIX), execute(compiler, source))
         result = run(program, b"Z")
         assert (result.returncode, result.stdout, result.stderr) == (status, expected, b""), (body, result)
-    print("PASS ordered clauses, substituted output, late failure and loop exit")
+    print("PASS ordered clauses, substituted output, nested calls, sharing, late failure and loop exit")
 
 
 def unused(root):

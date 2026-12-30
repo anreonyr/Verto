@@ -28,14 +28,15 @@ Combine
 
 ;; Choose the jump only after substitution and all known captures.
 ;; A constant without a definition is an ordinary constructor.
+;; At takes the full key. All statically resolved heads enter here.
 Destination
-    [[?Sequence : steps], input, _] => Sequence [Bare input, steps]
-    [[?Constant, name], input, defs] => Named [Lookup [name, defs], name, Bare input]
+    [[?At : key], input, _] => Delay [key, Bare input]
+    [[?Constant, name], input, defs] => Named [Lookup [name, defs], name, input]
     [path, input, _] => Delay [[254, 9], Bare Combine [path, input]]
 
 Named
-    [[_], name, input] => Delay [name, input]
-    [~, name, input] => Pair [Constant [name], input]
+    [[_], name, input] => Destination [At name, input, ~]
+    [~, name, input] => Pair [Constant [name], Bare input]
 
 Encode
     [~, _] => Nil

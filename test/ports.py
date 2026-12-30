@@ -62,8 +62,28 @@ def protocol(restrictions):
         check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")
         check(step + b"put ['A' : Missing ~]" + after, status=1)
         check(step + b"After [put ['A'], Missing ~]" + after, b"A", 1)
-        check(b"[_, _, put, _, _, _, _, _, log, _] => After [put ['K'], log ~]" + after,
-              args=("test",), error=b"K\n")
+        fields = b"[_, _, put, _, _, read, publish, run, log, _] => "
+        args = ("test",)
+        check(fields + b"log ['K']", args=args, error=b"K\n")
+        check(fields + b"After [put ['K'], log ~]" + after, b"K", args=args, error=b"\n")
+        check(fields + b"log ['A' : After [log ['B'], ['C']]]" + after, args=args, error=b"B\nAC\n")
+        check(fields + b"log ['A' : After [log ['B'], Missing ~]]" + after, status=1,
+              args=args, error=b"B\n")
+        check(fields + b"[read ['z'], publish [['z'], ['x']], run [~, ~], log ['x']]", args=args)
+        assert not (Path(tmp) / "z").exists()
+        data = bytes(range(256)) * 2048
+        (Path(tmp) / "i").write_bytes(data)
+        dest = Path(tmp) / "o"
+        check(fields + b"publish [['o'], [42 : read ['i']]]", args=args)
+        assert dest.read_bytes() == b"*" + data
+        check(fields + b"publish [['o'], ['x' : Missing ~]]" + after, args=args, status=1)
+        check(fields + b"publish [['o', 0, 'x'], ['x']]", args=args, status=1)
+        assert dest.read_bytes() == b"*" + data
+        check(fields + b"put read ['o']", b"*" + data, args=args)
+        (Path(tmp) / "p").write_bytes(host.execute(host.SEED, b"\nMain x => x\n"))
+        check(fields + b"put run [read ['p'], read ['i']]", data, args=args)
+        check(fields + b"run [After [log ['P'], ~], After [log ['I'], Missing ~]]" + after,
+              args=args, status=1, error=b"I\n")
     print("PASS named roots, ordinary return trees, sharing and service observation order")
 
 
