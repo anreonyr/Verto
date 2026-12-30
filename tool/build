@@ -15,7 +15,7 @@ chmod 700 "$work/0"
 clock() {
     local ticks
     read -r ticks _ </proc/uptime
-    now=${ticks/./}
+    now=$((10#${ticks/./}))
 }
 clock
 until_tick=$((now + 90000))
@@ -58,7 +58,7 @@ while :; do
         IFS= read -r -d '' count
         [[ $count =~ ^[0-9]+$ ]]
         head -c "$count" > "$work/input"
-        [[ $op == R || $op == E || $op == D || $a =~ ^[a-z0-9]+$ ]]
+        [[ $op == R || $op == L || $op == E || $op == D || $a =~ ^[a-z0-9]+$ ]]
         case "$op" in
             R) source_file "$a" >> "$work/input" ;;
             W) cat > "$work/$a"; chmod 700 "$work/$a" ;;
@@ -83,7 +83,8 @@ while :; do
                budget
                mv -fT -- "$work/staged" "$dir/$b"
                printf '%s\n' "$dir/$b" ;;
-            D) budget; exit 0 ;;
+            L) printf '%s\n' "$a" ;;
+            D) budget; if [[ $a ]]; then printf '%s\n' "$a"; fi; exit 0 ;;
             E) echo "Build failed ($a)" >&2; exit 1 ;;
             *) exit 1 ;;
         esac

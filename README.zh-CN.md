@@ -75,7 +75,7 @@ Turn [~, "Verto"]
 把 [Verto 的源码](Compiler/Project.vt) 交给本机的种子编译器（[Linux](tool/seed-linux-x64) 或 [Windows](tool/seed-windows-x64.exe)）。如果得到的编译器与刚才运行的编译器不同，就把同一份源码交给它。
 
 ```sh
-python tool/bootstrap.py --verify
+./tool/build --verify
 ```
 
 [当编译器逐字节生成自己时，自举就到了不动点。](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
@@ -140,23 +140,23 @@ Lex
 
 ### 原生 x86-64
 
-在可信的源码树中使用 Python 3.9 或更新版本和本机种子。Linux 上用 `python3`，Windows 上用 `python`。
+本机种子直接编译 [Verto 构建驱动](tool/Build.vt)。驱动通过 [Linux](tool/build) 或 [Windows](tool/build.ps1) 的系统服务读取文件、运行程序并比较结果。请在可信的源码树中运行。Linux 使用 Bash 与常用 GNU 工具，Windows 使用 PowerShell。构建无需 Python、Make 或 C 编译器。
 
-| 用途 | 命令 | 检查或产物 |
+| 用途 | Linux | Windows PowerShell |
 |---|---|---|
-| 日常构建 | `python tool/bootstrap.py` | 用种子编译一次，得到本机编译器 |
-| 自举验证 | `python tool/bootstrap.py --verify` | 每轮从 [Build.vt](Build.vt) 请求源码，直到编译器生成自身 |
-| 种子复现 | `python -Bu test/verify.py reproduce` | 在空目录中独立重建，逐字节核对仓库种子 |
+| 日常构建一次 | `./tool/build` | `.\tool\build.ps1` |
+| 自举至不动点 | `./tool/build --verify` | `.\tool\build.ps1 --verify` |
+| 独立复现种子 | `./tool/build --reproduce` | `.\tool\build.ps1 --reproduce` |
 
-[构建和自举](document/Targets.md)写入 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。种子复现不读写这些产物。三个命令都不会改写种子。
+[构建和自举](document/Targets.md)写入 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。种子复现在临时目录中重建编译器并核对种子。三个命令都不会改写种子。
 
 ### 构建工程与互编
 
-在 Linux 上使用 `python3`，在 Windows 上使用 `python`。省略目标时生成本机程序。
+Windows 使用 `.\tool\build.ps1` 和相同的选项。省略目标时生成本机程序。
 
 ```sh
-python tool/bootstrap.py --goal Reverse
-python tool/bootstrap.py --target RV64I --goal Reverse
+./tool/build --goal Reverse
+./tool/build --target RV64I --goal Reverse
 ```
 
 第一条命令生成 `build/LinuxX64/LinuxX64/Reverse` 或 `build/WindowsX64/WindowsX64/Reverse.exe`。输入 `otreV` 得到 `Verto`。这个[示例](Examples/Reverse/Main.vt) 只有一条规则 `Run xs => Flip xs`。它的[工程描述](Examples/Reverse/Project.vt) 从 [Sequence](Sequence/Project.vt) 导入 `Reverse`，在本地取名为 `Flip`。
@@ -179,6 +179,6 @@ python tool/bootstrap.py --target RV64I --goal Reverse
 
 ## 验证
 
-运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
+完整回归测试另需 Python 3.9 或更新版本。运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
 
 可在命令后加 `smoke`、`language`、`projects`、`layout`、`service`、`heap`、`fixedpoint`、`reproduce` 或 `matrix` 单独验证。修改编译器后，新的不动点可能与旧种子不同。更新种子前请核对差异与跨宿主结果。

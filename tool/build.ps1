@@ -153,7 +153,8 @@ try {
                 $next.WriteByte([byte]$same)
             }
             'P' { Save-Result $a $b }
-            'D' { $null = Get-Budget; return }
+            'L' { Write-Output $a }
+            'D' { $null = Get-Budget; if ($a) { Write-Output $a }; return }
             'E' { throw "Build failed ($a)" }
             default { throw "Unknown service $op" }
         }

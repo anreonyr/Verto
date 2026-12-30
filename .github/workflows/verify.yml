@@ -48,8 +48,7 @@ jobs:
             ln -s "$(command -v "$cmd")" "$bin/$cmd"
           done
           export PATH="$bin"
-          ! command -v python
-          ! command -v python3
+          if command -v python || command -v python3; then exit 1; fi
           ./tool/build --target RV64I --goal Reverse
           test ! -e build/LinuxX64/verto
           test -s build/LinuxX64/RV64I/Reverse.elf
@@ -70,7 +69,9 @@ jobs:
           if (Test-Path build/WindowsX64/Verto.exe) { throw "Reproduction published an image" }
           .\tool\build.ps1 --verify --goal Reverse
           if ((Get-FileHash tool/seed-windows-x64.exe).Hash -ne (Get-FileHash build/WindowsX64/Verto.exe).Hash) { throw "Compiler mismatch" }
-          if (!(Test-Path build/WindowsX64/WindowsX64/Reverse.exe)) { throw "Missing Reverse" }
+          [IO.File]::WriteAllBytes("$pwd\build\in", [byte[]](0, 255, 65))
+          cmd.exe /c "build\WindowsX64\WindowsX64\Reverse.exe < build\in > build\out"
+          if ($LASTEXITCODE -or ([IO.File]::ReadAllBytes("$pwd\build\out") -join ',') -ne '65,255,0') { throw "Reverse" }
       - name: Native fixed point, seed reproduction, regressions and cross-compilation
         id: verify
         run: python -Bu test/verify.py

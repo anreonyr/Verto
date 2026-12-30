@@ -11,7 +11,7 @@ Main
     ['U' : program :: [_ : _]] => Store [['j'], program, ['A']]
     ['A'] => Store [['i'], ['A','B'], ['V']]
     ['V'] => Run [['j'], ['i'], ['Z']]
-    ['Z','B','A'] => Done ~
+    ['Z','B','A'] => Service ['D', ['s','e','e','d',' ','O','K'], ~, ~, ~]
     [step : body] => Resume [step, Fields [(......), body, ~]]
 
 Join
@@ -137,9 +137,11 @@ Resume
     ['D', [job, ~]] => Completed job
     ['T', [job, [1]]] => Identical job
     ['T', [_, [0]]] => Fail ['i','n','p','u','t']
-    ['I', [job, [same]]] => Fixed [job, same]
+    ['I', [job, [same]]] => Compared [job, same]
+    ['L', [job, [same]]] => Fixed [job, same]
     ['C', [job, data]] => Cycle [job, Split [data, ~]]
     ['P', [job, ~]] => Published job
+
 ;; File batches end with an empty key. The first list contains the
 ;; keys already supplied. The second is the pending suffix of this batch.
 Names
@@ -187,6 +189,16 @@ Completed
     job :: [['g'], _, _, t, goal, _] => Publish [Output job, Join [t, ['/' : Join [goal, Suffix t]]], ['.']]
 
 Identical job :: [_, driver : _] => Compare [Output job, driver, Continue ['I', job, ~]]
+Compared
+    [job :: [['v'], driver : _], same] => Service [
+        'L', ['G' : Join [driver, Join [Relation same, ['G' : Output job]]]],
+        ~, Continue ['L', job, [same]], ~
+    ]
+    [job, same] => Fixed [job, same]
+Relation
+    1 => [' ','=',' ']
+    0 => [' ','!','=',' ']
+
 Fixed
     [[['r'] : _], 0] => Fail ['s','e','e','d']
     [[['r'] : _], 1] => Store [['i'], [10,'M','a','i','n',' ','[','a',',','b',']',' ','=','>',' ','[','b',',','a',']',10], ['S']]

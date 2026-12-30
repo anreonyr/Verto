@@ -17,12 +17,12 @@ Compare [#x, #x] => 7
 Compare _ => 13
 ```
 
-运行 `python tool/bootstrap.py` 后，在仓库根目录执行以下 Python 示例。
+在 Linux 上运行 `./tool/build` 或在 Windows 上运行 `.\tool\build.ps1`。以下 Python 示例借用测试工具构造并读取二进制状态包。
 
 ```python
 from pathlib import Path
 from struct import Struct
-from tool.bootstrap import COMPILER, OUT, SUFFIX, execute, save
+from test.host import COMPILER, OUT, SUFFIX, execute, save
 
 def compile_state(path):
     return save(OUT / ("state" + SUFFIX), execute(COMPILER, Path(path).read_bytes()))
@@ -156,7 +156,7 @@ print(result[7], result[9])
 普通编译成功时返回 0 并输出目标镜像。语言或平台拒绝时返回 1。要单独检查平台规划，可在源码前放一个值为 2 的二进制字节。下面的两个结果对同一个寄存器要求不同的值。
 
 ```python
-from tool.bootstrap import COMPILER, execute
+from test.host import COMPILER, execute
 
 source = b"\x02\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', 5] 1 }, Cell { ['R', 5] 2 }]\n"
 print(execute(COMPILER, source).decode())
