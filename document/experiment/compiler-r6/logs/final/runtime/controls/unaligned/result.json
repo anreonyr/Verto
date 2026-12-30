@@ -2,30 +2,30 @@
   "original": "Cell { FirstFree Nothing },\n    Cell { Frontier ArenaBase }",
   "replacement": "Cell { FirstFree FollowingWord ArenaBase },\n    Cell { Frontier SlotAfter ArenaBase }",
   "compiler": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
-    "source": "d95bcfac9a6bfd5c0e89c148847e30a223d0852e95ad54cd0eab3bbe8f4f82fa",
-    "elf": "5e48dfe6747d0b78661daa03e35dc9530a9e3e0137965c7361e44379743db090",
-    "seconds": 16.742,
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+    "source": "998175b40a37f7e33eb3cf04f1a9073f4ac5142e548b64d7e9708869b5e5141d",
+    "elf": "b287fbed5292f681cbc4eb87b651ab0b77ef8fe8a75b47b40bf0ab83a35d2884",
+    "seconds": 23.61,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2440731081,
+      "steps": 2441137741,
       "heap": 33554432,
-      "stack": 24192,
-      "size": 702408
+      "stack": 13928,
+      "size": 702592
     }
   },
   "program": {
-    "compiler": "5e48dfe6747d0b78661daa03e35dc9530a9e3e0137965c7361e44379743db090",
+    "compiler": "b287fbed5292f681cbc4eb87b651ab0b77ef8fe8a75b47b40bf0ab83a35d2884",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "ff4dcd00115c01e903b21eccc1be28bf7ad1f1ab61e31d5a23c961f8983269f9",
-    "seconds": 0.09,
+    "seconds": 0.101,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 23387534,
+      "steps": 23362126,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2608
     }
   },

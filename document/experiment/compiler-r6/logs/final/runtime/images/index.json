@@ -1,15 +1,15 @@
 {
   "default/Echo": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "5959ea3b654965be2f3600a7096e4f3301c0f8fae55bc1028258f5ef4611e887",
-    "seconds": 0.19,
+    "seconds": 0.231,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 23382155,
+      "steps": 23357003,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2608
     },
     "file": "history/r5/examples/Echo.vt",
@@ -86,16 +86,16 @@
     }
   },
   "buffer/Echo": {
-    "compiler": "47c523e9694ab6aa90264efd26e67e20b70073383993b47b8cfba94476bc79c2",
+    "compiler": "a064b899821346be730a8336a1514bd5497159fead641b9ea48338646d4b4d84",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "347e736b223e57ae8ca58e1d773ce21c52f20e38b1bb9c96acacdda56e75841d",
-    "seconds": 0.118,
+    "seconds": 0.108,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24905605,
+      "steps": 24115677,
       "heap": 2097152,
-      "stack": 26208,
+      "stack": 14768,
       "size": 2776
     },
     "file": "history/r5/examples/Echo.vt",
@@ -171,28 +171,28 @@
       }
     },
     "on_target": {
-      "compiler": "952e8458b7e1762772c47711c415724f93a3e3b834559f93822b14699ea4c300",
+      "compiler": "c87df7a9d27a2f5d66ff81279564ea49dfb03edd5d288c5024a78aaaacbd36dc",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 24956290,
+        "steps": 24166362,
         "heap": 2097152,
-        "stack": 26208,
+        "stack": 14768,
         "size": 2776
       }
     }
   },
   "default/LateFailure": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "a1d9e91230868ea7f950880d92c6a26c7d55758a7d4de8803ccd760cd0a48bfb",
     "elf": "457abf7940037cb03e0d91af87f3f553f4f6a75eebb7ccb665df6e64b32e576e",
-    "seconds": 0.094,
+    "seconds": 0.194,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24427981,
+      "steps": 24393030,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2744
     },
     "file": "tests/runtime/LateFailure.vt",
@@ -269,16 +269,16 @@
     }
   },
   "buffer/LateFailure": {
-    "compiler": "47c523e9694ab6aa90264efd26e67e20b70073383993b47b8cfba94476bc79c2",
+    "compiler": "a064b899821346be730a8336a1514bd5497159fead641b9ea48338646d4b4d84",
     "source": "a1d9e91230868ea7f950880d92c6a26c7d55758a7d4de8803ccd760cd0a48bfb",
     "elf": "38ec1390b4943e649a7466fad4f7d63f5613e0080c2579958c295165e0eb93e8",
-    "seconds": 0.099,
+    "seconds": 0.142,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25591914,
+      "steps": 25562737,
       "heap": 2097152,
-      "stack": 26208,
+      "stack": 14768,
       "size": 2912
     },
     "file": "tests/runtime/LateFailure.vt",
@@ -354,28 +354,28 @@
       }
     },
     "on_target": {
-      "compiler": "952e8458b7e1762772c47711c415724f93a3e3b834559f93822b14699ea4c300",
+      "compiler": "c87df7a9d27a2f5d66ff81279564ea49dfb03edd5d288c5024a78aaaacbd36dc",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 25647350,
+        "steps": 25618173,
         "heap": 2097152,
-        "stack": 26208,
+        "stack": 14768,
         "size": 2912
       }
     }
   },
   "default/FreeList": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "ebec857a65f69748ffc1d1ad5cc0bdb694b747e4eeff6df76826023d1122c3ce",
     "elf": "8c210f4c6947d98127967da486b38add7f4ba560a79ac2532bb592458774631c",
-    "seconds": 0.172,
+    "seconds": 0.158,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 29186569,
+      "steps": 29154889,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 5232
     },
     "file": "tests/runtime/FreeList.vt",
@@ -452,16 +452,16 @@
     }
   },
   "small/FreeList": {
-    "compiler": "aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0",
+    "compiler": "60c8714839e4d1d2a64712ccc017142c99c45d0f0754bc27526ddcaa8616ce27",
     "source": "ebec857a65f69748ffc1d1ad5cc0bdb694b747e4eeff6df76826023d1122c3ce",
     "elf": "3b79c76ab5ee052c2f684e8418b282bb567d9203a7d617966f78b5fc3fe3cf77",
-    "seconds": 0.218,
+    "seconds": 0.108,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 29186569,
+      "steps": 29154889,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 5232
     },
     "file": "tests/runtime/FreeList.vt",
@@ -538,16 +538,16 @@
     }
   },
   "small/Echo": {
-    "compiler": "aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0",
+    "compiler": "60c8714839e4d1d2a64712ccc017142c99c45d0f0754bc27526ddcaa8616ce27",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "a34ffa4a5411f1b678668ac1b75294080c20d4101b4129892a3d639904c7d31c",
-    "seconds": 0.13,
+    "seconds": 0.513,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 23382155,
+      "steps": 23357003,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2608
     },
     "file": "history/r5/examples/Echo.vt",
@@ -624,16 +624,16 @@
     }
   },
   "small/Reverse": {
-    "compiler": "aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0",
+    "compiler": "60c8714839e4d1d2a64712ccc017142c99c45d0f0754bc27526ddcaa8616ce27",
     "source": "6ada7f00cbbc584b1340b2fb682f81b2964d2dcc95b1149d74c7dc12d461cee6",
     "elf": "4f87cfc4d47bac62899c0bd2903728c458e30bf1fd244184b74cddfb36385d11",
-    "seconds": 0.362,
+    "seconds": 0.216,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24788332,
+      "steps": 24762835,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2800
     },
     "file": "tests/runtime/Reverse.vt",
@@ -710,16 +710,16 @@
     }
   },
   "small/DoubleReverse": {
-    "compiler": "aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0",
+    "compiler": "60c8714839e4d1d2a64712ccc017142c99c45d0f0754bc27526ddcaa8616ce27",
     "source": "b1db0dc4e6dc24fb4e6382691c4ac6c9435875d7473ab795432cb9ae04bb3e04",
     "elf": "e8e4ba51b23c862dd27d03546a0d01c5916a5b839058192174ee6b0715abb363",
-    "seconds": 0.167,
+    "seconds": 0.192,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24945186,
+      "steps": 24909229,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2856
     },
     "file": "tests/runtime/DoubleReverse.vt",
@@ -796,16 +796,16 @@
     }
   },
   "tight/Walk": {
-    "compiler": "75962b98e4d364aff969103c60c88cb1d88fe20936af451e30f44d72d1ec4617",
+    "compiler": "af945064caddb03e3573c31b928d7af85f6fa0b2d3a255893e51e218f6cf3bff",
     "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
     "elf": "95d103546523bc4caddb188d290ce292bbb5b7c890daa07cea36dd6585988c4c",
-    "seconds": 0.385,
+    "seconds": 0.134,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25005976,
+      "steps": 24979868,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2936
     },
     "file": "tests/runtime/Walk.vt",
@@ -882,16 +882,16 @@
     }
   },
   "tight/Echo": {
-    "compiler": "75962b98e4d364aff969103c60c88cb1d88fe20936af451e30f44d72d1ec4617",
+    "compiler": "af945064caddb03e3573c31b928d7af85f6fa0b2d3a255893e51e218f6cf3bff",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "bec6f3c02eb2dbc09958cfd25d10a074bfb4d93c92baaca5db44373e1919e7bc",
-    "seconds": 0.14,
+    "seconds": 0.24,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 23382155,
+      "steps": 23357003,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2608
     },
     "file": "history/r5/examples/Echo.vt",
@@ -968,16 +968,16 @@
     }
   },
   "zero/Echo": {
-    "compiler": "73b8b33dcbfa9b8a4c708b461e272a7fa0b9ce4979e61cde2c29f23f5a614af6",
+    "compiler": "42935689af192d25b337c3fe9946ede285ad6ab7662edca4a9e5662cb87f8375",
     "source": "446a8f593e3d965853c93c52501e606f53272e0eb44fa86a6502b5afd1c7b7d6",
     "elf": "6a0141420a5a98c811fa0f4f98c213fbd9f376f691d358b4ff51e34b49660578",
-    "seconds": 0.093,
+    "seconds": 0.133,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 23382155,
+      "steps": 23357003,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2608
     },
     "file": "history/r5/examples/Echo.vt",
@@ -1054,16 +1054,16 @@
     }
   },
   "small/Walk": {
-    "compiler": "aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0",
+    "compiler": "60c8714839e4d1d2a64712ccc017142c99c45d0f0754bc27526ddcaa8616ce27",
     "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
     "elf": "73df8423f27cfd1a9030afe41faf2d634ea5fd31576692875934dd7ffc5d0938",
-    "seconds": 0.359,
+    "seconds": 0.31,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25005976,
+      "steps": 24979868,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2936
     },
     "file": "tests/runtime/Walk.vt",
@@ -1140,16 +1140,16 @@
     }
   },
   "default/Walk": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
     "elf": "5caf192a7544d0b52cd4bb2b989407ed1e36ff5169c7f83b296d8f9618704759",
-    "seconds": 0.179,
+    "seconds": 0.089,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25005976,
+      "steps": 24979868,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2936
     },
     "file": "tests/runtime/Walk.vt",
@@ -1226,16 +1226,16 @@
     }
   },
   "small/Sharing": {
-    "compiler": "aa241dad0c5ea5c2221d36c23973e3119cdde7619292e4d32dbdaa1c3942a4e0",
+    "compiler": "60c8714839e4d1d2a64712ccc017142c99c45d0f0754bc27526ddcaa8616ce27",
     "source": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
     "elf": "dc8649caecdb47b3b7b1b6a1dfc4d74d48973625d831521375ae5b8dcd304c55",
-    "seconds": 0.303,
+    "seconds": 0.229,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 27486391,
+      "steps": 27457046,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3688
     },
     "file": "tests/runtime/Sharing.vt",
@@ -1312,16 +1312,16 @@
     }
   },
   "default/Unobserved": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "b49a74182f5d00e3393a9912641a6ee605fcb82384499dcac014ee9df6d57321",
     "elf": "a29941abdc14dc00d027498337b0912145fb5b3e13471bec4e2520f2577f6a19",
-    "seconds": 0.213,
+    "seconds": 0.223,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 27175864,
+      "steps": 27148117,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3984
     },
     "file": "tests/runtime/Unobserved.vt",
@@ -1398,16 +1398,16 @@
     }
   },
   "default/Publish": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "085e25b48cff38cc211576537270fd694d421972838ab4ee1d15bc4f84c64351",
     "elf": "e57ac431f74a8d70c9705d74f79483949156f03fcd7b7bad9f7a97348d3810b2",
-    "seconds": 0.53,
+    "seconds": 0.231,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24587422,
+      "steps": 24563956,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2832
     },
     "file": "tests/runtime/Publish.vt",
@@ -1484,16 +1484,16 @@
     }
   },
   "layout/Publish": {
-    "compiler": "5c9e97ba2cea4ff452668678ceb91668e2fc15b2e94cc131b1820ba1a5e7bc59",
+    "compiler": "701797a387070563af8f0ab59909ec14c817d8e306d64bbdb2351514ccb15f23",
     "source": "085e25b48cff38cc211576537270fd694d421972838ab4ee1d15bc4f84c64351",
     "elf": "bac245e874e853bfe1c371af0db7bd27baf5f7ee5603948fc6c6db064c1c5858",
-    "seconds": 0.177,
+    "seconds": 0.285,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 24593182,
+      "steps": 24569716,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2832
     },
     "file": "tests/runtime/Publish.vt",
@@ -1569,26 +1569,26 @@
       }
     },
     "on_target": {
-      "compiler": "09fbda8e95b731ccad7e11cba4b5d1e2a636a7c9d43486899970736484a5a0bd",
+      "compiler": "201972f65131c848f353efb9b6e904d6b5072e9d0c53ef89a22890492b461d6e",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 24593182,
+        "steps": 24569716,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 2832
       }
     }
   },
   "default/Versions": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "e35b1dbc788399784a53eec40957652aaaffc37286283a92ed782be01605880e",
     "elf": "191b6459957aa23a7214fb2d8121c6694c830ce11a27875a8a58ba04f64f4fc3",
-    "seconds": 0.053,
+    "seconds": 0.028,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 5575300,
+      "steps": 5574490,
       "heap": 1048576,
       "stack": 5232,
       "size": 224
@@ -1596,31 +1596,31 @@
     "file": "tests/runtime/Versions.vt"
   },
   "default/NoRead": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "2dda3077b423db9eec3c0207059f0ae887716d262ed9fa21224c81c5409b3ada",
     "elf": "dcb80f3f6b2e753fd428f81045b392882e43ec3b62f02916dd19f09c3bc5a410",
-    "seconds": 0.016,
+    "seconds": 0.017,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 1520402,
-      "heap": 924704,
+      "steps": 1520148,
+      "heap": 924576,
       "stack": 5144,
       "size": 192
     },
     "file": "tests/runtime/NoRead.vt"
   },
   "default/Fields": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "7b0aaecbb85ca148073e6caa555782c02ce26413f401193a93226c794f706e3c",
     "elf": "1579a6b10c46ce73b327c7b9def3930c2bd0197a2cda51cb0c400caf8ece010c",
-    "seconds": 0.389,
+    "seconds": 0.103,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25069122,
+      "steps": 25043506,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3192
     },
     "file": "tests/runtime/Fields.vt",
@@ -1697,16 +1697,16 @@
     }
   },
   "default/Sharing": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
     "elf": "3a29b2fe874e22218e0ba22197a777314b00c3e1d08eee7724459af3ca23f9eb",
-    "seconds": 0.152,
+    "seconds": 0.396,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 27486391,
+      "steps": 27457046,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3688
     },
     "file": "tests/runtime/Sharing.vt",
@@ -1783,16 +1783,16 @@
     }
   },
   "layout/Fields": {
-    "compiler": "5c9e97ba2cea4ff452668678ceb91668e2fc15b2e94cc131b1820ba1a5e7bc59",
+    "compiler": "701797a387070563af8f0ab59909ec14c817d8e306d64bbdb2351514ccb15f23",
     "source": "7b0aaecbb85ca148073e6caa555782c02ce26413f401193a93226c794f706e3c",
     "elf": "6e130079b24705474e4169dcce324245bfc119e34860ecb0368de2d9b9099832",
-    "seconds": 0.122,
+    "seconds": 0.686,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25074402,
+      "steps": 25048786,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3192
     },
     "file": "tests/runtime/Fields.vt",
@@ -1868,28 +1868,28 @@
       }
     },
     "on_target": {
-      "compiler": "09fbda8e95b731ccad7e11cba4b5d1e2a636a7c9d43486899970736484a5a0bd",
+      "compiler": "201972f65131c848f353efb9b6e904d6b5072e9d0c53ef89a22890492b461d6e",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 25074402,
+        "steps": 25048786,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 3192
       }
     }
   },
   "layout/Sharing": {
-    "compiler": "5c9e97ba2cea4ff452668678ceb91668e2fc15b2e94cc131b1820ba1a5e7bc59",
+    "compiler": "701797a387070563af8f0ab59909ec14c817d8e306d64bbdb2351514ccb15f23",
     "source": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
     "elf": "f95f25db4fd83ed5ad6ed2400d4e6803a9c3f93d7d0ca320b2dd645c49466078",
-    "seconds": 0.649,
+    "seconds": 0.189,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 27491671,
+      "steps": 27462326,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3688
     },
     "file": "tests/runtime/Sharing.vt",
@@ -1965,28 +1965,28 @@
       }
     },
     "on_target": {
-      "compiler": "09fbda8e95b731ccad7e11cba4b5d1e2a636a7c9d43486899970736484a5a0bd",
+      "compiler": "201972f65131c848f353efb9b6e904d6b5072e9d0c53ef89a22890492b461d6e",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 27491671,
+        "steps": 27462326,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 3688
       }
     }
   },
   "layout/Walk": {
-    "compiler": "5c9e97ba2cea4ff452668678ceb91668e2fc15b2e94cc131b1820ba1a5e7bc59",
+    "compiler": "701797a387070563af8f0ab59909ec14c817d8e306d64bbdb2351514ccb15f23",
     "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
     "elf": "d3208a3316f8208686bf3e1da4a0cf34dbf3c0198762a6af2777d6a041463ca1",
-    "seconds": 0.285,
+    "seconds": 0.341,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25010776,
+      "steps": 24984668,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2936
     },
     "file": "tests/runtime/Walk.vt",
@@ -2062,28 +2062,28 @@
       }
     },
     "on_target": {
-      "compiler": "09fbda8e95b731ccad7e11cba4b5d1e2a636a7c9d43486899970736484a5a0bd",
+      "compiler": "201972f65131c848f353efb9b6e904d6b5072e9d0c53ef89a22890492b461d6e",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 25010776,
+        "steps": 24984668,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 2936
       }
     }
   },
   "registers/Fields": {
-    "compiler": "4bd5e61174e768cf53f5158e18904d3579d4a6d231fa2dce9240d0c8facc752a",
+    "compiler": "511807ef71bbee377f9cf39f71a958f82f182c7a69f6ba0854428800bfdb11a1",
     "source": "7b0aaecbb85ca148073e6caa555782c02ce26413f401193a93226c794f706e3c",
     "elf": "fab42b0e0e9360a920e0bed45c0138a89a036315c06f3d5b649a968e816cc0cc",
-    "seconds": 0.651,
+    "seconds": 0.302,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25154780,
+      "steps": 25075788,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3192
     },
     "file": "tests/runtime/Fields.vt",
@@ -2159,28 +2159,28 @@
       }
     },
     "on_target": {
-      "compiler": "170fb053bd4453c9e8d6b3d657af96eb6f8fe198a98543462557f793db5860ca",
+      "compiler": "ced26bbb84d124015d1ded605babe73c63102c6368b466a4b75219c0640f365c",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 25154780,
+        "steps": 25075788,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 3192
       }
     }
   },
   "registers/Sharing": {
-    "compiler": "4bd5e61174e768cf53f5158e18904d3579d4a6d231fa2dce9240d0c8facc752a",
+    "compiler": "511807ef71bbee377f9cf39f71a958f82f182c7a69f6ba0854428800bfdb11a1",
     "source": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
     "elf": "0f9a072bce240078db4335bd47e3b9610c8e721f0147b2076e54ffa83948ff0f",
-    "seconds": 0.829,
+    "seconds": 0.618,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 27523278,
+      "steps": 27495484,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 3688
     },
     "file": "tests/runtime/Sharing.vt",
@@ -2256,28 +2256,28 @@
       }
     },
     "on_target": {
-      "compiler": "170fb053bd4453c9e8d6b3d657af96eb6f8fe198a98543462557f793db5860ca",
+      "compiler": "ced26bbb84d124015d1ded605babe73c63102c6368b466a4b75219c0640f365c",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 27523278,
+        "steps": 27495484,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 3688
       }
     }
   },
   "registers/Walk": {
-    "compiler": "4bd5e61174e768cf53f5158e18904d3579d4a6d231fa2dce9240d0c8facc752a",
+    "compiler": "511807ef71bbee377f9cf39f71a958f82f182c7a69f6ba0854428800bfdb11a1",
     "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
     "elf": "448c257ead865b61b67ebed44e185e6cf5635a2576b7a1972cdb834df3d03712",
-    "seconds": 0.641,
+    "seconds": 0.325,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 25092465,
+      "steps": 25013110,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 2936
     },
     "file": "tests/runtime/Walk.vt",
@@ -2353,28 +2353,28 @@
       }
     },
     "on_target": {
-      "compiler": "170fb053bd4453c9e8d6b3d657af96eb6f8fe198a98543462557f793db5860ca",
+      "compiler": "ced26bbb84d124015d1ded605babe73c63102c6368b466a4b75219c0640f365c",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 25092465,
+        "steps": 25013110,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 2936
       }
     }
   },
   "buffer/Fields": {
-    "compiler": "47c523e9694ab6aa90264efd26e67e20b70073383993b47b8cfba94476bc79c2",
+    "compiler": "a064b899821346be730a8336a1514bd5497159fead641b9ea48338646d4b4d84",
     "source": "7b0aaecbb85ca148073e6caa555782c02ce26413f401193a93226c794f706e3c",
     "elf": "29059fd31dfd67225f95538773342f4606a51285bc9d73488402b5e8bc765fd4",
-    "seconds": 0.387,
+    "seconds": 0.105,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 27035334,
+      "steps": 27007004,
       "heap": 2097152,
-      "stack": 26208,
+      "stack": 14768,
       "size": 3360
     },
     "file": "tests/runtime/Fields.vt",
@@ -2450,28 +2450,28 @@
       }
     },
     "on_target": {
-      "compiler": "952e8458b7e1762772c47711c415724f93a3e3b834559f93822b14699ea4c300",
+      "compiler": "c87df7a9d27a2f5d66ff81279564ea49dfb03edd5d288c5024a78aaaacbd36dc",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 27099050,
+        "steps": 27070720,
         "heap": 2097152,
-        "stack": 26208,
+        "stack": 14768,
         "size": 3360
       }
     }
   },
   "buffer/Sharing": {
-    "compiler": "47c523e9694ab6aa90264efd26e67e20b70073383993b47b8cfba94476bc79c2",
+    "compiler": "a064b899821346be730a8336a1514bd5497159fead641b9ea48338646d4b4d84",
     "source": "2360c0f0f7afbb7787eb2af8a2db8259d10b23143ddc123326dcd1bf1978f253",
     "elf": "db897f19b37501d97a45c6443dfbf87b9fac5da1151363be199244334510a601",
-    "seconds": 0.256,
+    "seconds": 0.18,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 28579369,
+      "steps": 28552346,
       "heap": 2097152,
-      "stack": 26208,
+      "stack": 14768,
       "size": 3856
     },
     "file": "tests/runtime/Sharing.vt",
@@ -2547,28 +2547,28 @@
       }
     },
     "on_target": {
-      "compiler": "952e8458b7e1762772c47711c415724f93a3e3b834559f93822b14699ea4c300",
+      "compiler": "c87df7a9d27a2f5d66ff81279564ea49dfb03edd5d288c5024a78aaaacbd36dc",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 28657151,
+        "steps": 28630128,
         "heap": 2097152,
-        "stack": 26208,
+        "stack": 14768,
         "size": 3856
       }
     }
   },
   "buffer/Walk": {
-    "compiler": "47c523e9694ab6aa90264efd26e67e20b70073383993b47b8cfba94476bc79c2",
+    "compiler": "a064b899821346be730a8336a1514bd5497159fead641b9ea48338646d4b4d84",
     "source": "5e0c03dde2035ba7c30a53f485cf61197f36a7f6384594ad15fcb0325d058d52",
     "elf": "41424d68c295410c167ec9e303618686b04a6169de0536a7191ef19422f2696b",
-    "seconds": 0.146,
+    "seconds": 0.256,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 26972102,
+      "steps": 26943624,
       "heap": 2097152,
-      "stack": 26208,
+      "stack": 14768,
       "size": 3104
     },
     "file": "tests/runtime/Walk.vt",
@@ -2644,13 +2644,13 @@
       }
     },
     "on_target": {
-      "compiler": "952e8458b7e1762772c47711c415724f93a3e3b834559f93822b14699ea4c300",
+      "compiler": "c87df7a9d27a2f5d66ff81279564ea49dfb03edd5d288c5024a78aaaacbd36dc",
       "guest": {
         "status": 0,
         "marker": -1,
-        "steps": 27030986,
+        "steps": 27002508,
         "heap": 2097152,
-        "stack": 26208,
+        "stack": 14768,
         "size": 3104
       }
     }

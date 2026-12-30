@@ -163,6 +163,25 @@ Main _ => Pear
 
 这个推导依赖每次 TreeModule 只处理同一来源的行，位置前缀只由常量方向构成。若将多个单元的字段混放在一张形状表中，或允许前缀包含可能失败的计算，需按新的共享范围重新确定观察点。
 
+### 奇偶性何时可以直接翻转
+
+每包有两个指令槽。读完一个前缀后，`.` 表示已用整包，`*` 表示最后一包还差一字。只有两处产生初值。
+
+- [StreamTarget](../src/Target/Build.vt#L30) 把进程入口、入口表和运行时指令交给 [AlignStream](../src/Target/Image/Relocation.vt#L65)。它传入 `.` 和符号寄存器 Zero。镜像头在对齐范围之外。
+- [StateImage](../src/Target/Image/State.vt#L11) 把直接代码和 [StateExit](../src/Target/System/State.vt#L5) 的三条指令一起交给 [AlignCode](../src/Target/Image/Relocation.vt#L64)。它传入 `.` 和物理寄存器 0。可选的 [StateErrors](../src/Target/System/State.vt#L12) 后接，另有六条指令。[Gate](../src/Target/ISA/RV64I/Indirect.vt#L9) 直接使用 Locate，不经过这两处对齐。
+
+[R4 的普通指令分支](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L66-L72) 交出原字，把 `Invert parity` 放进下一次调用。下一个输入头只区分标签和指令，直到空尾才要求这一位。若前缀中有 n 条指令，旧位就是在初值上连续应用 n 次 [Invert](../src/Structure/Bits.vt#L100)，中间不读标签名、指令操作数和寄存器。这两个位的翻转都能成功。于是每一步都可以把下一位写进尾部，后续输入仍由下一次匹配读取。
+
+| 当前观察 | 已知为 `.` | 已知为 `*` | 暂不观察 |
+|---|---|---|---|
+| 标签 | 交出原标签，保留 `.` | 交出原标签，保留 `*` | 标签名、余串、补齐寄存器 |
+| 普通指令 | 交出原字，传 `*` | 交出原字，传 `.` | 操作数、余串、补齐寄存器 |
+| 空尾 | 结束 | 补一条 `Addi [zero, zero, 0]` | 偶数时不用寄存器，奇数时构造指令也不强制操作数 |
+
+[AlignPackets](../src/Target/Image/Relocation.vt#L66) 仍先区分空尾，再尝试标签，最后才处理普通指令。标签原样保留，所以 [Locate](../src/Target/Image/Relocation.vt#L17) 能把连续或尾随的标签绑定在原地址。标签键和普通操作数维持各自原来的读取点。只要下一个输入头不能产生，先前的翻转都没有引入可能失败的新观察。按前缀长度归纳，两版在下一步面对相同的输入、相同的奇偶值，交出相同的头，或遇到同一处失败。这里说的是对齐规则能交出的前缀。[Append](../src/Structure/Tree.vt#L51) 仍可先反转完整左串，别的消费者也仍可选择只看一个头。
+
+这个推导只覆盖两个实际入口能产生的位。绕过入口，把能失败的计算当作初始奇偶位，并只取普通指令的首项，旧规则可以先交出首项，新规则则会先读这个非法初值。同样不能改为完整观察当前元素。若先舍弃第一条指令再读余串，指令载荷里的失败就应保持未观察。见[竞争失败的实测](Verification.md#指令对齐复验)。[Negate](../src/Structure/Bits.vt#L95) 和 [AbsoluteSite](../src/Target/ISA/RV64I/Transfer.vt#L127) 操作的位由输入决定，继续使用 Invert。
+
 ### 错误应归谁
 
 普通源码拒绝时编译器退出 1 且 stdout 为空。平台诊断入口单独走 [Explanation](../src/Main.vt#L18)。签名与只读约束在 Platform 和 Location 处理，冲突看 [Agreement](../src/Machine/Conflict.vt#L7)，活跃性与临时池看 [FreeRegisters](../src/Machine/Resources.vt#L37) 及 RetireCopy，运行时动态地址和重叠看 [CheckAddress](../src/Target/ISA/RV64I/Address.vt#L6) 与 [CheckOverlap](../src/Target/ISA/RV64I/Overlap.vt#L33)。流式输出先由 [ValidateBytes](../src/Runtime/Stream.vt#L44) 验证，服务失败和分配耗尽走 Abort。执行器超限、陷阱、观察器发现不变量被破坏都使验证本身失败，故意破坏的测试必须核对具体原因。

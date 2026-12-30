@@ -68,5 +68,5 @@ AlignPackets
     [~, *, zero] => [Addi [zero, zero, 0]]
     [[item :: [?Label : _] : more], parity, zero]
         => [item : AlignPackets [more, parity, zero]]
-    [[word : more], parity, zero]
-        => [word : AlignPackets [more, Invert parity, zero]]
+    [[word : more], ., zero] => [word : AlignPackets [more, *, zero]]
+    [[word : more], *, zero] => [word : AlignPackets [more, ., zero]]

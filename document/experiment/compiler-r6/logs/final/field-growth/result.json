@@ -1,5 +1,5 @@
 {
-  "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+  "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
   "image": "b21371d37214560cb8eb5d54c81611dc326959dc4728fb5133155a0b63f6dfc4",
   "rows": {
     "duplicate": {
@@ -63,17 +63,17 @@
         "early": {
           "status": 0,
           "marker": -1,
-          "steps": 125035458,
+          "steps": 124991414,
           "heap": 4194304,
-          "stack": 24192,
+          "stack": 13928,
           "size": 2632
         },
         "late": {
           "status": 0,
           "marker": -1,
-          "steps": 124827622,
+          "steps": 124795279,
           "heap": 4194304,
-          "stack": 24192,
+          "stack": 13928,
           "size": 2632
         }
       },
@@ -81,17 +81,17 @@
         "early": {
           "status": 0,
           "marker": -1,
-          "steps": 186341727,
+          "steps": 186304783,
           "heap": 4194304,
-          "stack": 24192,
+          "stack": 13928,
           "size": 2632
         },
         "late": {
           "status": 0,
           "marker": -1,
-          "steps": 186062514,
+          "steps": 186026735,
           "heap": 4194304,
-          "stack": 24192,
+          "stack": 13928,
           "size": 2632
         }
       }

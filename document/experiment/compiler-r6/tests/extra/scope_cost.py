@@ -1,4 +1,4 @@
-"""Compare two r6 compilers with the original source held fixed."""
+"""Compare two r6 compilers on each of their two sources."""
 import argparse
 from pathlib import Path
 import sys
@@ -26,6 +26,7 @@ def measure(old, out):
 
     sample('before', prior, source, prior.read_bytes())
     sample('same-input', RELEASE, source, prior.read_bytes())
+    sample('new-input', prior, SOURCE, RELEASE.read_bytes())
     sample('after', RELEASE, SOURCE, RELEASE.read_bytes())
     identity = b'\nMain x => x\n'
     target, _ = run(prior, identity)

@@ -10,16 +10,16 @@
     "tail": 33554496
   },
   "wrong_owner": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
     "source": "85abcbe664d4618ea67070a0207b23e77577ee7ffbf76ac3544b772506d632bb",
     "elf": "918a105847d56198e34bfa1514ec8a3a52c2e426e0515ad6a2238cbccbf316bb",
-    "seconds": 0.189,
+    "seconds": 0.111,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 29178926,
+      "steps": 29146080,
       "heap": 2097152,
-      "stack": 24192,
+      "stack": 13928,
       "size": 5224
     }
   },

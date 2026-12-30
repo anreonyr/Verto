@@ -1,11 +1,11 @@
 {
   "passed": true,
   "documents": {
-    "Architecture": "2b7644fbff45d11c2ef3bbdd500d5b86b786ff340c0dd8afc6a427e49341e800",
+    "Architecture": "89d08eaaada6c029417b0b840faa1cad05c5be1148fba3f2a452e1e4403502f1",
     "Runtime": "2793edd7d5c420d745fae8b23b40d03b583374168569c01b6fca567502ffa63c",
-    "Bootstrap": "9e0737d4c53c1382ebd849903089ce1a84446038a9caa9cc2c4387cde2e4b307",
-    "Verification": "3c2592c2cb61135c8b0f33e976ef3b689168451bb7be60923ed4dbc9a2589efa",
-    "Costs": "9edd64d04d13f8a7c335bb5a0ef430f95dd94e99cb14aa838c958c2bc655c1a1"
+    "Bootstrap": "00ed39983a516f4272f5a69a66b8bba4774752f5e5b2eb944593787768264d0b",
+    "Verification": "ba8c6484d8eb67cb0e6199cc7d31648c557aa809247695e399a10bc20a146bd5",
+    "Costs": "3ff2cbbe8a5b6db0548dc17fc1b24e6e434636b8c7bd8465fecc4517833523ab"
   },
   "linked_names": {
     "SaveAcross": [
@@ -68,6 +68,7 @@
     ],
     "StreamTarget": [
       "Architecture",
+      "Architecture",
       "Bootstrap"
     ],
     "EntryTable": [
@@ -83,11 +84,11 @@
       "Architecture"
     ],
     "ForceDelay": [
-      "Architecture",
-      "Costs"
+      "Architecture"
     ],
     "SuspendReader": [
       "Architecture",
+      "Costs",
       "Costs"
     ],
     "ProcedureCalls": [
@@ -152,6 +153,7 @@
       "Architecture"
     ],
     "StateImage": [
+      "Architecture",
       "Architecture"
     ],
     "ContentSource": [
@@ -233,6 +235,7 @@
       "Architecture"
     ],
     "Locate": [
+      "Architecture",
       "Architecture",
       "Bootstrap"
     ],
@@ -352,6 +355,38 @@
       "Architecture"
     ],
     "FillSlots": [
+      "Architecture"
+    ],
+    "AlignStream": [
+      "Architecture"
+    ],
+    "StateExit": [
+      "Architecture"
+    ],
+    "AlignCode": [
+      "Architecture"
+    ],
+    "StateErrors": [
+      "Architecture"
+    ],
+    "Gate": [
+      "Architecture"
+    ],
+    "Invert": [
+      "Architecture",
+      "Costs"
+    ],
+    "AlignPackets": [
+      "Architecture",
+      "Costs"
+    ],
+    "Append": [
+      "Architecture"
+    ],
+    "Negate": [
+      "Architecture"
+    ],
+    "AbsoluteSite": [
       "Architecture"
     ],
     "Explanation": [
@@ -498,13 +533,18 @@
     "NewPair": [
       "Bootstrap"
     ],
+    "Turn": [
+      "Costs",
+      "Costs"
+    ],
     "TestLiteral": [
+      "Costs",
       "Costs"
     ],
-    "Invert": [
+    "NextPC": [
       "Costs"
     ],
-    "AlignPackets": [
+    "AdvanceData": [
       "Costs"
     ],
     "Increment": [
@@ -585,10 +625,10 @@
   ],
   "measured": {
     "hashes": [
-      "a0ebb8ecffe93c6b6056915677299d957ce0c2114484c8fd786cd0577d8d27ac",
-      "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
-      "4ac63d636647b170610b40d82c2cc61ddc759f2ee817dc5d4b47a595e120d877",
-      "fac58faf5006c173b711ad0ce2b6c8a1b6b50e4e8ddd5ef85b744ab53c9aa303"
+      "2cab950fbde87c6dd761a720231fe13083c139d2ede2680ac46bb767557b277d",
+      "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+      "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
+      "e27752cd7ed55b346cd8867880b53179cc7061382f5ee699562cbb2aa6b2fc08"
     ],
     "generations": [
       "direct",

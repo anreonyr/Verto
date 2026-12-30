@@ -1,26 +1,26 @@
 {
   "program": "tree/Maze.vt",
   "compile": {
-    "steps": 38935344,
-    "allocated": 12727456,
+    "steps": 38911896,
+    "allocated": 12711456,
     "peak": 1625664,
     "heap": 1625664,
     "stack": 280,
     "collections": 114,
     "size": 8816,
-    "elf_sha256": "4ac63d636647b170610b40d82c2cc61ddc759f2ee817dc5d4b47a595e120d877",
+    "elf_sha256": "e4aed7e72a015ac8be241c76cf308503437dd42d2d8b3af35b29c9f62b8c8f10",
     "input_sha256": "7304cc0676b7d26ca0456485112b2628d15dfe20686e30ab1d41b879a8694f3a",
     "input_bytes": 1650,
     "output_sha256": "c458f517120bbfaa2de93611d386b0adec2848c669ded5022bf8267a764f4867",
-    "image_bytes": 665512,
+    "image_bytes": 665696,
     "status": 0,
-    "claims": 397733,
+    "claims": 397233,
     "fresh": 50802,
-    "released": 376601,
+    "released": 376101,
     "live": 21132,
-    "reused": 346931,
-    "normal_seconds": 0.1574,
-    "observer_seconds": 0.7475
+    "reused": 346431,
+    "normal_seconds": 0.2912,
+    "observer_seconds": 2.4151
   },
   "kernel": "r5",
   "runs": [
@@ -47,8 +47,8 @@
       "released": 0,
       "live": 4300,
       "reused": 0,
-      "normal_seconds": 0.0027,
-      "observer_seconds": 0.0037
+      "normal_seconds": 0.0167,
+      "observer_seconds": 0.0392
     },
     {
       "kind": "stream",
@@ -73,8 +73,8 @@
       "released": 0,
       "live": 387,
       "reused": 0,
-      "normal_seconds": 0.0013,
-      "observer_seconds": 0.0015
+      "normal_seconds": 0.0321,
+      "observer_seconds": 0.0143
     }
   ]
 }

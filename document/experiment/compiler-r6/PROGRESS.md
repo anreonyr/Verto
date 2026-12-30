@@ -122,6 +122,14 @@ cmp build/frames.json logs/r1/frames.json
 
 [分阶段计量](logs/r4/depth.json)确认自编时 CheckTables 的最大遍历深度从 2,662 降到 13。固定输入时指令和累计分配均略降。两版各自自编时出现额外一次回收，已用[两个 G3 的 PC 计数](logs/r4/collector.json)分离这部分开销。[峰值快照](logs/r4/frames.json)还记录了 TestLiteral 保留的返回点，见[资源分解](docs/Costs.md#字段位置的同输入对照)。
 
-沿用 R3 的种子和四任务配置。冻结历史检查提前启动，核对本次命令、日志、种子、清单和 28 个退出状态后汇总。正式版的自举通过后，第一次运行变体检查时发现纯 v2 的 Dialect 仍用旧参数调用 TreeModule，导致该配置第二代编译失败。已同步[纯 v2 入口](variants/v2/Syntax/Dialect.vt)，重新运行全部变体及其下游检查。其余独立组继续运行，最终在同一轮核对各组日志和产物，完成计时、文档核验与 21 项验收。[汇总](logs/final/summary.json) 的 retries 保留了[首次失败日志](logs/final/logs/variants-before-fix.log)和复跑范围。正常复验使用 `sh verify.sh --replay logs/final/summary.json`。
+沿用 R3 的种子和四任务配置。冻结历史检查提前启动，核对本次命令、日志、种子、清单和 28 个退出状态后汇总。正式版的自举通过后，第一次运行变体检查时发现纯 v2 的 Dialect 仍用旧参数调用 TreeModule，导致该配置第二代编译失败。已同步[纯 v2 入口](variants/v2/Syntax/Dialect.vt)，重新运行全部变体及其下游检查。其余独立组继续运行，最终在同一轮核对各组日志和产物，完成计时、文档核验与 21 项验收。[R4 汇总](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/logs/final/summary.json) 的 retries 保留了[首次失败日志](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/logs/final/logs/variants-before-fix.log)和复跑范围。正常复验使用 `sh verify.sh --replay logs/final/summary.json`。
 
 另用种子 39 和 42 重放 7,168 次跨批次初态。R4 各项专项复验及所需的 R3 文件列在[复验步骤](docs/Verification.md#字段位置复验)中。
+
+## R5 · 在普通指令分支直接翻转奇偶位
+
+以 [9cd3c2a](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/src/Target/Image/Relocation.vt#L66-L72) 为基准。从 499 个 Invert 的保存位置回到最外层 AlignPackets，按实际进入顺序确认 500 个等待位置。两个调用者都从 `.` 开始，标签只传递，普通指令只在两种确定位之间转换。变更范围为 [AlignPackets](src/Target/Image/Relocation.vt#L66-L72) 的最后两个分支。修改没有涉及地址递增、Core、Runtime 和寄存器绑定。
+
+[回归](docs/Verification.md#指令对齐复验) 纳入 T1。两个入口的 126 种排列、20 组观察、14 组长串与三种破坏性对照分别核对补齐、失败顺序和栈增长。[实际轨迹](logs/r5/trace.json) 区分了对齐内外的 Invert。[成本表](docs/Costs.md#指令对齐的同输入对照) 对两份源码分别固定输入，并记录新峰值所在位置。
+
+采用 R4 的记录种子。冻结的 r5 检查先独立启动，核对执行命令、种子、日志、清单和 28 个检查的退出状态后，与当前版四任务复验一起汇总。开始时间分别见[本轮记录](logs/final/summary.json)的 `history_started_utc` 和 `started_utc`。直接复验使用 `sh verify.sh --replay logs/final/summary.json`。

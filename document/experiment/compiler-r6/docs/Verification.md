@@ -20,7 +20,7 @@
 | `R4` | Runtime/Process、tests/inspection、Walk | 一份 ELF 回跳 0、1、32,769 次。收集器无需申请。插入嵌套申请必须拒绝 | `modules/graph/flow.json`、`runtime/heap/witness.json` |
 | `R5` | Runtime/Stream、tools/service.py | 12 组读写，逐项比请求地址、数量、完成值、退出与已写前缀。EINTR 不推进游标，零写失败，晚失败不写任何前缀 | `runtime/service/results.json` |
 | `R6` | tools/Observe.h、account.py、independent.py | G2 隔离后能编 S 及四个程序。自编及流程序实测构造、读取、求值、发布、回收和复用。被破坏的发布次序由观察器发现 | `measure/g3/run.json`、`runtime/heap/reclamation/run.json`、`independent/result.json` |
-| `T1` | variants/layout、tests/runtime/Fields.vt | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享 | `runtime/targets/{default,layout}/Fields/addresses.json` |
+| `T1` | variants/layout、tests/runtime/Fields.vt、tools/alignment.py、tools/align_growth.py | 同一非对称输入输出 BAABxyz，头尾读写地址恰好交换，新旧布局均有长链回收与共享。另核对 126 种排列、20 组观察和 14 组长串 | `runtime/targets/{default,layout}/Fields/addresses.json`、`alignment/result.json`、`align-growth/result.json` |
 | `T2` | variants/registers、variants/low | 换角色映射、临时池和复制指令，实际字与寄存器变化，输出及保护约定保持。临时资源不足触发 E05 | `runtime/targets/{default,registers}/Walk/reuse.json`、`runtime/targets/witness.json` |
 | `T3` | variants/buffer、tools/Buffer.h | 缓冲适配器无原读写系统调用。相同授予下两边逻辑事务相同，部分授权按已完成部分核算 | `runtime/service/binary/buffer/service.csv`、`runtime/service/results.json` |
 | `L1` | accept/structures.py、tree_shapes.py、tests/frontend.py、tools/declarations.py、tools/tables.py、tools/completion.py、tools/rule_walk.py、tools/field_order.py、tools/field_growth.py | 42 正、42 反及匹配成功对照，599 个结构输入。另 53 正、112 次执行、44 反、128 个字符对。附加 34,491 棵规范静态树。声明另有 18 正、34 反及长文件栈增长检查。标签表 48 例、10 组长表。规则检查 42 例、8 个项目对照、15 个分组用例和 4 组共享树。字段位置另有 64 个项目输入、9 个控制和 5 组长文件对照 | `logs/{structures,tree_shapes,frontend}.log`、`logs/all-shapes.json`、`declarations/result.json`、`tables/result.json`、`completion/result.json`、`rule-walk/result.json`、`field-order/result.json`、`field-growth/result.json` |
@@ -205,13 +205,13 @@ R4 的两项新增回归归入 L1。矩阵中的 R4 仍是运行时验收。先�
 
 - [原来失败的改法](../logs/r4/negative.json) 用字段拼写代替传给 FreshField 的 Id，并在成功时重建不带位置的 Id。
 - [只改成功构造](../logs/r4/only.json) 仍把原 Id 交给 FreshField，成功后才去掉位置。同样的 30 个原案改变。两组负对照在这 30 例中有 6 例终点不同，都是重复字段，前者到了 b，后者到了 Id 的内部身份。这说明位置遗漏和失败实参变化可以分别复现。
-- [R3 记录](../logs/r4/before.json) 与 [R4 记录](../logs/final/field-order/result.json) 中，64 个输入和 9 个控制全部通过。校验的是校准过的终点，堆内经过的中间槽地址可以不同。
+- [R3 记录](../logs/r4/before.json) 与 [R4 记录](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/logs/final/field-order/result.json) 中，64 个输入和 9 个控制全部通过。校验的是校准过的终点，堆内经过的中间槽地址可以不同。
 - [纯 v2 配置](../logs/r4/v2.json) 单独重放同一批 64 个输入和 9 个控制。第一次自举时该配置的入口没有传递来源，修正前后见[复验记录](../PROGRESS.md#r4--在首个字段通过时观察共享来源)。
-- [长文件试验](../tools/field_growth.py) 只交换模板和填充行的先后。有效模板要求生成与无填充版本相同的 ELF，并运行方法验证 `xy` 原样返回。重复字段用单错校准，不能输出任何字节。[R3](../logs/r4/before-growth.json) 的后置模板每多一行需要一个 16 B 帧，[R4](../logs/final/field-growth/result.json) 的两类输入均不再呈现这种增长。
+- [长文件试验](../tools/field_growth.py) 只交换模板和填充行的先后。有效模板要求生成与无填充版本相同的 ELF，并运行方法验证 `xy` 原样返回。重复字段用单错校准，不能输出任何字节。[R3](../logs/r4/before-growth.json) 的后置模板每多一行需要一个 16 B 帧，[R4](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/logs/final/field-growth/result.json) 的两类输入均不再呈现这种增长。
 
 ### 重放输入和负对照
 
-从 r6 目录运行，Git 需能读取 ddc90bb。下面的命令先重放当前版和基准，再构造两个预期会被测试拒绝的编译器。清单中的基准源码和镜像按原样取出，负对照只写到 build 下。
+要复验本节的 R4 原始数字，先检出 [9cd3c2a](https://github.com/anreonyr/Verto/blob/9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9/document/experiment/compiler-r6/README.md)，从该版的 r6 目录运行，Git 需能读取 ddc90bb。下面的命令先重放当前版和基准，再构造两个预期会被测试拒绝的编译器。清单中的基准源码和镜像按原样取出，负对照只写到 build 下。
 
 ```sh
 set -eu
@@ -277,4 +277,91 @@ python3 tests/extra/field_cost.py "$old" build/r4-collector.json
 cmp build/r4-frames.json logs/r4/frames.json
 cmp build/r4-depth.json logs/r4/depth.json
 cmp build/r4-collector.json logs/r4/collector.json
+```
+
+## 指令对齐复验
+
+R5 在 T1 中加入两个检查。矩阵里的 R5 仍指系统服务。对齐规则的适用范围见[两个初始位](Architecture.md#奇偶性何时可以直接翻转)，逐步计量见[对齐的同输入对照](Costs.md#指令对齐的同输入对照)。
+
+[排列和首错](../tools/alignment.py) 直接取 Relocation.vt 的对齐规则，连同 Bits.vt 的 Invert 编译为独立程序。它在绑定物理寄存器前观察完整补齐指令。两种入口各遍历长度 0 到 5 的全部标签与指令排列，保留每项原序号。每个入口有 63 种，包括全标签、相邻标签、末尾标签和空串。另 20 个调用改变消费者需要的部分，9 个应成功，11 个应拒绝。拒绝时同时检查退出码 1、零输出和实际失败路径的终点。
+
+例如，第一条指令的操作数会报 A，余串会报 B。读第一项外层应成功，读其操作数应报 A，舍弃它再读余串则应报 B。另用会失败的补齐寄存器验证偶数时不读、奇数时只构造指令不读、取操作数时才读。[R4](../logs/r5/before.json) 与 [R5](../logs/final/alignment/result.json) 的 126 份输出、9 个成功结果和 11 个失败终点均一致。
+
+[破坏性对照](../tests/extra/align_mutations.py) 每次只改一处。完整输出、竞争错误和失败地址见[逐例记录](../logs/r5/mutations.json)。
+
+| 临时修改 | 排列输出改变 | 原先成功的观察改变 | 首错改变 |
+|---|---:|---:|---:|
+| 标签也翻转 | 62 | 1 | 0 |
+| 匹配标签时用 `#` 先展开元素 | 0 | 6 | 4 |
+| 流式补齐把 Zero 换成物理 0 | 31 | 1 | 0 |
+
+第二行的 6 项全部从成功转为拒绝。竞争错误中，label-tail、word-tail 和 odd-tag 从 B 改报 A，label-tag 从 A 改报 B。若自行构造 `One AlignPackets [[Word [65]], Fault [~, [65]], 0]`，只让 One 匹配非空串，R4 能返回首项存在，R5 会先报 A。这里用 Fault 代替了两个实际调用者都固定提供的初值 `.`，此例说明为什么必须查清调用者。
+
+[长串](../tools/align_growth.py) 对齐 0、63、64、499、500、4,095、4,096 条指令。直接代码只含指令，流程序在每条指令前加一个标签，末尾再加一个。完整读出每一个标签、指令和所需补齐后，分别比较相同奇偶性的短串和长串，栈增量不得超过一个旧等待位置的 48 B。[R4](../logs/r5/before-growth.json) 的输出正确但栈增长超限，[R5](../logs/final/align-growth/result.json) 的 14 项全部通过。
+
+### 与完整编译器交叉核对
+
+纯 v2 的三代镜像一致。另用该配置运行相同的排列、观察和长串测试，夹具镜像和运行计数与正式版相同。用重建的 G1、G2 和 G3 各编译 9 个真实程序，27 份 ELF 与 R4 对应文件逐字节相同。另用种子 39 和 42 重放 7,168 个跨批次初态。
+
+| 输入 | 输出相同 | 失败参数相同 | 其中堆槽改变了内部标记 |
+|---|---:|---:|---:|
+| [前端 345 例](../logs/r5/order.json) | 4 | 341 | 2 |
+| [项目 240 例](../logs/r5/projects.json) | 6 | 234 | 8 |
+
+前端的 wrong-receiver-edit 和 whole-and-part 以及项目中合法路径 C、A/C 的 receiver、arity、arity-and-body 和 incomplete-tail 记录了两次 `marker_slots`。每次变化都来自堆内对齐的地址。原先用于校准字段检测的 64 个项目输入没有标记变化。表中差分与破坏性对照独立于 21 项验收。
+
+### 重放对齐和计量
+
+从当前 r6 目录运行。排列、长串、破坏性对照和纯 v2 复验只需当前检出。复现 R4 对照时 Git 还需能读取 9cd3c2a。选择新的工作目录，旧规则的长串检查预期在完整记录 14 项之后失败。
+
+```sh
+set -eu
+make guest build/observer
+d=build/align-check
+mkdir -p "$d"
+python3 tools/alignment.py "$d/rows"
+cmp "$d/rows/result.json" logs/final/alignment/result.json
+python3 tools/align_growth.py "$d/long"
+cmp "$d/long/result.json" logs/final/align-growth/result.json
+python3 tests/extra/align_mutations.py "$d/mutations.json"
+cmp "$d/mutations.json" logs/r5/mutations.json
+python3 tools/alignment.py "$d/v2-rows" --compiler logs/final/variants/v2/g3.elf
+python3 tools/align_growth.py "$d/v2-long" --compiler logs/final/variants/v2/g3.elf
+
+old="$d/before"
+ref=9cd3c2ad3eb88a1c794ae8140bf2adb1b1be84c9:document/experiment/compiler-r6
+mkdir -p "$old/g3"
+for item in release/Verto.vt release/Verto.elf logs/final/execution/production/symbols.tsv src/Target/Image/Relocation.vt
+do
+    git show "$ref/$item" > "$old/${item##*/}"
+done
+for file in run.json pc.bin.gz
+do
+    git show "$ref/logs/final/measure/g3/$file" > "$old/g3/$file"
+done
+for file in logs/final/measure/samples/g?/*/sample.elf
+do
+    git show "$ref/$file" > "$d/sample.elf"
+    cmp "$d/sample.elf" "$file"
+done
+python3 tools/alignment.py "$d/old-rows" --compiler "$old/Verto.elf" --prior "$old/Relocation.vt"
+cmp "$d/old-rows/result.json" logs/r5/before.json
+if python3 tools/align_growth.py "$d/old-long" --compiler "$old/Verto.elf" --prior "$old/Relocation.vt" 2>"$d/old.log"
+then
+    exit 1
+fi
+grep 'alignment stack grew with prefix' "$d/old.log"
+cmp "$d/old-long/result.json" logs/r5/before-growth.json
+python3 tests/extra/scope_cost.py "$old" "$d/costs"
+cmp "$d/costs/summary.json" logs/r5/costs.json
+python3 tests/extra/scope_stack.py "$old" "$d/costs" "$d/frames.json"
+cmp "$d/frames.json" logs/r5/frames.json
+python3 tests/extra/align_trace.py "$old" "$d/costs" "$d/trace.json"
+cmp "$d/trace.json" logs/r5/trace.json
+python3 tests/extra/field_cost.py "$old" "$d/collector.json"
+cmp "$d/collector.json" logs/r5/collector.json
+python3 tests/extra/scope_order.py "$old/Verto.elf" "$d/order.json"
+cmp "$d/order.json" logs/r5/order.json
+python3 tests/extra/field_diff.py "$old/Verto.elf" "$d/projects.json"
+cmp "$d/projects.json" logs/r5/projects.json
 ```

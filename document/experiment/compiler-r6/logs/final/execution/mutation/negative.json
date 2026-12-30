@@ -1,16 +1,16 @@
 {
   "compiler": {
-    "compiler": "121e0eb6cae40b75583d9cafa03e1b68dd7b411b51c8ac9bdfdf5a55c24e9b31",
-    "source": "5e14a72a3e9692912ca2cab2415087e954bcc8c69223216b0ccb7e043c82bc3c",
-    "elf": "9c839c2ede1773cf367ccd205151eb922f0a7eeedb289fafb2f0de2603374816",
-    "seconds": 14.792,
+    "compiler": "9ae4651c4cc71f77202cd3a61541a37ca374dfdf6a6392729eade19c53608aaa",
+    "source": "31677241ff27d2f9e6d42a4a47a1e6a57fc7d271908a7fe735973bcc9d631637",
+    "elf": "6756ad89d8562f1f1cfa2973eb99dd509c3d2a72271efeaf0845f1eb0184cab3",
+    "seconds": 23.56,
     "guest": {
       "status": 0,
       "marker": -1,
-      "steps": 2440322894,
+      "steps": 2440713479,
       "heap": 33554432,
-      "stack": 24192,
-      "size": 702312
+      "stack": 13928,
+      "size": 702496
     }
   },
   "rule": "Join",
@@ -22,17 +22,17 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 27171388,
+        "steps": 27146021,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 3992
       },
       "broken": {
         "status": 1,
         "marker": 31,
-        "steps": 1201493,
-        "heap": 1002848,
-        "stack": 24192,
+        "steps": 1169743,
+        "heap": 986848,
+        "stack": 888,
         "size": 0
       }
     },
@@ -41,17 +41,17 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 1318661,
-        "heap": 921728,
+        "steps": 1318026,
+        "heap": 921408,
         "stack": 3144,
         "size": 216
       },
       "broken": {
         "status": 1,
         "marker": 25,
-        "steps": 1199738,
-        "heap": 1001408,
-        "stack": 24192,
+        "steps": 1167988,
+        "heap": 985408,
+        "stack": 888,
         "size": 0
       }
     },
@@ -60,17 +60,17 @@
       "normal": {
         "status": 0,
         "marker": -1,
-        "steps": 23382155,
+        "steps": 23357003,
         "heap": 2097152,
-        "stack": 24192,
+        "stack": 13928,
         "size": 2608
       },
       "broken": {
         "status": 1,
         "marker": 10,
-        "steps": 1194863,
-        "heap": 997408,
-        "stack": 24192,
+        "steps": 1163113,
+        "heap": 981408,
+        "stack": 888,
         "size": 0
       }
     }

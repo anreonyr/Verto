@@ -39,7 +39,7 @@ GATES={
     'R4':('modules runtime','modules/graph/flow.json modules/graph/steps.txt runtime/heap/witness.json'),
     'R5':('runtime','runtime/service/results.json'),
     'R6':('accounting independent execution runtime','measure/g3/run.json independent/result.json execution/production/coverage.json runtime/heap/reclamation/run.json'),
-    'T1':('variants runtime modules','runtime/targets/layout/Fields/addresses.json runtime/targets/default/Fields/addresses.json variants/layout/modules.diff'),
+    'T1':('variants runtime modules alignment align-growth','runtime/targets/layout/Fields/addresses.json runtime/targets/default/Fields/addresses.json variants/layout/modules.diff alignment/result.json align-growth/result.json'),
     'T2':('variants runtime novel','runtime/targets/registers/Walk/reuse.json runtime/targets/default/Walk/reuse.json variants/registers/modules.diff novel/result.json'),
     'T3':('variants runtime','runtime/service/results.json variants/buffer/modules.diff runtime/service/binary/buffer/service.csv'),
     'L1':('structures tree_shapes frontend tree-reference all-shapes declarations tables completion rule-walk field-order field-growth','field-order/result.json field-growth/result.json completion/result.json rule-walk/result.json tables/result.json declarations/result.json logs/structures.log logs/tree_shapes.log logs/frontend.log logs/all-shapes.json'),
@@ -185,6 +185,11 @@ class Verification:
             test(label,'python3','tools/legacy.py',group,self.out/label,'--compiler',self.cc,'--vm',self.guest)
         test('llvm','python3','tests/extra/differential.py',ROOT,'--compiler',self.cc,
              '--guest',self.guest,'--report',self.logs/'llvm.json')
+
+        test('alignment','python3','tools/alignment.py',self.out/'alignment',
+             '--compiler',self.cc,'--vm',self.guest)
+        test('align-growth','python3','tools/align_growth.py',self.out/'align-growth',
+             '--compiler',self.cc,'--vm',self.guest)
 
     def targets(self):
         opts=['--vm',self.guest,'--compiler',self.cc]
