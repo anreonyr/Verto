@@ -59,13 +59,20 @@ def protocol(restrictions):
     print("PASS named roots, ordinary return trees, sharing and service observation order")
 
 
-def exchange(restrictions):
+def exchange(restrictions, remap=False):
     source = Path("test/runtime/Exchange.vt").read_bytes()
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         shutil.copytree("Process", root / "Process")
         (root / "Client").mkdir()
         (root / "Client/Main.vt").write_bytes(source)
+        if remap:
+            # Change only the client and its imported adapter, keeping the seed fixed.
+            for path in (root / "Client/Main.vt", root / "Process/Adapter.vt"):
+                body = path.read_bytes()
+                for tag, replacement in zip("RPLDESX", "2345678"):
+                    body = body.replace(f"['{tag}'".encode(), f"['{replacement}'".encode())
+                path.write_bytes(body)
         (root / "Build.vt").write_bytes(b"""
 Exercise ~ => ["Client", "Main", [
     ["Client", "Client", [["Main.vt"], ~, [
@@ -102,7 +109,8 @@ Exercise ~ => ["Client", "Main", [
         else:
             call("NUL", 1)
             call("a:stream", 1)
-        print("PASS closure retained across collection, late failure, path checks")
+        print("PASS closure retained across collection, late failure, path checks",
+              "with remapped operations" if remap else "with original operations")
 
 
 def main():
@@ -110,6 +118,7 @@ def main():
     restrictions = restrict_children()
     protocol(restrictions)
     exchange(restrictions)
+    exchange(restrictions, remap=True)
 
     def run(*args):
         subprocess.run([host.SEED, *args], check=True, timeout=930,
