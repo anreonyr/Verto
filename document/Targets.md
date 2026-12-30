@@ -33,7 +33,26 @@ WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 
 [内存服务测试](../test/runtime/Memory/Project.vt) 展示了只换一项的可行情况。它沿用 RV64I 的进程、内存和状态规则，把字节读写换成内存窗口，沿用原有的 ISA、ABI 和镜像工程。
 
-## 从一个种子构建
+## x86-64 原生自举
+
+在可信的源码树里运行 [bootstrap.py](../tool/bootstrap.py)。只需要本机的种子、Python 3.9 或更新版本及其标准库。Linux 使用 `python3 tool/bootstrap.py --verify`，Windows 使用 `python tool/bootstrap.py --verify`。
+
+| 宿主 | 本机种子 | 工程目标 | 第三代编译器 |
+|---|---|---|---|
+| Linux x86-64 | `tool/seed-linux-x64` | `LinuxX64` | `build/LinuxX64/verto` |
+| Windows x86-64 | `tool/seed-windows-x64.exe` | `WindowsX64` | `build/WindowsX64/Verto.exe` |
+
+1. 宿主直接启动本机种子，发送目标名和 `Build.vt`。编译器按[工程协议](Project.md)请求文件。每次收到一批键，宿主按顺序追加原始字节。协议的成功回复以零字节开头，余下部分就是第一代本机程序。
+2. 用第一代从头请求文件并构建第二代，再由第二代构建第三代。三次的完整输入和可执行文件都必须逐字节一致。各代保存在不同目录，验证结束后只留下第三代。第三代还要编译并实际运行 `Reverse`，检查包含全部 256 种字节的跨批次输入。
+3. `--verify` 额外比较本机种子和第三代。修改编译器时可先省略该开关检查三代是否稳定。脚本不会替换仓库中的种子。
+
+这两个工程只请求文件。脚本拒绝生成器请求，避免把工程提供的生成器当作宿主程序执行。编译器和示例本身以当前用户权限运行。原生 CI 每个任务只检出一个种子、脚本、构建入口和源码，完全不需要 RV64I 执行器、C 工具链或已有的 `.in`。
+
+## 独立复现种子与互编
+
+两份 x64 种子来自 [#40 合入时的源码](https://github.com/anreonyr/Verto/commit/880cc6917c2118f613dd78abd9f0eb5323a68e53)。可在下述 Linux 环境执行 `make -j2 reproduce-seeds`，从 RV64I 种子交叉构建并逐字节核对这两份文件。这个检查独立于日常原生自举。更新种子前应核对两条路径的结果。
+
+### 从 RV64I 种子构建
 
 在 Linux x86-64 上，先满足 [README](../README.zh-CN.md) 的构建要求，另需 Python 3。
 
@@ -52,7 +71,7 @@ printf AB | build/swap
 | LinuxX64 | build/LinuxX64.elf | build/LinuxX64.in | build/verto |
 | WindowsX64 | build/WindowsX64.elf | build/WindowsX64.in | build/Verto.exe |
 
-[供给程序](../tool/supply.c) 逐轮响应文件请求，留下这次构建的完整输入。[native.py](../tool/native.py) 把同一份输入交给相应的交叉编译器，检查成功回复并取出镜像。没有额外的源码发布步骤。完整输入由构建生成，不随仓库存放。通用供给程序中的生成器仍在 RV64I 执行器内运行，这三个编译器工程都只请求文件。
+[供给程序](../tool/supply.c) 逐轮响应文件请求，留下这次构建的完整输入。[replay.py](../tool/replay.py) 把同一份输入交给相应的交叉编译器，检查成功回复并取出镜像。没有额外的源码发布步骤。完整输入由构建生成，不随仓库存放。通用供给程序中的生成器仍在 RV64I 执行器内运行，这三个编译器工程都只请求文件。
 
 ## 验证
 

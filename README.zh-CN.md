@@ -138,6 +138,14 @@ Lex
 
 ## 构建
 
+### 原生 x86-64
+
+在可信的源码树中使用 Python 3.9 或更新版本。Linux 运行 `python3 tool/bootstrap.py --verify`，Windows 运行 `python tool/bootstrap.py --verify`。每代从 [Build.vt](Build.vt) 重新请求源码，三代自举后用第三代编译并运行反转示例。
+
+[原生自举](document/Targets.md)只用本机种子和 Python 标准库。产物为 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。无需 RV64I 执行器、GCC 或 Make。
+
+### RV64I 和互编
+
 需要小端 64 位 Linux、GCC、GNU Make、常用 GNU 命令行工具和可用的 `/proc/self/fd`。仓库自带种子编译器和 [RV64I 解释器](tool/Guest.c)，克隆后即可离线构建。
 
 ```sh

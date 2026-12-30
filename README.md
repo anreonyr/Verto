@@ -138,6 +138,14 @@ In ASCII, 61 is `=` and 62 is `>`.
 
 ## Build
 
+### Native x86-64
+
+In a trusted checkout with Python 3.9 or later, run `python3 tool/bootstrap.py --verify` on Linux or `python tool/bootstrap.py --verify` on Windows. Each generation requests its own sources starting at [Build.vt](Build.vt). The third compiler builds the Reverse example and the host runs it.
+
+[Native bootstrapping](document/Targets.md) uses the host seed and the Python standard library. It produces `build/LinuxX64/verto` or `build/WindowsX64/Verto.exe` without the RV64I interpreter, GCC or Make.
+
+### RV64I and cross-compilation
+
 Use little-endian 64-bit Linux with GCC, GNU Make, standard GNU utilities and `/proc/self/fd`. The repository includes the seed and an [RV64I interpreter](tool/Guest.c). Once cloned, it builds offline.
 
 ```sh

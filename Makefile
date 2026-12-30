@@ -94,3 +94,9 @@ native:
 
 native-verify:
 	python3 tool/bootstrap.py --verify
+
+# Optional independent provenance check, outside the native bootstrap.
+.PHONY: reproduce-seeds
+reproduce-seeds: targets
+	cmp build/verto tool/seed-linux-x64
+	cmp build/Verto.exe tool/seed-windows-x64.exe
