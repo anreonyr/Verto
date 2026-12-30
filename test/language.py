@@ -1,40 +1,11 @@
-"""Exercise the current compiler with arbitrary stream data and RV64I states."""
+"""Exercise the native compiler with arbitrary stream data."""
 from pathlib import Path
-import json
-import subprocess
-import sys
 import tempfile
 
-sys.dont_write_bytecode = True
-
-from machine import instructions, snapshots, states
+from native import COMPILER, SUFFIX, compile_program, stream as run
 from runtime import core, syntax, trees
 
-
-COMPILER = Path('build/Verto.elf')
 FIXTURES = Path(__file__).resolve().parent / 'runtime'
-
-
-def run(image, data):
-    child = subprocess.run(['build/run', image], input=data, capture_output=True, timeout=120)
-    if child.returncode not in (0, 1):
-        raise RuntimeError(image, child.returncode, child.stderr[:200])
-    stats = json.loads(child.stderr)
-    if (stats['status'] != child.returncode or stats['size'] != len(child.stdout)
-            or (child.returncode and child.stdout)):
-        raise RuntimeError(image, stats, child.stdout[:60])
-    return child.returncode, child.stdout, stats['marker']
-
-
-def compile_program(source, error=None):
-    status, image, marker = run(COMPILER, source)
-    if error:
-        result, diagnostic, _ = run(COMPILER, b'\x02' + source)
-        if status != 1 or result or not diagnostic.startswith(error.encode() + b' '):
-            raise ValueError(error, status, diagnostic[:140], source[:200])
-    elif status or not image.startswith(b'\x7fELF'):
-        raise ValueError('failed to compile', marker, source[:200])
-    return image
 
 
 def streams(image):
@@ -61,15 +32,11 @@ def streams(image):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        image = Path(tmp) / 'program.elf'
+        image = Path(tmp) / ('program' + SUFFIX)
         core.verify(image, compile_program, run)
         syntax.verify(image, COMPILER, run)
         streams(image)
         trees.verify(image, compile_program, run)
-    instructions.verify()
-    snapshots.verify(compile_program)
-    states.verify(compile_program)
 
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

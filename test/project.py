@@ -4,25 +4,24 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from machine import rvstate
+from machine.packet import initial
+from native import COMPILER, MAGIC, SUFFIX, marker, run, save
+from tool.bootstrap import HOST, WINDOWS, component, generate, project as supply
 
 
-COMPILER = "build/Verto.elf"
-
-
-def invoke(*args, data=b"", status=0):
-    p = subprocess.run(args, input=data, capture_output=True, timeout=60)
-    assert p.returncode == status, (args, p.returncode, p.stderr, data[:400])
+def invoke(image, data=b"", status=0):
+    p = run(image, data)
+    assert p.returncode == status, (image, p.returncode, p.stderr, data[:400])
     if status:
-        assert not p.stdout, (args, p.stdout[:80])
+        assert not p.stdout, (image, p.stdout[:80])
+        p.marker = marker(data)
     return p
 
 
 def execute(work, image, expected):
-    assert image.startswith(b"\x7fELF")
-    program = work / "test.elf"
-    program.write_bytes(image)
-    output = invoke("build/run", program, data=b"AB").stdout
+    assert image.startswith(MAGIC)
+    program = save(work / ("test" + SUFFIX), image)
+    output = invoke(program, data=b"AB").stdout
     assert output == expected, (output, expected)
 
 
@@ -59,8 +58,8 @@ def packet(units, entry, root="A"):
 
 
 def project_image(data):
-    reply = invoke("build/run", COMPILER, data=data).stdout
-    assert reply.startswith(b"\0\x7fELF"), reply[:80]
+    reply = invoke(COMPILER, data=data).stdout
+    assert reply.startswith(b"\0" + MAGIC), reply[:80]
     return reply[1:]
 
 
@@ -70,8 +69,8 @@ def bindings(work):
         if isinstance(result, bytes):
             execute(work, project_image(data), result)
             return
-        p = invoke("build/run", COMPILER, data=data, status=1)
-        marker = json.loads(p.stderr)["marker"]
+        p = invoke(COMPILER, data=data, status=1)
+        marker = p.marker
         if result is not None:
             assert marker == result, (marker, result, data)
         return marker
@@ -113,7 +112,7 @@ def bindings(work):
     nested = ("Main x => Check [[!T,T],?T]\nCheck [[v,v],w] => [Same [v,w]]\n"
               "Same [a,a] => 89\nSame _ => 78")
     for body, result, imported in ((copied, b"Y", ord("T")), (nested, b"N", b"N")):
-        image = invoke("build/run", COMPILER, data=f"T0 T T0 T\n{body}".encode()).stdout
+        image = invoke(COMPILER, data=f"T0 T T0 T\n{body}".encode()).stdout
         execute(work, image, result)
         expect([unit("A", "Main", body, atoms="T T0")], result, "Main")
         imports = [("B", "First", "T")]
@@ -130,13 +129,13 @@ def bindings(work):
     # decoding. Even unused aliases and shared names are declarations.
     for word in ("|", "&", "a&b", "a|b", "x->y", "x<-y", "//Bad", "x//y"):
         for source in (f"\nMain x => x\n{word} x => x", f"{word}\nMain x => x"):
-            invoke("build/run", COMPILER, data=source.encode(), status=1)
+            invoke(COMPILER, data=source.encode(), status=1)
         expect([app(("B", "Left", word)), provider], None)
         expect([unit("A", "Run", "Run x => x", atoms=word)], None)
     for word in ("A/B", "A+B", "-Z"):
         expect([unit("A", word, imports=[("B", "Left", word)]), provider], b"AB", word)
-    bad = invoke("build/run", COMPILER, data=b"9abc Q|Y\nMain x => x", status=1)
-    assert json.loads(bad.stderr)["marker"] == ord("b")
+    bad = invoke(COMPILER, data=b"9abc Q|Y\nMain x => x", status=1)
+    assert bad.marker == ord("b")
     for first in ("Run", "Missing"):
         expect([unit("A", f"Run {first} Q|Y", "Run x => x")], ord(first[0]))
 
@@ -155,7 +154,7 @@ def bindings(work):
         ("Head", "Main x => Head x\nHead ~ => ~\nHead x => x", b"AB"),
         ("Tag", "Main _ => Read ?Tag\nRead !Tag => [89]", b"Y"),
     ):
-        image = invoke("build/run", COMPILER, data=f"{name} {name}\n{body}".encode()).stdout
+        image = invoke(COMPILER, data=f"{name} {name}\n{body}".encode()).stdout
         execute(work, image, output)
         expect([unit("A", "Main", body, atoms=name)], output, "Main")
 
@@ -208,8 +207,8 @@ def bindings(work):
     platform = "Platform ~ => ~\n"
     for body, marker in ((first + bad_head, "a"), (first + bad_head + platform, "a"),
                          (first + platform + bad_head, "Z"), (platform + first + bad_head, "Z")):
-        p = invoke("build/run", COMPILER, data=("\n" + body).encode(), status=1)
-        assert json.loads(p.stderr)["marker"] == ord(marker), (body, p.stderr)
+        p = invoke(COMPILER, data=("\n" + body).encode(), status=1)
+        assert p.marker == ord(marker), (body, p.stderr)
     expect([unit("A", "Main", first + bad_head)], ord("Z"), "Main")
 
     # Project-local projection rules must carry the source instance.
@@ -313,7 +312,7 @@ def bindings(work):
 
 
 def writes(image, register):
-    state = rvstate.execute(image, *rvstate.parse_state({})[:2])
+    state = initial(image)
     assert state.status == 0, state.status
     for r in (5, 6, 9):
         assert state.regs[r] == (37 if r == register else 0), (register, state.regs)
@@ -330,8 +329,8 @@ def platforms(work):
         data = packet([root, relay, worker, *providers], "Start")
         if not error:
             return project_image(data)
-        invoke("build/run", COMPILER, data=data, status=1)
-        reason = invoke("build/run", COMPILER, data=b"\x02" + data).stdout
+        invoke(COMPILER, data=data, status=1)
+        reason = invoke(COMPILER, data=b"\x02" + data).stdout
         assert reason.startswith(error.encode() + b" "), (body, reason)
 
     write = "Run [x] => x { # => 37 }\n"
@@ -358,12 +357,13 @@ def platforms(work):
     image(sites + "Run _ => ~\nAccess _ => Fault ~\n" + fault)
 
 
-def replies(work):
-    def request(script, goal="Build"):
-        return b"\x01" + record(goal) + record(script)
+def request(script, goal="Build"):
+    return b"\x01" + record(goal) + record(script)
 
+
+def replies(work):
     def reply(data, status=0):
-        return invoke("build/run", COMPILER, data=data, status=status)
+        return invoke(COMPILER, data=data, status=status)
 
     # Neither result mode can see the local declaration until its file
     # arrives. Then its shared spelling check precedes duplicate exports.
@@ -371,7 +371,7 @@ def replies(work):
     for prefix in (b"", b"\2"):
         assert reply(prefix + data).stdout == b"\1A/Body.vt\0"
         result = reply(prefix + data + record("A/Body.vt") + record("Run x => x"), 1)
-        assert json.loads(result.stderr)["marker"] == ord("b"), result.stderr
+        assert result.marker == ord("b"), result.stderr
 
     # Check the outer constructor of the root before the tuple tail.
     # The root's spelling and the entry are still suspended.
@@ -379,7 +379,7 @@ def replies(work):
     for shape, first in (("[QFault * : KFault *]", "Q"), ("[[QFault *] : KFault *]", "K"),
                          ("[~ : KFault *]", "K"), ("[QFault *, KFault *]", "Q")):
         result = reply(request("Build ~ => " + shape + faults), 1)
-        assert json.loads(result.stderr)["marker"] == ord(first), (shape, result.stderr)
+        assert result.marker == ord(first), (shape, result.stderr)
 
     # Registration must wait for the root path. Reject duplicate registrations
     # by their own first byte. Comparing a complete prefix does not read the
@@ -390,7 +390,7 @@ def replies(work):
     def lookup(key, *owners, status=1):
         data = request("Build ~ => " + literal([key, "Run", list(map(setting, owners))]) + faults)
         result = reply(data, status)
-        return json.loads(result.stderr)["marker"] if status else result.stdout
+        return result.marker if status else result.stdout
 
     assert lookup("App", "App", "App!", status=0) == b"\1App/Missing.vt\0"
     assert lookup("App", "@Q", "@K") == ord("K")
@@ -409,7 +409,7 @@ def replies(work):
         rows[1][2][0] = ["@Q"]
         rows[2][2][0] = ["@K"]
         data = request("Build ~ => " + literal(["A", "Run", rows]) + faults)
-        assert json.loads(reply(data, 1).stderr)["marker"] == ord("Q" if first == "B" else "K")
+        assert reply(data, 1).marker == ord("Q" if first == "B" else "K")
 
     # The same file defines four private identities. Slot can target a parent
     # still being visited, this unit, a sibling or a nested child. Its broken
@@ -444,10 +444,17 @@ def replies(work):
     message = reply(data).stdout
     assert reply(b"\2" + data).stdout == message
     prefix = b"\2@/Build/A/Slot\0" + source.encode() + b"\0\0"
-    assert message.startswith(prefix + b"\x7fELF")
-    generator = work / "copy.elf"
-    generator.write_bytes(message[len(prefix):])
-    output = invoke("build/run", generator, data=source.encode()).stdout
+    assert message.startswith(prefix + MAGIC)
+    generator = save(work / ("copy" + SUFFIX), message[len(prefix):])
+    payload = b"\0" * 65536 + bytes(range(256)) + b"\0"
+    assert generate(payload.replace(b"\0", b"\0\1") + b"\0\0" + generator.read_bytes()) == payload
+    for malformed in (b"text", b"x\0", b"\0\2", b"\0\1", b"\0\0"):
+        try:
+            generate(malformed)
+        except ValueError:
+            continue
+        raise AssertionError("invalid generator frame accepted")
+    output = invoke(generator, data=source.encode()).stdout
     data += record("@/Build/A/Slot") + record(output.decode())
     execute(work, project_image(data), b"AB")
     assert reply(b"\2" + data).stdout == b"OK"
@@ -456,18 +463,21 @@ def replies(work):
     data = request(build.replace("Copy", "Absent"))
     assert reply(data).stdout == b"\1App/Part\0"
     result = reply(data + record("App/Part") + record(source), 1)
-    assert json.loads(result.stderr)["marker"] == ord("A")
+    assert result.marker == ord("A")
 
     # A target must yield a project even when it is used as a producer.
     catalog = 'Copy ~ => [~, "Reverse Position"]'
     reply(request(catalog, "Copy"), 1)
     reply(request(build + catalog) + record("App/Part") + record(source), 1)
     # An obsolete response must not be mistaken for a completed build.
-    fake = work / "reply.elf"
-    fake.write_bytes(reply(b"\nMain _ => [3, 65]\n").stdout)
+    fake = save(work / ("reply" + SUFFIX), reply(b"\nMain _ => [3, 65]\n").stdout)
     (work / "Build.vt").write_text(build + catalog)
-    refused = invoke("build/supply", fake, work, "Build.vt", "Build", work / "reply.in", status=1)
-    assert b"invalid response" in refused.stderr
+    try:
+        supply(fake, "Build", work)
+    except ValueError as refused:
+        assert "invalid response" in str(refused)
+    else:
+        raise AssertionError("obsolete response accepted")
 
     # No input path accepts a preassembled project, including diagnostics.
     script = 'Main ~ => [["A","Run"],[["A",["r"],~,~,"Run"]]]\n'
@@ -479,7 +489,6 @@ def replies(work):
 def projects(work):
     root = work / "inputs"
     trace = work / "request"
-    controls = (root, "Build.vt", "Build", trace)
 
     def write(name, text):
         path = root / name
@@ -487,20 +496,49 @@ def projects(work):
         path.write_bytes(text if isinstance(text, bytes) else text.encode())
 
     def build(expected, requests=None, marker=None):
-        p = invoke("build/supply", COMPILER, *controls, status=int(expected is None))
+        log = []
+        try:
+            image, packet, _ = supply(COMPILER, "Build", root, generators=True, log=log)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            if expected is not None:
+                raise
+            if marker is not None:
+                assert isinstance(error, subprocess.CalledProcessError)
+                assert invoke(COMPILER, error.packet, 1).marker == marker
+            image = None
+        else:
+            assert expected is not None
+            trace.write_bytes(packet)
+            execute(work, image, expected)
         if requests is not None:
-            lines = p.stderr.decode().splitlines()
-            keys = [line for line in lines if line.startswith(("read ", "run "))]
-            assert keys == requests, keys
-        if marker is not None:
-            states = [json.loads(row) for row in p.stderr.splitlines() if row.startswith(b"{")]
-            assert states[-1]["marker"] == marker, states[-1]
-        if expected is not None:
-            execute(work, p.stdout, expected)
-        return p.stdout
+            assert log == requests, log
+        return image
 
     def check(status=0):
-        invoke("build/supply", "--check", *controls, status=status)
+        # Rebuild from the actual files. Also checks generated slots and
+        # truncated transcripts without trusting a cached producer reply.
+        current = supply(COMPILER, "Build", root, generators=True)[1]
+        assert (current != trace.read_bytes()) == bool(status)
+
+    # Compare the native filesystem transport with direct packet supply.
+    for folder, leaf in (("MyLib", "Main.vt"), ("my-lib", "Main.vt"), ("MyLib", "_"),
+                         ("my-lib", ".source file")):
+        key = folder + "/" + leaf
+        script = f'Build ~ => ["A","Run",[["A","{folder}",[["{leaf}"],~,~,"Run"],~]]]'
+        write("Build.vt", script)
+        write(key, "Run x => x")
+        packet = request(script) + record(key) + record("Run x => x")
+        assert build(b"AB", ["read " + key]) == project_image(packet)
+
+    forbidden = ["", ".", "..", "/absolute", "a/b", "a\0b"]
+    if HOST == WINDOWS:
+        forbidden += ["C:drive", "a:r", "a\\b", "con.vt", "AUX ", "LPT1", "NUL .vt", "x.", "x "]
+    for name in forbidden:
+        try:
+            component(name)
+        except ValueError:
+            continue
+        raise AssertionError(("unsafe component", name))
 
     start = '["A","A",["App.vt","Expose"],~]'
     script = 'Build ~ => ["A","Run",[' + start + ']]\n'
@@ -594,7 +632,7 @@ def projects(work):
                    f'["{backend}","{backend}",[["Map.vt"],~,~,"Sites Map"],~]']
     for entry, reg in (("L", 6), ("R", 9)):
         write("Build.vt", f'Build ~ => ["A","{entry}",[' + ",".join(owners) + ']]')
-        writes(invoke("build/supply", COMPILER, *controls).stdout, reg)
+        writes(supply(COMPILER, "Build", root)[0], reg)
 
     # An inner generator consumes raw bytes before its caller runs.
     write("Build.vt", script + 'Copy ~ => ["Copy","Main",[["Copy","Copy",[["Exec.vt"],~,~,"Main"],~]]]')
@@ -606,6 +644,12 @@ def projects(work):
     for fragment in (outer, inner + "," + inner, '[~,"Build","Loop.vt",~]'):
         write("A/App.vt", f'Expose ~ => [[{fragment}],~,~,"Run"]')
         if fragment == outer:
+            try:
+                supply(COMPILER, "Build", root)
+            except ValueError as error:
+                assert "opt-in" in str(error)
+            else:
+                raise AssertionError("generator ran without permission")
             build(b"O", ["read A/App.vt", "read A/First", "read A/Last", "read Copy/Exec.vt",
                          "run @/Build/A/Inner.vt", "run @/Build/A/Outer.vt"])
             assert trace.read_bytes().count(b"Run x => [79]\n;; \0\xff\n") == 2
@@ -620,14 +664,24 @@ def projects(work):
     check()
     trace.write_bytes(trace.read_bytes()[:-1])
     check(1)
-    (root / "A/Link.vt").symlink_to("Source.vt")
-    (root / "A/Sub").symlink_to(".")
-    for path in ('"Link.vt"', '[~,"./Sub","Source.vt"]', '"../A/Source.vt"'):
+    paths = ['"../A/Source.vt"']
+    try:
+        (root / "A/Link.vt").symlink_to("Source.vt")
+        (root / "A/Sub").symlink_to(".", target_is_directory=True)
+    except OSError as error:
+        if getattr(error, "winerror", None) != 1314:
+            raise
+        print("Windows lacks symlink privilege, testing junction instead")
+        subprocess.run(["cmd", "/c", "mklink", "/J", root / "A/Junction", root / "A"], check=True)
+        paths.append('[~,"./Junction","Source.vt"]')
+    else:
+        paths.extend(['"Link.vt"', '[~,"./Sub","Source.vt"]'])
+    for path in paths:
         write("A/App.vt", f'Expose ~ => [[{path}],~,~,"Run"]')
         build(None)
 
 
-if __name__ == "__main__":
+def main():
     if not __debug__:
         raise SystemExit("Assertions are required")
     with tempfile.TemporaryDirectory() as directory:

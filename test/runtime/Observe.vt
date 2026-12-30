@@ -1,0 +1,63 @@
+;; Linked only into test images. The committed gap after Failed and
+;; before StackOffset survives heap relocation. These counters use the
+;; scratch registers RAX and RCX only at runtime labels, between logical steps.
+Metric offset => DirectAt [R15, [offset, 17, 0, 2]]
+Bump offset => [
+    LoadQ [Rax, Metric offset], AddByte [Rax, 1], StoreQ [Rax, Metric offset]
+]
+Observe
+    ;; A new claim of the tracked slot would invalidate the observation,
+    ;; even if it happened to publish identical children.
+    [?SlotReady] => Concat [
+        ReadRole [Rax, ClaimedSlot],
+        [LoadQ [Rcx, Metric 120], CompareQ [Rax, Rcx], JumpIf [IsDifferent, [DistinctSlot]]],
+        Bump 176, [Label [DistinctSlot]]
+    ]
+    [?FromFrontier] => Bump 40
+    [?FromFree] => Bump 48
+    [?Release] => Bump 56
+    [?Scan] => Bump 64
+    [?LivingSlot] => Bump 72
+    [?GrowRegion] => Bump 80
+    [?AllocationFailure] => Bump 88
+    [?InputNext] => Bump 96
+    [?OpenDelay] => Append [Bump 104, [
+        LoadQ [Rax, Metric 104], CompareByte [Rax, 1],
+        JumpIf [IsDifferent, [SkipForce]], StoreQ [R13, Metric 120], Label [SkipForce]
+    ]]
+    [?RestoreDelay] => Append [Bump 112, [
+        LoadQ [Rax, Metric 120], CompareQ [Rax, R10],
+        JumpIf [IsDifferent, [SkipPublish]],
+        LoadQ [Rax, Metric 64], StoreQ [Rax, Metric 128],
+        LoadQ [Rax, HeapAt [R10, HeadOffset ~]], StoreQ [Rax, Metric 136],
+        LoadQ [Rax, HeapAt [R10, TailOffset ~]], StoreQ [Rax, Metric 144],
+        Label [SkipPublish]
+    ]]
+    [?InspectValue] => [
+        LoadQ [Rax, Metric 120], CompareQ [Rax, R13],
+        JumpIf [IsDifferent, [SkipInspect]],
+        LoadQ [Rax, Metric 64], StoreQ [Rax, Metric 152],
+        LoadQ [Rax, HeapAt [R13, HeadOffset ~]], StoreQ [Rax, Metric 160],
+        LoadQ [Rax, HeapAt [R13, TailOffset ~]], StoreQ [Rax, Metric 168],
+        Label [SkipInspect]
+    ]
+    _ => ~
+
+;; Read the actual failure path. An absent edge ends the walk. A code
+;; offset is not a data pointer, even when its low byte resembles a name.
+TraceSubject ~ => Concat [
+    [MoveD [Rax, Rbx], StoreQ [Rax, Metric 0]],
+    Peek [TailOffset ~, 8], Peek [HeadOffset ~, 16],
+    Peek [HeadOffset ~, 24], Peek [HeadOffset ~, 32],
+    [Label [EndPath]]
+]
+Peek [field, offset] => [
+    CompareDword [Rax, [0, 16, 0, 2]], JumpIf [IsBelow, [EndPath]],
+    LoadQ [Rcx, SpillAddress CurrentLimit], CompareQ [Rax, Rcx],
+    JumpIf [IsAtLeast, [EndPath]],
+    LoadD [Rax, HeapAt [Rax, field]], StoreQ [Rax, Metric offset]
+]
+
+FinishTrace done => Append [[
+    LoadQ [Rax, SpillAddress CurrentLimit], StoreQ [Rax, Metric 184]
+], Branch [done, ~, TraceSubject ~]]

@@ -2,7 +2,7 @@
 from pathlib import Path
 import random
 
-from .rvstate import BASE, RW, WINDOW, MASK, execute
+from .packet import BASE, RW, WINDOW, MASK
 from .states import check as require
 
 
@@ -30,7 +30,7 @@ Main [x,p,q,old,now,spare,y,r] =>
 """
 
 
-def verify(compile_program, *, compare=None):
+def verify(compile_program, execute):
     cases = {}
     # Addresses in the expected event stream are relative to x8.
     def check(name, events, pair=(17, 34), p=0, q=8, status=0, **options):
@@ -45,14 +45,12 @@ def verify(compile_program, *, compare=None):
         for off, value in [(0,17), (8,34), (16,51), (32,BASE), (40,BASE+8)]:
             put(off, value)
         result = execute(image, regs, bytes(memory), trace=True)
-        if compare:
-            compare(image, regs, bytes(memory), result)
         actual = []
         for event in result.trace:
             if 'access' in event:
                 actual.append((event['access'], event['address'] - BASE, event['width']))
-            elif 'result' in event:
-                dest = event['asm'].split()[1].split(',')[0]
+            elif 'register' in event:
+                dest = 'x' + str(event['register'])
                 if dest in ('x5', 'x4'):
                     actual.append(dest)
         for event in events:
@@ -104,7 +102,7 @@ def verify(compile_program, *, compare=None):
             mem = bytes(range(256)) * 16
             saved = int.from_bytes(mem[ptr:ptr+8], 'little')
             result = execute(image, regs, mem, trace=True)
-            traffic = [(a['access'], a['address'], a['width'], int(a['value'], 16))
+            traffic = [(a['access'], a['address'], a['width'], a['value'])
                        for a in result.trace if 'access' in a]
             expected = [('write', BASE+24, 8, value)]
             if name == 'Versions':
@@ -114,14 +112,14 @@ def verify(compile_program, *, compare=None):
                     and result.memory == mem[:ptr] + value.to_bytes(8, 'little') + mem[ptr+8:],
                     name, traffic)
     print('PASS', len(cases), 'address and publication sequences, six alias and discarded reads')
-    random_states(cases, compare=compare)
+    random_states(cases, execute)
 
 
 CASES = ('form', 'alias', 'left', 'right', 'nested', 'pointer', 'pointer-store',
          'store', 'sum', 'mixed', 'shared', 'width1', 'width2', 'width4')
 
 
-def random_states(images, seed=39, *, compare=None):
+def random_states(images, execute, seed=39):
     rng = random.Random(seed)
     for name in CASES:
         image = images[name]
@@ -155,9 +153,6 @@ def random_states(images, seed=39, *, compare=None):
                 write(q, b)
             regs[5:7] = p, q
             result = execute(image, regs, bytes(memory))
-
-            if compare:
-                compare(image, regs, bytes(memory), result)
 
             # Compute expected contents directly before and after publication.
             old = read(a, width)

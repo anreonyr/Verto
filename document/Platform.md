@@ -1,6 +1,6 @@
-# RV64I 机器约定
+# 机器状态与调用约定
 
-[规则语言](Language.md)允许把一棵树放在 Cell 的位置字段。让这个位置指向实际寄存器或内存时，需要指定目标平台和初始机器状态。编译器读源码生成 ELF，执行器读 ELF 和初始状态。同一份机器码可以在不同状态下运行。
+[规则语言](Language.md)允许把一棵树放在 Cell 的位置字段。让这个位置指向实际寄存器或内存时，需要指定目标平台和初始机器状态。在 Windows 和 Linux x86-64 上，编译器分别生成 PE 和 ELF。操作系统直接启动程序，程序从标准输入读取初始状态。同一份机器码可以在不同状态下运行。
 
 ## 比较两个寄存器
 
@@ -17,17 +17,26 @@ Compare [#x, #x] => 7
 Compare _ => 13
 ```
 
-构建编译器后，在仓库根目录执行以下命令。
+运行 `python tool/bootstrap.py` 后，在仓库根目录执行以下 Python 示例。
 
-```sh
-build/run build/Verto.elf < test/machine/Compare.vt > build/compare.elf
-printf '%s\n' '{"registers":{"x5":12,"x6":12}}' > build/equal.json
-printf '%s\n' '{"registers":{"x5":12,"x6":24}}' > build/different.json
-python3 test/machine/rvstate.py build/compare.elf build/equal.json --trace
-python3 test/machine/rvstate.py build/compare.elf build/different.json --trace
+```python
+from pathlib import Path
+from struct import Struct
+from tool.bootstrap import COMPILER, OUT, SUFFIX, execute, save
+
+def compile_state(path):
+    return save(OUT / ("state" + SUFFIX), execute(COMPILER, Path(path).read_bytes()))
+
+bank = Struct("<32Q")
+compare = compile_state("test/machine/Compare.vt")
+regs = [0] * 32
+regs[8] = 0x02000800
+for regs[5], regs[6] in [(12, 12), (12, 24)]:
+    result = execute(compare, bank.pack(*regs) + bytes(4096))
+    print(bank.unpack_from(result)[9])
 ```
 
-查看结果中 `registers.x9` 的十六进制数值和 `trace` 中 `beq` 的两种走向。状态程序直接进入机器指令，使用[状态执行器](../test/machine/rvstate.py)提供寄存器和内存。`build/run` 负责运行编译器和字节流程序。
+同一程序依次输出 `7` 和 `13`。这里的 x5、x6 和 x9 都是状态包内的逻辑编号。
 
 ## 入口
 
@@ -104,10 +113,15 @@ Main [x, p, q, old, now] =>
     [';', [changed], [old { # => before }, now { # => after }]]
 ```
 
-```sh
-build/run build/Verto.elf < PointerRead.vt > build/pointer.elf
-printf '%s\n' '{"registers":{"x5":"0x02000800","x6":"0x02000808"},"memory":"11000000000000002200000000000000"}' > build/pointer.json
-python3 test/machine/rvstate.py build/pointer.elf build/pointer.json --trace
+沿用上面的 Python 变量。
+
+```python
+pointer = compile_state("PointerRead.vt")
+regs[5], regs[6] = regs[8], regs[8] + 8
+memory = bytearray(4096)
+memory[2048], memory[2056] = 17, 34
+result = bank.unpack_from(execute(pointer, bank.pack(*regs) + memory))
+print(result[7], result[9])
 ```
 
 | 观察 | 地址 | 结果 |
@@ -123,10 +137,10 @@ python3 test/machine/rvstate.py build/pointer.elf build/pointer.json --trace
 |---|---|
 | x0 | 恒为 0，只读 |
 | x2 | 保留 |
-| x8 | 内存窗口中心 `0x02000800`，只读，由状态执行器初始化并校验 |
+| x8 | 内存窗口中心 `0x02000800`，只读，由调用者初始化，程序在入口校验 |
 | x10、x17 | 运行检查与退出，成功退出时分别为 0 和 93 |
 | x28、x29 | 最终批次前两个槽位为寄存器时，分别记录相应内容 |
-| x30、x31 | 记录相同槽位的物理寄存器号。缺失或内存槽位无此保证 |
+| x30、x31 | 记录相同槽位的逻辑寄存器号。缺失或内存槽位无此保证 |
 | 其余通用寄存器 | 数据位置，可按使用情况借作临时寄存器 |
 
 默认临时寄存器池依次包含 x11 至 x16、x18 至 x27。默认保护 x7。自定义表覆盖相应默认值。[分配规则](../Compiler/Machine/Resources.vt)排除保留位置、受保护的寄存器和依赖树中已使用的寄存器，并去掉重复项。保护表限制临时借用，程序仍可显式写入受保护的数据寄存器。需要保存未被引用的寄存器时，将它加入保护表或移出候选池。
@@ -135,15 +149,17 @@ python3 test/machine/rvstate.py build/pointer.elf build/pointer.json --trace
 
 不同位置映射到同一寄存器或重叠内存时，联合写入必须在重叠字节上一致。静态可判冲突在编译期拒绝，动态冲突在该批次的目标写入前退出。已完成批次的效果可以保留。这些约定适用于单线程通用寄存器和普通内存。
 
-执行器接受可选的 JSON 初态。`registers` 的值可以是无符号整数或带 `0x` 的字符串。`memory` 是按地址递增排列的十六进制字节串，默认从 x8 开始，也可用 `memory_start` 指定起始地址。未提供的普通位置初值为零。输出列出全部寄存器和指定内存区间。`--trace` 追加每条指令的 PC、指令字、反汇编和实际访问。
+[x64 状态包](../Compiler/Target/ABI/X64/Packet.vt) 长 4352 字节，由 32 个小端 64 位字和连续的 4096 字节内存组成。长度、x0 或 x8 不符合约定时，程序退出 1，不输出状态。正常返回或发生已定义的机器错误时，标准输出是完整的同格式状态，x10 为退出状态，x17 为 93。[回归测试](../test/machine/packet.py) 还会对照带访问事件的原生测试版本。RV64I 交叉目标沿用自己的寄存器和内存约定。
 
 ## 失败与诊断
 
-普通编译成功时返回 0 并输出 ELF。语言或平台拒绝时返回 1。要单独检查平台规划，可在源码前放一个值为 2 的二进制字节。下面的两个结果对同一个寄存器要求不同的值。
+普通编译成功时返回 0 并输出目标镜像。语言或平台拒绝时返回 1。要单独检查平台规划，可在源码前放一个值为 2 的二进制字节。下面的两个结果对同一个寄存器要求不同的值。
 
-```sh
-printf "\002\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', 5] 1 }, Cell { ['R', 5] 2 }]\n" | build/run build/Verto.elf
-printf '\n'
+```python
+from tool.bootstrap import COMPILER, execute
+
+source = b"\x02\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', 5] 1 }, Cell { ['R', 5] 2 }]\n"
+print(execute(COMPILER, source).decode())
 ```
 
 输出为 `E04 overlapping writes conflict`。诊断入口的 `OK` 只表示未发现平台规划错误。语法错误可能更早发生，最终仍要核对普通编译结果和退出状态。
@@ -160,4 +176,4 @@ printf '\n'
 | E08 | 已选机器规则耗尽候选 |
 | E09 | 动态冲突未解决，诊断入口保留此编号 |
 
-状态程序运行时退出 0 表示成功，2 表示写冲突，3 表示动态地址或对齐违规。运行时选定的错误分支通常以 10 加类别号退出，例如 12 表示未映射，18 表示已选规则耗尽。临时寄存器不足仍在编译期报告。状态执行器自身检测到非法镜像、非法指令或预算耗尽时返回 125。
+状态程序运行时退出 0 表示成功，2 表示写冲突，3 表示动态地址或对齐违规。运行时选定的错误分支通常以 10 加类别号退出，例如 12 表示未映射，18 表示已选规则耗尽。临时寄存器不足仍在编译期报告。

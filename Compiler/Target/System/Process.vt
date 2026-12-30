@@ -16,8 +16,7 @@ ProcessStart ~ => [
     Jal [Zero, Label [RuntimeEntry]]
 ]
 
-;; The last transfer before loading the program entry identifies its
-;; argument to the offline observer as well as to the first rule.
+;; Pass the input root to the entry rule.
 ProgramStart ~ => [
     TransferWord [Result, Subject],
     Ld [First, ImageBase, Label [Entry]],

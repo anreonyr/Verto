@@ -19,9 +19,6 @@ SegmentHeaders ~ => [
     Data [[0, 0, 0, 254, 1, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0]]
 ]
 
-;; The three public probe entries retain their fixed offsets. Everything
-;; after them is private to this stream target. Tag words name distinct
-;; read-only sentinels, so a failed guard need not allocate a dummy tree.
 StackGuardPage ~ => Hex "2FFF"
 
 StreamConstants ~ => [
@@ -48,5 +45,5 @@ StreamConstants ~ => [
     Label [AtomTag],
     Pointer [AtomTag],
     Label [DelayTag],
-    Pointer [DelayTag] : ObservationDirectory ~
+    Pointer [DelayTag]
 ]

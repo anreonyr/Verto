@@ -13,16 +13,56 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
-    runs-on: ubuntu-24.04
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            seed: seed-linux-x64
+          - os: windows-2022
+            seed: seed-windows-x64.exe
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    outputs:
+      linux: ${{ steps.verify.outputs.LinuxX64 }}
+      windows: ${{ steps.verify.outputs.WindowsX64 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Bootstrap, run regression suites and independently reproduce
-        run: make -j2 verify
-      - name: Verify clean checkout
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/tool/seed-*
+            /tool/${{ matrix.seed }}
+      - name: Check seed isolation
+        shell: bash
+        run: test "$(echo tool/seed-*)" = "tool/${{ matrix.seed }}"
+      - name: Cross-build Reverse directly from the native seed
+        shell: bash
         run: |
-          make clean
+          python tool/bootstrap.py --target RV64I --goal Reverse
+          test ! -e build/LinuxX64/verto
+          test ! -e build/WindowsX64/Verto.exe
+          test -s build/*/RV64I/Reverse.elf
+      - name: Native fixed point, seed reproduction, regressions and cross-compilation
+        id: verify
+        run: python -Bu test/verify.py
+      - name: Verify clean checkout
+        shell: bash
+        run: |
+          rm -rf build
           test -z "$(git status --porcelain --untracked-files=all --ignored)"
+
+  compare:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Compare nine compiler images, requests, machine images, diagnostics and complete states
+        env:
+          LINUX: ${{ needs.native.outputs.linux }}
+          WINDOWS: ${{ needs.native.outputs.windows }}
+        run: |
+          test "${#LINUX}" = 192
+          test "$LINUX" = "$WINDOWS"

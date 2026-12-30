@@ -1,11 +1,11 @@
 """Check machine observations, address alignment, resource limits and diagnostics."""
 from pathlib import Path
 import random
-import subprocess
+from tool.bootstrap import COMPILER, project
 import tempfile
 from textwrap import dedent
 
-from .rvstate import BASE, RW, WINDOW, MASK, execute
+from .packet import BASE, RW, WINDOW, MASK
 
 
 def check(condition, *info):
@@ -46,7 +46,8 @@ def traffic(out):
 
 
 class Tests:
-    def __init__(self, compile_program, rounds=16):
+    def __init__(self, compile_program, execute, rounds=16):
+        self.execute = execute
         self.compile_program = compile_program
         self.rounds = rounds
         self.rng = random.Random(0x56455254)
@@ -75,11 +76,8 @@ class Tests:
                 'Test ~ => ["App", "Main", [["App", "App", ["Project.vt", "Main"], ~]]]')
             (root / 'App/Project.vt').write_text(f'Main ~ => [["{filename}"], ~, ~, "Main"]')
             (root / 'App' / filename).write_bytes(body)
-            project = subprocess.run(['build/supply', 'build/Verto.elf', root, 'Build.vt', 'Test',
-                                      root / 'input'], capture_output=True, timeout=120)
-        check(project.returncode == 0, name, project.stderr)
-        check(project.stdout == self.code, name, 'different standalone and project images')
-        self.code = project.stdout
+            image = project(COMPILER, "Test", root)[0]
+        check(image == self.code, name, 'different standalone and project images')
 
     def state(self):
         return ([0]+[self.rng.getrandbits(64) if i!=8 else BASE for i in range(1,32)],
@@ -87,7 +85,7 @@ class Tests:
 
     def verify(self, regs, mem, *, status=0, changed=None, memory=None, scratch=DEFAULT,
                probes=(), accesses=None):
-        out = execute(self.code, regs, mem, trace=True)
+        out = self.execute(self.code, regs, mem, trace=True)
         check(out.status == status, self.name, out.status, status, out.trace[-6:])
         if changed is None:
             changed = {}
@@ -125,7 +123,7 @@ class Tests:
                               scratch={11,12,13,14}, probes=[5,6],
                               accesses=[('read',old,8),('read',new,8)])
             # Check that the address changed *before* the first physical load.
-            changed_at = next(j for j,e in enumerate(out.trace) if e['asm'].startswith('addi x9,'))
+            changed_at = next(j for j,e in enumerate(out.trace) if e.get('register') == 9)
             first_load = next(j for j,e in enumerate(out.trace) if 'access' in e)
             check(changed_at<first_load, 'old contents were read too soon')
         for old, new in ((RW-8,BASE), (BASE,RW+WINDOW), (BASE+1,BASE), (BASE,BASE+4)):
@@ -311,7 +309,7 @@ Main incoming => incoming -> Rotate
             r,m=self.state()
             out=self.verify(r,m,changed={5:x},scratch=set(),probes=[5],accesses=[])
             if -2048<=x<=2047:
-                check(out.trace[0]['asm']==f'addi x5,x0,{x}', x, out.trace[:2])
+                check(out.trace[0] == dict(register=5, value=x & MASK), x, out.trace[:2])
         self.fixture('user-word-form', 'Numbers.vt')
         r,m=self.state()
         self.verify(r,m,changed={5:114514,6:0xFEDCBA9876543210},probes=[5,6],accesses=[])
@@ -612,8 +610,8 @@ Location 'D' => ['R', 9]
         print('PASS diagnostic, status 1 and zero output for',self.rejected,'invalid programs')
 
 
-def verify(compile_program):
-    t = Tests(compile_program)
+def verify(compile_program, execute):
+    t = Tests(compile_program, execute)
     for exercise in (t.pointers, t.widths, t.preservation, t.allocation, t.literals,
                      t.branches, t.sites, t.constraints, t.diagnostics):
         exercise()

@@ -72,13 +72,13 @@ Turn [~, "Verto"]
 
 ### Ⅲ · 递归
 
-把 [Verto 的源码](Compiler/Project.vt) 交给[种子编译器](tool/seed.elf)。再把同一份源码交给刚编译出来的编译器。然后，再来一次。
+把 [Verto 的源码](Compiler/Project.vt) 交给本机的种子编译器（[Linux](tool/seed-linux-x64) 或 [Windows](tool/seed-windows-x64.exe)）。如果得到的编译器与刚才运行的编译器不同，就把同一份源码交给它。
 
 ```sh
-make selfhost
+python tool/bootstrap.py --verify
 ```
 
-[三代编译器，逐字节相同。](https://github.com/anreonyr/Verto/actions/runs/52780492383)
+[当编译器逐字节生成自己时，自举就到了不动点。](https://github.com/anreonyr/Verto/actions/workflows/verify.yml)
 
 每一代都要读懂那些教它如何读规则的规则。
 
@@ -138,28 +138,30 @@ Lex
 
 ## 构建
 
-需要小端 64 位 Linux、GCC、GNU Make、常用 GNU 命令行工具和可用的 `/proc/self/fd`。仓库自带种子编译器和 [RV64I 解释器](tool/Guest.c)，克隆后即可离线构建。
+### 原生 x86-64
+
+在可信的源码树中使用 Python 3.9 或更新版本和本机种子。Linux 上用 `python3`，Windows 上用 `python`。
+
+| 用途 | 命令 | 检查或产物 |
+|---|---|---|
+| 日常构建 | `python tool/bootstrap.py` | 用种子编译一次，得到本机编译器 |
+| 自举验证 | `python tool/bootstrap.py --verify` | 每轮从 [Build.vt](Build.vt) 请求源码，直到编译器生成自身 |
+| 种子复现 | `python -Bu test/verify.py reproduce` | 在空目录中独立重建，逐字节核对仓库种子 |
+
+[构建和自举](document/Targets.md)写入 `build/LinuxX64/verto` 或 `build/WindowsX64/Verto.exe`。种子复现不读写这些产物。三个命令都不会改写种子。
+
+### 构建工程与互编
+
+在 Linux 上使用 `python3`，在 Windows 上使用 `python`。省略目标时生成本机程序。
 
 ```sh
-git clone https://github.com/anreonyr/Verto.git
-cd Verto
-make -j2
-printf otreV | build/run build/Reverse.elf
+python tool/bootstrap.py --goal Reverse
+python tool/bootstrap.py --target RV64I --goal Reverse
 ```
 
-标准输出为 `Verto`，执行统计写入标准错误。
+第一条命令生成 `build/LinuxX64/LinuxX64/Reverse` 或 `build/WindowsX64/WindowsX64/Reverse.exe`。输入 `otreV` 得到 `Verto`。这个[示例](Examples/Reverse/Main.vt) 只有一条规则 `Run xs => Flip xs`。它的[工程描述](Examples/Reverse/Project.vt) 从 [Sequence](Sequence/Project.vt) 导入 `Reverse`，在本地取名为 `Flip`。
 
-这个[示例](Examples/Reverse/Main.vt) 只有一条规则 `Run xs => Flip xs`。它的[工程描述](Examples/Reverse/Project.vt) 从 [Sequence](Sequence/Project.vt) 导入 `Reverse`，在本地取名为 `Flip`。编译器也导入了这条规则，沿用原名。
-
-再试试 [Position](Examples/Position/Main.vt)。它要求前两个字节相同，再用第三个字节替换第一个位置的内容。
-
-```sh
-printf AAB | build/run build/Position.elf
-```
-
-输出为 `BA`。把输入换成 `ACB`，匹配就会失败，程序以状态码 1 退出，不输出任何字节。
-
-在 Linux x86-64 上准备好 Python 3，运行 `make -j2 targets` 即可用同一个种子构建[三个编译器](document/Targets.md)。产物分别为 `build/Verto.elf`（RV64I）、`build/verto`（Linux x86-64）和 `build/Verto.exe`（Windows x86-64）。[构建规则](Build.vt)绑定指令集、调用约定、系统服务和镜像格式。
+第二条命令生成 `build/<宿主>/RV64I/Reverse.elf`。也可以选 `LinuxX64` 或 `WindowsX64`。[构建规则](Build.vt) 通过工程绑定选择指令集、调用约定、系统服务和镜像格式。交叉编译器始终在当前宿主上运行。
 
 ## 阅读源码
 
@@ -177,17 +179,6 @@ printf AAB | build/run build/Position.elf
 
 ## 验证
 
-运行测试还需要 Python 3 及其标准库。
+运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
 
-| 命令 | 作用 |
-| --- | --- |
-| `make build/Verto.elf` | 用种子构建编译器 |
-| `make build/Reverse.elf` | 用新编译器构建反转示例 |
-| `make test` | 运行示例、语言、工程、机器状态、排布、堆和服务的回归测试 |
-| `make heap` | 检查跨回收共享、扩容、槽位复用和堆耗尽时的失败行为 |
-| `make selfhost` | 从头构建三代编译器，逐字节比较可执行文件和输入记录 |
-| `make reproduce` | 在空目录中独立复现编译器，再编译一个交换程序 |
-| `make -j2 verify` | 执行全部验证，另将第三代编译器与仓库中的种子逐字节比较 |
-| `make clean` | 删除本地的 `build/` 目录 |
-
-常规构建会先核对上次实际读取的输入和使用的工具，再决定能否复用构建结果。修改编译器后，先运行 `make selfhost` 检查镜像是否稳定。如果镜像有变化，核对差异后，用稳定的第三代编译器更新 `tool/seed.elf`，再运行 `make -j2 verify`。
+可在命令后加 `smoke`、`language`、`projects`、`layout`、`service`、`heap`、`fixedpoint`、`reproduce` 或 `matrix` 单独验证。修改编译器后，新的不动点可能与旧种子不同。更新种子前请核对差异与跨宿主结果。

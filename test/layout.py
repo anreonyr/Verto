@@ -1,18 +1,14 @@
 """Check packet alignment, address observation and field diagnostics."""
 from itertools import product
-import json
-import os
 from pathlib import Path
-import shlex
-import struct
-import subprocess
 import tempfile
 
 from project import packet, unit
 from runtime import variant
 
 
-COMPILER = Path("build/Verto.elf")
+from native import COMPILER, SUFFIX, MAGIC, failure, run, save
+from tool.bootstrap import execute, project, HOST
 
 
 def rules(file, first=None, stop=None):
@@ -153,40 +149,27 @@ def cases():
     yield "Dump Tail AlignPackets [[Word [65] : B ~], ., A ~]", 66
 
 
-def run(image, data):
-    return subprocess.run(["build/run", image], input=data, capture_output=True, timeout=120)
-
-
-def failure(probe, image, data):
-    # Marker bytes alone can alias an internal symbol or heap address.
-    normal = run(image, data)
-    seen = subprocess.run([probe, image], input=data, capture_output=True, timeout=120)
-    assert normal.returncode == seen.returncode == 1 and not normal.stdout and not seen.stdout, data
-    path, stats = seen.stderr.splitlines()
-    assert stats == normal.stderr.strip(), data
-    return json.loads(path)
-
-
-def layout(work, probe):
+def layout(work):
     tests = list(cases())
     arms = "".join(f"Main [{i}] => {expr}\n" for i, (expr, _) in enumerate(tests))
     program = run(COMPILER, (source() + arms).encode())
-    assert program.returncode == 0 and program.stdout.startswith(b"\x7fELF"), program.stderr
-    image = work / "layout.elf"
-    image.write_bytes(program.stdout)
-    # Target/Image/ELF.vt places Empty and AtomPool at these fixed offsets.
-    nil, pool = struct.unpack_from("<QQ", program.stdout, 208)
+    assert program.returncode == 0 and program.stdout.startswith(MAGIC), program.stderr
+    image = save(work / ("layout" + SUFFIX), program.stdout)
+    observed = save(work / ("layout-trace" + SUFFIX), execute(variant.TRACER, (source() + arms).encode()))
+    nil, pool = 0x02001000, 0x03000000
     for i, (expr, expected) in enumerate(tests):
         data = bytes([i])
         if isinstance(expected, bytes):
             p = run(image, data)
             assert p.returncode == 0 and p.stdout == expected, (expr, p.stdout, p.stderr)
         else:
-            path = failure(probe, image, data)
+            p = run(image, data)
+            assert p.returncode == 1 and not p.stdout
+            path = failure(data, observed)
             if expected:
                 assert path[-1] == pool + expected * 256, (expr, path)
             else:
-                assert path[1:] == [nil, 0, 0, 0], (expr, path)
+                assert path[1:] == (nil, 0, 0, 0), (expr, path)
     for selector, pad in ((254, b"\x02"), (255, b"\x03")):
         for size in range(6):
             for tags in product((0, 1), repeat=size):
@@ -197,7 +180,7 @@ def layout(work, probe):
     print("PASS", len(tests), "layout observations and 126 label/word permutations")
 
 
-def fields(work, probe):
+def fields(work):
     # Discovery checks instance paths before reading either source. Two
     # extra candidates defer the same path errors until the ordinary
     # reader inspects a field, independently of how the files were found.
@@ -208,17 +191,20 @@ def fields(work, probe):
 """
     compiler = variant.compiler(work, publication, candidates + publication.read_bytes())
 
+    observed = save(work / ("observed" + SUFFIX), project(variant.TRACER, HOST, work)[0])
+
     def reject(owner, fragment, root="Main x => x\n", reverse=False, image=compiler):
         imports = [("Root", "Main"), (owner, "Aux")]
         if reverse:
             imports.reverse()
         units = [unit("Start", "Main", imports=imports), unit("Root", "Main", root),
                  unit(owner, "Aux", fragment, atoms="Aux")]
-        return failure(probe, image, packet(units, "Main", root="Start"))[-1]
+        data = packet(units, "Main", root="Start")
+        p = run(image, data)
+        assert p.returncode == 1 and not p.stdout
+        return failure(data, observed if image == compiler else variant.OBSERVED)[-1]
 
-    image = compiler.read_bytes()
-    heap = struct.unpack_from("<Q", image, 184)[0]
-    pool = struct.unpack_from("<Q", image, 216)[0]
+    pool, heap = 0x03000000, 0x04000000
     field = "@T [a]\n"
     pear = "Main x => Pear\n"
     assert reject("X", field, pear) == pool + ord("P") * 256
@@ -245,13 +231,8 @@ def fields(work, probe):
     print("PASS 64 field order cases and 15 controls")
 
 
-if __name__ == "__main__":
-    if not __debug__:
-        raise SystemExit("Assertions are required")
+def main():
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
-        probe = work / "probe"
-        subprocess.run([*shlex.split(os.environ.get("CC", "cc")), "-O2", "-std=gnu11",
-                        "-DMARKER_PATH", "tool/Guest.c", "-o", probe], check=True)
-        layout(work, probe)
-        fields(work, probe)
+        layout(work)
+        fields(work)

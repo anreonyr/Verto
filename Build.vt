@@ -1,4 +1,4 @@
-Compiler ~ => Target ["ISA/RV64I", "ABI", "System", "Image"]
+RV64I ~ => Target ["ISA/RV64I", "ABI", "System", "Image"]
 LinuxX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Linux", "Image/ELF"]
 WindowsX64 ~ => Target ["ISA/X64", "ABI/X64", "System/Windows", "Image/PE"]
 

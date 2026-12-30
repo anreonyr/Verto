@@ -1,14 +1,13 @@
-"""Check the same stream protocol over Linux syscalls and in-memory windows."""
-import csv
-import json
+"""Compare real native transfers with scripted caps and failure completions."""
 import os
 from pathlib import Path
-import shutil
-import shlex
+import struct
 import subprocess
 import tempfile
 
+from native import run
 from runtime import variant
+from tool.bootstrap import COMPILER, HOST, LINUX, SUFFIX, execute, save
 
 
 CASES = [
@@ -28,35 +27,6 @@ CASES = [
 ]
 
 
-def exercise(root, buffered, compiler):
-    run = root / 'run'
-    subprocess.run([*shlex.split(os.getenv('CC', 'cc')), '-std=gnu11', '-O2', '-DOBSERVER',
-                    '-DBUFFERED' if buffered else '-DINJECT_IO', 'tool/Guest.c', '-o', run], check=True)
-    programs = [b'\nMain bytes => bytes\n', Path('test/runtime/LateFailure.vt').read_bytes()]
-    images = []
-    for i, source in enumerate(programs):
-        image = root / f'program{i}.elf'
-        with image.open('wb') as output:
-            subprocess.run(['build/run', compiler], input=source, stdout=output, check=True, timeout=120)
-        images.append(image)
-    env = {k: v for k, v in os.environ.items() if not k.startswith('VERTO_')}
-    env.update(VERTO_CURSORS=str(root / 'cursors'), VERTO_SERVICES=str(root / 'events'),
-               VERTO_REPORT=str(root / 'report'))
-    count = 0
-    for case in CASES:
-        name, data, reads, writes, status, expected = case
-        if not buffered and any(n > 1 for n in reads + writes):
-            continue
-        env.update(VERTO_READS=','.join(map(str, reads)), VERTO_WRITES=','.join(map(str, writes)))
-        special = name in ('late-failure', 'other-branch')
-        child = subprocess.run([run, images[special]], input=data, capture_output=True, env=env, timeout=10)
-        if (child.returncode, child.stdout) != (status, expected):
-            raise ValueError(name, buffered, child.returncode, child.stdout, child.stderr[:250])
-        verify(root, buffered, case, special)
-        count += 1
-    print('PASS', count, 'buffered' if buffered else 'syscall', 'stream cases')
-
-
 def completions(kind, grants, remaining):
     script = iter(grants)
     offset = 0
@@ -74,47 +44,74 @@ def completions(kind, grants, remaining):
             offset = (offset + actual) % 8
 
 
-def verify(root, buffered, case, special):
-    name, data, reads, writes, status, committed = case
-    report = json.loads((root / 'report').read_bytes())
-    if (report['status'], report['size'], report['exit_calls']) != (status, len(committed), 1):
-        raise ValueError(name, report)
-    with (root / 'events').open() as f:
-        trace = list(csv.DictReader(f))
-    requests = list(completions('Read', reads, len(data)))
-    consumed = sum(max(0, item[-1]) for item in requests)
-    # Echo offers only the received prefix. A failed read or validation prevents output.
-    produced = len(committed) if special else consumed if requests[-1][-1] == 0 else 0
-    delivered = list(completions('Write', writes, produced))
-    expected = requests + delivered
-    if len(trace) != 2 * len(expected):
-        raise ValueError(name, 'request count', len(expected), len(trace))
-    for (kind, cursor, offered, result), q, r in zip(expected, trace[::2], trace[1::2]):
-        if (q['event'] != kind + 'Bytes' or r['event'] != kind + 'Reply'
-                or int(q['cursor']) != cursor or int(r['cursor']) != cursor
-                or int(q['offered']) != offered or int(r['offered']) != offered
-                or int(r['result']) != result or int(q['step']) >= int(r['step'])):
-            raise ValueError(name, q, r, (kind, cursor, offered, result))
-    if (report['input_nodes'] != consumed or report['events']['Done']['visits'] != 1 - status
-            or report['events']['ServiceFailure']['visits'] != status):
-        raise ValueError(name, report)
-    if buffered:
-        cursors = json.loads((root / 'cursors').read_bytes())
-        if cursors != dict(read=consumed, written=report['size'],
-                           read_script=len(reads), write_script=len(writes)):
-            raise ValueError(name, cursors)
-    calls = (0, 0) if buffered else (len(requests), len(delivered))
-    if (report['read_calls'], report['write_calls']) != calls:
-        raise ValueError(name, 'unexpected syscall count')
+def buffered(root):
+    variant.prepare(root)
+    base = root / "Compiler/Target"
+    folder = base / "Memory"
+    folder.mkdir()
+    native = base / variant.SYSTEM
+    platform = native.name
+    descriptor = (native / "Project.vt").read_text()
+    for name in ("Memory.vt", "Process.vt", "State.vt"):
+        descriptor = descriptor.replace(f'"{name}"', f'[~, "/Compiler/Target/{variant.SYSTEM}", "{name}"]')
+    descriptor = descriptor.replace('"Stream.vt"', '"Stream.vt", "Bytes.vt", "Script.vt"')
+    if HOST != LINUX:
+        descriptor = descriptor.replace("CompareByte CompareQ", "CompareByte CompareDword CompareQ")
+    descriptor = descriptor.replace('"AddByte ', '"Loaded Again DefaultCap Grant Positive Ready AddByte ')
+    (folder / "Project.vt").write_bytes(descriptor.encode())
+    tests = Path("test/runtime/Memory")
+    (folder / "Bytes.vt").write_bytes((tests / "Bytes.vt").read_bytes())
+    (folder / "Script.vt").write_bytes((tests / (platform + ".vt")).read_bytes())
+    stream = (native / "Stream.vt").read_text().replace("ServiceWidth ~ => 128", "ServiceWidth ~ => 8")
+    stream = stream.replace("ReadInput [ok, denied]\n    [?OutputChunk",
+                            "Append [Script ~, Window [1, 0, 16, ReadInput, ok, denied]]\n    [?OutputChunk")
+    stream = stream.replace("=> WriteOutput [ok, denied]", "=> Window [2, 8, 24, WriteOutput, ok, denied]")
+    stream = stream.replace(f"=> Stop{platform} Branch [succeeded, 0, 1]",
+                            f"=> Append [Report ~, Stop{platform} Branch [succeeded, 0, 1]]")
+    count = "Rdx" if HOST == LINUX else "R8"
+    stream = stream.replace(f"ReadRole [{count}, Offered]", f"[LoadQ [{count}, Control 48]]")
+    (folder / "Stream.vt").write_bytes(stream.encode())
+    variant.replace(root / "Build.vt", f'"{variant.SYSTEM}"', '"Memory"')
+    return variant.build(root)
 
 
-if __name__ == '__main__':
-    with tempfile.TemporaryDirectory() as directory:
-        root = Path(directory)
-        exercise(root, False, 'build/Verto.elf')
-        variant.prepare(root)
-        shutil.copytree("test/runtime/Memory", root / "Compiler/Target/Memory")
-        with (root / "Build.vt").open("a") as script:
-            script.write('\nBuffered ~ => Target ["ISA/RV64I", "ABI", "Memory", "Image"]\n')
-        buffered = variant.build(root, "Buffered")
-        exercise(root, True, buffered)
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        source = b"\nMain bytes => bytes\n"
+        normal = save(root / ("echo" + SUFFIX), execute(COMPILER, source))
+        data = bytes(range(256)) * 129
+        assert execute(normal, data) == data
+        # Both kernels must reject output to a pipe with no reader.
+        reader, writer = os.pipe()
+        os.close(reader)
+        with os.fdopen(writer, "wb") as broken:
+            assert subprocess.run([normal], input=data, stdout=broken, timeout=15).returncode == 1
+        if HOST == LINUX:
+            with open("/dev/full", "wb") as full:
+                assert subprocess.run([normal], input=data, stdout=full, timeout=15).returncode == 1
+        compiler = buffered(root)
+        images = [save(root / (str(i) + SUFFIX), execute(compiler, src))
+                  for i, src in enumerate((source, Path("test/runtime/LateFailure.vt").read_bytes()))]
+        for name, data, reads, writes, status, expected in CASES:
+            script = b"".join(bytes(n & 255 for n in steps).ljust(8, b"\0") for steps in (reads, writes))
+            special = name in ("late-failure", "other-branch")
+            child = run(images[special], script + data)
+            assert (child.returncode, child.stdout) == (status, expected), (name, child.returncode, child.stdout)
+            requests = list(completions("Read", reads, len(data)))
+            consumed = sum(max(0, item[-1]) for item in requests)
+            produced = len(expected) if special else consumed if requests[-1][-1] == 0 else 0
+            trace = requests + list(completions("Write", writes, produced))
+            assert struct.unpack_from("<3Q", child.stderr, 16) == (len(reads), len(writes), 4 * len(trace)), name
+            actual = list(struct.iter_unpack("<BBBb", child.stderr[64:]))
+            wanted = [(1 if k == "Read" else 2, cursor & 255, offer, result)
+                      for k, cursor, offer, result in trace]
+            assert actual == wanted, (name, actual[:16], wanted[:16])
+    if HOST != LINUX:
+        from x64 import faults
+        faults.verify()
+    print("PASS native streams, broken pipe and", len(CASES), "scripted transfers")
+
+
+if __name__ == "__main__":
+    main()
