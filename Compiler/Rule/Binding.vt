@@ -86,6 +86,8 @@ Scoped [ts, side, locals, names]
 
 ReadResolve
     [~, side, locals, names] => ~
+    [[[?EditOwner, id :: [?Id, name : _], edits, ctx] : rest], ?Right, locals, names]
+        => ReadResolve [Append [EditTarget [Find [name, locals], id, edits, ctx], rest], Right, locals, names]
     [[?MatchKey, [?Id, name : _] : rest], ?Left, locals, names]
         => [AtomTerm [Identity [name, names]] : ReadResolve [rest, Left, locals, names]]
     [[?NewKey, [?Id, name : _] : rest], side, locals, names]
@@ -98,11 +100,7 @@ UpdatedRows
     [[[pad, tokens] : rest], side, locals, names]
         => [[pad, ReadResolve [tokens, side, locals, names]] : UpdatedRows [rest, side, locals, names]]
 
-ExistingOwner [[_], _, replacement] => replacement
-
 ResolveToken
-    [[?EditOwner, [?Id, name : _], [replacement]], ?Right, locals, names]
-        => ExistingOwner [Find [name, locals], name, ResolveToken [replacement, Right, locals, names]]
     [[?KeyRef, name], ?Right, _, names] => AtomTerm [Identity [name, names]]
     [[?Application, head, args], ?Right, locals, names]
         => ReadResolve [[head : args], Right, locals, names]

@@ -368,6 +368,46 @@ ok('disjoint-nested', '''
     Edit w :: [part :: [x], y] => w { part => [y], y => x }
     Out [[x],y] => [x,y]
 ''', {b'AB': b'BA', b'AA': b'AA'})
+ok('edit-owner', '''
+    Main ['P', a, b] => Turn (Cell { ~ [a, b] })
+    Main ['L', a, b] => [a, b]
+        w :: [x, y] => w { x => y }
+    Main ['T', a, b] => w { x => b, y => a }
+    Main ['C', a, b] =>
+        w <- Fault ~
+        c <- w { & => a, # => b }
+        [&c, #c]
+    Turn #(w :: [x, y]) => w { x => y, y => x }
+    @w [y, x]
+    Fault [_] => ~
+''', {b'PAB': b'BA', b'LAB': b'BB', b'TAB': b'AB', b'CAB': b'AB'})
+bad('edit-owner-conflict', """
+    Main [a] => E (Cell { ~ [[a], a] })
+    E #(w :: [part :: [x], x]) => w { part => 'C', x => 'B' }
+    @w [part, x]
+""", 'edit-owner')
+bad('edit-owner-unknown', 'Main w :: [x] => w { y => x }\n@w [y]', 'edit-owner')
+
+ok('cell-prefix', '''
+    Main ['S', a, b] => Site (Cell { a b })
+    Main ['F', a, b] => Form (Cell { a b })
+    Main ['M', a, b] => Mix (Cell { (Cell { a b }) b })
+    Main ['L', a, b] => Label (Cell { a b })
+    Site Cell { ##x f } => [x, f]
+    Form Cell { s ##x } => [s, x]
+    Mix Cell { &#x f } => [x, f]
+    Label Cell { s :: #x f } => [s, x, f]
+''', {b'SAB': b'AB', b'FAB': b'AB', b'MAB': b'AB', b'LAB': b'AAB'})
+bad('cell-prefix-missing-form', 'Main Cell { ##x } => x', 'cell-prefix')
+
+ok('same-root', '''
+    Main xs => Turn (Cell { ~ xs })
+    Turn #(w :: (q :: [x, y])) =>
+        [a, b] <- w { x => y, y => x }
+        [c, d] <- q { y => x, x => y }
+        [a, b, c, d]
+''', {b'AB': b'BABA', b'AA': b'AAAA'})
+bad('same-root-no-inverse', 'Main w :: (q :: #[x]) => w { x => ~ }', 'same-root')
 ok('method-name-shadow', '''
     Main [Read] => Box { value => Read } -> Read
     @Box [value]

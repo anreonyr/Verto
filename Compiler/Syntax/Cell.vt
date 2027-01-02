@@ -6,12 +6,16 @@ SkipLines
     [x : ts] => [x : SkipLines ts]
 
 CellSlots
-    [?Amp, x : ts] => [[Amp, x], ts]
-    [?Hash, x : ts] => [[Hash, x], ts]
+    [?Amp : ts] => CellPrefix [Amp, CellSlots ts]
+    [?Hash : ts] => CellPrefix [Hash, CellSlots ts]
+    [id :: [?Id : _], ?BindAs : ts] => CellPrefix [id, CellPrefix [BindAs, CellSlots ts]]
     [?NewKey, x : ts] => [[NewKey, x], ts]
     [?MatchKey, x : ts] => [[MatchKey, x], ts]
     [x, b :: [?Braces, _] : ts] => [[x, b], ts]
     [x : ts] => [[x], ts]
+
+;; Prefixes extend the first field without consuming its sibling.
+CellPrefix [prefix, [field, rest]] => [[prefix : field], rest]
 
 TreeCell [[first, rest], side, ctx]
     => CellTokens [TreeTerm [first, side, ctx], TreeTerm [rest, side, ctx]]

@@ -332,13 +332,25 @@ See (Cell { s f }) => [s, f]
 
 **哪些信息来自 Core？** [Apply 与 Connect](../Compiler/Core/Rewrite.vt) 的两个结果位置都从同一对旧端点出发。将一次联合更新展开成从旧绑定构造新树后，`a => b, b => a` 就是互取原来的两项。对输入 AB，任一子句次序都得到 BA。若第一项先改写了第二项随后要读的绑定，就会得到 BB 或 AA。选择哪些右式同属一组、名字对应哪个位置，仍须由源语言决定。
 
-**哪些信息来自更新展开？** [PatchTable](../Compiler/Syntax/Update.vt) 在同一个旧环境中解释各个右式。对未覆盖的部分，[PatchForm](../Compiler/Syntax/Update.vt) 保留相应的投影。全覆盖只保留 [ExistingOwner](../Compiler/Rule/Binding.vt) 的词法检查。
+**哪些信息来自更新展开？** [PatchTable](../Compiler/Syntax/Update.vt) 在同一个旧环境中解释各个右式。对未覆盖的部分，[PatchForm](../Compiler/Syntax/Update.vt) 保留相应的投影。全覆盖仍由 [ReadResolve](../Compiler/Rule/Binding.vt) 确认目标绑定，覆盖本身不读取旧值。
 
 | 更新 | 需要的旧信息 |
 |---|---|
 | 只改 `&` | 需要保留内容时按 D06 取得旧 Form，普通树也可以 |
 | 只改 `#` | 需要保留位置时取得旧 Site，普通八位列表没有 Site |
 | 两者全改 | 检查目标绑定，覆盖本身不读取任一旧字段 |
+
+**同名模板和局部绑定怎样选择？** [冻结提交](https://github.com/anreonyr/Verto/tree/1ab5c936dbbeab6d8d307edac60c6964b9ee36fe) 在建立局部绑定表之前查询模板。下例输入 AB 时，添加最后一行就让输出从 BA 变成 AB。
+
+```verto
+Main xs => Turn (Cell { ~ xs })
+Turn #(w :: [a, b]) => w { a => b, b => a }
+@w [b, a]
+```
+
+[NamedEdit](../Compiler/Syntax/Update.vt) 现在保留名称和子句，等当前候选的绑定可见时再分辨更新和构造。例中的 w 绑定到投影结果，按旧绑定交换两项，有无同名模板都输出 BA。更新目标缺失或相互重叠时仍拒绝。没有局部 w 时，才由模板决定字段次序。
+
+**哪些写法保留同一位置？** [CellSlots](../Compiler/Syntax/Cell.vt) 读到前缀后继续取得完整的首字段，保留其余输入给第二个字段。连续的整体标签不移动位置。[Update](../Compiler/Rule/Replacement.vt) 从任一标签进入同一分叉时，都能沿其内部路径更新。遇到 Form 投影须停下，因为原位置与投影结果可以有不同的分叉结构。见[正例和拒绝对照](../test/runtime/syntax.py)。
 
 **一个名字指向哪一处？** `[x, x]` 第一处绑定，第二处检查相等。输入的同一性约束不会自动把两个位置连成一个可变位置。沿整体别名内部的可更新路径，按先首后尾确定第一个目标。单独给某一处加标签可明确指定该处。比如 `w :: [first :: x, x]` 中，第一项由 first 指定，x 可以指定第二项。若只有 `#x`，取叶后无法唯一恢复原树，故不能据此把 x 当作原树的更新位置。
 

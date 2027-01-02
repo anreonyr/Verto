@@ -55,7 +55,10 @@ Rebuilt [value] => value
 
 ;; A miss returns ~ without consuming input. A hit returns [value : rest].
 ;; Only a singleton has consumed every target, even when its value is ~.
-Update [[root :: [?PairTerm, _, _]], edits :: [_ : _]] => Rebuilt Edit [root, edits]
+;; Consecutive labels name the same root. Do not cross a projection.
+Update
+    [[[?WholePattern, _, item]], edits] => Update [[item], edits]
+    [[root :: [?PairTerm, _, _]], edits :: [_ : _]] => Rebuilt Edit [root, edits]
 
 ;; A head is either a resolved name or the same binding used in a data slot.
 ;; The enclosing row supplies the demand. A singleton is still just a value.
