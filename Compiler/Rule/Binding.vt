@@ -118,13 +118,16 @@ ResolveToken
 
 Single [?PairTerm, x, ~] => x
 
-ReadAttach [label, [?PairTerm, item, more]] => PairTerm [WholePattern [label, item], more]
+;; Both prefixes consume one complete pattern and leave its siblings intact.
+ReadAttach
+    [?Hash, [?PairTerm, item, more]] => PairTerm [ProjectedTerm [item], more]
+    [label, [?PairTerm, item, more]] => PairTerm [WholePattern [label, item], more]
 
 Template
     ~ => ~
     [?Front : tail] => Single Template tail
     [[?WordToken, label], ?BindAs : more] => ReadAttach [label, Template more]
-    [[?ProjectedTerm, kind], t : rest] => PairTerm [ProjectedTerm [kind, Argument [t]], Template rest]
+    [?Hash : more] => ReadAttach [Hash, Template more]
     [?MatchKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
     [?NewKey, [?WordToken, name] : rest] => PairTerm [AtomTerm [name], Template rest]
     [token : rest] => PairTerm [Field token, Template rest]
@@ -138,18 +141,14 @@ Field
     [?AtomTerm, name] => AtomTerm [name]
     [?TokenGroup, ts] => Template ts
 
-Argument
-    [[?WordToken, key]] => VariableTerm [key]
-    [?Hole] => Anon
-    [g :: [?AtomTerm, _]] => Field g
-    [g :: [?Bit, _]] => Field g
-    [g :: [?TokenGroup, _]] => Field g
-
 ;; Each wildcard receives its own key in an unspellable namespace.
 Numbered
     [[?PairTerm, a, b], path] => PairTerm [Numbered [a, [(........) : path]], Numbered [b, [(*.......) : path]]]
     [[?WholePattern, name, item], path] => WholePattern [name, Inside [item, path]]
-    [[?ProjectedTerm, kind, pat], path] => WholePattern [[(........) : path], ProjectedTerm [kind, pat]]
+    ;; The input position and its Form have distinct paths. The two
+    ;; child edges use 0 and 1, so a projection can use 2 at any depth.
+    [[?ProjectedTerm, pat], path]
+        => WholePattern [[(........) : path], ProjectedTerm [Numbered [pat, [(.*......) : path]]]]
     [?Anon, path] => VariableTerm [[(........) : path]]
     [other, path] => other
 
@@ -163,22 +162,9 @@ ReadPart
     [item :: [?PairTerm, _, _], path] => WholePattern [[(........) : path], Inside [item, path]]
     [item, path] => Numbered [item, path]
 
-MarkShared
-    [~, key, kind, env] => [[key, Shared [kind]] : env]
-    [[[?Shared, kind]], key, kind, env] => [[key, Bound [kind]] : env]
-    [[[?Bound, kind]], key, kind, env] => env
-
-IndexArguments
-    [_, ~, env] => env
-    [_, ?Anon, env] => env
-    [_, [?AtomTerm, _], env] => env
-    [kind, [?PairTerm, a, b], env] => IndexArguments [kind, b, IndexArguments [kind, a, env]]
-    [kind, [?VariableTerm, key], env] => MarkShared [Find [key, env], key, kind, env]
-
 Index
     [[?PairTerm, a, b], env] => Index [b, Index [a, env]]
-    [[?WholePattern, [(........) : _], [?ProjectedTerm, ?View, pat]], env] => Index [pat, env]
-    [[?WholePattern, [(........) : path], [?ProjectedTerm, kind, pat]], env] => IndexArguments [kind, pat, env]
+    [[?ProjectedTerm, pat], env] => Index [pat, env]
     [[?WholePattern, [(........) : _], item], env] => Index [item, env]
     [[?WholePattern, key, item], env] => Index [item, Put [key, item, env]]
     [[?VariableTerm, [(........) : path]], env] => env
@@ -202,14 +188,3 @@ ReadReferences
     [key, [head :: [_ : _] : tail]] => Also [ReadReferences [key, head], ReadReferences [key, tail]]
     [key, [?PairTerm, a, b]] => Also [ReadReferences [key, a], ReadReferences [key, b]]
     [_, _] => No
-
-;; Each projected name must be repeated or used on the right.
-CheckTies
-    [~, _, _] => Yes
-    [[[key, [?Shared, _]] : rest], env, rhs] => CheckBound [Find [key, env], key, rest, env, rhs]
-    [[_ : rest], env, rhs] => CheckTies [rest, env, rhs]
-
-CheckBound
-    [[[?Bound, _]], _, rest, env, rhs] => CheckTies [rest, env, rhs]
-    [[[?Shared, _]], key, rest, env, rhs]
-        => Used [ReadReferences [key, rhs], CheckTies [rest, env, rhs]]

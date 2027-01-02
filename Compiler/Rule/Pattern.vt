@@ -46,7 +46,7 @@ MatchValue
     [[?PairTerm, a, b], [?PairTerm, x, y], env : rest] => MatchValue [a, x, env, b, y : rest]
     [?Anon, _ : state] => Advance [MatchValue, state]
     [[?WholePattern, name, pat], arg, env : rest] => MatchValue [VariableTerm [name], arg, env, pat, arg : rest]
-    [[?ProjectedTerm, kind, pat], arg : state] => ProjectValue [kind, arg, pat : state]
+    [[?ProjectedTerm, pat], arg : state] => MatchValue [pat, ProjectValue arg : state]
     row :: [[?VariableTerm, name], _, [_, table] : _] => BindValue [Find [name, table] : row]
     [~, ~ : state] => Advance [MatchValue, state]
     [[?AtomTerm, name], [?AtomTerm, other] : state] => IfSame [[name, other], Advance [MatchValue, state], ~]
@@ -58,7 +58,7 @@ MatchPosition
     [?Anon, _ : state] => Advance [MatchPosition, state]
     [[?WholePattern, name, pat], arg, env : rest]
         => MatchPosition [VariableTerm [name], Proven [pat, arg], env, pat, arg : rest]
-    [[?ProjectedTerm, kind, pat], arg : state] => ProjectPosition [kind, arg, pat : state]
+    [[?ProjectedTerm, pat], [path : _] : state] => Projected [pat, [Jump [[(.*******), (.*.*....)], Bare path]] : state]
     row :: [[?VariableTerm, name], _, [_, table] : _] => BindPosition [Find [name, table] : row]
     [~ : row] => EmptyInput row
     [[?AtomTerm, name] : row] => AtomInput [name : row]
@@ -76,14 +76,13 @@ Refine
     [[?PairTerm, a, b], _] => [Refine [a, ~], Refine [b, ~]]
     [_, facts] => facts
 
-;; The run can leave the leaves suspended. The plan first needs an address.
-;; A direct capture of that projection also blocks source substitution.
+;; Pass the projection as the next subject. Only the inner pattern or
+;; a later use of the capture may demand the root of the original tree.
 ProjectValue
-    [?View, [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, _, f]], pat : state] => MatchValue [pat, f : state]
-    [_, item, pat : state] => MatchValue [pat, Normal LeavesOf [item, ~] : state]
-ProjectPosition
-    [?Hash, [path : _], pat : state] => Projected [pat, [Jump [[(.*******), (*.......)], Bare path]] : state]
-    [?View, [path : _], pat : state] => Projected [pat, [Jump [[(.*******), (.*.*....)], Bare path]] : state]
+    [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, _, f]] => f
+    item => Normal LeavesOf [item, ~]
+
+;; A direct capture of a projected position blocks source substitution.
 Projected
     [pat :: [?VariableTerm, _], item, env : rest] => MatchPosition [pat, item, Keep [~, env] : rest]
     row => MatchPosition row

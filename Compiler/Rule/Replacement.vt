@@ -36,9 +36,12 @@ EditedHead
     [~, a, b, edits] => EditedTail [Edit [b, edits], Original a, ~]
     [[left : rest], _, b, _] => EditedTail [Edit [b, rest], left, [PairTerm [left, Original b] : rest]]
 
-Checked [?Yes, name, pat, rhs] => [PairTerm [AtomTerm [name], pat], rhs]
-
-CheckRule [name, pat, rhs, env] => Checked [CheckTies [env, env, rhs], name, Boundary [pat, rhs], rhs]
+;; Demand the index even for a constant body. Index visits every binder
+;; before it returns either an empty or a nonempty environment.
+CheckRule
+    [PairTerm [AtomTerm [name], Boundary [pat, rhs]], rhs] <=
+        [name, pat, rhs, ~]
+        [name, pat, rhs, [_ : _]]
 
 ReadSymbol token :: [?AtomTerm, _] => token
 

@@ -68,6 +68,11 @@ def protocol(restrictions):
         # Neither an equality test nor one shared rule body merges calls.
         check(step + b'Equal [put "Q", put "Q"]\nEqual [x, x] => ~', b"QQ")
         check(step + b'After [Send put, Send put]\nSend p => p "Q"' + after, b"QQ")
+        # A projection is a suspended subject, including inside another
+        # Form. The first call is needed only if the inner value is tested.
+        nested = step + b'Probe [Cell { ~ [put "A"] }, put]\n'
+        check(nested + b'Probe [#[#x], p] => p "B"', b"B")
+        check(nested + b'Probe [#[#~], p] => p "B"', b"AB")
         # A failed outer validation cannot withdraw the nested write.
         check(step + b"put ['A' : After [put ['B'], Missing ~]]" + after, b"B", 1)
         check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")

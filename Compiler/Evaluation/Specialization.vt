@@ -27,7 +27,7 @@ TargetExhausted
 TargetMatch
     [?Anon, _ : state] => Advance [TargetMatch, state]
     [[?WholePattern, name, pat], arg, env : rest] => TargetMatch [VariableTerm [name], arg, env, pat, arg : rest]
-    [[?ProjectedTerm, kind, pat], arg : state] => TargetMatch [pat, TargetView [kind, arg] : state]
+    [[?ProjectedTerm, pat], arg : state] => TargetMatch [pat, TargetView arg : state]
     row :: [[?VariableTerm, name], _, [_, table] : _] => BindTarget [Find [name, table] : row]
     [_, stop :: [?PendingEquality, _, _] : _] => stop
     [_, stop :: [?PlatformIssue, _] : _] => stop
@@ -50,8 +50,8 @@ ContinueTest
     [signal, _] => signal
 
 TargetView
-    [?View, [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, _, f]]] => f
-    [_, item] => TargetNormal TargetLeaves [item, ~]
+    [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, _, f]] => f
+    item => TargetNormal TargetLeaves [item, ~]
 TargetLeaves
     [[?IncomingForm, site], tail] => TargetLeaves [WordSpine site, tail]
     [~, tail] => tail

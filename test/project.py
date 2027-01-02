@@ -377,6 +377,48 @@ def request(script, goal="Build"):
     return b"\x01" + record(goal) + record(script)
 
 
+def projections(work):
+    # Use one rule body in all four contexts. The Test result is required,
+    # but a capture inside that rule need not demand its subject.
+    # Subject, pattern, selected body, fallback body, success.
+    cases = (
+        ("Fault ~", "#x", "*", ".", True),
+        ("Fault ~", "#_", "*", ".", True),
+        ("Fault ~", "#x", "Drop x", ".", True),
+        ("Fault ~", "#x", "x", ".", False),
+        ("Fault ~", "#~", "*", ".", False),
+        ("Fault ~", "&x", "*", ".", False),
+        ("[Fault ~, .]", "[#x, *]", ".", "*", True),  # miss, then fallback
+        ("[Fault ~, .]", "[#*, *]", "*", ".", False),
+        ("[*, ., Fault ~]", "#[* : _]", "*", ".", False),
+        ("Cell { (Fault ~) [*, ., Fault ~] }", "#[* : _]", "*", ".", True),
+        ("Cell { ~ (Cell { ~ * }) }", "##x", "x", ".", True),
+        ("Cell { ~ [Cell { ~ * }] }", "#[#x]", "x", ".", True),
+    )
+    for term, pattern, result, fallback, success in cases:
+        rules = (f"\nTest ~ => Probe ({term})\nProbe {pattern} => {result}\n"
+                 f"Probe _ => {fallback}\nFault [_] => ~\nDrop _ => *\n")
+        # A failed computation can stop compilation or fail at run time,
+        # depending on which interface first requires the result.
+        stream = ('\nMain _ => Emit Test ~\nEmit * => "Y"' + rules).encode()
+        program = save(work / ("probe" + SUFFIX), invoke(COMPILER, stream).stdout)
+        assert invoke(program, status=int(not success)).stdout == (b"Y" if success else b"")
+        platform = ('\nPlatform ~ => Stream Test ~\nStream * => ~\nMain _ => "Y"' + rules).encode()
+        machine = ('\n@Registers [z]\nMain [z] => z { # => Test ~ }' + rules).encode()
+        build = request('Build ~ => Describe Test ~\n'
+                        'Describe * => ["A","Run",[["A","A",[["Body.vt"],~,~,"Run"],~]]]' + rules)
+        if success:
+            execute(work, invoke(COMPILER, platform).stdout, b"Y")
+            state = initial(invoke(COMPILER, machine).stdout)
+            assert (state.status, state.regs[5]) == (0, 1)
+            assert invoke(COMPILER, build).stdout == b"\1A/Body.vt\0"
+        else:
+            for data in (platform, machine, build):
+                invoke(COMPILER, data, 1)
+            assert invoke(COMPILER, b"\2" + machine).stdout.startswith(b"E08 ")
+    print("PASS projection demand in four contexts", len(cases))
+
+
 def replies(work):
     def reply(data, status=0):
         return invoke(COMPILER, data=data, status=status)
@@ -726,6 +768,7 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         bindings(Path(directory))
         platforms(Path(directory))
+        projections(Path(directory))
         replies(Path(directory))
         projects(Path(directory))
     print("Project bindings, observation order, dependencies, diagnostics and generator requests passed")

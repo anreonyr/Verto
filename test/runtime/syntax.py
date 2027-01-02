@@ -261,6 +261,29 @@ ok('ignored-projections', '''
     Test #x => ['Y']
     Fault [x] => x
 ''', {b'':b'Y'})
+ok('nested-form', '''
+    Main ['N', c] => Nested (Cell { ~ [Cell { ~ c }] })
+    Main ['D', c] => Direct (Cell { ~ (Cell { ~ c }) })
+    Main ['R', a, b] => Repeat (Cell { ~ [Cell { ~ a }, b] })
+    Main ['U', a, b] => Update (Cell { ~ [[a, b]] })
+    Main ['L', a, b] => Later (Cell { ~ [[a, b]] })
+    Main ['P', a, b] => Preserve (Cell { ~ [[a, b]] })
+    Main ['W', a, b] => Whole (Cell { ~ [a, b] })
+    Nested #[#x] => [x]
+    x _ => 'X'
+    Direct ##x => [x]
+    Repeat #[#x, x] => "Y"
+    Repeat _ => "N"
+    Update #[w :: [a, _]] => w { a => 'P' }
+    Later #[w :: [a, _]] => ~
+        ~ => w { a => 'P' }
+    Preserve #[w :: [a, #b]] => w { a => 'P' }
+    Whole #(w :: [a, b]) => w { a => b, b => a }
+''', {b'NK': b'K', b'DK': b'K', b'RKK': b'Y', b'RKL': b'N', b'UKL': b'PL',
+      b'LKL': b'PL', b'PKL': b'PL', b'WKL': b'LK'})
+bad('nested-form-shadow', 'Main x => x\n    #[#x] => ~', 'nested-form')
+bad('nested-form-no-inverse', 'Main w :: [##x] => w { x => ~ }', 'nested-form')
+bad('empty-string-tail', 'Main x => [x : ("")]', 'identity-file')
 ok('form-application', '''
     Main x => Get (Cell { 'a' First x })
     Get c => [#c]
