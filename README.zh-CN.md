@@ -54,15 +54,15 @@ Turn [~, "Verto"]
 "Verto"
 ```
 
-这就是 [`Reverse` 的全部实现](Sequence/Tree.vt#L35-L39)。拿页首的标志试试。在 Verto 里，[`(.*)`](document/Language.md#L92-L97) 是由两个比特组成的列表 `[., *]`。`Reverse (.*)` 的结果是 `(*.)`。
+这就是 [`Reverse` 的全部实现](Sequence/Tree.vt#L35-L39)。拿页首的标志试试。在 Verto 里，[`(.*)`](document/Language.md#原子字符和位串) 是由两个比特组成的列表 `[., *]`。`Reverse (.*)` 的结果是 `(*.)`。
 
-再看看[编译器的词法分析器](Compiler/Syntax/Token.vt)。每读到一个词法单元，它就把这个单元放到列表开头。等读到换行符，整行的顺序恰好反了过来。
+再看看[编译器的词法分析器](Compiler/Syntax/Token.vt#L133)。每读到一个词法单元，它就把这个单元放到列表开头。等读到换行符，整行的顺序恰好反了过来。
 
 ```verto
-[[10 : _], word, acc, _] => Reverse Flush [word, acc]
+[[(.*.*....) : _], word, acc, _] => Reverse Flush [word, acc]
 ```
 
-又见到了 `Reverse`。
+这里的 `(.*.*....)` 是换行符 `'\n'` 的八个位，低位在前。又见到了 `Reverse`。
 
 ### Ⅳ · Verto
 
@@ -111,7 +111,7 @@ IFormat [d, a, b12, kind, opcode, fields]
 
 假设 `First` 里存着 `61`。执行这条指令后，`First` 里仍是 `61`，`Second` 里有了 `62`。
 
-回到[词法分析器](Compiler/Syntax/Token.vt)，这两个值对应的 ASCII 字符恰好并排出现。
+回到[词法分析器](Compiler/Syntax/Token.vt#L124-L125)，这两个值对应的 ASCII 字符恰好并排出现。
 
 ```verto
 Lex
@@ -159,7 +159,7 @@ Windows 使用 `.\tool\seed-windows-x64.exe` 和相同的选项。省略目标�
 ./tool/seed-linux-x64 --target RV64I --goal Reverse
 ```
 
-第一条命令生成 `build/LinuxX64/LinuxX64/Reverse` 或 `build/WindowsX64/WindowsX64/Reverse.exe`。输入 `otreV` 得到 `Verto`。这个[示例](Examples/Reverse/Main.vt) 只有一条规则 `Run xs => Flip xs`。它的[工程描述](Examples/Reverse/Project.vt) 从 [Sequence](Sequence/Project.vt) 导入 `Reverse`，在本地取名为 `Flip`。
+第一条命令生成 `build/LinuxX64/LinuxX64/Reverse` 或 `build/WindowsX64/WindowsX64/Reverse.exe`。输入 `otreV`，末尾不加换行，得到 `Verto`。这个[示例](Examples/Reverse/Main.vt) 只有一条规则 `Run xs => Flip xs`。它的[工程描述](Examples/Reverse/Project.vt) 从 [Sequence](Sequence/Project.vt) 导入 `Reverse`，在本地取名为 `Flip`。
 
 第二条命令生成 `build/<宿主>/RV64I/Reverse.elf`。也可以选 `LinuxX64` 或 `WindowsX64`。[构建规则](Build.vt) 通过工程绑定选择指令集、调用约定、系统服务和镜像格式。交叉编译器始终在当前宿主上运行。
 
@@ -168,7 +168,7 @@ Windows 使用 `.\tool\seed-windows-x64.exe` 和相同的选项。省略目标�
 | 想了解什么 | 从哪里读起 |
 | --- | --- |
 | 怎样写出第一条规则？ | [语言与实例](document/Language.md) |
-| Alpha 程序可以依赖哪些行为？ | [语言规范草案](document/Specification.md) · [逐项推导与待决问题](document/Decisions.md) |
+| Alpha 程序可以依赖哪些行为？ | [Alpha 语言规范（已冻结）](document/Specification.md) · [D01–D11 裁定依据](document/Decisions.md) |
 | 工程如何选择入口？ | [工程与自举](document/Project.md) · [Build.vt](Build.vt) |
 | Verto 怎样编译一条规则？ | [编译器入口](Compiler/Main.vt) · [核心替换](Compiler/Core/Rewrite.vt) · [目标代码生成](Compiler/Target/ISA/RV64I/Build.vt) |
 | 什么时候需要读取旧值？ | [机器状态](document/Platform.md) |
@@ -180,6 +180,6 @@ Windows 使用 `.\tool\seed-windows-x64.exe` 和相同的选项。省略目标�
 
 ## 验证
 
-完整回归测试另需 Python 3.9 或更新版本。运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、字节、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
+完整回归测试另需 Python 3.9 或更新版本。在 Linux 上运行 `python3 -Bu test/verify.py`，在 Windows 上运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md#acceptance)。两台原生宿主分别完成不动点验证、种子复现、语言、字节、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
 
-可在命令后加 `smoke`、`language`、`projects`、`layout`、`service`、`heap`、`fixedpoint`、`reproduce` 或 `matrix` 单独验证。修改编译器后，新的不动点可能与旧种子不同。更新种子前请核对差异与跨宿主结果。
+可在命令后加 `smoke`、`language`、`octets`、`projects`、`definitions`、`layout`、`service`、`heap`、`fixedpoint`、`reproduce` 或 `matrix` 单独验证。修改编译器后，新的不动点可能与旧种子不同。更新种子前请核对差异与跨宿主结果。
