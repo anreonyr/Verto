@@ -68,6 +68,22 @@ def protocol(restrictions):
         check(step + b"First (# [., *, put ['A'], put ['B']])" + first, b"AB")
         check(step + b"First (# (Cell { (put ['S']) [put ['A'], put ['B']] }))" + first, b"A")
         check(step + b"First (# [., *, put ['A'], Missing ~, put ['B']])" + first + after, b"A", 1)
+        # Neither the constructor nor an edit group schedules its fields.
+        # Only the consumer chooses the order. Reusing an old field shares it.
+        box = b"""
+@Box [a,b]
+    Deliver => After [a,b]
+    Back => After [b,a]
+    First => a
+    Replace send => $ { b => send "B", a => send "A" }
+    Swap => $ { b => a, a => b }
+    Copy => $ { b => a }
+"""
+        receiver = step + b'Box { b => put "Y", a => put "X" } -> '
+        for call, output in [(b'Deliver', b'XY'), (b'Swap -> Deliver', b'YX'),
+                             (b'Copy -> Deliver', b'X'), (b'Replace put -> First', b'A'),
+                             (b'Replace put -> Deliver', b'AB'), (b'Replace put -> Back', b'BA')]:
+            check(receiver + call + box + after, output)
         fields = b"[_, _, put, _, _, read, publish, run, log, _] => "
         args = ("test",)
         check(fields + b"log ['K']", args=args, error=b"K\n")

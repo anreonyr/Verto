@@ -24,7 +24,11 @@ Descend
     ;; A variable alias exposes one target, the label.
     [~, [?VariableTerm, _], _] => ~
     [~, old, edits] => Edit [old, edits]
-    [hit, _, _] => hit
+    ;; A whole edit cannot redirect an inner target to a later repeat.
+    ;; Check its pattern with the same descent, without reading the value.
+    [hit :: [_ : rest], old, _] => WholeEdit [Descend [~, old, rest], hit]
+
+WholeEdit [~, hit] => hit
 
 ;; Pass the remaining targets to the right. Its fallback is the left
 ;; result with the original right child, or a miss if neither changed.

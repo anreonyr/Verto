@@ -300,6 +300,51 @@ ok('template-binder', '''
         Step _ => $
         Read => [x,y]
 ''', {b'': b'XY', b'Z': b'XZ', b'zw': b'YX'})
+ok('structural-receiver', '''
+    Main [x, y] =>
+        p <- Pair { second => y, first => x }
+        q <- Other { left => x, right => y }
+        [Same [p, q], Same [p, [x, y]], Same [q -> Keep, p],
+         Same [[x, y] -> Turn, [y, x]], Same [q -> Turn, [y, x]]]
+    @Pair [first, second]
+        Keep => $
+        Turn => [second, first]
+    @Other [left, right]
+        Flip => [right, left]
+    Same [x, x] => 'Y'
+    Same _ => 'N'
+''', {b'AB': b'YYYYY', b'AA': b'YYYYY', bytes([0,255]): b'YYYYY'})
+ok('method-pattern', '''
+    Main [key : xs] => xs -> Matches key
+    @Pair [a, b]
+        Matches a => [b]
+        Matches _ => "N"
+''', {b'AAB': b'B', b'BAB': b'N', b'AA': None, b'ABCD': None})
+ok('partial-ordinary', '''
+    Main [which, x] => Read [which, x { # => 'F' }, x { & => 'S' }]
+    Read ['F', a, _] => [#a]
+    Read ['S', a, _] => [&a]
+    Read ['B', _, a] => [&a, #a]
+''', {b'FX': b'F', b'SX': None, b'BX': b'SX'})
+ok('edit-path', '''
+    Main ['I', a] => Out (Inner [[a], a])
+    Main ['L', a] => Out (Left [[a], a])
+    Main ['R', a] => Out (Right [a, [a]])
+    Main ['T', a] => Out (Turn [a, [a]])
+    Main ['A', a] => Alias [a, a]
+    Inner w :: [part :: [x], x] => w { x => 'B' }
+    Left w :: [part :: [x], x] => w { part => ['C'] }
+    Right w :: [x, part :: [x]] => w { part => ['C'], x => 'B' }
+    Turn w :: [x, part :: [x]] => w { x => 'B', part => ['C'] }
+    Alias w :: [first :: x, x] => w { x => 'B' }
+    Out [[a], b] => [a, b]
+    Out [a, [b]] => [a, b]
+''', {b'IA': b'BA', b'LA': b'CA', b'RA': b'BC', b'TA': b'BC', b'AA': b'AB'})
+ok('disjoint-nested', '''
+    Main [a,b] => Out (Edit [[a], b])
+    Edit w :: [part :: [x], y] => w { part => [y], y => x }
+    Out [[x],y] => [x,y]
+''', {b'AB': b'BA', b'AA': b'AA'})
 ok('method-name-shadow', '''
     Main [Read] => Box { value => Read } -> Read
     @Box [value]
@@ -422,7 +467,7 @@ ok('total-edit-lexical', '''
 
 for title, text, ctrl in [
     ('nonexistent-owner', "Main _ => [# (gone { & => 'a', # => 'b' })]", 'total-edit-dead-value'),
-    ('nonexistent-unused-owner', "Main x => x\nUnused _ => gone { # => 0, & => * }", 'total-edit-dead-value'),
+    ('nonexistent-unused-owner', "Main x => x\nUnused _ => gone { # => ., & => * }", 'total-edit-dead-value'),
     ('sibling-owner', "Main xs => xs\n    [a] => [a]\n    _ => a { & => 's', # => 'a' }",'total-edit-lexical'),
     ('rule-as-owner', "Main _ => Other { & => ~, # => * }\nOther x => x",'total-edit-lexical'),
     ('empty-cell','Main _ => Cell {}','cells'),
@@ -463,6 +508,15 @@ for title, text, ctrl in [
     ('inconsistent-arity','Main x => x\n@A [x]\n    F => $\n    F [y] => $','template-binder'),
 ]:
     bad(title, text, ctrl)
+# Resolving part must not move x from inside part to the later equality test.
+for order, edits in enumerate(("part => ['C'], x => 'B'", "x => 'B', part => ['C']")):
+    for depth, pattern in enumerate(("[x]", "[[x]]")):
+        bad(f'overlap-repeat-{depth}-{order}',
+            "Main w :: [part :: " + pattern + ", x] => w { " + edits + " }", 'edit-path')
+bad('hidden-overlap', "Main xs => xs\nUnused w :: [p :: [x], x] => w { p => ~, x => ~ }", 'edit-path')
+bad('projection-as-path', "Main w :: [#x, y] => w { x => y }", 'simple-alias-edit')
+bad('unknown-slot', "Main x => T { a => x, other => ~ }\n@T [a]", 'structural-receiver')
+bad('duplicate-slot', "Main x => T { a => x, a => ~ }\n@T [a]", 'structural-receiver')
 bad('earliest-left','Main _ => Tag [!Apple,!Apple,!Pear,!Pear]\nTag _ => ~','identity-group',65)
 bad('earliest-right','Main _ => Tag [!Pear,!Pear,!Apple,!Apple]\nTag _ => ~','identity-group',80)
 bad('incomplete-body','Main x => x\n    [x1] =>','local-exhaustion',21)
