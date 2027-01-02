@@ -2,41 +2,41 @@
 ;; The words at RSP+112 and RSP+120 survive calls and are outside shadow
 ;; space, the allocator's saves and the dispatch table.
 ReadSelector ~ => [
-    LoadQ [Rcx, PointerAt [Rsp, 48]],
-    Effective [Rdx, PointerAt [Rsp, 120]], ImmediateD [R8, [1, 0, 0, 0]],
-    Effective [R9, PointerAt [Rsp, 40]], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, 32]],
-    StoreQ [Rax, PointerAt [Rsp, 112]], WindowsCall [ReadFile],
-    LoadD [Rax, PointerAt [Rsp, 40]], CompareByte [Rax, 1],
+    LoadQ [Rcx, PointerAt [Rsp, (....**..)]],
+    Effective [Rdx, PointerAt [Rsp, (...****.)]], ImmediateD [R8, [(*.......), (........), (........), (........)]],
+    Effective [R9, PointerAt [Rsp, (...*.*..)]], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, (.....*..)]],
+    StoreQ [Rax, PointerAt [Rsp, (....***.)]], WindowsCall [ReadFile],
+    LoadD [Rax, PointerAt [Rsp, (...*.*..)]], CompareByte [Rax, (*.......)],
     JumpIf [IsDifferent, [IoFailure]]
 ]
 
 ;; Treat the Nth VirtualAlloc as denied. Keep its real call and clobbers.
 AllocationResult ~ => [
-    LoadQ [Rcx, PointerAt [Rsp, 112]], AddByte [Rcx, 1], StoreQ [Rcx, PointerAt [Rsp, 112]],
-    LoadB [Rdx, PointerAt [Rsp, 120]], CompareQ [Rcx, Rdx],
-    SkipIf [IsDifferent, 3], ClearQ [Rax]
+    LoadQ [Rcx, PointerAt [Rsp, (....***.)]], AddByte [Rcx, (*.......)], StoreQ [Rcx, PointerAt [Rsp, (....***.)]],
+    LoadB [Rdx, PointerAt [Rsp, (...****.)]], CompareQ [Rcx, Rdx],
+    SkipIf [IsDifferent, (**......)], ClearQ [Rax]
 ]
 
 ;; A forced failure of a synchronous transfer requests zero real bytes.
 ;; All injected completions go through the production response checks.
 OfferLimit
-    ?ReadFile => LimitFor [5, 6]
-    ?WriteFile => Append [LimitFor [7, 8], [
-        CompareByte [Rax, 10], SkipIf [IsDifferent, 3], ClearQ [R8]
+    ?ReadFile => LimitFor [(*.*.....), (.**.....)]
+    ?WriteFile => Append [LimitFor [(***.....), (...*....)], [
+        CompareByte [Rax, (.*.*....)], SkipIf [IsDifferent, (**......)], ClearQ [R8]
     ]]
 LimitFor [failed, large] => [
-    LoadB [Rax, PointerAt [Rsp, 120]],
-    CompareByte [Rax, 9], SkipIf [IsDifferent, 6], ImmediateD [R8, [1, 0, 0, 0]],
-    CompareByte [Rax, failed], SkipIf [IsDifferent, 3], ClearQ [R8],
-    CompareByte [Rax, large], SkipIf [IsDifferent, 3], ClearQ [R8]
+    LoadB [Rax, PointerAt [Rsp, (...****.)]],
+    CompareByte [Rax, (*..*....)], SkipIf [IsDifferent, (.**.....)], ImmediateD [R8, [(*.......), (........), (........), (........)]],
+    CompareByte [Rax, failed], SkipIf [IsDifferent, (**......)], ClearQ [R8],
+    CompareByte [Rax, large], SkipIf [IsDifferent, (**......)], ClearQ [R8]
 ]
 Reported
-    ?ReadFile => ResultFor [5, 6]
-    ?WriteFile => ResultFor [7, 8]
+    ?ReadFile => ResultFor [(*.*.....), (.**.....)]
+    ?WriteFile => ResultFor [(***.....), (...*....)]
 ResultFor [failed, large] => [
-    LoadB [Rcx, PointerAt [Rsp, 120]],
-    LoadD [Rdx, PointerAt [Rsp, 40]],
-    CompareByte [Rcx, large], SkipIf [IsDifferent, 6], ImmediateD [Rdx, [255, 255, 0, 0]],
-    StoreD [Rdx, PointerAt [Rsp, 40]],
-    CompareByte [Rcx, failed], SkipIf [IsDifferent, 3], ClearQ [Rax]
+    LoadB [Rcx, PointerAt [Rsp, (...****.)]],
+    LoadD [Rdx, PointerAt [Rsp, (...*.*..)]],
+    CompareByte [Rcx, large], SkipIf [IsDifferent, (.**.....)], ImmediateD [Rdx, [(********), (********), (........), (........)]],
+    StoreD [Rdx, PointerAt [Rsp, (...*.*..)]],
+    CompareByte [Rcx, failed], SkipIf [IsDifferent, (**......)], ClearQ [Rax]
 ]

@@ -15,8 +15,7 @@ ReceiveInput finish => Concat [
 
         At [InputNext],
         Cell { InputToken FieldValue [StreamCursor, SavedValue] },
-        Cell { [InputToken, AtomIdentity] InputToken },
-        Cell { [InputToken, SlotTag] AtomTag },
+        Cell { InputToken OctetRoot InputToken },
         CallBlock [AfterClaim, [ClaimSlot]]
     ],
     AttachPair [ClaimedSlot, InputToken, NilValue],
@@ -50,23 +49,42 @@ ValidateBytes finish => Concat [
         When [EqualTo [ObservedTag, NilTag], finish],
         When [NotEqual [ObservedTag, PairTag], [Abort]],
         Cell { LocalValue CurrentValue },
-        Cell { CurrentValue FieldValue [LocalValue, FirstChild] },
-
-        At [CheckAtom]
+        Cell { CurrentValue FieldValue [LocalValue, FirstChild] }
     ],
+    CheckSpine (........),
     ObserveValue ~,
     [
-        When [NotEqual [ObservedTag, AtomTag], [Abort]],
-        Cell { OutputToken FieldValue [CurrentValue, AtomIdentity] },
-        When [NotEqual [FieldValue [OutputToken, AtomInfo], Nothing], [Abort]],
+        When [NotEqual [ObservedTag, NilTag], [Abort]],
         Cell { CurrentValue FieldValue [LocalValue, SecondChild] },
         Go [CheckOutput]
     ]
 ]
 
-;; Already validated atoms can be batched without further observations.
-;; Offered counts the unacknowledged suffix. Only a successful, positive
-;; completion advances its cursor. Retry belongs to the service adapter.
+;; Observe a pair, its bit and only then its tail. A force can collect
+;; the heap, so the parent stays rooted while the head is inspected.
+CheckSpine
+    ~ => ~
+    [_ : more] => Concat [
+        ObserveValue ~,
+        [
+            When [NotEqual [ObservedTag, PairTag], [Abort]],
+            PushFrame [CurrentValue],
+            Cell { CurrentValue FieldValue [CurrentValue, FirstChild] }
+        ],
+        ObserveValue ~,
+        [
+            When [NotEqual [ObservedTag, AtomTag], [Abort]],
+            Cell { OutputToken FieldValue [CurrentValue, AtomIdentity] },
+            When [EqualTo [OutputToken, ClearBit ~], [CheckedBit : more]],
+            When [NotEqual [OutputToken, SetBit ~], [Abort]],
+            At [CheckedBit : more],
+            PopFrame [CurrentValue],
+            Cell { CurrentValue FieldValue [CurrentValue, SecondChild] }
+        ],
+        CheckSpine more
+    ]
+
+;; The full result has been observed. Pack only the granted batch.
 SendOutput finish => [
     At [StartOutput],
     Cell { StreamCursor BufferStart },
@@ -74,8 +92,17 @@ SendOutput finish => [
 
     At [FillOutput],
     When [EqualTo [FieldValue [ActiveArgument, SlotTag], NilTag], [WriteChunk]],
-    Cell { OutputToken FieldValue [ActiveArgument, FirstChild] },
-    Cell { [StreamCursor, SavedValue] FieldValue [OutputToken, AtomIdentity] },
+    Cell { CurrentValue FieldValue [ActiveArgument, FirstChild] },
+    Cell { OutputToken Nothing },
+    At [PackNext],
+    Cell { OutputToken HalfWord OutputToken },
+    Cell { DestinationNode FieldValue [CurrentValue, FirstChild] },
+    When [EqualTo [FieldValue [DestinationNode, AtomIdentity], ClearBit ~], [PackedBit]],
+    Cell { OutputToken RaiseHighBit OutputToken },
+    At [PackedBit],
+    Cell { CurrentValue FieldValue [CurrentValue, SecondChild] },
+    When [NotEqual [FieldValue [CurrentValue, SlotTag], NilTag], [PackNext]],
+    Cell { [StreamCursor, SavedValue] OutputToken },
     Cell { ActiveArgument FieldValue [ActiveArgument, SecondChild] },
     Cell { Offered AdvanceOne Offered },
     Cell { StreamCursor FollowingWord StreamCursor },

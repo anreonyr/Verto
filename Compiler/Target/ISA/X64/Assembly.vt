@@ -10,20 +10,20 @@ AdvanceBytes
         => AdvanceBytes [more, [a, b : Successor high]]
     [[_ : more], cursor :: [_ : _]] => AdvanceBytes [more, Successor cursor]
 
-NearJumpPrefix ~ => [233]
+NearJumpPrefix ~ => [(*..*.***)]
 
 ShortCondition
-    ?IsEqual => 116
-    ?IsDifferent => 117
-    ?IsAtMost => 118
+    ?IsEqual => (..*.***.)
+    ?IsDifferent => (*.*.***.)
+    ?IsAtMost => (.**.***.)
 
 ConditionOpcode
-    ?IsEqual => 132
-    ?IsDifferent => 133
-    ?IsBelow => 130
-    ?IsAtLeast => 131
-    ?IsAtMost => 134
-    ?IsAbove => 135
+    ?IsEqual => (..*....*)
+    ?IsDifferent => (*.*....*)
+    ?IsBelow => (.*.....*)
+    ?IsAtLeast => (**.....*)
+    ?IsAtMost => (.**....*)
+    ?IsAbove => (***....*)
 
 AssembleRows [table, rows] => PlaceRows [rows, table, [.], ~, ~]
 
@@ -34,7 +34,7 @@ PlaceRows
     [[[?NearJump, name] : rest], t, pc, labels, rev]
         => PlaceRelative [NearJumpPrefix ~, name, rest, t, pc, labels, rev]
     [[[?JumpIf, condition, name] : rest], t, pc, labels, rev]
-        => PlaceRelative [[15, ConditionOpcode condition], name, rest, t, pc, labels, rev]
+        => PlaceRelative [[(****....), ConditionOpcode condition], name, rest, t, pc, labels, rev]
     [[[?BodyOffset, d, name] : rest], t, pc, labels, rev]
         => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], With [InlineTarget, name], rest, t, pc, labels, rev]
     [[instruction : rest], t, pc, labels, rev]
@@ -44,13 +44,13 @@ PlaceInstruction [bytes, rest, t, pc, labels, rev]
     => PlaceRows [rest, t, AdvanceBytes [bytes, pc], labels, [With [CopyBytes, bytes] : rev]]
 
 PlaceRelative [prefix, name, rest, t, pc, labels, rev]
-    => PlacedRelative [AdvanceBytes [[0, 0, 0, 0 : prefix], pc], prefix, name, rest, t, labels, rev]
+    => PlacedRelative [AdvanceBytes [[(........), (........), (........), (........) : prefix], pc], prefix, name, rest, t, labels, rev]
 
 PlacedRelative [next, prefix, name, rest, t, labels, rev]
     => PlaceRows [rest, t, next, labels, [With [Rel32, [prefix, name, next]] : rev]]
 
 PlaceImmediate [prefix, link, rest, t, pc, labels, rev]
-    => PlaceRows [rest, t, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, [link, With [CopyBytes, prefix] : rev]]
+    => PlaceRows [rest, t, AdvanceBytes [[(........), (........), (........), (........) : prefix], pc], labels, [link, With [CopyBytes, prefix] : rev]]
 
 OffsetOf [name, labels] => BoundValue [Lookup [name, labels]]
 

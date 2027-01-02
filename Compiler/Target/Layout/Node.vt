@@ -1,12 +1,12 @@
 ;; Each heap slot has a kind, two payload words and an independent
 ;; collector link. A free node owns the former kind word. A certificate
 ;; lives above the kind, which can always be read independently.
-SlotSize ~ => 32
+SlotSize ~ => (.....*..)
 ;; A left shift preserving only the low five bits tests slot alignment.
-SlotAlignmentShift ~ => 59
-HighWord ~ => 32
-KindOffset ~ => 0
-TraceOffset ~ => 24
+SlotAlignmentShift ~ => (**.***..)
+HighWord ~ => (.....*..)
+KindOffset ~ => (........)
+TraceOffset ~ => (...**...)
 
 FieldOffset
     ?SlotTag => KindOffset ~
@@ -20,15 +20,15 @@ FieldOffset
     ?MarkLink => TraceOffset ~
     ?AtomInfo => TraceOffset ~
     ?ProofCounter => SlotSize ~
-    ?LinkTarget => 0
-    ?LiteralToken => 0
-    ?NamedPayload => 0
-    ?SavedValue => 0
+    ?LinkTarget => (........)
+    ?LiteralToken => (........)
+    ?NamedPayload => (........)
+    ?SavedValue => (........)
     ?LastSaved => Neg [WordSize ~]
-    ?SecondSaved => Neg [16]
-    ?ThirdSaved => Neg [24]
+    ?SecondSaved => Neg [(....*...)]
+    ?ThirdSaved => Neg [(...**...)]
 
 ;; Only the top of a frame moves. Slot numbering starts at the oldest
 ;; saved value. These offsets also cover all five saved reader fields.
-FrameOffsets ~ => [0, 8, 16, 24, 32, 40, 48, 56, 64]
+FrameOffsets ~ => [(........), (...*....), (....*...), (...**...), (.....*..), (...*.*..), (....**..), (...***..), (......*.)]
 FrameSpace fields => AtPosition [fields, FrameOffsets ~]

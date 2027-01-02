@@ -49,9 +49,9 @@ Main ~ => [
         [[~, "/Process", ["Project.vt", "Main"]], "Run", "RunProcess"],
         [[~, "/Process/Binding", ["Project.vt", "Main"]], "Connect", "BindProcess"],
         [[~, "./Driver", ["Project.vt", "Main"]], "Drive"],
-        ["ISA", "BuildStream CheckedPlan CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
+        ["ISA", "BuildStream CheckedPlan DepositField CopyRegister Indirect LiteralWords ObtainWord PlanPhase PointerSite PrepareRows RegisterNumber SelectChange SelectTransfer StateImage"]
     ],
-    "TreeImage Definition AttachPair AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate NumericCode ObserveValue PacketIndex Positions Precede RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
+    "TreeImage Definition AttachPair AlignedSite Alphabet BoundValue CodeAt CodeRange DeferLiterals DrivePhases ObtainBits Encode EncodeFields EndTerm FieldOffset Find FrameOffsets FrameSpace HeadOffset Hex HighWord Home IndexLabels InitialRegion Insert Intersects Invert IsZero KindOffset KnownValue Located Lookup Main MaximumRegion Needs Negate ObserveValue PacketIndex Positions Precede RuntimeSteps ScheduleCopies ShortField SlotAlignmentShift SlotSize SplitLow Successor Sum TailOffset Text TraceOffset Unroll Unsigned Wider WindowBase WordSize i12 i13 i21 u12 u20 u32 u5 u6 u64 u8"
 ]
 
 ;; A group and its component files share the same declaration scope.
@@ -65,7 +65,7 @@ Symbols ~ => Words [
     "Neg",
     ;; Syntax
     "AtSign BindAs Bit Block Bound Bracket ProjectedTerm Cell Comma Digit Front ForwardArrow",
-    "ReverseArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Num Space UpdateGroup",
+    "ReverseArrow TokenGroup Hash Hole Id Letter Mark MatchKey NewKey Space UpdateGroup",
     "WordToken Word Grouped Square Braces Amp View LineCut Provide Application KeyRef EditOwner",
     "New",
     ;; Rule
@@ -74,15 +74,15 @@ Symbols ~ => Words [
     "InputRoot HeadPath TailPath Open Leaf BaseHead BaseTail Reserve KeepArg KeepSites",
     "ResumeSites RestoreArg Publish PopHead BeginSlots PairFrom WriteJump TestWord Relay",
     "DropSlots CheckTag CheckNil Nop PopValue Fetch Store CompareTree Complete Far Reloc FarNil",
-    "FarNonempty Address FromHead FromTail GetCode GetSymbol GiveBack Head HeadRef Inspect Invoke",
+    "FarNonempty Address FromHead FromTail GetBits GetSymbol GiveBack Head HeadRef Inspect Invoke",
     "Jump Leaves Left LeftRef Literal MakePair WhenPair FarPair Recur Right RightRef Save Suspend",
     "TailRef WhenNil WhenNonempty Label",
     ;; Compilation
     "Constant Delay Fork Nil Decide PairTest Local LoopStart LoopRow At Go When NotEqual EqualTo",
     "Smaller BackTo CallBlock Commit FieldValue Quarter",
     ;; Machine
-    "RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord WordLiteral",
-    "IndirectLocation PointerLocation Passive Witness Specializing IncomingForm PendingEquality",
+    "RegisterLocation PlatformIssue WindowLocation Prior Current PlusWord PackedBits WordLiteral",
+    "IndirectLocation PointerLocation Passive Witness Specializing SourceBit IncomingForm PendingEquality",
     "PlannedPhases ReadAccess WriteAccess",
     ;; Runtime
     "FirstFree NextFree ClaimedSlot Frontier CurrentLimit AfterClaim SlotAfter MarkLink",
@@ -99,10 +99,10 @@ Symbols ~ => Words [
     "ResumeAfter PushFrame PopFrame DropFrame InspectValue OpenDelay PublishValue PublishPair",
     "RestoreDelay GivePair ReturnPair DeferredEntry PublishKind ClearDelayArgument",
     "ClearDeferredEntry WalkTree WalkHead WalkComplete WalkReturn WalkTail ContinueWalk",
-    "FinishWalk IsHead Confirmed NextProof ProofCounter CompareValues CompareFlat CompareHeads",
+    "FinishWalk IsHead Confirmed NextProof OctetBase ClearBit SetBit OctetWidth HalfWord LowBit RaiseHighBit OctetRoot StartOctet NextBit EndOctet BitReady TestBits ProofCounter CompareValues CompareFlat CompareHeads CompareAtoms CompareTails",
     "LeftTree LeftKind RightKind LeftChild RightChild EqualValues DifferentValues CompareNested",
     "CompareNodes OpenLeft OpenRight SameNode EqualSubtree DifferentSubtree ResolveTail",
-    "InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadAtom",
+    "InspectChildren LeaveComparison ConfirmPair FailedGuard AdvanceOne ProofOverflow ReadBitsValue",
     "ReadLiteral ReadNamedAtom ReadNamedHead ReadHead TailReader TestAtom TestIdentity",
     "TestMismatch MatchAtom MakeLeaf SingletonSlot NamedPayload Request InputChunk OutputChunk CloseStream",
     "StopProcess InputToken",

@@ -8,10 +8,3 @@ SplitFields
 
 ;; Fields are written most significant bit first. Only the octets reverse.
 LittleEndian [fields] => SplitFields [Concat fields, ~]
-
-;; Each code shares its possible fields. Only the selected view is forced.
-;; Wide displacements already carry a magnitude as a bit string.
-Fields alphabet => [alphabet, [Numbers ~, ~, ~]]
-Numbers ~ => Map [FieldEntry, PacketIndex [CodeRange ~, (........)]]
-FieldEntry [n : low] => FieldViews [n, u8 Reverse low]
-FieldViews [n, b8] => [n, [u5 b8, i12 b8, i12 [Neg, b8]]]

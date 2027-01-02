@@ -2,7 +2,7 @@
 
 IncomingCells
     ~ => ~
-    [?PairTerm, site, rest] => PairTerm [PairTerm [AtomTerm [[249, 1]], PairTerm [site, IncomingForm [site]]], IncomingCells rest]
+    [?PairTerm, site, rest] => PairTerm [PairTerm [AtomTerm [[(*..*****), (*.......)]], PairTerm [site, IncomingForm [site]]], IncomingCells rest]
 
 ;; Each phase is an ordered list of simultaneous demands. A semicolon
 ;; tree is the platform's explicit publication boundary, not a language
@@ -16,7 +16,7 @@ StateDecision [job :: [entry, rules, cells, mapping], facts]
 TargetPhases [result, target, job] => DecidePhases [StatePhases [result, target], target, job]
 DecidePhases [phases, target, job] => PendingTest [StateIssue phases, phases, target, job]
 PendingTest
-    [0, phases, _, _] => PlannedPhases [phases]
+    [(........), phases, _, _] => PlannedPhases [phases]
     [[?PendingEquality, a, b], _, target, job]
         => CompareOperands [[ContentSource [a, target], ContentSource [b, target]], [a, b], target, job]
     [n, _, _, _] => PlatformIssue [n]
@@ -27,19 +27,49 @@ PendingTest
 CompareOperands [values, test, target, job]
     => KnownOperands [StateIssue values, values, test, target, job]
 KnownOperands
-    [0, pair :: [x, y], [a, b], [_, _, facts], job]
-        => DecideOperands [SameTree [x, y], pair, StateDecision [job, [[a, b, Yes] : facts]], StateDecision [job, [[a, b, No] : facts]]]
+    [(........), pair :: [x, y], [a, b], [_, _, facts], job]
+        => DecideOperands [SameTree [x, y], pair, [a, b], StateDecision [job, [[a, b, Yes] : facts]], StateDecision [job, [[a, b, No] : facts]]]
     [signal :: [?PendingEquality, _, _], _, _, target, job] => PendingTest [signal, ~, target, job]
     [n, _, _, _, _] => PlatformIssue [n]
 DecideOperands
-    [?Yes, _, same, _] => same
-    [?No, pair, same, diff] => Fork [pair, same, diff]
+    [?Yes, _, _, same, _] => same
+    [?No, pair, [[?SourceBit, _, _], b], same, diff]
+        => JoinGuard [pair, b, same, diff]
+    [?No, pair, _, same, diff] => Fork [pair, same, diff]
+
+;; The children are already ordered decisions. Fuse only successive
+;; positions on the same saved word with an identical failure arm.
+;; No expression or later mapping is opened to discover a prefix.
+JoinGuard
+    [pair :: [[?PackedBits, _, [[src, skip, _, ~]]], right], b,
+        next :: [?Fork, [[?PackedBits, _, [[src, [. : skip], [. : trim], ~]]], tail], yes, no], no]
+        => JoinedGuard [JoinRight [b, right, tail, trim], src, skip, trim, yes, no, pair, next]
+    [pair, _, yes, no] => Fork [pair, yes, no]
+
+JoinRight
+    [[?AtomTerm, ['.']], _, [?WordLiteral, bits], trim] => [WordLiteral [u64 [. : AfterTrim [[. : trim], bits]]]]
+    [[?AtomTerm, ['*']], _, [?WordLiteral, bits], trim] => [WordLiteral [u64 [* : AfterTrim [[. : trim], bits]]]]
+    [[?SourceBit, _, _], [?PackedBits, _, [[src, skip, _, ~]]],
+        [?PackedBits, _, [[src, [. : skip], [. : trim], ~]]], trim] => [GuardWord [src, skip, trim]]
+    _ => ~
+AfterTrim
+    [~, bits] => bits
+    [[_ : n], [_ : bits]] => AfterTrim [n, bits]
+GuardWord
+    [src, ~, ~] => src
+    [src, skip, trim] => PackedBits [WordWidth ~, [[src, skip, trim, ~]]]
+JoinedGuard
+    [[right], src, skip, trim, yes, no, _, _] => Fork [[GuardWord [src, skip, trim], right], yes, no]
+    [~, _, _, _, _, no, pair, next] => Fork [pair, next, no]
 
 
 StatePhases
-    [[?PairTerm, [?AtomTerm, [53, 57]], [?PairTerm, batch, [?PairTerm, next, ~]]], target]
-        => [ResultCells [batch, target] : StatePhases [next, target]]
+    [result :: [?PairTerm, head, _], target] => PhaseHead [ClosedOctet head, result, target]
     [result, target] => [ResultCells [result, target]]
+PhaseHead
+    [[';'], [?PairTerm, _, [?PairTerm, batch, [?PairTerm, next, ~]]], target]
+        => [ResultCells [batch, target] : StatePhases [next, target]]
+    [_, result, target] => [ResultCells [result, target]]
 
 ResultCells
     [~, _] => ~
@@ -47,11 +77,11 @@ ResultCells
     [stop :: [?PlatformIssue, _], _] => stop
     [[?PairTerm, stop :: [?PendingEquality, _, _], _], _] => stop
     [[?PairTerm, stop :: [?PlatformIssue, _], _], _] => stop
-    [[?PairTerm, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, site, form]], rest], target]
+    [[?PairTerm, [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, site, form]], rest], target]
         => [ResultCell [site, form, target] : ResultCells [rest, target]]
-    [[?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, site, form]], target]
+    [[?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, site, form]], target]
         => [ResultCell [site, form, target]]
-    _ => [[PlatformIssue [1], PlatformIssue [1]]]
+    _ => [[PlatformIssue [(*.......)], PlatformIssue [(*.......)]]]
 
 ;; Passing an unchanged read-only input to a probe does not request
 ;; a write. Restoring that input after a prior overwrite would do so.

@@ -119,7 +119,7 @@ def cases():
 def verify(image, compile_program, run):
     rules = Path('Compiler/Core/Rewrite.vt').read_bytes()
     checks = Path(__file__).with_name('Endpoints.vt').read_bytes()
-    image.write_bytes(compile_program(b'\n' + rules + b'\n' + checks))
+    image.write_bytes(compile_program(b'LeafA LeafB LeafC\n' + rules + b'\n' + checks))
     image.chmod(0o755)
     finite = unbounded = 0
     for op, value in cases():

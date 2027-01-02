@@ -18,7 +18,7 @@ ProcessStart ~ => [
 
 ;; A block occupies the eight scratch words preceding the Nil value.
 ;; One token per word keeps the original byte service compatible.
-ServiceWidth ~ => 8
+ServiceWidth ~ => (...*....)
 
 ;; This target provides the byte stream only. There is no host command line.
 SystemService
@@ -32,7 +32,7 @@ SystemService
     request => RegionService request
 
 ProcessExit success => [
-    Addi [Result, Zero, Branch [success, 0, 1]],
-    Addi [System, Zero, 93],
+    Addi [Result, Zero, Branch [success, (........), (*.......)]],
+    Addi [System, Zero, (*.***.*.)],
     Ecall
 ]

@@ -1,9 +1,13 @@
 ;; Specialize known structure without reading an unobserved machine location.
 
-;; During state specialization an incoming Form denotes the canonical
-;; unsigned decimal Name of the corresponding machine word. It is atomic,
-;; even though we do not yet know its spelling. No other value interpreter
-;; sees a IncomingForm. Keep the same ordered Search and lazy Substitute protocol.
+;; Incoming words share the ordinary pair spine. Only the leaves refer
+;; to a Site and a position. No mapping or load is needed for a split.
+WordWidth ~ => (................................................................)
+WordSpine site => MoreBits [site, ~, WordWidth ~]
+MoreBits
+    [_, _, ~] => ~
+    [site, skip, [. : rest]] => PairTerm [SourceBit [site, skip], MoreBits [site, [. : skip], rest]]
+
 RunTarget [program :: #[_ : _], name, args, facts]
     => FinishRow [[program, Specializing [facts]], [AtomTerm [name] : args]]
 TryTarget row => Search [TargetMatch, TargetSelection, TargetExhausted, row]
@@ -14,8 +18,8 @@ TargetSelection
 
 TargetExhausted
     [ctx, [?PairTerm, [?PairTerm, key, _], args]] => TargetExhausted [ctx, PairTerm [key, args]]
-    [[program, _], [?PairTerm, [?AtomTerm, name], args]] => Choose [Definition [name, program], PlatformIssue [8], PairTerm [AtomTerm [name], args]]
-    _ => PlatformIssue [8]
+    [[program, _], [?PairTerm, [?AtomTerm, name], args]] => Choose [Definition [name, program], PlatformIssue [(...*....)], PairTerm [AtomTerm [name], args]]
+    _ => PlatformIssue [(...*....)]
 
 ;; A capture is irrefutable and must never inspect its argument.
 ;; On a real test, a pending comparison suspends the whole decision,
@@ -27,6 +31,8 @@ TargetMatch
     row :: [[?VariableTerm, name], _, [_, table] : _] => BindTarget [Find [name, table] : row]
     [_, stop :: [?PendingEquality, _, _] : _] => stop
     [_, stop :: [?PlatformIssue, _] : _] => stop
+    [pat :: [?PairTerm, _, _], [?IncomingForm, site] : state]
+        => TargetMatch [pat, WordSpine site : state]
     [[?PairTerm, a, b], [?PairTerm, x, y], env : rest] => TargetMatch [a, x, env, b, y : rest]
     [~, ~ : state] => Advance [TargetMatch, state]
     [k :: [?AtomTerm, _], x, env :: [[?Specializing, facts], _] : rest]
@@ -44,9 +50,10 @@ ContinueTest
     [signal, _] => signal
 
 TargetView
-    [?View, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, _, f]]] => f
+    [?View, [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, _, f]]] => f
     [_, item] => TargetNormal TargetLeaves [item, ~]
 TargetLeaves
+    [[?IncomingForm, site], tail] => TargetLeaves [WordSpine site, tail]
     [~, tail] => tail
     [[?PairTerm, a, b], tail] => TargetLeaves [a, TargetLeaves [b, tail]]
     [stop :: [?PendingEquality, _, _], _] => stop
@@ -62,7 +69,7 @@ ClosedLeaves
     [stop, _] => stop
 
 ;; Repetition compares complete subtrees. Test the left child first.
-;; A noncanonical decimal spelling remains a distinct ordinary Name.
+;; Unopened whole words can use a single physical comparison.
 TargetEqual
     [stop :: [?PendingEquality, _, _], _, _] => stop
     [stop :: [?PlatformIssue, _], _, _] => stop
@@ -72,20 +79,28 @@ TargetEqual
     [[?AtomTerm, a], [?AtomTerm, b], _] => SameTree [a, b]
     [~, ~, _] => Yes
     [a :: [?IncomingForm, _], b :: [?IncomingForm, _], facts] => IfSame [[a, b], Yes, RecallTest [a, b, facts]]
-    [a :: [?IncomingForm, _], [?AtomTerm, text], facts] => LiteralTest [a, text, facts]
-    [[?AtomTerm, text], a :: [?IncomingForm, _], facts] => LiteralTest [a, text, facts]
+    [[?IncomingForm, site], b :: [?PairTerm, _, _], facts] => TargetEqual [WordSpine site, b, facts]
+    [a :: [?PairTerm, _, _], [?IncomingForm, site], facts] => TargetEqual [a, WordSpine site, facts]
+    [a :: [?SourceBit, _, _], b :: [?SourceBit, _, _], facts] => IfSame [[a, b], Yes, BitTest [a, b, facts]]
+    [a :: [?SourceBit, _, _], [?AtomTerm, key], facts] => BitLiteral [a, key, facts]
+    [[?AtomTerm, key], a :: [?SourceBit, _, _], facts] => BitLiteral [a, key, facts]
     _ => No
 NextTest
     [?Yes, next] => next
     [stop, _] => stop
-LiteralTest
-    [_, [48, _ : _], _] => No
-    [_, [45 : _], _] => No
-    [a, text, facts] => ValidTest [WordNumber text, a, text, facts]
-ValidTest
-    [[?WordLiteral, _], a, text, facts] => RecallTest [a, AtomTerm [text], facts]
+BitLiteral
+    [a, ['.'], facts] => BitTest [a, AtomTerm [['.']], facts]
+    [a, ['*'], facts] => BitTest [a, AtomTerm [['*']], facts]
     _ => No
+Opposite
+    ?Yes => No
+    ?No => Yes
+    stop => stop
+BitTest [a, b, facts] => RecallTest [a, b, facts]
+
 RecallTest
     [a, b, ~] => PendingEquality [a, b]
+    [[?SourceBit, site, pos], [?AtomTerm, key], [[[?SourceBit, site, pos], [?AtomTerm, old], answer] : _]]
+        => IfSame [[key, old], answer, Opposite answer]
     [a, b, [[x, y, answer] : rest]]
         => IfSame [[[a, b], [x, y]], answer, IfSame [[[b, a], [x, y]], answer, RecallTest [a, b, rest]]]

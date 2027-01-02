@@ -12,7 +12,7 @@ EntryTable ~ => Concat [
         [[Suspend], [MakeSuspension]],
         [[Inspect], [InspectValue]],
         [[Complete], [WalkTree]],
-        [[GetCode], [ReadAtom]],
+        [[GetBits], [ReadBitsValue]],
         [[GetSymbol], [ReadNamedAtom]],
         [[Literal, LiteralHead], [ReadHead]],
         [[GetSymbol, SymbolHead], [ReadNamedHead]],
@@ -24,7 +24,7 @@ EntryTable ~ => Concat [
     ]],
     [
         Label [PopHead],
-        Jalr [Zero, Return, 0],
+        Jalr [Zero, Return, (........)],
         Label [FarPair],
         Beq [First, PairTag, Label [FarSkip]],
         Jal [Zero, Label [ReturnFar]],
@@ -34,8 +34,8 @@ EntryTable ~ => Concat [
         Label [FarNonempty],
         Bne [First, NilTag, Label [FarSkip]],
         Label [ReturnFar],
-        Ld [Second, Return, 0],
-        Jalr [Zero, Second, 0],
+        Ld [Second, Return, (........)],
+        Jalr [Zero, Second, (........)],
         Label [FarSkip],
         Jalr [Zero, Return, NextPacket]
     ]

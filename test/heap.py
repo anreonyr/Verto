@@ -33,8 +33,8 @@ def sharing(root):
 
 
 def limited(root):
-    compiler = variant.compiler(root, "Compiler/Target/System/Quota.vt", b"""InitialRegion ~ => [64,0,0,0,0,0,0,0]
-MaximumRegion ~ => [0,4,0,0,0,0,0,0]
+    compiler = variant.compiler(root, "Compiler/Target/System/Quota.vt", b"""InitialRegion ~ => [(......*.),(........),(........),(........),(........),(........),(........),(........)]
+MaximumRegion ~ => [(........),(..*.....),(........),(........),(........),(........),(........),(........)]
 """)
     variant.instrument(root)
     traced = save(root / ("bounded" + SUFFIX), project(COMPILER, HOST, root)[0])

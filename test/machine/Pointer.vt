@@ -1,12 +1,12 @@
 
 ;; Two pointer registers. The first is overwritten before either load.
 ;; Both loads must occur after updating the pointer.
-Platform ~ => [['p', 'q', 'a', 'b'], [7, 11, 12, 13, 14], [7]]
-Location 'p' => ['R', 9]
-Location 'q' => ['R', 15]
-Location 'a' => ['R', 5]
-Location 'b' => ['R', 6]
-Location ['*', address] => ['D', address, 8]
+Platform ~ => [['p', 'q', 'a', 'b'], [(***.....), (**.*....), (..**....), (*.**....), (.***....)], [(***.....)]]
+Location 'p' => ['R', (*..*....)]
+Location 'q' => ['R', (****....)]
+Location 'a' => ['R', (*.*.....)]
+Location 'b' => ['R', (.**.....)]
+Location ['*', address] => ['D', address, (...*....)]
 Location _ => ~
 
 Main [p, q, a, b] =>

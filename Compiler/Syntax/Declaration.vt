@@ -49,11 +49,11 @@ CheckTables
         [[_ : rest], shapes, methods, #[_ : _]]
 
 VerifiedTables [?Yes, groups, shapes, methods]
-    => Append [TreeAccessors Id [[249, 4]], Append [ImplicitEntry [Find [[82, 101, 103, 105, 115, 116, 101, 114, 115], shapes]], LowerGroups [groups, shapes, methods]]]
+    => Append [TreeAccessors Id [[(*..*****), (..*.....)]], Append [ImplicitEntry [Find [['R', 'e', 'g', 'i', 's', 't', 'e', 'r', 's'], shapes]], LowerGroups [groups, shapes, methods]]]
 
 ;; @Registers declares a platform receiver. Pass only its arity to the
 ;; target. The spelling of an individual field never supplies a location.
-RegisterArityName ~ => [249, 7]
+RegisterArityName ~ => [(*..*****), (***.....)]
 ImplicitEntry
     [~] => ~
     [[fields]] => [[[Id [RegisterArityName ~], TokenGroup [~]], [TokenGroup [Map [EmptySlot, fields]]]]]
@@ -72,6 +72,6 @@ TreeRules
 
 Receiver
     [~, args, ~, ctx] => TreeTerm [args, Left, ctx]
-    [[_, fields], ~, [[_, ?No]], _] => [Id [[249, 0]], BindAs, TokenGroup [fields]]
+    [[_, fields], ~, [[_, ?No]], _] => [Id [[(*..*****), (........)]], BindAs, TokenGroup [fields]]
     [[_, fields], args, [[_, ?Yes]], ctx]
-        => [TokenGroup [[Id [[249, 0]], BindAs, TokenGroup [fields] : TreeTerm [args, Left, ctx]]]]
+        => [TokenGroup [[Id [[(*..*****), (........)]], BindAs, TokenGroup [fields] : TreeTerm [args, Left, ctx]]]]

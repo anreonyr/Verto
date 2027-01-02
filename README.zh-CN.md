@@ -56,7 +56,7 @@ Turn [~, "Verto"]
 
 这就是 [`Reverse` 的全部实现](Sequence/Tree.vt#L35-L39)。拿页首的标志试试。在 Verto 里，[`(.*)`](document/Language.md#L92-L97) 是由两个比特组成的列表 `[., *]`。`Reverse (.*)` 的结果是 `(*.)`。
 
-再看看[编译器的词法分析器](Compiler/Syntax/Token.vt#L154-L157)。每读到一个词法单元，它就把这个单元放到列表开头。等读到换行符，整行的顺序恰好反了过来。
+再看看[编译器的词法分析器](Compiler/Syntax/Token.vt)。每读到一个词法单元，它就把这个单元放到列表开头。等读到换行符，整行的顺序恰好反了过来。
 
 ```verto
 [[10 : _], word, acc, _] => Reverse Flush [word, acc]
@@ -87,12 +87,12 @@ Turn [~, "Verto"]
 在 Verto 里，一条机器指令长什么样？
 
 ```verto
-Addi [Second, First, 1]
+Addi [Second, First, (*.......)]
 ```
 
 取出 `First` 中的值，加一，把结果写入 `Second`。
 
-[RISC-V 编码器](Compiler/Target/ISA/RV64I/Encode.vt#L68) 读这条指令，就像 `Turn` 读列表一样。匹配一个模式，再把各部分重新排列。
+[RISC-V 编码器](Compiler/Target/ISA/RV64I/Encode.vt) 读这条指令，就像 `Turn` 读列表一样。匹配一个模式，再把各部分重新排列。
 
 ```verto
 [[?Addi, d, a, k], fields]
@@ -102,7 +102,7 @@ IFormat [d, a, b12, kind, opcode, fields]
     => LittleEndian [[b12, Register [a, fields], kind, Register [d, fields], opcode]]
 ```
 
-留意那个 `1`。它在 `Addi` 里排在**最后**。等到指令字交给 [`LittleEndian`](Compiler/Target/ISA/RV64I/Fields.vt#L5-L10) 时，表示它的十二个比特却排在了**最前面**。
+留意那个 `(*.......)`。它在 `Addi` 里排在**最后**。等到指令字交给 [`LittleEndian`](Compiler/Target/ISA/RV64I/Fields.vt#L5-L10) 时，表示它的十二个比特却排在了**最前面**。
 
 | `b12` | [`First`](Compiler/Target/ABI/Registers.vt#L7) | `kind` | [`Second`](Compiler/Target/ABI/Registers.vt#L7) | `opcode` |
 | --- | --- | --- | --- | --- |
@@ -111,11 +111,11 @@ IFormat [d, a, b12, kind, opcode, fields]
 
 假设 `First` 里存着 `61`。执行这条指令后，`First` 里仍是 `61`，`Second` 里有了 `62`。
 
-回到[词法分析器](Compiler/Syntax/Token.vt#L145-L146)，这两个数恰好并排出现。
+回到[词法分析器](Compiler/Syntax/Token.vt)，这两个值对应的 ASCII 字符恰好并排出现。
 
 ```verto
 Lex
-    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
+    [['=', '>' : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
 ```
 
 在 ASCII 中，61 是 `=`，62 是 `>`。
@@ -173,13 +173,13 @@ Windows 使用 `.\tool\seed-windows-x64.exe` 和相同的选项。省略目标�
 | Verto 怎样编译一条规则？ | [编译器入口](Compiler/Main.vt) · [核心替换](Compiler/Core/Rewrite.vt) · [目标代码生成](Compiler/Target/ISA/RV64I/Build.vt) |
 | 什么时候需要读取旧值？ | [机器状态](document/Platform.md) |
 | 尚未完成的替换如何共享？ | [运行时](document/Runtime.md) |
-| 指令怎样变成位串？ | [指令选择](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [编码](Compiler/Target/ISA/RV64I/Encode.vt#L91-L92) |
+| 指令怎样变成位串？ | [指令选择](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [编码](Compiler/Target/ISA/RV64I/Encode.vt) |
 | Verto 怎样读自己的源码？ | [词法分析](Compiler/Syntax/Token.vt) · [源码解析](Compiler/Syntax/Source.vt) |
 
 `Core`、名称表、位串编码和 `Cell` 都在编译器内部实现。各工程从 `Sequence` 显式导入所需的操作。Verto 不会隐式加载标准库。
 
 ## 验证
 
-完整回归测试另需 Python 3.9 或更新版本。运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
+完整回归测试另需 Python 3.9 或更新版本。运行 `python -Bu test/verify.py` 做[完整验证](document/Targets.md)。两台原生宿主分别完成不动点验证、种子复现、语言、字节、工程、布局、服务、堆与机器状态回归，并互相核对编译结果。RV64I 仅做交叉输出和静态检查。
 
 可在命令后加 `smoke`、`language`、`projects`、`layout`、`service`、`heap`、`fixedpoint`、`reproduce` 或 `matrix` 单独验证。修改编译器后，新的不动点可能与旧种子不同。更新种子前请核对差异与跨宿主结果。

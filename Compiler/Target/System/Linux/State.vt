@@ -12,7 +12,7 @@ ReadStatePacket ~ => Concat [
     AcceptState Rdx
 ]
 
-FinalStatus status => [ImmediateD [R12, [status, 0, 0, 0]], NearJump [[ReturnState]]]
+FinalStatus status => [ImmediateD [R12, [status, (........), (........), (........)]], NearJump [[ReturnState]]]
 
 ;; x17 is a logical ABI word. The x86-64 exit syscall gets the actual
 ;; process status in RDI after every byte has been acknowledged.

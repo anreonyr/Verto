@@ -2,7 +2,7 @@
 
 ;; Independent input observes heads up to its explicit platform, or
 ;; through the end when absent. An empty key cannot name a rule.
-Standalone [rules, names] => SourceEntry EntryProgram [[77, 97, 105, 110], rules, names]
+Standalone [rules, names] => SourceEntry EntryProgram [['M', 'a', 'i', 'n'], rules, names]
 SourceEntry [entry, rules, names, key]
     => [entry, rules, names, Choose [Definition [key, rules], key, ~]]
 
@@ -12,41 +12,41 @@ SourceEntry [entry, rules, names, key]
 Endpoint payload => [[[~]], [[~, [~], [~]]] : payload]
 Build request => Accepted CompilePacket request
 CompilePacket [entry : program] => ProgramImage Settle [Endpoint entry : Endpoint program]
-Accepted [0 : code] => code
+Accepted [(........) : code] => code
 
 Explanation
-    [0 : _] => "OK"
-    [1] => "E01 invalid platform signature"
-    [2] => "E02 unmapped site or undefined read"
-    [3] => "E03 read only or reserved location"
-    [4] => "E04 overlapping writes conflict"
-    [5] => "E05 no free temporary register"
-    [6] => "E06 invalid width alignment or displacement"
-    [7] => "E07 unsupported or overflowing word"
-    [8] => "E08 exhausted selected machine rule"
-    [9] => "E09 unresolved dynamic conflict"
+    [(........) : _] => "OK"
+    [(*.......)] => "E01 invalid platform signature"
+    [(.*......)] => "E02 unmapped site or undefined read"
+    [(**......)] => "E03 read only or reserved location"
+    [(..*.....)] => "E04 overlapping writes conflict"
+    [(*.*.....)] => "E05 no free temporary register"
+    [(.**.....)] => "E06 invalid width alignment or displacement"
+    [(***.....)] => "E07 unsupported or overflowing word"
+    [(...*....)] => "E08 exhausted selected machine rule"
+    [(*..*....)] => "E09 unresolved dynamic conflict"
 
 Keys
     ~ => ~
-    [k : rest] => Append [k, [0 : Keys rest]]
+    [k : rest] => Append [k, [(........) : Keys rest]]
 
 Escape
-    [~, tail] => [0, 0 : tail]
-    [[0 : rest], tail] => [0, 1 : Escape [rest, tail]]
+    [~, tail] => [(........), (........) : tail]
+    [[(........) : rest], tail] => [(........), (*.......) : Escape [rest, tail]]
     [[x : rest], tail] => [x : Escape [rest, tail]]
 
 ;; A missing file batch or a generator request is a complete reply for
 ;; this round. Only the selected root supplies the final image or text.
-RequestFiles missing => [1 : Keys Reverse missing]
-RunProducer [[key, data], program] => [2 : Append [key, [0 : Escape [data, Build program]]]]
-ImageReply program => [0 : Build program]
-Explain program => Text [Explanation CompilePacket program, Alphabet [CodeRange ~]]
+RequestFiles missing => [(*.......) : Keys Reverse missing]
+RunProducer [[key, data], program] => [(.*......) : Append [key, [(........) : Escape [data, Build program]]]]
+ImageReply program => [(........) : Build program]
+Explain program => Text [Explanation CompilePacket program, Ascii]
 
 Platform ~ => Start
 Start services => RunProcess [Drive, services]
 
 Main
-    [2, 1 : request] => Demand [request, Explain]
-    [2 : src] => Explain Standalone ReadProgram src
-    [1 : request] => Demand [request, ImageReply]
+    [(.*......), (*.......) : request] => Demand [request, Explain]
+    [(.*......) : src] => Explain Standalone ReadProgram src
+    [(*.......) : request] => Demand [request, ImageReply]
     src => Build Standalone ReadProgram src

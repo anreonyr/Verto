@@ -8,10 +8,10 @@ CompileAll [rows, names] => EmitRows [rows, names, ~]
 EmitRows
     [~, _, _] => ~
     [[[[[?Id, head : _] : args], [[?Block, expr, arms]]] : rest], names, ordinal]
-        => Append [RootTable [Identity [head, names], args, expr, arms, names, ordinal], EmitRows [rest, names, [1 : ordinal]]]
+        => Append [RootTable [Identity [head, names], args, expr, arms, names, ordinal], EmitRows [rest, names, [(*.......) : ordinal]]]
     [[row : rest], names, ordinal] => [Define [row, names] : EmitRows [rest, names, ordinal]]
 
-CaseKey [name, ordinal] => [251 : Append [ordinal, [0 : name]]]
+CaseKey [name, ordinal] => [(**.*****) : Append [ordinal, [(........) : name]]]
 
 CaseTree [args, names, start] => Numbered [Single Template ReadResolve [args, Left, ~, names], start]
 
@@ -33,9 +33,9 @@ ExtendCase [tree, locals, outer] => ExtendNames [locals, outer, PrivateSites [tr
 
 PrivateSites
     [[?PairTerm, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
-    [[?WholePattern, key :: [0 : _], item], env] => PrivateSites [item, [[key, item] : env]]
+    [[?WholePattern, key :: [(........) : _], item], env] => PrivateSites [item, [[key, item] : env]]
     [[?WholePattern, _, item], env] => PrivateSites [item, env]
-    [[?VariableTerm, key :: [0 : _]], env] => [[key, VariableTerm [key]] : env]
+    [[?VariableTerm, key :: [(........) : _]], env] => [[key, VariableTerm [key]] : env]
     [_, env] => env
 
 ExtendNames
@@ -54,10 +54,10 @@ TableBody [key, expr, arms, names, env]
 ReadArms
     [~, _, _, _, _] => ~
     [[[pat, rhs] : rest], names, env, key, slot]
-        => [ReadArm [pat, rhs, Enclose [Decl [rhs, InnerKey, Decl [pat, InnerKey, [~, ~]]], names], env, CaseKey [key, slot]] : ReadArms [rest, names, env, key, [1 : slot]]]
+        => [ReadArm [pat, rhs, Enclose [Decl [rhs, InnerKey, Decl [pat, InnerKey, [~, ~]]], names], env, CaseKey [key, slot]] : ReadArms [rest, names, env, key, [(*.......) : slot]]]
 
 ReadArm [pat, rhs, names, env, key]
-    => ArmTree [CaseTree [pat, names, [2 : key]], rhs, names, env, key]
+    => ArmTree [CaseTree [pat, names, [(.*......) : key]], rhs, names, env, key]
 
 ArmTree [tree, rhs, names, env, key] => ArmNames [tree, Index [tree, ~], rhs, names, env, key]
 ArmNames [tree, locals, rhs, names, env, key]

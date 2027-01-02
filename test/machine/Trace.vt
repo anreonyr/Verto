@@ -1,8 +1,8 @@
 ;; Append records after the normal 4352-byte output. R11 is dead between
 ;; selected rows. The two service implementations keep this region local.
 TraceRow
-    [?ReadWindow, to, _, width] => Append [AccessLog [1, width], RegisterLog to]
-    [?WriteWindow, _, _, width] => AccessLog [2, width]
+    [?ReadWindow, to, _, width] => Append [AccessLog [(*.......), width], RegisterLog to]
+    [?WriteWindow, _, _, width] => AccessLog [(.*......), width]
     [?CopyWord, to, _] => RegisterLog to
     [?WordIndex, to, _] => RegisterLog to
     [?LoadConstant, to, _] => RegisterLog to
@@ -11,17 +11,17 @@ TraceRow
     _ => ~
 
 CheckRoom ~ => [
-    Effective [Rcx, DirectAt [Rbx, [0, 24, 0, 0]]],
+    Effective [Rcx, DirectAt [Rbx, [(........), (...**...), (........), (........)]]],
     CompareQ [R11, Rcx], JumpIf [IsAtLeast, [IoFailure]]
 ]
 AccessLog [direction, width] => Append [CheckRoom ~, [
-    ImmediateD [Rcx, [direction, width, 0, 0]],
-    StoreQ [Rcx, PointerAt [R11, 0]], StoreQ [Rdx, PointerAt [R11, 8]],
-    StoreQ [Rax, PointerAt [R11, 16]], AddByte [R11, 24]
+    ImmediateD [Rcx, [direction, width, (........), (........)]],
+    StoreQ [Rcx, PointerAt [R11, (........)]], StoreQ [Rdx, PointerAt [R11, (...*....)]],
+    StoreQ [Rax, PointerAt [R11, (....*...)]], AddByte [R11, (...**...)]
 ]]
 RegisterLog to => Append [CheckRoom ~, [
-    ImmediateD [Rcx, [0, to, 0, 0]],
-    StoreQ [Rcx, PointerAt [R11, 0]], ClearQ [Rcx],
-    StoreQ [Rcx, PointerAt [R11, 8]], StoreQ [Rax, PointerAt [R11, 16]],
-    AddByte [R11, 24]
+    ImmediateD [Rcx, [(........), to, (........), (........)]],
+    StoreQ [Rcx, PointerAt [R11, (........)]], ClearQ [Rcx],
+    StoreQ [Rcx, PointerAt [R11, (...*....)]], StoreQ [Rax, PointerAt [R11, (....*...)]],
+    AddByte [R11, (...**...)]
 ]]

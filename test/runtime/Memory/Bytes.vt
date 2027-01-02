@@ -1,40 +1,40 @@
 ;; A test service between the shared runtime and the real native byte
 ;; adapter. Two eight-byte scripts cap transfers. The empty tail grants
 ;; one byte. Keep the outstanding offer intact across every retry.
-Control n => DirectAt [R15, [n, 17, 0, 2]]
+Control n => DirectAt [R15, [n, (*...*...), (........), (.*......)]]
 Window [kind, offset, index, transfer, ok, bad] => Concat [
     [
         Label [Again, kind],
-        LoadQ [Rax, Control 32],
-        CompareDword [Rax, [0, 9, 0, 0]], JumpIf [IsAtLeast, [IoFailure]],
-        Effective [R11, Control 64], AddQ [R11, Rax],
-        AddByte [Rax, 4], StoreQ [Rax, Control 32],
-        ImmediateD [Rax, [kind, 0, 0, 0]], StoreB [Rax, PointerAt [R11, 0]]
+        LoadQ [Rax, Control (.....*..)],
+        CompareDword [Rax, [(........), (*..*....), (........), (........)]], JumpIf [IsAtLeast, [IoFailure]],
+        Effective [R11, Control (......*.)], AddQ [R11, Rax],
+        AddByte [Rax, (..*.....)], StoreQ [Rax, Control (.....*..)],
+        ImmediateD [Rax, [kind, (........), (........), (........)]], StoreB [Rax, PointerAt [R11, (........)]]
     ],
     ReadRole [Rcx, StreamCursor],
-    [StoreB [Rcx, PointerAt [R11, 1]]],
+    [StoreB [Rcx, PointerAt [R11, (*.......)]]],
     ReadRole [Rcx, Offered],
     [
-        StoreB [Rcx, PointerAt [R11, 2]],
-        LoadQ [Rax, Control index], CompareByte [Rax, 8],
+        StoreB [Rcx, PointerAt [R11, (.*......)]],
+        LoadQ [Rax, Control index], CompareByte [Rax, (...*....)],
         JumpIf [IsAtLeast, [DefaultCap, kind]],
         Effective [Rdx, Control offset], AddQ [Rdx, Rax],
-        LoadB [R13, PointerAt [Rdx, 0]], CompareByte [R13, 0],
+        LoadB [R13, PointerAt [Rdx, (........)]], CompareByte [R13, (........)],
         JumpIf [IsEqual, [DefaultCap, kind]],
-        AddByte [Rax, 1], StoreQ [Rax, Control index],
-        StoreB [R13, PointerAt [R11, 3]],
-        CompareDword [R13, [252, 0, 0, 0]], JumpIf [IsEqual, [Again, kind]],
-        CompareDword [R13, [255, 0, 0, 0]], JumpIf [IsEqual, bad],
-        CompareDword [R13, [254, 0, 0, 0]], JumpIf [IsDifferent, [Positive, kind]],
+        AddByte [Rax, (*.......)], StoreQ [Rax, Control index],
+        StoreB [R13, PointerAt [R11, (**......)]],
+        CompareDword [R13, [(..******), (........), (........), (........)]], JumpIf [IsEqual, [Again, kind]],
+        CompareDword [R13, [(********), (........), (........), (........)]], JumpIf [IsEqual, bad],
+        CompareDword [R13, [(.*******), (........), (........), (........)]], JumpIf [IsDifferent, [Positive, kind]],
         ClearQ [R13], NearJump [[Grant, kind]],
-        Label [DefaultCap, kind], ImmediateD [R13, [1, 0, 0, 0]],
+        Label [DefaultCap, kind], ImmediateD [R13, [(*.......), (........), (........), (........)]],
         Label [Positive, kind], CompareQ [R13, Rcx], JumpIf [IsAtMost, [Ready, kind]],
-        MoveQ [R13, Rcx], Label [Ready, kind], StoreQ [R13, Control 48]
+        MoveQ [R13, Rcx], Label [Ready, kind], StoreQ [R13, Control (....**..)]
     ],
     transfer [[Grant, kind], bad],
     [
-        Label [Grant, kind], LoadQ [Rax, Control 32],
-        Effective [R11, Control 64], AddQ [R11, Rax],
-        StoreB [R13, PointerAt [R11, 255]], NearJump [ok]
+        Label [Grant, kind], LoadQ [Rax, Control (.....*..)],
+        Effective [R11, Control (......*.)], AddQ [R11, Rax],
+        StoreB [R13, PointerAt [R11, (********)]], NearJump [ok]
     ]
 ]

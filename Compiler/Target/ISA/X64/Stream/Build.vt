@@ -1,6 +1,6 @@
 ;; Lay out the runtime first. The native code follows it immediately,
 ;; and the image supplies any trailing file alignment.
-BuildStream [ops, setup, steps] => [0 : LinkStream [ops, setup, steps, Alphabet [CodeRange ~]]]
+BuildStream [ops, setup, steps] => [(........) : LinkStream [ops, setup, steps, Alphabet [CodeRange ~]]]
 
 LinkStream [ops, setup, steps, t] => RuntimeLayout [
     ops, t, AssembleRows [t, StreamRuntime [setup, steps, DispatchTable ~]]

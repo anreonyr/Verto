@@ -20,9 +20,9 @@ def build(root):
     variant.replace(process, 'TransferFile [service, handle] => [',
                     'TransferFile [service, handle] => Concat [OfferLimit service, [')
     variant.replace(process, 'WindowsCall [service],\n    MoveD', 'WindowsCall [service]], Reported service, [\n    MoveD')
-    variant.replace(process, 'CompareByte [Rax, 0]\n]', 'CompareByte [Rax, 0]\n]]')
-    variant.replace(services / "Memory.vt", 'WindowsCall [VirtualAlloc],\n    CompareByte [Rax, 0]',
-                    'WindowsCall [VirtualAlloc] : Append [AllocationResult ~, [CompareByte [Rax, 0]]]')
+    variant.replace(process, 'CompareByte [Rax, (........)]\n]', 'CompareByte [Rax, (........)]\n]]')
+    variant.replace(services / "Memory.vt", 'WindowsCall [VirtualAlloc],\n    CompareByte [Rax, (........)]',
+                    'WindowsCall [VirtualAlloc] : Append [AllocationResult ~, [CompareByte [Rax, (........)]]]')
     return variant.build(root)
 
 

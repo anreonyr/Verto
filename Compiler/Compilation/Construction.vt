@@ -32,7 +32,7 @@ Combine
 Destination
     [[?At : key], input, _] => Delay [key, Bare input]
     [[?Constant, name], input, defs] => Named [Lookup [name, defs], name, input]
-    [path, input, _] => Delay [[254, 9], Bare Combine [path, input]]
+    [path, input, _] => Delay [[(.*******), (*..*....)], Bare Combine [path, input]]
 
 Named
     [[_], name, input] => Destination [At name, input, ~]
@@ -42,9 +42,13 @@ Encode
     [~, _] => Nil
     [[?AtomTerm, name], _] => Constant [name]
     [[?VariableTerm, path], defs] => Encode [path, defs]
-    [[?PairTerm, a, b], defs] => Combine [Encode [a, defs], Encode [b, defs]]
+    [pair :: [?PairTerm, a, b], defs] => EncodePair [ClosedOctet pair, a, b, defs]
     [[head :: [_ : _] : input], defs]
         => Destination [Encode [head, defs], Encode [input, defs], defs]
-    [[?Jump, [254, 1], path], _] => Delay [[254, 1], path]
-    [[?Jump, [254, 10], path], _] => Delay [[254, 10], path]
+    [[?Jump, [(.*******), (*.......)], path], _] => Delay [[(.*******), (*.......)], path]
+    [[?Jump, [(.*******), (.*.*....)], path], _] => Delay [[(.*******), (.*.*....)], path]
     [path, _] => path
+
+EncodePair
+    [[byte], _, _, _] => Constant [[(...*****), byte]]
+    [~, a, b, defs] => Combine [Encode [a, defs], Encode [b, defs]]

@@ -2,51 +2,40 @@
 
 ;; An anonymous physical register is only accepted by the standalone encoder.
 ;; The linked image resolves every role through the one shared assignment.
-Register [role, [numbers, bindings, _]]
-    => RegisterField BoundValue [Find [Physical [role, bindings], numbers]]
+Register [role, [bindings, _]] => u5 Reverse Physical [role, bindings]
 
 Physical
     [n, ~] => n
     [role, bindings] => BoundValue [Find [role, bindings]]
 
-RegisterField [b5, _, _] => b5
-ForwardField [_, b12, _] => b12
-BackwardField [_, _, b12] => b12
-
+;; Positions and operands use low bits first. Only the instruction
+;; fields have high bits first. IField is already in encoding order.
 Displacement
     [[?IField, bits], _] => bits
-    [[?Label : key], [_, _, labels]] => i12 Reverse [., . : PositionOf [key, labels]]
+    [[?Label : key], [_, labels]] => i12 Reverse [., . : PositionOf [key, labels]]
     [?NextPacket, _] => i12 PacketSize .
-    [[?Neg, bits :: [_ : _]], _] => i12 [Neg, bits]
-    [[?Neg, n], [numbers, _, _]] => BackwardField BoundValue [Find [n, numbers]]
-    [bits :: [_ : _], _] => i12 bits
-    [n, [numbers, _, _]] => ForwardField BoundValue [Find [n, numbers]]
+    [[?Neg, bits], _] => i12 [Neg, Reverse bits]
+    [bits, _] => i12 Reverse bits
 
-;; A shift consumes six unsigned bits. A branch or a jump consumes an
-;; even signed displacement. Small atoms share the positive table entry.
-Magnitude
-    [bits :: [_ : _], _] => bits
-    [n, [numbers, _, _]] => ForwardField BoundValue [Find [n, numbers]]
-
-Shift [k, fields] => [., ., ., ., ., . : u6 Magnitude [k, fields]]
+Shift k => [., ., ., ., ., . : u6 Reverse k]
 
 Distance
-    [fit, ?NextPacket, _] => fit PacketSize .
-    [fit, ?AfterPacket, _] => fit PacketSize *
-    [fit, [?Neg, k], fields] => fit [Neg, Magnitude [k, fields]]
-    [fit, k, fields] => fit Magnitude [k, fields]
+    [fit, ?NextPacket] => fit PacketSize .
+    [fit, ?AfterPacket] => fit PacketSize *
+    [fit, [?Neg, k]] => fit [Neg, Reverse k]
+    [fit, k] => fit Reverse k
 
 ;; A named target leaves its base register open.
 ;; These anchors hold their addresses throughout the linked program.
 ;; Prefer the image base, then the live tag bases in declaration order.
-Addressed [d, key, opcode, fields :: [_, _, labels]]
+Addressed [d, key, opcode, fields :: [_, labels]]
     => TryBase [PositionOf [key, labels], [ImageBase, PairTag, AtomTag, DelayTag, NilTag], d, opcode, fields]
 
 BaseAt
     [?ImageBase, _] => (...................)
     [role, labels] => PositionOf [[role], labels]
 
-TryBase [target, [base : rest], d, opcode, fields :: [_, _, labels]]
+TryBase [target, [base : rest], d, opcode, fields :: [_, labels]]
     => BaseOffset [Displace [target, BaseAt [base, labels], .], target, base, rest, d, opcode, fields]
 
 ;; Word distances have two implicit zero bits. All positions above k11
@@ -66,8 +55,8 @@ RV64I
     [[?Srl, d, a, b], fields] => SplitFormat [(.......), b, a, (*.*), Register [d, fields], (.**..**), fields]
     [[?Andi, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (***), (..*..**), fields]
     [[?Addi, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (...), (..*..**), fields]
-    [[?Slli, d, a, k], fields] => IFormat [d, a, Shift [k, fields], (..*), (..*..**), fields]
-    [[?Srli, d, a, k], fields] => IFormat [d, a, Shift [k, fields], (*.*), (..*..**), fields]
+    [[?Slli, d, a, k], fields] => IFormat [d, a, Shift k, (..*), (..*..**), fields]
+    [[?Srli, d, a, k], fields] => IFormat [d, a, Shift k, (*.*), (..*..**), fields]
     [[?Lui, d, k], fields] => UFormat [d, u20 k, fields]
     [[?Ld, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (.**), (.....**), fields]
     [[?Lwu, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (**.), (.....**), fields]
@@ -77,11 +66,11 @@ RV64I
     [[?Sw, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (.*.), fields]
     [[?Sh, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (..*), fields]
     [[?Sb, b, a, k], fields] => SFormat [b, a, Displacement [k, fields], (...), fields]
-    [[?Beq, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (...), fields]
-    [[?Bne, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (..*), fields]
-    [[?Bgeu, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (***), fields]
-    [[?Bltu, a, b, k], fields] => BFormat [a, b, Distance [i13, k, fields], (**.), fields]
-    [[?Jal, d, k], fields] => JFormat [d, Distance [i21, k, fields], fields]
+    [[?Beq, a, b, k], fields] => BFormat [a, b, Distance [i13, k], (...), fields]
+    [[?Bne, a, b, k], fields] => BFormat [a, b, Distance [i13, k], (..*), fields]
+    [[?Bgeu, a, b, k], fields] => BFormat [a, b, Distance [i13, k], (***), fields]
+    [[?Bltu, a, b, k], fields] => BFormat [a, b, Distance [i13, k], (**.), fields]
+    [[?Jal, d, k], fields] => JFormat [d, Distance [i21, k], fields]
     [[?Jalr, d, a, k], fields] => IFormat [d, a, Displacement [k, fields], (...), (**..***), fields]
     [?Ecall, _] => LittleEndian [[(............), (.....), (...), (.....), (***..**)]]
 

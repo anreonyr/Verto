@@ -10,54 +10,54 @@ KernelServices ~ => [
 ]
 
 KernelImport
-    ?GetStdHandle => [[0,18], 56, "GetStdHandle"]
-    ?ReadFile => [[32,18], 64, "ReadFile"]
-    ?WriteFile => [[64,18], 72, "WriteFile"]
-    ?GetLastError => [[96,18], 80, "GetLastError"]
-    ?VirtualAlloc => [[128,18], 88, "VirtualAlloc"]
-    ?ExitProcess => [[160,18], 96, "ExitProcess"]
-    ?CreateTimerQueueTimer => [[192,18], 104, "CreateTimerQueueTimer"]
-    ?GetCommandLineW => [[224,18], 112, "GetCommandLineW"]
-    ?GetModuleFileNameW => [[0,19], 120, "GetModuleFileNameW"]
-    ?WideCharToMultiByte => [[32,19], 128, "WideCharToMultiByte"]
-    ?MultiByteToWideChar => [[64,19], 136, "MultiByteToWideChar"]
-    ?VirtualFree => [[96,19], 144, "VirtualFree"]
-    ?VirtualProtect => [[128,19], 152, "VirtualProtect"]
-    ?FlushInstructionCache => [[160,19], 160, "FlushInstructionCache"]
-    ?CreateFileW => [[192,19], 168, "CreateFileW"]
-    ?GetFileAttributesW => [[224,19], 176, "GetFileAttributesW"]
-    ?CreateDirectoryW => [[0,20], 184, "CreateDirectoryW"]
-    ?CloseHandle => [[32,20], 192, "CloseHandle"]
-    ?MoveFileExW => [[64,20], 200, "MoveFileExW"]
-    ?DeleteFileW => [[96,20], 208, "DeleteFileW"]
-    ?GetCurrentProcessId => [[128,20], 216, "GetCurrentProcessId"]
-    ?GetFileType => [[160,20], 224, "GetFileType"]
+    ?GetStdHandle => [[(........),(.*..*...)], (...***..), "GetStdHandle"]
+    ?ReadFile => [[(.....*..),(.*..*...)], (......*.), "ReadFile"]
+    ?WriteFile => [[(......*.),(.*..*...)], (...*..*.), "WriteFile"]
+    ?GetLastError => [[(.....**.),(.*..*...)], (....*.*.), "GetLastError"]
+    ?VirtualAlloc => [[(.......*),(.*..*...)], (...**.*.), "VirtualAlloc"]
+    ?ExitProcess => [[(.....*.*),(.*..*...)], (.....**.), "ExitProcess"]
+    ?CreateTimerQueueTimer => [[(......**),(.*..*...)], (...*.**.), "CreateTimerQueueTimer"]
+    ?GetCommandLineW => [[(.....***),(.*..*...)], (....***.), "GetCommandLineW"]
+    ?GetModuleFileNameW => [[(........),(**..*...)], (...****.), "GetModuleFileNameW"]
+    ?WideCharToMultiByte => [[(.....*..),(**..*...)], (.......*), "WideCharToMultiByte"]
+    ?MultiByteToWideChar => [[(......*.),(**..*...)], (...*...*), "MultiByteToWideChar"]
+    ?VirtualFree => [[(.....**.),(**..*...)], (....*..*), "VirtualFree"]
+    ?VirtualProtect => [[(.......*),(**..*...)], (...**..*), "VirtualProtect"]
+    ?FlushInstructionCache => [[(.....*.*),(**..*...)], (.....*.*), "FlushInstructionCache"]
+    ?CreateFileW => [[(......**),(**..*...)], (...*.*.*), "CreateFileW"]
+    ?GetFileAttributesW => [[(.....***),(**..*...)], (....**.*), "GetFileAttributesW"]
+    ?CreateDirectoryW => [[(........),(..*.*...)], (...***.*), "CreateDirectoryW"]
+    ?CloseHandle => [[(.....*..),(..*.*...)], (......**), "CloseHandle"]
+    ?MoveFileExW => [[(......*.),(..*.*...)], (...*..**), "MoveFileExW"]
+    ?DeleteFileW => [[(.....**.),(..*.*...)], (....*.**), "DeleteFileW"]
+    ?GetCurrentProcessId => [[(.......*),(..*.*...)], (...**.**), "GetCurrentProcessId"]
+    ?GetFileType => [[(.....*.*),(..*.*...)], (.....***), "GetFileType"]
 
 ImportSlot service => AddressTableSlot KernelImport service
-AddressTableSlot [_, low, _] => DirectAt [R14, [low, 240, 255, 255]]
+AddressTableSlot [_, low, _] => DirectAt [R14, [low, (....****), (********), (********)]]
 
 ImportThunks
-    ~ => [0, 0, 0, 0, 0, 0, 0, 0]
-    [[[low, high], _, _] : more] => [low, high, 0, 0, 0, 0, 0, 0 : ImportThunks more]
+    ~ => [(........), (........), (........), (........), (........), (........), (........), (........)]
+    [[[low, high], _, _] : more] => [low, high, (........), (........), (........), (........), (........), (........) : ImportThunks more]
 
-HintName [t, [_, _, name]] => [0, 0 : FixedString [Text [name, t], ZeroBytes "1E"]]
+HintName [t, [_, _, name]] => [(........), (........) : FixedString [name, ZeroBytes "1E"]]
 FixedString
     [~, zeros :: [_ : _]] => zeros
     [[x : more], [_ : space]] => [x : FixedString [more, space]]
 
 ImportSection [t, textEnd] => KernelDirectory [t, textEnd, Map [KernelImport, KernelServices ~]]
 KernelDirectory [t, textEnd, imports] => Concat [
-    [64, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 16, 0, 0, 56, 16, 0, 0],
+    [(......*.), (*...*...), (........), (........), (........), (........), (........), (........), (........), (........), (........), (........), (...*.*..), (....*...), (........), (........), (...***..), (....*...), (........), (........)],
     ZeroBytes "14",
-    FixedString [Text ["KERNEL32.dll", t], ZeroBytes "10"],
+    FixedString ["KERNEL32.dll", ZeroBytes "10"],
     ImportThunks imports, ZeroBytes "18",
 
     ;; At RVA 0x1108 the loader relocates the actual .text base. The
     ;; only DIR64 fixup is at offset 0x108 in the page starting at 0x1000.
-    [0, 32, 0, 64, 1, 0, 0, 0],
-    [0, 16, 0, 0, 12, 0, 0, 0, 8, 161, 0, 0],
+    [(........), (.....*..), (........), (......*.), (*.......), (........), (........), (........)],
+    [(........), (....*...), (........), (........), (..**....), (........), (........), (........), (...*....), (*....*.*), (........), (........)],
     ;; RUNTIME_FUNCTION at 0x111C covers the complete unpadded code.
-    [0, 32, 0, 0], textEnd, [40, 17, 0, 0], WindowsUnwind ~,
+    [(........), (.....*..), (........), (........)], textEnd, [(...*.*..), (*...*...), (........), (........)], WindowsUnwind ~,
     ImportThunks imports, ZeroBytes "8",
     FlatMap [With [HintName, t], imports], ZeroBytes "140"
 ]

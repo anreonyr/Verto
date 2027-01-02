@@ -51,11 +51,13 @@ AtWord
 PositionOf [key, labels] => TargetWord [BoundValue [Lookup [key, labels]]]
 
 RelativeWord [target, origin]
-    => SignedDelta [Reverse Displace [target, origin, .], target, origin]
+    => SignedDelta [Displace [target, origin, .], target, origin]
 
 SignedDelta
-    [bits :: [. : _], _, _] => Append [bits, (..)]
-    [[* : _], target, origin] => Neg [Reverse [., . : Displace [origin, target, .]]]
+    [bits, target, origin] => DeltaSign [Reverse bits, bits, target, origin]
+DeltaSign
+    [[. : _], bits, _, _] => [., . : bits]
+    [[* : _], _, target, origin] => Neg [[., . : Displace [origin, target, .]]]
 
 Rebase
     [labels, [?RelativeEdge, op, d, pc, key]] => [op, d, RelativeWord [PositionOf [key, labels], pc]]
@@ -71,11 +73,11 @@ PackWords
 
 ;; Labels consume no instruction slot. Padding uses a symbolic register
 ;; in a bound image and a physical zero in a direct state program.
-AlignCode words => AlignPackets [words, ., 0]
+AlignCode words => AlignPackets [words, ., (........)]
 AlignStream words => AlignPackets [words, ., Zero]
 AlignPackets
     [~, ., _] => ~
-    [~, *, zero] => [Addi [zero, zero, 0]]
+    [~, *, zero] => [Addi [zero, zero, (........)]]
     [[item :: [?Label : _] : more], parity, zero]
         => [item : AlignPackets [more, parity, zero]]
     [[word : more], ., zero] => [word : AlignPackets [more, *, zero]]

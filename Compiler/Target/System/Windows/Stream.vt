@@ -1,10 +1,10 @@
 ;; Up to 128 tokens fit in the staging area. The byte scratch area is
 ;; disjoint. ReadFile sees a plain byte stream, the runtime sees interned
 ;; word identities. A short positive completion belongs to the runtime.
-ServiceWidth ~ => 128
+ServiceWidth ~ => (.......*)
 
 SelectService
-    [?StopProcess, succeeded] => StopWindows Branch [succeeded, 0, 1]
+    [?StopProcess, succeeded] => StopWindows Branch [succeeded, (........), (*.......)]
     [?InputChunk, ok, denied] => ReadInput [ok, denied]
     [?OutputChunk, ok, denied] => WriteOutput [ok, denied]
     request => RegionService request
@@ -12,23 +12,23 @@ SelectService
 ReadInput [ok, denied] => Concat [
     [Effective [Rdx, DirectAt [R15, ByteBufferOffset ~]]],
     ReadRole [R8, Offered],
-    TransferFile [ReadFile, 48],
+    TransferFile [ReadFile, (....**..)],
     [
         JumpIf [IsDifferent, [ReadPrefix]],
         WindowsCall [GetLastError],
         MoveD [Rax, Rax],
         ;; Broken pipe and handle EOF both close the input normally.
-        CompareByte [Rax, 109],
+        CompareByte [Rax, (*.**.**.)],
         JumpIf [IsEqual, [AtEndOfInput]],
-        CompareByte [Rax, 38],
+        CompareByte [Rax, (.**..*..)],
         JumpIf [IsDifferent, denied],
         Label [AtEndOfInput],
         ClearQ [R13],
         NearJump [ok],
 
         Label [ReadPrefix],
-        LoadD [R13, PointerAt [Rsp, 40]],
-        CompareByte [R13, 0],
+        LoadD [R13, PointerAt [Rsp, (...*.*..)]],
+        CompareByte [R13, (........)],
         JumpIf [IsEqual, ok]
     ],
     ReadRole [Rcx, Offered],
@@ -42,13 +42,11 @@ ReadInput [ok, denied] => Concat [
     [
         AddQ [R10, R15],
         Label [UnpackInput],
-        LoadB [Rax, PointerAt [Rdx, 0]],
-        ShiftLeft [Rax, 8],
-        AddDword [Rax, AtomOffset ~],
-        StoreQ [Rax, PointerAt [R10, 0]],
-        AddByte [Rdx, 1],
+        LoadB [Rax, PointerAt [Rdx, (........)]],
+        StoreQ [Rax, PointerAt [R10, (........)]],
+        AddByte [Rdx, (*.......)],
         AddByte [R10, WordSize ~],
-        SubtractByte [Rcx, 1],
+        SubtractByte [Rcx, (*.......)],
         JumpIf [IsDifferent, [UnpackInput]],
         NearJump [ok]
     ]
@@ -63,17 +61,17 @@ WriteOutput [ok, denied] => Concat [
         Effective [Rdx, DirectAt [R15, ByteBufferOffset ~]],
         MoveQ [R11, Rdx],
         Label [FillBytes],
-        LoadB [Rax, PointerAt [R10, 1]],
-        StoreB [Rax, PointerAt [R11, 0]],
+        LoadB [Rax, PointerAt [R10, (........)]],
+        StoreB [Rax, PointerAt [R11, (........)]],
         AddByte [R10, WordSize ~],
-        AddByte [R11, 1],
-        SubtractByte [Rcx, 1],
+        AddByte [R11, (*.......)],
+        SubtractByte [Rcx, (*.......)],
         JumpIf [IsDifferent, [FillBytes]]
     ],
-    TransferFile [WriteFile, 104],
+    TransferFile [WriteFile, (...*.**.)],
     [
         JumpIf [IsEqual, denied],
-        LoadD [R13, PointerAt [Rsp, 40]],
+        LoadD [R13, PointerAt [Rsp, (...*.*..)]],
         NearJump [ok]
     ]
 ]

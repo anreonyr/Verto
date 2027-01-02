@@ -60,14 +60,14 @@ def buffered(root):
     tests = Path("test/runtime/Memory")
     (folder / "Bytes.vt").write_bytes((tests / "Bytes.vt").read_bytes())
     (folder / "Script.vt").write_bytes((tests / (platform + ".vt")).read_bytes())
-    stream = (native / "Stream.vt").read_text().replace("ServiceWidth ~ => 128", "ServiceWidth ~ => 8")
+    stream = (native / "Stream.vt").read_text().replace("ServiceWidth ~ => (.......*)", "ServiceWidth ~ => (...*....)")
     stream = stream.replace("ReadInput [ok, denied]\n    [?OutputChunk",
-                            "Append [Script ~, Window [1, 0, 16, ReadInput, ok, denied]]\n    [?OutputChunk")
-    stream = stream.replace("=> WriteOutput [ok, denied]", "=> Window [2, 8, 24, WriteOutput, ok, denied]")
-    stream = stream.replace(f"=> Stop{platform} Branch [succeeded, 0, 1]",
-                            f"=> Append [Report ~, Stop{platform} Branch [succeeded, 0, 1]]")
+                            "Append [Script ~, Window [(*.......), (........), (....*...), ReadInput, ok, denied]]\n    [?OutputChunk")
+    stream = stream.replace("=> WriteOutput [ok, denied]", "=> Window [(.*......), (...*....), (...**...), WriteOutput, ok, denied]")
+    stream = stream.replace(f"=> Stop{platform} Branch [succeeded, (........), (*.......)]",
+                            f"=> Append [Report ~, Stop{platform} Branch [succeeded, (........), (*.......)]]")
     count = "Rdx" if HOST == LINUX else "R8"
-    stream = stream.replace(f"ReadRole [{count}, Offered]", f"[LoadQ [{count}, Control 48]]")
+    stream = stream.replace(f"ReadRole [{count}, Offered]", f"[LoadQ [{count}, Control (....**..)]]")
     (folder / "Stream.vt").write_bytes(stream.encode())
     variant.replace(root / "Build.vt", f'"{variant.SYSTEM}"', '"Memory"')
     return variant.build(root)

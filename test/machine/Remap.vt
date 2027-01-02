@@ -1,8 +1,8 @@
 
 ;; No special shape for a logical Site. Two trees with the same leaves.
-Platform ~ => [[[['a', 'b'], 'c'], ['a', ['b', 'c']]], [7, 13, 14], [7]]
-Location [['a', 'b'], 'c'] => ['R', 9]
-Location ['a', ['b', 'c']] => ['R', 12]
+Platform ~ => [[[['a', 'b'], 'c'], ['a', ['b', 'c']]], [(***.....), (*.**....), (.***....)], [(***.....)]]
+Location [['a', 'b'], 'c'] => ['R', (*..*....)]
+Location ['a', ['b', 'c']] => ['R', (..**....)]
 Location _ => ~
 
 Main state => state -> Exchange

@@ -26,6 +26,6 @@ Capture
 ;; still owns every test. A projection keeps its original site as before.
 Boundary
     [[?PairTerm, a, b], rhs] => PairTerm [Boundary [a, rhs], Boundary [b, rhs]]
-    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], _] => WholePattern [[0 : path], Expand [kind, pat]]
+    [[?WholePattern, [(........) : path], [?ProjectedTerm, kind, pat]], _] => WholePattern [[(........) : path], Expand [kind, pat]]
     [[?WholePattern, key, item], rhs] => Capture [ReadReferences [key, rhs], key, Boundary [item, rhs]]
     [x, _] => x

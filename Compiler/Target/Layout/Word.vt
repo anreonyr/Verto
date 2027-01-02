@@ -1,42 +1,29 @@
 ;; Machine words are 64 bits. Arithmetic discards the carry beyond
 ;; the upper bit. Compare overlapping lanes from low to high addresses.
-WordSize ~ => 8
+WordSize ~ => (...*....)
 AddLiterals [a, b]
     => WordSum SplitLow [(................................................................), Sum [Reverse a, Reverse b], ~]
 WordSum [low, _] => WordLiteral [low]
 
-WordNumber
-    [45 : digits] => ReadMagnitude [Neg, digits]
-    digits => ReadMagnitude [Yes, digits]
-
-ReadMagnitude [sign, digits] => Branch [IsDecimal digits, CheckedNumber [sign, MagnitudeText digits], PlatformIssue [7]]
-CheckedNumber [sign, bits] => FitsWord [Compare [bits, (................................................................)], sign, bits]
-FitsWord
-    [?Less, _, _] => PlatformIssue [7]
-    [_, ?Neg, bits] => SignedWord Twos Reverse u64 bits
-    [_, _, bits] => WordLiteral [u64 bits]
-SignedWord
-    bits :: [* : _] => WordLiteral [bits]
-    bits => Branch [All [IsZero, bits], WordLiteral [bits], PlatformIssue [7]]
 SplitLow
     [~, more, low] => [low, more]
     [[_ : count], [bit : more], low] => SplitLow [count, more, [bit : low]]
 
 ;; A naturally aligned narrow interval fits in one enclosing word.
 Wider
-    [8, _] => Yes
-    [_, 8] => No
-    [4, _] => Yes
-    [_, 4] => No
-    [2, _] => Yes
-    [_, 2] => No
+    [(...*....), _] => Yes
+    [_, (...*....)] => No
+    [(..*.....), _] => Yes
+    [_, (..*.....)] => No
+    [(.*......), _] => Yes
+    [_, (.*......)] => No
     _ => Yes
 
 Region
-    [8, [x, y, z : upper]] => [upper, z, y, x]
-    [4, [x, y : upper]] => [upper, y, x]
-    [2, [x : upper]] => [upper, x]
-    [1, bits] => [bits]
+    [(...*....), [x, y, z : upper]] => [upper, z, y, x]
+    [(..*.....), [x, y : upper]] => [upper, y, x]
+    [(.*......), [x : upper]] => [upper, x]
+    [(*.......), bits] => [bits]
 
 AtLane
     [~, bits] => bits
@@ -50,10 +37,10 @@ DropOctets
     [[_ : n], [_, _, _, _, _, _, _, _ : bits]] => DropOctets [n, bits]
 
 WidthBits
-    [8, bits] => bits
-    [4, bits] => FirstBytes [[., ., ., .], bits]
-    [2, bits] => FirstBytes [[., .], bits]
-    [1, bits] => FirstBytes [[.], bits]
+    [(...*....), bits] => bits
+    [(..*.....), bits] => FirstBytes [[., ., ., .], bits]
+    [(.*......), bits] => FirstBytes [[., .], bits]
+    [(*.......), bits] => FirstBytes [[.], bits]
 FirstBytes
     [~, _] => ~
     [[_ : n], [a, b, c, d, e, f, g, h : bits]] => [a, b, c, d, e, f, g, h : FirstBytes [n, bits]]

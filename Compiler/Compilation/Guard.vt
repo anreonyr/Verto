@@ -49,4 +49,4 @@ Clause
 GuardRows
     [~, [_, key, _, _], tests, payload] => [Guarded [key, tests, payload, Reject]]
     [rest, [defs, key, shape, failed], tests, payload]
-        => [Guarded [key, tests, payload, Jump [[255 : key], InputRoot]] : Alternatives [rest, [defs, [255 : key], shape, failed]]]
+        => [Guarded [key, tests, payload, Jump [[(********) : key], InputRoot]] : Alternatives [rest, [defs, [(********) : key], shape, failed]]]

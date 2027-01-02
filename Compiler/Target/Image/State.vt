@@ -8,7 +8,7 @@ StateHeader
     [item : more] => [item : StateHeader more]
 
 StateImage code => StateBytes Locate [
-    Append [StateHeader Header ~, Append [AlignCode Append [code, StateExit 0], Branch [Any [MayStop, code], StateErrors ~, ~]]],
+    Append [StateHeader Header ~, Append [AlignCode Append [code, StateExit (........)], Branch [Any [MayStop, code], StateErrors ~, ~]]],
     .,
     Origin ~,
     ~,
@@ -16,4 +16,4 @@ StateImage code => StateBytes Locate [
 ]
 
 StateBytes [points, labels, rows]
-    => ImageWords [rows, FileSize [AdvanceData points], [Alphabet [CodeRange ~], [Numbers ~, ~, labels]]]
+    => ImageWords [rows, FileSize [AdvanceData points], [Alphabet [CodeRange ~], [~, labels]]]

@@ -6,14 +6,18 @@
 BindLocation
     [stop :: [?PendingEquality, _, _], _, _] => stop
     [stop :: [?PlatformIssue, _], _, _] => stop
-    [[?PairTerm, [?AtomTerm, [56, 50]], [?PairTerm, r, perm]], mode, _]
-        => Permit [perm, mode, DemandField [r, RegisterSite [SmallNumber r, mode]]]
-    [[?PairTerm, [?AtomTerm, [55, 55]], [?PairTerm, offset, [?PairTerm, width, perm]]], mode, _]
-        => Permit [perm, mode, DemandField [offset, DemandField [width, StaticOffset [offset, SmallNumber width]]]]
-    [[?PairTerm, [?AtomTerm, [54, 56]], [?PairTerm, addr, [?PairTerm, width, perm]]], mode, target]
-        => Permit [perm, mode, DemandField [width, PointerSite [ContentSource [addr, target], SmallNumber width]]]
-    [[?PairTerm, head, _], _, _] => DemandField [head, PlatformIssue [2]]
-    _ => PlatformIssue [2]
+    [[?PairTerm, head, fields], mode, target]
+        => DemandField [head, LocationFields [ClosedOctet head, fields, mode, target]]
+    _ => PlatformIssue [(.*......)]
+
+LocationFields
+    [['R'], [?PairTerm, r, perm], mode, _]
+        => Permit [perm, mode, DemandField [r, RegisterSite [SiteByte r, mode]]]
+    [['M'], [?PairTerm, offset, [?PairTerm, width, perm]], mode, _]
+        => Permit [perm, mode, DemandField [offset, DemandField [width, StaticOffset [offset, SiteByte width]]]]
+    [['D'], [?PairTerm, addr, [?PairTerm, width, perm]], mode, target]
+        => Permit [perm, mode, DemandField [width, PointerSite [ContentSource [addr, target], SiteByte width]]]
+    _ => PlatformIssue [(.*......)]
 
 ;; Selection can occur inside an operand expression as well as in the
 ;; entire descriptor. Delay that choice until this field is required.
@@ -22,34 +26,32 @@ DemandField
     [stop :: [?PlatformIssue, _], _] => stop
     [_, value] => value
 StaticOffset
-    [[?AtomTerm, text], width] => StaticSite [WordNumber text, width]
-    _ => PlatformIssue [6]
+    [offset, width] => StaticSite [LiteralContent offset, width]
 
 Permit
     [~, _, loc] => loc
-    [[?PairTerm, [?AtomTerm, [49, 49, 52]], ~], ?ReadAccess, loc] => loc
-    [[?PairTerm, [?AtomTerm, [49, 49, 57]], ~], ?WriteAccess, loc] => loc
-    [[?PairTerm, perm, _], _, _] => DemandField [perm, PlatformIssue [3]]
-    [item, _, _] => DemandField [item, PlatformIssue [3]]
+    [[?PairTerm, perm, ~], mode, loc] => DemandField [perm, Permission [ClosedOctet perm, mode, loc]]
+    [[?PairTerm, perm, _], _, _] => DemandField [perm, PlatformIssue [(**......)]]
+    [item, _, _] => DemandField [item, PlatformIssue [(**......)]]
 
 RegisterSite
-    [0, ?ReadAccess] => RegisterLocation [0]
-    [8, ?ReadAccess] => RegisterLocation [8]
-    [n, _] => Branch [ContainsFlat [n, DataRegisters ~], RegisterLocation [n], PlatformIssue [3]]
+    [(........), ?ReadAccess] => RegisterLocation [(........)]
+    [(...*....), ?ReadAccess] => RegisterLocation [(...*....)]
+    [n, _] => Branch [ContainsFlat [n, DataRegisters ~], RegisterLocation [n], PlatformIssue [(**......)]]
 
 StaticSite
     [[?WordLiteral, bits], w] => AlignedSite [ShortField bits, w]
-    _ => PlatformIssue [6]
+    _ => PlatformIssue [(.**.....)]
 
 AlignedSite
-    [[k], w] => Branch [Natural [Reverse k, w], WindowLocation [k, w], PlatformIssue [6]]
-    _ => PlatformIssue [6]
+    [[k], w] => Branch [Natural [Reverse k, w], WindowLocation [k, w], PlatformIssue [(.**.....)]]
+    _ => PlatformIssue [(.**.....)]
 
 Natural
-    [[., ., . : _], 8] => Yes
-    [[., . : _], 4] => Yes
-    [[. : _], 2] => Yes
-    [_, 1] => Yes
+    [[., ., . : _], (...*....)] => Yes
+    [[., . : _], (..*.....)] => Yes
+    [[. : _], (.*......)] => Yes
+    [_, (*.......)] => Yes
     _ => No
 
 ;; Only a sign-extended 12-bit field can be used in a single ADDI.
@@ -60,3 +62,8 @@ SignRun
     [., [. : more], k] => SignRun [., more, k]
     [*, [* : more], k] => SignRun [*, more, k]
     _ => ~
+
+Permission
+    [['r'], ?ReadAccess, loc] => loc
+    [['w'], ?WriteAccess, loc] => loc
+    _ => PlatformIssue [(**......)]
