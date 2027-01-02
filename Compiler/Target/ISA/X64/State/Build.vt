@@ -13,4 +13,4 @@ LinkState [code, t] => StateExecutable [t, AssembleRows [t, Concat [
 ]]]
 
 StateExecutable [t, [size, labels, rows]]
-    => Executable [t, size, EmitInstructions [rows, t, labels, ~, FilePadding size]]
+    => Executable [t, size, EmitInstructions [rows, [Append, t, IndexLabels labels], FilePadding size]]

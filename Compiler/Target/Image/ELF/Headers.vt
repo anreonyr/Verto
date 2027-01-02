@@ -78,3 +78,12 @@ ElfSections [t, textSize] => Concat [
 ]
 
 FilePadding _ => ~
+
+;; File layout of a generated stream procedure, checked before invocation.
+HeaderSize ~ => [208,2,0,0]
+CheckImage ~ => [
+    LoadD [Rax, PointerAt [Rsi, 0]], CompareDword [Rax, [127,69,76,70]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, 16]], CompareDword [Rax, [3,0,62,0]], JumpIf [IsDifferent, [IoFailure]],
+    LoadQ [Rax, PointerAt [Rsi, 24]], CompareDword [Rax, HeaderSize ~], JumpIf [IsDifferent, [IoFailure]],
+    LoadQ [Rax, DirectAt [Rsi, [152,0,0,0]]], CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]]
+]

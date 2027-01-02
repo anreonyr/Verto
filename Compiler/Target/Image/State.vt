@@ -16,4 +16,4 @@ StateImage code => StateBytes Locate [
 ]
 
 StateBytes [points, labels, rows]
-    => ImageWords [rows, FileSize [AdvanceData points], ~, [Alphabet [CodeRange ~], [Numbers ~, ~, labels]]]
+    => ImageWords [rows, FileSize [AdvanceData points], [Alphabet [CodeRange ~], [Numbers ~, ~, labels]]]

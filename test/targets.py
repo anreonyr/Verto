@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
 
-from tool.bootstrap import (COMPILER, GOALS, HOST, LINUX, WINDOWS, RV,
+from host import (COMPILER, GOALS, HOST, LINUX, WINDOWS, RV,
                             execute, hosted, project, save, record)
 from native import run
 from x64 import elf, pe
@@ -27,7 +27,7 @@ inspect = {LINUX: elf.inspect, WINDOWS: pe.inspect, RV: riscv}
 
 def bindings(inputs):
     # Provide every file. Missing input must not masquerade as a rejected binding.
-    files = {p.as_posix() for folder in ("Compiler", "Sequence") for p in Path(folder).rglob("*.vt")}
+    files = {p.as_posix() for folder in ("Compiler", "Sequence", "Process") for p in Path(folder).rglob("*.vt")}
     assert set.union(*inputs.values()) == files
     for os_name, fmt, target, other in (("Linux", "ELF", LINUX, WINDOWS), ("Windows", "PE", WINDOWS, LINUX)):
         expected = {f for f in files if f.startswith(("Compiler/Target/System/" + os_name + "/",
@@ -76,4 +76,4 @@ def matrix():
             digest.update(sha256(image).digest())
             print(HOST, target, goal, len(image), sha256(image).hexdigest(), flush=True)
     print("PASS nine compiler images", digest.hexdigest())
-    return digest.hexdigest()
+    return digest.hexdigest(), packets[HOST]

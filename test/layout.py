@@ -8,7 +8,7 @@ from runtime import variant
 
 
 from native import COMPILER, SUFFIX, MAGIC, failure, run, save
-from tool.bootstrap import execute, project, HOST
+from host import execute, project, HOST
 
 
 def rules(file, first=None, stop=None):
@@ -21,20 +21,25 @@ def rules(file, first=None, stop=None):
 
 def source():
     return "".join([
-        "Yes No Deeper Less Same Label Jal Beq Bne Bltu Extent Entry Pointer Data Store "
+        "Yes No Deeper Less Same Label Jal Beq Bne Bltu Extent Pointer Data Store "
         "WriteJump GetCode GetSymbol Literal TestWord PairFrom Recur Reloc Word RelativeEdge "
         "Address WhenNil FarNil WhenNonempty FarNonempty CheckTag WhenPair Inspect FarPair "
         "CheckNil Reject Far Addi Zero\n",
         rules("Sequence/Tree"),
         rules("Compiler/Structure/Name"),
+        rules("Compiler/Target/ISA/X64/Assembly", "EmitInstructions\n", "Rel32 ["),
+        rules("Compiler/Target/ISA/X64/Stream/Emission", "PrefixBytes\n"),
         rules("Compiler/Target/Layout/Atoms"),
         rules("Compiler/Project/Fragment", "CodeRange ", "Text\n"),
         rules("Compiler/Syntax/Token", "Increment\n", "Rank\n"),
         rules("Compiler/Target/Image/Address", stop="Splice "),
+        rules("Compiler/Target/Image/Address", "TargetWord ", "TargetAddress "),
         rules("Compiler/Target/Image/Relocation", stop="RelativeWord "),
         rules("Compiler/Target/Image/Relocation", "AlignCode "),
         rules("Compiler/Target/Image/Stream", "FileSize ", "Image "),
-        rules("Compiler/Target/Image/Stream", "PlaceCode "),
+        rules("Compiler/Structure/Bits", "PairUp", "EncodeFields "),
+        rules("Compiler/Target/Image/Stream", "PointerAt ", "ImageWords"),
+        rules("Compiler/Target/Image/Stream", "WordPosition "),
         rules("Compiler/Target/ISA/RV64I/Packet", "Widen\n"),
         """
 ;; Select suffixes of Origin without materializing a multi-megabyte image.
@@ -56,7 +61,7 @@ Present [_ : _] => [89]
 Tail [_ : xs] => xs
 Finish [pc, _, _] => FileSize [pc]
 Points [points, _, _] => points
-Pack [ops, pc] => PlaceCode [ops, [~ : Addresses pc]]
+Pack [ops, pc] => PlaceCode [ops, [~ : Addresses pc], ~]
 Size [ops, pc] => FileSize [AdvanceData Points Locate [ops, ., pc, ~, ~]]
 Bits
     ~ => ~
@@ -68,15 +73,19 @@ Labels [_, labels, _] => Concat [
     Bits PositionOf [[67], labels],
     Bits PositionOf [[65], labels]
 ]
-Saved [_, labels, _] => Octets PositionOf [[65], labels]
+Saved [_, labels, _] => Octets BoundValue [Lookup [[65], labels]]
 Octets [bytes, _] => bytes
 Edge [_, _, [[?Recur, _, from] : _]] => Bits from
 Reuse start => Concat [
-    Finish PlaceCode [[Word], start],
-    Edge PlaceCode [[Recur [65]], start],
-    Finish PlaceCode [[[Literal, [49]]], start]
+    Finish PlaceCode [[Word], start, ~],
+    Edge PlaceCode [[Recur [65]], start, ~],
+    Finish PlaceCode [[[Literal, [49]]], start, ~]
 ]
-Layout [ops, start] => LayoutCode [PlaceCode [ops, start], ops, start]
+Layout [ops, start] => LayoutCode [ops, start, ~]
+Prefix start => Saved LayoutCode [
+    [Word, Recur [65]], start,
+    Map [With [WordPosition, Alphabet [CodeRange ~]], Insert [[65], [~, WordAt [Origin ~, *]], ~]]
+]
 
 ;; Preserve word and label ordinals. Distinguish the two padding registers.
 Rows
@@ -119,28 +128,59 @@ def cases():
     for low, end in ((232, 0xffff8), (240, 0x100010)):
         start = f"Points Locate [[[Data, Eight ~]], ., AtOffset [{low}, 255, 15], ~, ~]"
         yield f"Finish Layout [{ops}, {start}]", octets(end)
+        # Before and after widening, retain the second word of the first packet.
+        yield f"Prefix {start}", octets(0x10004)
 
     # An integer denotes a rejecting observation. The singleton overflow
     # has a Nil tail. A and B inject distinguishable competing failures.
+    # K and L identify keys, A and B identify failing values.
+    # Visiting a bucket observes duplicate keys but leaves all values suspended.
+    old = "Insert [[75], A ~, ~]"
+    bad = f"Insert [[75], B ~, {old}]"
+    good = f"Insert [[76], [89], {bad}]"
+    collision = f"Insert [[75, 1], [88], {old}]"
+    yield f"Present Lookup [[75], IndexLabels {old}]", b"Y"
+    yield f"BoundValue [Lookup [[75], IndexLabels {old}]]", 65
+    yield f"Present Lookup [[75], IndexLabels {bad}]", 75
+    yield f"BoundValue [Lookup [[76], IndexLabels {good}]]", b"Y"
+    yield f"BoundValue [Lookup [[75, 1], IndexLabels {collision}]]", b"X"
+    yield f"Lookup [[75, 1], IndexLabels {old}]", b""
+    yield "Present Lookup [[75], IndexLabels Insert [[75], ~, ~]]", b"Y"
+    yield "BoundValue [Lookup [[75], IndexLabels Insert [[75], ~, ~]]]", b""
+    yield f"BoundValue [Lookup [[76], IndexLabels {old}]]", 0
+    yield f"Present Lookup [[75,1], IndexLabels Insert [[75,1], [88], {bad}]]", 75
+    for key, marker in ((75, 65), (76, 66)):
+        yield f"BoundValue [Lookup [[{key}], IndexLabels Insert [[75], A ~, Insert [[76], B ~, ~]]]]", marker
+
+    # The runtime observes a complete byte spine. The stream may emit a
+    # four-byte prefix without inspecting its suffix or either unused table.
+    rows = "[With [CopyBytes, [1, 2, 3, 4 : A ~]] : B ~]"
+    yield f"Present EmitInstructions [{rows}, [Append, B ~, B ~], B ~]", 65
+    yield f"Present EmitInstructions [{rows}, [PrefixBytes, B ~, B ~], B ~]", b"Y"
+    for join in ("Append", "PrefixBytes"):
+        kit = f"[{join}, B ~, B ~]"
+        yield f"EmitInstructions [[With [CopyBytes, [75]], With [CopyBytes, [76]]], {kit}, [77]]", b"KLM"
+        yield f"Present EmitInstructions [[With [CopyBytes, [75]] : B ~], {kit}, A ~]", b"Y"
+        yield f"Tail EmitInstructions [[With [CopyBytes, [75]] : B ~], {kit}, A ~]", 66
     yield "A ~", 65
     yield "B ~", 66
     yield "Bits WordAt [AtOffset [248, 255, 31], *]", word(0x1ffffc)
     yield "Bits WordAt [AtOffset [0, 0, 32], .]", 0
-    yield "Present Locate [[Entry, Entry], ., Last ~, ~, ~]", b"Y"
+    yield "Present Locate [[Extent, Extent], ., Last ~, ~, ~]", b"Y"
     yield "Saved Pack [[[Label, [65]], Word], Last ~]", octets(0xfffff8)
     yield "Present Pack [[Word, Recur [65]], Last ~]", b"Y"
     yield "FileSize [NextPC [Last ~]]", 0
     yield "Size [[[Data, Eight ~]], Last ~]", 0
-    yield "Size [[Entry : B ~], Last ~]", 66
-    yield "Size [[Entry, [Data, A ~]], Last ~]", 65
+    yield "Size [[Extent : B ~], Last ~]", 66
+    yield "Size [[Extent, [Data, A ~]], Last ~]", 65
     yield "Size [[[Data, A ~], [Data, B ~]], Origin ~]", 66
     yield "Size [[[Data, B ~], [Data, A ~]], Origin ~]", 65
     yield "Finish Pack [[Word, Word : B ~], Last ~]", 0
     for op in ("Recur [65]", "[Store, 1], Recur [65]", "[Literal, [49]]", "[Label, [65]]"):
         yield f"Finish Pack [[Word, {op} : B ~], Last ~]", 66
     bad = "Points Locate [[[Data, A ~]], ., Origin ~, ~, ~]"
-    yield f"Finish PlaceCode [[Word : B ~], {bad}]", 65
-    yield f"Finish PlaceCode [[Recur [65] : B ~], {bad}]", 66
+    yield f"Finish PlaceCode [[Word : B ~], {bad}, ~]", 65
+    yield f"Finish PlaceCode [[Recur [65] : B ~], {bad}, ~]", 66
     yield "Dump Tail AlignStream [Word [A ~]]", b"\x03"
     yield "Dump AlignCode [Label [A ~] : B ~]", 65
     yield "Dump Tail AlignCode [Label [A ~] : B ~]", 66

@@ -1,6 +1,4 @@
-"""Native Verto bootstrap and project transport for trusted source trees."""
-import argparse
-from hashlib import sha256
+"""Independent packet fixtures for compiler tests. Builds run entirely in the seed."""
 from os import fsdecode, fsencode
 from pathlib import Path
 import platform
@@ -8,7 +6,6 @@ import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[1]
 LINUX, WINDOWS, RV = "LinuxX64", "WindowsX64", "RV64I"
@@ -55,32 +52,22 @@ def source(root, key):
     return path.read_bytes()
 
 
-def remaining(deadline):
-    if deadline is None:
-        return 900
-    seconds = deadline - monotonic()
-    if seconds <= 0:
-        raise TimeoutError("bootstrap time budget exhausted")
-    return seconds
-
-
-def execute(program, data, *, deadline=None):
+def execute(program, data):
     return subprocess.run([str(program.resolve())], input=data, stdout=subprocess.PIPE,
-                          check=True, timeout=remaining(deadline)).stdout
+                          check=True, timeout=900).stdout
 
 
-def save(path, image, *, deadline=None):
+def save(path, image):
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=path.parent) as tmp:
         staged = Path(tmp) / path.name
         staged.write_bytes(image)
         staged.chmod(0o755)
-        remaining(deadline)
         staged.replace(path)
     return path
 
 
-def generate(body, *, deadline=None):
+def generate(body):
     data = bytearray()
     start = 0
     while True:
@@ -95,17 +82,17 @@ def generate(body, *, deadline=None):
     if start == len(body):
         raise ValueError("missing generator image")
     with TemporaryDirectory() as tmp:
-        program = save(Path(tmp) / ("generator" + SUFFIX), body[start:], deadline=deadline)
-        return execute(program, data, deadline=deadline)
+        program = save(Path(tmp) / ("generator" + SUFFIX), body[start:])
+        return execute(program, data)
 
 
-def project(compiler, goal, root=ROOT, *, generators=False, log=None, deadline=None):
+def project(compiler, goal, root=ROOT, *, generators=False, log=None):
     request = bytearray(b"\x01" + record(fsencode(goal)) + record(source(root, b"Build.vt")))
     seen = set()
     batches = []
     while True:
         try:
-            reply = execute(compiler, request, deadline=deadline)
+            reply = execute(compiler, request)
         except subprocess.CalledProcessError as error:
             error.packet = bytes(request)
             raise
@@ -125,13 +112,12 @@ def project(compiler, goal, root=ROOT, *, generators=False, log=None, deadline=N
             raise ValueError("invalid response", reply[:32])
         batches.append(len(keys))
         for key in keys:
-            remaining(deadline)
             if not key or key in seen:
                 raise ValueError("empty or repeated request", key)
             seen.add(key)
             if log is not None:
                 log.append(("read " if mode == b"\1" else "run ") + fsdecode(key))
-            value = source(root, key) if mode == b"\1" else generate(body, deadline=deadline)
+            value = source(root, key) if mode == b"\1" else generate(body)
             request.extend(record(key) + record(value))
 
 
@@ -139,65 +125,9 @@ def hosted(target):
     return COMPILER if target == HOST else OUT / ("to-" + target + SUFFIX)
 
 
-def build(target=HOST):
-    """Build only the requested compiler, without running the result."""
-    image, _, _ = project(SEED, target)
-    return save(hosted(target), image)
+def command(root=ROOT):
+    return [str(root / "tool" / SEED.name)]
 
 
-def selfhost():
-    """Stop at the first compiler that rebuilds itself on the same input."""
-    deadline = monotonic() + 900
-    current = SEED.read_bytes()
-    driver = SEED
-    transcript = None
-    seen = {sha256(current).digest(): 0}
-    with TemporaryDirectory() as tmp:
-        while True:
-            remaining(deadline)
-            image, packet, batches = project(driver, HOST, deadline=deadline)
-            remaining(deadline)
-            if transcript is None:
-                transcript = packet
-            elif packet != transcript:
-                raise ValueError("bootstrap input changed", len(seen))
-
-            step = len(seen)
-            digest = sha256(image).digest()
-            print(f"{HOST} G{step} {batches} {len(image)} B {digest.hex()}", flush=True)
-            if image == current:
-                save(COMPILER, image, deadline=deadline)
-                print(f"PASS fixed point G{step - 1} = G{step}")
-                return packet
-            if digest in seen:
-                raise ValueError(f"bootstrap cycle G{seen[digest]} -> G{step}")
-            seen[digest] = step
-            current = image
-            driver = save(Path(tmp) / COMPILER.name, current, deadline=deadline)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verify", action="store_true", help="rebuild until the compiler reproduces itself")
-    parser.add_argument("--target", choices=GOALS, default=HOST, help="output architecture of the compiler")
-    parser.add_argument("--goal", help="also build this project with the resulting compiler")
-    parser.add_argument("--generators", action="store_true", help="allow trusted native project generators")
-    args = parser.parse_args()
-    target = args.target
-    if args.generators and target != HOST:
-        parser.error("generators must run on the local platform")
-    if args.verify:
-        selfhost()
-        print(COMPILER)
-        if target != HOST:
-            print(save(hosted(target), project(COMPILER, target)[0]))
-    else:
-        print(build(target))
-    if args.goal is not None:
-        image = project(hosted(target), args.goal, generators=args.generators)[0]
-        suffix = {WINDOWS: ".exe", LINUX: "", RV: ".elf"}[target]
-        print(save(OUT / target / component(args.goal + suffix), image))
-
-
-if __name__ == "__main__":
-    main()
+def build(*args):
+    subprocess.run([*command(), *(args or ("--build",))], check=True, timeout=930)

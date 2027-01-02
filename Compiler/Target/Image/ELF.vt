@@ -1,7 +1,7 @@
 ;; The RX image and zero-filled writable segment share a single process entry.
 
 ;; The ELF header, load segments and pool share the same cursor as code.
-;; Entry is the linked program, Boot is the process entry.
+;; Boot is the process entry. The chosen binding jumps to its own rule.
 Header ~ => Append [SegmentHeaders ~, StreamConstants ~]
 
 SegmentHeaders ~ => [
@@ -26,8 +26,6 @@ StreamConstants ~ => [
     Data [[0, 1, 0, 2, 0, 0, 0, 0]],
     Label [HeapBase],
     Data [[0, 0, 0, 16, 0, 0, 0, 0]],
-    Label [Entry],
-    Entry,
     Label [Staging],
     Data [[0, 0, 0, 2, 0, 0, 0, 0]],
     Label [Empty],

@@ -61,7 +61,6 @@ SelectTransfer
     [?PopFrame : fields] => LoadFrame fields
     [?DropFrame : fields] => [Addi [Stack, Stack, Neg [FrameSpace fields]]]
     [?Request : operation] => SystemService operation
-    ?StartProgram => ProgramStart ~
 
 EnterAddress [prefix, link] => Append [prefix, [Jalr [Zero, link, 0]]]
 

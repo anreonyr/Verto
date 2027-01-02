@@ -28,7 +28,7 @@ ConditionOpcode
 AssembleRows [table, rows] => PlaceRows [rows, table, [.], ~, ~]
 
 PlaceRows
-    [~, _, pc, labels, rev] => [pc, IndexLabels labels, Reverse rev]
+    [~, _, pc, labels, rev] => [pc, labels, Reverse rev]
     [[[?Label : name] : rest], t, pc, labels, rev]
         => PlaceRows [rest, t, pc, Insert [name, pc, labels], rev]
     [[[?NearJump, name] : rest], t, pc, labels, rev]
@@ -36,23 +36,21 @@ PlaceRows
     [[[?JumpIf, condition, name] : rest], t, pc, labels, rev]
         => PlaceRelative [[15, ConditionOpcode condition], name, rest, t, pc, labels, rev]
     [[[?BodyOffset, d, name] : rest], t, pc, labels, rev]
-        => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], InlineTarget [name], rest, t, pc, labels, rev]
-    [[[?ProgramOffset, d] : rest], t, pc, labels, rev]
-        => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], ProgramField, rest, t, pc, labels, rev]
+        => PlaceImmediate [ImmediateCode [t, ., RegisterBits d, ~], With [InlineTarget, name], rest, t, pc, labels, rev]
     [[instruction : rest], t, pc, labels, rev]
         => PlaceInstruction [EncodeInstruction [t, instruction], rest, t, pc, labels, rev]
 
 PlaceInstruction [bytes, rest, t, pc, labels, rev]
-    => PlaceRows [rest, t, AdvanceBytes [bytes, pc], labels, [RawOctets [bytes] : rev]]
+    => PlaceRows [rest, t, AdvanceBytes [bytes, pc], labels, [With [CopyBytes, bytes] : rev]]
 
 PlaceRelative [prefix, name, rest, t, pc, labels, rev]
     => PlacedRelative [AdvanceBytes [[0, 0, 0, 0 : prefix], pc], prefix, name, rest, t, labels, rev]
 
 PlacedRelative [next, prefix, name, rest, t, labels, rev]
-    => PlaceRows [rest, t, next, labels, [Rel32 [prefix, name, next] : rev]]
+    => PlaceRows [rest, t, next, labels, [With [Rel32, [prefix, name, next]] : rev]]
 
 PlaceImmediate [prefix, link, rest, t, pc, labels, rev]
-    => PlaceRows [rest, t, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, [link, RawOctets [prefix] : rev]]
+    => PlaceRows [rest, t, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, [link, With [CopyBytes, prefix] : rev]]
 
 OffsetOf [name, labels] => BoundValue [Lookup [name, labels]]
 
@@ -66,13 +64,14 @@ RelativeBytes [t, destination, origin]
     ]]
 DifferenceBits [difference, _] => difference
 
+;; Placement supplies the first operand. The final table, the byte
+;; producer and the unobserved suffix are shared by all kinds of row.
 EmitInstructions
-    [~, _, _, _, tail] => tail
-    [[[?RawOctets, bytes] : rest], t, labels, entry, tail]
-        => Append [bytes, EmitInstructions [rest, t, labels, entry, tail]]
-    [[[?Rel32, prefix, name, origin] : rest], t, labels, entry, tail]
-        => Append [prefix, Append [RelativeBytes [t, OffsetOf [name, labels], origin], EmitInstructions [rest, t, labels, entry, tail]]]
-    [[[?InlineTarget, name] : rest], t, labels, entry, tail]
-        => Append [LowDword [t, OffsetOf [name, labels]], EmitInstructions [rest, t, labels, entry, tail]]
-    [[?ProgramField : rest], t, labels, entry, tail]
-        => Append [entry, EmitInstructions [rest, t, labels, entry, tail]]
+    [~, _, tail] => tail
+    [[write : more], kit, tail] => write [kit, EmitInstructions [more, kit, tail]]
+
+CopyBytes [bytes, [[join, _, _], tail]] => join [bytes, tail]
+Rel32 [[prefix, key, origin], [[join, t, labels], tail]]
+    => join [prefix, join [RelativeBytes [t, OffsetOf [key, labels], origin], tail]]
+InlineTarget [key, [[join, t, labels], tail]]
+    => join [LowDword [t, OffsetOf [key, labels]], tail]

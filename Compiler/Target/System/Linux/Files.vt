@@ -1,0 +1,130 @@
+;; Entry leaves RSP at the initial argument vector. Use the same frame
+;; layout for the process and for an in-memory invocation.
+Kernel number => [ImmediateD [Rax, [number,0,0,0]], SystemCall ~]
+CheckedCall number => Append [Kernel number, CheckMapping [IoFailure]]
+ProcessFrame ~ => Concat [
+    [SubtractDword [Rsp, [128,1,0,0]], Effective [Rbp, DirectAt [Rsp, [0,1,0,0]]]],
+    BlockPipeSignal ~
+]
+Arguments ~ => Concat [
+    [
+        LoadQ [Rax, DirectAt [Rsp, [128,1,0,0]]], CompareByte [Rax, 1],
+        JumpIf [IsAtMost, [NoArguments]], ImmediateD [Rdi, [132,3,0,0]]
+    ],
+    Kernel 37,
+    [
+        ClearQ [Rdi], ImmediateD [Rsi, [0,48,0,5]], ImmediateD [Rdx, ReadWritePages ~],
+        ImmediateD [R10, PrivateAnonymous ~], ClearQ [R8], SubtractByte [R8, 1], ClearQ [R9]
+    ],
+    CheckedCall 9,
+    [
+        MoveQ [Rbx, Rax], Effective [Rax, DirectAt [Rbx, [0,16,0,0]]],
+        ImmediateD [Rcx, [76,0,0,0]], StoreB [Rcx, PointerAt [Rax, 0]], AddByte [Rax, 1],
+        Effective [Rdi, DirectAt [Rsp, [144,1,0,0]]],
+        Label [NextArgument], LoadQ [Rsi, PointerAt [Rdi, 0]],
+        CompareByte [Rsi, 0], JumpIf [IsEqual, [ArgumentsDone]],
+        AddByte [Rdi, 8], Label [ArgumentByte], LoadB [Rcx, PointerAt [Rsi, 0]],
+        StoreB [Rcx, PointerAt [Rax, 0]], AddByte [Rax, 1], AddByte [Rsi, 1],
+        CompareByte [Rcx, 0], JumpIf [IsDifferent, [ArgumentByte]], NearJump [[NextArgument]],
+        Label [ArgumentsDone]
+    ]
+]
+
+SignatureOffset ~ => 12
+CodeAccess access => Append [[
+    Effective [Rdi, DirectAt [Rbx, [0,48,0,4]]], ImmediateD [Rsi, [0,0,0,1]],
+    ImmediateD [Rdx, [access,0,0,0]]
+], CheckedCall 10]
+ProtectCode ~ => CodeAccess 5
+ResetCode ~ => CodeAccess 3
+ReleaseStorage ~ => Append [[
+    Effective [Rdi, DirectAt [R15, StorageBias ~]], LoadQ [Rsi, SpillAddress CurrentLimit],
+    SubtractDword [Rsi, StorageBias ~]
+], CheckedCall 11]
+
+WriteMessage ~ => Append [[
+    MoveQ [Rdx, Rdi], ImmediateD [Rdi, [2,0,0,0]]
+], CheckedCall 1]
+
+CheckCharacter ~ => ~
+CheckDirectory ~ => Concat [
+    [
+        StoreQ [Rdi, PointerAt [Rbx, 104]], MoveQ [Rdi, Rsi],
+        CompareByte [R13, 1], JumpIf [IsDifferent, [DirectoryInfo]],
+        ImmediateD [Rsi, [237,1,0,0]]
+    ],
+    Kernel 83,
+    [
+        Label [DirectoryInfo], Effective [Rsi, DirectAt [Rbx, [0,1,0,0]]]
+    ],
+    CheckedCall 6,
+    [
+        LoadD [Rax, PointerAt [Rsi, 24]], AndDword [Rax, [0,240,0,0]],
+        CompareDword [Rax, [0,64,0,0]], JumpIf [IsDifferent, [IoFailure]],
+        MoveQ [Rsi, Rdi], LoadQ [Rdi, PointerAt [Rbx, 104]]
+    ]
+]
+
+FileRequests ~ => Concat [
+    [
+        Label [SelfFile], BodyOffset [Rdi, [ExecutablePath]], AddQ [Rdi, R14],
+        ClearQ [Rsi], NearJump [[OpenFile]],
+        Label [ExecutablePath], RawOctets [[47,112,114,111,99,47,115,101,108,102,47,101,120,101,0]],
+        ;; O_NOFOLLOW and O_NONBLOCK. Check the opened descriptor itself.
+        Label [ReadSource], MoveQ [Rdi, Rsi], ImmediateD [Rsi, [0,8,2,0]],
+        Label [OpenFile], ClearQ [Rdx]
+    ],
+    CheckedCall 2,
+    [MoveQ [Rdi, Rax], Effective [Rsi, DirectAt [Rbx, [0,1,0,0]]]],
+    CheckedCall 5,
+    [
+        LoadD [Rax, PointerAt [Rsi, 24]], AndDword [Rax, [0,240,0,0]],
+        CompareDword [Rax, [0,128,0,0]], JumpIf [IsDifferent, [IoFailure]],
+        Effective [Rsi, DirectAt [Rbx, [0,16,0,0]]], ImmediateD [Rdx, [1,0,0,2]],
+        Label [FileRead]
+    ],
+    Kernel 0,
+    [
+        CompareByte [Rax, 252], JumpIf [IsEqual, [FileRead]],
+        CompareQ [Rax, Rdx], JumpIf [IsAtLeast, [IoFailure]],
+        AddQ [Rsi, Rax], SubtractQ [Rdx, Rax], CompareByte [Rax, 0],
+        JumpIf [IsDifferent, [FileRead]]
+    ],
+    CheckedCall 3,
+    [MoveQ [Rax, Rsi], NearJump [[CompleteResponse]]],
+
+    ;; A private sibling is installed by a single rename. O_EXCL avoids
+    ;; following a stale link. Its suffix is the PID as eight nibbles.
+    [
+        Label [PublishFile], StoreQ [Rdi, PointerAt [Rbx, 104]],
+        StoreQ [Rsi, PointerAt [Rbx, 96]], MoveQ [Rcx, Rdi], SubtractQ [Rcx, Rsi],
+        CompareDword [Rcx, [0,16,0,0]], JumpIf [IsAbove, [IoFailure]],
+        Effective [Rdi, DirectAt [Rbx, [0,2,0,0]]], RawOctets [[243,164]], SubtractByte [Rdi, 1],
+        ImmediateD [Rax, [46,0,0,0]], StoreB [Rax, PointerAt [Rdi, 0]], AddByte [Rdi, 1]
+    ],
+    Kernel 39,
+    [
+        ImmediateD [Rcx, [8,0,0,0]], Label [ProcessDigit], MoveQ [Rdx, Rax],
+        AndByte [Rdx, 15], AddByte [Rdx, 65], StoreB [Rdx, PointerAt [Rdi, 0]],
+        ShiftRight [Rax, 4], AddByte [Rdi, 1], SubtractByte [Rcx, 1], JumpIf [IsDifferent, [ProcessDigit]],
+        StoreB [Rcx, PointerAt [Rdi, 0]], Effective [Rdi, DirectAt [Rbx, [0,2,0,0]]],
+        ImmediateD [Rsi, [193,0,0,0]], ImmediateD [Rdx, [237,1,0,0]]
+    ],
+    CheckedCall 2,
+    [
+        MoveQ [Rdi, Rax], LoadQ [Rsi, PointerAt [Rbx, 104]], LoadQ [Rdx, PointerAt [Rbx, 120]],
+        Label [FileWrite]
+    ],
+    Kernel 1,
+    [
+        CompareByte [Rax, 252], JumpIf [IsEqual, [FileWrite]],
+        CompareQ [Rax, Rdx], JumpIf [IsAbove, [RemoveTemporary]],
+        CompareByte [Rax, 0], JumpIf [IsEqual, [RemoveTemporary]],
+        AddQ [Rsi, Rax], SubtractQ [Rdx, Rax], JumpIf [IsDifferent, [FileWrite]]
+    ],
+    Kernel 3, CheckMapping [RemoveTemporary],
+    [Effective [Rdi, DirectAt [Rbx, [0,2,0,0]]], LoadQ [Rsi, PointerAt [Rbx, 96]]],
+    Kernel 82, CheckMapping [RemoveTemporary],
+    [NearJump [[EmptyResponse]], Label [RemoveTemporary], Effective [Rdi, DirectAt [Rbx, [0,2,0,0]]]],
+    Kernel 87, [NearJump [[IoFailure]]]
+]

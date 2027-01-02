@@ -70,7 +70,7 @@ WriteOutput [ok, denied] => Concat [
         SubtractByte [Rcx, 1],
         JumpIf [IsDifferent, [FillBytes]]
     ],
-    TransferFile [WriteFile, 56],
+    TransferFile [WriteFile, 104],
     [
         JumpIf [IsEqual, denied],
         LoadD [R13, PointerAt [Rsp, 40]],

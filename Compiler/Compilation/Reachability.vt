@@ -7,9 +7,10 @@
 ;; head contributes no invented target. Its input still contributes names.
 References
     [[?AtomTerm, name], _, rest] => [[name : InputRoot] : rest]
-    [[[?VariableTerm, _] : tail], owner, rest] => References [tail, owner, rest]
     [[[?AtomTerm, name] : tail], owner, rest]
         => [[name : Incoming [name, owner, tail]] : References [tail, owner, rest]]
+    ;; A nonliteral head supplies no new name. Its operand can still call one.
+    [[[_ : _] : tail], owner, rest] => References [tail, owner, rest]
     [[?PairTerm, a, b], owner, rest] => References [a, owner, References [b, owner, rest]]
     [_, _, rest] => rest
 

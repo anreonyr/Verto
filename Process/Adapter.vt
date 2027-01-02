@@ -1,0 +1,32 @@
+;; A driver chooses which observations to make. Without arguments this
+;; adapter is the complete-input filter, including an ignored input.
+Run [command, [main, input, output, args : services]]
+    => Start [args ~, command, main, input, output, services]
+Start
+    [~, _, main, input, output, _] => Filter [input ~, main, output]
+    [args, command, _, _, _, services] => Offer [command [~ : args], command, services]
+Filter
+    [~, main, output] => output main ~
+    [bytes, main, output] => output main bytes
+
+;; Force each reply before opening the pending replacement, even if
+;; the next rule ignores its argument. A terminal request ignores its tail.
+Offer
+    [[['S'] : saved], command, ops :: [self : _]]
+        => Reply [self ~, saved, command, ops]
+    [[['R' : path] : saved], command, ops :: [_, read : _]]
+        => Reply [read path, saved, command, ops]
+    [[['P' : fields] : saved], command, ops :: [_, _, publish : _]]
+        => Reply [publish fields, saved, command, ops]
+    [[['X' : fields] : saved], command, ops :: [_, _, _, run : _]]
+        => Reply [run fields, saved, command, ops]
+    [[['L' : text] : saved], command, ops :: [_, _, _, _, log, _]]
+        => Reply [log text, saved, command, ops]
+    [[['D'] : _], _, _] => ~
+    [[['D' : text] : _], _, [_, _, _, _, log, _]] => log text
+    [[['E' : text] : _], _, [_, _, _, _, log, fail]] => Failed [log text, fail]
+
+Reply
+    [~, saved, command, ops] => Offer [command [saved], command, ops]
+    [bytes, saved, command, ops] => Offer [command [saved : bytes], command, ops]
+Failed [~, fail] => fail ~

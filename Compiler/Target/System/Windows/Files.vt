@@ -1,0 +1,176 @@
+RequireSuccess ~ => [MoveD [Rax, Rax], CompareByte [Rax, 0], JumpIf [IsEqual, [IoFailure]]]
+CheckedApi api => [WindowsCall [api] : RequireSuccess ~]
+
+;; Skip argv[0] before allocating the port. Convert the remaining UTF-16
+;; command line to UTF-8, removing argument separators outside quotes.
+ProcessFrame ~ => WindowsHandles ~
+Arguments ~ => Concat [
+    [
+        WindowsCall [GetCommandLineW], MoveQ [Rsi, Rax], ClearQ [Rdi],
+        Label [SkipName], LoadW [Rax, PointerAt [Rsi, 0]],
+        CompareByte [Rax, 0], JumpIf [IsEqual, [NoArguments]], AddByte [Rsi, 2],
+        CompareByte [Rax, 34], JumpIf [IsDifferent, [NameChar]],
+        AddByte [Rdi, 1], AndByte [Rdi, 1], NearJump [[SkipName]],
+        Label [NameChar], CompareByte [Rdi, 0], JumpIf [IsDifferent, [SkipName]],
+        CompareByte [Rax, 32], JumpIf [IsAbove, [SkipName]],
+        Label [SkipSpace], LoadW [Rax, PointerAt [Rsi, 0]],
+        CompareByte [Rax, 0], JumpIf [IsEqual, [NoArguments]],
+        CompareByte [Rax, 32], JumpIf [IsAbove, [OpenPort]],
+        AddByte [Rsi, 2], NearJump [[SkipSpace]],
+        Label [OpenPort], ClearQ [Rcx], ImmediateD [Rdx, [0,48,0,5]]
+    ],
+    AllocateWindows [0,48,0,0],
+    [
+        JumpIf [IsEqual, [IoFailure]], MoveQ [Rbx, Rax],
+        ;; One one-shot timer covers every service and every generation.
+        Effective [Rcx, DirectAt [Rbx, [128,0,0,0]]], ClearQ [Rdx],
+        LoadQ [R8, PointerAt [Rsp, 96]], ImmediateD [R9, [1,0,0,0]],
+        ImmediateD [Rax, [160,187,13,0]], StoreQ [Rax, PointerAt [Rsp, 32]],
+        StoreQ [Rdx, PointerAt [Rsp, 40]], StoreQ [Rdx, PointerAt [Rsp, 48]]
+    ],
+    CheckedApi CreateTimerQueueTimer,
+    [
+        ImmediateD [Rcx, [233,253,0,0]], ClearQ [Rdx], MoveQ [R8, Rsi],
+        ImmediateD [R9, [255,255,255,255]], Effective [Rsi, DirectAt [Rbx, [0,32,0,2]]],
+        StoreQ [Rsi, PointerAt [Rsp, 32]], ImmediateD [Rax, [0,0,2,0]],
+        StoreQ [Rax, PointerAt [Rsp, 40]], StoreQ [Rdx, PointerAt [Rsp, 48]],
+        StoreQ [Rdx, PointerAt [Rsp, 56]]
+    ],
+    CheckedApi WideCharToMultiByte,
+    [
+        Effective [Rax, DirectAt [Rbx, [0,16,0,0]]], ImmediateD [Rcx, [87,0,0,0]],
+        StoreB [Rcx, PointerAt [Rax, 0]], AddByte [Rax, 1],
+        Label [ArgumentByte], LoadB [Rcx, PointerAt [Rsi, 0]], AddByte [Rsi, 1],
+        CompareByte [Rcx, 0], JumpIf [IsEqual, [ArgumentsDone]],
+        CompareByte [Rcx, 34], JumpIf [IsDifferent, [ArgumentChar]],
+        AddByte [Rdi, 1], AndByte [Rdi, 1], NearJump [[ArgumentByte]],
+        Label [ArgumentChar], CompareByte [Rdi, 0], JumpIf [IsDifferent, [CopyArgument]],
+        CompareByte [Rcx, 32], JumpIf [IsAbove, [CopyArgument]],
+        ClearQ [Rcx], StoreB [Rcx, PointerAt [Rax, 0]], AddByte [Rax, 1],
+        Label [ArgumentGap], LoadB [Rcx, PointerAt [Rsi, 0]],
+        CompareByte [Rcx, 0], JumpIf [IsEqual, [ArgumentsReady]],
+        CompareByte [Rcx, 32], JumpIf [IsAbove, [ArgumentByte]],
+        AddByte [Rsi, 1], NearJump [[ArgumentGap]],
+        Label [CopyArgument], StoreB [Rcx, PointerAt [Rax, 0]], AddByte [Rax, 1],
+        NearJump [[ArgumentByte]], Label [ArgumentsDone],
+        CompareByte [Rdi, 0], JumpIf [IsDifferent, [IoFailure]],
+        StoreB [Rcx, PointerAt [Rax, 0]], AddByte [Rax, 1], Label [ArgumentsReady]
+    ]
+]
+
+SignatureOffset ~ => 31
+CodeAccess access => Append [[
+    Effective [Rcx, DirectAt [Rbx, [0,48,0,4]]], ImmediateD [Rdx, [0,0,0,1]],
+    ImmediateD [R8, [access,0,0,0]], Effective [R9, PointerAt [Rsp, 40]]
+], CheckedApi VirtualProtect]
+ProtectCode ~ => Concat [
+    CodeAccess 32,
+    [ClearQ [Rcx], SubtractByte [Rcx, 1], Effective [Rdx, DirectAt [Rbx, [0,48,0,4]]],
+     ImmediateD [R8, [0,0,0,1]]],
+    CheckedApi FlushInstructionCache
+]
+ResetCode ~ => CodeAccess 4
+ReleaseStorage ~ => Append [[
+    Effective [Rcx, DirectAt [R15, StorageBias ~]], ClearQ [Rdx], ImmediateD [R8, [0,128,0,0]]
+], CheckedApi VirtualFree]
+
+WriteMessage ~ => Append [[
+    ImmediateD [Rcx, [244,255,255,255]], WindowsCall [GetStdHandle],
+    MoveQ [Rcx, Rax], MoveQ [Rdx, Rsi], MoveQ [R8, Rdi],
+    Effective [R9, PointerAt [Rsp, 40]], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, 32]]
+], CheckedApi WriteFile]
+
+CheckCharacter ~ => [
+    CompareByte [Rax, 32], JumpIf [IsBelow, [IoFailure]],
+    CompareByte [Rax, 92], JumpIf [IsEqual, [IoFailure]],
+    CompareByte [Rax, 58], JumpIf [IsEqual, [IoFailure]]
+]
+WidePath ~ => DirectAt [Rbx, [0,1,0,0]]
+StagePath ~ => DirectAt [Rbx, [0,8,0,0]]
+ConvertName ~ => Append [[
+    ImmediateD [Rcx, [233,253,0,0]], ImmediateD [Rdx, [8,0,0,0]],
+    MoveQ [R8, Rsi], ImmediateD [R9, [255,255,255,255]],
+    Effective [Rax, WidePath ~], StoreQ [Rax, PointerAt [Rsp, 32]],
+    ImmediateD [Rax, [0,3,0,0]], StoreQ [Rax, PointerAt [Rsp, 40]]
+], CheckedApi MultiByteToWideChar]
+CheckComponent ~ => [
+    LoadB [Rax, PointerAt [Rdi, 255]], CompareByte [Rax, 32], JumpIf [IsEqual, [IoFailure]],
+    CompareByte [Rax, 46], JumpIf [IsEqual, [IoFailure]]
+]
+Attributes kind => [
+    Effective [Rcx, WidePath ~], WindowsCall [GetFileAttributesW], MoveD [Rax, Rax],
+    AndDword [Rax, [16,4,0,0]], CompareByte [Rax, kind], JumpIf [IsDifferent, [IoFailure]]
+]
+CheckDirectory ~ => Concat [
+    CheckComponent ~, ConvertName ~,
+    [
+        CompareByte [R13, 1], JumpIf [IsDifferent, [DirectoryInfo]],
+        Effective [Rcx, WidePath ~], ClearQ [Rdx], WindowsCall [CreateDirectoryW],
+        Label [DirectoryInfo]
+    ], Attributes 16
+]
+
+OpenDisk [path, access, share, action] => [
+    Effective [Rcx, path], ImmediateD [Rdx, [0,0,0,access]], ImmediateD [R8, [share,0,0,0]],
+    ClearQ [R9], ImmediateD [Rax, [action,0,0,0]], StoreQ [Rax, PointerAt [Rsp, 32]],
+    ImmediateD [Rax, [128,0,32,0]], StoreQ [Rax, PointerAt [Rsp, 40]],
+    StoreQ [R9, PointerAt [Rsp, 48]], WindowsCall [CreateFileW],
+    CompareByte [Rax, 255], JumpIf [IsEqual, [IoFailure]], MoveQ [R13, Rax],
+    MoveQ [Rcx, Rax], WindowsCall [GetFileType], MoveD [Rax, Rax],
+    CompareByte [Rax, 1], JumpIf [IsDifferent, [IoFailure]]
+]
+DiskTransfer api => [
+    MoveQ [Rcx, R13], MoveQ [Rdx, Rdi], MoveQ [R8, Rsi],
+    Effective [R9, PointerAt [Rsp, 40]], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, 32]],
+    WindowsCall [api], MoveD [Rax, Rax], CompareByte [Rax, 0]
+]
+FileRequests ~ => Concat [
+    [
+        Label [SelfFile], ClearQ [Rcx], Effective [Rdx, WidePath ~], ImmediateD [R8, [0,3,0,0]]
+    ],
+    CheckedApi GetModuleFileNameW,
+    [CompareDword [Rax, [0,3,0,0]], JumpIf [IsAtLeast, [IoFailure]],
+     NearJump [[OpenFile]], Label [ReadSource]],
+    CheckComponent ~, ConvertName ~, Attributes 0,
+    [Label [OpenFile]], OpenDisk [WidePath ~, 128, 7, 3],
+    [
+        Effective [Rdi, DirectAt [Rbx, [0,16,0,0]]], ImmediateD [Rsi, [1,0,0,2]],
+        Label [FileRead]
+    ],
+    DiskTransfer ReadFile,
+    [
+        JumpIf [IsEqual, [IoFailure]], LoadD [Rax, PointerAt [Rsp, 40]],
+        CompareQ [Rax, Rsi], JumpIf [IsAtLeast, [IoFailure]],
+        AddQ [Rdi, Rax], SubtractQ [Rsi, Rax], CompareByte [Rax, 0],
+        JumpIf [IsDifferent, [FileRead]], MoveQ [Rcx, R13]
+    ],
+    CheckedApi CloseHandle, [MoveQ [Rax, Rdi], NearJump [[CompleteResponse]]],
+
+    [Label [PublishFile], SubtractByte [Rdi, 1]], CheckComponent ~, ConvertName ~,
+    [
+        AddByte [Rdi, 1], StoreQ [Rdi, PointerAt [Rbx, 104]],
+        MoveQ [Rcx, Rax], SubtractByte [Rcx, 1], ShiftLeft [Rcx, 1],
+        Effective [Rsi, WidePath ~], Effective [Rdi, StagePath ~], RawOctets [[243,164]],
+        ImmediateD [Rax, [46,0,0,0]], StoreW [Rax, PointerAt [Rdi, 0]], AddByte [Rdi, 2],
+        WindowsCall [GetCurrentProcessId], ImmediateD [Rcx, [8,0,0,0]],
+        Label [ProcessDigit], MoveQ [Rdx, Rax], AndByte [Rdx, 15], AddByte [Rdx, 65],
+        StoreW [Rdx, PointerAt [Rdi, 0]], ShiftRight [Rax, 4], AddByte [Rdi, 2],
+        SubtractByte [Rcx, 1], JumpIf [IsDifferent, [ProcessDigit]], StoreW [Rcx, PointerAt [Rdi, 0]]
+    ],
+    OpenDisk [StagePath ~, 64, 0, 1],
+    [LoadQ [Rdi, PointerAt [Rbx, 104]], LoadQ [Rsi, PointerAt [Rbx, 120]], Label [FileWrite]],
+    DiskTransfer WriteFile,
+    [
+        JumpIf [IsEqual, [CloseTemporary]], LoadD [Rax, PointerAt [Rsp, 40]],
+        CompareByte [Rax, 0], JumpIf [IsEqual, [CloseTemporary]], CompareQ [Rax, Rsi],
+        JumpIf [IsAbove, [CloseTemporary]], AddQ [Rdi, Rax], SubtractQ [Rsi, Rax],
+        JumpIf [IsDifferent, [FileWrite]], MoveQ [Rcx, R13], WindowsCall [CloseHandle],
+        MoveD [Rax, Rax], CompareByte [Rax, 0], JumpIf [IsEqual, [RemoveTemporary]],
+        Effective [Rcx, StagePath ~], Effective [Rdx, WidePath ~], ImmediateD [R8, [1,0,0,0]],
+        WindowsCall [MoveFileExW], MoveD [Rax, Rax], CompareByte [Rax, 0],
+        JumpIf [IsDifferent, [EmptyResponse]], NearJump [[RemoveTemporary]],
+        Label [CloseTemporary], MoveQ [Rcx, R13], WindowsCall [CloseHandle],
+        Label [RemoveTemporary], Effective [Rcx, StagePath ~], WindowsCall [DeleteFileW],
+        NearJump [[IoFailure]]
+    ]
+]

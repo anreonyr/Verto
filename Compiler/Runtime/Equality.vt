@@ -38,49 +38,55 @@ ComparePrefix ~ => [
 
 ;; The left observation precedes the right one. Each force can enter
 ;; any user rule, including another comparison. Keep the other root.
-CompareChildren ~ => [
-    At [CompareNested],
-    DropFrame [LeftTree],
-    PushFrame [LocalBase, ReaderReturn],
-    Cell { LocalBase StackTop },
+CompareChildren ~ => Concat [
+    [
+        At [CompareNested],
+        DropFrame [LeftTree],
+        PushFrame [LocalBase, ReaderReturn],
+        Cell { LocalBase StackTop },
 
-    At [CompareNodes],
-    Cell { LeftKind FieldValue [LeftTree, SlotTag] },
-    When [EqualTo [LeftKind, DelayTag], [OpenLeft]],
-    Cell { RightKind FieldValue [CurrentValue, SlotTag] },
-    When [EqualTo [RightKind, DelayTag], [OpenRight]],
-    When [NotEqual [LeftKind, RightKind], [DifferentSubtree]],
-    When [EqualTo [LeftKind, PairTag], [SameNode]],
-    When [EqualTo [LeftKind, NilTag], [EqualSubtree]],
-    When [EqualTo [FieldValue [LeftTree, AtomIdentity], FieldValue [CurrentValue, AtomIdentity]], [EqualSubtree]],
-    Go [DifferentSubtree],
+        At [CompareNodes],
+        Cell { LeftKind FieldValue [LeftTree, SlotTag] },
+        When [EqualTo [LeftKind, DelayTag], [OpenLeft]],
+        Cell { RightKind FieldValue [CurrentValue, SlotTag] },
+        When [EqualTo [RightKind, DelayTag], [OpenRight]],
+        When [NotEqual [LeftKind, RightKind], [DifferentSubtree]],
+        When [EqualTo [LeftKind, PairTag], [SameNode]],
+        When [EqualTo [LeftKind, NilTag], [EqualSubtree]],
+        When [EqualTo [FieldValue [LeftTree, AtomIdentity], FieldValue [CurrentValue, AtomIdentity]], [EqualSubtree]],
+        Go [DifferentSubtree],
 
-    At [OpenLeft],
-    PushFrame [CurrentValue],
-    Cell { CurrentValue LeftTree },
-    Sequence ObserveValue ~,
-    Cell { LeftTree CurrentValue },
-    PopFrame [CurrentValue],
-    Go [CompareNodes],
+        At [OpenLeft],
+        PushFrame [CurrentValue],
+        Cell { CurrentValue LeftTree }
+    ],
+    ObserveValue ~,
+    [
+        Cell { LeftTree CurrentValue },
+        PopFrame [CurrentValue],
+        Go [CompareNodes],
 
-    At [OpenRight],
-    PushFrame [LeftTree],
-    Sequence ObserveValue ~,
-    PopFrame [LeftTree],
-    Go [CompareNodes],
+        At [OpenRight],
+        PushFrame [LeftTree]
+    ],
+    ObserveValue ~,
+    [
+        PopFrame [LeftTree],
+        Go [CompareNodes],
 
-    At [SameNode],
-    Cell { LeftKind FieldValue [LeftTree, NodeProof] },
-    When [EqualTo [LeftKind, Nothing], [InspectChildren]],
-    When [EqualTo [LeftTree, CurrentValue], [EqualSubtree]],
-    When [EqualTo [LeftKind, Confirmed], [InspectChildren]],
-    When [EqualTo [LeftKind, FieldValue [CurrentValue, NodeProof]], [EqualSubtree]],
+        At [SameNode],
+        Cell { LeftKind FieldValue [LeftTree, NodeProof] },
+        When [EqualTo [LeftKind, Nothing], [InspectChildren]],
+        When [EqualTo [LeftTree, CurrentValue], [EqualSubtree]],
+        When [EqualTo [LeftKind, Confirmed], [InspectChildren]],
+        When [EqualTo [LeftKind, FieldValue [CurrentValue, NodeProof]], [EqualSubtree]],
 
-    At [InspectChildren],
-    PushFrame [LeftTree, CurrentValue, Nothing],
-    Cell { LeftTree FieldValue [LeftTree, FirstChild] },
-    Cell { CurrentValue FieldValue [CurrentValue, FirstChild] },
-    Go [CompareNodes]
+        At [InspectChildren],
+        PushFrame [LeftTree, CurrentValue, Nothing],
+        Cell { LeftTree FieldValue [LeftTree, FirstChild] },
+        Cell { CurrentValue FieldValue [CurrentValue, FirstChild] },
+        Go [CompareNodes]
+    ]
 ]
 
 ;; Remember equality only after BOTH subtrees returned. Proof names

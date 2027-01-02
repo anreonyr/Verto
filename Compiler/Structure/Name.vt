@@ -86,25 +86,27 @@ Seek
     [[b : row], [b, items] : rest] => [[b, [row : items]] : rest]
     [query, first : rest] => [first : Seek [query : rest]]
 
-;; Neither placement pass reads a label before the last position.
-;; Share the initial across comparisons. Leave the address suspended.
+;; Record a closed collection in reverse order. Neither definitions nor
+;; labels are queried while their producer is still adding rows.
 Insert [key, value, back] => [[Bucket key, key, value] : back]
 
-;; Open one bucket in placement order. Its rows and the remaining
-;; buckets have independent readers. Check only the selected bucket.
-IndexLabels back => FirstBucket Reverse back
+;; Each bucket is independent. Replay only the requested one, in source
+;; order. The caller decides what a second row with the same key means.
+IndexLabels back => IndexBy [Put, back]
+IndexBy [bind, back] => FirstBucket [bind, Reverse back]
+
 FirstBucket
-    ~ => ~
-    [[b : row] : more] => GroupBucket [more, b, [row], ~]
+    [_, ~] => ~
+    [bind, [[b : row] : more]] => GroupBucket [bind, more, b, [row], ~]
 
 GroupBucket
-    [~, b, same, other] => [[b, LabelRows [Reverse same, ~]] : IndexLabels other]
-    [[[b : row] : more], b, same, other]
-        => GroupBucket [more, b, [row : same], other]
-    [[row : more], b, same, other] => GroupBucket [more, b, same, [row : other]]
+    [bind, ~, b, same, other] => [[b, FoldRows [bind, Reverse same, ~]] : IndexBy [bind, other]]
+    [bind, [[b : row] : more], b, same, other]
+        => GroupBucket [bind, more, b, [row : same], other]
+    [bind, [row : more], b, same, other] => GroupBucket [bind, more, b, same, [row : other]]
 
-;; Find in the next Put must see the previous table's outer cell.
-LabelRows
-    [~, rows] => rows
-    [[[key, value] : more], rows] => Put [key, value, rows]
-        next :: [_ : _] => LabelRows [more, next]
+;; Observe each table cell before the next insertion, never its value.
+FoldRows
+    [_, ~, rows] => rows
+    [bind, [[key, value] : more], rows] => bind [key, value, rows]
+        next :: [_ : _] => FoldRows [bind, more, next]

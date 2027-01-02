@@ -6,7 +6,6 @@
 RuntimeSteps steps => FlatMap [LowerStep, steps]
 
 LowerStep
-    [?Sequence : steps] => RuntimeSteps steps
     [?Commit, a, b] => RuntimeSteps OrderChanges [a, b]
     change :: Cell { site form } => SelectChange [site, form]
     transfer => SelectTransfer transfer

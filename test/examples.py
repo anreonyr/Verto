@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from native import SUFFIX, run, save
-from tool.bootstrap import COMPILER, project
+from host import COMPILER, project
 
 
 def main():

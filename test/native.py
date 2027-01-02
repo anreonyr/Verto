@@ -2,7 +2,7 @@
 import subprocess
 import struct
 
-from tool.bootstrap import COMPILER, HOST, WINDOWS, SUFFIX, save
+from host import COMPILER, HOST, WINDOWS, SUFFIX, save
 from runtime.variant import OBSERVED
 
 MAGIC = b"MZ" if HOST == WINDOWS else b"\x7fELF"

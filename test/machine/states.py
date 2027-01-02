@@ -1,7 +1,7 @@
 """Check machine observations, address alignment, resource limits and diagnostics."""
 from pathlib import Path
 import random
-from tool.bootstrap import COMPILER, project
+from host import COMPILER, project
 import tempfile
 from textwrap import dedent
 

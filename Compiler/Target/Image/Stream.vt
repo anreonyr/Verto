@@ -5,29 +5,38 @@ PointerAt [[a, b, c, d, e, f, g, h, i, j, k, l, m, n, ., ., ., ., .], tree]
     => [CodeAt [[f, e, d, c, b, a, ., .], tree], CodeAt [[n, m, l, k, j, i, h, g], tree], 1, 0, 0, 0, 0, 0]
 
 ImageWords
-    [~, _, _, _] => ~
-    [[[?Data, raw] : rest], size, entry, kit] => Append [raw, ImageWords [rest, size, entry, kit]]
-    [[?Extent : rest], size, entry, kit] => Splice [size, ImageWords [rest, size, entry, kit]]
-    [[?Entry : rest], size, entry, kit] => Splice [entry, ImageWords [rest, size, entry, kit]]
-    [[[?Pointer : key] : rest], size, entry, kit :: [tree, [_, _, labels]]]
-        => Splice [PointerAt [PositionOf [key, labels], tree], ImageWords [rest, size, entry, kit]]
-    [code, _, _, kit :: [_, [_, _, labels]]] => Assemble [Map [With [Rebase, labels], code], kit]
+    [~, _, _] => ~
+    [[[?Data, raw] : rest], size, kit] => Append [raw, ImageWords [rest, size, kit]]
+    [[?Extent : rest], size, kit] => Splice [size, ImageWords [rest, size, kit]]
+    [[[?Pointer : key] : rest], size, kit :: [tree, [_, _, labels]]]
+        => Splice [PointerAt [PositionOf [key, labels], tree], ImageWords [rest, size, kit]]
+    [code, _, kit :: [_, [_, _, labels]]] => Assemble [Map [With [Rebase, labels], code], kit]
 
 FileSize [[[[a : _] : _], [[b : _] : _], [[[c, _] : _] : _], _]] => [a, b, c, 0, 0, 0, 0, 0]
 
-Image [entry, kit, runtime, [pc, labels, rev]]
-    => Append [
-        ImageWords [runtime, FileSize [pc], TargetAddress BoundValue [Lookup [entry, labels]], kit],
+Image [table, bindings, runtime, [pc, labels, rev]]
+    => LinkedImage [[table, [Numbers ~, bindings, labels]], runtime, pc, labels, rev]
+
+LinkedImage [kit, runtime, pc, labels, rev] => Append [
+        ImageWords [runtime, FileSize [pc], kit],
         ResolveCode [Reverse rev, labels : Words kit]
     ]
 
-PlaceCode [ops, start] => Measure [ops, start, ~, Positions CodeRange ~, ~]
+;; Every placed word can be the destination of a short branch or an
+;; absolute packet. Keep the same prefix when retrying with wide edges.
+StreamImage [ops, table, bindings, rows]
+    => ContinueImage [ops, table, bindings, MarkRows [rows, ., Addresses Origin ~, ~, ~, ~]]
 
-;; A wide edge takes two packets. Its absolute addresses use the same
-;; runtime origin as the first placement.
-LayoutCode [placed :: [[_, _, [[[high, _] : _] : _], _], _, _], ops, start]
-    => LayoutPage [ContainsFlat [high, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], placed, ops, start]
+ContinueImage [ops, table, bindings, [start, labels, runtime]]
+    => Image [table, bindings, runtime,
+        LayoutCode [ops, start, Map [With [WordPosition, table], labels]]]
 
-LayoutPage
-    [?Yes, placed, _, _] => placed
-    [?No, _, ops, start] => PlaceCode [Widen ops, start]
+WordPosition [table, [bucket, key, [_, word]]] => [bucket, key, [PointerAt [word, table], word]]
+
+PlaceCode [ops, start, labels] => Measure [ops, start, labels, Positions CodeRange ~, ~]
+
+LayoutCode [ops, start, labels] => LayoutPage [PlaceCode [ops, start, labels], ops, start, labels]
+
+LayoutPage [placed :: [[_, _, [[[high, _] : _] : _], _], _, _], ops, start, labels]
+    => Branch [ContainsFlat [high, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], placed,
+        PlaceCode [Widen ops, start, labels]]

@@ -66,12 +66,16 @@ def inspect(image):
     lookup, timestamp, chain, dll, iat = fields("IIIII", imports)
     check(timestamp == chain == 0 and not any(image[imports + 20:imports + 40]), "import terminator")
     check(string(offset(dll)) == "KERNEL32.dll", "DLL")
-    table = directory(12, 56)
-    check(table == offset(iat) and image[table:table + 56] ==
-          image[offset(lookup, 56):offset(lookup) + 56], "import tables")
-    services = [string(offset(qword(table + 8 * n)) + 2) for n in range(6)]
-    check(qword(table + 48) == 0 and services ==
-          ["GetStdHandle", "ReadFile", "WriteFile", "GetLastError", "VirtualAlloc", "ExitProcess"], "imports")
+    table = directory(12, 184)
+    check(table == offset(iat) and image[table:table + 184] ==
+          image[offset(lookup, 184):offset(lookup) + 184], "import tables")
+    services = [string(offset(qword(table + 8 * n)) + 2) for n in range(22)]
+    check(qword(table + 176) == 0 and services ==
+          ["GetStdHandle", "ReadFile", "WriteFile", "GetLastError", "VirtualAlloc", "ExitProcess",
+          "CreateTimerQueueTimer", "GetCommandLineW", "GetModuleFileNameW", "WideCharToMultiByte",
+          "MultiByteToWideChar", "VirtualFree", "VirtualProtect", "FlushInstructionCache",
+          "CreateFileW", "GetFileAttributesW", "CreateDirectoryW", "CloseHandle",
+          "MoveFileExW", "DeleteFileW", "GetCurrentProcessId", "GetFileType"], "imports")
     reloc = directory(5, 12)
     base, span, fixup, pad = fields("IIHH", reloc)
     check(base == data_rva and span == 12 and fixup >> 12 == 10 and pad == 0, "DIR64")

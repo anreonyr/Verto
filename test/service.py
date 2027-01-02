@@ -7,7 +7,7 @@ import tempfile
 
 from native import run
 from runtime import variant
-from tool.bootstrap import COMPILER, HOST, LINUX, SUFFIX, execute, save
+from host import COMPILER, HOST, LINUX, SUFFIX, execute, save
 
 
 CASES = [
@@ -52,12 +52,10 @@ def buffered(root):
     native = base / variant.SYSTEM
     platform = native.name
     descriptor = (native / "Project.vt").read_text()
-    for name in ("Memory.vt", "Process.vt", "State.vt"):
+    for name in ("Memory.vt", "Process.vt", "State.vt", "Files.vt"):
         descriptor = descriptor.replace(f'"{name}"', f'[~, "/Compiler/Target/{variant.SYSTEM}", "{name}"]')
     descriptor = descriptor.replace('"Stream.vt"', '"Stream.vt", "Bytes.vt", "Script.vt"')
-    if HOST != LINUX:
-        descriptor = descriptor.replace("CompareByte CompareQ", "CompareByte CompareDword CompareQ")
-    descriptor = descriptor.replace('"AddByte ', '"Loaded Again DefaultCap Grant Positive Ready AddByte ')
+    descriptor = descriptor.replace(' AddByte ', ' Loaded Again DefaultCap Grant Positive Ready AddByte ')
     (folder / "Project.vt").write_bytes(descriptor.encode())
     tests = Path("test/runtime/Memory")
     (folder / "Bytes.vt").write_bytes((tests / "Bytes.vt").read_bytes())
