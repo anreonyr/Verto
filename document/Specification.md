@@ -1,10 +1,10 @@
 # Verto 语言规范草案
 
-> 本稿按待审的 [#50](https://github.com/anreonyr/Verto/pull/50) 编写。复验示例请使用下方列出的实现提交及其配套种子。当前主线仍接受数字原子，字符与字节流也沿用旧表示。
+> [#50](https://github.com/anreonyr/Verto/pull/50) 已合入主线。第 5 稿与 Cell 投影修正、回归及两端种子同在 [#48](https://github.com/anreonyr/Verto/pull/48)。复验时请使用本稿所在提交的源码和种子。
 
-第 4 稿 · Alpha 提案 · 对照 [5411f9b](https://github.com/anreonyr/Verto/tree/5411f9b47eb92ba0a67c50a1c08ef0440cca75e3) · [实现 #50 · b272c79](https://github.com/anreonyr/Verto/tree/b272c79c1b5c3801110b58a07aaefdf133341c75) · [D01–D11 的推导和取舍](Decisions.md)
+第 5 稿 · Alpha 提案 · 基线 [ca0d498](https://github.com/anreonyr/Verto/tree/ca0d4987c4edc7c5610c0d7838886a7f63bc6474) · [D01–D11 的推导和取舍](Decisions.md)
 
-本稿提出 Alpha 程序可以依赖的行为，供 1.0 审议。§2–§19 描述源码与工程，§20–§22 描述具体入口和接口。D 编号关联选择依据、反例与保留给实现的自由。D05 所列残缺标记的投影仍待修正。文中的“必须”仅适用于提议范围，不预先承诺跨版本兼容。
+本稿提出 Alpha 程序可以依赖的行为，供 1.0 审议。§2–§19 描述源码与工程，§20–§22 描述具体入口和接口。D 编号关联选择依据、反例与保留给实现的自由。本稿明确局部失配、Cell 的完整形状和普通树投影的观察范围。文中的“必须”仅适用于提议范围，不预先承诺跨版本兼容。
 
 | 范围 | 条文 |
 | --- | --- |
@@ -17,7 +17,7 @@
 | 外部接口 | [§21 机器状态接口](#s21) · [§22 字节流与具名驱动](#s22) |
 | 实现与验证 | [§23 实现自由度与验证](#s23) |
 
-示例中的程序只写正文。作为独立源码使用时，请按 §18 保留外部名称行。示例的输入输出采用 §22 的字节流约定。入门示例见[用 Verto 写规则](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/document/Language.md)。
+示例中的程序只写正文。作为独立源码使用时，请按 §18 保留外部名称行。示例的输入输出采用 §22 的字节流约定。入门示例见[用 Verto 写规则](Language.md)。
 
 <a name="s1"></a>
 
@@ -31,7 +31,7 @@
 - 成功、失败和持续计算之间的区别。
 - 指定接口下的外部操作、完成顺序及已提交的状态。
 
-[Core](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Core/Rewrite.vt) 描述按路径选择、从同一输入接合分叉、交叉使用两个旧端点以及迭代至无下一步。这些关系约束给定表示下的替换。源码采用什么表示、匹配失败后如何选择、哪些子树必须被观察，由以下各节分别规定。§10 的 Apply 是源语言应用的记号，与 Core 中处理端点的同名规则分属不同层次。
+[Core](../Compiler/Core/Rewrite.vt) 描述按路径选择、从同一输入接合分叉、交叉使用两个旧端点以及迭代至无下一步。这些关系约束给定表示下的替换。源码采用什么表示、匹配失败后如何选择、哪些子树必须被观察，由以下各节分别规定。§10 的 Apply 是源语言应用的记号，与 Core 中处理端点的同名规则分属不同层次。
 
 本稿用“必须”和“不得”给出约束，用“可以”表示允许的选择。讨论计算结果时假定资源充足。文中的 Nil、Atom、Pair 和 Apply 是说明语义所用的记号。源程序无需声明它们。
 
@@ -58,13 +58,13 @@
 
 **2.6 显式尾部。** 在源码中，去掉纯分组括号后，显式尾部不得直接写成 `~` 或方括号结构。`[x : ~]` 写作 `[x]`，`[x : ([y])]` 写作 `[x, y]`，`[x : [y : z]]` 写作 `[x, y : z]`。此检查不展开绑定，也不执行应用。`[x : xs]` 和 `[x : Rest input]` 均合法，即使求值后尾部恰好为空树。
 
-[结构解析](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Tree.vt) · [尾部和分组回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py)
+[结构解析](../Compiler/Syntax/Tree.vt) · [尾部和分组回归](../test/runtime/syntax.py)
 
 <a name="s3"></a>
 
 ## §3 结构相等
 
-**3.1 相等关系。** 两个空树相等。两个原子相等当且仅当身份相同。不同规则名可以[共用一个代码位置](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Evaluation/Sharing.vt)，比较时仍须保留各自的声明身份。两个分叉相等当且仅当首部相等且尾部相等。不同种类的节点不相等。
+**3.1 相等关系。** 两个空树相等。两个原子相等当且仅当身份相同。不同规则名可以[共用一个代码位置](../Compiler/Evaluation/Sharing.vt)，比较时仍须保留各自的声明身份。两个分叉相等当且仅当首部相等且尾部相等。不同种类的节点不相等。
 
 **3.2 分叉边界。** `[[a, b], c]` 与 `[a, [b, c]]` 可以具有相同的叶序和不同的结构。完整相等保留空叶与分叉。
 
@@ -82,7 +82,7 @@ Fault [_] => ~
 
 两个位置引用同一份 t。比较仍须检查尚未完成的尾部，因此失败。实现仅凭两个地址相同便跳过这次观察，会错误地返回 `Y`。
 
-[相等与短路](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Runtime/Equality.vt) · [四棵树的独立对照](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/trees.py)
+[相等与短路](../Compiler/Runtime/Equality.vt) · [四棵树的独立对照](../test/runtime/trees.py)
 
 <a name="s4"></a>
 
@@ -111,7 +111,7 @@ Fault [_] => ~
 | `@`、`$` | 模板声明、当前接收者 |
 | `;;` | 行注释 |
 
-[词法](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Token.vt) · [引号与标点](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Quotes.vt) · [名称回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/project.py)
+[词法](../Compiler/Syntax/Token.vt) · [引号与标点](../Compiler/Syntax/Quotes.vt) · [名称回归](../test/project.py)
 
 <a name="s5"></a>
 
@@ -133,7 +133,7 @@ Fault [_] => ~
 
 **5.5 身份与转换。** `"A"`、`['A']`、`[(*.....*.)]` 相等。`'A'` 与三者都不相等。工程文本、机器字和字节流分别由 [§19](#s19)、[§21](#s21)、[§22](#s22) 解释。普通匹配不根据使用位置反转位序。实现可以共享已有分叉，也可以在需要时才构造它们。
 
-[字符与字符串](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Token.vt) · [字符对照](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py) · [字节、短路和拒绝](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/octets.py)
+[字符与字符串](../Compiler/Syntax/Token.vt) · [字符对照](../test/runtime/syntax.py) · [字节、短路和拒绝](../test/octets.py)
 
 <a name="s6"></a>
 
@@ -155,7 +155,7 @@ Class
 
 **6.4 续行。** 以 `->` 开始的续行接在前一逻辑行之后，形成按书写顺序组合的应用链。
 
-[分隔符和续行](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Delimiter.vt) · [缩进与候选展开](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Scope.vt)
+[分隔符和续行](../Compiler/Syntax/Delimiter.vt) · [缩进与候选展开](../Compiler/Syntax/Scope.vt)
 
 <a name="s7"></a>
 
@@ -182,7 +182,7 @@ Compare _ => ['N']
 
 **7.5 作用域。** 内层声明优先于外层名称。顶层规则和顶层 `!` 声明可以遮蔽外部词汇或共享名。工程导入别名的冲突规则见 §19.4。
 
-[声明位置](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Scope.vt) · [身份与作用域回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py)
+[声明位置](../Compiler/Syntax/Scope.vt) · [身份与作用域回归](../test/runtime/syntax.py)
 
 <a name="s8"></a>
 
@@ -198,7 +198,7 @@ Compare _ => ['N']
 
 **8.5 变量与身份。** 在 `Main [Apple] => Match [Apple, ?Apple]` 中，普通变量 Apple 取自输入，`?Apple` 取自词法声明。替换体中的普通名称先查局部变量，再查可见身份。
 
-[名称解析](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Binding.vt) · [模式捕获](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Pattern.vt)
+[名称解析](../Compiler/Rule/Binding.vt) · [模式捕获](../Compiler/Rule/Pattern.vt)
 
 <a name="s9"></a>
 
@@ -220,7 +220,7 @@ Turn
 
 **9.4 替换体。** 使用当前候选获得的绑定解释替换体。替换体可以引用已有绑定，构造空树、原子或分叉，并在需要的地方应用其他规则。构造分叉无需先完成其中所有应用。
 
-[替换体构造](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Replacement.vt) · [反转程序](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/Reverse.vt)
+[替换体构造](../Compiler/Rule/Replacement.vt) · [反转程序](../test/runtime/Reverse.vt)
 
 <a name="s10"></a>
 
@@ -249,7 +249,7 @@ Both [a, b] => [a, b]
 
 **10.4 名称与耗尽。** 无法解析的源码名称在静态检查时被拒绝。已知原子可以按上表构造分叉。具有定义的头耗尽候选时求值失败，不能改走构造路径。
 
-[应用展开](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Candidate.vt) · [编译时选择](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Compilation/Construction.vt) · [x64 动态调用](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Target/ABI/X64/Dispatch.vt)
+[应用展开](../Compiler/Rule/Candidate.vt) · [编译时选择](../Compiler/Compilation/Construction.vt) · [x64 动态调用](../Compiler/Target/ABI/X64/Dispatch.vt)
 
 <a name="s11"></a>
 
@@ -281,7 +281,7 @@ Test _ => ['N']
 Fault [_] => 'X'
 ```
 
-[匹配顺序](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Pattern.vt) · [候选检查](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Compilation/Guard.vt) · [投影次序回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py)
+[匹配顺序](../Compiler/Rule/Pattern.vt) · [候选检查](../Compiler/Compilation/Guard.vt) · [投影次序回归](../test/runtime/syntax.py)
 
 <a name="s12"></a>
 
@@ -298,9 +298,9 @@ Main xs => xs
 
 **12.2 局部作用域。** 局部候选可引用外层绑定。局部模式不得遮蔽外层已绑定的变量。一个分支的变量对兄弟分支不可见。
 
-**12.3 局部绑定。** `pat <- expr` 用 pat 匹配右式。成功后在扩展的环境中解释余下表达式。形状不匹配时，隐式后备候选成功返回空树。匹配所需的计算或已选中的替换体发生失败时，失败向外传播，不重试外层候选。见 [D04 局部绑定不匹配](Decisions.md#d4)。
+**12.3 局部绑定。** `pat <- expr` 用 pat 匹配右式。成功后在扩展的环境中解释余下表达式。当匹配正常结束但模式不成立时，包括结构不符或重复绑定比较不等，当前局部表的隐式后备候选成功返回空树。后续局部绑定与正文均不执行。外层若要求这个结果，可以继续匹配它。匹配所需的计算或已选中的替换体发生失败时，失败向外传播，不重试外层候选。见 [D04 局部绑定不匹配](Decisions.md#d4)。
 
-**12.4 延迟。** 绑定变量无需立即完成右式，下例输出 `A`。
+**12.4 延迟。** 只观察模式所需的部分。前项失配时不得要求尚未检查的后项。绑定一个未使用的变量无需完成右式，下例输出 `A`。
 
 ```verto
 Main _ =>
@@ -309,7 +309,7 @@ Main _ =>
 Fail [_] => ~
 ```
 
-[局部表](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Local.vt) · [绑定展开](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Scope.vt) · [局部候选回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py)
+[局部表](../Compiler/Rule/Local.vt) · [绑定展开](../Compiler/Syntax/Scope.vt) · [局部候选回归](../test/runtime/syntax.py)
 
 <a name="s13"></a>
 
@@ -334,7 +334,7 @@ Fault ~ => ['Y']
 
 **13.6 结果的区分。** 不匹配允许选择其他候选。成功交付一棵树，其中包括空树。失败中止当前必要计算。持续计算尚未交付结果，不能被实现擅自改判为不匹配。实现的资源上限另行说明。
 
-[候选选择与失败传播](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Candidate.vt) · [局部绑定和失败对照](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py) · [Core 有限前缀对照](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/core.py)
+[候选选择与失败传播](../Compiler/Rule/Candidate.vt) · [局部绑定和失败对照](../test/runtime/syntax.py) · [Core 有限前缀对照](../test/runtime/core.py)
 
 <a name="s14"></a>
 
@@ -354,7 +354,7 @@ Forever x => Forever x
 
 **14.4 阶段。** 对相同的已知输入，在相同的普通规则环境和观察要求下，编译期解释、特化与运行期执行须保持相同的匹配、替换及失败行为。
 
-[观察](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Evaluation/Observation.vt) · [延迟与共享](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Runtime/Delay.vt) · [共享回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/Sharing.vt)
+[观察](../Compiler/Evaluation/Observation.vt) · [延迟与共享](../Compiler/Runtime/Delay.vt) · [共享回归](../test/runtime/Sharing.vt)
 
 <a name="s15"></a>
 
@@ -366,7 +366,7 @@ Forever x => Forever x
 
 **15.3 Form。** 对同一 c，`#c` 取得 f，保留其完整分叉，无需观察 s 的内容。
 
-**15.4 投影模式。** `[&s, &s]` 要求两个 Site 结构相等。`[#f, #f]` 比较两次 Form 投影的结果。`c :: Cell { s f }` 同时保留整体和两个字段。投影仅被变量接收且变量未被使用时，无需强制取得该投影的内容。
+**15.4 投影模式。** `[&s, &s]` 要求两个 Site 结构相等。`[#f, #f]` 比较两次 Form 投影的结果。`c :: Cell { s f }` 同时保留整体和两个字段。若 `#x` 仅绑定 x 且后续不使用它，则不要求 Form。`&s` 仍须确认输入为完整 Cell，绑定 s 本身无需读取 Site 的内部内容。
 
 **15.5 Site 不成立。** 对普通字节列表，以下程序的 Site 模式不匹配，下一候选输出 `N`。若改为 `Main xs => [&xs]`，输出要求表达式取得 Site，求值失败。
 
@@ -376,13 +376,15 @@ See &s => [s]
 See _ => ['N']
 ```
 
-**15.6 普通树的 Form。** 对由普通原子和空树构成的树，按先首后尾的顺序收集原子，跳过空树。零个原子返回 `~`，一个原子返回该原子本身，多个原子返回叶序列表。`#[[*, .], [~, *]]` 得到 `[*, ., *]`。普通树 `"AB"` 投影后为含十六个位原子的平坦列表，字节间的分组消失。一旦要求这种投影，即使后续只取首项，也必须完成原树的全部叶序观察。若投影根本未被要求，仍按 §15.4 处理。对照见 [D06 普通树 Form 的观察范围](Decisions.md#d6)。
+**15.6 普通树的 Form。** 当根不满足 §15.8 的完整 Cell 形状时，递归地先访问首部再访问尾部，收集原子，跳过空树。嵌套的 Cell 作为分叉参与同一次遍历。零个原子返回 `~`，一个原子返回该原子本身，多个原子返回叶序列表。`#[[*, .], [~, *]]` 得到 `[*, ., *]`。普通树 `"AB"` 投影后为含十六个位原子的平坦列表，字节间的分组消失。一旦要求这种投影，即使后续只取首项，也必须完成原树的全部叶序观察。若投影根本未被要求，仍按 §15.4 处理。对照见 [D06 普通树 Form 的观察范围](Decisions.md#d6)。
 
 **15.7 完整相等。** 两个 Cell 完整相等要求 Site 和 Form 分别结构相等。仅 Site 相等或仅 Form 相等都不充分。
 
-**15.8 结构可见性。** 普通分叉模式可把完整 Cell 分解为 `[tag, site : form]`，并用取出的标记按相同形状重建。标记身份可传递，内部编号未规定。普通外层树的叶序包含内嵌 Cell 的标记和两个字段的叶序。缺少字段的标记树不匹配完整 Cell，残缺标记的投影问题见 [D05 Cell 的结构可见性](Decisions.md#d5)。
+**15.8 结构身份。** 设 tag 为从任意 Cell 取得的同一标记。完整 Cell 的形状恰为 `[tag, site : form]`，即根为分叉，首部是该标记，尾部又是分叉。Site 与 Form 都允许为空。普通模式可以取出标记并重建这个形状，重建结果与同字段的构造结果按 §3 相等。不得依据分配地址或构造来源区分二者。标记的内部编码不属于语言约定。
 
-[字段与标记](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Cell.vt) · [投影实现](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Evaluation/Projection.vt) · [投影对照](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/Cells.vt) · [未使用的投影](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py)
+**15.9 判定边界。** 在需要判定时依次检查根、标记和尾部的外形，确认尾部分叉无需先完成其两个字段。`[tag]`、`[tag : *]` 都是普通树。它们不匹配 Cell 或 Site 模式，强求 Site 表达式失败，Form 按 §15.6 取得。`[tag, ~]` 则是两个字段均为空的完整 Cell。若尾部由尚未完成的应用提供，只观察到能确定外形为止。必要观察失败时传播失败，不得当作普通树重试。见 [D05](Decisions.md#d5) 和 [D06](Decisions.md#d6)。
+
+[字段与标记](../Compiler/Syntax/Cell.vt) · [投影实现](../Compiler/Evaluation/Projection.vt) · [投影对照](../test/runtime/Cells.vt) · [未使用的投影](../test/runtime/syntax.py)
 
 <a name="s16"></a>
 
@@ -425,7 +427,7 @@ Fault [x] => x
 
 **16.7 整体别名。** `Turn whole :: [a, b] => whole { a => b, b => a }` 可以沿整体模式提供的内部位置重建结果。
 
-[更新展开](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Update.vt) · [替换与保留](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Replacement.vt) · [交换回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py) · [完全覆盖及拒绝用例](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/syntax.py)
+[更新展开](../Compiler/Syntax/Update.vt) · [替换与保留](../Compiler/Rule/Replacement.vt) · [交换回归](../test/runtime/syntax.py) · [完全覆盖及拒绝用例](../test/runtime/syntax.py)
 
 <a name="s17"></a>
 
@@ -454,7 +456,7 @@ Main [x, y] =>
     Show => [a, b]
 ```
 
-[模板签名与接收者](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Declaration.vt) · [方法链回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/Methods.vt)
+[模板签名与接收者](../Compiler/Syntax/Declaration.vt) · [方法链回归](../test/runtime/Methods.vt)
 
 <a name="s18"></a>
 
@@ -466,7 +468,7 @@ Main [x, y] =>
 
 **18.3 有序组合。** 普通源码按声明顺序组合，在相邻片段之间插入换行，保留候选顺序并隔开行注释。生成器的输入片段按原始字节直接拼接，保留 NUL 和文件尾部。
 
-[独立文件与首行](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Syntax/Source.vt) · [工程片段](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Project/Fragment.vt) · [生成器回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/project.py)
+[独立文件与首行](../Compiler/Syntax/Source.vt) · [工程片段](../Compiler/Project/Fragment.vt) · [生成器回归](../test/project.py)
 
 <a name="s19"></a>
 
@@ -498,7 +500,7 @@ Main ~ => [
 
 **19.9 静态检查。** 已装入的源码中，未调用规则的未解析引用、非法局部遮蔽、无主更新仍须被拒绝。可达实例中未被使用的导入也须完成解析。该要求不强制求值 §19.7 中已经被替换的描述。
 
-[工程描述与实例](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/document/Project.md) · [绑定](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Rule/Binding.vt) · [别名环](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/project.py) · [同一源码的不同实例](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/project.py)
+[工程描述与实例](Project.md) · [绑定](../Compiler/Rule/Binding.vt) · [别名环](../test/project.py) · [同一源码的不同实例](../test/project.py)
 
 <a name="s20"></a>
 
@@ -517,9 +519,9 @@ Main ~ => [
 | `[sites]` 或 `[sites, scratch, protected]` | §21 状态接口，仍需检查映射和寄存器约束。`[~]` 没有入站 Cell |
 | 旧写法 `[~, ~]` | 拒绝，平台诊断 E01 |
 
-这些名称的特殊用途限于对应接口，参见[平台选择](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Target/ABI/Platform.vt)与 [D09 入口与特殊名称](Decisions.md#d9)。
+这些名称的特殊用途限于对应接口，参见[平台选择](../Compiler/Target/ABI/Platform.vt)与 [D09 入口与特殊名称](Decisions.md#d9)。
 
-[入口查找](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Project/Publication.vt) · [再导出的入口](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/project.py) · [独立后端绑定](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/project.py)
+[入口查找](../Compiler/Project/Publication.vt) · [再导出的入口](../test/project.py) · [独立后端绑定](../test/project.py)
 
 <a name="s21"></a>
 
@@ -545,7 +547,7 @@ Main ~ => [
 
 **21.5 重叠写入。** 同批目标要求写入同一个物理字节时，各项对这个字节的要求必须一致。静态可判的冲突在编译期拒绝。不能用目标排列次序裁决。
 
-**21.6 提交。** 动态冲突必须在本批目标写入前报告，之前已完成的批次可以保留。寄存器、位宽、字节序、状态包及退出码见[机器状态与调用约定](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/document/Platform.md)。
+**21.6 提交。** 动态冲突必须在本批目标写入前报告，之前已完成的批次可以保留。寄存器、位宽、字节序、状态包及退出码见[机器状态与调用约定](Platform.md)。
 
 **21.7 写入。** 单个位或含 1 至 64 个位原子的平坦列表按高位在前解释，左侧补零至 64 位。`*` 和 `[*]` 均写入 1，但普通匹配仍能区分。`'A'` 对应 `(*.....*.)`，按此规则写入 130。`"A"` 多一层列表，不能直接写入。空树、超过 64 位的列表及非法常量须拒绝。平台另有取值和加法表达式。寄存器号与访问宽度使用 §5.2 的字节约定，静态位移按机器内容解释。
 
@@ -553,9 +555,9 @@ Main ~ => [
 
 **21.9 按需观察。** 仅要求分叉形状时不要求读取位置。前位失配不观察未要求的尾部或后续位置。使用捕获的位时遵循 §21.3 的原内容和地址依赖。实现可以合并同一版本的读取和连续位测试，须保留必要访问、失配与失败的次序。
 
-[入站内容](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Evaluation/Specialization.vt) · [字段组装](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Machine/Content.vt) · [整字、逐位、改址和失配](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/machine/bitstrings.py) · [位序示例](Decisions.md#d3)
+[入站内容](../Compiler/Evaluation/Specialization.vt) · [字段组装](../Compiler/Machine/Content.vt) · [整字、逐位、改址和失配](../test/machine/bitstrings.py) · [位序示例](Decisions.md#d3)
 
-[观察依赖](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Machine/Snapshot.vt) · [版本回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/machine/snapshots.py) · [重叠回归](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/machine/states.py)
+[观察依赖](../Compiler/Machine/Snapshot.vt) · [版本回归](../test/machine/snapshots.py) · [重叠回归](../test/machine/states.py)
 
 <a name="s22"></a>
 
@@ -573,11 +575,11 @@ Main ~ => [
 
 **22.5 退出。** 此协议成功退出码为 0，失败退出码为 1。不得由这些约定推论所有入口都必须以标准输入输出为界。
 
-**22.6 具名驱动。** 当前 [Process 绑定](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Process/Binding/Connect.vt) 给选定规则传入 `[main, input, output, args, self, read, publish, run, log, fail]`。第一项是入口身份，随后是九个可调用的服务名称。驱动可以只匹配其中一部分。驱动返回后不自动拆解结果树，不把它当作字节列表或请求对。具体服务的可用性和参数见[服务边界](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/document/Targets.md#服务边界)。RV64I 只提供字节流。适配规则使用的请求字符不属于 Core。
+**22.6 具名驱动。** 当前 [Process 绑定](../Process/Binding/Connect.vt) 给选定规则传入 `[main, input, output, args, self, read, publish, run, log, fail]`。第一项是入口身份，随后是九个可调用的服务名称。驱动可以只匹配其中一部分。驱动返回后不自动拆解结果树，不把它当作字节列表或请求对。具体服务的可用性和参数见[服务边界](Targets.md#服务边界)。RV64I 只提供字节流。适配规则使用的请求字符不属于 Core。
 
 **22.7 效果与提交。** 仅传递服务名称或构造含有未被要求的调用的子树不会发起操作。对同一次已完成调用的再次观察复用其结果。不同的调用分别按照匹配与求值需要执行。每次 `output` 独立遵循 §22.3–§22.4。校验其参数时可以先完成另一调用，后续失败不撤销已交付的独立输出。具体对照见 [D10](Decisions.md#d10)。
 
-[接收、验证与发送](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Process/Binding/Stream.vt) · [服务调用](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Process/Binding/Calls.vt) · [部分读写和失败](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/service.py) · [尾部失败](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/LateFailure.vt)
+[接收、验证与发送](../Process/Binding/Stream.vt) · [服务调用](../Process/Binding/Calls.vt) · [部分读写和失败](../test/service.py) · [尾部失败](../test/runtime/LateFailure.vt)
 
 <a name="s23"></a>
 
@@ -593,13 +595,13 @@ Main ~ => [
 | 旧版本、冲突及已提交状态 | 路径复制、原位更新、快照、寄存器分配 |
 | 入口的定义环境与外部约定 | 工程装配、调用栈、系统适配、指令选择 |
 
-[Core 的替换规则](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Core/Rewrite.vt)在[编译请求中接合端点](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/Compiler/Main.vt)。[独立模型测试](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/runtime/core.py)检查这些规则的行为。用户规则按 §9–§14 解释，无需把整棵结果反复归约到不能变化为止。Core 内部表示“没有下一步”的空树也不改变 §13.4 的成功空结果。
+[Core 的替换规则](../Compiler/Core/Rewrite.vt)在[编译请求中接合端点](../Compiler/Main.vt)。[独立模型测试](../test/runtime/core.py)检查这些规则的行为。用户规则按 §9–§14 解释，无需把整棵结果反复归约到不能变化为止。Core 内部表示“没有下一步”的空树也不改变 §13.4 的成功空结果。
 
-**23.2 自举。** 自举不动点、种子复现和互编一致性是[发行验证](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/document/Targets.md)的不同检查。允许新版后端[收敛到不同的镜像](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/fixedpoint.py)。语言兼容性不要求跨版本或跨实现生成相同的机器码。
+**23.2 自举。** 自举不动点、种子复现和互编一致性是[发行验证](Targets.md)的不同检查。允许新版后端[收敛到不同的镜像](../test/fixedpoint.py)。语言兼容性不要求跨版本或跨实现生成相同的机器码。
 
-**23.3 诊断。** 普通编译拒绝时不得发布成功镜像。工程请求的外部顺序和必要观察必须保持。诊断查询遵守相同的缺失文件请求顺序。[平台诊断](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/document/Platform.md#失败与诊断) 的 `OK` 仅说明未报告平台规划错误，不能代替普通编译。已定义的错误类别按该接口解释，措辞、内部首错标记和未另行约定的静态错误排序由实现决定。见 [D11](Decisions.md#d11)。
+**23.3 诊断。** 普通编译拒绝时不得发布成功镜像。工程请求的外部顺序和必要观察必须保持。诊断查询遵守相同的缺失文件请求顺序。[平台诊断](Platform.md#失败与诊断) 的 `OK` 仅说明未报告平台规划错误，不能代替普通编译。已定义的错误类别按该接口解释，措辞、内部首错标记和未另行约定的静态错误排序由实现决定。见 [D11](Decisions.md#d11)。
 
-**23.4 验证入口。** 在本稿所链接实现版本的源码树中使用配套种子，从仓库根目录运行以下命令。Linux 使用 `python3`，Windows 使用 `python`。
+**23.4 验证入口。** 在本稿所在提交的源码树中使用配套种子，从仓库根目录运行以下命令。Linux 使用 `python3`，Windows 使用 `python`。
 
 ```sh
 python3 -Bu test/verify.py language
@@ -609,4 +611,4 @@ python3 -Bu test/verify.py service
 python3 -Bu test/verify.py
 ```
 
-前四条分别检查语言、字节、工程和系统服务。最后一条含堆、布局、机器状态、自举和互编。具名驱动的共享和提交顺序另由 [ports.py](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/test/ports.py) 在只检出本机种子的独立环境中验证，运行条件见 [CI](https://github.com/anreonyr/Verto/blob/b272c79c1b5c3801110b58a07aaefdf133341c75/.github/workflows/verify.yml)。
+前四条分别检查语言、字节、工程和系统服务。最后一条含堆、布局、机器状态、自举和互编。具名驱动的共享和提交顺序另由 [ports.py](../test/ports.py) 在只检出本机种子的独立环境中验证，运行条件见 [CI](../.github/workflows/verify.yml)。
