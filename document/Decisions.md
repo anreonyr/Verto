@@ -1,10 +1,12 @@
 # Verto Alpha 语义审议
 
-> [#50](https://github.com/anreonyr/Verto/pull/50) 已合入主线。第 7 稿、Cell 投影、联合更新与具名驱动入口的修正、回归及两端种子均在 [#48](https://github.com/anreonyr/Verto/pull/48)。复验时请使用本稿所在提交的源码和种子。
+> [#50](https://github.com/anreonyr/Verto/pull/50) 已合入主线。第 8 稿、配套实现、回归测试和两端种子均在 [#48](https://github.com/anreonyr/Verto/pull/48)。复验时请使用本稿所在提交的源码和种子。
 
-[规范草案·第 7 稿](Specification.md) · 基线 [ca0d498](https://github.com/anreonyr/Verto/tree/ca0d4987c4edc7c5610c0d7838886a7f63bc6474) · D01–D11
+[规范草案·第 8 稿](Specification.md) · 基线 [ca0d498](https://github.com/anreonyr/Verto/tree/ca0d4987c4edc7c5610c0d7838886a7f63bc6474) · D01–D11
 
 这份提案回答两个不同的问题。换一种实现，程序还能观察到什么？更换语言约定，即使保留相同的 Core，结果又会怎样？下文的 Alpha 建议适用于这一版的程序，尚未承诺 1.0 兼容。
+
+[第 8 稿的一致性审查](#consistency)用同一组规则检查编译期解释、机器状态特化、运行期执行和工程请求。
 
 ## 从 Core 能推出什么
 
@@ -26,7 +28,7 @@
 | [D03](#d3) | 字节低位在前，机器内容高位在前，保留引号边界 | 可按需提取字段，保持观察顺序 |
 | [D04](#d4) | 局部绑定失配成功返回空树，求值失败传播 | Core 区分有无结果，隐式后备由展开规则给出 |
 | [D05](#d5) | 完整 Cell 可拆解和重建，残缺标记树按普通树投影 | 选定公开形状后可由路径判断，标记的编码私有 |
-| [D06](#d6) | 普通树的 Form 被要求时完整取叶，Cell 保留原 Form | 完整观察和先后次序须约定，分配与遍历实现可换 |
+| [D06](#d6) | 仅在需要时投影，普通树完整取叶，Cell 保留原 Form | 完整观察和先后次序须约定，分配与遍历实现可换 |
 | [D07](#d7) | 构造按声明排列，接收者按列表结构匹配 | 词法签名和字段展开需约定，相等复用普通结构比较 |
 | [D08](#d8) | 同组读旧绑定，目标互不重叠，保留部分按需观察 | 旧端点关系可复用，名称选哪条路径须约定 |
 | [D09](#d9) | 入口必须有定义，平台在入口定义处选择一次 | 名称、默认值和查找次序属于工程和目标接口 |
@@ -215,7 +217,7 @@ First [x : _] => [x]
 Fault [_] => ~
 ```
 
-输入 T 时失败，输入 C 时输出 `A`。另有一个重要对照，`Test #x => ['Y']` 若完全不使用 x，可以不观察投影内容。
+输入 T 时失败，输入 C 时输出 `A`。另有一个重要对照，`Test #x => ['Y']` 若完全不使用 x，不得仅为绑定 x 而观察原树。
 
 **Core 的边界。** 路径可以选中单一子树，不要求访问兄弟。[LeavesOf 与 Normal](../Compiler/Evaluation/Observation.vt) 另行约定先首后尾、略过空树，再将零叶、一叶、多叶分别整理为空树、原子、列表。要确认只有一片叶，需要排除其余叶子。看到第二片叶时已知结果为列表，继续观察余下部分是独立的语义选择。
 
@@ -232,6 +234,46 @@ Fault [_] => ~
 **Alpha 建议。** 保持 T 失败、C 成功。普通树的 Form 一旦被要求就完成全部叶序观察，零叶返回空树，单叶返回该原子，多叶返回列表。Cell 取出存入的 Form 后按使用处的需要继续观察。只绑定而不用的投影不因此触发求值。允许消除中间列表，条件是保持失败、持续计算和效果顺序。
 
 [§14 观察](Specification.md#s14) · [§15 Cell 与投影](Specification.md#s15) · [完整观察](../Compiler/Evaluation/Observation.vt) · [未使用的投影](../test/runtime/syntax.py)
+
+<a name="consistency"></a>
+
+### 跨层一致性审查
+
+**投影在何时发生？** [第 7 稿的 MatchValue](https://github.com/anreonyr/Verto/blob/e401baf3b99e29906212437e1523b70c1438e482/Compiler/Rule/Pattern.vt) 把模式交给 ProjectValue。后者为了判断输入是不是 Cell，先要求了输入的根。以下程序在选择平台时就失败了。
+
+```verto
+Platform ~ => Ignore Fault ~
+Ignore #x => ~
+Fault [_] => ~
+Main _ => "K"
+```
+
+按 [§8.1](Specification.md#s8) 和 [§15.4](Specification.md#s15)，这里 x 首次出现，既没有结构测试也没有后续使用。改为让 [MatchValue](../Compiler/Rule/Pattern.vt) 把尚未求值的投影交给内部模式，结果与 [TargetMatch](../Compiler/Evaluation/Specialization.vt) 和运行期相同。程序选定字节流，输出 K。把 `#x` 换成 `#_` 仍输出 K。换成 `#~` 需要判断投影是否为空，换成 `&x` 需要确认完整 Cell，二者都会在平台求值时失败。
+
+[四种上下文的回归](../test/project.py) 保持 Test、Probe 和 Fault 的规则不变。下表选取其中两组。成功列只绑定投影，失败列要求检查空树。两列传入的都是 `Fault ~`。
+
+| 要求 Test 结果的位置 | `#x` 未使用 | `#~` |
+|---|---|---|
+| 字节流的 Main | 输出 Y | 运行失败，无输出 |
+| Platform 的替换体 | 选定字节流，输出 Y | 无法取得平台结果 |
+| 工程的 Build | 请求 A/Body.vt | 发出请求前失败 |
+| 机器状态的写入内容 | x5 得到 1 | 编译拒绝，平台查询 E08 |
+
+一致性约束的是同一需求下的求值。哪一步提出需求、如何对外报告失败，由各接口规定。比如 [D11](#d11) 的平台查询可以在镜像尚未得到时结束。
+
+**绑定属于谁？** 下例输出 Y。外层 Form 是单元素列表，内部 Cell 的 Form 是 `"K"`。因此 x 绑定到 `"K"`，而 `?x` 仍能指向同名规则。
+
+```verto
+Main _ => Read (Cell { ~ [Cell { ~ "K" }] })
+Read #[#x] => Equal [x, "K"]
+Equal [v, v] => "Y"
+Equal _ => "N"
+x _ => "X"
+```
+
+第 7 稿输出 N。它记录了外层投影，内层 x 没有进入模式的绑定表，替换体于是读到了同名规则。移除末行后，旧实现还会把 x 当成未解析引用。现在 [ReadAttach](../Compiler/Rule/Binding.vt) 对 `#` 和 `::` 各取一个完整模式，绑定索引、[局部捕获](../Compiler/Rule/Local.vt)和[替换体需要的位置](../Compiler/Rule/Projection.vt)都递归进入投影。源码和字段访问器只构造一种 Form 投影，旧的位置模式及其单独的重复绑定检查已移除。
+
+**观察和更新的边界。** [嵌套投影回归](../test/runtime/syntax.py) 在 `#[w :: [a, _]]` 匹配后更新 w 的 a，仍保留未命名的第二项。若整体标签位于投影外，不能通过内层绑定反向更新原树，见 [D08](#d8)。[服务回归](../test/ports.py) 把写入 A 的调用放在外层 Form 的列表中。使用 `#[#x]` 而不读取 x 时仅写出 B，改成 `#[#~]` 后先写 A 再写 B。这里复用 [D10](#d10) 的观察约定。
 
 <a name="d7"></a>
 
