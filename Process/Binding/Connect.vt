@@ -6,13 +6,16 @@ Connect
             ReceiveInput [Go entry], [At [ValidateOutput], Cell { ActiveArgument CurrentValue }],
             ValidateBytes [StartOutput], SendOutput ~, Termination ~
         ]]]
-    [[entry, rules, _], driver :: [?AtomTerm, key]]
-        => Choose [Definition [key, rules], Wrap [entry, rules, driver, [(.*******),(*.**....)], Services ~], [(*.......)]]
+    [program :: [entry, rules, _], driver :: [?AtomTerm, key]]
+        => Choose [Definition [key, rules],
+            Wrap [Definition [entry, rules], program, driver, [(.*******),(*.**....)], Services ~],
+            [(*.......)]]
     _ => [(*.......)]
 
-;; Derive the driver's arguments from the same rows we give to GroupRows.
+;; The synthetic root replaces the entry for reachability. Require its
+;; original definition even when the driver ignores its first argument.
 ;; Only the selected driver sees these names. The result is never unpacked.
-Wrap [entry, rules, driver, root, rows] => TreeImage [
+Wrap [[_ : _], [entry, rules, _], driver, root, rows] => TreeImage [
     [root, [
         Row [root, [driver : PairTerm [AtomTerm [entry], NamesOf rows]]] : Append [rows, rules]
     ], ~],

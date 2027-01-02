@@ -59,6 +59,17 @@ def protocol(restrictions):
         check(b"[_, _, put, _, _, _, _, _, _, fail] => After [put ['!'], fail ~]" + after, b"!", 1)
         check(step + b"After [put ['A'], put ['B']]" + after, b"AB")
         check(step + b"Twice [put ['Q']]\nTwice [x] => After [x, x]" + after, b"Q")
+        # Matching can force a service before the candidate misses.
+        # Retry shares its result. Failure in a selected body never retries.
+        attempt = step + b'Check [put "A", put]\n'
+        fallback = b'Check [~, p] => p "B"'
+        check(attempt + b"Check [[_], _] => ~\n" + fallback, b"AB")
+        check(attempt + b"Check [~, _] => Missing ~\n" + fallback + after, b"A", 1)
+        # Neither an equality test nor one shared rule body merges calls.
+        check(step + b'Equal [put "Q", put "Q"]\nEqual [x, x] => ~', b"QQ")
+        check(step + b'After [Send put, Send put]\nSend p => p "Q"' + after, b"QQ")
+        # A failed outer validation cannot withdraw the nested write.
+        check(step + b"put ['A' : After [put ['B'], Missing ~]]" + after, b"B", 1)
         check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")
         check(step + b"put ['A' : Missing ~]" + after, status=1)
         check(step + b"After [put ['A'], Missing ~]" + after, b"A", 1)
