@@ -62,6 +62,12 @@ def protocol(restrictions):
         check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")
         check(step + b"put ['A' : Missing ~]" + after, status=1)
         check(step + b"After [put ['A'], Missing ~]" + after, b"A", 1)
+        # Request only the first leaf. A plain Form must finish the walk,
+        # whereas a stored Form preserves the suspended Site and suffix.
+        first = b"\nFirst [~ : _] => ~\nFirst [. : _] => ~"
+        check(step + b"First (# [., *, put ['A'], put ['B']])" + first, b"AB")
+        check(step + b"First (# (Cell { (put ['S']) [put ['A'], put ['B']] }))" + first, b"A")
+        check(step + b"First (# [., *, put ['A'], Missing ~, put ['B']])" + first + after, b"A", 1)
         fields = b"[_, _, put, _, _, read, publish, run, log, _] => "
         args = ("test",)
         check(fields + b"log ['K']", args=args, error=b"K\n")

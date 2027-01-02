@@ -95,6 +95,29 @@ ok('selected-failure', '''
     Select _ => ['N']
     Fault ~ => ['F']
 ''', {b'': b'N', b'A': b'', b'AB': None, b'ABC': b''})
+ok('binding-outcome', '''
+    Main xs => Check (Run xs)
+    Run ['M'] =>
+        [*, .] <- [., Fault ~]
+        "taken"
+    Run ['F'] =>
+        [*, .] <- [*, Fault ~]
+        "taken"
+    Run ['R'] =>
+        [x, x] <- [., *]
+        "taken"
+    Run ['E'] => ~
+    Run ['X'] => [.]
+        [*] => "taken"
+    Run ['U'] =>
+        x <- Fault ~
+        "unused"
+    Run _ => "outer"
+    Check ~ => "empty"
+    Check x => x
+    Fault [_] => ~
+''', {b'M': b'empty', b'F': None, b'R': b'empty', b'E': b'empty',
+      b'X': None, b'U': b'unused', b'?': b'outer'})
 ok('local-exhaustion', '''
     Main xs => xs
         [a] => [a]
@@ -139,6 +162,52 @@ ok('form-of-tree', '''
     Main _ => Inspect [[., *], [~, .]]
     Inspect #[., *, .] => "CBA"
 ''', {b'': b'CBA'})
+# Extract the private tag through a real Cell. A delayed payload must
+# expose a pair before either projection can follow its second edge.
+ok('cell-boundary', '''
+    Main input => Use [input, Cell { ~ ~ }]
+    Use [input, [tag : _]] => Select [input, tag]
+    Select [~, t] => Match [[t], t]
+    Select [['D'], t] => Match [[t : *], [t, *]]
+    Select [['C'], t] => Match [[t, Fault ~ : 'A'], 'A']
+    Select [['E'], t] => Match [[t, ~], ~]
+    Select [['I'], t] => Site [t]
+    Select [['T'], t] => Site [t : *]
+    Select [['R'], t] => Match [[t : Delay ~], 'A']
+    Select [['Q'], t] => Match [[t : Fault ~], 'A']
+    Select [['P'], t] => Same [# [t], t]
+    Select [['N'], t] => Match [[[t, . : *]], [t, ., *]]
+    Select [['B'], t] => Match [[t : Delay *], t]
+    Select [['S'], t] => [& [t, 'S' : Fault ~]]
+    Select [['W'], t] => Same [[t, ~ : 'W'], Cell { ~ 'W' }]
+    Select [['X'], t] => [& [t]]
+    Delay ~ => [Fault ~ : 'A']
+    Delay * => ~
+    Site &s => "Y"
+    Site _ => "N"
+    Match [#a, a] => "Y"
+    Match _ => "N"
+    Same [a, a] => "Y"
+    Same _ => "N"
+    Fault [_] => ~
+''', {b'': b'Y', b'D': b'Y', b'C': b'Y', b'E': b'Y', b'I': b'N', b'T': b'N',
+      b'R': b'Y', b'Q': None, b'P': b'Y', b'N': b'Y', b'B': b'Y', b'S': b'S',
+      b'W': b'Y', b'X': None})
+ok('form-demand', '''
+    Main ['T'] => First (# ['A', 'B', Fault ~])
+    Main ['C'] => First (# (Cell { (Fault ~) ['A', 'B', Fault ~] }))
+    Main ['U'] => Ignore (# [Fault ~])
+    Main ['P'] => Probe [., *, Fault ~]
+    Main ['Z'] => Equal [# [~, [~]], ~]
+    Main ['O'] => Equal [# [[~, .], ~], .]
+    Main ['M'] => Equal [# [[~, .], [*, ~]], [., *]]
+    First [x : _] => [x]
+    Ignore _ => "ok"
+    Probe #[. : _] => "first"
+    Equal [x, x] => "Y"
+    Equal _ => "N"
+    Fault [_] => ~
+''', {b'T': None, b'C': b'A', b'U': b'ok', b'P': None, b'Z': b'Y', b'O': b'Y', b'M': b'Y'})
 ok('projected-alias', '''
     Main [a,b] =>
         c <- Cell { a b }
