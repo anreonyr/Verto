@@ -6,12 +6,12 @@ SelectTransfer
     [?At : key] => [[Label : key]]
     [?Go : key] => [NearJump [key]]
     [?CallBlock, link, key] => [
-        Effective [Rax, RipAt [[5, 0, 0, 0]]],
+        Effective [Rax, RipAt [[(*.*.....), (........), (........), (........)]]],
         NearJump [[CaptureLink, link : key]]
     ]
-    [?BackTo : link] => EnterCode [link, 0]
+    [?BackTo : link] => EnterCode [link, (........)]
     [?ResumeAfter : link] => EnterCode [link, WordSize ~]
-    [?ContinueAt : target] => EnterCode [target, 0]
+    [?ContinueAt : target] => EnterCode [target, (........)]
     [?When, [op, a, b], key]
         => Concat [
             ReadExpression [Rax, a], ReadExpression [Rcx, b],

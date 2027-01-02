@@ -1,8 +1,8 @@
 ;; Measure before placing forward references. A label consumes no packet.
 
 Aligned ~ => Concat [
-    [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120],
-    [128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248]
+    [(........), (...*....), (....*...), (...**...), (.....*..), (...*.*..), (....**..), (...***..), (......*.), (...*..*.), (....*.*.), (...**.*.), (.....**.), (...*.**.), (....***.), (...****.)],
+    [(.......*), (...*...*), (....*..*), (...**..*), (.....*.*), (...*.*.*), (....**.*), (...***.*), (......**), (...*..**), (....*.**), (...**.**), (.....***), (...*.***), (....****), (...*****)]
 ]
 
 ;; Each cursor shares its octet and its packet-index bits. The reset
@@ -26,7 +26,7 @@ WordAt [[[[_, a, b, c, d, e] : _], [[_, f, g, h, i, j, k, l, m] : _], [[_ : hi] 
     => [bit, a, b, c, d, e, f, g, h, i, j, k, l, m : hi]
 
 Virtual [pc :: [[[a : _] : _], [[b : _] : _], [[[_, c] : _] : _], _]]
-    => [[a, b, c, 0, 0, 0, 0, 0], WordAt [pc, .]]
+    => [[a, b, c, (........), (........), (........), (........), (........)], WordAt [pc, .]]
 
 ;; Lead with the unresolved data widths. An edge can retain its
 ;; address and a literal can skip two packets without reading either.
@@ -59,16 +59,16 @@ MeasureRows
     [[op : rest], [pc :: [_ : _] : _], labels, scope, rev]
         => MeasureRows [rest, MorePC pc, labels, scope, [op : rev]]
 
-Place [rest, points, labels, scope :: [levels : _], rev, key, save]
-    => Placed [rest, points, labels, rev, Located [NumericCode [key, levels], key, scope], save, key]
+Place [rest, points, labels, scope, rev, key, save]
+    => Placed [rest, points, labels, rev, Located [key, scope], save, key]
 
 ;; The low word preserves interned identity. Only a defined name has a
 ;; nonzero upper word. The linker resolves it after the last label is placed.
 Placed
-    [rest, points, labels, rev, [load, 1, n, scope], save, key]
+    [rest, points, labels, rev, [load, (*.......), n, scope], save, key]
         => MeasureRows [rest, points, labels, scope, [Literal [key, n], LoadAt [load, save] : rev]]
     [rest, points, labels, rev, [load, page, n, scope], save, _]
-        => MeasureRows [rest, points, labels, scope, [Literal [[0, n, page, 3, 0, 0, 0, 0]], LoadAt [load, save] : rev]]
+        => MeasureRows [rest, points, labels, scope, [Literal [[(........), n, page, (**......), (........), (........), (........), (........)]], LoadAt [load, save] : rev]]
 
 LoadAt
     [load, [?PairFrom, to]] => PairFrom [load, to]

@@ -133,7 +133,6 @@ Template
 ;; Keep labels until all simultaneous replacements have been expanded.
 Field
     ?Hole => Anon
-    [?Num, octets] => AtomTerm [octets]
     [?Bit, b] => AtomTerm [b]
     [?WordToken, name] => VariableTerm [name]
     [?AtomTerm, name] => AtomTerm [name]
@@ -142,27 +141,26 @@ Field
 Argument
     [[?WordToken, key]] => VariableTerm [key]
     [?Hole] => Anon
-    [g :: [?Num, _]] => Field g
     [g :: [?AtomTerm, _]] => Field g
     [g :: [?Bit, _]] => Field g
     [g :: [?TokenGroup, _]] => Field g
 
 ;; Each wildcard receives its own key in an unspellable namespace.
 Numbered
-    [[?PairTerm, a, b], path] => PairTerm [Numbered [a, [0 : path]], Numbered [b, [1 : path]]]
+    [[?PairTerm, a, b], path] => PairTerm [Numbered [a, [(........) : path]], Numbered [b, [(*.......) : path]]]
     [[?WholePattern, name, item], path] => WholePattern [name, Inside [item, path]]
-    [[?ProjectedTerm, kind, pat], path] => WholePattern [[0 : path], ProjectedTerm [kind, pat]]
-    [?Anon, path] => VariableTerm [[0 : path]]
+    [[?ProjectedTerm, kind, pat], path] => WholePattern [[(........) : path], ProjectedTerm [kind, pat]]
+    [?Anon, path] => VariableTerm [[(........) : path]]
     [other, path] => other
 
 ;; An edit may leave an unnamed branch intact. Give each such product
 ;; its pattern path, stopping at the next label or projection.
 Inside
-    [[?PairTerm, a, b], path] => PairTerm [ReadPart [a, [0 : path]], ReadPart [b, [1 : path]]]
+    [[?PairTerm, a, b], path] => PairTerm [ReadPart [a, [(........) : path]], ReadPart [b, [(*.......) : path]]]
     [item, path] => Numbered [item, path]
 
 ReadPart
-    [item :: [?PairTerm, _, _], path] => WholePattern [[0 : path], Inside [item, path]]
+    [item :: [?PairTerm, _, _], path] => WholePattern [[(........) : path], Inside [item, path]]
     [item, path] => Numbered [item, path]
 
 MarkShared
@@ -179,11 +177,11 @@ IndexArguments
 
 Index
     [[?PairTerm, a, b], env] => Index [b, Index [a, env]]
-    [[?WholePattern, [0 : _], [?ProjectedTerm, ?View, pat]], env] => Index [pat, env]
-    [[?WholePattern, [0 : path], [?ProjectedTerm, kind, pat]], env] => IndexArguments [kind, pat, env]
-    [[?WholePattern, [0 : _], item], env] => Index [item, env]
+    [[?WholePattern, [(........) : _], [?ProjectedTerm, ?View, pat]], env] => Index [pat, env]
+    [[?WholePattern, [(........) : path], [?ProjectedTerm, kind, pat]], env] => IndexArguments [kind, pat, env]
+    [[?WholePattern, [(........) : _], item], env] => Index [item, env]
     [[?WholePattern, key, item], env] => Index [item, Put [key, item, env]]
-    [[?VariableTerm, [0 : path]], env] => env
+    [[?VariableTerm, [(........) : path]], env] => env
     [[?VariableTerm, name], env] => IndexTree [Find [name, env], name, env]
     [other, env] => env
 

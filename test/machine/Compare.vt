@@ -1,9 +1,9 @@
 
 ;; The same compiled image must take either branch on different inputs.
-Platform ~ => [[['R', 5], ['R', 6], ['R', 9]]]
+Platform ~ => [[['R', (*.*.....)], ['R', (.**.....)], ['R', (*..*....)]]]
 Main [left, right, out] =>
     answer <- Compare [left, right]
     out { # => answer }
 
-Compare [#x, #x] => 7
-Compare _ => 13
+Compare [#x, #x] => (***)
+Compare _ => (**.*)

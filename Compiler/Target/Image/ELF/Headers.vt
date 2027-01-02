@@ -15,7 +15,7 @@ ElfSectionNames ~ => "161"
 
 ElfWord [t, n] => Octets [t, u32 Hex n]
 ElfQuad [t, n] => Octets [t, u64 Hex n]
-ElfZero ~ => [0, 0, 0, 0, 0, 0, 0, 0]
+ElfZero ~ => [(........), (........), (........), (........), (........), (........), (........), (........)]
 
 ;; Keep the same 24-bit text limit as the other x64 target.
 Executable [t, size, body]
@@ -29,11 +29,11 @@ CheckedELF [t, bits, body] => Append [Concat [
 ], body]
 
 ElfHeader t => Concat [
-    [127, 69, 76, 70, 2, 1, 1, 0], ElfZero ~,
+    [(*******.), (*.*...*.), (..**..*.), (.**...*.), (.*......), (*.......), (*.......), (........)], ElfZero ~,
     ;; ET_DYN, EM_X86_64, EV_CURRENT.
-    [3, 0, 62, 0, 1, 0, 0, 0],
+    [(**......), (........), (.*****..), (........), (*.......), (........), (........), (........)],
     ElfQuad [t, ElfEntry ~], ElfQuad [t, ElfProgramTable ~], ElfQuad [t, ElfSectionTable ~],
-    [0, 0, 0, 0, 64, 0, 56, 0, 4, 0, 64, 0, 5, 0, 4, 0]
+    [(........), (........), (........), (........), (......*.), (........), (...***..), (........), (..*.....), (........), (......*.), (........), (*.*.....), (........), (..*.....), (........)]
 ]
 
 ;; File and memory addresses coincide because the load starts at zero.
@@ -59,15 +59,15 @@ DynamicTags t => Concat [
     ElfZero ~, ElfZero ~
 ]
 StringTables t => Concat [
-    [0, 0], Text [".text", t], [0], Text [".dynamic", t], [0],
-    Text [".dynstr", t], [0], Text [".shstrtab", t], [0],
-    ElfZero ~, [0, 0, 0, 0, 0]
+    [(........), (........)], ".text", [(........)], ".dynamic", [(........)],
+    ".dynstr", [(........)], ".shstrtab", [(........)],
+    ElfZero ~, [(........), (........), (........), (........), (........)]
 ]
 
 ElfSection [t, name, kind, flags, address, offset, size, link, alignment, stride] => Concat [
     ElfWord [t, name], ElfWord [t, kind], ElfQuad [t, flags],
     ElfQuad [t, address], ElfQuad [t, offset], size,
-    ElfWord [t, link], [0, 0, 0, 0], ElfQuad [t, alignment], ElfQuad [t, stride]
+    ElfWord [t, link], [(........), (........), (........), (........)], ElfQuad [t, alignment], ElfQuad [t, stride]
 ]
 ElfSections [t, textSize] => Concat [
     ElfSection [t, "0", "0", "0", "0", "0", ElfZero ~, "0", "0", "0"],
@@ -80,10 +80,10 @@ ElfSections [t, textSize] => Concat [
 FilePadding _ => ~
 
 ;; File layout of a generated stream procedure, checked before invocation.
-HeaderSize ~ => [208,2,0,0]
+HeaderSize ~ => [(....*.**),(.*......),(........),(........)]
 CheckImage ~ => [
-    LoadD [Rax, PointerAt [Rsi, 0]], CompareDword [Rax, [127,69,76,70]], JumpIf [IsDifferent, [IoFailure]],
-    LoadD [Rax, PointerAt [Rsi, 16]], CompareDword [Rax, [3,0,62,0]], JumpIf [IsDifferent, [IoFailure]],
-    LoadQ [Rax, PointerAt [Rsi, 24]], CompareDword [Rax, HeaderSize ~], JumpIf [IsDifferent, [IoFailure]],
-    LoadQ [Rax, DirectAt [Rsi, [152,0,0,0]]], CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]]
+    LoadD [Rax, PointerAt [Rsi, (........)]], CompareDword [Rax, [(*******.),(*.*...*.),(..**..*.),(.**...*.)]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, (....*...)]], CompareDword [Rax, [(**......),(........),(.*****..),(........)]], JumpIf [IsDifferent, [IoFailure]],
+    LoadQ [Rax, PointerAt [Rsi, (...**...)]], CompareDword [Rax, HeaderSize ~], JumpIf [IsDifferent, [IoFailure]],
+    LoadQ [Rax, DirectAt [Rsi, [(...**..*),(........),(........),(........)]]], CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]]
 ]

@@ -3,8 +3,8 @@
 ;; RBX holds its base. RSI and R12 survive each synchronous transfer.
 
 ReadStatePacket ~ => Concat [
-    [ClearQ [Rcx], ImmediateD [Rdx, [0, 32, 0, 0]]],
-    AllocateWindows [0, 48, 0, 0],
+    [ClearQ [Rcx], ImmediateD [Rdx, [(........), (.....*..), (........), (........)]]],
+    AllocateWindows [(........), (....**..), (........), (........)],
     [
         JumpIf [IsEqual, [IoFailure]],
         MoveQ [Rbx, Rax]
@@ -14,19 +14,19 @@ ReadStatePacket ~ => Concat [
         MoveQ [Rdx, Rsi],
         MoveQ [R8, R12]
     ],
-    TransferFile [ReadFile, 48],
+    TransferFile [ReadFile, (....**..)],
     [
         JumpIf [IsDifferent, [CheckState]],
         WindowsCall [GetLastError],
         MoveD [Rax, Rax],
-        CompareByte [Rax, 109],
+        CompareByte [Rax, (*.**.**.)],
         JumpIf [IsEqual, [StateEof]],
-        CompareByte [Rax, 38],
+        CompareByte [Rax, (.**..*..)],
         JumpIf [IsDifferent, [IoFailure]],
         NearJump [[StateEof]],
         Label [CheckState],
-        LoadD [Rax, PointerAt [Rsp, 40]],
-        CompareByte [Rax, 0],
+        LoadD [Rax, PointerAt [Rsp, (...*.*..)]],
+        CompareByte [Rax, (........)],
         JumpIf [IsEqual, [StateEof]],
         CompareQ [Rax, R12],
         JumpIf [IsAtLeast, [IoFailure]],
@@ -37,7 +37,7 @@ ReadStatePacket ~ => Concat [
     AcceptState R12
 ]
 
-FinalStatus status => [ImmediateD [Rdi, [status, 0, 0, 0]], NearJump [[ReturnState]]]
+FinalStatus status => [ImmediateD [Rdi, [status, (........), (........), (........)]], NearJump [[ReturnState]]]
 
 ;; Preserve the packet convention for x10 and x17 across platforms.
 ;; The Windows exit status itself is passed in ECX to ExitProcess.
@@ -47,11 +47,11 @@ WriteStatePacket ~ => Concat [
         MoveQ [Rdx, Rsi],
         MoveQ [R8, R12]
     ],
-    TransferFile [WriteFile, 104],
+    TransferFile [WriteFile, (...*.**.)],
     [
         JumpIf [IsEqual, [IoFailure]],
-        LoadD [Rax, PointerAt [Rsp, 40]],
-        CompareByte [Rax, 0],
+        LoadD [Rax, PointerAt [Rsp, (...*.*..)]],
+        CompareByte [Rax, (........)],
         JumpIf [IsEqual, [IoFailure]],
         CompareQ [Rax, R12],
         JumpIf [IsAbove, [IoFailure]],

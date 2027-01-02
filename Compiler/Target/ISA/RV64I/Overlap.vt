@@ -13,7 +13,7 @@ CompareAll
     [row, [other : more]] => Append [GuardPair [row, other], CompareAll [row, more]]
 
 GuardPair
-    [[[?RegisterLocation, d], a], [[?RegisterLocation, d], b]] => IfSame [[a, b], ~, [Beq [a, b, 8], Jal [0, Label [IncompatibleWrites]]]]
+    [[[?RegisterLocation, d], a], [[?RegisterLocation, d], b]] => IfSame [[a, b], ~, [Beq [a, b, (...*....)], Jal [(........), Label [IncompatibleWrites]]]]
     [[[?RegisterLocation, _], _], _] => ~
     [_, [[?RegisterLocation, _], _]] => ~
     [[p :: [_, _, w], a], [q :: [_, _, n], b]]
@@ -25,22 +25,22 @@ GuardPair
 
 IntoAddress
     [r, [?WindowLocation, k, _]] => Addi [r, WindowBase ~, IField [k]]
-    [r, [?PointerLocation, a, _]] => Addi [r, a, 0]
+    [r, [?PointerLocation, a, _]] => Addi [r, a, (........)]
 
 ;; Compare rounded base addresses. Unequal regions skip seven words.
 ;; The unrounded low bits select the byte lane inside the wider word.
 CheckOverlap [p, w, a, q, n, b] => [
-    IntoAddress [10, p],
-    IntoAddress [17, q],
-    Andi [28, 17, Neg [w]],
-    Bne [10, 28, 32],
-    Andi [28, 17, MaskByte w],
-    Slli [28, 28, 3],
-    Srl [28, a, 28],
-    Slli [28, 28, KeepLow n],
-    Slli [29, b, KeepLow n],
-    Beq [28, 29, 8],
-    Jal [0, Label [IncompatibleWrites]]
+    IntoAddress [(.*.*....), p],
+    IntoAddress [(*...*...), q],
+    Andi [(..***...), (*...*...), Neg [w]],
+    Bne [(.*.*....), (..***...), (.....*..)],
+    Andi [(..***...), (*...*...), MaskByte w],
+    Slli [(..***...), (..***...), (**......)],
+    Srl [(..***...), a, (..***...)],
+    Slli [(..***...), (..***...), KeepLow n],
+    Slli [(*.***...), b, KeepLow n],
+    Beq [(..***...), (*.***...), (...*....)],
+    Jal [(........), Label [IncompatibleWrites]]
 ]
 
 MayStop

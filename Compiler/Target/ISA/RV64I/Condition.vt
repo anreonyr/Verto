@@ -16,15 +16,15 @@ CheckedPlan
             CheckedPlan [right, free, [* : path]]
         ]
 TestLeft
-    [[0, x, state], b, path, yes, no] => TestRight [ObtainWord [b, state], x, path, yes, no]
+    [[(........), x, state], b, path, yes, no] => TestRight [ObtainWord [b, state], x, path, yes, no]
     [issue, _, _, _, _] => issue
 TestRight
-    [[0, y, [_, _, rev]], x, path, yes, no]
-        => Precede [Turn [rev, [Beq [x, y, 8], Jal [0, Label [Fork : path]]]], EmitChoice [yes, no, path]]
+    [[(........), y, [_, _, rev]], x, path, yes, no]
+        => Precede [Turn [rev, [Beq [x, y, (...*....)], Jal [(........), Label [Fork : path]]]], EmitChoice [yes, no, path]]
     [issue, _, _, _, _] => issue
 EmitChoice
-    [[0 : first], second, path]
-        => Precede [Concat [first, StateExit 0, [Label [Fork : path]]], second]
+    [[(........) : first], second, path]
+        => Precede [Concat [first, StateExit (........), [Label [Fork : path]]], second]
     [issue, _, _] => issue
 
 ;; An error in an arm selected at run time terminates that arm.
@@ -32,5 +32,5 @@ EmitChoice
 ;; Allocation errors remain compile-time failures.
 ConditionalPlan
     [out, ~] => out
-    [out :: [0 : _], _] => out
+    [out :: [(........) : _], _] => out
     [[n], _] => BranchFailure n

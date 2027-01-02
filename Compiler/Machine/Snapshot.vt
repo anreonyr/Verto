@@ -58,16 +58,16 @@ RequireOld
 
 KeepOld
     [term :: [?Prior, [?RegisterLocation, a]], [[r : free], cache, rev]]
-        => [0, r, [free, [[term, r] : cache], [CopyRegister [r, a] : rev]]]
-    [_, [~, _, _]] => [5]
+        => [(........), r, [free, [[term, r] : cache], [CopyRegister [r, a] : rev]]]
+    [_, [~, _, _]] => [(*.*.....)]
     [term, state] => ObtainWord [term, state]
 
 SavedOld
-    [[0, _, state], rest, writes, next] => SaveAcross [rest, writes, state, next]
+    [[(........), _, state], rest, writes, next] => SaveAcross [rest, writes, state, next]
     [failure, _, _, _] => failure
 
 ContinuePhases
-    [[0 : code], more, pool, cache]
+    [[(........) : code], more, pool, cache]
         => Precede [code, AcrossPhases [more, pool, Filter [With [StillRead, OldReads more], cache]]]
     [failure, _, _, _] => failure
 

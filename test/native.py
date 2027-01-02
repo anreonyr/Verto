@@ -26,7 +26,19 @@ def failure(data, observer=OBSERVED):
 
 
 def marker(data):
-    return (failure(data)[-1] >> 8) & 255
+    result = run(OBSERVED, data)
+    if result.returncode != 1 or result.stdout:
+        raise ValueError("unexpected observed result", result.returncode, result.stdout[:40])
+    trace = metrics(result)
+    # A source byte can be an ordinary heap list. Read its observed bit
+    # identities without forcing anything while the failure is reported.
+    leaves = trace[13:21]
+    if all(bit in (0x3010000, 0x3010100) for bit in leaves):
+        return sum((bit == 0x3010100) << i for i, bit in enumerate(leaves))
+    for slot in reversed(trace[:5]):
+        if 0x3000000 <= slot < 0x3010000 and slot % 256 == 0:
+            return (slot >> 8) & 255
+    return 0
 
 
 def stream(image, data):

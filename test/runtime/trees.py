@@ -49,12 +49,12 @@ def trials(rng,n):
 
 def name_input(count):
     # Force real values on both sides of a non-octet identity page.
-    names=', '.join(str(1024+j) for j in range(count))
-    return f"""
+    names=', '.join(f'Name{j}' for j in range(count))
+    return f"""{names.replace(",","")} LastName
 Main [q] => Distinct [[{names}, Last q], ~]
-Last 0 => 1024
-Last 1 => 1280
-Last _ => 777
+Last (........) => Name0
+Last (*.......) => Name256
+Last _ => LastName
 Distinct [~, _] => ['Y']
 Distinct [[x : more], seen] => Has [x, seen]
     'Y' => ['N']

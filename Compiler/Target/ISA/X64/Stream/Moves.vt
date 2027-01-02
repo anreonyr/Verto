@@ -21,7 +21,7 @@ FollowSites ~ => [
     [MakePair, [TransferTo MakePair]],
     [Publish, [TransferTo Publish]],
     [PopHead, ~],
-    [GetCode, [TransferTo ReadHead]],
+    [GetBits, [TransferTo ReadHead]],
     [GetSymbol, [TransferTo ReadNamedHead]]
 ]
 
@@ -39,7 +39,7 @@ MoveTables [t, indices] => [
 ]
 WordFor [key, table] => BoundValue [Find [key, table]]
 MoveWord
-    [[0 : _], [fixed, _]] => WordFor [Local, fixed]
+    [[(........) : _], [fixed, _]] => WordFor [Local, fixed]
     [[n : _], [_, slots]] => WordFor [n, slots]
     [key, [fixed, _]] => WordFor [key, fixed]
 

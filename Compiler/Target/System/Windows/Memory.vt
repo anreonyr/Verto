@@ -5,14 +5,14 @@
 
 AllocateWindows mode => [
     ImmediateD [R8, mode],
-    ImmediateD [R9, [4, 0, 0, 0]],
+    ImmediateD [R9, [(..*.....), (........), (........), (........)]],
     WindowsCall [VirtualAlloc],
-    CompareByte [Rax, 0]
+    CompareByte [Rax, (........)]
 ]
 
 ReserveStorage ~ => Concat [
-    [ClearQ [Rcx], ImmediateQ [Rdx, [0, 0, 0, 0, 2, 0, 0, 0]]],
-    AllocateWindows [0, 32, 0, 0],
+    [ClearQ [Rcx], ImmediateQ [Rdx, [(........), (........), (........), (........), (.*......), (........), (........), (........)]]],
+    AllocateWindows [(........), (.....*..), (........), (........)],
     [
         JumpIf [IsEqual, [IoFailure]],
         MoveQ [R15, Rax],
@@ -20,12 +20,12 @@ ReserveStorage ~ => Concat [
         MoveQ [Rcx, Rax],
         ImmediateD [Rdx, StorageBias ~]
     ],
-    AllocateWindows [0, 16, 0, 0],
+    AllocateWindows [(........), (....*...), (........), (........)],
     [
         JumpIf [IsEqual, [IoFailure]],
         ImmediateD [R12, StackOffset ~],
         ImmediateD [Rdx, FailedOffset ~],
-        ImmediateD [Rax, [PairKind ~, 0, 0, 0]],
+        ImmediateD [Rax, [PairKind ~, (........), (........), (........)]],
         StoreQ [Rax, HeapAt [Rdx, KindOffset ~]]
     ]
 ]
@@ -33,7 +33,7 @@ ReserveStorage ~ => Concat [
 RegionService
     [?OpenRegion, ok, denied] => Append [[
         ImmediateQ [Rax, InitialRegion ~],
-        CompareByte [Rax, 0],
+        CompareByte [Rax, (........)],
         JumpIf [IsEqual, denied],
         ImmediateQ [Rcx, MaximumRegion ~],
         CompareQ [Rax, Rcx],
@@ -59,25 +59,25 @@ RegionService
 ;; leave the success comparison intact. Publish the limit only on success.
 CommitPrefix [ok, denied] => Concat [
     [
-        StoreQ [Rax, PointerAt [Rsp, 64]],
+        StoreQ [Rax, PointerAt [Rsp, (......*.)]],
         LoadQ [Rdx, SpillAddress ArenaSize],
         SubtractQ [Rax, Rdx],
         MoveQ [Rdx, Rax],
         LoadQ [Rcx, SpillAddress CurrentLimit],
         AddQ [Rcx, R15],
-        StoreQ [R8, FrameAt [96]],
-        StoreQ [R9, FrameAt [104]],
-        StoreQ [R10, FrameAt [112]],
-        StoreQ [R11, FrameAt [120]]
+        StoreQ [R8, FrameAt [(.....**.)]],
+        StoreQ [R9, FrameAt [(...*.**.)]],
+        StoreQ [R10, FrameAt [(....***.)]],
+        StoreQ [R11, FrameAt [(...****.)]]
     ],
-    AllocateWindows [0, 16, 0, 0],
+    AllocateWindows [(........), (....*...), (........), (........)],
     [
-        LoadQ [R8, FrameAt [96]],
-        LoadQ [R9, FrameAt [104]],
-        LoadQ [R10, FrameAt [112]],
-        LoadQ [R11, FrameAt [120]],
+        LoadQ [R8, FrameAt [(.....**.)]],
+        LoadQ [R9, FrameAt [(...*.**.)]],
+        LoadQ [R10, FrameAt [(....***.)]],
+        LoadQ [R11, FrameAt [(...****.)]],
         JumpIf [IsEqual, denied],
-        LoadQ [Rax, PointerAt [Rsp, 64]],
+        LoadQ [Rax, PointerAt [Rsp, (......*.)]],
         StoreQ [Rax, SpillAddress ArenaSize],
         AddDword [Rax, FirstSlotOffset ~],
         StoreQ [Rax, SpillAddress CurrentLimit],

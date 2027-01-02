@@ -1,15 +1,15 @@
 ;; The caller passes one argument. A two-field service matches an ordinary
 ;; pair and passes its two byte lists in observation order to the target.
 Services ~ => [
-    Row [[254,14], [At [Receive]]],
-    Bytes [[254,15], ValidateOutput],
-    Row [[254,16], [At [CommandLine]]],
-    Row [[254,17], [At [ReadSelf]]],
-    Bytes [[254,18], ReadFile],
-    Fields [[254,19], WriteFile, Path, Data],
-    Fields [[254,20], RunImage, Data, Path],
-    Bytes [[254,21], Report],
-    Row [[254,22], [At [ServiceFailure]]]
+    Row [[(.*******),(.***....)], [At [Receive]]],
+    Bytes [[(.*******),(****....)], ValidateOutput],
+    Row [[(.*******),(....*...)], [At [CommandLine]]],
+    Row [[(.*******),(*...*...)], [At [ReadSelf]]],
+    Bytes [[(.*******),(.*..*...)], ReadFile],
+    Fields [[(.*******),(**..*...)], WriteFile, Path, Data],
+    Fields [[(.*******),(..*.*...)], RunImage, Data, Path],
+    Bytes [[(.*******),(*.*.*...)], Report],
+    Row [[(.*******),(.**.*...)], [At [ServiceFailure]]]
 ]
 
 Bytes [name, target] => Row [name, [At [target] : VariableTerm [name]]]

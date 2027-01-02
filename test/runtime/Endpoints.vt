@@ -1,29 +1,33 @@
 Main
-    [76] => Output [Connect [[[~]], [65 : Fault ~]], ~]
-    [70] => Output [Connect [[[[~]]], [65 : Fault ~]], ~]
+    ['L'] => Output [Connect [[[~]], [LeafA : Fault ~]], ~]
+    ['F'] => Output [Connect [[[[~]]], [LeafA : Fault ~]], ~]
     [op : bytes] => Run [op, Read bytes]
 
 Fault [x] => x
 Read
-    [48 : xs] => [~ : xs]
-    [49 : xs] => LeftPart Read xs
-    [c : xs] => [c : xs]
+    ['0' : xs] => [~ : xs]
+    ['1' : xs] => LeftPart Read xs
+    ['A' : xs] => [LeafA : xs]
+    ['B' : xs] => [LeafB : xs]
+    ['C' : xs] => [LeafC : xs]
 LeftPart [x : xs] => Finish [x, Read xs]
 Finish [x, [y : xs]] => [[x : y] : xs]
 
 Run
-    [83, [x]] => Output [Step x, ~]
-    [65, [x]] => Output [Apply x, ~]
-    [67, [x]] => Output [Connect x, ~]
-    [74, [x]] => Output [Join x, ~]
-    [66, [x]] => Output [Prefix [Eight ~, x], ~]
-    [84, [x]] => Output [Settle x, ~]
-    [78, [x]] => Output [Next x, ~]
+    ['S', [x]] => Output [Step x, ~]
+    ['A', [x]] => Output [Apply x, ~]
+    ['C', [x]] => Output [Connect x, ~]
+    ['J', [x]] => Output [Join x, ~]
+    ['B', [x]] => Output [Prefix [Eight ~, x], ~]
+    ['T', [x]] => Output [Settle x, ~]
+    ['N', [x]] => Output [Next x, ~]
 
 Output
-    [~, xs] => [48 : xs]
-    [[a : b], xs] => [49 : Output [a, Output [b, xs]]]
-    [c, xs] => [c : xs]
+    [~, xs] => ['0' : xs]
+    [[a : b], xs] => ['1' : Output [a, Output [b, xs]]]
+    [?LeafA, xs] => ['A' : xs]
+    [?LeafB, xs] => ['B' : xs]
+    [?LeafC, xs] => ['C' : xs]
 
 ;; Observe exactly 64 successful applications of the production Step.
 Eight ~ => [~, ~, ~, ~, ~, ~, ~, ~]

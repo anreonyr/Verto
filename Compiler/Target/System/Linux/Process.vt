@@ -2,59 +2,59 @@
 ;; R9. RAX supplies the syscall number and receives a signed result.
 ;; An unsigned check against -4095 recognizes kernel error returns.
 KernelNumber
-    ?SysRead => 0
-    ?SysWrite => 1
-    ?SysMmap => 9
-    ?SysSignalMask => 14
-    ?SysMremap => 25
-    ?SysExit => 60
+    ?SysRead => (........)
+    ?SysWrite => (*.......)
+    ?SysMmap => (*..*....)
+    ?SysSignalMask => (.***....)
+    ?SysMremap => (*..**...)
+    ?SysExit => (..****..)
 
-LinuxCall service => [ImmediateD [Rax, [KernelNumber service, 0, 0, 0]], SystemCall ~]
+LinuxCall service => [ImmediateD [Rax, [KernelNumber service, (........), (........), (........)]], SystemCall ~]
 CheckMapping failed => [
-    CompareDword [Rax, [1, 240, 255, 255]],
+    CompareDword [Rax, [(*.......), (....****), (********), (********)]],
     JumpIf [IsAtLeast, failed]
 ]
 
 ExitStatus ~ => LinuxCall SysExit
-StopLinux status => [ImmediateD [Rdi, [status, 0, 0, 0]] : ExitStatus ~]
-ServiceError ~ => [Label [IoFailure] : StopLinux 1]
+StopLinux status => [ImmediateD [Rdi, [status, (........), (........), (........)]] : ExitStatus ~]
+ServiceError ~ => [Label [IoFailure] : StopLinux (*.......)]
 
 ;; Block SIGPIPE in this single-threaded executable. A closed reader
 ;; then reaches the same failure path as any other failed write.
 BlockPipeSignal ~ => Concat [
     [
-        ImmediateD [Rax, [0, 16, 0, 0]],
-        StoreQ [Rax, PointerAt [Rsp, 0]],
+        ImmediateD [Rax, [(........), (....*...), (........), (........)]],
+        StoreQ [Rax, PointerAt [Rsp, (........)]],
         ClearQ [Rdi],
         MoveQ [Rsi, Rsp],
         ClearQ [Rdx],
-        ImmediateD [R10, [8, 0, 0, 0]]
+        ImmediateD [R10, [(...*....), (........), (........), (........)]]
     ],
     LinuxCall SysSignalMask,
-    [CompareByte [Rax, 0], JumpIf [IsDifferent, [IoFailure]]]
+    [CompareByte [Rax, (........)], JumpIf [IsDifferent, [IoFailure]]]
 ]
 
-StreamEntry ~ => [Effective [R14, RipAt [[249, 255, 255, 255]]]]
+StreamEntry ~ => [Effective [R14, RipAt [[(*..*****), (********), (********), (********)]]]]
 
 ;; A packet occupies 4352 bytes, plus one byte for the length check.
 ;; The signal mask borrows the first word before the initial read.
 StateEntry ~ => Append [[
-    SubtractDword [Rsp, [16, 17, 0, 0]],
+    SubtractDword [Rsp, [(....*...), (*...*...), (........), (........)]],
     MoveQ [Rbx, Rsp]
 ], BlockPipeSignal ~]
 
 ;; RSI points at a buffer and RDX is its remaining length. Retry only
 ;; EINTR (-4). An error is unsigned-greater than any legal byte count.
-ReadBytes failed => TransferBytes [SysRead, 0, [RetryRead], failed]
-WriteBytes failed => TransferBytes [SysWrite, 1, [RetryWrite], failed]
+ReadBytes failed => TransferBytes [SysRead, (........), [RetryRead], failed]
+WriteBytes failed => TransferBytes [SysWrite, (*.......), [RetryWrite], failed]
 TransferBytes [service, fd, retry, failed] => Concat [
-    [ImmediateD [Rdi, [fd, 0, 0, 0]], [Label : retry]],
+    [ImmediateD [Rdi, [fd, (........), (........), (........)]], [Label : retry]],
     LinuxCall service,
     [
-        CompareByte [Rax, 252],
+        CompareByte [Rax, (..******)],
         JumpIf [IsEqual, retry],
         CompareQ [Rax, Rdx],
         JumpIf [IsAbove, failed],
-        CompareByte [Rax, 0]
+        CompareByte [Rax, (........)]
     ]
 ]

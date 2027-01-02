@@ -29,14 +29,14 @@ PlaceOperation [rest, pc, labels, scope, rev, bytes, tables]
     => Measure [rest, AdvanceBytes [bytes, pc], labels, scope, [With [CopyBytes, bytes] : rev], tables]
 
 PlaceBranch [rest, pc, labels, scope, rev, target, prefix, tables]
-    => BranchAt [rest, AdvanceBytes [[0, 0, 0, 0 : prefix], pc], labels, scope, rev, target, prefix, tables]
+    => BranchAt [rest, AdvanceBytes [[(........), (........), (........), (........) : prefix], pc], labels, scope, rev, target, prefix, tables]
 BranchAt [rest, next, labels, scope, rev, target, prefix, tables]
     => Measure [rest, next, labels, scope, [With [Rel32, [prefix, target, next]] : rev], tables]
 
-PlaceLiteral [rest, pc, labels, scope :: [levels : _], rev, key, mode, tables]
+PlaceLiteral [rest, pc, labels, scope, rev, key, mode, tables]
     => MeasuredLiteral [
         rest, pc, labels, rev,
-        Located [NumericCode [key, levels], key, scope], mode, key, tables
+        Located [key, scope], mode, key, tables
     ]
 MeasuredLiteral [rest, pc, labels, rev, [load, page, n, scope], mode, key, tables]
     => InlineWord [
@@ -44,8 +44,8 @@ MeasuredLiteral [rest, pc, labels, rev, [load, page, n, scope], mode, key, table
         LiteralData [page, key, n]
     ]
 LiteralData
-    [1, key, n] => With [WriteLiteral, [key, n]]
-    [page, _, n] => With [CopyBytes, [0, n, page, AtomRegion ~, 0, 0, 0, 0]]
+    [(*.......), key, n] => With [WriteLiteral, [key, n]]
+    [page, _, n] => With [CopyBytes, [(........), n, page, AtomRegion ~, (........), (........), (........), (........)]]
 
 InlineWord [rest, pc, labels, scope, rev, tables, bytes, data]
     => Measure [rest, AfterWord AdvanceBytes [bytes, pc], labels, scope,

@@ -4,7 +4,7 @@ LoopTerm
     [[?Decide, test, yes, no], v, k, rest]
         => EndTerm [Decide [AtView [test, v], LoopRow [v, k, yes], no], rest]
     [[?Delay, k, x], v, [k, _], rest]
-        => Transfer [Transfers [v, AtView [x, v], ~], [Recur [[254, 254 : k]] : rest]]
+        => Transfer [Transfers [v, AtView [x, v], ~], [Recur [[(.*******), (.*******) : k]] : rest]]
     [[?Delay, name, x], v, [_, drop], rest]
         => LoadValue [AtView [x, v], DropSites [drop, [Recur [name] : rest]]]
     [[?Jump, name, ?InputRoot], _, _, rest] => TakeWord [InputRoot, [Recur [name] : rest]]
@@ -20,6 +20,7 @@ LoopReturn
 PairAt [x, y, to, rest] => BindPair [OriginOf [x], OriginOf [y], x, y, to, rest]
 
 BindPair
+    [[[?Literal, [(...*****), _]]], [?Nil], x, y, ?MakePair, rest] => IntoPair [x, y, rest]
     [[[?Literal, k]], [?Nil], _, _, ?MakePair, rest] => [Literal [k], Leaf : rest]
     [_, [?Invoke, _], x, y, ?MakePair, rest] => IntoPair [x, y, rest]
     [[i], _, _, y, to, rest] => LoadValue [y, [PairFrom [i, to] : rest]]

@@ -2,20 +2,20 @@
 
 ;; Word addresses are low bit first. The image base is one 64 KiB page.
 PointerAt [[a, b, c, d, e, f, g, h, i, j, k, l, m, n, ., ., ., ., .], tree]
-    => [CodeAt [[f, e, d, c, b, a, ., .], tree], CodeAt [[n, m, l, k, j, i, h, g], tree], 1, 0, 0, 0, 0, 0]
+    => [CodeAt [[f, e, d, c, b, a, ., .], tree], CodeAt [[n, m, l, k, j, i, h, g], tree], (*.......), (........), (........), (........), (........), (........)]
 
 ImageWords
     [~, _, _] => ~
     [[[?Data, raw] : rest], size, kit] => Append [raw, ImageWords [rest, size, kit]]
     [[?Extent : rest], size, kit] => Splice [size, ImageWords [rest, size, kit]]
-    [[[?Pointer : key] : rest], size, kit :: [tree, [_, _, labels]]]
+    [[[?Pointer : key] : rest], size, kit :: [tree, [_, labels]]]
         => Splice [PointerAt [PositionOf [key, labels], tree], ImageWords [rest, size, kit]]
-    [code, _, kit :: [_, [_, _, labels]]] => Assemble [Map [With [Rebase, labels], code], kit]
+    [code, _, kit :: [_, [_, labels]]] => Assemble [Map [With [Rebase, labels], code], kit]
 
-FileSize [[[[a : _] : _], [[b : _] : _], [[[c, _] : _] : _], _]] => [a, b, c, 0, 0, 0, 0, 0]
+FileSize [[[[a : _] : _], [[b : _] : _], [[[c, _] : _] : _], _]] => [a, b, c, (........), (........), (........), (........), (........)]
 
 Image [table, bindings, runtime, [pc, labels, rev]]
-    => LinkedImage [[table, [Numbers ~, bindings, labels]], runtime, pc, labels, rev]
+    => LinkedImage [[table, [bindings, labels]], runtime, pc, labels, rev]
 
 LinkedImage [kit, runtime, pc, labels, rev] => Append [
         ImageWords [runtime, FileSize [pc], kit],
@@ -38,5 +38,5 @@ PlaceCode [ops, start, labels] => Measure [ops, start, labels, Positions CodeRan
 LayoutCode [ops, start, labels] => LayoutPage [PlaceCode [ops, start, labels], ops, start, labels]
 
 LayoutPage [placed :: [[_, _, [[[high, _] : _] : _], _], _, _], ops, start, labels]
-    => Branch [ContainsFlat [high, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]], placed,
+    => Branch [ContainsFlat [high, [(........), (*.......), (.*......), (**......), (..*.....), (*.*.....), (.**.....), (***.....), (...*....), (*..*....), (.*.*....), (**.*....), (..**....), (*.**....), (.***....), (****....)]], placed,
         PlaceCode [Widen ops, start, labels]]

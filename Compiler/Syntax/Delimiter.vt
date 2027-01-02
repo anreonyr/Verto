@@ -16,21 +16,21 @@ TreeLine
 
 TreeWalk
     [~, rows, rev, pad, ~, done] => TreeLine [Reverse rev, pad, done, rows]
-    [~, rows, rev, pad, stack :: [[123 : _] : _], done]
+    [~, rows, rev, pad, stack :: [['{' : _] : _], done]
         => TreeRows [rows, [LineCut : rev], pad, stack, done]
     [~, rows, rev, pad, stack, done] => TreeRows [rows, rev, pad, stack, done]
-    [[40 : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, ~, pad, [[40 : rev] : stack], done]
-    [[123 : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, ~, pad, [[123 : rev] : stack], done]
-    [[?Bracket : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, ~, pad, [[91 : rev] : stack], done]
-    [[41 : ts], rows, rev :: [_ : _], pad, [[40 : saved] : stack], done]
+    [['(' : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, ~, pad, [['(' : rev] : stack], done]
+    [['{' : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, ~, pad, [['{' : rev] : stack], done]
+    [[?Bracket : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, ~, pad, [['[' : rev] : stack], done]
+    [[')' : ts], rows, rev :: [_ : _], pad, [['(' : saved] : stack], done]
         => TreeWalk [ts, rows, [Grouped [Reverse rev] : saved], pad, stack, done]
-    [[93 : ts], rows, rev :: [_ : _], pad, [[91 : saved] : stack], done]
+    [[']' : ts], rows, rev :: [_ : _], pad, [['[' : saved] : stack], done]
         => TreeWalk [ts, rows, [Square [Reverse rev] : saved], pad, stack, done]
-    [[125 : ts], rows, rev, pad, [[123 : saved] : stack], done]
+    [['}' : ts], rows, rev, pad, [['{' : saved] : stack], done]
         => TreeWalk [ts, rows, [Braces [Reverse rev] : saved], pad, stack, done]
-    [[41 : _], _, _, _, _, _] => InvalidToken ~
-    [[93 : _], _, _, _, _, _] => InvalidToken ~
-    [[125 : _], _, _, _, _, _] => InvalidToken ~
+    [[')' : _], _, _, _, _, _] => InvalidToken ~
+    [[']' : _], _, _, _, _, _] => InvalidToken ~
+    [['}' : _], _, _, _, _, _] => InvalidToken ~
     [[?AtSign : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, [AtSign : rev], pad, stack, done]
     [[?Cell : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, [Cell : rev], pad, stack, done]
     [[?Hash : ts], rows, rev, pad, stack, done] => TreeWalk [ts, rows, [Hash : rev], pad, stack, done]
@@ -38,15 +38,15 @@ TreeWalk
 
 BitTokens
     ~ => ~
-    [. : bs] => [Bit [[46]] : BitTokens bs]
-    [* : bs] => [Bit [[42]] : BitTokens bs]
+    [. : bs] => [Bit [['.']] : BitTokens bs]
+    [* : bs] => [Bit [['*']] : BitTokens bs]
 
 LiteralGroups chars => Map [QuotedCode, chars]
 QuotedCode b8 => TokenGroup [BitTokens b8]
 
 ;; Only the representation used by the Core matcher changes here.
 CoreToken
-    [?Bit, .] => Bit [[46]]
-    [?Bit, *] => Bit [[42]]
+    [?Bit, .] => Bit [['.']]
+    [?Bit, *] => Bit [['*']]
     [?Literal, octets] => TokenGroup [LiteralGroups octets]
     token => token

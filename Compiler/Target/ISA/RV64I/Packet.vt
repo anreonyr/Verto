@@ -3,14 +3,14 @@
 ;; Choose the destination before assembly. Result holds a normal value.
 ;; First holds a pair head until the very next instruction.
 ReadsAt d => [
-    InputRoot [Addi [d, Subject, 0]],
-    Nil [Addi [d, Empty, 0]],
+    InputRoot [Addi [d, Subject, (........)]],
+    Nil [Addi [d, Empty, (........)]],
     FromHead [Ld [d, Subject, HeadOffset ~]],
     FromTail [Ld [d, Subject, TailOffset ~]],
     BaseHead [Ld [d, Cache, HeadOffset ~]],
     BaseTail [Ld [d, Cache, TailOffset ~]],
-    Head [Addi [d, First, 0]],
-    Local [Addi [d, Cache, 0]]
+    Head [Addi [d, First, (........)]],
+    Local [Addi [d, Cache, (........)]]
 ]
 
 ;; Word zero uses Cache. Other words are eight octets apart from Frame.
@@ -19,10 +19,10 @@ MoveWords [op, r, fixed, kit]
     => [Packets [fixed, kit], Map [With [SlotWord, [op, r, kit]], PacketIndex [CodeRange ~, (........)]]]
 
 SlotWord [[op, r, kit], [n : low]]
-    => [n, Assemble [[[op, r, Frame, Reverse [., ., . : low]]], kit]]
+    => [n, Assemble [[[op, r, Frame, [., ., . : low]]], kit]]
 
 MoveWord
-    [[0 : _], [fixed, _]] => WordFor [Local, fixed]
+    [[(........) : _], [fixed, _]] => WordFor [Local, fixed]
     [[n : _], [_, slots]] => WordFor [n, slots]
     [key, [fixed, _]] => WordFor [key, fixed]
 
@@ -40,26 +40,26 @@ PairWords [op, link, publish, pop, kit] => Packets [[
 FixedWords kit => Packets [[
     LeftRef [Ld [Result, Result, HeadOffset ~]],
     RightRef [Ld [Result, Result, TailOffset ~]],
-    Recur [Addi [Subject, Result, 0]],
-    GetCode [Jalr [Return, Label [Literal, LiteralHead]]],
+    Recur [Addi [Subject, Result, (........)]],
+    GetBits [Jalr [Return, Label [Literal, LiteralHead]]],
     GetSymbol [Jalr [Return, Label [GetSymbol, SymbolHead]]],
-    Nop [Addi [Zero, Zero, 0]]
+    Nop [Addi [Zero, Zero, (........)]]
 ], kit]
 
 LinkedName
-    [~, [n, page], tail] => [0, n, page, 3, 0, 0, 0, 0 : tail]
-    [[[[a, b, c : _], _]], [n, page], tail] => [0, n, page, 3, a, b, c, 0 : tail]
+    [~, [n, page], tail] => [(........), n, page, (**......), (........), (........), (........), (........) : tail]
+    [[[[a, b, c : _], _]], [n, page], tail] => [(........), n, page, (**......), a, b, c, (........) : tail]
 
 Words kit => [Packets [Requests ~, kit], kit, Moves kit, Readers kit, FixedWords kit]
 
 Moves kit => [
     MoveWords [Ld, Result, ReadsAt Result, kit],
     MoveWords [Ld, First, ReadsAt First, kit],
-    MoveWords [Sd, Result, [Head [Addi [First, Result, 0]], Local [Addi [Cache, Result, 0]]], kit]
+    MoveWords [Sd, Result, [Head [Addi [First, Result, (........)]], Local [Addi [Cache, Result, (........)]]], kit]
 ]
 
 Readers kit => [
-    PairWords [Jalr, Return, Zero, Addi [Zero, Zero, 0], kit],
+    PairWords [Jalr, Return, Zero, Addi [Zero, Zero, (........)], kit],
     PairWords [Addi, Second, Second, Addi [Second, Label [PopHead]], kit]
 ]
 
@@ -79,20 +79,20 @@ Packet
     [[?Recur, key, from], tail, labels, _, [table, _], _, _, fixed]
         => WritePair [WordFor [Recur, fixed], JumpTo [key, from, labels, table], tail]
     [[?Reloc, key, from], tail, labels, _, [table, _], _, _, _]
-        => JoinWords [JumpTo [key, from, labels, table], [0, 0, 0, 0 : tail]]
+        => JoinWords [JumpTo [key, from, labels, table], [(........), (........), (........), (........) : tail]]
     [[?Fetch, i, next], tail, _, _, _, [read, _, _], _, fixed]
         => WritePair [MoveWord [i, read], WordFor [next, fixed], tail]
     [[?Store, i], tail, _, _, _, [read, _, write], _, _]
         => WritePair [MoveWord [i, write], MoveWord [InputRoot, read], tail]
-    [[?PairFrom, ?GetCode, to], tail, _, _, _, _, [_, readers], fixed]
-        => WritePair [WordFor [to, readers], WordFor [GetCode, fixed], tail]
+    [[?PairFrom, ?GetBits, to], tail, _, _, _, _, [_, readers], fixed]
+        => WritePair [WordFor [to, readers], WordFor [GetBits, fixed], tail]
     [[?PairFrom, ?GetSymbol, to], tail, _, _, _, _, [_, readers], fixed]
         => WritePair [WordFor [to, readers], WordFor [GetSymbol, fixed], tail]
     [[?PairFrom, i, to], tail, _, _, _, [_, head, _], [targets, _], _]
         => WritePair [MoveWord [i, head], WordFor [to, targets], tail]
     [[?Relay, src, dst], tail, _, _, _, [read, _, write], _, _]
         => WritePair [MoveWord [src, read], MoveWord [dst, write], tail]
-    [?Far, tail, _, _, [tree, [_, _, labels]], _, _, _]
+    [?Far, tail, _, _, [tree, [_, labels]], _, _, _]
         => Splice [PointerAt [PositionOf [[Abort], labels], tree], tail]
     [key, tail, _, requests, _, _, _, _]
         => Splice [WordFor [key, requests], tail]

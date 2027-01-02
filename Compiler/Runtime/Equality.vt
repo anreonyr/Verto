@@ -18,9 +18,16 @@ ComparePrefix ~ => [
     At [CompareHeads],
     Cell { LeftChild FieldValue [LeftTree, FirstChild] },
     Cell { RightChild FieldValue [CurrentValue, FirstChild] },
+    ;; Closed input spines have no delayed heads. Skip only a shared
+    ;; closed child, keeping long streams in the flat comparison loop.
+    When [NotEqual [LeftChild, RightChild], [CompareAtoms]],
+    When [Smaller [LeftChild, OctetBase ~], [CompareAtoms]],
+    When [Smaller [LeftChild, ClearBit ~], [CompareTails]],
+    At [CompareAtoms],
     When [NotEqual [FieldValue [LeftChild, SlotTag], AtomTag], [CompareNested]],
     When [NotEqual [FieldValue [RightChild, SlotTag], AtomTag], [CompareNested]],
     When [NotEqual [FieldValue [LeftChild, AtomIdentity], FieldValue [RightChild, AtomIdentity]], [DifferentValues]],
+    At [CompareTails],
     Cell { LeftTree FieldValue [LeftTree, SecondChild] },
     Cell { CurrentValue FieldValue [CurrentValue, SecondChild] },
     Go [CompareFlat],

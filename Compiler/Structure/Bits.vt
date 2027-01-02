@@ -104,7 +104,7 @@ PairUp
     ~ => ~
     [a, b : rest] => [[a, b] : PairUp rest]
 
-;; Convert octet bits into the host's opaque octet atoms using the ordered alphabet.
+;; Traverse high bits first to reuse closed low-first byte lists.
 Alphabet
     [[only]] => only
     [xs] => Alphabet [PairUp xs]

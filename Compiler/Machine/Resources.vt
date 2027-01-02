@@ -7,7 +7,7 @@ Realize [tree, scratch, protected]
         ~
     ]
 MachineImage
-    [0 : code] => [0 : StateImage code]
+    [(........) : code] => [(........) : StateImage code]
     error => error
 
 ;; Visit only the settled target expressions. No machine lookup has
@@ -15,13 +15,13 @@ MachineImage
 StateIssue
     pending :: [?PendingEquality, _, _] => pending
     [?PlatformIssue, code] => code
-    [?WordLiteral, _] => 0
-    [?RegisterLocation, _] => 0
-    [?WindowLocation, _, _] => 0
+    [?WordLiteral, _] => (........)
+    [?RegisterLocation, _] => (........)
+    [?WindowLocation, _, _] => (........)
     [x : xs] => FirstIssue [StateIssue x, StateIssue xs]
-    _ => 0
+    _ => (........)
 FirstIssue
-    [0, next] => next
+    [(........), next] => next
     [n, _] => n
 
 RegistersUsed

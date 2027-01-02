@@ -1,16 +1,12 @@
 
-;; Numeric and named atoms share canonical identity. A named payload
-;; also carries a possible entry for indirect application. The reader
-;; of an immediate head continues into its already chosen constructor.
 ReadConstants ~ => [
+    At [ReadBitsValue],
+    Cell { CurrentValue FieldValue [ReaderReturn, LiteralToken] },
+    ResumeAfter ReaderReturn,
+
     At [ReadNamedAtom],
     Cell { CurrentValue FieldValue [ReaderReturn, LiteralToken] },
     Cell { [CurrentValue, AtomInfo] FieldValue [ReaderReturn, NamedPayload] },
-    Go [ReadLiteral],
-
-    At [ReadAtom],
-    Cell { CurrentValue FieldValue [ReaderReturn, LiteralToken] },
-    At [ReadLiteral],
     Cell { [CurrentValue, AtomIdentity] CurrentValue },
     Cell { [CurrentValue, SlotTag] AtomTag },
     ResumeAfter ReaderReturn,
@@ -18,13 +14,13 @@ ReadConstants ~ => [
     At [ReadNamedHead],
     Cell { OwnerHead FieldValue [ReaderReturn, LiteralToken] },
     Cell { [OwnerHead, AtomInfo] FieldValue [ReaderReturn, NamedPayload] },
-    Go [ReadHead, ReadLiteral],
+    Cell { [OwnerHead, AtomIdentity] OwnerHead },
+    Cell { [OwnerHead, SlotTag] AtomTag },
+    Go [ReadLiteral],
 
     At [ReadHead],
     Cell { OwnerHead FieldValue [ReaderReturn, LiteralToken] },
-    At [ReadHead, ReadLiteral],
-    Cell { [OwnerHead, AtomIdentity] OwnerHead },
-    Cell { [OwnerHead, SlotTag] AtomTag },
+    At [ReadLiteral],
     Cell { ReaderReturn FollowingWord ReaderReturn },
     ContinueAt TailReader
 ]
@@ -52,11 +48,23 @@ TestLiteral ~ => [
     CallBlock [ReaderReturn, [InspectValue]],
     PopFrame [ReaderReturn],
     At [TestIdentity],
+    When [Smaller [FieldValue [ReaderReturn, LiteralToken], ClearBit ~], [TestBits]],
     When [NotEqual [ObservedTag, AtomTag], [TestMismatch]],
     When [EqualTo [FieldValue [CurrentValue, AtomIdentity], FieldValue [ReaderReturn, LiteralToken]], [MatchAtom]],
     At [TestMismatch],
     Cell { CurrentValue FailedGuard },
     ResumeAfter ReaderReturn,
+    ;; Only a closed, already materialized spine proves equality by
+    ;; address. All other values enter the ordinary ordered comparison.
+    At [TestBits],
+    When [EqualTo [CurrentValue, FieldValue [ReaderReturn, LiteralToken]], [MatchAtom]],
+    Cell { LeftTree CurrentValue },
+    Cell { CurrentValue FieldValue [ReaderReturn, LiteralToken] },
+    PushFrame [ReaderReturn, LeftTree],
+    CallBlock [ReaderReturn, [CompareValues]],
+    PopFrame [ReaderReturn],
+    ResumeAfter ReaderReturn,
+
     At [MatchAtom],
     Cell { CurrentValue NilValue },
     ResumeAfter ReaderReturn

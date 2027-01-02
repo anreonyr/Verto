@@ -18,5 +18,5 @@ RepeatBlock
     [block, [. : more], result] => RepeatBlock [Append [block, block], more, result]
     [block, [* : more], result] => RepeatBlock [Append [block, block], more, Append [block, result]]
 
-ZeroBytes number => FillWith [0, Reverse Hex number]
-FilePadding size => FillWith [0, FillCount [FileAlignment ~, size]]
+ZeroBytes number => FillWith [(........), Reverse Hex number]
+FilePadding size => FillWith [(........), FillCount [FileAlignment ~, size]]

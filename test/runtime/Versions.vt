@@ -1,12 +1,12 @@
 
 ;; Different logical names map to one word. Force the saved version
 ;; only after the write. The live alias must see the replacement.
-Platform ~ => [['s', 'a', 'b', 'v'], [7, 11, 12, 13, 14], [7]]
-Location 's' => ['M', 24, 8]
-Location 'q' => ['M', 24, 8]
-Location 'a' => ['R', 5]
-Location 'b' => ['R', 6]
-Location 'v' => ['R', 9]
+Platform ~ => [['s', 'a', 'b', 'v'], [(***.....), (**.*....), (..**....), (*.**....), (.***....)], [(***.....)]]
+Location 's' => ['M', (**...), (...*....)]
+Location 'q' => ['M', (**...), (...*....)]
+Location 'a' => ['R', (*.*.....)]
+Location 'b' => ['R', (.**.....)]
+Location 'v' => ['R', (*..*....)]
 Main [slot, earlier, now, value] =>
     before <- #slot
     edited <- slot { # => #value }

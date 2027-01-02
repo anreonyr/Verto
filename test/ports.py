@@ -74,10 +74,10 @@ def protocol(restrictions):
         data = bytes(range(256)) * 2048
         (Path(tmp) / "i").write_bytes(data)
         dest = Path(tmp) / "o"
-        check(fields + b"publish [['o'], [42 : read ['i']]]", args=args)
+        check(fields + b"publish [['o'], ['*' : read ['i']]]", args=args)
         assert dest.read_bytes() == b"*" + data
         check(fields + b"publish [['o'], ['x' : Missing ~]]" + after, args=args, status=1)
-        check(fields + b"publish [['o', 0, 'x'], ['x']]", args=args, status=1)
+        check(fields + b"publish [['o', (........), 'x'], ['x']]", args=args, status=1)
         assert dest.read_bytes() == b"*" + data
         check(fields + b"put read ['o']", b"*" + data, args=args)
         (Path(tmp) / "p").write_bytes(host.execute(host.SEED, b"\nMain x => x\n"))

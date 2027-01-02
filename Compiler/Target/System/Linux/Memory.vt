@@ -1,14 +1,14 @@
 ;; Anonymous private pages cover the fixed area and the live heap
 ;; prefix. The logical fixed area is [StorageBias, FirstSlotOffset).
 ;; A logical limit minus StorageBias is the exact Linux mapping size.
-ReadWritePages ~ => [3, 0, 0, 0]
-PrivateAnonymous ~ => [34, 0, 0, 0]
-MayMove ~ => [1, 0, 0, 0]
+ReadWritePages ~ => [(**......), (........), (........), (........)]
+PrivateAnonymous ~ => [(.*...*..), (........), (........), (........)]
+MayMove ~ => [(*.......), (........), (........), (........)]
 
 ReserveStorage ~ => Concat [
     [
         ImmediateQ [Rsi, InitialRegion ~],
-        CompareByte [Rsi, 0],
+        CompareByte [Rsi, (........)],
         JumpIf [IsEqual, [IoFailure]],
         ImmediateQ [Rax, MaximumRegion ~],
         CompareQ [Rsi, Rax],
@@ -18,7 +18,7 @@ ReserveStorage ~ => Concat [
         ClearQ [Rdi],
         ImmediateD [Rdx, ReadWritePages ~],
         ImmediateD [R10, PrivateAnonymous ~],
-        ImmediateQ [R8, [255, 255, 255, 255, 255, 255, 255, 255]],
+        ImmediateQ [R8, [(********), (********), (********), (********), (********), (********), (********), (********)]],
         ClearQ [R9]
     ],
     LinuxCall SysMmap,
@@ -28,7 +28,7 @@ ReserveStorage ~ => Concat [
         SubtractDword [R15, StorageBias ~],
         ImmediateD [R12, StackOffset ~],
         ImmediateD [Rdx, FailedOffset ~],
-        ImmediateD [Rax, [PairKind ~, 0, 0, 0]],
+        ImmediateD [Rax, [PairKind ~, (........), (........), (........)]],
         StoreQ [Rax, HeapAt [Rdx, KindOffset ~]],
         ClearQ [Rdi],
         ClearQ [Rsi],
@@ -56,11 +56,11 @@ RegionService
 ;; On failure R15 and both published limits still describe the old map.
 ResizeMapping [ok, denied] => Concat [
     [
-        StoreQ [Rax, PointerAt [Rsp, 0]],
-        StoreQ [Rdi, PointerAt [Rsp, 8]],
-        StoreQ [Rsi, PointerAt [Rsp, 16]],
-        StoreQ [R10, PointerAt [Rsp, 24]],
-        StoreQ [R11, PointerAt [Rsp, 32]],
+        StoreQ [Rax, PointerAt [Rsp, (........)]],
+        StoreQ [Rdi, PointerAt [Rsp, (...*....)]],
+        StoreQ [Rsi, PointerAt [Rsp, (....*...)]],
+        StoreQ [R10, PointerAt [Rsp, (...**...)]],
+        StoreQ [R11, PointerAt [Rsp, (.....*..)]],
         Effective [Rdi, DirectAt [R15, StorageBias ~]],
         LoadQ [Rsi, SpillAddress CurrentLimit],
         SubtractDword [Rsi, StorageBias ~],
@@ -71,16 +71,16 @@ ResizeMapping [ok, denied] => Concat [
     ],
     LinuxCall SysMremap,
     [
-        LoadQ [Rdi, PointerAt [Rsp, 8]],
-        LoadQ [Rsi, PointerAt [Rsp, 16]],
-        LoadQ [R10, PointerAt [Rsp, 24]],
-        LoadQ [R11, PointerAt [Rsp, 32]]
+        LoadQ [Rdi, PointerAt [Rsp, (...*....)]],
+        LoadQ [Rsi, PointerAt [Rsp, (....*...)]],
+        LoadQ [R10, PointerAt [Rsp, (...**...)]],
+        LoadQ [R11, PointerAt [Rsp, (.....*..)]]
     ],
     CheckMapping denied,
     [
         MoveQ [R15, Rax],
         SubtractDword [R15, StorageBias ~],
-        LoadQ [Rax, PointerAt [Rsp, 0]]
+        LoadQ [Rax, PointerAt [Rsp, (........)]]
     ],
     PublishCapacity ok
 ]

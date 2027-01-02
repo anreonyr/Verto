@@ -56,7 +56,7 @@ Turn [~, "Verto"]
 
 That is the entire [implementation of `Reverse`](Sequence/Tree.vt#L35-L39). Try it on the logo. In Verto, [`(.*)`](document/Language.md#L92-L97) is a list of two bits, `[., *]`. `Reverse (.*)` gives `(*.)`.
 
-Now look at the [compiler’s lexer](Compiler/Syntax/Token.vt#L154-L157). It collects tokens by putting each new one at the front of a list. When it reaches a line feed, it has a whole line backwards.
+Now look at the [compiler’s lexer](Compiler/Syntax/Token.vt). It collects tokens by putting each new one at the front of a list. When it reaches a line feed, it has a whole line backwards.
 
 ```verto
 [[10 : _], word, acc, _] => Reverse Flush [word, acc]
@@ -87,12 +87,12 @@ Each generation has to read the rules that tell it how to read rules.
 What does a machine instruction look like in Verto?
 
 ```verto
-Addi [Second, First, 1]
+Addi [Second, First, (*.......)]
 ```
 
 Take the value in `First`, add one, and put the result in `Second`.
 
-The [RISC-V encoder](Compiler/Target/ISA/RV64I/Encode.vt#L68) reads this instruction the way `Turn` reads a list. It matches a pattern and rearranges the pieces.
+The [RISC-V encoder](Compiler/Target/ISA/RV64I/Encode.vt) reads this instruction the way `Turn` reads a list. It matches a pattern and rearranges the pieces.
 
 ```verto
 [[?Addi, d, a, k], fields]
@@ -102,7 +102,7 @@ IFormat [d, a, b12, kind, opcode, fields]
     => LittleEndian [[b12, Register [a, fields], kind, Register [d, fields], opcode]]
 ```
 
-Follow the `1`. It comes **last** in `Addi`. Its twelve bits come **first** in the word passed to [`LittleEndian`](Compiler/Target/ISA/RV64I/Fields.vt#L5-L10).
+Follow the `(*.......)`. It comes **last** in `Addi`. Its twelve bits come **first** in the word passed to [`LittleEndian`](Compiler/Target/ISA/RV64I/Fields.vt#L5-L10).
 
 | `b12` | [`First`](Compiler/Target/ABI/Registers.vt#L7) | `kind` | [`Second`](Compiler/Target/ABI/Registers.vt#L7) | `opcode` |
 | --- | --- | --- | --- | --- |
@@ -111,11 +111,11 @@ Follow the `1`. It comes **last** in `Addi`. Its twelve bits come **first** in t
 
 Start with `61` in `First`. After the instruction, `First` still holds `61` and `Second` holds `62`.
 
-Back in the [lexer](Compiler/Syntax/Token.vt#L145-L146), those two numbers appear side by side.
+Back in the [lexer](Compiler/Syntax/Token.vt), their ASCII characters appear side by side.
 
 ```verto
 Lex
-    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
+    [['=', '>' : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
 ```
 
 In ASCII, 61 is `=` and 62 is `>`.
@@ -172,13 +172,13 @@ The second command produces `build/<host>/RV64I/Reverse.elf`. You can also selec
 | How does Verto compile a rule? | [Compiler](Compiler/Main.vt) · [Core](Compiler/Core/Rewrite.vt) · [Target](Compiler/Target/ISA/RV64I/Build.vt) |
 | When does a read need the old value? | [Machine state](document/Platform.md) |
 | How does unfinished work get shared? | [Runtime](document/Runtime.md) |
-| How does an instruction become bits? | [Instruction selection](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [Encoding](Compiler/Target/ISA/RV64I/Encode.vt#L91-L92) |
+| How does an instruction become bits? | [Instruction selection](Compiler/Target/ISA/RV64I/Runtime.vt#L35) · [Encoding](Compiler/Target/ISA/RV64I/Encode.vt) |
 | How does Verto read its own source? | [Lexer](Compiler/Syntax/Token.vt) · [Source](Compiler/Syntax/Source.vt) |
 
 `Core` belongs to the compiler, along with name tables, bit encoding and `Cell`. Projects import the operations they need from `Sequence` explicitly. Verto loads no standard library implicitly.
 
 ## Verify
 
-Use Python 3.9 or later to run `python -Bu test/verify.py` for the [full suite](document/Targets.md). Both native hosts verify convergence, reproduce the seed independently, test the language, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
+Use Python 3.9 or later to run `python -Bu test/verify.py` for the [full suite](document/Targets.md). Both native hosts verify convergence, reproduce the seed independently, test the language, octets, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
 
 Append `smoke`, `language`, `projects`, `layout`, `service`, `heap`, `fixedpoint`, `reproduce` or `matrix` to select a suite. A compiler change can produce a new fixed point that differs from the checked-in seed. Review any image differences and compare hosts before updating a seed.

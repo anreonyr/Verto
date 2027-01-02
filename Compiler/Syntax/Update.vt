@@ -18,11 +18,11 @@ PatchTable
         => PatchTable [rest, ctx, Put [PatchKey left, TreeTerm [rhs, Right, ctx], env]]
 
 PatchKey
-    [[?Id, key : _]] => [1 : key]
-    [?Amp, [?Id, key : _]] => [2 : key]
-    [?Hash, [?Id, key : _]] => [3 : key]
-    [?Amp] => [2]
-    [?Hash] => [3]
+    [[?Id, key : _]] => [(*.......) : key]
+    [?Amp, [?Id, key : _]] => [(.*......) : key]
+    [?Hash, [?Id, key : _]] => [(**......) : key]
+    [?Amp] => [(.*......)]
+    [?Hash] => [(**......)]
 
 UpdateFields [fields, edits :: [_ : _], ctx]
     => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
@@ -44,7 +44,7 @@ AliasEdits
 FillSlots
     [~, ~, _] => ~
     [[id :: [?Id, name : _] : rest], edits, mode]
-        => FillField [Take [[1 : name], edits], id, name, rest, edits, mode]
+        => FillField [Take [[(*.......) : name], edits], id, name, rest, edits, mode]
 
 FillField
     [[ts : edits], _, _, rest, _, mode] => Append [ts, FillSlots [rest, edits, mode]]
@@ -58,14 +58,14 @@ WriteField [[ts : edits], rest] => Append [ts, FillSlots [rest, edits, KeepArg]]
 PatchOne [id, edits] => [EditOwner [id, OnePatched PartialField [~, id, edits]]]
 OnePatched [ts] => ts
 
-PartialField [name, id, edits] => PatchSite [Take [[2 : name], edits], name, id, edits]
+PartialField [name, id, edits] => PatchSite [Take [[(.*......) : name], edits], name, id, edits]
 
 PatchSite
-    [~, name, id, edits] => PatchForm [Take [[3 : name], edits], id, ~, edits]
-    [[site : edits], name, id, _] => PatchForm [Take [[3 : name], edits], id, site, edits]
+    [~, name, id, edits] => PatchForm [Take [[(**......) : name], edits], id, ~, edits]
+    [[site : edits], name, id, _] => PatchForm [Take [[(**......) : name], edits], id, site, edits]
 
 PatchForm
     [~, id, ~, edits] => [[id] : edits]
-    [~, id, site, edits] => [CellTokens [site, TreeCall [KeyRef [[249, 3]], [id]]] : edits]
-    [[form : edits], id, ~, _] => [CellTokens [TreeCall [KeyRef [[249, 2]], [id]], form] : edits]
+    [~, id, site, edits] => [CellTokens [site, TreeCall [KeyRef [[(*..*****), (**......)]], [id]]] : edits]
+    [[form : edits], id, ~, _] => [CellTokens [TreeCall [KeyRef [[(*..*****), (.*......)]], [id]], form] : edits]
     [[form : edits], _, site, _] => [CellTokens [site, form] : edits]

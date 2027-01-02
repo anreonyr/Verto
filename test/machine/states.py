@@ -16,8 +16,16 @@ def check(condition, *info):
 # Default ABI caller-saved registers. Explicit scratch declarations override these.
 DEFAULT = {11, 12, 13, 14, 15, 16, *range(18, 28)}
 ABI = {10, 17, 28, 29, 30, 31}
-R = "['R', 5]"
-S = "['R', 6]"
+R = "['R', (*.*.....)]"
+S = "['R', (.**.....)]"
+
+
+def word(n):
+    return '(' + format(n & MASK, '064b').translate(str.maketrans('01', '.*')) + ')'
+
+
+def octet(n):
+    return '(' + format(n, '08b')[::-1].translate(str.maketrans('01', '.*')) + ')'
 
 
 def source(text):
@@ -139,14 +147,14 @@ class Tests:
                     if n>w:
                         continue
                     for rev in (False,True):
-                        left = f"['D', #p, {w}]" if variable else f"['M', 0, {w}]"
-                        right = f"['D', #q, {n}]"
+                        left = f"['D', #p, {octet(w)}]" if variable else f"['M', (..), {octet(w)}]"
+                        right = f"['D', #q, {octet(n)}]"
                         body = f"""[a, b, p, q] =>
     x <- a {{ & => {left} }}
     y <- b {{ & => {right} }}
     [a, b, {"y, x" if rev else "x, y"}]"""
                         self.build(f'overlap-{w}-{n}-{int(variable)}-{int(rev)}',
-                                   program(f"{R}, {S}, ['R',9], ['R',12]",body))
+                                   program(f"{R}, {S}, ['R',(*..*....)], ['R',(..**....)]",body))
                         self.overlap_cases(w,n,variable,rev)
         print('PASS pointer versions, dynamic and mixed overlaps in every aligned lane', self.count)
 
@@ -187,7 +195,7 @@ class Tests:
     def widths(self):
         for w in (1,2,4,8):
             for k in (-2048,-w,0,2048-w):
-                place = f"['M',{k},{w}]"
+                place = f"['M',{word(k)},{octet(w)}]"
                 addr = BASE+k
                 self.build(f'width-{w}-{k}',program(f'{R}, {place}',
                            "[a,b] => [a { # => #b }, b { # => #a }]"))
@@ -199,8 +207,8 @@ class Tests:
                     write(want,addr,w,r[5])
                     self.verify(r,m,changed={5:read(m,addr,w)},memory=want,probes=[5],
                                 accesses=[('read',addr,w),('write',addr,w)])
-            self.build(f'indirect-width-{w}', program(f"{R}, ['R',9]",
-                       f"[a,p] => a {{ # => ['?', ['D', #p, {w}]] }}"))
+            self.build(f'indirect-width-{w}', program(f"{R}, ['R',(*..*....)]",
+                       f"[a,p] => a {{ # => ['?', ['D', #p, {octet(w)}]] }}"))
             for addr in [0, RW-w, RW, BASE, BASE+1, RW+WINDOW-w, RW+WINDOW, MASK]:
                 r,m=self.state()
                 r[9]=addr
@@ -209,22 +217,22 @@ class Tests:
                 else:
                     self.verify(r,m,changed={5:read(m,addr,w)},probes=[5],accesses=[('read',addr,w)])
         for address in [RW, BASE-8, BASE, RW+WINDOW-8]:
-            self.build(f'absolute-{address}',program(f"{R}, ['D',{address},8]", "[a,b] => a { # => #b }"))
+            self.build(f'absolute-{address}',program(f"{R}, ['D',{word(address)},(...*....)]", "[a,b] => a { # => #b }"))
             r,m=self.state()
             self.verify(r,m,changed={5:read(m,address,8)},accesses=[('read',address,8)])
         print('PASS zero extension, truncation, absolute and indirect memory, both bounds', self.count)
 
     def preservation(self):
-        for dest in [R, "['R', 5, 'r']", "['R', 0]", "['M', 0, 8]", "['M', 0, 8, 'r']"]:
+        for dest in [R, "['R', (*.*.....), 'r']", "['R', (........)]", "['M', (..), (...*....)]", "['M', (..), (...*....), 'r']"]:
             self.build('identity-'+dest,program(dest, '[x] => x'))
             r,m=self.state()
             out=self.verify(r,m,scratch=set(),accesses=[])
             if dest.startswith("['R'"):
-                check(out.regs[28]==(0 if dest.endswith(' 0]') else r[5]),dest,'probe')
+                check(out.regs[28]==(0 if dest.endswith(' (........)]') else r[5]),dest,'probe')
         for k in [0,4,7,None]:
-            dest = R if k is None else "['M', 0, 8]"
+            dest = R if k is None else "['M', (..), (...*....)]"
             width={0:8,4:4,7:1,None:8}[k]
-            other = R if k is None else f"['M', {k}, {width}]"
+            other = R if k is None else f"['M', {word(k)}, {octet(width)}]"
             for rev in [0,1]:
                 body=f"[x,y] => [x, y {{ & => {other} }}]" if not rev else f"[x,y] => [y {{ & => {other} }}, x]"
                 self.build(f'keep-{k}-{rev}',program(f'{dest}, {S}', body))
@@ -238,7 +246,7 @@ class Tests:
         for _ in range(self.rounds):
             r,m=self.state()
             self.verify(r,m,probes=[5,6],accesses=[])
-        self.build('prior-and-fresh',program(f"{R}, {S}, ['M', -16, 8], ['M', -14, 2]",
+        self.build('prior-and-fresh',program(f"{R}, {S}, ['M', (************************************************************....), (...*....)], ['M', (************************************************************..*.), (.*......)]",
                    """[a,b,old,piece] =>
     changed <- piece { # => #b }
     [';', [changed], [a { # => #old }, b { # => ['?', &old] }]]"""))
@@ -248,12 +256,12 @@ class Tests:
             write(mem, BASE-14, 2, r[6])
             self.verify(r,m,changed={5:read(m,BASE-16,8),6:read(mem,BASE-16,8)},memory=mem,
                         accesses=[('read',BASE-16,8),('write',BASE-14,2),('read',BASE-16,8)])
-        self.build('multi-phase-version', program(f"{R}, {S}, ['R',9], ['M',0,8]",
+        self.build('multi-phase-version', program(f"{R}, {S}, ['R',(*..*....)], ['M',(..),(...*....)]",
                    """[a,b,c,x] =>
     set <- x { # => #b }
-    one <- a { # => 42 }
+    one <- a { # => (*.*.*.) }
     copy <- c { # => ['?', &x] }
-    two <- b { # => ['+', #a, 1] }
+    two <- b { # => ['+', #a, (.*)] }
     [';', [set, one], [';', [copy, two], [a { # => #x }, b { # => #a }]]]"""))
         for _ in range(self.rounds):
             r,m=self.state()
@@ -275,8 +283,8 @@ class Tests:
             fields = ['elm','oak','ash','bay']
             edits = [f'#{a} => #{fields[b]}' for a,b in zip(fields,order)]
             self.rng.shuffle(edits)
-            target = ', '.join(f"['R', {q}]" for q in d[:4])
-            scratch = f'[7, {d[0]}, {d[4]}, {d[4]}, {d[5]}], [7, {d[4]}]'
+            target = ', '.join(f"['R', {octet(q)}]" for q in d[:4])
+            scratch = f'[{octet(7)}, {octet(d[0])}, {octet(d[4])}, {octet(d[4])}, {octet(d[5])}], [{octet(7)}, {octet(d[4])}]'
             code = f"""Platform ~ => [[{target}], {scratch}]
 Main incoming => incoming -> Rotate
 @Forest [elm, oak, ash, bay]
@@ -286,11 +294,11 @@ Main incoming => incoming -> Rotate
                 r,m=self.state()
                 self.verify(r,m,scratch={d[5]},changed={d[j]:r[d[k]] for j,k in enumerate(order)},
                             probes=d[:2],accesses=[])
-        self.build('no-scratch-acyclic',program(f"{R}, {S}, ['R',9]",
+        self.build('no-scratch-acyclic',program(f"{R}, {S}, ['R',(*..*....)]",
                    "[x,y,z] => [x { # => #y }, y { # => #z }]",'~, ~'))
         r,m=self.state()
         self.verify(r,m,scratch=set(),changed={5:r[6],6:r[9]},probes=[5,6])
-        for dest in [R, "['M', 8, 8]"]:
+        for dest in [R, "['M', (*...), (...*....)]"]:
             body = f"[x,y] => [x {{ & => {dest} }}, y {{ & => {dest} }}]"
             self.build('duplicate-'+dest,program(f'{R}, {S}',body))
             for i in range(self.rounds):
@@ -305,7 +313,7 @@ Main incoming => incoming -> Rotate
     def literals(self):
         for x in [-2**63,-((1<<50)+101),-4096,-2049,-2048,-1,0,1,2047,2048,4095,1<<31,1<<32,1<<63,MASK,
                   *[self.rng.getrandbits(64) for _ in range(8)]]:
-            self.build('word-'+str(x),program(R,f"[a] => a {{ # => {x} }}",'~, ~'))
+            self.build('word-'+str(x),program(R,f"[a] => a {{ # => {word(x)} }}",'~, ~'))
             r,m=self.state()
             out=self.verify(r,m,changed={5:x},scratch=set(),probes=[5],accesses=[])
             if -2048<=x<=2047:
@@ -313,10 +321,10 @@ Main incoming => incoming -> Rotate
         self.fixture('user-word-form', 'Numbers.vt')
         r,m=self.state()
         self.verify(r,m,changed={5:114514,6:0xFEDCBA9876543210},probes=[5,6],accesses=[])
-        self.build('addition',program(f"{R}, {S}, ['M', 0, 4]",
+        self.build('addition',program(f"{R}, {S}, ['M', (..), (..*.....)]",
                    """[a,b,x] =>
-    one <- ['+', #a, 1]
-    two <- ['+', #x, 18446744073709550000]
+    one <- ['+', #a, (.*)]
+    two <- ['+', #x, (*****************************************************..**.**....)]
     [a { # => one }, b { # => ['+', two, #b] }, x { # => one }]"""))
         for i in range(self.rounds):
             r,m=self.state()
@@ -335,12 +343,12 @@ Main incoming => incoming -> Rotate
             r[6]=r[5]^(i%2)
             self.verify(r,m,changed={9:7 if i%2==0 else 13},probes=[9],accesses=[])
         self.build('nested-priority',source("""
-            Platform ~ => [[['R',5], ['R',6], ['R',9], ['M',8,8]]]
+            Platform ~ => [[['R',(*.*.....)], ['R',(.**.....)], ['R',(*..*....)], ['M',(*...),(...*....)]]]
             Main [a,b,d,m] => d { # => Choose [a,b,m] }
-            Choose [#x,#x,_] => 42
-            Choose [#0,_,_] => 9
-            Choose [#05,_,_] => 31
-            Choose [#5,_,_] => 27
+            Choose [#x,#x,_] => (*.*.*.)
+            Choose [#(................................................................),_,_] => (*..*)
+            Choose [#(*.*),_,_] => (*****)
+            Choose [#(.............................................................*.*),_,_] => (**.**)
             Choose [_,_,#value] => value
         """))
         for x,y in [(0,0),(0,9),(5,5),(5,0),(7,8),(MASK,19),(MASK,MASK)]:
@@ -349,20 +357,20 @@ Main incoming => incoming -> Rotate
             expected = 42 if x==y else 9 if x==0 else 27 if x==5 else read(m,BASE+8,8)
             self.verify(r,m,changed={9:expected},probes=[9],accesses=[] if x==y or x in (0,5) else [('read',BASE+8,8)])
         self.build('candidate-fault',source("""
-            Platform ~ => [[['R',5], ['R',6], ['R',9]]]
+            Platform ~ => [[['R',(*.*.....)], ['R',(.**.....)], ['R',(*..*....)]]]
             Main [a,b,d] => d { # => Value [a,b] }
             Value [#x,#x] => Fault ~
-            Value _ => 12
-            Fault [_] => 99
+            Value _ => (**..)
+            Fault [_] => (**...**)
         """))
         for x,y in [(12,12),(12,13)]:
             r,m=self.state()
             r[5],r[6]=x,y
             self.verify(r,m,status=18 if x==y else 0,changed={} if x==y else {9:12},accesses=[])
         self.build('conditional-location',source("""
-            Platform ~ => [[['R',5], ['R',6], 'n']]
+            Platform ~ => [[['R',(*.*.....)], ['R',(.**.....)], 'n']]
             Main [x,y,z] => Pick [x,y,z]
-            Pick [a :: #0,b,_] => [a,b]
+            Pick [a :: #(................................................................),b,_] => [a,b]
             Pick [a,b,missing] => [a { # => #missing }, b]
         """))
         for x in [0,1,MASK]:
@@ -370,10 +378,10 @@ Main incoming => incoming -> Rotate
             r[5]=x
             self.verify(r,m,status=12 if x else 0,accesses=[])
         self.build('conditional-pointer',source("""
-            Platform ~ => [[['R',5], ['R',6], ['R',9]]]
+            Platform ~ => [[['R',(*.*.....)], ['R',(.**.....)], ['R',(*..*....)]]]
             Main [x,y,p] => y { # => Choose [x,p] }
-            Choose [#0,_] => 123
-            Choose [_,#address] => ['?', ['D',address,8]]
+            Choose [#(................................................................),_] => (****.**)
+            Choose [_,#address] => ['?', ['D',address,(...*....)]]
         """))
         for x,p in [(0,0),(0,BASE),(0,BASE+1),(2,BASE),(2,0),(2,BASE+1)]:
             r,m=self.state()
@@ -384,13 +392,13 @@ Main incoming => incoming -> Rotate
                 self.verify(r,m,changed={6:123 if not x else read(m,p,8)},probes=[6],
                             accesses=[] if x==0 else [('read',p,8)])
         self.build('deep-repeat',source("""
-            Platform ~ => [[['M',-8,8], ['R',5], ['R',6], ['R',9]]]
+            Platform ~ => [[['M',(*************************************************************...),(...*....)], ['R',(*.*.....)], ['R',(.**.....)], ['R',(*..*....)]]]
             Main [a,b,c,d] =>
-                one <- Cell { 'x' [[#a : #b], 5] }
-                two <- Cell { 'x' [[#c : #c], 5] }
+                one <- Cell { 'x' [[#a : #b], (*.*)] }
+                two <- Cell { 'x' [[#c : #c], (*.*)] }
                 Pack [d, Result [one,two]]
-            Result [u,u] => [1]
-            Result _ => [2]
+            Result [u,u] => [(.*)]
+            Result _ => [(*.)]
             Pack [x,[a]] => x { # => a }
         """))
         for l, rvalue, n in [(0,0,0),(1,2,2),(2,1,2),(2,2,2)]:
@@ -401,10 +409,10 @@ Main incoming => incoming -> Rotate
                         accesses=[('read',BASE-8,8)])
         self.build('location-select',source("""
             Platform ~ => [['v','o']]
-            Location 'v' => ['R',5]
-            Location 'o' => ['R',6]
-            Location ['*',0] => ['M',-8,8]
-            Location ['*',_] => ['M',8,8]
+            Location 'v' => ['R',(*.*.....)]
+            Location 'o' => ['R',(.**.....)]
+            Location ['*',(................................................................)] => ['M',(*************************************************************...),(...*....)]
+            Location ['*',_] => ['M',(*...),(...*....)]
             Main [v,d] => d { # => ['?', ['*',#v]] }
         """))
         for x in [0,1,9]:
@@ -413,11 +421,11 @@ Main incoming => incoming -> Rotate
             p=BASE+8 if x else BASE-8
             self.verify(r,m,changed={6:read(m,p,8)},accesses=[('read',p,8)])
         self.build('local-single-match',source("""
-            Platform ~ => [[['R', 5], ['R', 6]]]
+            Platform ~ => [[['R', (*.*.....)], ['R', (.**.....)]]]
             Main [a, b] =>
-                0 <- #a
-                b { # => 7 }
-            Main _ => Cell { ['R',6] 8 }
+                (................................................................) <- #a
+                b { # => (***) }
+            Main _ => Cell { ['R',(.**.....)] (*...) }
         """))
         for x in [0,9]:
             r,m=self.state()
@@ -430,7 +438,7 @@ Main incoming => incoming -> Rotate
         # across both maps. A physical alias must not imply Tree equality.
         logic = """
 Main data => Inspect data
-Inspect [&s,&s,_,_,d] => d { # => 99 }
+Inspect [&s,&s,_,_,d] => d { # => (**...**) }
 Inspect [x,y,n,z,d] =>
     ~ <- &n
     'Z' <- &z
@@ -438,11 +446,11 @@ Inspect [x,y,n,z,d] =>
 """
         for dest in [5,7]:
             self.build('shape-alias-'+str(dest), source(f"""Platform ~ => [[[['d' : 'e'], 'f'], ['d', ['e' : 'f']], ~, 'Z', 'D']]
-Location [['d' : 'e'], 'f'] => ['R', 5]
-Location ['d', ['e' : 'f']] => ['R', {dest}]
-Location ~ => ['M', -24, 8]
-Location 'Z' => ['R', 6]
-Location 'D' => ['R', 9]
+Location [['d' : 'e'], 'f'] => ['R', (*.*.....)]
+Location ['d', ['e' : 'f']] => ['R', {octet(dest)}]
+Location ~ => ['M', (***********************************************************.*...), (...*....)]
+Location 'Z' => ['R', (.**.....)]
+Location 'D' => ['R', (*..*....)]
 """+logic))
             for _ in range(self.rounds):
                 r,m=self.state()
@@ -452,10 +460,10 @@ Location 'D' => ['R', 9]
                             accesses=[('write',BASE-24,8)])
         self.build('same-form-aliased', source("""
             Platform ~ => [['L', 'R', 'O']]
-            Location 'L' => ['M', 0, 8]
-            Location 'R' => ['M', 0, 8]
-            Location 'O' => ['R', 5]
-            Main [#x,#x,o] => o { # => 123 }
+            Location 'L' => ['M', (..), (...*....)]
+            Location 'R' => ['M', (..), (...*....)]
+            Location 'O' => ['R', (*.*.....)]
+            Main [#x,#x,o] => o { # => (****.**) }
             Main _ => Fault ~
             Fault [_] => ~
         """))
@@ -463,23 +471,23 @@ Location 'D' => ['R', 9]
         self.verify(r,m,changed={5:123},probes=[5],accesses=[])
         self.build('unobserved-site', source("""
             Platform ~ => [['A', 'B', 'C']]
-            Location 'B' => ['R',6,'w']
-            Location 'C' => ['R',5]
+            Location 'B' => ['R',(.**.....),'w']
+            Location 'C' => ['R',(*.*.....)]
             Location 'A' => Fault ~
             Main [a,b,c] =>
                 ignored <- Read a
                 x <- Cell { &a Fault ~ }
-                y <- Cell { &c 14 }
-                [Select [x, y], b { # => 7 }]
+                y <- Cell { &c (***.) }
+                [Select [x, y], b { # => (***) }]
             Select [&'A',z] => z
             Select [#f,z] => z { # => f }
             Read z => #z
             Fault [_] => ~
         """))
         self.verify(r,m,changed={5:14,6:7},accesses=[])
-        self.build('read-zero',program("['R',0], "+R,"[a,b] => b { # => #a }"))
+        self.build('read-zero',program("['R',(........)], "+R,"[a,b] => b { # => #a }"))
         self.verify(r,m,changed={5:0},probes=[5],accesses=[])
-        self.build('keep-write-only',program("['M',0,8,'w']", "[x] => x { # => 7 }"))
+        self.build('keep-write-only',program("['M',(..),(...*....),'w']", "[x] => x { # => (***) }"))
         dest=bytearray(m)
         write(dest,BASE,8,7)
         self.verify(r,m,memory=dest,accesses=[('write',BASE,8)])
@@ -495,17 +503,17 @@ Location 'D' => ['R', 9]
                         accesses=[('read',BASE-8,4),('write',BASE-8,8)])
         self.build('forbidden-operation', source("""
             Platform ~ => [['a','b']]
-            Access ['r','a'] => ['R',5]
-            Access ['r','b'] => ['R',6]
+            Access ['r','a'] => ['R',(*.*.....)]
+            Access ['r','b'] => ['R',(.**.....)]
             Main [a,b] => a { # => #b }
         """), 'E02')
         self.build('field-choice',source("""
-            Platform ~ => [[['R',5],['R',6]]]
+            Platform ~ => [[['R',(*.*.....)],['R',(.**.....)]]]
             Main [a,b] => a { # => ['?', ['M', Offset (#b), Width (#b)]] }
-            Offset 0 => -8
-            Offset _ => 8
-            Width 1 => 4
-            Width _ => 8
+            Offset (................................................................) => (*************************************************************...)
+            Offset _ => (*...)
+            Width (...............................................................*) => (..*.....)
+            Width _ => (...*....)
         """))
         for x in [0,1,2,MASK]:
             r,m=self.state()
@@ -514,8 +522,8 @@ Location 'D' => ['R', 9]
             w=4 if x==1 else 8
             self.verify(r,m,changed={5:read(m,addr,w)},accesses=[('read',addr,w)])
         self.build('conflict-in-one-arm',source("""
-            Platform ~ => [[['R',5],['R',6]]]
-            Main [#0,b] => [b { # => 1 }, b { # => 2 }]
+            Platform ~ => [[['R',(*.*.....)],['R',(.**.....)]]]
+            Main [#(................................................................),b] => [b { # => (.*) }, b { # => (*.) }]
             Main [a,b] => [a,b]
         """))
         for x in [0,1]:
@@ -523,20 +531,20 @@ Location 'D' => ['R', 9]
             r[5]=x
             self.verify(r,m,status=2 if x==0 else 0,accesses=[])
         for reg in [10,17,28,29,30,31]:
-            self.build(f'reserved-{reg}',program(R,'_ => ~',f'~, [{reg}]'),'E03')
+            self.build(f'reserved-{reg}',program(R,'_ => ~',f'~, [{octet(reg)}]'),'E03')
         tests=[
-            ('pair-constants','[a { # => 42 }, b { # => 16 }]',lambda r:{5:42,6:16}),
+            ('pair-constants','[a { # => (*.*.*.) }, b { # => (*....) }]',lambda r:{5:42,6:16}),
             ('two-sources',"a { # => ['+',#a,#b] }",lambda r:{5:r[5]+r[6]}),
-            ('displaced',"[a { # => 5 }, b { # => #a }]",lambda r:{5:5,6:r[5]}),
-            ('commuted',"a { # => ['+',-1,#a] }",lambda r:{5:r[5]-1}),
-            ('large-and-small',"[a { # => 9223372036854775808 }, b { # => 1 }]",lambda r:{5:1<<63,6:1}),
+            ('displaced',"[a { # => (*.*) }, b { # => #a }]",lambda r:{5:5,6:r[5]}),
+            ('commuted',"a { # => ['+',(****************************************************************),#a] }",lambda r:{5:r[5]-1}),
+            ('large-and-small',"[a { # => (*...............................................................) }, b { # => (.*) }]",lambda r:{5:1<<63,6:1}),
         ]
         for name,expr,want in tests:
             self.build(name,program(f'{R}, {S}','[a,b] => '+expr,'~, ~'))
             for _ in range(self.rounds):
                 r,m=self.state()
                 self.verify(r,m,scratch=set(),changed=want(r),accesses=[])
-        self.build('zero-store',program("['M',0,8]",'[x] => x { # => 0 }','~, ~'))
+        self.build('zero-store',program("['M',(..),(...*....)]",'[x] => x { # => (..) }','~, ~'))
         r,m=self.state()
         mem=bytearray(m)
         write(mem,BASE,8,0)
@@ -544,8 +552,8 @@ Location 'D' => ['R', 9]
         # Sixteen separately demanded stores force a guard more than 4 KiB
         # from the failure exit. All three paths are verified, in particular
         # no stores execute after an invalid pointer or a disagreement.
-        outputs=', '.join("Cell { ['D', #p, 8] #"+x+' }' for x in 'ab'*8)
-        self.build('distant-failure',program(f"{R}, {S}, ['R',9]",'[a,b,p] => ['+outputs+']'))
+        outputs=', '.join("Cell { ['D', #p, (...*....)] #"+x+' }' for x in 'ab'*8)
+        self.build('distant-failure',program(f"{R}, {S}, ['R',(*..*....)]",'[a,b,p] => ['+outputs+']'))
         check(len(self.code)>4096,'case no longer exercises distant guards')
         for status in [0,2,3]:
             r,m=self.state()
@@ -559,36 +567,36 @@ Location 'D' => ['R', 9]
 
     def diagnostics(self):
         for name,src,err in [
-            ('entry-structure',source("Platform ~ => 2\nMain _ => ~"),'E01'),
-            ('bad-sites',source("Platform ~ => [1]\nMain _ => ~"),'E01'),
-            ('bad-scratch',program(R,'[x] => x','[56], ~'),'E01'),
-            ('bad-live',program(R,'[x] => x','~, [256]'),'E01'),
-            ('missing-site',program("'X'",'[x] => x { # => 1 }'),'E02'),
+            ('entry-structure',source("Platform ~ => (*.)\nMain _ => ~"),'E01'),
+            ('bad-sites',source("Platform ~ => [*]\nMain _ => ~"),'E01'),
+            ('bad-scratch',program(R,'[x] => x','[(...***..)], ~'),'E01'),
+            ('bad-live',program(R,'[x] => x','~, [(........*)]'),'E01'),
+            ('missing-site',program("'X'",'[x] => x { # => (.*) }'),'E02'),
             ('unmapped-read',program(R+", 'z'",'[x,z] => x { # => #z }'),'E02'),
-            ('missing-arm',source("Platform ~ => [['b']]\nLocation 'a' => ['R',5]\nMain [b] => b { # => 1 }"),'E02'),
-            ('forbidden-read',program(R+", ['M',0,8,'w']", '[x,b] => x { # => #b }'),'E03'),
-            ('forbidden-read-reg',program(R+", ['R',6,'w']", '[x,b] => x { # => #b }'),'E03'),
-            ('forbidden-move',program(R+", ['R',5,'r']", '[x,b] => b { # => #x }'),'E03'),
-            ('restore-to-ro',program("['R',5,'r'], "+R, "[x,b] => [';', [b { # => 1 }], x]"),'E03'),
-            ('bad-permission',program("['M',8,8,'z']", '[x] => x { # => 1 }'),'E03'),
-            ('same-reg',program(R, '[x] => [x { # => 1 }, x { # => 2 }]'),'E04'),
-            ('same-address',program("['R',9]", "[p] => [Cell { ['D', #p, 2] 13 }, Cell { ['D', #p, 1] 14 }]"),'E04'),
-            ('no-free-cycle',program(R+', '+S,'[x,y] => [x { # => #y },y { # => #x }]','[7,7,8,5], [7]'),'E05'),
-            ('no-free-copy',program("['M',0,8], ['M',8,8]",'[x,y] => y { # => #x }','[7], [7]'),'E05'),
+            ('missing-arm',source("Platform ~ => [['b']]\nLocation 'a' => ['R',(*.*.....)]\nMain [b] => b { # => (.*) }"),'E02'),
+            ('forbidden-read',program(R+", ['M',(..),(...*....),'w']", '[x,b] => x { # => #b }'),'E03'),
+            ('forbidden-read-reg',program(R+", ['R',(.**.....),'w']", '[x,b] => x { # => #b }'),'E03'),
+            ('forbidden-move',program(R+", ['R',(*.*.....),'r']", '[x,b] => b { # => #x }'),'E03'),
+            ('restore-to-ro',program("['R',(*.*.....),'r'], "+R, "[x,b] => [';', [b { # => (.*) }], x]"),'E03'),
+            ('bad-permission',program("['M',(*...),(...*....),'z']", '[x] => x { # => (.*) }'),'E03'),
+            ('same-reg',program(R, '[x] => [x { # => (.*) }, x { # => (*.) }]'),'E04'),
+            ('same-address',program("['R',(*..*....)]", "[p] => [Cell { ['D', #p, (.*......)] (**.*) }, Cell { ['D', #p, (*.......)] (***.) }]"),'E04'),
+            ('no-free-cycle',program(R+', '+S,'[x,y] => [x { # => #y },y { # => #x }]','[(***.....),(***.....),(...*....),(*.*.....)], [(***.....)]'),'E05'),
+            ('no-free-copy',program("['M',(..),(...*....)], ['M',(*...),(...*....)]",'[x,y] => y { # => #x }','[(***.....)], [(***.....)]'),'E05'),
             ('no-free-prior',program(R+', '+S,"[x,y] => [';', x { # => #y }, y { # => #x }]",'~, ~'),'E05'),
             ('exhausted',source("Platform ~ => [~]\nMain _ => Miss ~\nMiss [_] => ~"),'E08'),
         ]:
             self.build('reject-'+name,src,err)
         for num in [0,2,8,10,17,28,29,30,31,32,256,333]:
-            self.build('reject-reg-'+str(num),program(f"['R',{num}]",'[x] => x { # => 1 }'),'E03')
-        for i,site in enumerate(["['R', 5, 'r']", "['M',0,8,'r']", "['D',33554432,2,'r']"]):
-            self.build('reject-ro-'+str(i), program(site, '[x] => x { # => 1 }'),'E03')
-        for i,site in enumerate(["['M',-2049,1]", "['M',2048,1]", "['M',-1,2]", "['M',4,8]",
-                                 "['M',0,3]", "['M',0,0]", "['M',0,273]", "['M',0,[8]]",
-                                 "['D',33554431,1]", "['D',33558528,1]", "['D',33554433,4]"]):
-            self.build('reject-offset-'+str(i),program(site,'[x] => x { # => 0 }'),'E06')
-        for i,form in enumerate(['18446744073709551616','-9223372036854775809','[111]','[.,5]', '[. : 9]',
-                                 '[-1]','~','['+','.join('*' for _ in range(65))+']','A']):
+            self.build('reject-reg-'+str(num),program(f"['R',{octet(num)}]",'[x] => x { # => (.*) }'),'E03')
+        for i,site in enumerate(["['R', (*.*.....), 'r']", "['M',(..),(...*....),'r']", "['D',(*.........................),(.*......),'r']"]):
+            self.build('reject-ro-'+str(i), program(site, '[x] => x { # => (.*) }'),'E03')
+        for i,site in enumerate(["['M',(****************************************************.***********),(*.......)]", "['M',(*...........),(*.......)]", "['M',(****************************************************************),(.*......)]", "['M',(*..),(...*....)]",
+                                 "['M',(..),(**......)]", "['M',(..),(........)]", "['M',(..),(*...*...*)]", "['M',(..),[(*...)]]",
+                                 "['D',(*************************),(*.......)]", "['D',(*............*............),(*.......)]", "['D',(*........................*),(..*.....)]"]):
+            self.build('reject-offset-'+str(i),program(site,'[x] => x { # => (..) }'),'E06')
+        for i,form in enumerate(['(' + '.'*65 + ')', '(' + '*'*66 + ')', '[(**)]', '[.,(**)]',
+                                 '[. : *]', '[~]', '~', '[.,A]', 'A']):
             self.build('reject-literal-'+str(i),
                        program(R,'[x] => x { # => '+form+' }\nF !A => ~'),'E07')
         # Each lane in the static case has a compatible control and a one-bit conflict.
@@ -598,7 +606,7 @@ Location 'D' => ['R', 9]
                 for reverse in [0,1]:
                     for mismatch in [0,1]:
                         right = (val >> (8*k)) ^ mismatch
-                        tags = [f"Cell {{ ['M',-8,8] {val} }}", f"Cell {{ ['M',{k-8},{w}] {right} }}"]
+                        tags = [f"Cell {{ ['M',(*************************************************************...),(...*....)] {word(val)} }}", f"Cell {{ ['M',{word(k-8)},{octet(w)}] {word(right)} }}"]
                         if reverse: tags.reverse()
                         self.build(f'lane-{w}-{k}-{reverse}-{mismatch}',
                                    program('', '~ => ['+', '.join(tags)+']'), 'E04' if mismatch else None)

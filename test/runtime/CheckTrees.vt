@@ -1,6 +1,6 @@
 
 ;; Prefix input consists of four trees. N denotes Nil, A plus one byte
-;; denotes an atom, and P plus two trees denotes a Pair.
+;; denotes an octet, and P plus two trees denotes a Pair.
 Main input =>
     [s, r1] <- Read input
     [t, r2] <- Read r1
@@ -32,5 +32,6 @@ Same _ => 'N'
 Encode ~ => ~
 Encode [c : more] => Put [&c, Put [#c, Encode more]]
 Put [~, tail] => ['N' : tail]
+Put [x :: [. : _], tail] => ['A', x : tail]
+Put [x :: [* : _], tail] => ['A', x : tail]
 Put [[a : b], tail] => ['P' : Put [a, Put [b, tail]]]
-Put [x, tail] => ['A', x : tail]
