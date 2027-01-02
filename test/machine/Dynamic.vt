@@ -1,7 +1,7 @@
 
 ;; Two writes through input pointers. If they alias, the values must agree.
-Platform ~ => [[['R', 5], ['R', 6], ['R', 9], ['R', 12]]]
+Platform ~ => [[['R', (*.*.....)], ['R', (.**.....)], ['R', (*..*....)], ['R', (..**....)]]]
 Main [a, b, p, q] =>
-    left <- a { & => ['D', #p, 8] }
-    right <- b { & => ['D', #q, 4] }
+    left <- a { & => ['D', #p, (...*....)] }
+    right <- b { & => ['D', #q, (..*.....)] }
     [a, b, left, right]

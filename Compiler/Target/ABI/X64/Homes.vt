@@ -18,25 +18,25 @@ NativeHome
     ?Second => LiveRegister [R10]
     ?Scratch => LiveRegister [R11]
 
-    ?Caller => SpillSlot [8]
-    ?Buffer => SpillSlot [16]
-    ?Count => SpillSlot [24]
-    ?Auxiliary => SpillSlot [32]
-    ?System => SpillSlot [40]
-    ?Free => SpillSlot [48]
-    ?Heap => SpillSlot [56]
-    ?Limit => SpillSlot [64]
-    ?Capacity => SpillSlot [72]
-    ?Acquired => SpillSlot [80]
-    ?TraceLink => SpillSlot [88]
+    ?Caller => SpillSlot [(...*....)]
+    ?Buffer => SpillSlot [(....*...)]
+    ?Count => SpillSlot [(...**...)]
+    ?Auxiliary => SpillSlot [(.....*..)]
+    ?System => SpillSlot [(...*.*..)]
+    ?Free => SpillSlot [(....**..)]
+    ?Heap => SpillSlot [(...***..)]
+    ?Limit => SpillSlot [(......*.)]
+    ?Capacity => SpillSlot [(...*..*.)]
+    ?Acquired => SpillSlot [(....*.*.)]
+    ?TraceLink => SpillSlot [(...**.*.)]
 
     ?Empty => FixedValue [NilOffset ~]
     ?ArenaStart => FixedValue [FirstSlotOffset ~]
-    ?Zero => FixedValue [[0, 0, 0, 0]]
-    ?NilTag => FixedValue [[NilKind ~, 0, 0, 0]]
-    ?PairTag => FixedValue [[PairKind ~, 0, 0, 0]]
-    ?AtomTag => FixedValue [[AtomKind ~, 0, 0, 0]]
-    ?DelayTag => FixedValue [[DelayKind ~, 0, 0, 0]]
+    ?Zero => FixedValue [[(........), (........), (........), (........)]]
+    ?NilTag => FixedValue [[NilKind ~, (........), (........), (........)]]
+    ?PairTag => FixedValue [[PairKind ~, (........), (........), (........)]]
+    ?AtomTag => FixedValue [[AtomKind ~, (........), (........), (........)]]
+    ?DelayTag => FixedValue [[DelayKind ~, (........), (........), (........)]]
 
 SpillAddress role => StoredAt NativeHome Home role
 StoredAt [?SpillSlot, offset] => FrameAt [offset]
@@ -58,18 +58,18 @@ WriteHome
 ;; An absolute data pointer never occupies a Verto Cell. Offsets keep
 ;; stack roots, statically interned atoms, code and heap slots disjoint.
 ;; A text offset fits in the upper half of a named literal.
-StorageBias ~ => [0, 0, 0, 2]
+StorageBias ~ => [(........), (........), (........), (.*......)]
 StagingOffset ~ => StorageBias ~
-ByteBufferOffset ~ => [0, 8, 0, 2]
-NilOffset ~ => [0, 16, 0, 2]
-FailedOffset ~ => [64, 16, 0, 2]
-StackOffset ~ => [0, 32, 0, 2]
-StackBound ~ => [0, 240, 255, 2]
-AtomRegion ~ => 3
-AtomOffset ~ => [0, 0, 0, AtomRegion ~]
-FirstSlotOffset ~ => [0, 0, 0, 4]
+ByteBufferOffset ~ => [(........), (...*....), (........), (.*......)]
+NilOffset ~ => [(........), (....*...), (........), (.*......)]
+FailedOffset ~ => [(......*.), (....*...), (........), (.*......)]
+StackOffset ~ => [(........), (.....*..), (........), (.*......)]
+StackBound ~ => [(........), (....****), (********), (.*......)]
+AtomRegion ~ => (**......)
+OctetOffset ~ => [(........), (........), (........), AtomRegion ~]
+FirstSlotOffset ~ => [(........), (........), (........), (..*.....)]
 
-NilKind ~ => 1
-PairKind ~ => 2
-AtomKind ~ => 3
-DelayKind ~ => 4
+NilKind ~ => (*.......)
+PairKind ~ => (.*......)
+AtomKind ~ => (**......)
+DelayKind ~ => (..*.....)

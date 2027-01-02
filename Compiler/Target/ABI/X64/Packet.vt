@@ -3,11 +3,11 @@
 ;; Native temporaries are dead across each selected operation.
 
 AlignedOffsets ~ => [
-    0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120,
-    128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248
+    (........), (...*....), (....*...), (...**...), (.....*..), (...*.*..), (....**..), (...***..), (......*.), (...*..*.), (....*.*.), (...**.*.), (.....**.), (...*.**.), (....***.), (...****.),
+    (.......*), (...*...*), (....*..*), (...**..*), (.....*.*), (...*.*.*), (....**.*), (...***.*), (......**), (...*..**), (....*.**), (...**.**), (.....***), (...*.***), (....****), (...*****)
 ]
 
-RegisterAt n => DirectAt [Rbx, [RegisterByte [n, CodeRange ~, AlignedOffsets ~], 0, 0, 0]]
+RegisterAt n => DirectAt [Rbx, [RegisterByte [n, CodeRange ~, AlignedOffsets ~], (........), (........), (........)]]
 RegisterByte
     [n, [n : _], [offset : _]] => offset
     [n, [_ : keys], [_ : offsets]] => RegisterByte [n, keys, offsets]
@@ -15,15 +15,15 @@ RegisterByte
 ReadState [to, n] => LoadQ [to, RegisterAt n]
 WriteState [n, from] => StoreQ [from, RegisterAt n]
 
-WindowStart ~ => [0, 0, 0, 2]
-WindowMiddle ~ => [0, 8, 0, 2]
-WindowLimit ~ => [0, 16, 0, 2]
-StateBytes ~ => [0, 17, 0, 0]
+WindowStart ~ => [(........), (........), (........), (.*......)]
+WindowMiddle ~ => [(........), (...*....), (........), (.*......)]
+WindowLimit ~ => [(........), (....*...), (........), (.*......)]
+StateBytes ~ => [(........), (*...*...), (........), (........)]
 
 WaitingBytes count => [
     MoveQ [Rsi, Rbx],
     ImmediateD [count, StateBytes ~],
-    AddByte [count, 1],
+    AddByte [count, (*.......)],
     Label [ReceiveState]
 ]
 
@@ -31,24 +31,24 @@ WaitingBytes count => [
 ;; truncated or oversized packet. Validate x0 and x8 before using RAM.
 AcceptState count => [
     Label [StateEof],
-    CompareByte [count, 1],
+    CompareByte [count, (*.......)],
     JumpIf [IsDifferent, [IoFailure]],
-    ReadState [Rax, 0],
-    CompareByte [Rax, 0],
+    ReadState [Rax, (........)],
+    CompareByte [Rax, (........)],
     JumpIf [IsDifferent, [IoFailure]],
     ReadState [Rax, WindowBase ~],
     CompareDword [Rax, WindowMiddle ~],
     JumpIf [IsDifferent, [IoFailure]],
-    Effective [R15, DirectAt [Rbx, [0, 1, 0, 0]]],
+    Effective [R15, DirectAt [Rbx, [(........), (*.......), (........), (........)]]],
     SubtractDword [R15, WindowStart ~]
 ]
 
 ;; Report the logical RV64I exit convention on both x64 systems.
 PublishState [status, count] => [
     Label [ReturnState],
-    WriteState [10, status],
-    ImmediateD [Rax, [93, 0, 0, 0]],
-    WriteState [17, Rax],
+    WriteState [(.*.*....), status],
+    ImmediateD [Rax, [(*.***.*.), (........), (........), (........)]],
+    WriteState [(*...*...), Rax],
     MoveQ [Rsi, Rbx],
     ImmediateD [count, StateBytes ~],
     Label [SendState]

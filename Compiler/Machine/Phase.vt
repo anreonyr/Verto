@@ -18,13 +18,13 @@ RetainChecks
     [[row :: [d, v] : rest], cache, writes]
         => RetainDemand [NeedsWrite [cache, row], d, v, writes, RetainChecks [rest, cache, writes]]
 RetainDemand
-    [?Yes, d, [?Passive, _], _, rest] => [[d, PlatformIssue [3]] : rest]
+    [?Yes, d, [?Passive, _], _, rest] => [[d, PlatformIssue [(**......)]] : rest]
     [?Yes, d, v, _, rest] => [[d, v] : rest]
     [?No, d, [?Passive, v], writes, rest] => RetainDemand [No, d, v, writes, rest]
     [?No, d, v, writes, rest] => Branch [Threatened [d, writes], [[Witness [d], v] : rest], rest]
 
 CheckPhase
-    [0, rows, state] => PlanPhase [rows, state]
+    [(........), rows, state] => PlanPhase [rows, state]
     [n, _, _] => [n]
 
 ;; An unshared immediate destination has no source lifetime. Write it

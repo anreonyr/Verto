@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 
 from machine.packet import initial
+from machine.states import octet
 from native import COMPILER, MAGIC, SUFFIX, marker, run, save
 from host import HOST, WINDOWS, component, generate, project as supply
 
@@ -81,7 +82,7 @@ def bindings(work):
     definitions = "Hidden x => ~\nLeft x => x"
     provider = unit("B", "Left", definitions)
     expect([unit("A", "Run", imports=[("B", "Left", "Run")]), provider], b"AB")
-    expect([unit("A", "Run", "Run ~ => [89]\nRun x => Next ~", [("B", "Next")]),
+    expect([unit("A", "Run", "Run ~ => ['Y']\nRun x => Next ~", [("B", "Next")]),
             unit("B", "Next", "Next ~ => Run ~", [("A", "Run")])], b"Y")
     expect([unit("A", "")], None)
     expect([unit("A", "", "Run x => x")], None)
@@ -108,9 +109,9 @@ def bindings(work):
 
     # A shared prefix copied into two arms has one site. An imported
     # name still conflicts even when its provider exports a shared word.
-    copied = "Main _ => First ?T\nFirst !T\n    => [89]\n    => [78]"
+    copied = "Main _ => First ?T\nFirst !T\n    => ['Y']\n    => ['N']"
     nested = ("Main x => Check [[!T,T],?T]\nCheck [[v,v],w] => [Same [v,w]]\n"
-              "Same [a,a] => 89\nSame _ => 78")
+              "Same [a,a] => 'Y'\nSame _ => 'N'")
     for body, result, imported in ((copied, b"Y", ord("T")), (nested, b"N", b"N")):
         image = invoke(COMPILER, data=f"T0 T T0 T\n{body}".encode()).stdout
         execute(work, image, result)
@@ -121,7 +122,7 @@ def bindings(work):
     # Each terminal remains distinct from its extensions, including
     # when the same rows become an interface and then local aliases.
     words = "Read Read0 Read01"
-    reader = unit("B", words, "Read _ => 65\nRead0 _ => 66\nRead01 _ => 67")
+    reader = unit("B", words, "Read _ => 'A'\nRead0 _ => 'B'\nRead01 _ => 'C'")
     expect([unit("A", "Run", "Run x => [Read01 x,Read x,Read0 x]", [("B", words)]),
             reader], b"CAB")
 
@@ -135,24 +136,24 @@ def bindings(work):
     for word in ("A/B", "A+B", "-Z"):
         expect([unit("A", word, imports=[("B", "Left", word)]), provider], b"AB", word)
     bad = invoke(COMPILER, data=b"9abc Q|Y\nMain x => x", status=1)
-    assert bad.marker == ord("b")
+    assert bad.marker == ord("9")
     for first in ("Run", "Missing"):
         expect([unit("A", f"Run {first} Q|Y", "Run x => x")], ord(first[0]))
 
     # A local declaration forces the spelling of a lone shared word.
     # Without a local, the export can fail first. With two shared words
     # the second insertion asks for the new spelling before the old one.
-    expect([unit("A", "1xyz", atoms="1abc")], ord("y"))
-    for words, public, first in (("1abc", "1xyz", "b"), ("1abc", "Run", "b"),
-                                 ("1abc", "@V", "V"), ("1abc 1xyz", "Run Run", "y"),
-                                 ("1xyz 1abc", "Run Run", "b"), ("Run Run 1abc", "Run", "R")):
+    expect([unit("A", "2xyz", atoms="1abc")], ord("2"))
+    for words, public, first in (("1abc", "2xyz", "1"), ("1abc", "Run", "1"),
+                                 ("1abc", "@V", "V"), ("1abc 2xyz", "Run Run", "2"),
+                                 ("2xyz 1abc", "Run Run", "1"), ("Run Run 1abc", "Run", "R")):
         expect([unit("A", public, "Run x => x", atoms=words)], ord(first))
 
     # A local definition shadows the outer word in either form of source.
     # Repeating a word in the standalone vocabulary still denotes that word.
     for name, body, output in (
         ("Head", "Main x => Head x\nHead ~ => ~\nHead x => x", b"AB"),
-        ("Tag", "Main _ => Read ?Tag\nRead !Tag => [89]", b"Y"),
+        ("Tag", "Main _ => Read ?Tag\nRead !Tag => ['Y']", b"Y"),
     ):
         image = invoke(COMPILER, data=f"{name} {name}\n{body}".encode()).stdout
         execute(work, image, output)
@@ -160,7 +161,7 @@ def bindings(work):
 
     # A shadowing ! declaration keeps the private identity of its instance.
     # Removing it exposes the same external word in both instances.
-    same = "Run _ => Same [X ~,Y ~]\nSame [a,a] => [89]\nSame _ => [78]"
+    same = "Run _ => Same [X ~,Y ~]\nSame [a,a] => ['Y']\nSame _ => ['N']"
     for origin, expected in (("!Tag", b"N"), ("?Tag", b"Y")):
         workers = [unit(w, "Get", "Get _ => " + origin, atoms="Tag") for w in "BC"]
         root = unit("A", "Run", same, [("B", "Get", "X"), ("C", "Get", "Y")])
@@ -214,7 +215,7 @@ def bindings(work):
     # Project-local projection rules must carry the source instance.
     # Read both fields and preserve each one through an edit to its sibling.
     cell = ("Run [s, f] => Inspect Cell { s f }\n"
-            "Inspect c => [&c, #c, &(c { # => 77 }), #(c { & => 78 })]")
+            "Inspect c => [&c, #c, &(c { # => 'M' }), #(c { & => 'N' })]")
     expect([unit("A", "Run", cell)], b"ABAB")
     expect([unit("A", "Run", "Run x => Forward x", [("B", "Run", "Forward")]),
             unit("B", "Run", cell)], b"ABAB")
@@ -232,7 +233,7 @@ def bindings(work):
     names = ["A", "A0", "A00", "A000", "A01", "A1", "A10", "A11", "A111"]
     calls = ", ".join(n + " x" for n in names)
     root = unit("A", "Run", f"Run x => [{calls}]", [("B", " ".join(names))])
-    body = "\n".join(f"{n} x => {i}" for i, n in enumerate(names, 65))
+    body = "\n".join(f"{n} x => {octet(i)}" for i, n in enumerate(names, 65))
     for public in (names, names[::-1], names[3:] + names[:3]):
         expect([root, unit("B", " ".join(public), body)], b"ABCDEFGHI")
 
@@ -241,7 +242,7 @@ def bindings(work):
     root = unit("A", "Run", "Run x => [Odd x, Even x, Again x]", reads)
     links = [("B", "One", "Odd"), ("B", "Two", "Even")]
     for public in ("Odd Even One Two", "One Two Odd Even", "Even One Odd Two"):
-        expect([root, unit("B", public, "One _ => 65\nTwo _ => 66", links)], b"ABA")
+        expect([root, unit("B", public, "One _ => 'A'\nTwo _ => 'B'", links)], b"ABA")
 
     # B.A -> B.A0 -> C.A0 -> C.A00 -> B.A00. Only revisiting a binding
     # closes a loop. Completing the neighbouring Stop must leave it open.
@@ -253,7 +254,7 @@ def bindings(work):
 
     first, second, probe = ("B", "A", "First"), ("C", "A00", "Second"), ("B", "Stop", "Probe")
     source = ("Run x => Equal [[First,Second,Probe],[First x,Second x,Probe x]]\n"
-              "Equal [[a,a,a],[b,b,b]] => [89]\nEqual _ => [78]")
+              "Equal [[a,a,a],[b,b,b]] => ['Y']\nEqual _ => ['N']")
     for owner, expected in (("B", b"Y"), ("C", b"N")):
         graph = [unit("A", "Run", source, [probe, second, first]), *chain((owner, "Stop"))]
         expect(graph, expected)
@@ -274,7 +275,7 @@ def bindings(work):
     # A second visit to an instance may enter a different slot. Only a
     # repeated pair of instance and slot closes the alias cycle.
     source = ("Run _ => [Same [X,Y], Same [X ~,Y ~], Same [X ~,Z ~]]\n"
-              "Same [a,a] => 89\nSame _ => 78")
+              "Same [a,a] => 'Y'\nSame _ => 'N'")
     a = unit("A", "Run", source, [("B", "Get", "X"), ("B", "Make", "Y"), ("F", "Make", "Z")])
     for stop, expected in ((("B", "Make"), b"YYN"), (("F", "Make"), b"NNY"), (("D", "Get"), 253)):
         graph = [a]
@@ -296,7 +297,7 @@ def bindings(work):
     exports = [f"Get{i}" for i in range(9)]
     words = " ".join(exports)
     calls = ", ".join(f"{key} x" for key in exports)
-    getters = "\n".join(f"{key} _ => {65 + i}" for i, key in enumerate(exports))
+    getters = "\n".join(f"{key} _ => {octet(65 + i)}" for i, key in enumerate(exports))
     worker = unit("B", words, getters)
     others = [unit(f"D{i}", f"F{i}", atoms=f"F{i}") for i in range(16)]
     rest = [(owner, name) for owner, name, *_ in others]
@@ -321,7 +322,7 @@ def writes(image, register):
 def platforms(work):
     # The root re-exports a renamed entry. Its own platform must never
     # affect the implementation, even when the entry is a stream.
-    root = unit("A", "Start", "Platform ~ => 99\n@Registers [a,b]", [("B", "Go", "Start")])
+    root = unit("A", "Start", "Platform ~ => *\n@Registers [a,b]", [("B", "Go", "Start")])
     relay = unit("B", "Go", imports=[("C", "Run", "Go")])
 
     def image(body, imports=(), providers=(), error=None):
@@ -333,9 +334,9 @@ def platforms(work):
         reason = invoke(COMPILER, data=b"\x02" + data).stdout
         assert reason.startswith(error.encode() + b" "), (body, reason)
 
-    write = "Run [x] => x { # => 37 }\n"
+    write = "Run [x] => x { # => (*..*.*) }\n"
     sites = "Platform ~ => [['x']]\n"
-    location = "Location _ => ['R', 6]\n"
+    location = "Location _ => ['R', (.**.....)]\n"
     fault = "Fault [_] => ~\n"
     many = "@Registers [" + ", ".join(f"r{i}" for i in range(24)) + "]\n"
     execute(work, image("Run x => x"), b"AB")
@@ -344,14 +345,14 @@ def platforms(work):
     writes(image(many + write + sites + location), 6)
     # A spelling can denote an imported atom or a local identity. Only
     # a rule is callable. A renamed Location is an ordinary rule.
-    provider = unit("D", "Token Place", "Place _ => ['R', 9]", atoms="Token")
+    provider = unit("D", "Token Place", "Place _ => ['R', (*..*....)]", atoms="Token")
     writes(image(write + sites, [("D", "Token", "Access"), ("D", "Place", "Location")],
                  [provider]), 9)
     writes(image(write + "@Registers [x]\nTag _ => !Platform"), 5)
     image(many + write, error="E01")
-    image("Platform ~ => 99\nRun _ => Fault ~\n" + fault, error="E01")
-    image("Platform ~ => [['x'], ~, [10]]\n" + write, error="E03")
-    for rule, error in (("Access ['r', 'x'] => ['R', 5]", "E02"),
+    image("Platform ~ => *\nRun _ => Fault ~\n" + fault, error="E01")
+    image("Platform ~ => [['x'], ~, [(.*.*....)]]\n" + write, error="E03")
+    for rule, error in (("Access ['r', 'x'] => ['R', (*.*.....)]", "E02"),
                         ("Access _ => ~", "E02"), ("Access _ => Fault ~", "E08")):
         image(sites + write + location + fault + rule, error=error)
     image(sites + "Run _ => ~\nAccess _ => Fault ~\n" + fault)
@@ -371,7 +372,7 @@ def replies(work):
     for prefix in (b"", b"\2"):
         assert reply(prefix + data).stdout == b"\1A/Body.vt\0"
         result = reply(prefix + data + record("A/Body.vt") + record("Run x => x"), 1)
-        assert result.marker == ord("b"), result.stderr
+        assert result.marker == ord("1"), result.stderr
 
     # Check the outer constructor of the root before the tuple tail.
     # The root's spelling and the entry are still suspended.
@@ -415,7 +416,7 @@ def replies(work):
     # still being visited, this unit, a sibling or a nested child. Its broken
     # default stays suspended. Reordering edges revisits finished providers.
     run = ("Run _ => [Same [X ~,Make ~], Same [X ~,B ~], Same [X ~,Y ~], Same [X ~,Z ~]]\n"
-           "Same [a,a] => 89\nSame _ => 78")
+           "Same [a,a] => 'Y'\nSame _ => 'N'")
     links = [("./B", "Get", "X"), ("/A/B", "Make", "B"),
              ("./BC", "Make", "Y"), ("./B/C", "Make", "Z")]
     for target, expected in (("A", b"YNNN"), ("A/B", b"NYNN"),
@@ -470,7 +471,7 @@ def replies(work):
     reply(request(catalog, "Copy"), 1)
     reply(request(build + catalog) + record("App/Part") + record(source), 1)
     # An obsolete response must not be mistaken for a completed build.
-    fake = save(work / ("reply" + SUFFIX), reply(b"\nMain _ => [3, 65]\n").stdout)
+    fake = save(work / ("reply" + SUFFIX), reply(b"\nMain _ => [(**......), 'A']\n").stdout)
     (work / "Build.vt").write_text(build + catalog)
     try:
         supply(fake, "Build", work)
@@ -549,7 +550,7 @@ def projects(work):
     write("B/Plan.vt", plan)
     for folder, value in (("C", 67), ("D", 68)):
         write(folder + "/Rules.vt", 'Expose ~ => [["Letter.vt"],~,~,"Fetch"]')
-        write(folder + "/Letter.vt", f"Fetch _ => [{value}]")
+        write(folder + "/Letter.vt", f"Fetch _ => [{octet(value)}]")
     build(b"C", ["read A/App.vt", "read B/Plan.vt", "read C/Rules.vt",
                  "read C/Letter.vt", "read A/Run.vt"])
     write("A/Project.vt", "unused")
@@ -568,7 +569,7 @@ def projects(work):
 
     # Two owners share one physical file. Rebinding the port also shares identity.
     write("A/App.vt", 'Expose ~ => [["Run.vt"],~,[["Left","Q","X"],["Right","Q","Y"]],"Run"]')
-    write("A/Run.vt", "Run x => Same [X x,Y x]\nSame [a,a] => [89]\nSame _ => [78]")
+    write("A/Run.vt", "Run x => Same [X x,Y x]\nSame [a,a] => ['Y']\nSame _ => ['N']")
     write("Shared/API.vt", 'Use ~ => [["Body.vt"],~,~,"Q"]')
     write("Shared/Body.vt", "Q x => [!Token, ?Token]")
     left = '["Left","Shared",["API.vt","Use"],~]'
@@ -624,10 +625,10 @@ def projects(work):
     write("A/App.vt", 'Expose ~ => [~,~,[["Left","Run","L"],["Right","Run","R"]],"L R"]')
     write("Shared/API.vt", 'Use ~ => [["Body.vt"],~,'
           '[["Backend","Sites","Platform"],["Backend","Map","Access"]],"Run"]')
-    write("Shared/Body.vt", "Run [x] => x { # => 37 }\nLocation _ => Fault ~\nFault [_] => ~")
+    write("Shared/Body.vt", "Run [x] => x { # => (*..*.*) }\nLocation _ => Fault ~\nFault [_] => ~")
     owners = [start]
     for owner, backend, reg in (("Left", "Six", 6), ("Right", "Nine", 9)):
-        write(backend + "/Map.vt", f"Sites ~ => [['x']]\nMap ['w','x'] => ['R',{reg}]")
+        write(backend + "/Map.vt", f"Sites ~ => [['x']]\nMap ['w','x'] => ['R',{octet(reg)}]")
         owners += [f'["{owner}","Shared",["API.vt","Use"],[["Backend","{backend}"]]]',
                    f'["{backend}","{backend}",[["Map.vt"],~,~,"Sites Map"],~]']
     for entry, reg in (("L", 6), ("R", 9)):
@@ -637,8 +638,8 @@ def projects(work):
     # An inner generator consumes raw bytes before its caller runs.
     write("Build.vt", script + 'Copy ~ => ["Copy","Main",[["Copy","Copy",[["Exec.vt"],~,~,"Main"],~]]]')
     write("Copy/Exec.vt", "Main x => x")
-    write("A/First", "Run x => [7")
-    write("A/Last", b"9]\n;; \0\xff\n")
+    write("A/First", "Run x => [(*")
+    write("A/Last", b"***..*.)]\n;; \0\xff\n")
     inner = '[~,"Copy","Inner.vt",["First","Last"]]'
     outer = '[~,"Copy","Outer.vt",[' + inner + ']]'
     for fragment in (outer, inner + "," + inner, '[~,"Build","Loop.vt",~]'):
@@ -652,7 +653,7 @@ def projects(work):
                 raise AssertionError("generator ran without permission")
             build(b"O", ["read A/App.vt", "read A/First", "read A/Last", "read Copy/Exec.vt",
                          "run @/Build/A/Inner.vt", "run @/Build/A/Outer.vt"])
-            assert trace.read_bytes().count(b"Run x => [79]\n;; \0\xff\n") == 2
+            assert trace.read_bytes().count(b"Run x => [(****..*.)]\n;; \0\xff\n") == 2
             check()
         else:
             build(None)

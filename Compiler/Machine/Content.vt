@@ -4,29 +4,70 @@ ContentSource
     [stop :: [?PendingEquality, _, _], _] => stop
     [stop :: [?PlatformIssue, _], _] => stop
     [[?IncomingForm, site], target] => Prior [Mapped [site, ReadAccess, target]]
-    [[?PairTerm, [?AtomTerm, [54, 51]], [?PairTerm, site, ~]], target] => Current [Mapped [site, ReadAccess, target]]
-    [[?PairTerm, [?AtomTerm, [52, 51]], [?PairTerm, x, [?PairTerm, y, ~]]], target]
+    [bit :: [?SourceBit, _, _], target] => ContentSource [PairTerm [bit, ~], target]
+    [bits :: [?PairTerm, head, _], target] => ContentHead [ClosedOctet head, bits, target]
+    [value, _] => LiteralContent value
+
+LiteralContent
+    [?AtomTerm, ['.']] => WordLiteral [WordWidth ~]
+    [?AtomTerm, ['*']] => WordLiteral [u64 [*]]
+    bits :: [?PairTerm, _, _] => WordBits [bits, ~, WordWidth ~, ~]
+    _ => PlatformIssue [(***.....)]
+
+ContentHead
+    [['?'], [?PairTerm, _, [?PairTerm, site, ~]], target] => Current [Mapped [site, ReadAccess, target]]
+    [['+'], [?PairTerm, _, [?PairTerm, x, [?PairTerm, y, ~]]], target]
         => AddWords [ContentSource [x, target], ContentSource [y, target]]
-    [[?AtomTerm, text], _] => WordNumber text
-    [bits :: [?PairTerm, _, _], _] => WordBits [bits, ~]
-    _ => PlatformIssue [7]
+    [_, bits, target] => WordBits [bits, ~, WordWidth ~, target]
 
 AddWords
     [[?WordLiteral, a], [?WordLiteral, b]]
         => AddLiterals [a, b]
     [a :: [?WordLiteral, _], b :: [?Prior, [?RegisterLocation, _]]] => PlusWord [b, a]
     [x, y] => PlusWord [x, y]
-IsDecimal
-    ~ => No
-    digits => All [IsNumeral, digits]
-IsNumeral n => ContainsFlat [n, [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]]
-
+;; Validate left to right. The reversed spine then gives each field
+;; its low output offset without measuring a suspended suffix.
 WordBits
-    [stop :: [?PendingEquality, _, _], _] => stop
-    [stop :: [?PlatformIssue, _], _] => stop
-    [[?PairTerm, stop :: [?PendingEquality, _, _], _], _] => stop
-    [[?PairTerm, stop :: [?PlatformIssue, _], _], _] => stop
-    [~, rev] => CheckedNumber [Yes, Reverse rev]
-    [[?PairTerm, [?AtomTerm, [46]], tail], rev] => WordBits [tail, [. : rev]]
-    [[?PairTerm, [?AtomTerm, [42]], tail], rev] => WordBits [tail, [* : rev]]
-    _ => PlatformIssue [7]
+    [stop :: [?PendingEquality, _, _], _, _, _] => stop
+    [stop :: [?PlatformIssue, _], _, _, _] => stop
+    [~, rev, _, target] => BitFields [rev, ~, ~, ~, target, No]
+    [[?PairTerm, stop :: [?PendingEquality, _, _], _], _, _, _] => stop
+    [[?PairTerm, stop :: [?PlatformIssue, _], _], _, _, _] => stop
+    [[?PairTerm, [?AtomTerm, ['.']], tail], rev, [_ : room], t] => WordBits [tail, [. : rev], room, t]
+    [[?PairTerm, [?AtomTerm, ['*']], tail], rev, [_ : room], t] => WordBits [tail, [* : rev], room, t]
+    [[?PairTerm, bit :: [?SourceBit, _, _], tail], rev, [_ : room], t] => WordBits [tail, [bit : rev], room, t]
+    _ => PlatformIssue [(***.....)]
+
+;; A field records one ordered, contiguous source interval. Adjacent
+;; leaves from different Sites or in a different order stay separate.
+BitFields
+    [~, _, bits, ~, _, _] => WordLiteral [u64 bits]
+    [~, _, _, [[site, ~, ~, ~]], t, _] => Prior [Mapped [site, ReadAccess, t]]
+    [~, _, bits, fields, t, _] => PackedBits [u64 bits, Map [With [ReadField, t], fields]]
+    [[[?SourceBit, site, skip] : rest], low, bits, fields, t, adjacent]
+        => ExtendField [adjacent, rest, low, bits, fields, t, site, skip]
+    [[bit : rest], low, bits, fields, t, _] => BitFields [rest, [. : low], [bit : bits], fields, t, No]
+ExtendField
+    [?Yes, rest, low, bits, [[site, [. : skip], [_ : trim], place] : fields], t, site, skip]
+        => BitFields [rest, [. : low], [. : bits], [[site, skip, trim, place] : fields], t, Yes]
+    [_, rest, low, bits, fields, t, site, skip]
+        => BitFields [rest, [. : low], [. : bits], [[site, skip, TrimOne WordWidth ~, low] : fields], t, Yes]
+TrimOne [_ : rest] => rest
+ReadField [t, [site, skip, trim, low]]
+    => [Prior [Mapped [site, ReadAccess, t]], skip, trim, low]
+ShiftCount positions => AtPosition [positions, CodeRange ~]
+
+;; ObtainWord handles the original Prior, including saved values and
+;; indirect addresses. Cache the completed gather just like a sum.
+ObtainBits
+    [term, bits, fields, [[d : free], cache, rev]]
+        => GatherFields [fields, d, term, [free, cache, Turn [LiteralWords [d, bits], rev]]]
+    _ => [(*.*.....)]
+GatherFields
+    [~, d, term, [free, cache, rev]] => [(........), d, [free, [[term, d] : cache], rev]]
+    [[[v, skip, trim, low] : rest], d, term, state]
+        => GatherNext [ObtainWord [v, state], [d, skip, trim, low], rest, term]
+GatherNext
+    [[(........), s, [free, cache, rev]], [d, skip, trim, low], rest, term]
+        => GatherFields [rest, d, term, [free, cache, Turn [DepositField [d, s, ShiftCount skip, ShiftCount trim, ShiftCount low], rev]]]
+    [error, _, _, _] => error

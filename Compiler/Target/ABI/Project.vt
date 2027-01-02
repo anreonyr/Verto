@@ -3,7 +3,7 @@ Main ~ => [
         "Entry.vt",
         "Registers.vt"
     ],
-    "Abort Acquired ArenaStart AtomTag Auxiliary Beq Bne Buffer Cache Caller Capacity CompareTree CompareValues Complete ConstructPair Count DelayTag Empty FarNil FarNonempty FarPair FarSkip First Frame Free GetCode GetSymbol GiveBack GivePair Heap ImageBase Inspect InspectValue Invoke InvokeWithArgument Jal Jalr Label Ld Leaf Limit Literal LiteralHead MakeLeaf MakePair MakeSuspension NextPacket NilTag OperandRight PairTag PairWithTail PopHead Publish ReadAtom ReadHead ReadNamedAtom ReadNamedHead Recur Result Return ReturnFar ReturnValue Scratch Second ServiceFailure Stack Subject Suspend SymbolHead System TailFirst TailInvoke TestAtom TestWord TraceLink VolatileLeft VolatileRight WalkTree Zero",
+    "Abort Acquired ArenaStart AtomTag Auxiliary Beq Bne Buffer Cache Caller Capacity CompareTree CompareValues Complete ConstructPair Count DelayTag Empty FarNil FarNonempty FarPair FarSkip First Frame Free GetBits GetSymbol GiveBack GivePair Heap ImageBase Inspect InspectValue Invoke InvokeWithArgument Jal Jalr Label Ld Leaf Limit Literal LiteralHead MakeLeaf MakePair MakeSuspension NextPacket NilTag OperandRight PairTag PairWithTail PopHead Publish ReadBitsValue ReadHead ReadNamedAtom ReadNamedHead Recur Result Return ReturnFar ReturnValue Scratch Second ServiceFailure Stack Subject Suspend SymbolHead System TailFirst TailInvoke TestAtom TestWord TraceLink VolatileLeft VolatileRight WalkTree Zero",
     [
         [[~, "/Sequence", ["Project.vt", "Main"]], "Concat FlatMap"]
     ],

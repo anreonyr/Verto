@@ -1,21 +1,21 @@
 
 ;; The state ABI has no byte services. A conflict exits 2 and an invalid
 ;; window reference exits 3. A selected static fault exits with 10+n.
-StateExit status => [Addi [10, 0, status], Addi [17, 0, 93], Ecall]
+StateExit status => [Addi [(.*.*....), (........), status], Addi [(*...*...), (........), (*.***.*.)], Ecall]
 
 BranchFailure
-    4 => [0 : StateExit 2]
-    5 => [5]
-    n => [0, Addi [10, 0, n], Addi [10, 10, 10], Addi [17, 0, 93], Ecall]
+    (..*.....) => [(........) : StateExit (.*......)]
+    (*.*.....) => [(*.*.....)]
+    n => [(........), Addi [(.*.*....), (........), n], Addi [(.*.*....), (.*.*....), (.*.*....)], Addi [(*...*...), (........), (*.***.*.)], Ecall]
 
 StateErrors ~ => [
     Label [IncompatibleWrites],
-    Addi [10, 0, 2],
-    Jal [0, Label [Exit]],
+    Addi [(.*.*....), (........), (.*......)],
+    Jal [(........), Label [Exit]],
     Label [InvalidAddress],
-    Addi [10, 0, 3],
+    Addi [(.*.*....), (........), (**......)],
     Label [Exit],
-    Addi [17, 0, 93],
+    Addi [(*...*...), (........), (*.***.*.)],
     Ecall,
-    Addi [0, 0, 0]
+    Addi [(........), (........), (........)]
 ]

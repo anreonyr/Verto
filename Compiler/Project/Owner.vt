@@ -6,13 +6,13 @@ OneWord [[[key, _, _]], name :: key, ?No] => name
 
 ;; The equality against the original lexeme also rejects extra tokens,
 ;; comments and whitespace. NUL is reserved for the identity separator.
-UnitSymbol [octets] => OneWord [Public [octets], octets, ContainsFlat [0, octets]]
+UnitSymbol [octets] => OneWord [Public [octets], octets, ContainsFlat [(........), octets]]
 
 WordsIn
     [~, ~] => ~
     [~, rev] => [UnitSymbol [Reverse rev]]
-    [[32 : more], ~] => WordsIn [more, ~]
-    [[32 : more], rev] => [UnitSymbol [Reverse rev] : WordsIn [more, ~]]
+    [[' ' : more], ~] => WordsIn [more, ~]
+    [[' ' : more], rev] => [UnitSymbol [Reverse rev] : WordsIn [more, ~]]
     [[x : more], rev] => WordsIn [more, [x : rev]]
 
 Names [octets] => WordsIn [octets, ~]
@@ -21,8 +21,8 @@ InvalidPart [c : _] => c
 
 Initial
     [c, ?Letter] => c
-    [45, _] => 45
-    [95, _] => 95
+    ['-', _] => '-'
+    ['_', _] => '_'
 
 Following
     [c, ?Digit] => c
@@ -33,16 +33,16 @@ Continuation
     [c : rest] => [Following [c, Kind c] : Continuation rest]
 
 ;; A path component has a smaller alphabet than a source word.
-;; A dash here belongs to the path. Only a source number can have a sign.
+;; A dash here belongs to the path.
 Component
-    [[95]] => InvalidPart ~
+    [['_']] => InvalidPart ~
     [[first : rest]] => [Initial [first, Kind first] : Continuation rest]
 
-UnitPath [folder, name] => Append [folder, [47 : name]]
+UnitPath [folder, name] => Append [folder, ['/' : name]]
 
 Components
     [~, rev] => Component [Reverse rev]
-    [[47 : tail], rev] => UnitPath [Component [Reverse rev], Components [tail, ~]]
+    [['/' : tail], rev] => UnitPath [Component [Reverse rev], Components [tail, ~]]
     [[c : tail], rev] => Components [tail, [c : rev]]
 
 ;; A project key is a nonempty list of names, separated by slash octets.
@@ -59,13 +59,13 @@ Under
 
 CleanSegment [name :: [_ : _], ?No, ?No] => name
 
-Segment [name] => CleanSegment [name, ContainsFlat [47, name], ContainsFlat [0, name]]
+Segment [name] => CleanSegment [name, ContainsFlat ['/', name], ContainsFlat [(........), name]]
 
 Instance [name, a] => Segment [UnitSymbol [Text [name, a]]]
 
 PortName
-    [[46, 47 : rest]] => [46, 47 : UnitAddress [rest]]
-    [[47 : rest]] => [47 : UnitAddress [rest]]
+    [['.', '/' : rest]] => ['.', '/' : UnitAddress [rest]]
+    [['/' : rest]] => ['/' : UnitAddress [rest]]
     [name] => UnitAddress [name]
 
 Ports
@@ -94,13 +94,13 @@ NestedGroup
 ;; An absolute reference or a peer at the top level starts a new root.
 GroupOf
     [prefix :: [_ : _], _, _] => prefix
-    [~, [47 : _], _] => ~
-    [~, [46, 47 : _], [group, _]] => group
-    [~, _, [group, owner]] => NestedGroup [ContainsFlat [47, owner], group]
+    [~, ['/' : _], _] => ~
+    [~, ['.', '/' : _], [group, _]] => group
+    [~, _, [group, owner]] => NestedGroup [ContainsFlat ['/', owner], group]
 
 LastPart
     [~, leaf] => [~, leaf]
-    [[47 : prefix], leaf] => [Reverse prefix, leaf]
+    [['/' : prefix], leaf] => [Reverse prefix, leaf]
     [[c : rest], leaf] => LastPart [rest, [c : leaf]]
 
 Parent [name] => LastPart [Reverse name, ~]
@@ -110,8 +110,8 @@ Parent [name] => LastPart [Reverse name, ~]
 Relative [path, base] => PortAddress [PortName [path], base]
 
 PortAddress
-    [[46, 47 : path], base] => UnitPath [base, path]
-    [[47 : path], _] => path
+    [['.', '/' : path], base] => UnitPath [base, path]
+    [['/' : path], _] => path
     [path, base] => UnitSibling [Parent [base], path]
 
 Target
@@ -155,6 +155,6 @@ Imported
 
 Unpack
     ~ => ~
-    [?AtomTerm, [46]] => .
-    [?AtomTerm, [42]] => *
+    [?AtomTerm, ['.']] => .
+    [?AtomTerm, ['*']] => *
     [?PairTerm, x, xs] => [Unpack x : Unpack xs]

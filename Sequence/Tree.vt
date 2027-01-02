@@ -60,7 +60,7 @@ Either [test, [x, rest]] => Branch [test x, Yes, rest]
 All [test, xs] => FoldRight [[Both : test], Yes, xs]
 Both [test, [x, rest]] => Branch [test x, rest, No]
 
-;; ContainsFlat compares flat names, numeric codes and register bits.
+;; ContainsFlat compares names and register bit strings.
 ContainsFlat
     [key, ~] => No
     [key, [key : more]] => Yes

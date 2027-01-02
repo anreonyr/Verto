@@ -26,15 +26,15 @@ GuardPair
 ;; Address validation precedes dereference. A store remains deferred
 ;; until every source and every possible conflict has been checked.
 IndirectLoad
-    [[0, a, [[r : free], cache, rev]], term, w]
-        => [0, r, [free, [[term, r] : cache], [
+    [[(........), a, [[r : free], cache, rev]], term, w]
+        => [(........), r, [free, [[term, r] : cache], [
             ReadWindow [r, PointerLocation [a, w], w], CheckPointer [a, w] : rev
         ]]]
-    [[0, _, _], _, _] => [5]
+    [[(........), _, _], _, _] => [(*.*.....)]
     [failure, _, _] => failure
 
 IndirectStore
-    [[0, a, [free, cache, rev]], w, r, rest, ready]
+    [[(........), a, [free, cache, rev]], w, r, rest, ready]
         => PrepareRows [rest, [free, cache, [CheckPointer [a, w] : rev]], [[PointerLocation [a, w], r] : ready]]
     [failure, _, _, _, _] => failure
 
@@ -42,20 +42,20 @@ IndirectStore
 PointerSite
     [[?WordLiteral, bits], w]
         => AbsoluteSite [SplitLow [(............), Reverse bits, ~], SplitLow [(............), Reverse u64 Hex "2000000", ~], w]
-    [addr, w] => Branch [ContainsFlat [w, [1, 2, 4, 8]], IndirectLocation [addr, w], PlatformIssue [6]]
+    [addr, w] => Branch [ContainsFlat [w, [(*.......), (.*......), (..*.....), (...*....)]], IndirectLocation [addr, w], PlatformIssue [(.**.....)]]
 
 AbsoluteSite
     [[[s : rest], page], [_, page], w] => AlignedSite [[[Invert s : rest]], w]
-    _ => PlatformIssue [6]
+    _ => PlatformIssue [(.**.....)]
 
 MaskByte
-    1 => 0
-    2 => 1
-    4 => 3
-    8 => 7
+    (*.......) => (........)
+    (.*......) => (*.......)
+    (..*.....) => (**......)
+    (...*....) => (***.....)
 
 KeepLow
-    1 => 56
-    2 => 48
-    4 => 32
-    8 => 0
+    (*.......) => (...***..)
+    (.*......) => (....**..)
+    (..*.....) => (.....*..)
+    (...*....) => (........)

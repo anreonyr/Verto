@@ -23,7 +23,7 @@
 
 ## 哪些比较能跳过
 
-[Equality.vt](../Compiler/Runtime/Equality.vt) 先逐项比较头部均为原子的列表前缀。遇到延迟节点或嵌套头部，改为按树比较，同一位置先观察左侧，再观察右侧。前面已经不同就不再要求后续内容。
+[Equality.vt](../Compiler/Runtime/Equality.vt) 先逐项比较头部均为原子的列表前缀。对于相同地址的静态位串，已知其内部没有延迟节点，可以直接进入下一项。遇到延迟节点或嵌套头部，改为按树比较，同一位置先观察左侧，再观察右侧。前面已经不同就不再要求后续内容。
 
 一个尚有未完成替换的节点，即使被两边共同引用，仍可能在完成过程中失败。`SameNode` 对未取得证明的节点继续检查子树。`ConfirmPair` 只在两侧子树都比较完成后记录共同的证明编号。编号耗尽时停止增加这种快捷判断。[Traversal.vt](../Compiler/Runtime/Traversal.vt) 负责完整遍历，只有两个子节点都完成的 Pair 才会取得完成标记。
 
@@ -65,6 +65,8 @@
 | 输入输出、开放堆区间、退出 | [Linux](../Compiler/Target/System/Linux)、[Windows](../Compiler/Target/System/Windows) |
 
 [Stream.vt](../Process/Binding/Stream.vt) 为默认字节流入口读取完整输入，然后启动用户规则。返回时先验证整个输出串，最后才发送字节。因此末尾的求值错误不会留下成功前缀。设备写入一旦部分完成，已经交付的字节无法撤回。发送游标只按实际完成数推进，写入零字节或完成数超过请求量都导致失败。
+
+服务缓冲区的每个暂存字只使用低八位。输入先定位到 [StartOctets](../Compiler/Runtime/Process.vt) 构造的列表。偏移 `0x03000000` 起的 64 KiB 容纳 256 条串，每串八个普通 Pair，最后一项的尾部指向空树。下一页的头两个槽存放两个位原子，普通名称从再下一页分配。这个布局允许直接引用闭合字面量。动态构造的值与常量共享同一套结构比较，输出也按首项、尾部的顺序检查八次，确认最后为空后再编码。
 
 两个 x64 服务最多传输 128 字节。[Linux](../Compiler/Target/System/Linux/Stream.vt) 通过系统调用读写，[Windows](../Compiler/Target/System/Windows/Stream.vt) 使用同步文件接口。另一种[状态程序](Platform.md)直接进入用户计算，使用固定大小的状态包，无需字节流运行时。
 

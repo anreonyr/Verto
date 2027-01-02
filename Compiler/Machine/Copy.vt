@@ -4,7 +4,7 @@
 ;; requires a free register. First retire a destination with no remaining
 ;; readers. If none exists save one live value and redirect every reader.
 ScheduleCopies
-    [~, _] => [0]
+    [~, _] => [(........)]
     [moves, free] => RetireCopy [SafeCopy [moves, ~, moves], moves, free]
 
 SafeCopy
@@ -21,7 +21,7 @@ RetireCopy
     [[d, s : rest], _, free] => Precede [[CopyRegister [d, s]], ScheduleCopies [rest, free]]
     [~, moves :: [[r, _] : _], free :: [t : _]]
         => Precede [[CopyRegister [t, r]], ScheduleCopies [Redirect [moves, r, t], free]]
-    [~, _, ~] => [5]
+    [~, _, ~] => [(*.*.....)]
 
 Redirect
     [~, _, _] => ~
@@ -29,9 +29,9 @@ Redirect
     [[edge : rest], r, t] => [edge : Redirect [rest, r, t]]
 
 Precede
-    [code, [0 : more]] => [0 : Append [code, more]]
+    [code, [(........) : more]] => [(........) : Append [code, more]]
     [_, problem] => problem
 
 FinishPlatform
-    [[0 : code], probe] => [0 : Append [code, probe]]
+    [[(........) : code], probe] => [(........) : Append [code, probe]]
     [problem, _] => problem

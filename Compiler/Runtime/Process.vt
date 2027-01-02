@@ -1,7 +1,7 @@
 
 ;; Set up the common roots and enter the selected boundary after the
 ;; first allocation grant. No input has been requested yet.
-ColdStart begin => [
+ColdStart begin => Concat [[
     At [RuntimeEntry],
     Cell { ActiveArgument NilValue },
     Cell { LocalValue NilValue },
@@ -9,8 +9,8 @@ ColdStart begin => [
     Cell { FirstFree Nothing },
     Cell { Frontier ArenaBase },
     Cell { [NilValue, SlotTag] NilTag },
-    Cell { [NilValue, ProofCounter] Confirmed },
-    Request [OpenRegion, begin, [AllocationFailure]]
+    Cell { [NilValue, ProofCounter] Confirmed }
+], StartOctets ~, [Request [OpenRegion, begin, [AllocationFailure]]]
 ]
 
 ;; The entry contract supplies both ends of the outermost call.
@@ -26,4 +26,38 @@ Process [begin, returned, transfers] => Concat [
     Constants ~,
     CompleteTree ~,
     Equality ~
+]
+
+;; The first page contains 256 immutable lists. Each list occupies
+;; eight normal pair slots and ends at the ordinary empty value.
+StartOctets ~ => [
+    Cell { CurrentValue ClearBit ~ },
+    Cell { [CurrentValue, AtomIdentity] CurrentValue },
+    Cell { [CurrentValue, SlotTag] AtomTag },
+    Cell { CurrentValue SetBit ~ },
+    Cell { [CurrentValue, AtomIdentity] CurrentValue },
+    Cell { [CurrentValue, SlotTag] AtomTag },
+    Cell { CurrentValue OctetBase ~ },
+    Cell { RemainingChunk Nothing },
+    At [StartOctet],
+    Cell { OwnerHead RemainingChunk },
+    Cell { RightChild OctetWidth ~ },
+    At [NextBit],
+    Cell { [CurrentValue, SlotTag] PairTag },
+    Cell { [CurrentValue, FirstChild] ClearBit ~ },
+    When [EqualTo [LowBit OwnerHead, Nothing], [BitReady]],
+    Cell { [CurrentValue, FirstChild] SetBit ~ },
+    At [BitReady],
+    Cell { OwnerHead HalfWord OwnerHead },
+    Cell { RightChild OneLess RightChild },
+    Cell { DestinationNode SlotAfter CurrentValue },
+    When [EqualTo [RightChild, Nothing], [EndOctet]],
+    Cell { [CurrentValue, SecondChild] DestinationNode },
+    Cell { CurrentValue DestinationNode },
+    Go [NextBit],
+    At [EndOctet],
+    Cell { [CurrentValue, SecondChild] NilValue },
+    Cell { CurrentValue DestinationNode },
+    Cell { RemainingChunk AdvanceOne RemainingChunk },
+    When [NotEqual [CurrentValue, ClearBit ~], [StartOctet]]
 ]

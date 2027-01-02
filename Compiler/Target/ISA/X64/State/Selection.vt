@@ -8,25 +8,32 @@ AddressOf
     [_, d, [?PointerLocation, a, _]] => [ReadState [d, a]]
 
 ReadWidth
-    1 => LoadB
-    2 => LoadW
-    4 => LoadD
-    8 => LoadQ
+    (*.......) => LoadB
+    (.*......) => LoadW
+    (..*.....) => LoadD
+    (...*....) => LoadQ
 WriteWidth
-    1 => StoreB
-    2 => StoreW
-    4 => StoreD
-    8 => StoreQ
+    (*.......) => StoreB
+    (.*......) => StoreW
+    (..*.....) => StoreD
+    (...*....) => StoreQ
 
 StateRows
     [~, _, _] => ~
     [[row : rest], t, index]
         => Append [SelectState [row, t, index], StateRows [rest, t, Successor index]]
 
+;; Keep only the selected source interval. Destination fields never overlap.
+DepositField args => [InsertField args]
+
 SelectState
+    [[?InsertField, d, s, skip, trim, low], _, _] => [
+        ReadState [Rax, s], ShiftLeft [Rax, skip], ShiftRight [Rax, trim],
+        ShiftLeft [Rax, low], ReadState [Rcx, d], AddQ [Rax, Rcx], WriteState [d, Rax]
+    ]
     [item :: [?Label : _], _, _] => [item]
     [[?CopyWord, to, from], _, _] => [ReadState [Rax, from], WriteState [to, Rax]]
-    [[?WordIndex, to, n], _, _] => [ImmediateD [Rax, [n, 0, 0, 0]], WriteState [to, Rax]]
+    [[?WordIndex, to, n], _, _] => [ImmediateD [Rax, [n, (........), (........), (........)]], WriteState [to, Rax]]
     [[?LoadConstant, to, bits], t, _] => [ImmediateQ [Rax, Octets [t, bits]], WriteState [to, Rax]]
     [[?StateSum, to, a, b], _, _] => [
         ReadState [Rax, a], ReadState [Rcx, b], AddQ [Rax, Rcx], WriteState [to, Rax]
@@ -35,10 +42,10 @@ SelectState
         ReadState [Rax, a], AddDword [Rax, SignedOffset [t, k]], WriteState [to, Rax]
     ]
     [[?ReadWindow, to, source, width], t, _] => Append [AddressOf [t, Rdx, source], [
-        [ReadWidth width, Rax, HeapAt [Rdx, 0]], WriteState [to, Rax]
+        [ReadWidth width, Rax, HeapAt [Rdx, (........)]], WriteState [to, Rax]
     ]]
     [[?WriteWindow, from, dest, width], t, _] => Append [AddressOf [t, Rdx, dest], [
-        ReadState [Rax, from], [WriteWidth width, Rax, HeapAt [Rdx, 0]]
+        ReadState [Rax, from], [WriteWidth width, Rax, HeapAt [Rdx, (........)]]
     ]]
     [[?UnlessEqual, a, b, target], _, _] => [
         ReadState [Rax, a], ReadState [Rcx, b], CompareQ [Rax, Rcx], JumpIf [IsDifferent, target]
@@ -56,15 +63,15 @@ CheckPointerCode [a, width] => [
     CompareDword [Rax, WindowLimit ~],
     JumpIf [IsAtLeast, [InvalidAddress]],
     AndByte [Rax, MaskByte width],
-    CompareByte [Rax, 0],
+    CompareByte [Rax, (........)],
     JumpIf [IsDifferent, [InvalidAddress]]
 ]
 
 NegativeWidth
-    1 => 255
-    2 => 254
-    4 => 252
-    8 => 248
+    (*.......) => (********)
+    (.*......) => (.*******)
+    (..*.....) => (..******)
+    (...*....) => (...*****)
 
 ;; The wider region starts at P. CL selects the byte lane of Q inside
 ;; P. The remaining high bytes are discarded before deciding equality.
@@ -74,18 +81,18 @@ CheckLanesCode [t, p, w, a, q, n, b, done] => Concat [
     [
         MoveQ [R8, Rcx],
         AndByte [R8, NegativeWidth w],
-        WriteState [28, R8],
+        WriteState [(..***...), R8],
         CompareQ [Rdx, R8],
         JumpIf [IsDifferent, done],
         AndByte [Rcx, MaskByte w],
-        ShiftLeft [Rcx, 3],
+        ShiftLeft [Rcx, (**......)],
         ReadState [Rax, a],
         ShiftByCount [Rax],
         ShiftLeft [Rax, KeepLow n],
         ReadState [R8, b],
         ShiftLeft [R8, KeepLow n],
-        WriteState [28, Rax],
-        WriteState [29, R8],
+        WriteState [(..***...), Rax],
+        WriteState [(*.***...), R8],
         CompareQ [Rax, R8],
         JumpIf [IsDifferent, [IncompatibleWrites]],
         [Label : done]

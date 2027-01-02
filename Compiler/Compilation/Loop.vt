@@ -58,7 +58,7 @@ Assigned
 ;; Each original clause retains its own failure site. If all positions
 ;; stay put, or the available signed displacements run out, use the old body.
 LoopRows
-    [[v :: [?Fork, _, _], [[1 : _] : _]], key, rows] => LoopGroup [v, [key, ~], rows]
+    [[v :: [?Fork, _, _], [[(*.......) : _] : _]], key, rows] => LoopGroup [v, [key, ~], rows]
     [[v :: [?Fork, _, _], _], key, rows] => LoopGroup [v, [key, DropSlots], rows]
     [_, _, rows] => rows
 

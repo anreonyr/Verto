@@ -1,6 +1,6 @@
 
 ;; Check explicit conversions with decimal and hexadecimal inputs.
-Platform ~ => [[['R', 5], ['R', 6]]]
+Platform ~ => [[['R', (*.*.....)], ['R', (.**.....)]]]
 Main [a, b] => [a { # => u64 Decimal "00114514" }, b { # => u64 Hex "FEDCBA9876543210" }]
 
 Decimal text => NumberIn ["0123456789", text]

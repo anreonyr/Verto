@@ -1,4 +1,4 @@
-OwnedKey [owner, name] => [253 : Append [owner, [0 : name]]]
+OwnedKey [owner, name] => [(*.******) : Append [owner, [(........) : name]]]
 
 ;; Declaration sites come from the ordinary reader. The scope qualifies only their values.
 PrivateKey [owner, [_, name, _]] => OwnedKey [owner, name]
@@ -16,7 +16,7 @@ Visible
 ;; Re-exporting an interface requires no placeholder definition.
 UnitRows
     [~, _] => ~
-    [src, owner] => ReadRows [src, [252 : owner]]
+    [src, owner] => ReadRows [src, [(..******) : owner]]
 
 ;; Only a back edge needs the final environment. The visit has already
 ;; checked its route, so the reference asks only for the published port.
@@ -77,7 +77,7 @@ OpenSlot
 ;; Freeze off-path links with their old argument without opening their trees.
 ReadSlot
     [~, [read, left, right], answer, name]
-        => [KeepReader [RequiredKey [answer, [253 : name]], read], ~, HeldSlot [answer, left], HeldSlot [answer, right]]
+        => [KeepReader [RequiredKey [answer, [(*.******) : name]], read], ~, HeldSlot [answer, left], HeldSlot [answer, right]]
     [[. : pos], [read, [bound : child], right], answer, name]
         => ToLeft [ReadSlot [pos, OpenSlot child, Choose [bound, bound, answer], name],
             KeepReader [answer, read], HeldSlot [answer, right]]

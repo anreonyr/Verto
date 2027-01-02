@@ -1,15 +1,15 @@
 Script ~ => Concat [
     [
-        LoadQ [Rax, Control 40], CompareByte [Rax, 0], JumpIf [IsDifferent, [Loaded]],
-        StoreQ [Rdi, PointerAt [Rsp, 8]], StoreQ [Rsi, PointerAt [Rsp, 16]],
-        ClearQ [Rdi], Effective [Rsi, Control 0], ImmediateD [Rdx, [16, 0, 0, 0]]
+        LoadQ [Rax, Control (...*.*..)], CompareByte [Rax, (........)], JumpIf [IsDifferent, [Loaded]],
+        StoreQ [Rdi, PointerAt [Rsp, (...*....)]], StoreQ [Rsi, PointerAt [Rsp, (....*...)]],
+        ClearQ [Rdi], Effective [Rsi, Control (........)], ImmediateD [Rdx, [(....*...), (........), (........), (........)]]
     ], LinuxCall SysRead, [
-        CompareByte [Rax, 16], JumpIf [IsDifferent, [IoFailure]],
-        StoreQ [Rax, Control 40], LoadQ [Rdi, PointerAt [Rsp, 8]], LoadQ [Rsi, PointerAt [Rsp, 16]],
+        CompareByte [Rax, (....*...)], JumpIf [IsDifferent, [IoFailure]],
+        StoreQ [Rax, Control (...*.*..)], LoadQ [Rdi, PointerAt [Rsp, (...*....)]], LoadQ [Rsi, PointerAt [Rsp, (....*...)]],
         Label [Loaded]
     ]
 ]
 Report ~ => Append [[
-    ImmediateD [Rdi, [2, 0, 0, 0]], Effective [Rsi, Control 0],
-    LoadQ [Rdx, Control 32], AddByte [Rdx, 64]
+    ImmediateD [Rdi, [(.*......), (........), (........), (........)]], Effective [Rsi, Control (........)],
+    LoadQ [Rdx, Control (.....*..)], AddByte [Rdx, (......*.)]
 ], LinuxCall SysWrite]

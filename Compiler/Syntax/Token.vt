@@ -4,156 +4,135 @@ Kind
     ?Amp => Mark [Amp]
     ?Provide => Mark [Provide]
     ?Bound => Mark [Bound]
-    93 => Mark [93]
-    35 => Mark [Hash]
-    64 => Mark [AtSign]
-    36 => Mark [Cell]
-    126 => Mark [TokenGroup [~]]
-    46 => Mark [Bit [.]]
-    42 => Mark [Bit [*]]
-    32 => Space
-    9 => Space
-    40 => Mark [40]
-    41 => Mark [41]
-    123 => Mark [123]
-    125 => Mark [125]
-    63 => Mark [MatchKey]
-    33 => Mark [NewKey]
-    58 => Mark [58]
-    44 => Mark [Comma]
+    ']' => Mark [']']
+    '#' => Mark [Hash]
+    '@' => Mark [AtSign]
+    '$' => Mark [Cell]
+    '~' => Mark [TokenGroup [~]]
+    '.' => Mark [Bit [.]]
+    '*' => Mark [Bit [*]]
+    ' ' => Space
+    (*..*....) => Space
+    '(' => Mark ['(']
+    ')' => Mark [')']
+    '{' => Mark ['{']
+    '}' => Mark ['}']
+    '?' => Mark [MatchKey]
+    '!' => Mark [NewKey]
+    ':' => Mark [':']
+    ',' => Mark [Comma]
     ;; Printable ASCII left after the delimiters and reserved punctuation.
     ;; An octet outside the alphabet has no matching clause.
     Digit <=
-        48
-        49
-        50
-        51
-        52
-        53
-        54
-        55
-        56
-        57
+        '0'
+        '1'
+        '2'
+        '3'
+        '4'
+        '5'
+        '6'
+        '7'
+        '8'
+        '9'
     Letter <=
-        97
-        98
-        99
-        100
-        101
-        102
-        103
-        104
-        105
-        106
-        107
-        108
-        109
-        110
-        111
-        112
-        113
-        114
-        115
-        116
-        117
-        118
-        119
-        120
-        121
-        122
-        65
-        66
-        67
-        68
-        69
-        70
-        71
-        72
-        73
-        74
-        75
-        76
-        77
-        78
-        79
-        80
-        81
-        82
-        83
-        84
-        85
-        86
-        87
-        88
-        89
-        90
+        'a'
+        'b'
+        'c'
+        'd'
+        'e'
+        'f'
+        'g'
+        'h'
+        'i'
+        'j'
+        'k'
+        'l'
+        'm'
+        'n'
+        'o'
+        'p'
+        'q'
+        'r'
+        's'
+        't'
+        'u'
+        'v'
+        'w'
+        'x'
+        'y'
+        'z'
+        'A'
+        'B'
+        'C'
+        'D'
+        'E'
+        'F'
+        'G'
+        'H'
+        'I'
+        'J'
+        'K'
+        'L'
+        'M'
+        'N'
+        'O'
+        'P'
+        'Q'
+        'R'
+        'S'
+        'T'
+        'U'
+        'V'
+        'W'
+        'X'
+        'Y'
+        'Z'
     Word <=
-        95
-        43
-        45
-        47
-        37
-        38
-        60
-        62
-        94
-        124
-        59
-        92
-
-DecimalToken
-    [~, text] => Num [text]
-    [[c : cs], text] => Kind c
-        ?Digit => DecimalToken [cs, text]
+        '_'
+        '+'
+        '-'
+        '/'
+        '%'
+        '&'
+        '<'
+        '>'
+        '^'
+        '|'
+        ';'
+        (..***.*.)
 
 Spell
-    [?Letter, text, _] => WordToken [text]
-    [?Word, text, _] => WordToken [text]
-    [?Digit, text, rest] => DecimalToken [rest, text]
+    [?Letter, text] => WordToken [text]
+    [?Word, text] => WordToken [text]
 
 Spelling
-    [95] => Hole
-    text :: [45, first : rest] => Spell [Kind first, text, rest]
-    text :: [first : rest] => Spell [Kind first, text, rest]
+    ['_'] => Hole
+    text :: ['-', first : _] => Spell [Kind first, text]
+    text :: [first : _] => Spell [Kind first, text]
 
 Flush
     [~, acc] => acc
     [[x : xs], acc] => [Spelling Reverse [x : xs] : acc]
 
-AsciiRange ~ => Concat [
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
-    [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
-    [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63],
-    [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79],
-    [80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95],
-    [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111],
-    [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127]
-]
-
 Increment
     [[. : more]] => [* : more]
     [[* : more]] => [. : Increment [more]]
-
-Rank
-    [c, [c : _], bits] => bits
-    [c, [_ : rest], bits] => Rank [c, rest, Increment [bits]]
 
 ;; Classify a single octet only after delimiters and row endings fail.
 FirstKind [ch : _] => Kind ch
 
 Lex
-    [[61, 62 : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
-    [[60, 61 : rest], word, acc, _] => Lex [rest, ~, [ReverseArrow : Flush [word, acc]], FirstKind rest]
-    [[58, 58 : rest], word, acc, _] => Lex [rest, ~, [BindAs : Flush [word, acc]], FirstKind rest]
-    [[91 : rest], word, acc, _] => Lex [rest, ~, [Bracket : Flush [word, acc]], FirstKind rest]
-    [[39 : rest], word, acc, _] => ByteLiteral [rest, Flush [word, acc]]
-    [[34 : rest], word, acc, _] => StringTokens [rest, ~, Flush [word, acc], AsciiRange ~]
+    [['=', '>' : rest], word, acc, _] => Lex [rest, ~, [ForwardArrow : Flush [word, acc]], FirstKind rest]
+    [['<', '=' : rest], word, acc, _] => Lex [rest, ~, [ReverseArrow : Flush [word, acc]], FirstKind rest]
+    [[':', ':' : rest], word, acc, _] => Lex [rest, ~, [BindAs : Flush [word, acc]], FirstKind rest]
+    [['[' : rest], word, acc, _] => Lex [rest, ~, [Bracket : Flush [word, acc]], FirstKind rest]
+    [[(***..*..) : rest], word, acc, _] => ByteLiteral [rest, Flush [word, acc]]
+    [[(.*...*..) : rest], word, acc, _] => StringTokens [rest, ~, Flush [word, acc]]
     ;; A row starts at its original suffix. Stop at the already
     ;; validated boundary without copying the octets in either order.
-    [[10 : _], word, acc, _] => Reverse Flush [word, acc]
-    [[13 : _], word, acc, _] => Reverse Flush [word, acc]
-    [[59, 59 : _], word, acc, _] => Reverse Flush [word, acc]
+    [[(.*.*....) : _], word, acc, _] => Reverse Flush [word, acc]
+    [[(*.**....) : _], word, acc, _] => Reverse Flush [word, acc]
+    [[';', ';' : _], word, acc, _] => Reverse Flush [word, acc]
     [~, word, acc, _] => Reverse Flush [word, acc]
     [[_ : rest], word, acc, ?Space] => Lex [rest, ~, Flush [word, acc], FirstKind rest]
     [[_ : rest], word, acc, [?Mark, token]] => Lex [rest, ~, [token : Flush [word, acc]], FirstKind rest]
@@ -161,100 +140,80 @@ Lex
     ;; extend the spelling. Its first octet decides the final token.
     [[ch : rest], word, acc, _] => Lex [rest, [ch : word], acc, FirstKind rest]
 
-;; A character stands for an octet atom, not a string of bit leaves.
-;; Spell its decimal index using the same source alphabet as strings.
+;; A character exposes exactly the same group as a single string element.
 ByteLiteral
-    [[92, code, 39 : rest], acc] => ByteLexeme [Unescape code, rest, acc]
-    [[92 : _], _] => InvalidToken ~
-    [[39 : _], _] => InvalidToken ~
-    [[10 : _], _] => InvalidToken ~
-    [[13 : _], _] => InvalidToken ~
-    [[ch, 39 : rest], acc] => ByteLexeme [ch, rest, acc]
+    [[(..***.*.), code, (***..*..) : rest], acc] => ByteLexeme [Unescape code, rest, acc]
+    [[(..***.*.) : _], _] => InvalidToken ~
+    [[(***..*..) : _], _] => InvalidToken ~
+    [[(.*.*....) : _], _] => InvalidToken ~
+    [[(*.**....) : _], _] => InvalidToken ~
+    [[ch, (***..*..) : rest], acc] => ByteLexeme [ch, rest, acc]
     _ => InvalidToken ~
 
 Unescape
-    110 => 10
-    114 => 13
-    116 => 9
-    48 => 0
-    39 => 39
-    92 => 92
-    34 => 34
+    'n' => (.*.*....)
+    'r' => (*.**....)
+    't' => (*..*....)
+    '0' => (........)
+    (***..*..) => (***..*..)
+    (..***.*.) => (..***.*.)
+    (.*...*..) => (.*...*..)
     _ => InvalidToken ~
 
 ByteLexeme [ch, rest, acc]
-    => Lex [rest, ~, [Num [ByteSpelling [ch, AsciiRange ~, [48]]] : acc], FirstKind rest]
+    => Lex [rest, ~, [QuotedCode Ascii ch : acc], FirstKind rest]
 
-ByteSpelling
-    [ch, [ch : _], digits] => Reverse digits
-    [ch, [_ : more], digits] => ByteSpelling [ch, more, NextDecimal digits]
-    _ => InvalidToken ~
-
-NextDecimal
-    ~ => [49]
-    [57 : more] => [48 : NextDecimal more]
-    [d : more] => [NextDigit d : more]
-
-NextDigit
-    48 => 49
-    49 => 50
-    50 => 51
-    51 => 52
-    52 => 53
-    53 => 54
-    54 => 55
-    55 => 56
-    56 => 57
-
-;; A quoted octet is a group of eight literal Bits, in ascending address order.
 StringTokens
-    [[34 : rest], chars, acc, _] => Lex [rest, ~, [Literal [Reverse chars] : acc], FirstKind rest]
-    [[c : rest], chars, acc, codes]
-        => StringTokens [rest, [Rank [c, codes, (........)] : chars], acc, codes]
+    [[(.*...*..) : rest], chars, acc] => Lex [rest, ~, [Literal [Reverse chars] : acc], FirstKind rest]
+    [[c : rest], chars, acc] => StringTokens [rest, [Ascii c : chars], acc]
+
+Ascii
+    octet :: [_, _, _, _, _, _, _, .] => octet
+    _ => InvalidToken ~
 
 InvalidToken [x : _] => x
 
 ;; Zero means no error. All nonzero subjects exhaust this private rule.
-SyntaxFailure [_, [0]] => ~
-MissingValue ~ => SyntaxFailure [~, [21]]
-MissingSubject ~ => SyntaxFailure [~, [70]]
-BrokenHeader ~ => SyntaxFailure [~, [179]]
+SyntaxFailure [_, [(........)]] => ~
+MissingValue ~ => SyntaxFailure [~, [(*.*.*...)]]
+MissingSubject ~ => SyntaxFailure [~, ['F']]
+BrokenHeader ~ => SyntaxFailure [~, [(**..**.*)]]
 
 ;; Record the suffix once at the first token. Validate the remaining
 ;; input in source order before the first delayed token is inspected.
 ReadScan
     [~, _, rows] => Reverse rows
-    [[10 : rest], _, rows] => ReadScan [rest, ~, rows]
-    [[13, 10 : rest], _, rows] => ReadScan [rest, ~, rows]
-    [[13 : _], _, _] => InvalidToken ~
-    [[59, 59 : rest], _, rows] => Comment [rest, rows]
-    [[32 : rest], pad, rows] => ReadScan [rest, [0 : pad], rows]
-    [[9 : rest], pad, rows] => ReadScan [rest, [0, 0, 0, 0 : pad], rows]
+    [[(.*.*....) : rest], _, rows] => ReadScan [rest, ~, rows]
+    [[(*.**....), (.*.*....) : rest], _, rows] => ReadScan [rest, ~, rows]
+    [[(*.**....) : _], _, _] => InvalidToken ~
+    [[';', ';' : rest], _, rows] => Comment [rest, rows]
+    [[' ' : rest], pad, rows] => ReadScan [rest, [(........) : pad], rows]
+    [[(*..*....) : rest], pad, rows] => ReadScan [rest, [(........), (........), (........), (........) : pad], rows]
     [text, pad, rows] => ReadLine [text, [[pad, Lex [text, ~, ~, FirstKind text]] : rows]]
 
 ReadLine
     [~, rows] => Reverse rows
-    [[10 : rest], rows] => ReadScan [rest, ~, rows]
-    [[13, 10 : rest], rows] => ReadScan [rest, ~, rows]
-    [[13 : _], _] => InvalidToken ~
-    [[39, 92, _, 39 : rest], rows] => ReadLine [rest, rows]
-    [[39, 10 : _], _] => InvalidToken ~
-    [[39, 13 : _], _] => InvalidToken ~
-    [[39, _, 39 : rest], rows] => ReadLine [rest, rows]
-    [[39 : _], _] => InvalidToken ~
-    [[59, 59 : rest], rows] => Comment [rest, rows]
-    [[34 : rest], rows] => QuotedLine [rest, rows]
+    [[(.*.*....) : rest], rows] => ReadScan [rest, ~, rows]
+    [[(*.**....), (.*.*....) : rest], rows] => ReadScan [rest, ~, rows]
+    [[(*.**....) : _], _] => InvalidToken ~
+    [[(***..*..), (..***.*.), _, (***..*..) : rest], rows] => ReadLine [rest, rows]
+    [[(***..*..), (.*.*....) : _], _] => InvalidToken ~
+    [[(***..*..), (*.**....) : _], _] => InvalidToken ~
+    [[(***..*..), _, (***..*..) : rest], rows] => ReadLine [rest, rows]
+    [[(***..*..) : _], _] => InvalidToken ~
+    [[';', ';' : rest], rows] => Comment [rest, rows]
+    [[(.*...*..) : rest], rows] => QuotedLine [rest, rows]
     [[_ : rest], rows] => ReadLine [rest, rows]
 
 QuotedLine
-    [[34 : rest], rows] => ReadLine [rest, rows]
-    [[13 : _], _] => InvalidToken ~
-    [[10 : _], _] => InvalidToken ~
+    [[(.*...*..) : rest], rows] => ReadLine [rest, rows]
+    [[(*.**....) : _], _] => InvalidToken ~
+    [[(.*.*....) : _], _] => InvalidToken ~
     [[_ : rest], rows] => QuotedLine [rest, rows]
 
 Comment
     [~, rows] => Reverse rows
-    [[10 : rest], rows] => ReadScan [rest, ~, rows]
+    [[(.*.*....) : rest], rows] => ReadScan [rest, ~, rows]
     [[_ : rest], rows] => Comment [rest, rows]
 
 Rows input => ReadScan [input, ~, ~]

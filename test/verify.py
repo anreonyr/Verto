@@ -16,6 +16,7 @@ import examples
 import fixedpoint
 import heap
 import language
+import octets
 import layout
 import project
 import reproduce
@@ -26,7 +27,7 @@ import targets
 def main():
     if not __debug__:
         sys.exit("Assertions are required")
-    tests = dict(smoke=examples.main, language=language.main, projects=project.main,
+    tests = dict(smoke=examples.main, language=language.main, octets=octets.main, projects=project.main,
                  layout=layout.main, service=service.main, heap=heap.main,
                  definitions=definitions.main)
     parser = argparse.ArgumentParser(description=__doc__)

@@ -3,22 +3,22 @@
 ;; slots occupy the 128 bytes immediately below RBP.
 
 DispatchTable ~ => [
-    [MakePair, 248, [ConstructPair]],
-    [TailRef, 240, [PairWithTail]],
-    [Publish, 232, [GivePair]],
-    [Leaf, 224, [MakeLeaf]],
-    [TestWord, 216, [TestAtom]],
-    [Suspend, 208, [MakeSuspension]],
-    [Inspect, 200, [InspectValue]],
-    [Complete, 192, [WalkTree]],
-    [GetCode, 184, [ReadAtom]],
-    [GetSymbol, 176, [ReadNamedAtom]],
-    [ReadHead, 168, [ReadHead]],
-    [ReadNamedHead, 160, [ReadNamedHead]],
-    [CompareTree, 152, [CompareValues]],
-    [Invoke, 144, [InvokeWithArgument]],
-    [GiveBack, 136, [ReturnValue]],
-    [DispatchHead, 128, [DispatchHead]]
+    [MakePair, (...*****), [ConstructPair]],
+    [TailRef, (....****), [PairWithTail]],
+    [Publish, (...*.***), [GivePair]],
+    [Leaf, (.....***), [MakeLeaf]],
+    [TestWord, (...**.**), [TestAtom]],
+    [Suspend, (....*.**), [MakeSuspension]],
+    [Inspect, (...*..**), [InspectValue]],
+    [Complete, (......**), [WalkTree]],
+    [GetBits, (...***.*), [ReadBitsValue]],
+    [GetSymbol, (....**.*), [ReadNamedAtom]],
+    [ReadHead, (...*.*.*), [ReadHead]],
+    [ReadNamedHead, (.....*.*), [ReadNamedHead]],
+    [CompareTree, (...**..*), [CompareValues]],
+    [Invoke, (....*..*), [InvokeWithArgument]],
+    [GiveBack, (...*...*), [ReturnValue]],
+    [DispatchHead, (.......*), [DispatchHead]]
 ]
 
 DirectTransfer op => ContainsFlat [op, [Publish, GiveBack]]
@@ -30,7 +30,7 @@ InstallEntry [op, offset, key] => [
 ]
 ;; RBP+0 holds a failure target shared by every user stack check.
 InstallOverflow ~ => [
-    BodyOffset [Rax, [Abort]], AddQ [Rax, R14], StoreQ [Rax, FrameAt [0]]
+    BodyOffset [Rax, [Abort]], AddQ [Rax, R14], StoreQ [Rax, FrameAt [(........)]]
 ]
 CaptureEntry [op, _, key] => Branch [DirectTransfer op, ~, LinkStub [ReaderReturn : key]]
 
@@ -48,7 +48,7 @@ SlotTransfer [op, address] => Branch [DirectTransfer op, JumpMemory [address], L
 ;; The existing indirect application rule passes [head : input]. Keep
 ;; the dynamic head suspended until its form is required. A pair resumes
 ;; the caller's regrouping code. A named atom can tail-enter its body.
-Indirect [body] => Choose [Needs [9, body], [Label [[254, 9]], DispatchHead : Regroup body], body]
+Indirect [body] => Choose [Needs [(*..*....), body], [Label [[(.*******), (*..*....)]], DispatchHead : Regroup body], body]
 Regroup body
     => EndTerm [Encode [Unroll [PairTerm [VariableTerm [HeadPath [HeadPath [InputRoot]]], TailPath [HeadPath [InputRoot]]] : TailPath [InputRoot]], ~], body]
 

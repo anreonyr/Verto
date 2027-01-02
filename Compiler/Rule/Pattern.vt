@@ -53,6 +53,7 @@ MatchValue
     _ => ~
 
 MatchPosition
+    [pair :: [?PairTerm, a, b], [p] : state] => MatchBits [ClosedOctet pair, a, b, p : state]
     [[?PairTerm, a, b] : row] => PairInput [a, b : row]
     [?Anon, _ : state] => Advance [MatchPosition, state]
     [[?WholePattern, name, pat], arg, env : rest]
@@ -78,11 +79,11 @@ Refine
 ;; The run can leave the leaves suspended. The plan first needs an address.
 ;; A direct capture of that projection also blocks source substitution.
 ProjectValue
-    [?View, [?PairTerm, [?AtomTerm, [249, 1]], [?PairTerm, _, f]], pat : state] => MatchValue [pat, f : state]
+    [?View, [?PairTerm, [?AtomTerm, [(*..*****), (*.......)]], [?PairTerm, _, f]], pat : state] => MatchValue [pat, f : state]
     [_, item, pat : state] => MatchValue [pat, Normal LeavesOf [item, ~] : state]
 ProjectPosition
-    [?Hash, [path : _], pat : state] => Projected [pat, [Jump [[254, 1], Bare path]] : state]
-    [?View, [path : _], pat : state] => Projected [pat, [Jump [[254, 10], Bare path]] : state]
+    [?Hash, [path : _], pat : state] => Projected [pat, [Jump [[(.*******), (*.......)], Bare path]] : state]
+    [?View, [path : _], pat : state] => Projected [pat, [Jump [[(.*******), (.*.*....)], Bare path]] : state]
 Projected
     [pat :: [?VariableTerm, _], item, env : rest] => MatchPosition [pat, item, Keep [~, env] : rest]
     row => MatchPosition row
@@ -117,3 +118,8 @@ Children
     [a, b, [?PairTerm, l, r], x, y, env : rest] => MatchPosition [a, [l : x], env, b, [r : y] : rest]
     [a, b, p, x, y, env : rest]
         => MatchPosition [a, [HeadPath [p, b, HeadPath [Bare p]] : x], env, b, [TailPath [p, a, TailPath [Bare p]] : y] : rest]
+
+MatchBits
+    [[byte], _, _, p, env : rest]
+        => Advance [MatchPosition, [Keep [[EqualTest [Bare p, Constant [[(...*****), byte]]]], env] : rest]]
+    [~, a, b, p : state] => PairInput [a, b, [p] : state]

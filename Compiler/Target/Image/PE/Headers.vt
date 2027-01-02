@@ -16,55 +16,55 @@ LaidOutPE [t, size, rawSize, imageSize, textEnd, body]
         SectionHeaders [t, size, rawSize], ZeroBytes "68", ImportSection [t, textEnd]], body]
 
 DosAndCoff ~ => Concat [
-    [77, 90], ZeroBytes "3A", [64, 0, 0, 0],
-    [80, 69, 0, 0, 100, 134, 2, 0], ZeroBytes "C",
+    [(*.**..*.), (.*.**.*.)], ZeroBytes "3A", [(......*.), (........), (........), (........)],
+    [(....*.*.), (*.*...*.), (........), (........), (..*..**.), (.**....*), (.*......), (........)], ZeroBytes "C",
     ;; 240-byte optional header, executable and large-address aware.
-    [240, 0, 34, 0]
+    [(....****), (........), (.*...*..), (........)]
 ]
 
 OptionalHeader [rawSize, imageSize] => Concat [
-    [11, 2, 1, 0], rawSize,
+    [(**.*....), (.*......), (*.......), (........)], rawSize,
     ;; Initialized data, BSS, entry point, base of code, preferred VA.
-    [0, 6, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0],
-    [0, 0, 0, 64, 1, 0, 0, 0],
+    [(........), (.**.....), (........), (........), (........), (........), (........), (........), (........), (.....*..), (........), (........), (........), (.....*..), (........), (........)],
+    [(........), (........), (........), (......*.), (*.......), (........), (........), (........)],
     ;; SectionAlignment, FileAlignment, OS 6.0 and console 6.0.
-    [0, 16, 0, 0, 0, 2, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0],
-    [6, 0, 0, 0, 0, 0, 0, 0], imageSize,
-    [0, 2, 0, 0, 0, 0, 0, 0, 3, 0, 96, 129],
+    [(........), (....*...), (........), (........), (........), (.*......), (........), (........), (.**.....), (........), (........), (........), (........), (........), (........), (........)],
+    [(.**.....), (........), (........), (........), (........), (........), (........), (........)], imageSize,
+    [(........), (.*......), (........), (........), (........), (........), (........), (........), (**......), (........), (.....**.), (*......*)],
     ;; High entropy ASLR, dynamic base and NX. Native stack and
     ;; process heap each reserve 1 MiB and commit a single page.
     NativeReserve ~, NativeReserve ~,
-    [0, 0, 0, 0, 16, 0, 0, 0],
+    [(........), (........), (........), (........), (....*...), (........), (........), (........)],
     DataDirectories ~
 ]
 
-NativeReserve ~ => [0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0]
+NativeReserve ~ => [(........), (........), (....*...), (........), (........), (........), (........), (........), (........), (....*...), (........), (........), (........), (........), (........), (........)]
 
 DataDirectories ~ => Concat [
-    ZeroBytes "8", [0, 16, 0, 0, 40, 0, 0, 0],
+    ZeroBytes "8", [(........), (....*...), (........), (........), (...*.*..), (........), (........), (........)],
     ;; Exception table, then base relocations. Both live in .rdata.
-    ZeroBytes "8", [28, 17, 0, 0, 12, 0, 0, 0],
-    ZeroBytes "8", [16, 17, 0, 0, 12, 0, 0, 0],
-    ZeroBytes "30", [56, 16, 0, 0, 184, 0, 0, 0],
+    ZeroBytes "8", [(..***...), (*...*...), (........), (........), (..**....), (........), (........), (........)],
+    ZeroBytes "8", [(....*...), (*...*...), (........), (........), (..**....), (........), (........), (........)],
+    ZeroBytes "30", [(...***..), (....*...), (........), (........), (...***.*), (........), (........), (........)],
     ZeroBytes "18"
 ]
 
 SectionHeaders [t, size, rawSize] => Concat [
-    FixedString [Text [".rdata", t], ZeroBytes "8"],
-    [192, 4, 0, 0, 0, 16, 0, 0, 0, 6, 0, 0, 0, 2, 0, 0],
-    ZeroBytes "C", [64, 0, 0, 64],
-    FixedString [Text [".text", t], ZeroBytes "8"],
-    size, [0, 32, 0, 0], rawSize, [0, 8, 0, 0],
-    ZeroBytes "C", [32, 0, 0, 96]
+    FixedString [".rdata", ZeroBytes "8"],
+    [(......**), (..*.....), (........), (........), (........), (....*...), (........), (........), (........), (.**.....), (........), (........), (........), (.*......), (........), (........)],
+    ZeroBytes "C", [(......*.), (........), (........), (......*.)],
+    FixedString [".text", ZeroBytes "8"],
+    size, [(........), (.....*..), (........), (........)], rawSize, [(........), (...*....), (........), (........)],
+    ZeroBytes "C", [(.....*..), (........), (........), (.....**.)]
 ]
 
 ;; File layout of a generated stream procedure, checked before invocation.
-HeaderSize ~ => [0,8,0,0]
+HeaderSize ~ => [(........),(...*....),(........),(........)]
 CheckImage ~ => [
-    LoadW [Rax, PointerAt [Rsi, 0]], CompareDword [Rax, [77,90,0,0]], JumpIf [IsDifferent, [IoFailure]],
-    LoadD [Rax, PointerAt [Rsi, 64]],
-    CompareDword [Rax, [80,69,0,0]], JumpIf [IsDifferent, [IoFailure]],
-    LoadD [Rax, PointerAt [Rsi, 68]], CompareDword [Rax, [100,134,2,0]], JumpIf [IsDifferent, [IoFailure]],
-    LoadD [Rax, PointerAt [Rsi, 92]], AddDword [Rax, HeaderSize ~],
+    LoadW [Rax, PointerAt [Rsi, (........)]], CompareDword [Rax, [(*.**..*.),(.*.**.*.),(........),(........)]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, (......*.)]],
+    CompareDword [Rax, [(....*.*.),(*.*...*.),(........),(........)]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, (..*...*.)]], CompareDword [Rax, [(..*..**.),(.**....*),(.*......),(........)]], JumpIf [IsDifferent, [IoFailure]],
+    LoadD [Rax, PointerAt [Rsi, (..***.*.)]], AddDword [Rax, HeaderSize ~],
     CompareQ [Rax, Rdi], JumpIf [IsDifferent, [IoFailure]]
 ]

@@ -6,7 +6,7 @@
 ;; available. The next word can overwrite the intermediate Result.
 TakeAt
     [?InputRoot, rest] => AtBase [FromHead, FromTail, InputRoot, rest]
-    [i :: [0 : _], rest] => AtBase [BaseHead, BaseTail, i, rest]
+    [i :: [(........) : _], rest] => AtBase [BaseHead, BaseTail, i, rest]
     [i, rest] => TakeWord [i, rest]
 
 AtBase
@@ -65,7 +65,7 @@ ReturnTo [name, rest] => [Invoke, Address [name] : rest]
 EndTerm
     [[?Fork, x, y], rest] => PairAt [x, y, Publish, rest]
     [[?LoopStart, v, where :: [k, _], term], rest]
-        => FirstValues [Transfers [v, InputRoot, ~], [Label [[254, 254 : k]] : LoopTerm [term, v, where, rest]]]
+        => FirstValues [Transfers [v, InputRoot, ~], [Label [[(.*******), (.*******) : k]] : LoopTerm [term, v, where, rest]]]
     [[?LoopRow, v, k, term], rest] => LoopTerm [term, v, k, rest]
     ;; Reaching a rule in result position already demands its outer cell.
     [[?Delay, name, x], rest] => LoadValue [x, [Recur [name] : rest]]

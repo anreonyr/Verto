@@ -13,8 +13,8 @@ SelectOperation
         => Append [MoveWord [i, read], WordFor [next, follow]]
     [[?Store, i], [_, [read, _, write] : _]]
         => Append [MoveWord [i, write], MoveWord [InputRoot, read]]
-    [[?PairFrom, ?GetCode, to], [_, _, follow, readers : _]]
-        => Append [WordFor [to, readers], WordFor [GetCode, follow]]
+    [[?PairFrom, ?GetBits, to], [_, _, follow, readers : _]]
+        => Append [WordFor [to, readers], WordFor [GetBits, follow]]
     [[?PairFrom, ?GetSymbol, to], [_, _, follow, readers : _]]
         => Append [WordFor [to, readers], WordFor [GetSymbol, follow]]
     [[?PairFrom, i, to], [_, [_, head, _], follow : _]]
@@ -26,12 +26,12 @@ SelectOperation
 ;; A linked atom contains its canonical identity in the low dword and
 ;; zero or the offset of its rule in the high dword.
 LinkedName
-    [~, [n, page], _, tail] => [0, n, page, AtomRegion ~, 0, 0, 0, 0 : tail]
+    [~, [n, page], _, tail] => [(........), n, page, AtomRegion ~, (........), (........), (........), (........) : tail]
     [[position], [n, page], t, tail]
-        => [0, n, page, AtomRegion ~ : Append [LowDword [t, position], tail]]
+        => [(........), n, page, AtomRegion ~ : Append [LowDword [t, position], tail]]
 
 WriteAddress [key, [[join, t, labels], tail]]
-    => join [LowDword [t, OffsetOf [key, labels]], [0, 0, 0, 0 : tail]]
+    => join [LowDword [t, OffsetOf [key, labels]], [(........), (........), (........), (........) : tail]]
 WriteLiteral [[key, n], [[_, t, labels], tail]]
     => LinkedName [Lookup [key, labels], n, t, tail]
 

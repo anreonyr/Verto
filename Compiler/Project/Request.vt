@@ -29,7 +29,7 @@ UnitPart
     [[~, from, file], [folder, _, _, files, a], state]
         => SourceKey [UnitPath [Relative [Text [from, a], folder], Segment [Text [file, a]]], files, state]
     [[~, tool, slot, args], env :: [_, owner, goal, files, a], state]
-        => Producer [[64, 47 : UnitPath [goal, UnitPath [owner, Segment [Text [slot, a]]]]], Instance [tool, a], files, Parts [args, env, state]]
+        => Producer [['@', '/' : UnitPath [goal, UnitPath [owner, Segment [Text [slot, a]]]]], Instance [tool, a], files, Parts [args, env, state]]
     [name, [folder, _, _, files, a], state]
         => SourceKey [UnitPath [folder, Segment [Text [name, a]]], files, state]
 
@@ -72,7 +72,7 @@ Generate [env :: [_, files, _], active, [[key, tool, inputs] : _]]
     => Goal [tool, env, active, With [RunProducer, [key, ArgumentsOf [inputs, files]]]]
 
 BeginBuild [goal, [script, files], finish]
-    => Goal [goal, [script, [[~, script] : files], Alphabet [CodeRange ~]], ~, finish]
+    => Goal [goal, [script, [[~, script] : files], Ascii], ~, finish]
 
 StartBuild [[goal, rest], finish] => BeginBuild [UnitSymbol [goal], PacketFiles [rest], finish]
 

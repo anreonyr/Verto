@@ -3,9 +3,9 @@
 ;; The ordinary suspension holds [head : input] in Subject. Only head is opened.
 ;; A pair moves its tail under the next head. An atom with an entry borrows
 ;; the current return link. A plain constructor returns the original pair.
-Indirect [body] => Choose [Needs [9, body], Append [Gate ~, Regroup body], body]
+Indirect [body] => Choose [Needs [(*..*....), body], Append [Gate ~, Regroup body], body]
 
-Gate ~ => [Label [[254, 9]] : GatePackets Locate [GateCode ~, ., Origin ~, ~, ~]]
+Gate ~ => [Label [[(.*******), (*..*....)]] : GatePackets Locate [GateCode ~, ., Origin ~, ~, ~]]
 
 GateCode ~ => [
     Ld [Result, Subject, HeadOffset ~],
@@ -19,9 +19,9 @@ GateCode ~ => [
     Srli [First, First, HighWord ~],
     Beq [First, Zero, Label [ReturnConstructor]],
     Ld [Subject, Subject, TailOffset ~],
-    Jalr [Zero, First, 0],
+    Jalr [Zero, First, (........)],
     Label [ReturnConstructor],
-    Addi [Result, Subject, 0],
+    Addi [Result, Subject, (........)],
     Jalr [Zero, Label [GiveBack]],
     Label [Fork]
 ]

@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from machine import packet, snapshots, states
+from machine import packet, snapshots, states, bitstrings
 from native import run
 from runtime.variant import TRACER
 from targets import inspect, riscv
@@ -14,7 +14,7 @@ def main():
     # The RV backend remains testable as bytes. Check actual signed
     # immediate encodings, including the two 12-bit endpoints.
     for x in (-2048, -1, 0, 1, 2047):
-        source = states.program(states.R, f"[a] => a {{ # => {x} }}", "~, ~")
+        source = states.program(states.R, f"[a] => a {{ # => {states.word(x)} }}", "~, ~")
         image = execute(hosted(RV), source)
         offset = riscv(image)
         assert image[offset:offset+4] == (((x & 4095) << 20) | 0x293).to_bytes(4, "little")
@@ -48,6 +48,7 @@ def main():
 
         snapshots.verify(compile_source, programs.execute)
         states.verify(compile_source, programs.execute)
+        bitstrings.verify(compile_source, programs.execute)
         normal, _ = next(iter(programs.images.values()))
         for invalid in (bytes(4351), bytes(4353), bytes(4352), b"\1" + bytes(4351)):
             p = run(normal, invalid)

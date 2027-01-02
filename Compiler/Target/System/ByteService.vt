@@ -1,34 +1,29 @@
 
 ;; Linux grants one octet of the requested prefix. The source/sink
-;; points one byte into an interned atom word. A zero read is EOF.
+;; uses the low byte of a staging word. A zero read is EOF.
 ;; Only EINTR restarts a request. Other negative results fail.
 ByteService
     [?InputChunk, ok, bad] => [
         Label [ReadBytes],
-        Ld [LeftSpare ~, ImageBase, Label [AtomPool]],
-        Sd [LeftSpare ~, Buffer, 0],
-        Addi [Buffer, Buffer, 1],
-        Addi [Count, Zero, 1],
+        Sd [Zero, Buffer, (........)],
+        Addi [Count, Zero, (*.......)],
         TransferWord [Result, Zero],
-        Addi [System, Zero, 63],
+        Addi [System, Zero, (******..)],
         Ecall,
-        Addi [Buffer, Buffer, Neg [1]],
         Label [ReadReply],
-        Addi [LeftSpare ~, Result, 4],
+        Addi [LeftSpare ~, Result, (..*.....)],
         Beq [LeftSpare ~, Zero, Label [ReadBytes]],
         Bltu [Count, Result, [Label : bad]],
         Jal [Zero, [Label : ok]]
     ]
     [?OutputChunk, ok, bad] => [
         Label [WriteBytes],
-        Addi [Buffer, Buffer, 1],
-        Addi [Count, Zero, 1],
+        Addi [Count, Zero, (*.......)],
         TransferWord [Result, Count],
-        Addi [System, Zero, 64],
+        Addi [System, Zero, (......*.)],
         Ecall,
-        Addi [Buffer, Buffer, Neg [1]],
         Label [WriteReply],
-        Addi [LeftSpare ~, Result, 4],
+        Addi [LeftSpare ~, Result, (..*.....)],
         Beq [LeftSpare ~, Zero, Label [WriteBytes]],
         Bltu [Count, Result, [Label : bad]],
         Jal [Zero, [Label : ok]]

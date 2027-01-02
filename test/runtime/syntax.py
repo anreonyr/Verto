@@ -70,7 +70,7 @@ ok('backward-and-prefix', '''
         _ => 'C'
 ''', {b'x':b'A', b'y':b'A', b'z':b'B', b'f':b'C'})
 ok('atom-symbols', '''
-    Main _ => [Dist [05, 5], Dist ['5', 53], Dist ['5', "5"]]
+    Main _ => [Dist [., *], Dist ['5', (*.*.**..)], Dist ['5', "5"]]
     Dist [x, x] => 'Y'
     Dist _ => 'N'
 ''', {b'': b'NYN'})
@@ -126,7 +126,7 @@ ok('role-shape', '''
         [Site normal, Site cell, Len (#normal), Len (#cell)]
     Site &s => s
     Site _ => '-'
-    Len [_, _] => '2'
+    Len [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_] => '2'
     Len _ => '1'
 ''', {b'xy': b'-x21'})
 ok('literal-pattern-projection', '''
@@ -136,8 +136,8 @@ ok('literal-pattern-projection', '''
     Choose _ => ['N']
 ''', {b'XZ':b'F', b'XX':b'S', b'YZ':b'F', b'XY':b'S', b'ZZ':b'F', b'YY':b'N'})
 ok('form-of-tree', '''
-    Main _ => Inspect [[65, 66], [~, 67]]
-    Inspect #[a, b, c] => [c, b, a]
+    Main _ => Inspect [[., *], [~, .]]
+    Inspect #[., *, .] => "CBA"
 ''', {b'': b'CBA'})
 ok('projected-alias', '''
     Main [a,b] =>
@@ -307,7 +307,7 @@ ok('projection-fault-order', '''
     Fault [_] => 'q'
 ''', {b'a':b'a', b'b':None})
 ok('equality-of-word-and-letter', '''
-    Main _ => [Same [05,5], Same [053,'5'], Same [53,'5'], Same ["5",'5']]
+    Main _ => [Same [(.*),(*.)], Same ['0','5'], Same [(*.*.**..),'5'], Same ["5",'5']]
     Same [x,x] => 'Y'
     Same _ => 'N'
 ''', {b'':b'NNYN'})
@@ -332,10 +332,10 @@ ok('curly-literals', """
     Main _ => [";;", "//", '<', '-', '>', '&', '|', '{', '}']
         [_, _, a, b, c, d, e, f, g] => [a,b,c,d,e,f,g]
 """, {b'':b'<->&|{}'})
-positive['crlf'] = (b'\r\nMain _ => [65] ;; comment\r\n', {b'': b'A'})
+positive['crlf'] = (b'\r\nMain _ => [(*.....*.)] ;; comment\r\n', {b'': b'A'})
 for label, eol in [('lf', b'\n'), ('crlf', b'\r\n')]:
     # The retired opt-in line must never switch the reader.
-    negative['reader-' + label] = (eol.join([b'', b'//%v1', b'Main _ => (65)', b'']), 'crlf', None)
+    negative['reader-' + label] = (eol.join([b'', b'//%v1', b'Main _ => (*.....*.)', b'']), 'crlf', None)
 
 ok('total-edit-dead-value', '''
     Main xs =>
@@ -353,16 +353,16 @@ ok('total-edit-lexical', '''
 
 for title, text, ctrl in [
     ('nonexistent-owner', "Main _ => [# (gone { & => 'a', # => 'b' })]", 'total-edit-dead-value'),
-    ('nonexistent-unused-owner', "Main x => x\nUnused _ => gone { # => 0, & => 1 }", 'total-edit-dead-value'),
+    ('nonexistent-unused-owner', "Main x => x\nUnused _ => gone { # => 0, & => * }", 'total-edit-dead-value'),
     ('sibling-owner', "Main xs => xs\n    [a] => [a]\n    _ => a { & => 's', # => 'a' }",'total-edit-lexical'),
-    ('rule-as-owner', "Main _ => Other { & => ~, # => 1 }\nOther x => x",'total-edit-lexical'),
+    ('rule-as-owner', "Main _ => Other { & => ~, # => * }\nOther x => x",'total-edit-lexical'),
     ('empty-cell','Main _ => Cell {}','cells'),
     ('missing-form','Main x => Cell { x }','cells'),
-    ('three-literals','Main _ => Cell { 1 2 3 }','cells'),
-    ('wrong-cell-comma','Main _ => Cell { 1, 2 }','cells'),
+    ('three-literals','Main _ => Cell { * . ~ }','cells'),
+    ('wrong-cell-comma','Main _ => Cell { *, . }','cells'),
     ('empty-edit','Main x => x {}','simple-alias-edit'),
     ('unowned-field','Main x => #x => x','cells'),
-    ('replaced-twice','Main x => x { # => 1, # => 2 }','project-edits'),
+    ('replaced-twice','Main x => x { # => *, # => . }','project-edits'),
     ('name-once','Main _ => Read [!Apple,!Apple]\nRead _ => ~','identity-group'),
     ('unknown-name','Main x => ?Gone','identity-forward'),
     ('unknown-method','Main x => x -> F\nF y => y','pipeline'),
@@ -373,12 +373,12 @@ for title, text, ctrl in [
     ('no-assignment','Main x => x = x','match-observation'),
     ('no-bar','Main x => x | x','match-observation'),
     ('unused-bad-name','Main x => x\nOther x => Nosuch','identity-forward'),
-    ('unused-shadow','Main x => x\n    x => [65]','local-exhaustion'),
+    ('unused-shadow','Main x => x\n    x => [(*.....*.)]','local-exhaustion'),
     ('arm-leak','Main x => x\n    [a] => [a]\n    _ => [a]','local-exhaustion'),
-    ('local-shadow','Main x =>\n    x <- ~\n    [65]','match-observation'),
+    ('local-shadow','Main x =>\n    x <- ~\n    [(*.....*.)]','match-observation'),
     ('empty-binding','Main x =>\n    a <-\n    x','match-observation'),
     ('nested-tail','Main x => [x : (([x]))]','tree-site-empty'),
-    ('missing-entry','Foo _ => [65]','identity-file'),
+    ('missing-entry','Foo _ => [(*.....*.)]','identity-file'),
     ('empty-target','Main x => x ->','pipeline'),
     ('bad-target','Main x => x -> Run ~\n@A [a]\n    Run => $','pipeline'),
     ('missing-target-arg','Main x => x -> Run\n@A [a]\n    Run y => $','pipeline'),
@@ -386,10 +386,10 @@ for title, text, ctrl in [
     ('duplicate-field','Main x => x\n@A [x,x]\n    R => $','pipeline'),
     ('missing-field','Main x => A { x => x }\n@A [x,y]','pipeline'),
     ('bad-field','Main x => A { x => x, z => x }\n@A [x,y]','pipeline'),
-    ('duplicate-edit','Main x => x -> F\n@A [x]\n    F => $ { x => 1, x => 2 }','pipeline'),
+    ('duplicate-edit','Main x => x -> F\n@A [x]\n    F => $ { x => *, x => . }','pipeline'),
     ('empty-receiver-edit','Main x => x -> F\n@A [x]\n    F => $ {}','pipeline'),
-    ('wrong-receiver-edit','Main x => x -> F\n@A [x]\n    F => $ { #notx => 1 }','pipeline'),
-    ('whole-and-part','Main x => x -> F\n@A [x]\n    F => $ { x => x, #x => 2 }','swap-three'),
+    ('wrong-receiver-edit','Main x => x -> F\n@A [x]\n    F => $ { #notx => * }','pipeline'),
+    ('whole-and-part','Main x => x -> F\n@A [x]\n    F => $ { x => x, #x => . }','swap-three'),
     ('method-collision','Main x => x\n@A [x]\n    F => $\n@B [x]\n    F => $','template-binder'),
     ('inconsistent-arity','Main x => x\n@A [x]\n    F => $\n    F [y] => $','template-binder'),
 ]:
@@ -397,7 +397,7 @@ for title, text, ctrl in [
 bad('earliest-left','Main _ => Tag [!Apple,!Apple,!Pear,!Pear]\nTag _ => ~','identity-group',65)
 bad('earliest-right','Main _ => Tag [!Pear,!Pear,!Apple,!Apple]\nTag _ => ~','identity-group',80)
 bad('incomplete-body','Main x => x\n    [x1] =>','local-exhaustion',21)
-bad('missing-parent','Main x =>\n    _ => [65]','local-exhaustion',70)
+bad('missing-parent','Main x =>\n    _ => [(*.....*.)]','local-exhaustion',70)
 
 
 def characters(image, compiler, run):
@@ -409,8 +409,8 @@ def characters(image, compiler, run):
     for start in range(0,128,12):
         expected=bytes(range(start,min(128,start+12)))
         char=run(compiler,source([literal(i) for i in expected]))
-        decimal=run(compiler,source([str(i).encode() for i in expected]))
-        if char!=decimal or char[0]:
+        bits=run(compiler,source([('('+format(i,'08b')[::-1].translate(str.maketrans('01','.*'))+')').encode() for i in expected]))
+        if char!=bits or char[0]:
             raise ValueError(('v2 ASCII constant encoding',start))
         image.write_bytes(char[1])
         if run(image,b'')!=(0,expected,-1):
@@ -418,7 +418,7 @@ def characters(image, compiler, run):
     for broken in [b"''",b"'ab'",b"'\\q'",b"'\\'",b"'\n'",b"'a",b"'\xc3\xa9'"]:
         if run(compiler,source([broken]))[:2]!=(1,b''):
             raise ValueError(('invalid literal accepted',broken))
-    print('PASS v2 ASCII, 128 literal and decimal pairs, identical images, 7 invalid controls')
+    print('PASS v2 ASCII, 128 character and bit-string pairs, identical images, 7 invalid controls')
 
 
 def verify(image, compiler, run):

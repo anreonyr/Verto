@@ -63,29 +63,29 @@ def instrument(root):
             "    [?Request : service]")
     stream = services / "Stream.vt"
     stop = "StopWindows" if HOST == WINDOWS else "StopLinux"
-    replace(stream, "=> " + stop + " Branch [succeeded, 0, 1]",
-            "=> Append [Report ~, " + stop + " Branch [succeeded, 0, 1]]")
+    replace(stream, "=> " + stop + " Branch [succeeded, (........), (*.......)]",
+            "=> Append [Report ~, " + stop + " Branch [succeeded, (........), (*.......)]]")
     if HOST == WINDOWS:
         report = """
 Report ~ => [
-    ImmediateD [Rcx, [244, 255, 255, 255]], WindowsCall [GetStdHandle],
-    MoveQ [Rcx, Rax], Effective [Rdx, DirectAt [R15, [0, 17, 0, 2]]],
-    ImmediateD [R8, [192, 0, 0, 0]], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, 32]],
-    Effective [R9, PointerAt [Rsp, 40]], WindowsCall [WriteFile]
+    ImmediateD [Rcx, [(..*.****), (********), (********), (********)]], WindowsCall [GetStdHandle],
+    MoveQ [Rcx, Rax], Effective [Rdx, DirectAt [R15, [(........), (*...*...), (........), (.*......)]]],
+    ImmediateD [R8, [(......**), (........), (........), (........)]], ClearQ [Rax], StoreQ [Rax, PointerAt [Rsp, (.....*..)]],
+    Effective [R9, PointerAt [Rsp, (...*.*..)]], WindowsCall [WriteFile]
 ]
 """
     else:
         report = """
 Report ~ => Append [[
-    ImmediateD [Rdi, [2, 0, 0, 0]], Effective [Rsi, DirectAt [R15, [0, 17, 0, 2]]],
-    ImmediateD [Rdx, [192, 0, 0, 0]]
+    ImmediateD [Rdi, [(.*......), (........), (........), (........)]], Effective [Rsi, DirectAt [R15, [(........), (*...*...), (........), (.*......)]]],
+    ImmediateD [Rdx, [(......**), (........), (........), (........)]]
 ], LinuxCall SysWrite]
 """
-        replace(services / "Process.vt", "[16, 17, 0, 0]", "[0, 25, 0, 0]")
+        replace(services / "Process.vt", "[(....*...), (*...*...), (........), (........)]", "[(........), (*..**...), (........), (........)]")
     with stream.open("ab") as file:
         file.write(report.encode())
     replace(isa / "State/Build.vt", "ReadStatePacket ~,",
-            "ReadStatePacket ~, [Effective [R11, DirectAt [Rbx, [0, 17, 0, 0]]]],")
+            "ReadStatePacket ~, [Effective [R11, DirectAt [Rbx, [(........), (*...*...), (........), (........)]]]],")
     replace(isa / "State/Selection.vt", "Append [SelectState [row, t, index], StateRows",
             "Concat [SelectState [row, t, index], TraceRow row, StateRows")
     replace(abi / "Packet.vt", "ImmediateD [count, StateBytes ~],\n    Label [SendState]",

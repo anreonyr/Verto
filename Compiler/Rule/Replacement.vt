@@ -15,7 +15,7 @@ Edit
     [_, ~] => ~
     [[?PairTerm, a, b], edits] => EditedHead [Edit [a, edits], a, b, edits]
     ;; Private paths cannot be targets.
-    [[?WholePattern, [0 : _], part], edits] => Edit [part, edits]
+    [[?WholePattern, [(........) : _], part], edits] => Edit [part, edits]
     [[?WholePattern, name, old], edits] => Descend [Take [name, edits], old, edits]
     [[?VariableTerm, name], edits] => Take [name, edits]
     _ => ~
@@ -75,7 +75,6 @@ ReadValue
     [[?Bit, b], _] => AtomTerm [b]
     ;; A grouped item in a product can itself be a row. Only source rows
     ;; re-enter Item. Values produced by replacement never pass through here.
-    [[?Num, text], _] => AtomTerm [text]
     [ts :: [[_ : _] : _], env] => Item [ts, env]
     [token, _] => ReadSymbol token
 
