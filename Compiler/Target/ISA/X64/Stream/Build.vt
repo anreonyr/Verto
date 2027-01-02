@@ -25,7 +25,7 @@ RuntimeLayout [ops, t, [size, labels, rows]] => PlacedStream [
 
 PlacedStream [t, rows, [size, names, ops]] => Executable [
     t, size, EmitInstructions [
-        rows, t, names,
-        EmitProgram [ops, t, names, FilePadding size]
+        rows, [Append, t, names],
+        EmitInstructions [ops, [PrefixBytes, t, names], FilePadding size]
     ]
 ]

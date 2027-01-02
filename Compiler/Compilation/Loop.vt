@@ -118,18 +118,17 @@ Reach
         => Visit [Lookup [name, seen], name, args, rest, defs, seen, entry]
 
 GroupRows
-    ;; The external entry starts unknown. A real call with empty input is known empty.
-    [~, entry, defs] => Enter [Lookup [entry, defs], entry, ~, ~, defs, ~, entry]
-    ;; Checked supplies at least PairTerm and AtomTerm. Complete this row,
-    ;; even if unused, before consuming the next cell of the program.
-    [[rule :: #[_ : _] : rows], entry, defs] => rule
+    [~, entry, back] => StartRows [entry, IndexBy [AddRow, back]]
+    ;; Complete even an unused rule before requesting the next one.
+    [[rule :: #[_ : _] : rows], entry, back] => rule
         [[?PairTerm, [?AtomTerm, name], p], q]
-            => AddRow [Lookup [name, defs], name, [p, q], rows, entry, defs]
+            => GroupRows [rows, entry, Insert [name, [p, q], back]]
 
-AddRow
-    [~, name, row, rows, entry, defs] => GroupRows [rows, entry, BindKey [[name, [row]], defs]]
-    [[same], name, row, rows, entry, defs]
-        => GroupRows [rows, entry, BindKey [[name, [row : same]], defs]]
+;; Rules restores source order once. Keep previous clauses newest first.
+AddRow [name, row, prior] => [[name, [row : ItemsOf [Find [name, prior]]]] : prior]
+
+;; The external entry starts unknown. A real call with empty input is known empty.
+StartRows [entry, defs] => Enter [Lookup [entry, defs], entry, ~, ~, defs, ~, entry]
 
 ;; Reject empty input here. GroupRows starts reachability only at the end.
 ;; The original dictionary always decides whether a call has a definition.

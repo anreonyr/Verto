@@ -30,18 +30,10 @@ LinkedName
     [[position], [n, page], t, tail]
         => [0, n, page, AtomRegion ~ : Append [LowDword [t, position], tail]]
 
-EmitProgram
-    [~, _, _, padding] => padding
-    [[[?RawOctets, bytes] : more], t, labels, padding]
-        => PrefixBytes [bytes, EmitProgram [more, t, labels, padding]]
-    [[[?Rel32, prefix, key, next] : more], t, labels, padding]
-        => PrefixBytes [prefix, PrefixBytes [
-            RelativeBytes [t, OffsetOf [key, labels], next], EmitProgram [more, t, labels, padding]
-        ]]
-    [[[?Address, key] : more], t, labels, padding]
-        => PrefixBytes [LowDword [t, OffsetOf [key, labels]], [0, 0, 0, 0 : EmitProgram [more, t, labels, padding]]]
-    [[[?Literal, key, n] : more], t, labels, padding]
-        => LinkedName [Lookup [key, labels], n, t, EmitProgram [more, t, labels, padding]]
+WriteAddress [key, [[join, t, labels], tail]]
+    => join [LowDword [t, OffsetOf [key, labels]], [0, 0, 0, 0 : tail]]
+WriteLiteral [[key, n], [[_, t, labels], tail]]
+    => LinkedName [Lookup [key, labels], n, t, tail]
 
 PrefixBytes
     [~, rest] => rest
