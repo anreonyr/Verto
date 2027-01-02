@@ -47,5 +47,7 @@ IncludeView [ops] => Choose [Needs [(.*.*....), ops], Append [Blocks [Append [St
 StoredForm ~ => [
     [[(.*******), (.*.*....)], Decide [PairTest [InputRoot], Jump [[(.*******), (**.*....)], InputRoot], Jump [[(.*******), (*.......)], InputRoot]]],
     [[(.*******), (**.*....)], Decide [CompareTree [Open [HeadPath [InputRoot]], Open [Constant [[(*..*****), (*.......)]]]], Jump [[(.*******), (..**....)], InputRoot], Jump [[(.*******), (*.......)], InputRoot]]],
-    [[(.*******), (..**....)], TailPath [TailPath [InputRoot]]]
+    ;; A tag alone does not establish a Cell. Observe the payload pair
+    ;; before following its tail, without demanding the stored Site.
+    [[(.*******), (..**....)], Decide [PairTest [TailPath [InputRoot]], TailPath [TailPath [InputRoot]], Jump [[(.*******), (*.......)], InputRoot]]]
 ]

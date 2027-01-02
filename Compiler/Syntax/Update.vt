@@ -27,14 +27,19 @@ PatchKey
 UpdateFields [fields, edits :: [_ : _], ctx]
     => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], KeepArg]]]
 
-NamedEdit [id :: [?Id, name : _], edits :: [_ : _], ctx :: [_, shapes, _]]
-    => EditTarget [Find [name, shapes], id, edits, ctx]
+;; Keep the owner unresolved until the candidate's bindings are known.
+NamedEdit [id, edits :: [_ : _], ctx] => [EditOwner [id, edits, ctx]]
 
+;; A local owner always denotes an update, including complete coverage.
+;; No failed update can be retried as a template construction.
 EditTarget
-    [[fields], _, edits, ctx] => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
-    [~, id, clauses :: [[[?Hash], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
-    [~, id, clauses :: [[[?Amp], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
-    [~, id, clauses, ctx] => [[id, UpdateGroup [AliasEdits [clauses, ctx]]]]
+    [~, [?Id, name : _], edits, ctx :: [_, shapes, _]]
+        => ConstructFields [Find [name, shapes], edits, ctx]
+    [[_], id, clauses :: [[[?Hash], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
+    [[_], id, clauses :: [[[?Amp], _] : _], ctx] => PatchOne [id, PatchTable [clauses, ctx, ~]]
+    [[_], id, clauses, ctx] => [[id, UpdateGroup [AliasEdits [clauses, ctx]]]]
+
+ConstructFields [[fields], edits, ctx] => [TokenGroup [FillSlots [fields, PatchTable [edits, ctx, ~], New]]]
 
 AliasEdits
     [~, _] => ~
@@ -53,9 +58,7 @@ FillField
 
 WriteField [[ts : edits], rest] => Append [ts, FillSlots [rest, edits, KeepArg]]
 
-;; A complete overwrite still needs a declared owner. Preserve only
-;; the lexical check, never a read of either discarded field.
-PatchOne [id, edits] => [EditOwner [id, OnePatched PartialField [~, id, edits]]]
+PatchOne [id, edits] => OnePatched PartialField [~, id, edits]
 OnePatched [ts] => ts
 
 PartialField [name, id, edits] => PatchSite [Take [[(.*......) : name], edits], name, id, edits]

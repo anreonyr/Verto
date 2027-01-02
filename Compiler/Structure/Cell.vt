@@ -5,5 +5,5 @@
 ;; These two ordinary rules give expression projections a lazy call site.
 TreeAccessors x => [
     [[Id [[(*..*****), (.*......)]], TokenGroup [[AtomTerm [[(*..*****), (*.......)]], x, Front, Hole]]], [x]],
-    [[Id [[(*..*****), (**......)]], ProjectedTerm [View], x], [x]]
+    [[Id [[(*..*****), (**......)]], Hash, x], [x]]
 ]

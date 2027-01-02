@@ -138,9 +138,21 @@ Main bytes => bytes
 
 这里宿主自动选择。日常构建用本机种子直接编译 `RV64I` 工程，得到本机的 `to-RV64I` 或 `to-RV64I.exe`。然后用它构建 `Reverse`，将镜像写到 `build/<宿主>/RV64I/Reverse.elf`。选择 `LinuxX64` 或 `WindowsX64` 时流程相同。如果同时指定 `--verify`，先验证本机编译器收敛，再用收敛的编译器构建交叉目标。交叉产物不会被当成本机程序执行。
 
+<a name="acceptance"></a>
+
 ## 验证
 
-Python 3.9 以上版本用于回归测试。运行 `python -Bu test/verify.py` 执行全套验证。CI 的两个任务分别只检出自己的种子。仓库仅保存本机 ELF 和 PE 两个种子。
+[Alpha 规范](Specification.md#s23)规定可观察行为。发布验收还检查同一提交中的源码、两份种子和文档示例能否相互复现。请从可信的干净检出开始，在仓库根目录运行本机命令。下表给出可分别复查的步骤。独立复现放在日常构建之前，便于确认它不依赖已有产物。
+
+| 检查 | 运行方式 | 通过条件 |
+|---|---|---|
+| 种子复现 | 本机种子加 `--reproduce` | 报告 `seed OK`，不发布编译器 |
+| 日常构建 | 本机种子加 `--build` | 得到[本机编译器](#x86-64-原生构建与自举)，能编译[第一个独立程序](Language.md)，输入 `abcd` 得到 `dcba` |
+| 工程与自举 | 本机种子加 `--verify --goal Reverse` | 到达不动点，运行 Reverse，输入无换行的 `otreV` 得到 `Verto` |
+| 本机回归 | Linux 用 `python3 -Bu test/verify.py`，Windows 用 `python -Bu test/verify.py` | 所有测试通过，源码与种子保持不变 |
+| 双端比较 | 同一提交的 [CI](../.github/workflows/verify.yml) | 两端原生任务及 compare 均通过 |
+
+回归测试需要 Python 3.9 或更高版本。单独加 `smoke` 可检查[指南示例和工程示例](../test/examples.py)。完整本机回归只覆盖当前宿主。CI 另在两个干净检出中各保留本机种子，先运行隔离测试，再运行本机回归并比较结果。
 
 1. [隔离测试](../test/ports.py) 直接启动种子，清空其 `PATH`，并用 Linux 进程数限制或 Windows 作业对象禁止创建子进程。此条件下必须完成交叉构建、种子复现和不动点验证。测试阶段另用[独立实现](../test/reproduce.py)核对种子，将它的完整请求与互编测试的本机请求逐字节比较。覆盖立即收敛、多轮收敛、输入变化、非相邻循环和失败时保留原产物。
 2. [原生测试](../test/verify.py) 直接启动本机程序。首错、堆和访问顺序由临时编译器加入[运行时观察](../test/runtime/Observe.vt)与[状态事件](../test/machine/Trace.vt)。普通编译器不含探针。状态测试逐次核对普通版与带探针版本的完整状态和退出码，随机样本直接检查普通版本。

@@ -95,6 +95,29 @@ ok('selected-failure', '''
     Select _ => ['N']
     Fault ~ => ['F']
 ''', {b'': b'N', b'A': b'', b'AB': None, b'ABC': b''})
+ok('binding-outcome', '''
+    Main xs => Check (Run xs)
+    Run ['M'] =>
+        [*, .] <- [., Fault ~]
+        "taken"
+    Run ['F'] =>
+        [*, .] <- [*, Fault ~]
+        "taken"
+    Run ['R'] =>
+        [x, x] <- [., *]
+        "taken"
+    Run ['E'] => ~
+    Run ['X'] => [.]
+        [*] => "taken"
+    Run ['U'] =>
+        x <- Fault ~
+        "unused"
+    Run _ => "outer"
+    Check ~ => "empty"
+    Check x => x
+    Fault [_] => ~
+''', {b'M': b'empty', b'F': None, b'R': b'empty', b'E': b'empty',
+      b'X': None, b'U': b'unused', b'?': b'outer'})
 ok('local-exhaustion', '''
     Main xs => xs
         [a] => [a]
@@ -139,6 +162,52 @@ ok('form-of-tree', '''
     Main _ => Inspect [[., *], [~, .]]
     Inspect #[., *, .] => "CBA"
 ''', {b'': b'CBA'})
+# Extract the private tag through a real Cell. A delayed payload must
+# expose a pair before either projection can follow its second edge.
+ok('cell-boundary', '''
+    Main input => Use [input, Cell { ~ ~ }]
+    Use [input, [tag : _]] => Select [input, tag]
+    Select [~, t] => Match [[t], t]
+    Select [['D'], t] => Match [[t : *], [t, *]]
+    Select [['C'], t] => Match [[t, Fault ~ : 'A'], 'A']
+    Select [['E'], t] => Match [[t, ~], ~]
+    Select [['I'], t] => Site [t]
+    Select [['T'], t] => Site [t : *]
+    Select [['R'], t] => Match [[t : Delay ~], 'A']
+    Select [['Q'], t] => Match [[t : Fault ~], 'A']
+    Select [['P'], t] => Same [# [t], t]
+    Select [['N'], t] => Match [[[t, . : *]], [t, ., *]]
+    Select [['B'], t] => Match [[t : Delay *], t]
+    Select [['S'], t] => [& [t, 'S' : Fault ~]]
+    Select [['W'], t] => Same [[t, ~ : 'W'], Cell { ~ 'W' }]
+    Select [['X'], t] => [& [t]]
+    Delay ~ => [Fault ~ : 'A']
+    Delay * => ~
+    Site &s => "Y"
+    Site _ => "N"
+    Match [#a, a] => "Y"
+    Match _ => "N"
+    Same [a, a] => "Y"
+    Same _ => "N"
+    Fault [_] => ~
+''', {b'': b'Y', b'D': b'Y', b'C': b'Y', b'E': b'Y', b'I': b'N', b'T': b'N',
+      b'R': b'Y', b'Q': None, b'P': b'Y', b'N': b'Y', b'B': b'Y', b'S': b'S',
+      b'W': b'Y', b'X': None})
+ok('form-demand', '''
+    Main ['T'] => First (# ['A', 'B', Fault ~])
+    Main ['C'] => First (# (Cell { (Fault ~) ['A', 'B', Fault ~] }))
+    Main ['U'] => Ignore (# [Fault ~])
+    Main ['P'] => Probe [., *, Fault ~]
+    Main ['Z'] => Equal [# [~, [~]], ~]
+    Main ['O'] => Equal [# [[~, .], ~], .]
+    Main ['M'] => Equal [# [[~, .], [*, ~]], [., *]]
+    First [x : _] => [x]
+    Ignore _ => "ok"
+    Probe #[. : _] => "first"
+    Equal [x, x] => "Y"
+    Equal _ => "N"
+    Fault [_] => ~
+''', {b'T': None, b'C': b'A', b'U': b'ok', b'P': None, b'Z': b'Y', b'O': b'Y', b'M': b'Y'})
 ok('projected-alias', '''
     Main [a,b] =>
         c <- Cell { a b }
@@ -192,6 +261,29 @@ ok('ignored-projections', '''
     Test #x => ['Y']
     Fault [x] => x
 ''', {b'':b'Y'})
+ok('nested-form', '''
+    Main ['N', c] => Nested (Cell { ~ [Cell { ~ c }] })
+    Main ['D', c] => Direct (Cell { ~ (Cell { ~ c }) })
+    Main ['R', a, b] => Repeat (Cell { ~ [Cell { ~ a }, b] })
+    Main ['U', a, b] => Update (Cell { ~ [[a, b]] })
+    Main ['L', a, b] => Later (Cell { ~ [[a, b]] })
+    Main ['P', a, b] => Preserve (Cell { ~ [[a, b]] })
+    Main ['W', a, b] => Whole (Cell { ~ [a, b] })
+    Nested #[#x] => [x]
+    x _ => 'X'
+    Direct ##x => [x]
+    Repeat #[#x, x] => "Y"
+    Repeat _ => "N"
+    Update #[w :: [a, _]] => w { a => 'P' }
+    Later #[w :: [a, _]] => ~
+        ~ => w { a => 'P' }
+    Preserve #[w :: [a, #b]] => w { a => 'P' }
+    Whole #(w :: [a, b]) => w { a => b, b => a }
+''', {b'NK': b'K', b'DK': b'K', b'RKK': b'Y', b'RKL': b'N', b'UKL': b'PL',
+      b'LKL': b'PL', b'PKL': b'PL', b'WKL': b'LK'})
+bad('nested-form-shadow', 'Main x => x\n    #[#x] => ~', 'nested-form')
+bad('nested-form-no-inverse', 'Main w :: [##x] => w { x => ~ }', 'nested-form')
+bad('empty-string-tail', 'Main x => [x : ("")]', 'identity-file')
 ok('form-application', '''
     Main x => Get (Cell { 'a' First x })
     Get c => [#c]
@@ -231,6 +323,91 @@ ok('template-binder', '''
         Step _ => $
         Read => [x,y]
 ''', {b'': b'XY', b'Z': b'XZ', b'zw': b'YX'})
+ok('structural-receiver', '''
+    Main [x, y] =>
+        p <- Pair { second => y, first => x }
+        q <- Other { left => x, right => y }
+        [Same [p, q], Same [p, [x, y]], Same [q -> Keep, p],
+         Same [[x, y] -> Turn, [y, x]], Same [q -> Turn, [y, x]]]
+    @Pair [first, second]
+        Keep => $
+        Turn => [second, first]
+    @Other [left, right]
+        Flip => [right, left]
+    Same [x, x] => 'Y'
+    Same _ => 'N'
+''', {b'AB': b'YYYYY', b'AA': b'YYYYY', bytes([0,255]): b'YYYYY'})
+ok('method-pattern', '''
+    Main [key : xs] => xs -> Matches key
+    @Pair [a, b]
+        Matches a => [b]
+        Matches _ => "N"
+''', {b'AAB': b'B', b'BAB': b'N', b'AA': None, b'ABCD': None})
+ok('partial-ordinary', '''
+    Main [which, x] => Read [which, x { # => 'F' }, x { & => 'S' }]
+    Read ['F', a, _] => [#a]
+    Read ['S', a, _] => [&a]
+    Read ['B', _, a] => [&a, #a]
+''', {b'FX': b'F', b'SX': None, b'BX': b'SX'})
+ok('edit-path', '''
+    Main ['I', a] => Out (Inner [[a], a])
+    Main ['L', a] => Out (Left [[a], a])
+    Main ['R', a] => Out (Right [a, [a]])
+    Main ['T', a] => Out (Turn [a, [a]])
+    Main ['A', a] => Alias [a, a]
+    Inner w :: [part :: [x], x] => w { x => 'B' }
+    Left w :: [part :: [x], x] => w { part => ['C'] }
+    Right w :: [x, part :: [x]] => w { part => ['C'], x => 'B' }
+    Turn w :: [x, part :: [x]] => w { x => 'B', part => ['C'] }
+    Alias w :: [first :: x, x] => w { x => 'B' }
+    Out [[a], b] => [a, b]
+    Out [a, [b]] => [a, b]
+''', {b'IA': b'BA', b'LA': b'CA', b'RA': b'BC', b'TA': b'BC', b'AA': b'AB'})
+ok('disjoint-nested', '''
+    Main [a,b] => Out (Edit [[a], b])
+    Edit w :: [part :: [x], y] => w { part => [y], y => x }
+    Out [[x],y] => [x,y]
+''', {b'AB': b'BA', b'AA': b'AA'})
+ok('edit-owner', '''
+    Main ['P', a, b] => Turn (Cell { ~ [a, b] })
+    Main ['L', a, b] => [a, b]
+        w :: [x, y] => w { x => y }
+    Main ['T', a, b] => w { x => b, y => a }
+    Main ['C', a, b] =>
+        w <- Fault ~
+        c <- w { & => a, # => b }
+        [&c, #c]
+    Turn #(w :: [x, y]) => w { x => y, y => x }
+    @w [y, x]
+    Fault [_] => ~
+''', {b'PAB': b'BA', b'LAB': b'BB', b'TAB': b'AB', b'CAB': b'AB'})
+bad('edit-owner-conflict', """
+    Main [a] => E (Cell { ~ [[a], a] })
+    E #(w :: [part :: [x], x]) => w { part => 'C', x => 'B' }
+    @w [part, x]
+""", 'edit-owner')
+bad('edit-owner-unknown', 'Main w :: [x] => w { y => x }\n@w [y]', 'edit-owner')
+
+ok('cell-prefix', '''
+    Main ['S', a, b] => Site (Cell { a b })
+    Main ['F', a, b] => Form (Cell { a b })
+    Main ['M', a, b] => Mix (Cell { (Cell { a b }) b })
+    Main ['L', a, b] => Label (Cell { a b })
+    Site Cell { ##x f } => [x, f]
+    Form Cell { s ##x } => [s, x]
+    Mix Cell { &#x f } => [x, f]
+    Label Cell { s :: #x f } => [s, x, f]
+''', {b'SAB': b'AB', b'FAB': b'AB', b'MAB': b'AB', b'LAB': b'AAB'})
+bad('cell-prefix-missing-form', 'Main Cell { ##x } => x', 'cell-prefix')
+
+ok('same-root', '''
+    Main xs => Turn (Cell { ~ xs })
+    Turn #(w :: (q :: [x, y])) =>
+        [a, b] <- w { x => y, y => x }
+        [c, d] <- q { y => x, x => y }
+        [a, b, c, d]
+''', {b'AB': b'BABA', b'AA': b'AAAA'})
+bad('same-root-no-inverse', 'Main w :: (q :: #[x]) => w { x => ~ }', 'same-root')
 ok('method-name-shadow', '''
     Main [Read] => Box { value => Read } -> Read
     @Box [value]
@@ -353,7 +530,7 @@ ok('total-edit-lexical', '''
 
 for title, text, ctrl in [
     ('nonexistent-owner', "Main _ => [# (gone { & => 'a', # => 'b' })]", 'total-edit-dead-value'),
-    ('nonexistent-unused-owner', "Main x => x\nUnused _ => gone { # => 0, & => * }", 'total-edit-dead-value'),
+    ('nonexistent-unused-owner', "Main x => x\nUnused _ => gone { # => ., & => * }", 'total-edit-dead-value'),
     ('sibling-owner', "Main xs => xs\n    [a] => [a]\n    _ => a { & => 's', # => 'a' }",'total-edit-lexical'),
     ('rule-as-owner', "Main _ => Other { & => ~, # => * }\nOther x => x",'total-edit-lexical'),
     ('empty-cell','Main _ => Cell {}','cells'),
@@ -394,6 +571,15 @@ for title, text, ctrl in [
     ('inconsistent-arity','Main x => x\n@A [x]\n    F => $\n    F [y] => $','template-binder'),
 ]:
     bad(title, text, ctrl)
+# Resolving part must not move x from inside part to the later equality test.
+for order, edits in enumerate(("part => ['C'], x => 'B'", "x => 'B', part => ['C']")):
+    for depth, pattern in enumerate(("[x]", "[[x]]")):
+        bad(f'overlap-repeat-{depth}-{order}',
+            "Main w :: [part :: " + pattern + ", x] => w { " + edits + " }", 'edit-path')
+bad('hidden-overlap', "Main xs => xs\nUnused w :: [p :: [x], x] => w { p => ~, x => ~ }", 'edit-path')
+bad('projection-as-path', "Main w :: [#x, y] => w { x => y }", 'simple-alias-edit')
+bad('unknown-slot', "Main x => T { a => x, other => ~ }\n@T [a]", 'structural-receiver')
+bad('duplicate-slot', "Main x => T { a => x, a => ~ }\n@T [a]", 'structural-receiver')
 bad('earliest-left','Main _ => Tag [!Apple,!Apple,!Pear,!Pear]\nTag _ => ~','identity-group',65)
 bad('earliest-right','Main _ => Tag [!Pear,!Pear,!Apple,!Apple]\nTag _ => ~','identity-group',80)
 bad('incomplete-body','Main x => x\n    [x1] =>','local-exhaustion',21)

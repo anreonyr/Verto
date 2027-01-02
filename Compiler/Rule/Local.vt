@@ -35,6 +35,7 @@ PrivateSites
     [[?PairTerm, x, y], env] => PrivateSites [x, PrivateSites [y, env]]
     [[?WholePattern, key :: [(........) : _], item], env] => PrivateSites [item, [[key, item] : env]]
     [[?WholePattern, _, item], env] => PrivateSites [item, env]
+    [[?ProjectedTerm, pat], env] => PrivateSites [pat, env]
     [[?VariableTerm, key :: [(........) : _]], env] => [[key, VariableTerm [key]] : env]
     [_, env] => env
 

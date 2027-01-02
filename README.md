@@ -54,15 +54,15 @@ Turn [~, "Verto"]
 "Verto"
 ```
 
-That is the entire [implementation of `Reverse`](Sequence/Tree.vt#L35-L39). Try it on the logo. In Verto, [`(.*)`](document/Language.md#L92-L97) is a list of two bits, `[., *]`. `Reverse (.*)` gives `(*.)`.
+That is the entire [implementation of `Reverse`](Sequence/Tree.vt#L35-L39). Try it on the logo. In Verto, [`(.*)`](document/Language.md#原子字符和位串) is a list of two bits, `[., *]`. `Reverse (.*)` gives `(*.)`.
 
-Now look at the [compiler’s lexer](Compiler/Syntax/Token.vt). It collects tokens by putting each new one at the front of a list. When it reaches a line feed, it has a whole line backwards.
+Now look at the [compiler’s lexer](Compiler/Syntax/Token.vt#L133). It collects tokens by putting each new one at the front of a list. When it reaches a line feed, it has a whole line backwards.
 
 ```verto
-[[10 : _], word, acc, _] => Reverse Flush [word, acc]
+[[(.*.*....) : _], word, acc, _] => Reverse Flush [word, acc]
 ```
 
-There’s `Reverse` again.
+The eight bits in `(.*.*....)` match the line feed `'\n'`, least significant bit first. There’s `Reverse` again.
 
 ### Ⅳ · Verto
 
@@ -111,7 +111,7 @@ Follow the `(*.......)`. It comes **last** in `Addi`. Its twelve bits come **fir
 
 Start with `61` in `First`. After the instruction, `First` still holds `61` and `Second` holds `62`.
 
-Back in the [lexer](Compiler/Syntax/Token.vt), their ASCII characters appear side by side.
+Back in the [lexer](Compiler/Syntax/Token.vt#L124-L125), their ASCII characters appear side by side.
 
 ```verto
 Lex
@@ -159,7 +159,7 @@ Use the same flags with `.\tool\seed-windows-x64.exe` on Windows. The target def
 ./tool/seed-linux-x64 --target RV64I --goal Reverse
 ```
 
-The first command builds `build/LinuxX64/LinuxX64/Reverse` or `build/WindowsX64/WindowsX64/Reverse.exe`. Feed it `otreV` to get `Verto`. The [example](Examples/Reverse/Main.vt) has one rule, `Run xs => Flip xs`. Its [project](Examples/Reverse/Project.vt) imports `Reverse` from [Sequence](Sequence/Project.vt) under the local name `Flip`.
+The first command builds `build/LinuxX64/LinuxX64/Reverse` or `build/WindowsX64/WindowsX64/Reverse.exe`. Feed it `otreV` without a trailing newline to get `Verto`. The [example](Examples/Reverse/Main.vt) has one rule, `Run xs => Flip xs`. Its [project](Examples/Reverse/Project.vt) imports `Reverse` from [Sequence](Sequence/Project.vt) under the local name `Flip`.
 
 The second command produces `build/<host>/RV64I/Reverse.elf`. You can also select `LinuxX64` or `WindowsX64`. The [build rules](Build.vt) bind the ISA, ABI, system services and image writer. The cross-compiler runs on the current host.
 
@@ -168,6 +168,7 @@ The second command produces `build/<host>/RV64I/Reverse.elf`. You can also selec
 | Start with a question | Follow the source |
 | --- | --- |
 | How do I write my first rule? | [Language and examples](document/Language.md) |
+| What can Alpha programs rely on? | [Frozen Alpha specification](document/Specification.md) · [D01–D11 decisions](document/Decisions.md) (in Chinese) |
 | How does a project choose its entry point? | [Projects and bootstrapping](document/Project.md) · [Build.vt](Build.vt) |
 | How does Verto compile a rule? | [Compiler](Compiler/Main.vt) · [Core](Compiler/Core/Rewrite.vt) · [Target](Compiler/Target/ISA/RV64I/Build.vt) |
 | When does a read need the old value? | [Machine state](document/Platform.md) |
@@ -179,6 +180,6 @@ The second command produces `build/<host>/RV64I/Reverse.elf`. You can also selec
 
 ## Verify
 
-Use Python 3.9 or later to run `python -Bu test/verify.py` for the [full suite](document/Targets.md). Both native hosts verify convergence, reproduce the seed independently, test the language, octets, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
+With Python 3.9 or later, run `python3 -Bu test/verify.py` on Linux or `python -Bu test/verify.py` on Windows for the [full suite](document/Targets.md#acceptance). Both native hosts verify convergence, reproduce the seed independently, test the language, octets, projects, layout, services, heap and machine state, and compare their compilation results. RV64I output is cross-compiled and inspected statically.
 
-Append `smoke`, `language`, `projects`, `layout`, `service`, `heap`, `fixedpoint`, `reproduce` or `matrix` to select a suite. A compiler change can produce a new fixed point that differs from the checked-in seed. Review any image differences and compare hosts before updating a seed.
+Append `smoke`, `language`, `octets`, `projects`, `definitions`, `layout`, `service`, `heap`, `fixedpoint`, `reproduce` or `matrix` to select a suite. A compiler change can produce a new fixed point that differs from the checked-in seed. Review any image differences and compare hosts before updating a seed.

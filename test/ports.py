@@ -59,9 +59,47 @@ def protocol(restrictions):
         check(b"[_, _, put, _, _, _, _, _, _, fail] => After [put ['!'], fail ~]" + after, b"!", 1)
         check(step + b"After [put ['A'], put ['B']]" + after, b"AB")
         check(step + b"Twice [put ['Q']]\nTwice [x] => After [x, x]" + after, b"Q")
+        # Matching can force a service before the candidate misses.
+        # Retry shares its result. Failure in a selected body never retries.
+        attempt = step + b'Check [put "A", put]\n'
+        fallback = b'Check [~, p] => p "B"'
+        check(attempt + b"Check [[_], _] => ~\n" + fallback, b"AB")
+        check(attempt + b"Check [~, _] => Missing ~\n" + fallback + after, b"A", 1)
+        # Neither an equality test nor one shared rule body merges calls.
+        check(step + b'Equal [put "Q", put "Q"]\nEqual [x, x] => ~', b"QQ")
+        check(step + b'After [Send put, Send put]\nSend p => p "Q"' + after, b"QQ")
+        # A projection is a suspended subject, including inside another
+        # Form. The first call is needed only if the inner value is tested.
+        nested = step + b'Probe [Cell { ~ [put "A"] }, put]\n'
+        check(nested + b'Probe [#[#x], p] => p "B"', b"B")
+        check(nested + b'Probe [#[#~], p] => p "B"', b"AB")
+        # A failed outer validation cannot withdraw the nested write.
+        check(step + b"put ['A' : After [put ['B'], Missing ~]]" + after, b"B", 1)
         check(step + b"put ['A' : After [put ['B'], ['C']]]" + after, b"BAC")
         check(step + b"put ['A' : Missing ~]" + after, status=1)
         check(step + b"After [put ['A'], Missing ~]" + after, b"A", 1)
+        # Request only the first leaf. A plain Form must finish the walk,
+        # whereas a stored Form preserves the suspended Site and suffix.
+        first = b"\nFirst [~ : _] => ~\nFirst [. : _] => ~"
+        check(step + b"First (# [., *, put ['A'], put ['B']])" + first, b"AB")
+        check(step + b"First (# (Cell { (put ['S']) [put ['A'], put ['B']] }))" + first, b"A")
+        check(step + b"First (# [., *, put ['A'], Missing ~, put ['B']])" + first + after, b"A", 1)
+        # Neither the constructor nor an edit group schedules its fields.
+        # Only the consumer chooses the order. Reusing an old field shares it.
+        box = b"""
+@Box [a,b]
+    Deliver => After [a,b]
+    Back => After [b,a]
+    First => a
+    Replace send => $ { b => send "B", a => send "A" }
+    Swap => $ { b => a, a => b }
+    Copy => $ { b => a }
+"""
+        receiver = step + b'Box { b => put "Y", a => put "X" } -> '
+        for call, output in [(b'Deliver', b'XY'), (b'Swap -> Deliver', b'YX'),
+                             (b'Copy -> Deliver', b'X'), (b'Replace put -> First', b'A'),
+                             (b'Replace put -> Deliver', b'AB'), (b'Replace put -> Back', b'BA')]:
+            check(receiver + call + box + after, output)
         fields = b"[_, _, put, _, _, read, publish, run, log, _] => "
         args = ("test",)
         check(fields + b"log ['K']", args=args, error=b"K\n")

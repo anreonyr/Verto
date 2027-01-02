@@ -341,6 +341,21 @@ def platforms(work):
     many = "@Registers [" + ", ".join(f"r{i}" for i in range(24)) + "]\n"
     execute(work, image("Run x => x"), b"AB")
     execute(work, image(many + "Platform ~ => ~\nRun x => x"), b"AB")
+    # C imports its platform under a local name. Neither the root's
+    # nor the driver's own Platform can replace it. Pass C's Run to Step.
+    driver = unit("D", "Select", 'Select ~ => Step\nStep [main, _, put : _] => put main "X"\nPlatform ~ => *')
+    execute(work, image("Run [x] => [x, x]\n@Registers [x]", [("D", "Select", "Platform")],
+                        [driver]), b"XX")
+
+    # The driver may ignore its first argument. It still needs a rule
+    # there, even when an external or local atom has the right spelling.
+    step = b'Platform ~ => Step\nStep [_, _, put : _] => put "A"\n'
+    for header, body in ((b"", b""), (b"Main", b""), (b"", b"Tag _ => !Main")):
+        invoke(COMPILER, header + b"\n" + step + body, 1)
+    for entry in (b"Main [_] => ~\n", b"Main _ => Fault ~\nFault [_] => ~\n"):
+        for source in (entry + step, step + entry):
+            execute(work, invoke(COMPILER, b"\n" + source).stdout, b"A")
+
     writes(image(write + "@Registers [x]"), 5)
     writes(image(many + write + sites + location), 6)
     # A spelling can denote an imported atom or a local identity. Only
@@ -362,17 +377,82 @@ def request(script, goal="Build"):
     return b"\x01" + record(goal) + record(script)
 
 
+def projections(work):
+    # Use one rule body in all four contexts. The Test result is required,
+    # but a capture inside that rule need not demand its subject.
+    # Subject, pattern, selected body, fallback body, success.
+    cases = (
+        ("Fault ~", "#x", "*", ".", True),
+        ("Fault ~", "#_", "*", ".", True),
+        ("Fault ~", "#x", "Drop x", ".", True),
+        ("Fault ~", "#x", "x", ".", False),
+        ("Fault ~", "#~", "*", ".", False),
+        ("Fault ~", "&x", "*", ".", False),
+        ("[Fault ~, .]", "[#x, *]", ".", "*", True),  # miss, then fallback
+        ("[Fault ~, .]", "[#*, *]", "*", ".", False),
+        ("[*, ., Fault ~]", "#[* : _]", "*", ".", False),
+        ("Cell { (Fault ~) [*, ., Fault ~] }", "#[* : _]", "*", ".", True),
+        ("Cell { ~ (Cell { ~ * }) }", "##x", "x", ".", True),
+        ("Cell { ~ [Cell { ~ * }] }", "#[#x]", "x", ".", True),
+    )
+    for term, pattern, result, fallback, success in cases:
+        rules = (f"\nTest ~ => Probe ({term})\nProbe {pattern} => {result}\n"
+                 f"Probe _ => {fallback}\nFault [_] => ~\nDrop _ => *\n")
+        # A failed computation can stop compilation or fail at run time,
+        # depending on which interface first requires the result.
+        stream = ('\nMain _ => Emit Test ~\nEmit * => "Y"' + rules).encode()
+        program = save(work / ("probe" + SUFFIX), invoke(COMPILER, stream).stdout)
+        assert invoke(program, status=int(not success)).stdout == (b"Y" if success else b"")
+        platform = ('\nPlatform ~ => Stream Test ~\nStream * => ~\nMain _ => "Y"' + rules).encode()
+        machine = ('\n@Registers [z]\nMain [z] => z { # => Test ~ }' + rules).encode()
+        build = request('Build ~ => Describe Test ~\n'
+                        'Describe * => ["A","Run",[["A","A",[["Body.vt"],~,~,"Run"],~]]]' + rules)
+        if success:
+            execute(work, invoke(COMPILER, platform).stdout, b"Y")
+            state = initial(invoke(COMPILER, machine).stdout)
+            assert (state.status, state.regs[5]) == (0, 1)
+            assert invoke(COMPILER, build).stdout == b"\1A/Body.vt\0"
+        else:
+            for data in (platform, machine, build):
+                invoke(COMPILER, data, 1)
+            assert invoke(COMPILER, b"\2" + machine).stdout.startswith(b"E08 ")
+    print("PASS projection demand in four contexts", len(cases))
+
+
 def replies(work):
     def reply(data, status=0):
         return invoke(COMPILER, data=data, status=status)
 
-    # Neither result mode can see the local declaration until its file
-    # arrives. Then its shared spelling check precedes duplicate exports.
-    data = request('Build ~ => ["A","Run",[["A","A",[["Body.vt"],"1abc",~,"Run Run"],~]]]')
-    for prefix in (b"", b"\2"):
-        assert reply(prefix + data).stdout == b"\1A/Body.vt\0"
-        result = reply(prefix + data + record("A/Body.vt") + record("Run x => x"), 1)
-        assert result.marker == ord("1"), result.stderr
+    # A query observes only the platform result it needs. It can stop
+    # before the stream backend checks a reference, or fail before
+    # obtaining a platform result at all.
+    for source, expected in (
+        (b"\nMain x => Missing x", b"OK"),
+        (b"\nPlatform ~ => [~, ~]\nMain x => x", b"E01"),
+        (b"\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', (*.*.....)] * }, Cell { ['R', (*.*.....)] (*.) }]", b"E04"),
+        (b"\nPlatform ~ => Fault ~\nFault [_] => ~\nMain x => x", None),
+    ):
+        reply(source, 1)
+        if expected is None:
+            reply(b"\2" + source, 1)
+        else:
+            assert reply(b"\2" + source).stdout.split()[:1] == [expected]
+
+    # Both modes need the same file before checking the local scope.
+    # Isolate each fault before checking their relative observation order.
+    for shared, exports, first in (("", "Run", None), ("1abc", "Run", "1"),
+                                   ("", "Run Run", "R"), ("1abc", "Run Run", "1")):
+        data = request("Build ~ => " + literal(["A", "Run", [
+            ["A", "A", [["Body.vt"], shared, [], exports], []]]]))
+        complete = data + record("A/Body.vt") + record("Run x => x")
+        for prefix in (b"", b"\2"):
+            assert reply(prefix + data).stdout == b"\1A/Body.vt\0"
+            if first:
+                assert reply(prefix + complete, 1).marker == ord(first)
+            elif prefix:
+                assert reply(prefix + complete).stdout == b"OK"
+            else:
+                execute(work, project_image(complete), b"AB")
 
     # Check the outer constructor of the root before the tuple tail.
     # The root's spelling and the entry are still suspended.
@@ -406,7 +486,7 @@ def replies(work):
                 *[[key, key, [["Body.vt"], [], [], "Make"], []] for key in ("B", "C")]]
         data = request("Build ~ => " + literal(["A", "Run", rows]))
         expected = f"\1{first}/Body.vt\0{second}/Body.vt\0A/Run.vt\0".encode()
-        assert reply(data).stdout == expected
+        assert reply(data).stdout == reply(b"\2" + data).stdout == expected
         rows[1][2][0] = ["@Q"]
         rows[2][2][0] = ["@K"]
         data = request("Build ~ => " + literal(["A", "Run", rows]) + faults)
@@ -688,6 +768,7 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         bindings(Path(directory))
         platforms(Path(directory))
+        projections(Path(directory))
         replies(Path(directory))
         projects(Path(directory))
     print("Project bindings, observation order, dependencies, diagnostics and generator requests passed")

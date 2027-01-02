@@ -45,7 +45,7 @@ TreeBase
     [[name :: [?Id : _], [?Braces, edits]], ?Right, ctx]
         => NamedEdit [name, EditClauses [edits, ~], ctx]
     [[?Amp : ts], ?Left, ctx] => CellTokens [TreeTerm [ts, Left, ctx], [Hole]]
-    [[?Hash : ts], ?Left, ctx] => [ProjectedTerm [View] : TreeTerm [ts, Left, ctx]]
+    [[?Hash : ts], ?Left, ctx] => [Hash : TreeTerm [ts, Left, ctx]]
     [[?Amp : ts], ?Right, ctx] => TreeCall [KeyRef [[(*..*****), (.*......)]], TreeTerm [ts, Right, ctx]]
     [[?Hash : ts], ?Right, ctx] => TreeCall [KeyRef [[(*..*****), (**......)]], TreeTerm [ts, Right, ctx]]
     [[?NewKey, name :: [?Id : _]], _, _] => [NewKey, name]
