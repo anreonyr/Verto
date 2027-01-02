@@ -17,12 +17,15 @@ Compare [#x, #x] => (***)
 Compare _ => (**.*)
 ```
 
-在 Linux 上运行 `./tool/seed-linux-x64 --build` 或在 Windows 上运行 `.\tool\seed-windows-x64.exe --build`。以下 Python 示例借用测试工具构造并读取二进制状态包。
+在 Linux 上运行 `./tool/seed-linux-x64 --build` 或在 Windows 上运行 `.\tool\seed-windows-x64.exe --build`。从仓库根目录运行以下 Python 示例，使用本仓库的测试工具构造并读取二进制状态包。
 
 ```python
 from pathlib import Path
 from struct import Struct
-from test.host import COMPILER, OUT, SUFFIX, execute, save
+import sys
+
+sys.path.insert(0, "test")
+from host import COMPILER, OUT, SUFFIX, execute, save
 
 def compile_state(path):
     return save(OUT / ("state" + SUFFIX), execute(COMPILER, Path(path).read_bytes()))
@@ -40,7 +43,7 @@ for regs[5], regs[6] in [(12, 12), (12, 24)]:
 
 ## 入口
 
-独立源码的入口是 `Main`。[工程](Project.md)的入口由构建目标指定。两者都在**实际定义入口规则的环境**中查找 `Platform`、`Access` 和 `Location`。这些名称可以指向私有规则，也可以通过导入改名取得。共享原子和 `!` 声明的身份不能充当规则。
+独立源码的入口是 `Main`。[工程](Project.md)的入口由构建目标指定。两者都在**实际定义入口规则的环境**中查找 `Platform`、`Access` 和 `Location`。这些名称可以指向私有规则，也可以通过导入改名取得。共享原子和 `!` 声明的身份不能充当规则。具名驱动可以忽略入口，但编译时仍须找到入口定义。
 
 例如，工程 A 将工程 B 的 `Run` 改名为 `Start` 再导出。选择 `Start` 时使用 B 的平台和映射。B 可以将依赖中的 `Sites` 绑定为 `Platform`，将 `Map` 绑定为 `Access`。A 中的同名规则对这次选择没有影响。
 
@@ -171,16 +174,19 @@ print(result[7], result[9])
 
 ## 失败与诊断
 
-普通编译成功时返回 0 并输出目标镜像。语言或平台拒绝时返回 1。要单独检查平台规划，可在源码前放一个值为 2 的二进制字节。下面的两个结果对同一个寄存器要求不同的值。
+普通编译成功时返回 0 并输出目标镜像。语言或平台拒绝时返回 1。要单独检查平台规划，可在源码前放一个值为 2 的二进制字节。下面的两个结果要求将 1 和 2 同时写入 x5。机器内容以高位在前的位串表示。
 
 ```python
-from test.host import COMPILER, execute
+import sys
 
-source = b"\x02\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', (*.*.....)] 1 }, Cell { ['R', (*.*.....)] 2 }]\n"
+sys.path.insert(0, "test")
+from host import COMPILER, execute
+
+source = b"\x02\nPlatform ~ => [~]\nMain ~ => [Cell { ['R', (*.*.....)] * }, Cell { ['R', (*.*.....)] (*.) }]\n"
 print(execute(COMPILER, source).decode())
 ```
 
-输出为 `E04 overlapping writes conflict`。诊断入口的 `OK` 只表示未发现平台规划错误。语法错误可能更早发生，最终仍要核对普通编译结果和退出状态。
+输出为 `E04 overlapping writes conflict`。诊断入口的 `OK` 只表示未发现平台规划错误。若平台规则本身求值失败，查询可退出 1 且没有输出。最终仍要核对普通编译结果和退出状态。
 
 | 编号 | 检查内容 |
 |---|---|
